@@ -1,0 +1,1615 @@
+{
+  "wave": "4",
+  "tax": "SS",
+  "identifier": "cotizaciones",
+  "source_norm": "LGSS_8_2015",
+  "norm_ids": [
+    "LGSS_8_2015",
+    "RDL_13_2022_COTIZACION_AUTONOMOS",
+    "LETA_20_2007",
+    "LIRPF_35_2006"
+  ],
+  "source": {
+    "local_path": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+    "boe_id": "BOE-A-2015-11724",
+    "commit": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+    "sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+    "tax_year": 2026,
+    "title": "Real Decreto Legislativo 8/2015, de 30 de octubre, por el que se aprueba el texto refundido de la Ley General de la Seguridad Social"
+  },
+  "additional_sources": [
+    {
+      "norm_id": "RDL_13_2022_COTIZACION_AUTONOMOS",
+      "local_path": "sources/lgss_8_2015/2026/BOE-A-2022-12482.md",
+      "boe_id": "BOE-A-2022-12482",
+      "commit": "bb6bda53d7bc0927e483548e602564d62ec46ad6",
+      "sha256": "d393251fad93ea9052f9a379efa2d7c323c91b2a273120e9cf8992b1bc3e702e",
+      "tax_year": 2026,
+      "title": "Real Decreto-ley 13/2022, de 26 de julio, nuevo sistema de cotización para los trabajadores por cuenta propia o autónomos"
+    },
+    {
+      "norm_id": "LETA_20_2007",
+      "local_path": "sources/aux/2026/BOE-A-2007-13409.md",
+      "boe_id": "BOE-A-2007-13409",
+      "commit": "9d5f9391e6f2bdadec1418790092dc04eee21362",
+      "sha256": "e524a147fc54a03d6064734788a884f324ae6bf525ac3021e38c17c5c8e8361b",
+      "tax_year": 2026,
+      "title": "Ley 20/2007, de 11 de julio, del Estatuto del trabajo autónomo"
+    },
+    {
+      "norm_id": "LIRPF_35_2006",
+      "local_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+      "boe_id": "BOE-A-2006-20764",
+      "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+      "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+      "tax_year": 2026,
+      "title": "Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio"
+    }
+  ],
+  "planner_freeze": {
+    "catala_metadata": "declaration enumeration SsContributionBaseExclusion:\n  # Art. 147.2: conceptos que no se computan en la base de cotización del Régimen General.\n  -- TravelExpensesWithPublicTransport\n  -- TravelAndSubsistenceAllowances\n  -- DeathTransferSuspensionAndDismissalCompensations\n  -- SocialSecurityBenefitsAndTrainingAllowances\n  -- Overtime\n\ndeclaration structure SsExcludedRemuneration:\n  # Art. 147.2: importe del concepto excluido y letra que lo excluye.\n  data amount content money\n  data exclusion_reason content SsContributionBaseExclusion\n\ndeclaration scope SsGeneralRegimeComputableRemuneration:\n  # Art. 147.1: remuneración total, cualquiera que sea su forma o denominación, tanto en metálico\n  # como en especie, que con carácter mensual tenga derecho a percibir el trabajador «o la que\n  # efectivamente perciba de ser esta superior», con el prorrateo a doce meses de las percepciones\n  # de vencimiento superior al mensual; art. 147.2: minoración de los conceptos excluidos, con las\n  # horas extraordinarias separadas para la cotización del art. 147.2.e) in fine.\n  input entitled_monthly_remuneration content money\n  input actually_received_monthly_remuneration content money\n  input non_monthly_remunerations content list of money\n  input excluded_remunerations content list of SsExcludedRemuneration\n  internal monthly_remuneration content money\n  internal prorated_non_monthly_remunerations content money\n  internal exclusions_applied content money\n  output monthly_computable_remuneration content money\n  output overtime_remuneration content money\n\ndeclaration scope SsGeneralRegimeMinimumContributionBase:\n  # Art. 148.3 con art. 19.2: el tope mínimo de la base de cotización es la cuantía que fija la Ley\n  # de Presupuestos Generales del Estado y, «salvo disposición expresa en contrario», el salario\n  # mínimo interprofesional vigente incrementado en un sexto.\n  input minimum_interprofessional_wage content money\n  input minimum_base_fixed_by_the_budget_law content optional of money\n  internal one_sixth_increase_factor content decimal\n  internal wage_increased_by_one_sixth content money\n  output minimum_contribution_base content money\n  output budget_law_minimum_base_applies content boolean\n\ndeclaration scope SsGeneralRegimeContributionBase:\n  # Art. 148.1, 148.2 y 148.3: la base de cotización tiene como tope máximo el que fija la Ley de\n  # Presupuestos Generales del Estado, único para todas las actividades y categorías profesionales\n  # y aplicable también en pluriempleo, y como tope mínimo la cuantía del art. 19.2.\n  input monthly_computable_remuneration content money\n  input minimum_contribution_base content money\n  input maximum_contribution_base content money\n  internal base_after_minimum_cap content money\n  output contribution_base content money\n  output minimum_cap_applied content boolean\n  output maximum_cap_applied content boolean\n\ndeclaration scope SsGeneralRegimeVacationSettlement:\n  # Art. 147.1, párrafos tercero y cuarto: vacaciones devengadas y no disfrutadas retribuidas a la\n  # finalización de la relación laboral, liquidadas sin prorrateo alguno y con el tope máximo del\n  # mes o meses afectados.\n  input vacation_days content integer\n  input daily_vacation_remuneration content money\n  input affected_months content integer\n  input maximum_contribution_base content money\n  internal settlement_remuneration content money\n  internal maximum_base_for_affected_months content money\n  output complementary_settlement_base content money\n\ndeclaration enumeration SsSocialSecurityContingency:\n  # Art. 145.1 y 308.1.b): contingencias y conceptos cuya cotización financia el sistema.\n  -- CommonContingencies\n  -- ProfessionalContingencies\n  -- Unemployment\n  -- WageGuaranteeFund\n  -- VocationalTraining\n  -- CessationOfActivity\n\ndeclaration structure SsContingencyRate:\n  # Art. 145.1 y 146: tipo de cotización único por contingencia, con la distribución entre la\n  # aportación empresarial y la del trabajador que fija la Ley de Presupuestos Generales del\n  # Estado; `applies_to_overtime_remuneration` recoge la salvedad del art. 147.2.e) in fine.\n  data contingency content SsSocialSecurityContingency\n  data employer_rate content decimal\n  data employee_rate content decimal\n  data applies_to_overtime_remuneration content boolean\n\ndeclaration scope SsGeneralRegimeContributionQuota:\n  # Art. 145.1: cuota resultante de aplicar a la base de cotización los tipos de la Ley de\n  # Presupuestos Generales del Estado, separando la aportación empresarial de la del trabajador.\n  input contribution_base content money\n  input overtime_remuneration content money\n  input contingency_rates content list of SsContingencyRate\n  internal rate_base content money\n  output employer_contribution content money\n  output employee_contribution content money\n  output total_contribution content money\n\ndeclaration scope SsProfessionalContingenciesRateAdjustment:\n  # Art. 146.3: la cuantía de los tipos de accidentes de trabajo y enfermedades profesionales puede\n  # reducirse en las empresas que se distingan por el empleo de medios eficaces de prevención y\n  # aumentarse en las que incumplan sus obligaciones, sin exceder del 10 por ciento, salvo el\n  # reiterado incumplimiento, que puede llegar hasta el 20 por ciento.\n  input tariff_rate content decimal\n  input uses_effective_prevention_means content boolean\n  input breaches_occupational_safety_obligations content boolean\n  input repeated_breach content boolean\n  internal adjustment_rate content decimal\n  output adjusted_rate content decimal\n\ndeclaration enumeration SsIncomeEstimationMethod:\n  # Art. 308.1.c) regla 1.ª: método por el que se determina el rendimiento neto a efectos del IRPF.\n  -- DirectEstimation\n  -- ObjectiveEstimation\n\ndeclaration scope SsRetaComputableIncome:\n  # Art. 308.1.c) regla 1.ª: rendimiento computable de cada actividad, calculado con las normas del\n  # IRPF para el rendimiento neto e incrementado, en estimación directa, en las cuotas de la\n  # Seguridad Social y aportaciones a mutualidades alternativas del titular; en estimación objetiva\n  # es el rendimiento neto previo, minorado en las actividades agrícolas, forestales y ganaderas.\n  input net_income content money\n  input social_security_and_mutual_fund_contributions content money\n  input estimation_method content SsIncomeEstimationMethod\n  input objective_estimation_prior_net_income content money\n  input agricultural_forestry_or_livestock_minimisation content money\n  input agricultural_forestry_or_livestock_activity content boolean\n  internal objective_estimation_computable_income content money\n  output computable_income content money\n\ndeclaration scope SsRetaGenericExpenseDeduction:\n  # Art. 308.1.c) regla 2.ª: deducción por gastos genéricos del 7 por ciento, o del 3 por ciento\n  # para los autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en\n  # alta en el régimen especial durante el período a regularizar.\n  input computable_income content money\n  input autonomous_worker_under_article_305_2_b_or_e content boolean\n  input days_registered_in_special_regime content integer\n  internal generic_expense_deduction_rate content decimal\n  output deductible_generic_expenses content money\n  output net_computable_income content money\n\ndeclaration scope SsRetaMonthlyAverageIncome:\n  # Art. 308.1.a) regla 1.ª y 308.1.c) regla 3.ª: promedio mensual de los rendimientos netos, que\n  # sitúa al trabajador en un tramo de la tabla y del que se derivan las bases definitivas.\n  input annual_net_computable_income content money\n  input months_of_the_regularised_period content integer\n  output monthly_average_net_income content money\n\ndeclaration structure SsRetaBracket:\n  # Art. 308.1, párrafo tercero, y 308.1.a) reglas 1.ª y 2.ª: tramo de la tabla general o reducida\n  # que fija anualmente la Ley de Presupuestos Generales del Estado, con la base mínima y la base\n  # máxima mensuales asignadas al tramo.\n  data bracket_floor content money\n  data bracket_ceiling content optional of money\n  data minimum_contribution_base content money\n  data maximum_contribution_base content money\n\ndeclaration scope SsRetaContributionBracket:\n  # Art. 308.1, párrafo tercero, y 308.1.a) reglas 1.ª y 2.ª: las dos tablas se dividen en tramos\n  # consecutivos de rendimientos netos mensuales y el tramo 1 de la tabla general arranca en la base\n  # mínima de cotización del Régimen General.\n  input monthly_average_net_income content money\n  input general_table_brackets content list of SsRetaBracket\n  input reduced_table_brackets content list of SsRetaBracket\n  input general_regime_minimum_contribution_base content money\n  output reduced_table_applies content boolean\n  output applicable_bracket content SsRetaBracket\n\ndeclaration scope SsRetaContributionBase:\n  # Art. 308.1.a) reglas 1.ª a 5.ª: base de cotización mensual elegida dentro de la base mínima y la\n  # base máxima de su tramo, con la base mínima del grupo 7 del Régimen General para las letras b),\n  # e) y k) del art. 305.2 y la base mínima del tramo 1 en las altas de oficio.\n  input chosen_contribution_base content money\n  input applicable_bracket content SsRetaBracket\n  input general_regime_group_7_minimum_base content money\n  input first_general_table_bracket_minimum_base content money\n  input autonomous_worker_under_article_305_2_b_e_or_k content boolean\n  input days_registered_in_special_regime content integer\n  input ex_officio_registration content boolean\n  internal minimum_contribution_base content money\n  internal maximum_contribution_base content money\n  output contribution_base content money\n  output minimum_base_raised_to_group_7 content boolean\n\ndeclaration scope SsRetaMonthlyQuota:\n  # Art. 308.1.b): cuota mensual obtenida aplicando a la base de cotización los tipos que la Ley de\n  # Presupuestos Generales del Estado fija para las contingencias comunes y profesionales, la\n  # protección por cese de actividad y la formación profesional.\n  input contribution_base content money\n  input contingency_rates content list of SsContingencyRate\n  output monthly_quota content money\n  output monthly_quota_by_contingency content list of money\n\ndeclaration scope SsRetaDefinitiveContributionBase:\n  # Art. 308.1.c) reglas 3.ª y 5.ª: bases mensuales definitivas que resultan de distribuir\n  # proporcionalmente los rendimientos computables en el período a regularizar, y base mínima del\n  # grupo 7 del Régimen General cuando no se presentó la declaración del IRPF o no se declararon\n  # ingresos.\n  input annual_net_computable_income content money\n  input months_of_the_regularised_period content integer\n  input applicable_bracket content SsRetaBracket\n  input income_tax_return_filed_with_declared_income content boolean\n  input general_regime_group_7_minimum_base content money\n  internal proportional_definitive_base content money\n  output definitive_contribution_base content money\n  output minimum_base_of_group_7_applied content boolean\n\ndeclaration scope SsRetaAnnualRegularisation:\n  # Art. 308.1.c) reglas 3.ª, 4.ª y 6.ª: diferencia entre la cotización provisional y la cuota\n  # correspondiente a la base definitiva, con ingreso de la diferencia o devolución de oficio.\n  input provisional_contribution_base content money\n  input provisional_quota content money\n  input definitive_contribution_base content money\n  input contingency_rates content list of SsContingencyRate\n  input months_of_the_regularised_period content integer\n  input provisional_quota_paid_in_the_voluntary_period content boolean\n  internal definitive_monthly_quota content money\n  internal definitive_total_quota content money\n  output regularisation_difference content money\n  output amount_due content money\n  output refund_due content money\n\ndeclaration enumeration SsReducedQuotaPeriod:\n  # Art. 38 ter.1, 2 y 10: período de disfrute de la cuota reducida aplicable a la fecha de\n  # referencia.\n  -- FirstPeriod\n  -- SecondPeriod\n  -- OutsideReducedQuotaPeriod\n\ndeclaration scope SsRetaReducedQuotaEligibility:\n  # Art. 38 ter, párrafo introductorio y apartados 3, 4 y 11: alta inicial o ausencia de alta en\n  # los dos años inmediatamente anteriores, solicitud expresa en el alta, ausencia de alta durante\n  # el período exigido y exclusiones de los familiares hasta el segundo grado y de los miembros de\n  # institutos de vida consagrada.\n  input initial_registration content boolean\n  input years_since_previous_registration content integer\n  input requested_at_registration content boolean\n  input family_member_up_to_second_degree content boolean\n  input member_of_consecrated_life_institute content boolean\n  input previously_enjoyed_reductions content boolean\n  internal required_absence_years content integer\n  output reduced_quota_applies content boolean\n\ndeclaration scope SsRetaReducedQuota:\n  # Art. 38 ter.1, 2, 5, 6, 9 y 10: cuota reducida mensual, exención de la cotización por cese de\n  # actividad y formación profesional, base de cotización a efectos de prestaciones y alcance de la\n  # regularización del art. 308.1.c).\n  input registration_effective_date content date\n  input reference_date content date\n  input reduced_quota_applies content boolean\n  input severe_disability_gender_violence_or_terrorism_victim content boolean\n  input annual_net_computable_income content money\n  input annual_minimum_interprofessional_wage content money\n  input prior_natural_year_income_below_interprofessional_wage content boolean\n  input second_period_spans_two_natural_years content boolean\n  input monthly_reduced_quota content money\n  input monthly_reduced_quota_from_twenty_fifth_month content money\n  input first_general_table_bracket_minimum_base content money\n  input months_of_the_second_period_affected_by_reduction content integer\n  internal months_since_registration content integer\n  internal applicable_period content SsReducedQuotaPeriod\n  internal income_below_interprofessional_wage content boolean\n  output monthly_quota content money\n  output cessation_of_activity_and_training_contribution_due content boolean\n  output contribution_base_for_benefits content money\n  output regularisation_applies content boolean\n\ndeclaration scope SsCorporateAutonomoControlTest:\n  # Art. 305.2.b): inclusión en el régimen especial de quien ejerce funciones de dirección y\n  # gerencia o presta otros servicios a una sociedad de capital con control efectivo, directo o\n  # indirecto, con la presunción de la mitad del capital, de la tercera parte o de la cuarta parte\n  # cuando desempeña funciones de dirección y gerencia.\n  input capital_share content decimal\n  input performs_direction_and_management_functions content boolean\n  input family_holds_at_least_half_of_the_capital content boolean\n  input administration_proves_effective_control content boolean\n  output compulsorily_included_in_reta content boolean\n\ndeclaration scope SsCorporateAutonomoComputableIncome:\n  # Art. 308.1.c) regla 1.ª, párrafo quinto: rendimientos íntegros derivados de la participación en\n  # los fondos propios de la entidad (participación igual o superior al 33 por ciento del capital\n  # social o, con la condición de administrador, igual o superior al 25 por ciento) y rendimientos\n  # de trabajo derivados de su actividad en la entidad.\n  input capital_share content decimal\n  input is_director content boolean\n  input equity_profit_distributions content money\n  input work_income_from_the_entity content money\n  internal participation_threshold_met content boolean\n  output computable_income content money\n\ndeclaration scope SsCorporateAutonomoContributionFloor:\n  # Art. 308.1.a) regla 4.ª: base mínima de cotización del grupo 7 del Régimen General para los\n  # autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en alta en el\n  # período a regularizar.\n  input general_regime_group_7_minimum_base content money\n  input days_registered_in_special_regime content integer\n  input chosen_contribution_base content money\n  output minimum_contribution_base content money\n  output definitive_base_floored_at_group_7 content money",
+    "catala_metadata_sha256": "fb793cbaae2b4697f7e1bc2213d18f6aa0a3050f11cd9180edf402520f057895",
+    "module_order": [
+      "Ss_general_regime_contribution_base",
+      "Ss_contribution_quota",
+      "Ss_reta_computable_income",
+      "Ss_reta_contribution",
+      "Ss_reta_annual_regularisation",
+      "Ss_reta_reduced_quota",
+      "Ss_autonomo_societario"
+    ],
+    "frozen_at": "2026-12-12",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los siete módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+  },
+  "batch_order": {
+    "W4-SS-A": "paralela: W4-SS-01, W4-SS-02, W4-SS-03 y W4-SS-07, archivos disjuntos",
+    "W4-SS-B": "serial y posterior al merge de W4-SS-A: W4-SS-04 (tramo, base y cuota mensual del RETA)",
+    "W4-SS-C": "posterior a W4-SS-B: W4-SS-05 (bases definitivas y regularización anual) y W4-SS-06 (cuota reducida)"
+  },
+  "closing_interface": {
+    "wave": "4",
+    "outputs": [
+      {
+        "scope": "SsGeneralRegimeContributionBase",
+        "name": "contribution_base",
+        "type": "money"
+      },
+      {
+        "scope": "SsGeneralRegimeContributionQuota",
+        "name": "employer_contribution",
+        "type": "money"
+      },
+      {
+        "scope": "SsGeneralRegimeContributionQuota",
+        "name": "employee_contribution",
+        "type": "money"
+      },
+      {
+        "scope": "SsGeneralRegimeContributionQuota",
+        "name": "total_contribution",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaComputableIncome",
+        "name": "computable_income",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaGenericExpenseDeduction",
+        "name": "net_computable_income",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaMonthlyAverageIncome",
+        "name": "monthly_average_net_income",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaContributionBase",
+        "name": "contribution_base",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaMonthlyQuota",
+        "name": "monthly_quota",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaMonthlyQuota",
+        "name": "monthly_quota_by_contingency",
+        "type": "list of money"
+      },
+      {
+        "scope": "SsRetaAnnualRegularisation",
+        "name": "amount_due",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaAnnualRegularisation",
+        "name": "refund_due",
+        "type": "money"
+      },
+      {
+        "scope": "SsRetaReducedQuota",
+        "name": "monthly_quota",
+        "type": "money"
+      },
+      {
+        "scope": "SsCorporateAutonomoComputableIncome",
+        "name": "computable_income",
+        "type": "money"
+      },
+      {
+        "scope": "SsCorporateAutonomoContributionFloor",
+        "name": "minimum_contribution_base",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Oleada 1, `DirectBusinessNetIncome` (W1-06): `SsRetaComputableIncome.net_income` es su `direct_business_net_income` y las cuotas que este fragmento publica son el gasto deducible que el IRPF ya ha minorado. La interfaz existe en los dos sentidos y el ADR 016 §2 la documenta como una circularidad que la ley rompe con el incremento de la regla 1.ª.",
+      "Oleada 1, art. 30.2.1.ª LIRPF: el límite de la deducción de las aportaciones a mutualidades de previsión social es la «cuota máxima por contingencias comunes» del RETA, que es la componente de contingencias comunes de `SsRetaMonthlyQuota.monthly_quota_by_contingency`. Hoy no existe módulo del art. 30.2.1.ª LIRPF que la consuma y la cantidad entra como input del llamador.",
+      "Oleada 1, `MovableCapitalIncome` (W1-05): `SsCorporateAutonomoComputableIncome.equity_profit_distributions` es su `gross_movable_capital_income`; `W4-SS-07` la consume y no la recalcula.",
+      "Oleada 4B (`sociedades`): la comparación nómina frente a dividendo de una sociedad de capital necesita el coste empresarial del Régimen General (`employer_contribution` más el salario bruto) y la cuota del RETA del socio; los contratos son los de `Ss_general_regime_contribution_base`, `Ss_contribution_quota` y `Ss_autonomo_societario`.",
+      "Oleada 7 (`engine/`): la carga fiscal total de un autónomo necesita `SsRetaMonthlyQuota.monthly_quota` anualizada y, si procede, la cuota reducida de `Ss_reta_reduced_quota`; ninguna de las dos se conecta todavía.",
+      "Oleada 4A, `pagos_a_cuenta` (ADR 017): el rendimiento neto de actividades económicas que sirve de base al pago fraccionado del Modelo 131 debe salir del mismo `DirectBusinessNetIncome` del IRPF, ya minorado por las cuotas, y no del rendimiento computable del art. 308.1.c), que las vuelve a sumar."
+    ]
+  },
+  "conventions": [
+    "**Redondeo único (ADR 003 §3.d).** Toda magnitud compuesta por más de una operación se arrastra en `decimal` y se convierte a `money` una sola vez, en el último paso; los tipos de cotización son fracciones `decimal` en [0, 1] y nunca se convierten a `money`.",
+    "**Las comparaciones con porcentajes se hacen en `decimal`** (ADR 003 §3.a): los umbrales del 7 y el 3 por ciento (art. 308.1.c) regla 2.ª), del 10 y el 20 por ciento (art. 146.3) y de los porcentajes de participación del art. 305.2.b) y del art. 308.1.c) regla 1.ª se comparan así para no desplazar el umbral un céntimo.",
+    "**Los importes que se pagan o se comparan se quedan en `money`** (ADR 003 §3.b): bases, topes, cuotas y diferencias de regularización.",
+    "**Las tablas, las bases y los tipos que fija la Ley de Presupuestos Generales del Estado son parámetros del llamador.** La LGSS los remite expresamente a la LPGE (arts. 19.1, 145.1, 148.1 y 308.1, párrafo tercero) y la LPGE de 2026 no está en `sources/`; el módulo no contiene ninguna cifra de tramo, base ni tipo.",
+    "**Prohibido ocultar conflictos (AGENTS.md §1.2).** Las excepciones de los arts. 38 ter.11, 146.3, 148.3, 308.1.a) reglas 4.ª y 5.ª y 308.1.c) reglas 4.ª y 5.ª se modelan con `label` y `exception` en el orden del precepto.",
+    "**Lo que el texto fijado no contiene no se modela.** Las remisiones reglamentarias (tarifa de primas, Orden de módulos del método de estimación objetiva, Real Decreto del SMI, Estatuto de los Trabajadores) entran como entradas del llamador con el contrato escrito al lado del scope; el ADR 016 las enumera.",
+    "**Prerrequisito del llamador.** Un dato fuera de dominio (meses del período a regularizar cero o negativos, tablas de tramos con hueco o solape, porcentajes fuera de [0, 1]) es error de quien llama: el scope no lo corrige ni inventa un resultado (ADR 003 §4.4). Los divisores se blindan con `Integer.max of (x, 1)` para que el error sea de dominio y no una división por cero."
+  ],
+  "incompatibilities": [],
+  "global_caps": [],
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "LGSS 308.1 y RDL 13/2022 DT 1.ª",
+      "summary": "La tabla general y la tabla reducida de bases del RETA de 2026 no están en sources/: el art. 308.1, párrafo tercero, las remite a la Ley de Presupuestos Generales del Estado, la disposición transitoria 1.ª del RDL 13/2022 solo fija las de 2023, 2024 y 2025, y su apartado 3 ordena al Gobierno determinar antes de 1 de enero de 2026 el calendario del nuevo sistema.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §1: las dos tablas entran como `list of SsRetaBracket` del llamador (tramos, base mínima y base máxima por tramo) y el módulo no contiene ninguna cifra. Los casos de frontera usan la tabla de 2025 de la disposición transitoria 1.ª como vector de prueba citado, nunca como derecho aplicable a 2026."
+    },
+    {
+      "id": "D-2",
+      "article": "LGSS 145.1, 146.1 y 308.1.b)",
+      "summary": "Los tipos de cotización de 2026 del Régimen General y del RETA, su distribución entre empresario y trabajador y las primas de AT y EP de la tarifa no están en sources/: los tres preceptos los remiten a la Ley de Presupuestos Generales del Estado y la tarifa de primas es un reglamento.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §1: los tipos entran como `list of SsContingencyRate` del llamador, con un solo tipo declarado en `W4-SS-02` y consumido por `W4-SS-04` y `W4-SS-05` para no duplicarlo."
+    },
+    {
+      "id": "D-3",
+      "article": "LETA 38 ter y RDL 13/2022 DT 5.ª",
+      "summary": "La cuantía de la cuota reducida de 2026 no está en sources/: el art. 38 ter.1, párrafo segundo, la remite a la Ley de Presupuestos Generales del Estado y la disposición transitoria 5.ª del RDL 13/2022 fija 80 euros solo «durante el periodo comprendido entre los años 2023 y 2025», con 160 euros desde el mes vigesimoquinto.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §3: las cifras de 2023 a 2025 se excluyen citándolas y la cuota de 2026 y la del mes vigesimoquinto entran como parámetros del llamador. El módulo no deriva la cuota reducida de una base por un tipo, porque la ley no la define así."
+    },
+    {
+      "id": "D-4",
+      "article": "LGSS 308.1.c) regla 5.ª y 308.1.a) regla 4.ª",
+      "summary": "Las dos reglas se remiten a una base mínima de cotización del grupo 7 del Régimen General que fija la Ley de Presupuestos Generales del Estado y que no está en sources/; además, la del grupo 7 no coincide con el tope mínimo del art. 19.2 (salario mínimo incrementado en un sexto), que se calcula con otra regla.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §2: la base mínima del grupo 7 entra como parámetro y no se deriva del salario mínimo, porque la LPGE puede fijarla con una cuantía propia; el tope mínimo del art. 19.2 se modela aparte, en `Ss_general_regime_contribution_base`."
+    },
+    {
+      "id": "D-5",
+      "article": "LIRPF 28.1 y 30.2.1.ª; LGSS 308.1.c) regla 1.ª",
+      "summary": "El rendimiento computable del RETA parte del rendimiento neto del IRPF, que ya ha deducido las cuotas de la Seguridad Social, y la regla 1.ª las vuelve a sumar: modelado ingenuamente, la cuota dependería de la base y la base de la cuota.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §2: el incremento de la regla 1.ª se toma como el mandato literal que rompe la circularidad. `net_income` se consume del módulo del IRPF y las cuotas entran como importe del llamador; ningún módulo resuelve un punto fijo."
+    },
+    {
+      "id": "D-6",
+      "article": "LGSS 305.2.b) y 308.1.c) regla 1.ª, párrafo quinto",
+      "summary": "Los dos preceptos usan umbrales de participación distintos para el mismo socio: el art. 305.2.b) habla de «la mitad», «la tercera parte» y «la cuarta parte» del capital, y el art. 308.1.c) regla 1.ª de «33 %» y «25 %». La tercera parte (33,33 %) y el 33 % no son el mismo número.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §8: cada precepto se modela con sus propios umbrales y para su propia función (encuadramiento en el RETA frente a cómputo de rendimientos). No se unifica en una tabla porque la diferencia entre 33 y 33,33 por ciento decide un caso real."
+    },
+    {
+      "id": "D-7",
+      "article": "LGSS 308.1.c) regla 3.ª",
+      "summary": "La regularización «se distribuirá proporcionalmente en el período a regularizar» sin decir cuál es el divisor cuando el alta no cubre el año natural completo; con doce meses escritos en el texto, el divisor podría parecer constante y no lo es.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §6: el divisor es `months_of_the_regularised_period`, dato del llamador, declarado en `zero_divisor_fields` y blindado con `Integer.max of (x, 1)`."
+    },
+    {
+      "id": "D-8",
+      "article": "LETA 38 ter.2 y 38 ter.6",
+      "summary": "El segundo período de la cuota reducida puede abarcar parte de dos años naturales y el precepto exige que el requisito de rendimientos «se cumpla en cada uno de ellos», pero el módulo solo tiene una fecha de referencia.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §6: el módulo recibe `second_period_spans_two_natural_years` y `prior_natural_year_income_below_interprofessional_wage` y exige las dos condiciones cuando el período parte el año natural, en lugar de evaluar solo el año de la fecha de referencia."
+    },
+    {
+      "id": "D-9",
+      "article": "LGSS 148.3 y 19.2",
+      "summary": "El tope mínimo de la base del Régimen General es «la cuantía establecida en el artículo 19.2», y el art. 19.2 lo define como el salario mínimo vigente incrementado en un sexto «salvo disposición expresa en contrario»: la regla tiene una excepción que no se sabe cuándo concurre.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §4: el módulo recibe el salario mínimo y, opcionalmente, la cuantía que fije la Ley de Presupuestos; la presencia de la cuantía activa la excepción con `label` y `exception` y su ausencia activa la fórmula del art. 19.2."
+    },
+    {
+      "id": "D-10",
+      "article": "LGSS 147.2.e)",
+      "summary": "«Las horas extraordinarias, salvo para la cotización por accidentes de trabajo y enfermedades profesionales» deja la base de cotización sin un valor único por contingencia, y el art. 147.1 exige una base mensual.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/016-dudas-planner-cotizaciones.md §5: `W4-SS-01` publica dos magnitudes separadas y `W4-SS-02` decide por contingencia con `applies_to_overtime_remuneration`. Es la lectura literal y evita una condición negativa sobre la base general."
+    }
+  ],
+  "decisions": [
+    {
+      "article": "LGSS 308.1, párrafo tercero",
+      "summary": "La tabla general y la reducida del RETA entran como listas de `SsRetaBracket` del llamador: la LPGE de 2026 no está en sources/ y el módulo no contiene ninguna cifra de tramo, base mínima ni base máxima.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 145.1 y 308.1.b)",
+      "summary": "Los tipos de cotización entran como `list of SsContingencyRate` del llamador, declarados una sola vez en `W4-SS-02` y consumidos por el RETA para no duplicar el tipo.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.c) regla 1.ª y LIRPF 28.1",
+      "summary": "El rendimiento computable consume el rendimiento neto del IRPF y le suma las cuotas; el incremento rompe la circularidad cuota-base y ningún módulo resuelve un punto fijo.",
+      "adr": "016"
+    },
+    {
+      "article": "LETA 38 ter.1 y RDL 13/2022 DT 5.ª",
+      "summary": "La cuota reducida de 2026 es un parámetro del llamador: la disposición transitoria 5.ª solo fija 80 euros para 2023 a 2025 y remite a la LPGE desde 2026.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 148.3 y 19.2",
+      "summary": "El tope mínimo se modela con dos ramas: la cuantía de la LPGE cuando llega y el salario mínimo incrementado en un sexto cuando no, con `label` y `exception` para la cláusula «salvo disposición expresa en contrario».",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 147.2.e)",
+      "summary": "La base de cotización no es única: las horas extraordinarias se publican como magnitud separada y cada tipo de contingencia declara si las computa, en lugar de excluirlas con una condición negativa.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 305.2.b) y 308.1.c) regla 1.ª",
+      "summary": "El encuadramiento usa la mitad, la tercera parte y la cuarta parte del capital, y el cómputo de rendimientos el 33 y el 25 por ciento: son umbrales distintos para funciones distintas y no se unifican.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.c) regla 2.ª",
+      "summary": "Los noventa días en alta son una regla de suficiencia del 3 por ciento: con noventa días o más se aplica el 3 por ciento y por debajo opera la regla general del 7 por ciento, que es la que el precepto escribe como principal.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.c) reglas 3.ª y 5.ª",
+      "summary": "El divisor de la distribución proporcional es `months_of_the_regularised_period`, dato del llamador, declarado en `zero_divisor_fields` y blindado con `Integer.max of (x, 1)` (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "LGSS 308.1.a) reglas 1.ª y 2.ª",
+      "summary": "El tramo se asigna con `rendimiento <= bracket_ceiling` y `bracket_ceiling` es `optional of money` con `Absent` para el tramo abierto: es la desigualdad que escribe la tabla y el límite pertenece al tramo inferior (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "LGSS 147.1",
+      "summary": "La base parte de la mayor de la remuneración a la que se tiene derecho y la efectivamente percibida, con `Money.max`, porque el precepto escribe «o la que efectivamente perciba de ser esta superior».",
+      "adr": null
+    },
+    {
+      "article": "LGSS 146.3",
+      "summary": "El ajuste de la tarifa de primas se modela con sus dos umbrales (10 por ciento y 20 por ciento con reiteración) y se compone en `decimal` por ser un tipo y no un importe.",
+      "adr": "003"
+    }
+  ],
+  "out_of_scope": [
+    "Prestaciones de la Seguridad Social: incapacidad temporal, nacimiento y cuidado de menor, riesgo durante el embarazo y la lactancia, cese de actividad, jubilación, incapacidad permanente, muerte y supervivencia, desempleo y Fondo de Garantía Salarial.",
+    "Regímenes especiales distintos del RETA y del Régimen General: trabajadores del mar, minería del carbón, estudiantes, funcionarios y el Sistema Especial para Empleados de Hogar.",
+    "Recargos e intereses de la Seguridad Social (arts. 28 y siguientes LGSS) y la recaudación en vía ejecutiva: la instrucción de la oleada los excluye expresamente.",
+    "Bonificaciones y reducciones de cuota distintas de la cuota reducida del art. 38 ter: arts. 31, 31 bis, 32 y 32 bis LETA, art. 38 bis, art. 38 quater y art. 38 quinquies LETA, y las bonificaciones por contratación de la LPGE y de la Ley 43/2006.",
+    "Cotización en supuestos especiales del Régimen General: arts. 149 a 153 bis LGSS (horas extraordinarias, contratos de duración determinada, jubilación, compatibilidad con la pensión, reducción de jornada y suspensión).",
+    "Cotización del RETA en supuestos especiales: arts. 309, 310, 310 bis, 311 y 313 LGSS (prestación anterior a la regularización, compatibilidad con la jubilación, actividades artísticas, edad de jubilación y pluriactividad).",
+    "Referencias a los ejercicios 2023 a 2025 y a 2032 y siguientes: disposiciones transitorias 2.ª, 3.ª, 4.ª, 6.ª y 7.ª y disposición adicional 1.ª del RDL 13/2022 y arts. 31 a 32 bis LETA en su redacción anterior, que se citan y no se modelan.",
+    "Las cuantías de la Ley de Presupuestos Generales del Estado de 2026 (tablas de tramos, bases mínimas y máximas, tipos de cotización, topes de la base, cuota reducida), el Real Decreto del salario mínimo interprofesional y la Orden de módulos del método de estimación objetiva, que no están en sources/: entran como parámetros del llamador.",
+    "El encuadramiento en el Régimen General y en el RETA como cuestión de afiliación y alta (arts. 136 a 139 y 305 a 307 LGSS): solo se modela el del socio de sociedad de capital, en lo que condiciona su base.",
+    "La retribución del administrador como rendimiento del trabajo o de actividades económicas (arts. 17.2.e) y 27.2 LIRPF) y la reserva legal y los límites al reparto de dividendos (Ley 1/2010): son materia de la Oleada 4D."
+  ],
+  "tickets": [
+    {
+      "id": "W4-SS-01",
+      "wave": "4",
+      "batch": "W4-SS-A",
+      "depends_on": [],
+      "title": "Base de cotización del Régimen General: remuneraciones computables, exclusiones y topes",
+      "module_name": "Ss_general_regime_contribution_base",
+      "module_header": "> Module Ss_general_regime_contribution_base",
+      "target_file": "src/lgss/2026/ss_general_regime_contribution_base.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md",
+      "articles": [
+        "LGSS 147",
+        "LGSS 148"
+      ],
+      "additional_articles": [
+        "LGSS 19.2"
+      ],
+      "source_lines": {
+        "base_de_cotizacion_art_147": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2531-2566",
+        "prorrateo_art_147_1_parrafo_segundo": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2537",
+        "vacaciones_art_147_1_parrafos_tercero_y_cuarto": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2539-2545",
+        "exclusiones_art_147_2": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2547-2559",
+        "horas_extraordinarias_art_147_2_e": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2559",
+        "topes_art_148": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2569-2577",
+        "tope_maximo_art_148_1_y_148_2": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2571-2573",
+        "tope_minimo_art_148_3": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2575",
+        "tope_minimo_art_19_2": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375"
+      },
+      "scopes": [
+        "SsGeneralRegimeComputableRemuneration",
+        "SsGeneralRegimeMinimumContributionBase",
+        "SsGeneralRegimeContributionBase",
+        "SsGeneralRegimeVacationSettlement"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "12 meses",
+        "un sexto",
+        "tope máximo de la base de cotización (parámetro del llamador)"
+      ],
+      "threshold_articles": {
+        "$0": "art. 147.2 (remuneración computable nula tras las exclusiones) y art. 148.3 (base por debajo del tope mínimo)",
+        "12 meses": "art. 147.1, párrafo segundo: «Las percepciones de vencimiento superior al mensual se prorratearán a lo largo de los doce meses del año»",
+        "un sexto": "art. 19.2, aplicable por el art. 148.3: «el salario mínimo interprofesional vigente en cada momento, incrementadas en un sexto»",
+        "tope máximo de la base de cotización (parámetro del llamador)": "art. 148.1 y 148.2: el tope máximo es «el establecido, para cada año, en la correspondiente Ley de Presupuestos Generales del Estado»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "SsGeneralRegimeComputableRemuneration",
+          "name": "monthly_computable_remuneration",
+          "type": "money"
+        },
+        {
+          "scope": "SsGeneralRegimeComputableRemuneration",
+          "name": "overtime_remuneration",
+          "type": "money"
+        },
+        {
+          "scope": "SsGeneralRegimeMinimumContributionBase",
+          "name": "minimum_contribution_base",
+          "type": "money"
+        },
+        {
+          "scope": "SsGeneralRegimeContributionBase",
+          "name": "contribution_base",
+          "type": "money"
+        },
+        {
+          "scope": "SsGeneralRegimeVacationSettlement",
+          "name": "complementary_settlement_base",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsGeneralRegimeContributionBase",
+          "name": "monthly_computable_remuneration",
+          "type": "money",
+          "from": "W4-SS-01",
+          "from_scope": "SsGeneralRegimeComputableRemuneration",
+          "from_name": "monthly_computable_remuneration",
+          "status": "ok",
+          "note": "Cableado interno del ticket: la base parte de la remuneración computable del art. 147, no de un importe que llegue ya acotado."
+        },
+        {
+          "scope": "SsGeneralRegimeContributionBase",
+          "name": "minimum_contribution_base",
+          "type": "money",
+          "from": "W4-SS-01",
+          "from_scope": "SsGeneralRegimeMinimumContributionBase",
+          "from_name": "minimum_contribution_base",
+          "status": "ok",
+          "note": "Cableado interno del ticket: el tope mínimo del art. 148.3 se calcula en su propio scope porque el art. 19.2 trae la fórmula del salario mínimo incrementado en un sexto."
+        },
+        {
+          "scope": "SsGeneralRegimeComputableRemuneration",
+          "name": "entitled_monthly_remuneration",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: remuneración mensual a la que el trabajador tiene derecho, «cualquiera que sea su forma o denominación, tanto en metálico como en especie» (art. 147.1). El reparto entre conceptos retributivos no lo fija la LGSS."
+        },
+        {
+          "scope": "SsGeneralRegimeComputableRemuneration",
+          "name": "actually_received_monthly_remuneration",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: remuneración efectivamente percibida, que el art. 147.1 toma «de ser esta superior»."
+        },
+        {
+          "scope": "SsGeneralRegimeComputableRemuneration",
+          "name": "non_monthly_remunerations",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: percepciones de vencimiento superior al mensual, que el art. 147.1, párrafo segundo, prorratea a lo largo de los doce meses del año."
+        },
+        {
+          "scope": "SsGeneralRegimeComputableRemuneration",
+          "name": "excluded_remunerations",
+          "type": "list of SsExcludedRemuneration",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: importe de cada concepto de las letras a) a e) del art. 147.2. La cuantía máxima de las indemnizaciones exentas la fija la norma sectorial o el Estatuto de los Trabajadores, que no están en sources/."
+        },
+        {
+          "scope": "SsGeneralRegimeMinimumContributionBase",
+          "name": "minimum_interprofessional_wage",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: salario mínimo interprofesional vigente. Se fija en el Real Decreto anual del SMI, que no está en sources/."
+        },
+        {
+          "scope": "SsGeneralRegimeMinimumContributionBase",
+          "name": "minimum_base_fixed_by_the_budget_law",
+          "type": "optional of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: cuantía que la Ley de Presupuestos Generales del Estado fija como tope mínimo. `Absent` activa la fórmula del art. 19.2 («salvo disposición expresa en contrario»)."
+        },
+        {
+          "scope": "SsGeneralRegimeContributionBase",
+          "name": "maximum_contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: tope máximo de la base de cotización del ejercicio, que el art. 148.1 remite a la Ley de Presupuestos Generales del Estado. Es único para todas las actividades, categorías profesionales y contingencias y se aplica igualmente en pluriempleo (art. 148.2)."
+        },
+        {
+          "scope": "SsGeneralRegimeVacationSettlement",
+          "name": "maximum_contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: el art. 147.1, párrafo tercero, remite al «tope máximo de cotización correspondiente al mes o meses que resulten afectados»."
+        },
+        {
+          "scope": "SsGeneralRegimeVacationSettlement",
+          "name": "daily_vacation_remuneration",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: retribución diaria de las vacaciones devengadas y no disfrutadas."
+        }
+      ],
+      "rounding_notes": [
+        "El prorrateo del art. 147.1, párrafo segundo, es una única división por doce: se compone en `decimal` y se convierte a `money` una sola vez, al sumarla al resto (ADR 003 §3.c.1). Prohibido dividir `money` entre 12.",
+        "El incremento de un sexto del art. 19.2 es un solo producto `money * decimal`: el factor 7/6 se compone en `decimal` y el resultado se redondea al céntimo una única vez (ADR 003 §3.d).",
+        "El tope mínimo y el tope máximo del art. 148 son cotas de un importe que se paga: la comparación y el resultado se hacen en `money` (ADR 003 §3.b).",
+        "La liquidación complementaria de vacaciones del art. 147.1, párrafo tercero, es un único producto `vacation_days * daily_vacation_remuneration` con un redondeo al céntimo, y su tope se compara después en `money`."
+      ],
+      "notes": [
+        "Art. 147.1: la base es la remuneración mensual «que con carácter mensual tenga derecho a percibir el trabajador o asimilado, o la que efectivamente perciba de ser esta superior». Se modela como `Money.max` de las dos magnitudes y no como una alternativa condicional, para no dejar un tercer supuesto sin regular cuando ambas coinciden.",
+        "Art. 147.1, párrafo segundo: el prorrateo alcanza a las percepciones de vencimiento superior al mensual y no a las mensuales. El input `non_monthly_remunerations` es la lista de esas percepciones, y su prorrateo se publica como interna para que el test de frontera pueda fijarlo.",
+        "Art. 147.1, párrafos tercero y cuarto: las vacaciones devengadas y no disfrutadas se liquidan «sin prorrateo alguno» y con el tope máximo del mes o meses afectados; el párrafo cuarto exceptúa las normas generales cuando la remuneración deba incluir conjuntamente la parte proporcional de las vacaciones, excepción que entra como hecho del llamador y no se modela.",
+        "Art. 147.2: las cinco letras se modelan como la enumeración `SsContributionBaseExclusion`, una por letra, y el scope resta los importes aportados. No se calculan las cuantías exentas de las letras a) a c): el art. 147.2 remite a la norma sectorial, al convenio y al Estatuto de los Trabajadores, que no están en sources/.",
+        "Art. 147.2.e): «Las horas extraordinarias, salvo para la cotización por accidentes de trabajo y enfermedades profesionales». El scope publica por eso dos magnitudes separadas en lugar de una base única: `monthly_computable_remuneration` (sin horas extraordinarias) y `overtime_remuneration` (que solo entra en la base de AT y EP, y que consume `W4-SS-02`). Es la lectura literal y evita silenciar el conflicto con una condición negativa.",
+        "Art. 147.2 in fine y art. 147.4: el Ministerio puede ordenar el cómputo de las horas extraordinarias con carácter general; por eso `applies_to_overtime_remuneration` es un dato del llamador en el tipo de cotización de `W4-SS-02` y no una constante del módulo.",
+        "Art. 147.3: la obligación de comunicar a la Tesorería todos los conceptos retributivos, incluidos los no computables, no cuantifica ninguna magnitud y no se modela.",
+        "Art. 148.1 y 148.2: el tope máximo lo fija la Ley de Presupuestos Generales del Estado de cada año, es único para todas las actividades, categorías profesionales y contingencias y se aplica igualmente en pluriempleo. Entra como parámetro del llamador porque la LPGE no está en sources/.",
+        "Art. 148.3: el tope mínimo es «la cuantía establecida en el artículo 19.2», y el art. 19.2 lo fija en el salario mínimo interprofesional vigente incrementado en un sexto «salvo disposición expresa en contrario». `SsGeneralRegimeMinimumContributionBase` modela las dos ramas con `label` y `exception`: la cuantía de la LPGE cuando llega, y la fórmula del art. 19.2 cuando no.",
+        "Art. 148.4: la adecuación de los topes mínimos y las bases mínimas por días u horas trabajados es una facultad del Ministerio y entra como hecho del llamador; el módulo no prorratea bases por días.",
+        "Fuera de alcance, con motivo: art. 149 (cotización adicional por horas extraordinarias), art. 151 (cotización adicional en contratos de duración determinada), arts. 152 y 153 (cotización a partir de la edad de jubilación y en compatibilidad con la pensión) y arts. 153 bis y siguientes (reducción de jornada, suspensión y supuestos especiales de la subsección 2.ª), que son reglas de cotización de supuestos especiales y no de la base general."
+      ],
+      "catala_metadata": "declaration enumeration SsContributionBaseExclusion:\n  # Art. 147.2: conceptos que no se computan en la base de cotización del Régimen General.\n  -- TravelExpensesWithPublicTransport\n  -- TravelAndSubsistenceAllowances\n  -- DeathTransferSuspensionAndDismissalCompensations\n  -- SocialSecurityBenefitsAndTrainingAllowances\n  -- Overtime\n\ndeclaration structure SsExcludedRemuneration:\n  # Art. 147.2: importe del concepto excluido y letra que lo excluye.\n  data amount content money\n  data exclusion_reason content SsContributionBaseExclusion\n\ndeclaration scope SsGeneralRegimeComputableRemuneration:\n  # Art. 147.1: remuneración total, cualquiera que sea su forma o denominación, tanto en metálico\n  # como en especie, que con carácter mensual tenga derecho a percibir el trabajador «o la que\n  # efectivamente perciba de ser esta superior», con el prorrateo a doce meses de las percepciones\n  # de vencimiento superior al mensual; art. 147.2: minoración de los conceptos excluidos, con las\n  # horas extraordinarias separadas para la cotización del art. 147.2.e) in fine.\n  input entitled_monthly_remuneration content money\n  input actually_received_monthly_remuneration content money\n  input non_monthly_remunerations content list of money\n  input excluded_remunerations content list of SsExcludedRemuneration\n  internal monthly_remuneration content money\n  internal prorated_non_monthly_remunerations content money\n  internal exclusions_applied content money\n  output monthly_computable_remuneration content money\n  output overtime_remuneration content money\n\ndeclaration scope SsGeneralRegimeMinimumContributionBase:\n  # Art. 148.3 con art. 19.2: el tope mínimo de la base de cotización es la cuantía que fija la Ley\n  # de Presupuestos Generales del Estado y, «salvo disposición expresa en contrario», el salario\n  # mínimo interprofesional vigente incrementado en un sexto.\n  input minimum_interprofessional_wage content money\n  input minimum_base_fixed_by_the_budget_law content optional of money\n  internal one_sixth_increase_factor content decimal\n  internal wage_increased_by_one_sixth content money\n  output minimum_contribution_base content money\n  output budget_law_minimum_base_applies content boolean\n\ndeclaration scope SsGeneralRegimeContributionBase:\n  # Art. 148.1, 148.2 y 148.3: la base de cotización tiene como tope máximo el que fija la Ley de\n  # Presupuestos Generales del Estado, único para todas las actividades y categorías profesionales\n  # y aplicable también en pluriempleo, y como tope mínimo la cuantía del art. 19.2.\n  input monthly_computable_remuneration content money\n  input minimum_contribution_base content money\n  input maximum_contribution_base content money\n  internal base_after_minimum_cap content money\n  output contribution_base content money\n  output minimum_cap_applied content boolean\n  output maximum_cap_applied content boolean\n\ndeclaration scope SsGeneralRegimeVacationSettlement:\n  # Art. 147.1, párrafos tercero y cuarto: vacaciones devengadas y no disfrutadas retribuidas a la\n  # finalización de la relación laboral, liquidadas sin prorrateo alguno y con el tope máximo del\n  # mes o meses afectados.\n  input vacation_days content integer\n  input daily_vacation_remuneration content money\n  input affected_months content integer\n  input maximum_contribution_base content money\n  internal settlement_remuneration content money\n  internal maximum_base_for_affected_months content money\n  output complementary_settlement_base content money",
+      "catala_metadata_sha256": "5ac85c2e32155ba5e413e704b2821a0b3d96c118603c89af86dd8ed2f1ceec1d"
+    },
+    {
+      "id": "W4-SS-02",
+      "wave": "4",
+      "batch": "W4-SS-A",
+      "depends_on": [],
+      "title": "Tipos de cotización y cuota del Régimen General: aportación empresarial y obrera por contingencia",
+      "module_name": "Ss_contribution_quota",
+      "module_header": "> Module Ss_contribution_quota",
+      "target_file": "src/lgss/2026/ss_contribution_quota.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_contribution_quota.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_contribution_quota_oracle.catala_en.md",
+      "articles": [
+        "LGSS 145",
+        "LGSS 146"
+      ],
+      "additional_articles": [
+        "LGSS 147.2.e)",
+        "LGSS 19.4"
+      ],
+      "source_lines": {
+        "tipo_de_cotizacion_art_145": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2511-2515",
+        "at_y_ep_art_146": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2517-2529",
+        "ajuste_de_la_tarifa_de_primas_art_146_3": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2523",
+        "horas_extraordinarias_art_147_2_e": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2559",
+        "tarifa_de_primas_art_19_4": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:383"
+      },
+      "scopes": [
+        "SsGeneralRegimeContributionQuota",
+        "SsProfessionalContingenciesRateAdjustment"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "10 % de la tarifa de primas",
+        "20 % de la tarifa de primas",
+        "tipo de cotización por contingencia (parámetro del llamador)"
+      ],
+      "threshold_articles": {
+        "$0": "arts. 145.1 y 147.2.e) (cuota nula con base cero o sin horas extraordinarias en la base de AT y EP)",
+        "10 % de la tarifa de primas": "art. 146.3: «La reducción y el aumento previstos en este apartado no podrán exceder del 10 por ciento de los tipos de cotización»",
+        "20 % de la tarifa de primas": "art. 146.3: «si bien el aumento podrá llegar hasta un 20 por ciento en caso de reiterado incumplimiento de las aludidas obligaciones»",
+        "tipo de cotización por contingencia (parámetro del llamador)": "art. 145.1 y 146.1: los tipos los fija la Ley de Presupuestos Generales del Estado y la tarifa de primas de la actividad, ocupación o situación"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "SsGeneralRegimeContributionQuota",
+          "name": "employer_contribution",
+          "type": "money"
+        },
+        {
+          "scope": "SsGeneralRegimeContributionQuota",
+          "name": "employee_contribution",
+          "type": "money"
+        },
+        {
+          "scope": "SsGeneralRegimeContributionQuota",
+          "name": "total_contribution",
+          "type": "money"
+        },
+        {
+          "scope": "SsProfessionalContingenciesRateAdjustment",
+          "name": "adjusted_rate",
+          "type": "decimal"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsGeneralRegimeContributionQuota",
+          "name": "contribution_base",
+          "type": "money",
+          "from": "W4-SS-01",
+          "from_scope": "SsGeneralRegimeContributionBase",
+          "from_name": "contribution_base",
+          "status": "linked",
+          "note": "Base de cotización del art. 148 ya acotada entre los dos topes; el tipo se aplica sobre ella y no sobre la remuneración."
+        },
+        {
+          "scope": "SsGeneralRegimeContributionQuota",
+          "name": "overtime_remuneration",
+          "type": "money",
+          "from": "W4-SS-01",
+          "from_scope": "SsGeneralRegimeComputableRemuneration",
+          "from_name": "overtime_remuneration",
+          "status": "linked",
+          "note": "Horas extraordinarias que el art. 147.2.e) excluye de la base general y mantiene en la de accidentes de trabajo y enfermedades profesionales."
+        },
+        {
+          "scope": "SsGeneralRegimeContributionQuota",
+          "name": "contingency_rates",
+          "type": "list of SsContingencyRate",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: los tipos de cotización de 2026 y su distribución entre empresario y trabajador, que el art. 145.1 remite a la Ley de Presupuestos Generales del Estado, y el tipo de la tarifa de primas de AT y EP de la actividad, ocupación o situación del art. 146.1 y 19.4. Los tipos de 2026 no están en sources/."
+        },
+        {
+          "scope": "SsProfessionalContingenciesRateAdjustment",
+          "name": "tariff_rate",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: tipo de la tarifa de primas aplicable a la actividad, ocupación o situación (art. 146.1 y 19.4)."
+        }
+      ],
+      "rounding_notes": [
+        "Los tipos son fracciones `decimal` en [0, 1] y nunca se convierten a `money` (ADR 003 §3.e.2): la cuota es un único producto `money * decimal` por contingencia, con un solo redondeo al céntimo.",
+        "La aportación empresarial y la obrera se obtienen redondeando una vez cada una sobre su propio producto, y su suma es la cuota total: no se redondea dos veces la misma magnitud (ADR 003 §3.c.1).",
+        "El ajuste del art. 146.3 se compone en `decimal` porque el 10 y el 20 por ciento acotan un tipo, no un importe: la comparación con el tope se hace en `decimal` para no desplazar el umbral (ADR 003 §3.a)."
+      ],
+      "notes": [
+        "Art. 145.1: el tipo «tendrá carácter único» y su establecimiento y distribución entre empresario y trabajador se fijan en la Ley de Presupuestos Generales del Estado. El tipo no está en sources/, así que entra como la lista `contingency_rates` de `SsContingencyRate` y el módulo no contiene ninguna cifra de tipo.",
+        "El tipo `SsContingencyRate` es compartido con `W4-SS-04` y `W4-SS-05`: el RETA aplica el mismo esquema de tipo por contingencia (art. 308.1.b) a la base del art. 308.1.a), con la aportación del trabajador como única aportación. Se declara una sola vez, en este módulo, y los demás lo consumen para no duplicar el tipo.",
+        "`applies_to_overtime_remuneration` del tipo recoge la salvedad del art. 147.2.e): las horas extraordinarias quedan fuera de la base de todas las contingencias «salvo para la cotización por accidentes de trabajo y enfermedades profesionales». El scope suma a la base de cada contingencia la remuneración por horas extraordinarias solo cuando el tipo lo declara, en lugar de excluirla con una condición negativa sobre el total.",
+        "Art. 146.1: la cotización por AT y EP se hace aplicando los tipos de la tarifa de primas de la actividad, ocupación o situación, y el art. 19.4 añade que esos tipos se establecen para cada actividad económica. La tarifa de primas es un reglamento que no está en sources/: entra como el tipo del llamador marcado con `applies_to_overtime_remuneration`.",
+        "Art. 146.2: los tipos adicionales para empresas que ofrezcan riesgos de enfermedades profesionales se determinan reglamentariamente y entran agregados en el tipo del llamador; el módulo no los separa.",
+        "Art. 146.3: el ajuste a la baja por medios eficaces de prevención y al alza por incumplimiento, con el doble tope del 10 y del 20 por ciento, se modela en `SsProfessionalContingenciesRateAdjustment` con los dos umbrales y sus cuatro puntos de frontera. La reducción y el aumento son alternativos (la ley no prevé que concurran) y el módulo lo resuelve con `label` y `exception` en el orden del precepto: primero la reducción, después el aumento, y el 20 por ciento solo cuando media reiteración.",
+        "Art. 146.4: la regla del tipo más alto para los trabajadores con coeficiente reductor de la edad de jubilación, con su excepción del Real Decreto 1539/2003 y de los embarcados en barcos de pesca de hasta 10 toneladas, se resuelve como hecho del llamador (el tipo aplicable llega ya elegido en `contingency_rates`) y no se modela: la lista de coeficientes reductores y el RD 1539/2003 no están en sources/.",
+        "Art. 145.2: la reducción del tipo para las situaciones y contingencias no comprendidas en la acción protectora de los asimilados a trabajadores por cuenta ajena se aplica por el llamador al construir `contingency_rates`; el art. 155.2 al que remite pertenece a la acción protectora, fuera del alcance de la oleada.",
+        "Art. 19.4, párrafo segundo: la base de la contingencia de desempleo es la de AT y EP. Por eso `SsContingencyRate` no lleva una base por contingencia: el llamador marca con `applies_to_overtime_remuneration` las contingencias cuya base incluye las horas extraordinarias, y la de desempleo se marca igual que la de AT y EP.",
+        "Fuera de alcance, con motivo: art. 149 (cotización adicional por horas extraordinarias), art. 151 (cotización adicional en contratos de duración determinada) y las bonificaciones y reducciones de la cuota, que son materia de la Ley de Presupuestos Generales del Estado y de la Ley 43/2006 y no están en sources/."
+      ],
+      "catala_metadata": "declaration enumeration SsSocialSecurityContingency:\n  # Art. 145.1 y 308.1.b): contingencias y conceptos cuya cotización financia el sistema.\n  -- CommonContingencies\n  -- ProfessionalContingencies\n  -- Unemployment\n  -- WageGuaranteeFund\n  -- VocationalTraining\n  -- CessationOfActivity\n\ndeclaration structure SsContingencyRate:\n  # Art. 145.1 y 146: tipo de cotización único por contingencia, con la distribución entre la\n  # aportación empresarial y la del trabajador que fija la Ley de Presupuestos Generales del\n  # Estado; `applies_to_overtime_remuneration` recoge la salvedad del art. 147.2.e) in fine.\n  data contingency content SsSocialSecurityContingency\n  data employer_rate content decimal\n  data employee_rate content decimal\n  data applies_to_overtime_remuneration content boolean\n\ndeclaration scope SsGeneralRegimeContributionQuota:\n  # Art. 145.1: cuota resultante de aplicar a la base de cotización los tipos de la Ley de\n  # Presupuestos Generales del Estado, separando la aportación empresarial de la del trabajador.\n  input contribution_base content money\n  input overtime_remuneration content money\n  input contingency_rates content list of SsContingencyRate\n  internal rate_base content money\n  output employer_contribution content money\n  output employee_contribution content money\n  output total_contribution content money\n\ndeclaration scope SsProfessionalContingenciesRateAdjustment:\n  # Art. 146.3: la cuantía de los tipos de accidentes de trabajo y enfermedades profesionales puede\n  # reducirse en las empresas que se distingan por el empleo de medios eficaces de prevención y\n  # aumentarse en las que incumplan sus obligaciones, sin exceder del 10 por ciento, salvo el\n  # reiterado incumplimiento, que puede llegar hasta el 20 por ciento.\n  input tariff_rate content decimal\n  input uses_effective_prevention_means content boolean\n  input breaches_occupational_safety_obligations content boolean\n  input repeated_breach content boolean\n  internal adjustment_rate content decimal\n  output adjusted_rate content decimal",
+      "catala_metadata_sha256": "928df821c231112ef35219787848b10432f2c127f45ee36ca35b588497447be4"
+    },
+    {
+      "id": "W4-SS-03",
+      "wave": "4",
+      "batch": "W4-SS-A",
+      "depends_on": [],
+      "title": "RETA: rendimientos computables, deducción por gastos genéricos y promedio mensual",
+      "module_name": "Ss_reta_computable_income",
+      "module_header": "> Module Ss_reta_computable_income",
+      "target_file": "src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_reta_computable_income.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md",
+      "articles": [
+        "LGSS 308.1.c), reglas 1.ª y 2.ª",
+        "LIRPF 30.2.1.ª"
+      ],
+      "additional_articles": [
+        "LGSS 308.1",
+        "LIRPF 28.1"
+      ],
+      "source_lines": {
+        "rendimientos_computables_art_308_1_c_regla_1": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5653-5667",
+        "deduccion_gastos_genericos_art_308_1_c_regla_2": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5669-5671",
+        "promedio_mensual_art_308_1_a_regla_1": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5633",
+        "distribucion_proporcional_art_308_1_c_regla_3": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5673",
+        "rendimiento_neto_irpf_art_28_1_lirpf": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1134-1136",
+        "gastos_de_cotizacion_art_30_2_1_lirpf": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1172-1176"
+      },
+      "scopes": [
+        "SsRetaComputableIncome",
+        "SsRetaGenericExpenseDeduction",
+        "SsRetaMonthlyAverageIncome"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "7 %",
+        "3 %",
+        "90 días"
+      ],
+      "threshold_articles": {
+        "$0": "art. 308.1.c) regla 1.ª (rendimiento neto nulo o negativo) y regla 2.ª (deducción sobre rendimiento computable cero)",
+        "7 %": "art. 308.1.c) regla 2.ª: «se les aplicará una deducción por gastos genéricos del 7 por ciento»",
+        "3 %": "art. 308.1.c) regla 2.ª: «salvo en el caso de las personas trabajadoras por cuenta propia o autónomas incluidos ... en las letras b) y e) del artículo 305.2 ... en que la deducción será del 3 por ciento»",
+        "90 días": "art. 308.1.c) regla 2.ª: «Para la aplicación del último porcentaje indicado del 3 por ciento bastará con haber figurado noventa días en alta en este régimen especial»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "months_of_the_regularised_period"
+      ],
+      "produces": [
+        {
+          "scope": "SsRetaComputableIncome",
+          "name": "computable_income",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaGenericExpenseDeduction",
+          "name": "deductible_generic_expenses",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaGenericExpenseDeduction",
+          "name": "net_computable_income",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaMonthlyAverageIncome",
+          "name": "monthly_average_net_income",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsRetaComputableIncome",
+          "name": "net_income",
+          "type": "money",
+          "from": "W1-06",
+          "from_scope": "DirectBusinessNetIncome",
+          "from_name": "direct_business_net_income",
+          "status": "linked",
+          "note": "Rendimiento neto de la actividad en estimación directa calculado con las normas del IRPF, que es el punto de partida del rendimiento computable del art. 308.1.c) regla 1.ª. El módulo del IRPF ya ha minorado las cuotas de la Seguridad Social como gasto deducible, y el RETA las vuelve a sumar."
+        },
+        {
+          "scope": "SsRetaComputableIncome",
+          "name": "social_security_and_mutual_fund_contributions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «el importe de las cuotas de la Seguridad Social y aportaciones a mutualidades alternativas del titular de la actividad», que el art. 308.1.c) regla 1.ª suma al rendimiento neto en estimación directa. Es el importe efectivamente satisfecho, no el que resulte de este módulo."
+        },
+        {
+          "scope": "SsRetaComputableIncome",
+          "name": "estimation_method",
+          "type": "SsIncomeEstimationMethod",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: método por el que el contribuyente determina el rendimiento neto de la actividad (art. 30.1 LIRPF). La elección y sus límites son materia del IRPF y de la Orden de módulos, que no están en sources/."
+        },
+        {
+          "scope": "SsRetaComputableIncome",
+          "name": "objective_estimation_prior_net_income",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: rendimiento neto previo en estimación objetiva. Las instrucciones de la Orden anual por la que se desarrolla el método de estimación objetiva no están en sources/."
+        },
+        {
+          "scope": "SsRetaComputableIncome",
+          "name": "agricultural_forestry_or_livestock_minimisation",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: minoración del rendimiento neto previo de las actividades agrícolas, forestales y ganaderas que el art. 308.1.c) regla 1.ª ordena aplicar; su cuantía está en las instrucciones del método de estimación objetiva, fuera de sources/."
+        },
+        {
+          "scope": "SsRetaMonthlyAverageIncome",
+          "name": "months_of_the_regularised_period",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: meses del período a regularizar sobre los que el art. 308.1.c) regla 3.ª distribuye proporcionalmente los rendimientos. Sin alta durante todo el año el divisor no es 12. Divisor blindado: el módulo lo acota con `Integer.max of (months_of_the_regularised_period, 1)`."
+        },
+        {
+          "scope": "SsRetaGenericExpenseDeduction",
+          "name": "days_registered_in_special_regime",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días en alta en el régimen especial durante el período a regularizar, que la regla 2.ª exige para aplicar el 3 por ciento."
+        }
+      ],
+      "rounding_notes": [
+        "El 7 y el 3 por ciento son tipos: se componen en `decimal` y la deducción es un único producto `money * decimal` con un solo redondeo al céntimo (ADR 003 §3.d y §3.e.2).",
+        "El promedio mensual de la regla 3.ª es una única división: se compone en `decimal` y se convierte a `money` una sola vez, porque de él depende la asignación de tramo (ADR 003 §3.c.1). Prohibido dividir `money` entre los meses.",
+        "El incremento de la regla 1.ª es una suma de importes que se liquidan: se hace en `money` y no arrastra fracciones de céntimo (ADR 003 §3.b)."
+      ],
+      "notes": [
+        "Art. 308.1.c) regla 1.ª: el rendimiento computable «se calculará de acuerdo con lo previsto en las normas del Impuesto sobre la Renta de las Personas Físicas para el cálculo del rendimiento neto». El módulo no recalcula el rendimiento neto del IRPF: lo recibe ya determinado y aplica las tres especialidades que la propia regla añade (incremento en las cuotas, minoración en estimación objetiva de actividades agrícolas, forestales y ganaderas, y el rendimiento neto previo en el resto).",
+        "Art. 308.1.c) regla 1.ª, párrafo segundo, y su relación con el IRPF: como el rendimiento neto del IRPF ya ha deducido las cuotas de la Seguridad Social (art. 28.1 LIRPF, que remite a las normas del Impuesto sobre Sociedades, y art. 30.2.1.ª LIRPF para las mutualidades de previsión social), el incremento de la regla 1.ª rompe la circularidad cuota → gasto → rendimiento → base → cuota. Por eso `net_income` se consume del módulo del IRPF y las cuotas entran como importe del llamador, sin resolver ningún punto fijo dentro del módulo.",
+        "Art. 308.1.c) regla 1.ª, párrafos tercero y cuarto: en estimación directa el rendimiento computable es el rendimiento neto incrementado en las cuotas; en estimación objetiva es el rendimiento neto previo, minorado solo en las actividades agrícolas, forestales y ganaderas. La enumeración `SsIncomeEstimationMethod` fija las dos ramas y el módulo no admite una tercera.",
+        "Art. 308.1.c) regla 1.ª, párrafo quinto: los rendimientos del autónomo societario del art. 305.2.b) se computan por su regla propia (participación del 33 o del 25 por ciento más rendimientos de trabajo en la entidad) y viven en `W4-SS-07`; este ticket no los duplica.",
+        "Art. 308.1.c) regla 1.ª, párrafos sexto y séptimo: los rendimientos de los socios trabajadores de cooperativas de trabajo asociado y los de las letras c), d) y e) del art. 305.2 se computan como rendimientos íntegros de trabajo o capital mobiliario; entran sumados en `net_income` o en `social_security_and_mutual_fund_contributions` según su naturaleza y el módulo no los desagrega, porque el art. 308.1 no fija una fórmula distinta para ellos.",
+        "Art. 308.1: «se tendrán en cuenta la totalidad de los rendimientos netos ... por sus distintas actividades ... aunque el desempeño de algunas de ellas no determine su inclusión en el sistema ... y con independencia de que las realicen a título individual o como socios o integrantes de cualquier tipo de entidad». La suma de todas las actividades entra en `net_income`, que es el rendimiento computable agregado del año; el llamador no puede omitir las actividades que no generan alta.",
+        "Art. 308.1.c) regla 2.ª: el 3 por ciento exige «haber figurado noventa días en alta ... durante el período a regularizar». La regla es de suficiencia (no exige el alta durante todo el período), de modo que con noventa días o más el 3 por ciento se aplica; por debajo de noventa días no se alcanza el supuesto y opera la regla general del 7 por ciento, que es la que el propio precepto escribe como principal.",
+        "Art. 308.1.c) regla 3.ª: la distribución proporcional en el período a regularizar y el promedio mensual de la regla 1.ª del apartado a) se resuelven con un único divisor, `months_of_the_regularised_period`, que es dato del llamador.",
+        "Art. 30.2.1.ª LIRPF: el límite de la deducción de las aportaciones a mutualidades de previsión social es «la cuota máxima por contingencias comunes que esté establecida, en cada ejercicio económico, en el citado régimen especial». Es el enlace inverso con este ticket: `W4-SS-04` publica `monthly_quota_by_contingency`, del que se toma la componente de contingencias comunes, y hoy no existe módulo del art. 30.2.1.ª LIRPF que la consuma (ver `closing_interface`).",
+        "Fuera de alcance, con motivo: art. 308.1.c) regla 6.ª (efectos de las modificaciones posteriores de la Administración tributaria y comunicación a la Inspección), art. 309 (cotización cuando se reconoce una prestación antes de la regularización) y la Orden anual por la que se desarrolla el método de estimación objetiva, que no está en sources/."
+      ],
+      "catala_metadata": "declaration enumeration SsIncomeEstimationMethod:\n  # Art. 308.1.c) regla 1.ª: método por el que se determina el rendimiento neto a efectos del IRPF.\n  -- DirectEstimation\n  -- ObjectiveEstimation\n\ndeclaration scope SsRetaComputableIncome:\n  # Art. 308.1.c) regla 1.ª: rendimiento computable de cada actividad, calculado con las normas del\n  # IRPF para el rendimiento neto e incrementado, en estimación directa, en las cuotas de la\n  # Seguridad Social y aportaciones a mutualidades alternativas del titular; en estimación objetiva\n  # es el rendimiento neto previo, minorado en las actividades agrícolas, forestales y ganaderas.\n  input net_income content money\n  input social_security_and_mutual_fund_contributions content money\n  input estimation_method content SsIncomeEstimationMethod\n  input objective_estimation_prior_net_income content money\n  input agricultural_forestry_or_livestock_minimisation content money\n  input agricultural_forestry_or_livestock_activity content boolean\n  internal objective_estimation_computable_income content money\n  output computable_income content money\n\ndeclaration scope SsRetaGenericExpenseDeduction:\n  # Art. 308.1.c) regla 2.ª: deducción por gastos genéricos del 7 por ciento, o del 3 por ciento\n  # para los autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en\n  # alta en el régimen especial durante el período a regularizar.\n  input computable_income content money\n  input autonomous_worker_under_article_305_2_b_or_e content boolean\n  input days_registered_in_special_regime content integer\n  internal generic_expense_deduction_rate content decimal\n  output deductible_generic_expenses content money\n  output net_computable_income content money\n\ndeclaration scope SsRetaMonthlyAverageIncome:\n  # Art. 308.1.a) regla 1.ª y 308.1.c) regla 3.ª: promedio mensual de los rendimientos netos, que\n  # sitúa al trabajador en un tramo de la tabla y del que se derivan las bases definitivas.\n  input annual_net_computable_income content money\n  input months_of_the_regularised_period content integer\n  output monthly_average_net_income content money",
+      "catala_metadata_sha256": "e62767af1f88867f35e450008606618e530f464ff6bc399b0f623100df6b328c"
+    },
+    {
+      "id": "W4-SS-04",
+      "wave": "4",
+      "batch": "W4-SS-B",
+      "depends_on": [
+        "W4-SS-02",
+        "W4-SS-03"
+      ],
+      "title": "RETA: tramo de la tabla, base de cotización elegida y cuota mensual",
+      "module_name": "Ss_reta_contribution",
+      "module_header": "> Module Ss_reta_contribution",
+      "target_file": "src/lgss/2026/ss_reta_contribution.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_reta_contribution.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md",
+      "articles": [
+        "LGSS 308.1.a)",
+        "LGSS 308.1.b)"
+      ],
+      "additional_articles": [
+        "LGSS 308.1",
+        "LGSS 305.2"
+      ],
+      "source_lines": {
+        "tablas_general_y_reducida_art_308_1_parrafos_tercero_y_cuarto": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5625-5627",
+        "reglas_1_y_2_art_308_1_a": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5633-5635",
+        "regla_3_art_308_1_a": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5637",
+        "regla_4_art_308_1_a": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5639-5641",
+        "regla_5_art_308_1_a": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5643",
+        "regla_6_art_308_1_a": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5645",
+        "cuota_mensual_art_308_1_b": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5647-5649"
+      },
+      "scopes": [
+        "SsRetaContributionBracket",
+        "SsRetaContributionBase",
+        "SsRetaMonthlyQuota"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "90 días",
+        "base mínima del grupo 7 del Régimen General (parámetro del llamador)",
+        "base mínima del tramo 1 de la tabla general (parámetro del llamador)"
+      ],
+      "threshold_articles": {
+        "$0": "art. 308.1.a) reglas 1.ª y 2.ª (promedio mensual de rendimientos nulo o negativo, que cae en el tramo 1 de la tabla reducida) y regla 4.ª (base elegida por debajo de la mínima)",
+        "90 días": "art. 308.1.a) regla 4.ª: «Para la aplicación de esta base de cotización mínima bastará con haber figurado noventa días en alta en este régimen especial»",
+        "base mínima del grupo 7 del Régimen General (parámetro del llamador)": "art. 308.1.a) regla 4.ª: «no podrán elegir una base de cotización mensual inferior a aquella que determine la correspondiente Ley de Presupuestos Generales del Estado como base de cotización mínima para contingencias comunes para los trabajadores incluidos en el Régimen General ... del grupo de cotización 7»",
+        "base mínima del tramo 1 de la tabla general (parámetro del llamador)": "art. 308.1.a) regla 5.ª: «la base de cotización mensual aplicable será la base mínima del tramo 1 de la tabla general»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "SsRetaContributionBracket",
+          "name": "reduced_table_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "SsRetaContributionBracket",
+          "name": "applicable_bracket",
+          "type": "SsRetaBracket"
+        },
+        {
+          "scope": "SsRetaContributionBase",
+          "name": "contribution_base",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaContributionBase",
+          "name": "minimum_base_raised_to_group_7",
+          "type": "boolean"
+        },
+        {
+          "scope": "SsRetaMonthlyQuota",
+          "name": "monthly_quota",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaMonthlyQuota",
+          "name": "monthly_quota_by_contingency",
+          "type": "list of money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsRetaContributionBracket",
+          "name": "monthly_average_net_income",
+          "type": "money",
+          "from": "W4-SS-03",
+          "from_scope": "SsRetaMonthlyAverageIncome",
+          "from_name": "monthly_average_net_income",
+          "status": "linked",
+          "note": "Promedio mensual del rendimiento neto computable, que el art. 308.1.a) regla 1.ª usa para elegir el tramo."
+        },
+        {
+          "scope": "SsRetaMonthlyQuota",
+          "name": "contingency_rates",
+          "type": "list of SsContingencyRate",
+          "from": "W4-SS-02",
+          "from_scope": "SsGeneralRegimeContributionQuota",
+          "from_name": "contingency_rates",
+          "status": "linked",
+          "note": "Mismo esquema de tipo por contingencia del art. 145.1, aplicado aquí a la base del art. 308.1.a). El tipo llega como entrada: la LGSS lo remite a la Ley de Presupuestos Generales del Estado. Es un input del scope y no una `Using`: el tipo se declara una sola vez en `W4-SS-02`."
+        },
+        {
+          "scope": "SsRetaContributionBracket",
+          "name": "general_table_brackets",
+          "type": "list of SsRetaBracket",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: tabla general de bases de cotización del ejercicio, que el art. 308.1, párrafo tercero, remite a la Ley de Presupuestos Generales del Estado. La disposición transitoria primera del RDL 13/2022 solo fija las tablas de 2023, 2024 y 2025."
+        },
+        {
+          "scope": "SsRetaContributionBracket",
+          "name": "reduced_table_brackets",
+          "type": "list of SsRetaBracket",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: tabla reducida de bases de cotización del ejercicio (art. 308.1, párrafo tercero, y 308.1.a) regla 2.ª), no fijada en sources/ para 2026."
+        },
+        {
+          "scope": "SsRetaContributionBracket",
+          "name": "general_regime_minimum_contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mínima de cotización del Régimen General, que el art. 308.1, párrafo cuarto, fija como límite inferior del tramo 1 de la tabla general."
+        },
+        {
+          "scope": "SsRetaContributionBase",
+          "name": "chosen_contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base de cotización mensual que el trabajador elige dentro de su tramo (art. 308.1.a) regla 1.ª). La elección es un acto del trabajador."
+        },
+        {
+          "scope": "SsRetaContributionBase",
+          "name": "general_regime_group_7_minimum_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mínima de contingencias comunes del grupo de cotización 7 del Régimen General, que fija la Ley de Presupuestos Generales del Estado (art. 308.1.a) regla 4.ª)."
+        },
+        {
+          "scope": "SsRetaContributionBase",
+          "name": "first_general_table_bracket_minimum_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mínima del tramo 1 de la tabla general, aplicable en las altas de oficio por la regla 5.ª."
+        },
+        {
+          "scope": "SsRetaContributionBase",
+          "name": "days_registered_in_special_regime",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días en alta en el régimen especial durante el período a regularizar, que la regla 4.ª exige para la base mínima del grupo 7."
+        },
+        {
+          "scope": "SsRetaMonthlyQuota",
+          "name": "contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador cuando la cuota se calcula sin pasar por la elección de base: base de cotización mensual del art. 308.1.a) ya determinada."
+        }
+      ],
+      "rounding_notes": [
+        "La base de cotización es un importe que se paga: las cotas mínima y máxima del tramo y la base mínima del grupo 7 se comparan en `money` (ADR 003 §3.b).",
+        "La cuota mensual es un único producto `money * decimal` por contingencia, con un solo redondeo al céntimo; los tipos no se convierten nunca a `money` (ADR 003 §3.d y §3.e.2).",
+        "`monthly_quota_by_contingency` se redondea una vez por contingencia y su suma es la cuota total; no se recalcula la cuota desde la base para no redondear dos veces la misma magnitud (ADR 003 §3.c.1)."
+      ],
+      "notes": [
+        "Art. 308.1, párrafo tercero: «la Ley de Presupuestos Generales del Estado establecerá anualmente una tabla general y una tabla reducida de bases de cotización ... Ambas tablas se dividirán en tramos consecutivos de importes de rendimientos netos mensuales. A cada uno de dichos tramos de rendimientos netos se asignará una base de cotización mínima mensual y una base de cotización máxima mensual». El tipo `SsRetaBracket` transcribe esa fila: suelo, techo, base mínima y base máxima. Las dos tablas entran como listas del llamador y el módulo no contiene ninguna cifra de tramo.",
+        "Art. 308.1, párrafo cuarto: «el tramo 1 tendrá como límite inferior de rendimientos el importe de la base mínima de cotización establecida para el Régimen General». El límite entra como `general_regime_minimum_contribution_base` y el módulo comprueba que la tabla del llamador lo respeta; una tabla que no lo respete es error de quien llama (ADR 003 §4.4).",
+        "Art. 308.1.a) reglas 1.ª y 2.ª: la elección del tramo es una sola comparación sobre el promedio mensual de los rendimientos netos. `bracket_ceiling` es `optional of money` y `Absent` significa «tramo abierto por arriba»; el tramo se asigna por `rendimiento <= bracket_ceiling`, que es exactamente la desigualdad que escribe la tabla de la disposición transitoria primera del RDL 13/2022 en su columna de tramos, de modo que el límite pertenece al tramo inferior y no queda hueco ni solape (ADR 003 §1.2).",
+        "Art. 308.1.a) regla 2.ª: la tabla reducida solo se usa cuando el promedio mensual «pueda quedar por debajo del importe de aquellos que determinen la base mínima del tramo 1 de la tabla general». `reduced_table_applies` es esa condición y se publica como salida para que el test de frontera la sitúe en el límite exacto entre las dos tablas.",
+        "Art. 308.1.a) regla 3.ª: el trabajador puede optar por cualquier base comprendida en las tablas, salvo en los supuestos de las reglas 4.ª y 5.ª. Por eso `contribution_base` resulta de acotar `chosen_contribution_base` entre la base mínima y la máxima del tramo, y las dos excepciones de las reglas 4.ª y 5.ª se modelan con `label` y `exception` sobre ese resultado.",
+        "Art. 308.1.a) regla 4.ª: para los familiares del art. 305.2.k) y para los autónomos de las letras b) y e) del art. 305.2 la base no puede bajar de la base mínima de contingencias comunes del grupo 7 del Régimen General, con el requisito de noventa días en alta. Es el mismo umbral de noventa días del art. 308.1.c) regla 2.ª, y `minimum_base_raised_to_group_7` publica si la cota ha desplazado la base elegida.",
+        "Art. 308.1.a) regla 5.ª: en las altas de oficio y cuando el alta se solicita a partir del mes siguiente al inicio de la actividad, la base es la mínima del tramo 1 de la tabla general, salvo que la Inspección haya fijado otra superior; esa salvedad entra como la base elegida del llamador y el módulo no la duplica.",
+        "Art. 308.1.a) regla 6.ª: las bases elegidas tienen carácter provisional hasta la regularización del párrafo c). El módulo publica la base mensual provisional y `W4-SS-05` hace la regularización; por eso la regla 6.ª se cita y no genera cálculo propio.",
+        "Art. 308.1.b): la cuota mensual se obtiene aplicando a la base «los tipos de cotización que la Ley de Presupuestos Generales del Estado establezca cada año para financiar las contingencias comunes y profesionales ..., la protección por cese de actividad y la formación profesional». Es el enlace con `W4-SS-02`: el mismo tipo `SsContingencyRate` sirve a los dos regímenes y aquí la aportación del trabajador es la única que existe.",
+        "Art. 308.1.b), párrafo segundo: la falta de ingreso en plazo determina la reclamación con recargos e intereses. Está fuera del alcance de la oleada (recargos e intereses de la Seguridad Social) y el módulo no lo modela.",
+        "Fuera de alcance, con motivo: art. 310 (compatibilidad de la pensión de jubilación con el trabajo por cuenta propia), art. 310 bis (actividades artísticas), art. 311 (cotización a partir de la edad de jubilación), art. 313 (pluriactividad: el reintegro del 50 por ciento del exceso depende de las cuantías de la Ley de Presupuestos Generales del Estado y de las cotizaciones del otro régimen) y art. 308.2 (remisión al capítulo III del título I)."
+      ],
+      "catala_metadata": "declaration structure SsRetaBracket:\n  # Art. 308.1, párrafo tercero, y 308.1.a) reglas 1.ª y 2.ª: tramo de la tabla general o reducida\n  # que fija anualmente la Ley de Presupuestos Generales del Estado, con la base mínima y la base\n  # máxima mensuales asignadas al tramo.\n  data bracket_floor content money\n  data bracket_ceiling content optional of money\n  data minimum_contribution_base content money\n  data maximum_contribution_base content money\n\ndeclaration scope SsRetaContributionBracket:\n  # Art. 308.1, párrafo tercero, y 308.1.a) reglas 1.ª y 2.ª: las dos tablas se dividen en tramos\n  # consecutivos de rendimientos netos mensuales y el tramo 1 de la tabla general arranca en la base\n  # mínima de cotización del Régimen General.\n  input monthly_average_net_income content money\n  input general_table_brackets content list of SsRetaBracket\n  input reduced_table_brackets content list of SsRetaBracket\n  input general_regime_minimum_contribution_base content money\n  output reduced_table_applies content boolean\n  output applicable_bracket content SsRetaBracket\n\ndeclaration scope SsRetaContributionBase:\n  # Art. 308.1.a) reglas 1.ª a 5.ª: base de cotización mensual elegida dentro de la base mínima y la\n  # base máxima de su tramo, con la base mínima del grupo 7 del Régimen General para las letras b),\n  # e) y k) del art. 305.2 y la base mínima del tramo 1 en las altas de oficio.\n  input chosen_contribution_base content money\n  input applicable_bracket content SsRetaBracket\n  input general_regime_group_7_minimum_base content money\n  input first_general_table_bracket_minimum_base content money\n  input autonomous_worker_under_article_305_2_b_e_or_k content boolean\n  input days_registered_in_special_regime content integer\n  input ex_officio_registration content boolean\n  internal minimum_contribution_base content money\n  internal maximum_contribution_base content money\n  output contribution_base content money\n  output minimum_base_raised_to_group_7 content boolean\n\ndeclaration scope SsRetaMonthlyQuota:\n  # Art. 308.1.b): cuota mensual obtenida aplicando a la base de cotización los tipos que la Ley de\n  # Presupuestos Generales del Estado fija para las contingencias comunes y profesionales, la\n  # protección por cese de actividad y la formación profesional.\n  input contribution_base content money\n  input contingency_rates content list of SsContingencyRate\n  output monthly_quota content money\n  output monthly_quota_by_contingency content list of money",
+      "catala_metadata_sha256": "7b75073042dffae1a0ea704a9ee163ec1daf0884d204421d487e45ed6b5eebe8"
+    },
+    {
+      "id": "W4-SS-05",
+      "wave": "4",
+      "batch": "W4-SS-C",
+      "depends_on": [
+        "W4-SS-04"
+      ],
+      "title": "RETA: bases definitivas y regularización anual de la cotización",
+      "module_name": "Ss_reta_annual_regularisation",
+      "module_header": "> Module Ss_reta_annual_regularisation",
+      "target_file": "src/lgss/2026/ss_reta_annual_regularisation.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_reta_annual_regularisation.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_reta_annual_regularisation_oracle.catala_en.md",
+      "articles": [
+        "LGSS 308.1.c), reglas 3.ª a 5.ª",
+        "LGSS 308.1.c), regla 6.ª"
+      ],
+      "additional_articles": [
+        "LGSS 308.1.c)"
+      ],
+      "source_lines": {
+        "regularizacion_art_308_1_c": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5651-5693",
+        "regla_3_art_308_1_c": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5673",
+        "regla_4_art_308_1_c": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5675-5681",
+        "regla_5_art_308_1_c": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5683",
+        "regla_6_art_308_1_c": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5685-5691",
+        "devolucion_antes_del_30_de_abril": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5679"
+      },
+      "scopes": [
+        "SsRetaDefinitiveContributionBase",
+        "SsRetaAnnualRegularisation"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "12 meses del período a regularizar",
+        "30 de abril del ejercicio siguiente"
+      ],
+      "threshold_articles": {
+        "$0": "art. 308.1.c) regla 4.ª: la diferencia entre la cotización provisional y la cuota de la base definitiva puede ser nula, a ingresar o a devolver",
+        "12 meses del período a regularizar": "art. 308.1.c) regla 3.ª: «se distribuirá proporcionalmente en el período a regularizar y se determinarán las bases de cotización mensuales definitivas»",
+        "30 de abril del ejercicio siguiente": "art. 308.1.c) regla 4.ª, párrafo segundo: la Tesorería «procederá a devolver de oficio la diferencia ... antes del 30 de abril del ejercicio siguiente»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "months_of_the_regularised_period"
+      ],
+      "produces": [
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "definitive_contribution_base",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "minimum_base_of_group_7_applied",
+          "type": "boolean"
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "regularisation_difference",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "amount_due",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "refund_due",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "annual_net_computable_income",
+          "type": "money",
+          "from": "W4-SS-03",
+          "from_scope": "SsRetaGenericExpenseDeduction",
+          "from_name": "net_computable_income",
+          "status": "linked",
+          "note": "Rendimientos computables del año una vez aplicada la deducción por gastos genéricos, que la Administración tributaria comunica a la Tesorería (art. 308.1.c) regla 3.ª)."
+        },
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "applicable_bracket",
+          "type": "SsRetaBracket",
+          "from": "W4-SS-04",
+          "from_scope": "SsRetaContributionBracket",
+          "from_name": "applicable_bracket",
+          "status": "linked",
+          "note": "Tramo en el que están comprendidos los rendimientos, del que salen la base mínima y la máxima contra las que se comprueba la base definitiva (art. 308.1.c) regla 3.ª in fine)."
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "contingency_rates",
+          "type": "list of SsContingencyRate",
+          "from": "W4-SS-02",
+          "from_scope": "SsGeneralRegimeContributionQuota",
+          "from_name": "contingency_rates",
+          "status": "linked",
+          "note": "Tipos con los que se recalcula la cuota de la base definitiva; son los mismos del art. 308.1.b)."
+        },
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "months_of_the_regularised_period",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: meses del período a regularizar. Divisor blindado: el módulo lo acota con `Integer.max of (months_of_the_regularised_period, 1)`."
+        },
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "income_tax_return_filed_with_declared_income",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: si se presentó la declaración del IRPF y se declararon ingresos a efectos de los rendimientos netos en estimación directa (art. 308.1.c) regla 5.ª)."
+        },
+        {
+          "scope": "SsRetaDefinitiveContributionBase",
+          "name": "general_regime_group_7_minimum_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mínima de contingencias comunes del grupo 7 del Régimen General, que la regla 5.ª impone como base definitiva cuando no hay declaración o no hay ingresos declarados."
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "provisional_contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mensual provisional sobre la que se cotizó el año anterior (art. 308.1.a) regla 6.ª)."
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "provisional_quota",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: cuota provisional efectivamente ingresada o liquidada del año anterior."
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "months_of_the_regularised_period",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: meses del período a regularizar. Divisor blindado: el módulo lo acota con `Integer.max of (months_of_the_regularised_period, 1)`."
+        },
+        {
+          "scope": "SsRetaAnnualRegularisation",
+          "name": "provisional_quota_paid_in_the_voluntary_period",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: si las cuotas provisionales se ingresaron en período voluntario. El art. 308.1.c) regla 4.ª, párrafo tercero, impide devolver «las deudas generadas por las cuotas no ingresadas en período voluntario»."
+        }
+      ],
+      "rounding_notes": [
+        "La distribución proporcional de la regla 3.ª es una única división: se compone en `decimal` y se convierte a `money` una sola vez, porque el resultado es la base que se paga (ADR 003 §3.c.1). Prohibido dividir `money` entre los meses.",
+        "La cuota definitiva es un producto `money * decimal` por contingencia con un solo redondeo al céntimo (ADR 003 §3.d); su acumulación anual se hace en `money` porque es un importe que se ingresa.",
+        "La diferencia de regularización se calcula en `money` y su signo distingue el ingreso de la devolución; no se acota a cero para no ocultar el sentido del ajuste (ADR 003 §3.b y §4.1)."
+      ],
+      "notes": [
+        "Art. 308.1.c) regla 3.ª: la regularización procede «siempre y cuando su base de cotización definitiva no esté comprendida entre la base de cotización mínima y la máxima correspondiente al tramo en el que estén comprendidos sus rendimientos». Es decir, si la base provisional ya caía dentro del tramo, no hay ajuste. El módulo publica la base definitiva y la diferencia, y esa condición entra como hecho del llamador a través de la base provisional.",
+        "Art. 308.1.c) regla 3.ª: «se distribuirá proporcionalmente en el período a regularizar y se determinarán las bases de cotización mensuales definitivas». El reparto se hace con `months_of_the_regularised_period`, que es dato del llamador; el módulo no supone doce meses.",
+        "Art. 308.1.c) regla 4.ª, párrafo primero: si la cotización provisional fue inferior a la cuota de la base mínima del tramo, el trabajador ingresa la diferencia hasta el último día del mes siguiente a la notificación, «sin aplicación de interés de demora ni recargo alguno de abonarse en ese plazo». El plazo y la exención de recargos son procedimentales y no se modelan; el importe a ingresar sí.",
+        "Art. 308.1.c) regla 4.ª, párrafo segundo: si la cotización provisional fue superior a la cuota de la base máxima del tramo, la Tesorería devuelve de oficio «antes del 30 de abril del ejercicio siguiente». El plazo entra como umbral documentado y no como cálculo: el módulo devuelve `refund_due` y el devengo del plazo es un hecho del llamador.",
+        "Art. 308.1.c) regla 4.ª, párrafo tercero: «las deudas generadas por las cuotas no ingresadas en período voluntario calculadas de acuerdo con las bases de cotización provisionales no serán objeto de devolución o modificación alguna». El módulo recibe el hecho `provisional_quota_paid_in_the_voluntary_period` y anula la devolución cuando la deuda no se ingresó en plazo.",
+        "Art. 308.1.c) regla 4.ª, párrafo cuarto: «En ningún caso serán objeto de devolución los recargos e intereses». Los recargos e intereses están fuera del alcance de la oleada y el módulo no los cuantifica; la regla solo se cita para que el importe devuelto no los incluya.",
+        "Art. 308.1.c) regla 5.ª: la base definitiva de quien no presentó la declaración del IRPF o no declaró ingresos en estimación directa es la base mínima de contingencias comunes del grupo 7 del Régimen General. La regla sustituye la base calculada y se publica como `minimum_base_of_group_7_applied` para que el test pueda comprobar la sustitución y no un simple suelo.",
+        "Art. 308.1.c) regla 6.ª: las modificaciones posteriores de los rendimientos por la Administración tributaria permiten solicitar la devolución de lo ingresado indebidamente y, si los rendimientos suben, se comunican a la Inspección. El módulo no modela el procedimiento; el efecto económico es el mismo cálculo de la regla 4.ª con los nuevos rendimientos y se documenta aquí para no duplicarlo.",
+        "Art. 308.1.c), párrafo final: remite a la disposición adicional primera del RDL 13/2022 para las bases a partir de 2032, que queda fuera del alcance del ejercicio 2026.",
+        "Fuera de alcance, con motivo: art. 309 (reconocimiento de una prestación antes de la regularización), art. 313 (pluriactividad) y los recargos e intereses de la Seguridad Social, que la instrucción de la oleada excluye expresamente."
+      ],
+      "catala_metadata": "declaration scope SsRetaDefinitiveContributionBase:\n  # Art. 308.1.c) reglas 3.ª y 5.ª: bases mensuales definitivas que resultan de distribuir\n  # proporcionalmente los rendimientos computables en el período a regularizar, y base mínima del\n  # grupo 7 del Régimen General cuando no se presentó la declaración del IRPF o no se declararon\n  # ingresos.\n  input annual_net_computable_income content money\n  input months_of_the_regularised_period content integer\n  input applicable_bracket content SsRetaBracket\n  input income_tax_return_filed_with_declared_income content boolean\n  input general_regime_group_7_minimum_base content money\n  internal proportional_definitive_base content money\n  output definitive_contribution_base content money\n  output minimum_base_of_group_7_applied content boolean\n\ndeclaration scope SsRetaAnnualRegularisation:\n  # Art. 308.1.c) reglas 3.ª, 4.ª y 6.ª: diferencia entre la cotización provisional y la cuota\n  # correspondiente a la base definitiva, con ingreso de la diferencia o devolución de oficio.\n  input provisional_contribution_base content money\n  input provisional_quota content money\n  input definitive_contribution_base content money\n  input contingency_rates content list of SsContingencyRate\n  input months_of_the_regularised_period content integer\n  input provisional_quota_paid_in_the_voluntary_period content boolean\n  internal definitive_monthly_quota content money\n  internal definitive_total_quota content money\n  output regularisation_difference content money\n  output amount_due content money\n  output refund_due content money",
+      "catala_metadata_sha256": "06b9a2696f78b476189573ae468c54e2e6fa8b453fc938c9d06977f1e8bc17ec"
+    },
+    {
+      "id": "W4-SS-06",
+      "wave": "4",
+      "batch": "W4-SS-C",
+      "depends_on": [
+        "W4-SS-04"
+      ],
+      "title": "RETA: cuota reducida por inicio de actividad (tarifa plana) y sus períodos",
+      "module_name": "Ss_reta_reduced_quota",
+      "module_header": "> Module Ss_reta_reduced_quota",
+      "target_file": "src/lgss/2026/ss_reta_reduced_quota.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_reta_reduced_quota.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_reta_reduced_quota_oracle.catala_en.md",
+      "articles": [
+        "LETA 38 ter",
+        "RDL 13/2022 DT 5.ª"
+      ],
+      "additional_articles": [
+        "LGSS 308.1.c)"
+      ],
+      "source_lines": {
+        "cuota_reducida_leta_38_ter": "sources/aux/2026/BOE-A-2007-13409.md:1049-1089",
+        "parrafo_introductorio_y_apartado_1_leta_38_ter": "sources/aux/2026/BOE-A-2007-13409.md:1051-1057",
+        "segundo_periodo_leta_38_ter_2": "sources/aux/2026/BOE-A-2007-13409.md:1059-1061",
+        "solicitud_y_renuncia_leta_38_ter_3": "sources/aux/2026/BOE-A-2007-13409.md:1063-1067",
+        "extincion_y_tres_anos_leta_38_ter_4": "sources/aux/2026/BOE-A-2007-13409.md:1069-1071",
+        "base_de_prestaciones_leta_38_ter_5": "sources/aux/2026/BOE-A-2007-13409.md:1073",
+        "regularizacion_leta_38_ter_6": "sources/aux/2026/BOE-A-2007-13409.md:1075-1081",
+        "discapacidad_violencia_y_terrorismo_leta_38_ter_10": "sources/aux/2026/BOE-A-2007-13409.md:1085",
+        "exclusion_de_familiares_leta_38_ter_11": "sources/aux/2026/BOE-A-2007-13409.md:1087",
+        "cuota_reducida_2023_2025_dt_5_rdl_13_2022": "sources/lgss_8_2015/2026/BOE-A-2022-12482.md:1523-1529"
+      },
+      "scopes": [
+        "SsRetaReducedQuotaEligibility",
+        "SsRetaReducedQuota"
+      ],
+      "boundary_thresholds": [
+        "dos años",
+        "tres años",
+        "12 meses naturales completos",
+        "24 meses naturales completos",
+        "36 meses naturales completos",
+        "mes vigesimoquinto",
+        "33 por ciento",
+        "salario mínimo interprofesional anual (parámetro del llamador)"
+      ],
+      "threshold_articles": {
+        "dos años": "art. 38 ter, párrafo introductorio: «que no hubieran estado en situación de alta en los dos años inmediatamente anteriores, a contar desde la fecha de efectos del alta»",
+        "tres años": "art. 38 ter.4, párrafo segundo: «El período de baja ... será de tres años cuando los trabajadores autónomos hubieran disfrutado de dichas reducciones en su anterior período de alta»",
+        "12 meses naturales completos": "art. 38 ter.1: «a contar desde la fecha de efectos del alta y durante los doce meses naturales completos siguientes»",
+        "24 meses naturales completos": "art. 38 ter.10: «los periodos de aplicación de la cuota reducida a que se refieren los apartados 1 y 2 serán, respectivamente, de 24 meses naturales completos»",
+        "36 meses naturales completos": "art. 38 ter.10: «y de 36 meses naturales completos»",
+        "mes vigesimoquinto": "disposición transitoria 5.ª del RDL 13/2022: «de 160 euros a partir del mes vigesimoquinto»",
+        "33 por ciento": "art. 38 ter.10: «tengan un grado de discapacidad igual o superior al 33 por ciento»",
+        "salario mínimo interprofesional anual (parámetro del llamador)": "art. 38 ter.2: «cuyos rendimientos económicos netos anuales ... sean inferiores al salario mínimo interprofesional anual»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "months_of_the_second_period_affected_by_reduction"
+      ],
+      "produces": [
+        {
+          "scope": "SsRetaReducedQuotaEligibility",
+          "name": "reduced_quota_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "SsRetaReducedQuotaEligibility",
+          "name": "required_absence_years",
+          "type": "integer"
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "monthly_quota",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "cessation_of_activity_and_training_contribution_due",
+          "type": "boolean"
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "contribution_base_for_benefits",
+          "type": "money"
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "regularisation_applies",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "annual_net_computable_income",
+          "type": "money",
+          "from": "W4-SS-03",
+          "from_scope": "SsRetaGenericExpenseDeduction",
+          "from_name": "net_computable_income",
+          "status": "linked",
+          "note": "Rendimientos económicos netos anuales «en los términos del artículo 308.1.c)», que el art. 38 ter.2 compara con el salario mínimo interprofesional anual."
+        },
+        {
+          "scope": "SsRetaReducedQuotaEligibility",
+          "name": "years_since_previous_registration",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: años transcurridos desde la baja anterior, para aplicar los dos años del párrafo introductorio o los tres del art. 38 ter.4."
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "annual_minimum_interprofessional_wage",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: salario mínimo interprofesional anual vigente en cada uno de los años que abarque el período. Se fija en el Real Decreto anual del SMI, que no está en sources/."
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "monthly_reduced_quota",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: cuantía mensual de la cuota reducida de 2026. La fijan el art. 38 ter.1, párrafo segundo, y la disposición transitoria 5.ª del RDL 13/2022, que solo fija 80 euros para 2023 a 2025; la de 2026 la establece la Ley de Presupuestos Generales del Estado, que no está en sources/."
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "monthly_reduced_quota_from_twenty_fifth_month",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: cuantía mensual aplicable a partir del mes vigesimoquinto en los supuestos del art. 38 ter.10 (disposición transitoria 5.ª del RDL 13/2022 para 2023-2025; Ley de Presupuestos para 2026)."
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "first_general_table_bracket_minimum_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mínima del tramo inferior de la tabla general, con la que el art. 38 ter.5 determina las prestaciones durante la cuota reducida."
+        },
+        {
+          "scope": "SsRetaReducedQuota",
+          "name": "months_of_the_second_period_affected_by_reduction",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: meses del segundo período afectados por la reducción, para la parte proporcional de los rendimientos del art. 38 ter.6, párrafo tercero. Divisor blindado: el módulo lo acota con `Integer.max of (months_of_the_second_period_affected_by_reduction, 1)`."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota reducida es un importe mensual que fija la Ley de Presupuestos Generales del Estado: no se calcula como producto de base por tipo y el módulo no la deriva, solo la publica (art. 38 ter.1, párrafo segundo).",
+        "La parte proporcional de los rendimientos del art. 38 ter.6 es una única división: se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1). Prohibido dividir `money` entre los meses.",
+        "La comparación con el salario mínimo interprofesional anual se hace entre dos importes en `money` y no con un porcentaje, así que no hay umbral desplazado por el redondeo (ADR 003 §3.b)."
+      ],
+      "notes": [
+        "Art. 38 ter, párrafo introductorio: la reducción alcanza a quien «causen alta inicial o que no hubieran estado en situación de alta en los dos años inmediatamente anteriores, a contar desde la fecha de efectos del alta». El módulo recibe `initial_registration` y `years_since_previous_registration` y publica `required_absence_years`, que es 2 en la regla general y 3 en el supuesto del apartado 4.",
+        "Art. 38 ter.1: la cuota reducida es una cuantía mensual que fija la Ley de Presupuestos Generales del Estado, y durante el primer período el trabajador queda «excepcionado de cotizar por cese de actividad y por formación profesional». Por eso la salida `cessation_of_activity_and_training_contribution_due` es `false` en el primer período y `true` fuera de él.",
+        "Art. 38 ter.2: el segundo período de doce meses exige que los rendimientos netos anuales sean inferiores al salario mínimo interprofesional anual y, «cuando este segundo periodo abarque parte de dos años naturales, el requisito ... se deberá cumplir en cada uno de ellos». El módulo recibe `second_period_spans_two_natural_years` y `prior_natural_year_income_below_interprofessional_wage` y exige las dos condiciones cuando el período parte el año natural.",
+        "Art. 38 ter.3: la reducción debe solicitarse en el alta y, para el segundo período, antes de su inicio, con declaración de previsión de rendimientos; el trabajador puede renunciar con efectos desde el día primero del mes siguiente. Los tres hechos entran como booleanos del llamador y el módulo no modela el acto administrativo.",
+        "Art. 38 ter.4: el derecho se extingue con la baja durante cualquiera de los períodos y el período de baja exigido pasa a tres años cuando el trabajador ya disfrutó las reducciones. Es el único lugar del precepto que fija el plazo de tres años y se modela en `required_absence_years`.",
+        "Art. 38 ter.5: durante la cuota reducida las prestaciones se determinan «con arreglo al importe de la base mínima del tramo inferior de la tabla general». El módulo publica `contribution_base_for_benefits` con ese importe, que es dato del llamador.",
+        "Art. 38 ter.6: la cuota reducida no es objeto de regularización durante el primer período; en el segundo, la regularización no se lleva a cabo si los rendimientos fueron inferiores al salario mínimo interprofesional anual en cada año, y si los superan en alguno, la cotización de ese año se regulariza tomando «la parte proporcional, de dichos rendimientos, correspondiente a los meses afectados por la reducción». `regularisation_applies` publica la conclusión y `months_of_the_second_period_affected_by_reduction` es el divisor de la parte proporcional.",
+        "Art. 38 ter.7 y 8: la reducción se mantiene aunque se empleen trabajadores por cuenta ajena y, agotado el período máximo, procede la cotización por todas las contingencias desde el día primero del mes siguiente. El segundo efecto se resuelve con el paso al período `OutsideReducedQuotaPeriod`, que devuelve la cotización ordinaria.",
+        "Art. 38 ter.9: la reducción se aplica también a los socios de sociedades de capital y a los socios trabajadores de cooperativas encuadrados en el RETA; no es una exclusión del autónomo societario y por eso `W4-SS-07` no la repite.",
+        "Art. 38 ter.10: con un grado de discapacidad igual o superior al 33 por ciento, o para las víctimas de violencia de género o de terrorismo, los períodos pasan a 24 y 36 meses naturales completos. El umbral del 33 por ciento es el del precepto y coincide en cifra, pero no en función, con los del art. 305.2.b) y del art. 308.1.c) 1.ª de la LGSS.",
+        "Art. 38 ter.11: la reducción no se aplica a los familiares del autónomo por consanguinidad o afinidad hasta el segundo grado, ni a los miembros de institutos de vida consagrada de la Iglesia Católica. Es una exclusión con `label` y `exception` propia, no una condición negativa sobre la regla general.",
+        "Disposición transitoria 5.ª del RDL 13/2022: fija la cuota reducida en 80 euros mensuales «durante el periodo comprendido entre los años 2023 y 2025» y 160 euros desde el mes vigesimoquinto en los supuestos del art. 38 ter.10, y añade que «a partir del año 2026, el importe de dichas cuotas será fijado por la Ley de Presupuestos Generales del Estado de cada ejercicio». Las cifras de 2023 a 2025 se excluyen citándolas y la de 2026 entra como parámetro del llamador; el módulo no contiene ningún importe de cuota.",
+        "Arts. 31, 31 bis, 32 y 32 bis LETA: la disposición transitoria 3.ª del RDL 13/2022 mantiene los beneficios anteriores a 1 de enero de 2023 hasta agotar sus períodos máximos y ancla sus referencias a la base mínima vigente a 31 de diciembre de 2022 (960,60 euros). Quedan fuera del alcance del ejercicio 2026 y el módulo no los modela.",
+        "Fuera de alcance, con motivo: art. 38 bis (bonificaciones por conciliación), art. 38 quater (reducciones para personas con discapacidad, víctimas de violencia de género y de terrorismo), art. 38 quinquies (trabajadores autónomos económicamente dependientes) y las bonificaciones y reducciones de la cuota por contratación, que no están en sources/."
+      ],
+      "catala_metadata": "declaration enumeration SsReducedQuotaPeriod:\n  # Art. 38 ter.1, 2 y 10: período de disfrute de la cuota reducida aplicable a la fecha de\n  # referencia.\n  -- FirstPeriod\n  -- SecondPeriod\n  -- OutsideReducedQuotaPeriod\n\ndeclaration scope SsRetaReducedQuotaEligibility:\n  # Art. 38 ter, párrafo introductorio y apartados 3, 4 y 11: alta inicial o ausencia de alta en\n  # los dos años inmediatamente anteriores, solicitud expresa en el alta, ausencia de alta durante\n  # el período exigido y exclusiones de los familiares hasta el segundo grado y de los miembros de\n  # institutos de vida consagrada.\n  input initial_registration content boolean\n  input years_since_previous_registration content integer\n  input requested_at_registration content boolean\n  input family_member_up_to_second_degree content boolean\n  input member_of_consecrated_life_institute content boolean\n  input previously_enjoyed_reductions content boolean\n  internal required_absence_years content integer\n  output reduced_quota_applies content boolean\n\ndeclaration scope SsRetaReducedQuota:\n  # Art. 38 ter.1, 2, 5, 6, 9 y 10: cuota reducida mensual, exención de la cotización por cese de\n  # actividad y formación profesional, base de cotización a efectos de prestaciones y alcance de la\n  # regularización del art. 308.1.c).\n  input registration_effective_date content date\n  input reference_date content date\n  input reduced_quota_applies content boolean\n  input severe_disability_gender_violence_or_terrorism_victim content boolean\n  input annual_net_computable_income content money\n  input annual_minimum_interprofessional_wage content money\n  input prior_natural_year_income_below_interprofessional_wage content boolean\n  input second_period_spans_two_natural_years content boolean\n  input monthly_reduced_quota content money\n  input monthly_reduced_quota_from_twenty_fifth_month content money\n  input first_general_table_bracket_minimum_base content money\n  input months_of_the_second_period_affected_by_reduction content integer\n  internal months_since_registration content integer\n  internal applicable_period content SsReducedQuotaPeriod\n  internal income_below_interprofessional_wage content boolean\n  output monthly_quota content money\n  output cessation_of_activity_and_training_contribution_due content boolean\n  output contribution_base_for_benefits content money\n  output regularisation_applies content boolean",
+      "catala_metadata_sha256": "0d094da1f49007393d926fad15308fbd957144650998229d95213a4cb30c15e1"
+    },
+    {
+      "id": "W4-SS-07",
+      "wave": "4",
+      "batch": "W4-SS-A",
+      "depends_on": [],
+      "title": "Autónomo societario: control efectivo, rendimientos computables y base mínima del grupo 7",
+      "module_name": "Ss_autonomo_societario",
+      "module_header": "> Module Ss_autonomo_societario",
+      "target_file": "src/lgss/2026/ss_autonomo_societario.catala_en.md",
+      "test_file": "src/lgss/tests/test_ss_autonomo_societario.catala_en.md",
+      "oracle_test_file": "src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md",
+      "articles": [
+        "LGSS 305.2.b)",
+        "LGSS 308.1.c), regla 1.ª, párrafo quinto"
+      ],
+      "additional_articles": [
+        "LGSS 308.1.a), regla 4.ª",
+        "LGSS 305.2.e)"
+      ],
+      "source_lines": {
+        "extension_art_305": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5557-5583",
+        "control_efectivo_art_305_2_b": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5561-5575",
+        "presuncion_tercera_y_cuarta_parte_art_305_2_b": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5569-5571",
+        "socios_de_sociedades_laborales_art_305_2_e": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5581",
+        "rendimientos_societarios_art_308_1_c_regla_1_parrafo_quinto": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5663",
+        "base_minima_grupo_7_art_308_1_a_regla_4": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5639-5641"
+      },
+      "scopes": [
+        "SsCorporateAutonomoControlTest",
+        "SsCorporateAutonomoComputableIncome",
+        "SsCorporateAutonomoContributionFloor"
+      ],
+      "boundary_thresholds": [
+        "50 por ciento",
+        "la tercera parte del capital social",
+        "la cuarta parte del capital social",
+        "33 por ciento",
+        "25 por ciento",
+        "90 días"
+      ],
+      "threshold_articles": {
+        "50 por ciento": "art. 305.2.b), párrafo segundo: «cuando las acciones o participaciones del trabajador supongan, al menos, la mitad del capital social»",
+        "la tercera parte del capital social": "art. 305.2.b), presunción 2.º: «Que su participación en el capital social sea igual o superior a la tercera parte del mismo»",
+        "la cuarta parte del capital social": "art. 305.2.b), presunción 3.º: «Que su participación en el capital social sea igual o superior a la cuarta parte del mismo, si tiene atribuidas funciones de dirección y gerencia»",
+        "33 por ciento": "art. 308.1.c) regla 1.ª, párrafo quinto: «una participación igual o superior al 33 % del capital social»",
+        "25 por ciento": "art. 308.1.c) regla 1.ª, párrafo quinto: «teniendo la condición de administrador, una participación igual o superior al 25 %»",
+        "90 días": "art. 308.1.a) regla 4.ª: «bastará con haber figurado noventa días en alta en este régimen especial»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "SsCorporateAutonomoControlTest",
+          "name": "compulsorily_included_in_reta",
+          "type": "boolean"
+        },
+        {
+          "scope": "SsCorporateAutonomoComputableIncome",
+          "name": "computable_income",
+          "type": "money"
+        },
+        {
+          "scope": "SsCorporateAutonomoContributionFloor",
+          "name": "minimum_contribution_base",
+          "type": "money"
+        },
+        {
+          "scope": "SsCorporateAutonomoContributionFloor",
+          "name": "definitive_base_floored_at_group_7",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "SsCorporateAutonomoComputableIncome",
+          "name": "equity_profit_distributions",
+          "type": "money",
+          "from": "W1-05",
+          "from_scope": "MovableCapitalIncome",
+          "from_name": "gross_movable_capital_income",
+          "status": "linked",
+          "note": "Rendimientos íntegros derivados de la participación en los fondos propios de la entidad, que el IRPF califica como rendimientos del capital mobiliario; el art. 308.1.c) regla 1.ª, párrafo quinto, los suma al rendimiento computable del autónomo societario."
+        },
+        {
+          "scope": "SsCorporateAutonomoControlTest",
+          "name": "capital_share",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: porcentaje de participación en el capital social a la fecha de devengo del Impuesto sobre Sociedades."
+        },
+        {
+          "scope": "SsCorporateAutonomoControlTest",
+          "name": "family_holds_at_least_half_of_the_capital",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: hecho de la presunción 1.º del art. 305.2.b) (al menos la mitad del capital distribuido entre socios convivientes unidos por vínculo conyugal o de parentesco hasta el segundo grado)."
+        },
+        {
+          "scope": "SsCorporateAutonomoControlTest",
+          "name": "administration_proves_effective_control",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «la Administración podrá demostrar, por cualquier medio de prueba, que el trabajador dispone del control efectivo de la sociedad» (art. 305.2.b), párrafo final)."
+        },
+        {
+          "scope": "SsCorporateAutonomoComputableIncome",
+          "name": "work_income_from_the_entity",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: rendimientos de trabajo derivados de su actividad en la entidad, que el párrafo quinto suma a los rendimientos de la participación."
+        },
+        {
+          "scope": "SsCorporateAutonomoContributionFloor",
+          "name": "general_regime_group_7_minimum_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base mínima de contingencias comunes del grupo 7 del Régimen General, que fija la Ley de Presupuestos Generales del Estado (art. 308.1.a) regla 4.ª)."
+        },
+        {
+          "scope": "SsCorporateAutonomoContributionFloor",
+          "name": "chosen_contribution_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: base de cotización mensual elegida dentro del tramo, antes de aplicar la cota del grupo 7."
+        },
+        {
+          "scope": "SsCorporateAutonomoContributionFloor",
+          "name": "days_registered_in_special_regime",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días en alta en el régimen especial durante el período a regularizar, que la regla 4.ª exige para la base mínima del grupo 7."
+        }
+      ],
+      "rounding_notes": [
+        "Los porcentajes de participación son tipos y se comparan en `decimal`, nunca en `money`, para no desplazar el umbral en un céntimo (ADR 003 §3.a y §3.e.2).",
+        "Los rendimientos computables son una suma de importes que se liquidan: se acumulan en `money` sin fracciones de céntimo (ADR 003 §3.b).",
+        "La cota de la base mínima del grupo 7 es una comparación entre importes en `money`; el resultado es la base que se paga, no un tipo."
+      ],
+      "notes": [
+        "Art. 305.2.b), párrafo primero: quedan comprendidos en el RETA «quienes ejerzan las funciones de dirección y gerencia que conlleva el desempeño del cargo de consejero o administrador, o presten otros servicios para una sociedad de capital, a título lucrativo y de forma habitual, personal y directa, siempre que posean el control efectivo, directo o indirecto, de aquella», y se entiende que concurre «cuando las acciones o participaciones del trabajador supongan, al menos, la mitad del capital social».",
+        "Art. 305.2.b), presunciones 1.º a 3.º: la mitad del capital distribuido entre socios convivientes unidos por vínculo conyugal o de parentesco hasta el segundo grado; la participación igual o superior a la tercera parte; y la igual o superior a la cuarta parte cuando se tienen atribuidas funciones de dirección y gerencia. Las tres se modelan en `SsCorporateAutonomoControlTest` y la tercera exige además las funciones, que es una condición del propio precepto y no una excepción de modelado.",
+        "Art. 305.2.b), párrafo final: fuera de las presunciones, la Administración puede demostrar el control efectivo por cualquier medio de prueba. Entra como el booleano `administration_proves_effective_control` porque la prueba no es calculable.",
+        "Art. 308.1.c) regla 1.ª, párrafo quinto: para los autónomos del art. 305.2.b) «se computarán ... la totalidad de los rendimientos íntegros, dinerarios o en especie, derivados de la participación en los fondos propios de aquellas entidades en las que reúna, en la fecha de devengo del Impuesto sobre Sociedades, una participación igual o superior al 33 % del capital social o teniendo la condición de administrador, una participación igual o superior al 25 %, así como la totalidad de los rendimientos de trabajo derivados de su actividad en dichas entidades». Los dos porcentajes son del precepto y difieren de los del art. 305.2.b) (la mitad, la tercera parte y la cuarta parte): el 33 por ciento del art. 308.1.c) no es la tercera parte, y la diferencia entre ambos se resuelve en el ADR 016 §8, no con una condición negativa en el módulo.",
+        "Art. 308.1.c) regla 1.ª, párrafo quinto: el precepto computa los rendimientos de la participación y los de trabajo «de manera adicional a los rendimientos que pudieran obtener de su propia actividad económica»; la suma con los de la actividad se hace en `W4-SS-03`, que recibe este `computable_income` como uno más de sus componentes, y el módulo no lo agrega dos veces.",
+        "Art. 308.1.a) regla 4.ª: los autónomos de las letras b) y e) del art. 305.2 no pueden elegir una base inferior a la base mínima de contingencias comunes del grupo 7 del Régimen General, con el requisito de noventa días en alta. `SsCorporateAutonomoContributionFloor` publica la cota y la base ya elevada, para que el llamador de `W4-SS-04` no tenga que repetir el umbral.",
+        "Art. 305.2.e): los socios trabajadores de las sociedades laborales con participación del 50 por ciento junto con cónyuge y parientes hasta el segundo grado quedan comprendidos en el RETA; se cita y no se modela como scope propio porque su control es una única comparación con el 50 por ciento que ya resuelve `SsCorporateAutonomoControlTest` con `capital_share` y `family_holds_at_least_half_of_the_capital`.",
+        "Art. 305.1 y 305.2.a), c), d), f) y g): la definición general del trabajador por cuenta propia, el Sistema Especial para Trabajadores por Cuenta Propia Agrarios, los socios industriales, los comuneros, los autónomos económicamente dependientes y los colegiados se citan como hechos del llamador; el módulo no clasifica el régimen de encuadramiento, solo el del socio de sociedad de capital.",
+        "Fuera de alcance, con motivo: el régimen de los socios de cooperativas (Ley 20/1990 y DA 4.ª del RDL 13/2022), la cotización de los miembros de institutos de vida consagrada (DA 2.ª del RDL 13/2022) y la retribución del administrador como rendimiento del trabajo o de actividades económicas (arts. 17.2.e) y 27.2 LIRPF), que es materia de otra oleada."
+      ],
+      "catala_metadata": "declaration scope SsCorporateAutonomoControlTest:\n  # Art. 305.2.b): inclusión en el régimen especial de quien ejerce funciones de dirección y\n  # gerencia o presta otros servicios a una sociedad de capital con control efectivo, directo o\n  # indirecto, con la presunción de la mitad del capital, de la tercera parte o de la cuarta parte\n  # cuando desempeña funciones de dirección y gerencia.\n  input capital_share content decimal\n  input performs_direction_and_management_functions content boolean\n  input family_holds_at_least_half_of_the_capital content boolean\n  input administration_proves_effective_control content boolean\n  output compulsorily_included_in_reta content boolean\n\ndeclaration scope SsCorporateAutonomoComputableIncome:\n  # Art. 308.1.c) regla 1.ª, párrafo quinto: rendimientos íntegros derivados de la participación en\n  # los fondos propios de la entidad (participación igual o superior al 33 por ciento del capital\n  # social o, con la condición de administrador, igual o superior al 25 por ciento) y rendimientos\n  # de trabajo derivados de su actividad en la entidad.\n  input capital_share content decimal\n  input is_director content boolean\n  input equity_profit_distributions content money\n  input work_income_from_the_entity content money\n  internal participation_threshold_met content boolean\n  output computable_income content money\n\ndeclaration scope SsCorporateAutonomoContributionFloor:\n  # Art. 308.1.a) regla 4.ª: base mínima de cotización del grupo 7 del Régimen General para los\n  # autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en alta en el\n  # período a regularizar.\n  input general_regime_group_7_minimum_base content money\n  input days_registered_in_special_regime content integer\n  input chosen_contribution_base content money\n  output minimum_contribution_base content money\n  output definitive_base_floored_at_group_7 content money",
+      "catala_metadata_sha256": "2cdb405dc982c6127a6dfc87ac2a4ddd39b6c07062bd52a3586eff678c2a646d"
+    }
+  ]
+}

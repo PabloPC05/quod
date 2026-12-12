@@ -506,3 +506,17 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 | W4-PF-04 | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` | `pendiente` |
 | W4-PF-05 | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | `pendiente` |
 | W4-PF-06 | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | `pendiente` |
+
+## Oleada 4A — Cotizaciones a la Seguridad Social (spec congelada, sin módulo)
+
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `fb793cbaae2b4697f7e1bc2213d18f6aa0a3050f11cd9180edf402520f057895`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `pendiente` |
+| W4-SS-02 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | `pendiente` |
+| W4-SS-03 | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | `pendiente` |
+| W4-SS-04 | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | `pendiente` |
+| W4-SS-05 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | `pendiente` |
+| W4-SS-06 | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | `pendiente` |
+| W4-SS-07 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | `pendiente` |

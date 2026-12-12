@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W4-SS-04",
+  "role": "planner",
+  "module": "Ss_reta_contribution",
+  "thresholds_verified": [
+    "$0",
+    "90 días",
+    "base mínima del grupo 7 del Régimen General (parámetro del llamador)",
+    "base mínima del tramo 1 de la tabla general (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "LGSS 308.1, párrafo tercero",
+      "summary": "La tabla general y la reducida entran como listas de `SsRetaBracket` del llamador: la LPGE de 2026 no está en sources/ y el módulo no contiene ninguna cifra de tramo.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.a) reglas 1.ª y 2.ª",
+      "summary": "El tramo se asigna con `rendimiento <= bracket_ceiling` y `bracket_ceiling` es `optional of money` con `Absent` para el tramo abierto: es la desigualdad que escribe la tabla y el límite pertenece al tramo inferior.",
+      "adr": "003"
+    },
+    {
+      "article": "LGSS 308.1.a) regla 4.ª",
+      "summary": "La base mínima del grupo 7 entra como parámetro del llamador y no se deriva del salario mínimo, porque la LPGE puede fijarla con una cuantía propia.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.a) regla 4.ª y 308.1.c) regla 2.ª",
+      "summary": "El umbral de los noventa días es el mismo en los dos preceptos y se modela con la misma lectura de suficiencia.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 308.1.b)",
+      "summary": "La cuota mensual consume el tipo `SsContingencyRate` de `W4-SS-02` como entrada, no con `> Using`, para no duplicar el tipo.",
+      "adr": "016"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LGSS 308.1.a) regla 5.ª",
+      "summary": "La salvedad de que la Inspección haya fijado otra base superior en las altas de oficio entra como base elegida del llamador y el módulo no puede distinguirla de una elección del trabajador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core sobre la catala-metadata congelada de la oleada (Catala 1.3.2, fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
