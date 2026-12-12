@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W4-PF-02",
+  "role": "oracle",
+  "module": "Pf_urban_lease_withholding",
+  "thresholds_verified": [
+    "19 %",
+    "$900.00",
+    "60 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "100",
+      "summary": "La retención es un único producto `money × decimal` con un solo redondeo al céntimo: base = los «conceptos que se satisfagan al arrendador, excluido el IVA» (importe que entrega el llamador ya depurado) y tipo = `withholding_rate`. Valores fijados a mano: 1.500,00 × 0,19 = 285,00; 1.234,57 × 0,19 = 234,5683 → 234,57; 2.345,67 × 0,19 = 445,6773 → 445,68; 3.000,00 × 0,19 = 570,00; 2.000,00 × 0,19 = 380,00. El caso de 1.234,57 separa redondear (234,57) de truncar (234,56).",
+      "adr": "003"
+    },
+    {
+      "article": "100",
+      "summary": "El 19 % del art. 100 RIRPF y del art. 101.8 LIRPF no se reconstruye en este módulo: llega como `withholding_rate` de `Withholdings.FixedWithholdings` (W1-18), que ya lo fija para `UrbanPropertyLease`. Los tests lo prueban con los literales exactos de los dos umbrales porcentuales del backlog: `19%` (0,19) y `7.6%` (19 % × 40 %, la reducción del 60 %).",
+      "adr": null
+    },
+    {
+      "article": "100",
+      "summary": "La reducción del 60 % de Ceuta y Melilla se comprueba con el tipo ya reducido: 1.000,00 × 0,076 = 76,00 y 1.234,57 × 0,076 = 93,82732 → 93,83. Un módulo que rebajara otra vez el tipo que recibe daría 30,40 y 37,53 en esos dos casos.",
+      "adr": null
+    },
+    {
+      "article": "75.3.g).2.º",
+      "summary": "«No superen los 900 euros anuales» es `<= $900.00` (ADR 003 §1.1), contrato que el backlog fija en sus `rounding_notes`. Frontera completa con base 3.000,00 y tipo del 19 %: renta 899,99 → excluido, 0,00; renta 900,00 → excluido, 0,00; renta 900,01 → no excluido, 570,00.",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.g)",
+      "summary": "La letra g) enumera tres supuestos del mismo rango («en los siguientes supuestos») sin jerarquía ni prelación: las tres consecuencias son la misma (no hay obligación de retener) y las tres pueden concurrir. Se prueban cada uno aislado, las tres parejas y los tres a la vez, todos con `retention_required = false` y `withholding_amount = $0.00`, más el caso de control en que no concurre ninguno (2.000,00 → 380,00). Un modelo que las encadenara con `label`/`exception` en vez de con una sola condición positiva haría saltar `Conflict` en los casos de concurrencia.",
+      "adr": "003"
+    },
+    {
+      "article": "75.2.a)",
+      "summary": "La sujeción no depende de la calificación de la renta ni del signo del importe: el módulo no recibe ninguna clase de renta y la renta «se entenderán realizadas también al subarrendamiento». Por eso el caso de base negativa sigue sujeto (§7.2 del fichero de tests) y la misma tabla de casos vale para vivienda, local y plaza de garaje.",
+      "adr": null
+    },
+    {
+      "article": "75.3.g).3.º",
+      "summary": "La comprobación de la cuota del grupo 861 exige aplicar las Tarifas del IAE (Real Decreto Legislativo 1175/1990), que no están en `sources/`: llega como hecho del pagador en `landlord_activity_under_group_861_with_non_zero_quota` y el módulo no lo recalcula (ADR 003 §4.2). El test solo fija la consecuencia: si es cierto, no hay retención.",
+      "adr": "003"
+    },
+    {
+      "article": "75.3.g).2.º",
+      "summary": "Clase `negative_money` con dos literales negativos: en la renta anual (`-$1,234.56`, que satisface la comparación numérica con el umbral y activa la exclusión, §7.1) y en la base (`-$1,500.00`, que deja la renta sujeta, §7.2). El ticket no declara `zero_divisor`, `empty_and_singleton_list` ni `boundary_dates`: el scope no divide, ni recibe listas, ni fechas.",
+      "adr": null
+    },
+    {
+      "article": "100",
+      "summary": "No hay escala que probar en este ticket: la retención es un único producto con tres condiciones de hecho, sin tramos ni columna «Cuota íntegra». El umbral `$0` se prueba en `$0.00` (importe 0,00) y en `$0.01` (0,01 × 0,19 = 0,0019 → 0,00), que es el punto inferior que admite una base.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "100",
+      "summary": "La spec congelada no dice qué vale `withholding_base` cuando el art. 75.3.g) excluye la obligación de retener: puede ser la base sobre la que se habría practicado la retención (el importe recibido) o cero, porque no hay retención que practicar. Los tests afirman `withholding_base` solo en los casos sujetos, donde las dos lecturas coinciden, y no lo afirman en los excluidos para no convertir una ambigüedad de contrato en un fallo; si el Coder elige una de las dos lecturas, la auditoría streaming debe fijarla en el `rounding_notes` o en la `catala-metadata` del ticket.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "100",
+      "summary": "Ni el art. 100 RIRPF ni la spec dicen qué importe resulta de una base negativa. Los tests afirman que la renta sigue sujeta (§7.2) pero no afirman `withholding_amount`: un pago a cuenta negativo no tiene encaje legal, y acotar en $0 sería una interpretación (ADR 003 §4.1 la fija para las deducciones en cuota, no para las retenciones). Falta que la spec decida entre conservar el signo, acotar en $0 o declarar la entrada fuera de dominio.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "101.8",
+      "summary": "El backlog declara `withholding_rate` como consumido de W1-18 (`FixedWithholdings`), pero el `produces` de la Oleada 1 solo declara `withholding_amount` e `installment_payment` para ese scope: el contrato de interfaz está roto y el Integrador tiene que ampliarlo o cablear el `output`. Mientras no se cierre, este módulo recibe por `input` un tipo que ningún `produces` publicado entrega.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75.3.g)",
+      "summary": "El reparto entre este ticket y W1-18 deja el 19 % y el 60 % fuera de `sources/` de este módulo: si W1-18 no aplica la reducción de Ceuta y Melilla a `UrbanPropertyLease` (su `WithholdingIncomeClass` sí la marca como reducible), el importe del Modelo 115 saldría un 60 % más alto sin que ningún test de este ticket lo detecte, porque aquí el tipo es una entrada. Conviene un caso de cruce en la auditoría que verifique `0.076` extremo a extremo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "75.3.g).3.º",
+      "summary": "El texto exige que el arrendador acredite frente al arrendatario el cumplimiento del requisito del grupo 861 «en los términos que establezca el Ministro de Economía y Hacienda». Esa Orden no está en `sources/` y el ticket la reduce a un booleano del pagador; queda constancia documental de que la acreditación no se modela.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Pf_urban_lease_withholding (no ejecutado: el brief del Oracle no lo usa como criterio de entrega, el módulo es un esqueleto sin lógica y el cruce contra la implementación lo hace la auditoría streaming, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
