@@ -187,23 +187,26 @@ El art. 15.3 fija las consecuencias, y solo para el conflicto declarado:
   o propios o eliminando las ventajas fiscales obtenidas».
 - `late_payment_interest_liquidated = true`: «**y se liquidarán intereses de demora**». El precepto
   no lo condiciona a nada más.
-- `penalty_requires_article_206_bis = true` en **todos** los casos, declarado el conflicto o no: el
-  art. 15.3 no menciona ninguna sanción, así que la única vía sancionadora es el art. 206 bis, que
-  este ticket no modela. Es una salida constante, y se comprueba tanto en los casos con conflicto
-  como en los que no lo hay.
+- `penalty_requires_article_206_bis = true` **solo** cuando el conflicto se declara (C5, C6 y C7).
+  El art. 15.3 no menciona ninguna sanción: exige el tributo por los actos usuales y liquida
+  intereses, y nada más. El título sancionador del conflicto es el art. 206 bis, que modela
+  `W6-SAN-06`, así que la cuestión «¿hace falta el art. 206 bis para sancionar?» solo se plantea
+  cuando el art. 15 ha producido la liquidación que puede sancionarse. Sin conflicto declarado
+  (C1, C2, C3, C4, C8, C9 y C10) no hay sanción que exigir y la salida es `false`: afirmar ahí la
+  necesidad del art. 206 bis sería predicar una necesidad de algo que no existe.
 
 | Caso | Evitación | Minoración | a) artificioso | b) sin efectos | Informe 15.2 | Declarado | Régimen | Tributo por actos usuales | Intereses | Sanción vía 206 bis |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :---: | :---: |
-| `C1` | `false` | `false` | `false` | `false` | `false` | `false` | — | `false` | `false` | `true` |
-| `C2` | `true` | `false` | `false` | `false` | `false` | `false` | — | `false` | `false` | `true` |
-| `C3` | `false` | `true` | `false` | `false` | `false` | `false` | — | `false` | `false` | `true` |
-| `C4` | `true` | `false` | `true` | `true` | `false` | `false` | — | `false` | `false` | `true` |
+| `C1` | `false` | `false` | `false` | `false` | `false` | `false` | — | `false` | `false` | `false` |
+| `C2` | `true` | `false` | `false` | `false` | `false` | `false` | — | `false` | `false` | `false` |
+| `C3` | `false` | `true` | `false` | `false` | `false` | `false` | — | `false` | `false` | `false` |
+| `C4` | `true` | `false` | `true` | `true` | `false` | `false` | — | `false` | `false` | `false` |
 | `C5` | `true` | `false` | `true` | `true` | `true` | `true` | `UsualOrProperActs` | `true` | `true` | `true` |
 | `C6` | `false` | `true` | `true` | `true` | `true` | `true` | `UsualOrProperActs` | `true` | `true` | `true` |
 | `C7` | `true` | `true` | `true` | `true` | `true` | `true` | `UsualOrProperActs` | `true` | `true` | `true` |
-| `C8` | `true` | `true` | `false` | `true` | `true` | `false` | — | `false` | `false` | `true` |
-| `C9` | `true` | `true` | `true` | `false` | `true` | `false` | — | `false` | `false` | `true` |
-| `C10` | `false` | `false` | `true` | `true` | `true` | `false` | — | `false` | `false` | `true` |
+| `C8` | `true` | `true` | `false` | `true` | `true` | `false` | — | `false` | `false` | `false` |
+| `C9` | `true` | `true` | `true` | `false` | `true` | `false` | — | `false` | `false` | `false` |
+| `C10` | `false` | `false` | `true` | `true` | `true` | `false` | — | `false` | `false` | `false` |
 
 Cada renglón se deduce del texto, no de los demás:
 
@@ -219,6 +222,12 @@ Cada renglón se deduce del texto, no de los demás:
 - **C9**: falta la circunstancia b): hay efectos relevantes distintos del ahorro fiscal.
 - **C10**: están las dos circunstancias y el informe, pero no hay ninguna rama del supuesto: sin
   evitación ni minoración no hay conflicto, porque el supuesto no es una circunstancia más.
+- **Sanción en C1 a C4 y C8 a C10**: el art. 15 no llega a declarar conflicto, así que no hay
+  liquidación del apartado 3 que pueda sancionarse y `penalty_requires_article_206_bis` vale
+  `false`. La columna «Sanción vía 206 bis» no mide si existe una sanción, sino si para imponerla
+  hay que pasar por el art. 206 bis: sin conflicto declarado no hay nada que imponer. Los tres
+  casos con conflicto (C5, C6 y C7) sí llevan el art. 206 bis como único título sancionador
+  posible, porque el art. 15.3 no tipifica ninguna infracción.
 
 El régimen `UsualOrProperActs` se afirma solo en los tres casos en que el art. 15.3 se aplica; en los
 casos sin conflicto el precepto no dice qué régimen queda y este fichero no lo inventa (queda como
@@ -275,7 +284,7 @@ scope Test_W6SAN01_Conflict_No_Requirements_Met:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 
 scope Test_W6SAN01_Conflict_Avoided_Taxable_Event_Only:
   # C2: rama del supuesto («se evite … el hecho imponible») sin las circunstancias a) y b).
@@ -287,7 +296,7 @@ scope Test_W6SAN01_Conflict_Avoided_Taxable_Event_Only:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 
 scope Test_W6SAN01_Conflict_Reduced_Base_Only:
   # C3: rama del supuesto («se minore la base o la deuda») sin las circunstancias.
@@ -299,7 +308,7 @@ scope Test_W6SAN01_Conflict_Reduced_Base_Only:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 
 scope Test_W6SAN01_Conflict_Requirements_Met_Without_Advisory_Report:
   # C4: supuesto y circunstancias concurren, pero falta el informe previo del art. 15.2, que
@@ -312,7 +321,7 @@ scope Test_W6SAN01_Conflict_Requirements_Met_Without_Advisory_Report:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 
 scope Test_W6SAN01_Conflict_Avoided_Taxable_Event_Declared:
   # C5: el caso completo del art. 15.1 por la rama de la evitación del hecho imponible.
@@ -363,7 +372,7 @@ scope Test_W6SAN01_Conflict_Acts_Not_Artificial:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 
 scope Test_W6SAN01_Conflict_Relevant_Effects_Exist:
   # C9: falta la circunstancia b) del art. 15.1: la utilización sí produce efectos relevantes
@@ -376,7 +385,7 @@ scope Test_W6SAN01_Conflict_Relevant_Effects_Exist:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 
 scope Test_W6SAN01_Conflict_Circumstances_Without_Limb:
   # C10: hay circunstancias a) y b) y hay informe, pero no se evita el hecho imponible ni se
@@ -389,7 +398,7 @@ scope Test_W6SAN01_Conflict_Circumstances_Without_Limb:
   assertion result.conflict_in_norm_application_declared = false
   assertion result.tax_charged_under_usual_or_proper_acts = false
   assertion result.late_payment_interest_liquidated = false
-  assertion result.penalty_requires_article_206_bis = true
+  assertion result.penalty_requires_article_206_bis = false
 ```
 
 ## 4. `LgtSimulation` — art. 16: el hecho imponible es el acto efectivamente realizado
