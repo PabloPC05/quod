@@ -401,3 +401,15 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 | W5-ISD-GA-04 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `pendiente` |
 | W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `pendiente` |
+
+## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
+
+Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madrid.json` (spec del Planner, huella `0751b3fdd1d6c9f6ca477403e15c2350700c6d4cee55325a4cc5d04b41ec562f`) y las decisiones de modelado en `docs/ADR/021-dudas-planner-isd-madrid.md`. Se encadenan con los mismos `scope` estatales que la capa de Galicia (`isd_donaciones.json`). Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W5-ISD-MD-01 | `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` | `pendiente` |
+| W5-ISD-MD-02 | `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` | `pendiente` |
+| W5-ISD-MD-03 | `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` | `pendiente` |
+| W5-ISD-MD-04 | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` | `pendiente` |
+| W5-ISD-MD-05 | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` | `pendiente` |

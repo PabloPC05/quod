@@ -1,0 +1,1361 @@
+{
+  "wave": "5",
+  "tax": "ISD",
+  "source_norm": "CCAA_MADRID",
+  "identifier": "isd_donaciones_madrid",
+  "norm_ids": [
+    "CCAA_MADRID",
+    "ISD_29_1987",
+    "LEY_22_2009_FINANCIACION_CCAA",
+    "LIRPF_35_2006"
+  ],
+  "source": {
+    "local_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+    "boe_id": "BOCM-m-2010-90068",
+    "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+    "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5",
+    "tax_year": 2026,
+    "title": "Decreto Legislativo 1/2010, de 21 de octubre, del Consejo de Gobierno, por el que se aprueba el Texto Refundido de las Disposiciones Legales de la Comunidad de Madrid en materia de tributos cedidos por el Estado",
+    "source_effective_date": "2026-07-11",
+    "companion_sources": [
+      {
+        "norm_id": "ISD_29_1987",
+        "local_path": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+        "boe_id": "BOE-A-1987-28141",
+        "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+        "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+        "reason": "Arts. 9, 20, 21 y 22: hecho imponible, base imponible, base liquidable, grupos de parentesco del art. 20.2.a) y la tarifa y los coeficientes estatales con los que se contrastan los del art. 23 y el art. 24 de Madrid. La remisión de los arts. 21.1 y 22.1 a la competencia autonómica es la que el texto madrileño ejerce."
+      },
+      {
+        "norm_id": "LEY_22_2009_FINANCIACION_CCAA",
+        "local_path": "sources/aux/2026/BOE-A-2009-20375.md",
+        "boe_id": "BOE-A-2009-20375",
+        "commit": "52f471acaaa29b4edb7a2f2d197186acfdeebf6e",
+        "sha256": "b9eebc93e7446148ad837859e21d08c3ff0ae638905a14d4d1e72f4940a39edf",
+        "reason": "Art. 48: alcance de las competencias normativas autonómicas sobre el ISD y regla de ordenación entre reducciones propias, mejoras de una estatal y deducciones y bonificaciones autonómicas (norma a la que remiten los arts. 20.1, 21.1 y 22.1 del ISD en su redacción vigente)."
+      }
+    ],
+    "not_fixed_sources": [
+      {
+        "norm_id": "LEY_19_1991_PATRIMONIO",
+        "reason": "Art. 11 (valor neto de los bienes afectos a la actividad), art. 12 (bienes a los que se refiere la justificación del origen de los fondos) y art. 4.Ocho (exención de la empresa familiar): sus requisitos entran como hechos e importes del llamador y no se reproduce ninguna cifra."
+      },
+      {
+        "norm_id": "LEY_11_2001_UNIONES_DE_HECHO_MADRID",
+        "reason": "El art. 26.1 remite a los requisitos y a la inscripción de la Ley 11/2001, de 19 de diciembre, de Uniones de Hecho de la Comunidad de Madrid: el cumplimiento y la inscripción entran como hecho acreditado."
+      }
+    ]
+  },
+  "planner_freeze": {
+    "catala_metadata": "# Art. 26 del Decreto Legislativo 1/2010 (Madrid): uniones de hecho y menores acogidos o\n# tutelados. La asimilación no crea un grupo nuevo: reasigna el grupo del art. 20.2.a) de la\n# Ley 29/1987 con el que el donatario entra en el capítulo III madrileño, y alimenta tanto las\n# reducciones de los arts. 22 y 22 bis como la tabla de coeficientes del art. 24.\ndeclaration scope IsdMadridRelationshipAssimilation:\n  # Art. 26.1: «se asimilarán a cónyuges los miembros de uniones de hecho que cumplan los\n  # requisitos establecidos en la Ley 11/2001, de 19 de diciembre, de Uniones de Hecho de la\n  # Comunidad de Madrid y se encuentren inscritas en el Registro de Uniones de Hecho de la\n  # Comunidad de Madrid o en registros análogos existentes en otras Administraciones públicas».\n  input registered_de_fact_union_with_donor content boolean\n  # Art. 26.2: «se asimilan a descendientes y adoptados a los menores vinculados al transmitente\n  # por razón de tutela o acogimiento familiar en los términos previstos en la legislación civil\n  # aplicable».\n  input minor_under_guardianship_or_foster_care content boolean\n  # Art. 20.2.a) de la Ley 29/1987: el grupo I alcanza a los descendientes y adoptados menores de\n  # veintiún años y el grupo II a los de veintiuno o más; la edad cumplida del donatario a la\n  # fecha de la donación es un dato del llamador (ADR 002).\n  input donee_completed_age content integer\n  # Art. 20.2.a) de la Ley 29/1987: encuadramiento que resulta del parentesco acreditado antes de\n  # la asimilación del art. 26. Es un hecho del llamador y el *scope* no lo deduce (ADR 012 §8).\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  internal assimilated_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  output effective_relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  output assimilation_applied content boolean\n\n# Art. 22 bis del Decreto Legislativo 1/2010 (Madrid): reducción propia del 100 por cien de las\n# donaciones en metálico destinadas a vivienda habitual, a acciones o participaciones del art. 15\n# o a una actividad económica del donatario, con el límite de 250.000 euros. Es reducción propia\n# de la Comunidad en el sentido del art. 48.1.a) de la Ley 22/2009: se aplica después de las\n# estatales y no sustituye a ninguna, y se declara con el título que le da el propio texto.\ndeclaration scope IsdMadridCashDonationReduction:\n  # Art. 22 bis.Uno: «una reducción del 100 por cien de la donación recibida, con el límite máximo\n  # de 250.000 euros». El importe donado es el valor de los bienes adquiridos del art. 9.1.b) de\n  # la Ley 29/1987, que la donación en metálico no minora con cargas ni deudas.\n  input donation_amount content money\n  # Art. 22 bis.Uno: «en las que el donatario esté incluido en los grupos I o II de parentesco de\n  # los previstos en el artículo 20.2.a) [...] o sea un colateral de segundo grado por\n  # consanguinidad del donante». El colateral de segundo grado es un grupo III del art. 20.2.a):\n  # el texto lo admite por su grado y no por su grupo, y por eso entra como hecho aparte.\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input donee_is_second_degree_collateral_by_consanguinity content boolean\n  # Art. 22 bis.Uno, párrafo segundo: «se computarán todas las donaciones efectuadas por el mismo\n  # donante al mismo donatario en los tres años anteriores al momento del devengo [...] de forma\n  # que no podrá superarse el límite de reducción establecido por el conjunto de todas las\n  # donaciones computables».\n  input previous_reductions_to_same_donee_amount content money\n  # Art. 22 bis.Dos: el importe donado debe destinarse «en el plazo de un año desde la donación» a\n  # la adquisición de vivienda habitual, de acciones y participaciones del art. 15 o de bienes,\n  # servicios y derechos afectos a una empresa individual o negocio profesional del donatario.\n  input donation_destined_to_eligible_purpose_within_one_year content boolean\n  # Art. 22 bis.Tres: «en el documento en que se formalice la donación deberá manifestarse el\n  # destino de las cantidades donadas», y la donación debe formalizarse en documento público\n  # cuando su base imponible supere 10.000 euros.\n  input destination_manifested_in_donation_deed content boolean\n  input donation_formalized_in_public_deed content boolean\n  # Art. 22 bis.Tres, párrafo tercero: «no será aplicable la reducción cuando la formalización en\n  # documento público se realice con posterioridad a la finalización del correspondiente periodo\n  # voluntario de declaración».\n  input public_deed_formalized_after_voluntary_period content boolean\n  internal eligible_donee content boolean\n  internal formal_requirements_met content boolean\n  internal reduction_headroom content money\n  output cash_donation_reduction_applies content boolean\n  output cash_donation_reduction content money\n\n# Art. 22, apartados Tres y Cuatro, del Decreto Legislativo 1/2010 (Madrid): reducciones propias\n# del 99 por cien en las adquisiciones gratuitas «inter vivos» de empresa individual o negocio\n# profesional y de participaciones en entidades. Son reducciones propias del art. 48.1.a) de la\n# Ley 22/2009 e incompatibles con la reducción del art. 20.6 de la Ley 29/1987, que la capa estatal\n# calcula por su cuenta: la incompatibilidad se resuelve con la opción del llamador y no sumando\n# las dos.\ndeclaration scope IsdMadridInterVivosBusinessReduction:\n  # Art. 22.Tres.3: «la reducción se aplicará sobre el valor neto de los bienes y derechos de las\n  # personas físicas necesarios para el desarrollo de su actividad, calculado conforme al\n  # artículo 11 de la Ley 19/1991». El valor neto lo aporta el llamador ya calculado.\n  input business_net_value content money\n  # Art. 22.Tres.1.a): grupos I, II y III del art. 20.2.a), «o sea colateral de cuarto grado por\n  # consanguinidad o afinidad del donante».\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input donee_is_fourth_degree_collateral_by_consanguinity_or_affinity content boolean\n  # Art. 22.Tres.1.b): el donante ejerció la actividad «de forma habitual, personal y directa» y\n  # percibió rendimientos que «representen más del 50 por 100 de los rendimientos del trabajo y de\n  # actividades económicas»; si el donante está en incapacidad permanente absoluta o gran\n  # invalidez, los requisitos de la letra b) los cumple cualquiera de las personas de la letra a).\n  input donor_exercised_activity_habitually_personally_and_directly content boolean\n  input donor_activity_income_exceeds_half_of_labour_and_economic_income content boolean\n  input donor_permanent_absolute_or_greater_disability content boolean\n  input requirements_met_by_person_in_letter_a content boolean\n  # Art. 22.Tres.1.c): el donatario mantiene los bienes y derechos adquiridos durante los cinco\n  # años siguientes, con su afectación a una actividad económica.\n  input donee_keeps_assets_and_affectation_five_years content boolean\n  # Art. 22.Tres.2: para los adquirentes del grupo IV distintos de los colaterales de cuarto grado,\n  # contrato laboral vigente con una antigüedad mínima de diez años y cuatro años ininterrumpidos\n  # de funciones de dirección.\n  input donee_has_labour_contract_with_ten_years_seniority content boolean\n  input donee_exercised_director_functions_four_years content boolean\n  # Art. 22.Tres.4: «la opción por la reducción propia prevista en este apartado deberá efectuarse\n  # dentro del plazo de presentación de la autoliquidación correspondiente a la donación»; sin\n  # opción no hay reducción, porque la del art. 20.6 de la Ley 29/1987 es la alternativa.\n  input taxpayer_opted_for_regional_reduction content boolean\n  internal eligible_donee content boolean\n  internal requirements_met content boolean\n  output business_reduction_applies content boolean\n  output business_reduction content money\n\ndeclaration scope IsdMadridInterVivosShareholdingReduction:\n  # Art. 22.Cuatro.3: «el importe de la reducción solo alcanzará al valor de las participaciones,\n  # en la parte que corresponda a la proporción existente entre los activos necesarios para el\n  # ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas\n  # derivadas de la misma, y el valor del patrimonio neto de la entidad», con la extensión del\n  # párrafo segundo a la tesorería y a los activos representativos de fondos propios y de cesión\n  # de capitales. La parte computable del valor de las participaciones llega ya calculada.\n  input shares_value_affected_to_business_activity content money\n  # Art. 22.Cuatro.1.a) y 22.Cuatro.2: los mismos grupos que en el apartado Tres, con el contrato\n  # laboral de diez años y las cuatro anualidades de dirección para el resto del grupo IV.\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input donee_is_fourth_degree_collateral_by_consanguinity_or_affinity content boolean\n  input donee_has_labour_contract_with_ten_years_seniority content boolean\n  input donee_exercised_director_functions_four_years content boolean\n  # Art. 22.Cuatro.1.b): participación del donante en el capital de al menos el 5 por 100\n  # computado de forma individual, o del 20 por 100 con el grupo de parentesco.\n  input donor_participation_at_least_five_percent_or_twenty_percent_with_family_group content boolean\n  # Art. 22.Cuatro.1.c): el donante o una persona del grupo de parentesco ejerce funciones de\n  # dirección con retribuciones que representan más del 50 por 100 de los rendimientos del trabajo\n  # y de actividades económicas.\n  input donor_or_family_member_exercises_director_functions_with_majority_income content boolean\n  # Art. 22.Cuatro.1.d): la entidad no tiene por actividad principal la gestión de un patrimonio\n  # mobiliario o inmobiliario conforme al art. 4.Ocho.Dos.a) de la Ley 19/1991.\n  input entity_main_activity_is_not_asset_management content boolean\n  # Art. 22.Cuatro.1.e): el donatario mantiene las participaciones durante los cinco años\n  # siguientes, se conserva el carácter económico de la actividad y no se realizan actos de\n  # disposición u operaciones societarias que minoren sustancialmente el valor de la adquisición.\n  input donee_keeps_shares_five_years_and_entity_keeps_economic_activity content boolean\n  input no_disposals_reducing_acquired_value_substantially content boolean\n  # Art. 22.Cuatro.4: opción por la reducción propia frente a la del art. 20.6 de la Ley 29/1987.\n  input taxpayer_opted_for_regional_reduction content boolean\n  internal eligible_donee content boolean\n  internal requirements_met content boolean\n  output shareholding_reduction_applies content boolean\n  output shareholding_reduction content money\n\n# Arts. 23 y 24 del Decreto Legislativo 1/2010 (Madrid): tarifa del impuesto y coeficiente\n# multiplicador del patrimonio preexistente. Madrid ejerce la competencia del art. 21.1 de la\n# Ley 29/1987 con una escala propia de dieciséis tramos —la histórica del impuesto, del 7,65 al\n# 34 por cien— y la del art. 22.1 con una tabla de coeficientes cuyos tramos de patrimonio\n# preexistente están expresados en euros redondos (403.000, 2.008.000 y 4.021.000) y difieren de\n# los del art. 22.2 estatal (402.678,11, 2.007.380,43 y 4.020.770,98).\ndeclaration scope IsdMadridTariff:\n  # Art. 23: «La tarifa prevista en el artículo 21.1 de la Ley 29/1987 [...] será la siguiente».\n  # La base liquidable llega del cierre de las reducciones del art. 20 de la Ley 29/1987.\n  input taxable_base content money\n  scale_scope scope Fiscal_math.ProgressiveScale\n  output applicable_scale content list of Fiscal_math.ScaleBracket\n  output gross_tax content money\n\ndeclaration scope IsdMadridMultiplierCoefficient:\n  # Art. 24.1: «La cuota tributaria prevista en el artículo 22.1 de la Ley 29/1987 [...] se\n  # obtendrá aplicando a la cuota íntegra el coeficiente multiplicador en función de la cuantía del\n  # patrimonio preexistente y de los grupos de parentesco siguientes».\n  input gross_tax content money\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input preexisting_wealth content money\n  internal applicable_coefficient content decimal\n  internal lower_coefficient content decimal\n  # Art. 24.2: «el importe máximo del tramo del patrimonio preexistente que motivaría la\n  # aplicación del citado coeficiente multiplicador inferior»; en el primer tramo no hay\n  # coeficiente inferior y no hay máximo que comparar.\n  internal lower_band_maximum content optional of money\n  internal tax_with_lower_coefficient content money\n  output multiplier_coefficient content decimal\n  output tax_with_multiplier content money\n  # Art. 24.2: «Cuando la diferencia entre la cuota tributaria obtenida por aplicación del\n  # coeficiente multiplicador que corresponda y la que resultaría de aplicar a la misma cuota\n  # íntegra el coeficiente multiplicador inmediato inferior sea mayor que la que exista entre el\n  # importe del patrimonio preexistente tenido en cuenta para la liquidación y el importe máximo\n  # del tramo [...] aquella se reducirá en el importe del exceso».\n  output excess_reduction content money\n  output tax_liability content money\n\n# Art. 25, apartado 2, del Decreto Legislativo 1/2010 (Madrid): bonificaciones de la cuota en las\n# adquisiciones lucrativas «inter vivos». Madrid no regula deducciones de la cuota del art. 23 de\n# la Ley 29/1987: su ventaja es una bonificación que, conforme al art. 48 de la Ley 22/2009, se\n# aplica después de la cuota tributaria del art. 24.\ndeclaration scope IsdMadridInterVivosBonification:\n  # Art. 25.2.a): «Los sujetos pasivos que realicen adquisiciones lucrativas inter vivos [...]\n  # cuya base imponible no supere los 1.000 euros aplicarán una bonificación del 100 por cien de\n  # la cuota tributaria derivada de las mismas».\n  input taxable_base content money\n  # Art. 25.2.a) y 2.b): la bonificación se calcula sobre «la cuota tributaria derivada de las\n  # mismas», que es la cuota tributaria del art. 24 y la aporta el *scope* de cierre, para que el\n  # porcentaje se aplique una sola vez y sobre un importe ya redondeado al céntimo.\n  input tax_liability_before_bonification content money\n  # Art. 25.2.b): los grupos I y II aplican una bonificación del 99 por cien y el grupo III del 50\n  # por cien; el grupo IV no tiene bonificación en las adquisiciones «inter vivos».\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  # Art. 25.2.b), párrafo segundo: «Cuando el negocio jurídico gratuito e inter vivos sea en\n  # metálico o en cualquiera de los bienes o derechos contemplados en el artículo 12 de la\n  # Ley 19/1991 [...] la bonificación solo resultará aplicable cuando el origen de los fondos\n  # donados esté debidamente justificado, siempre que, además, se haya manifestado en el propio\n  # documento en que se formalice la transmisión el origen de dichos fondos».\n  input transaction_in_cash_or_article_12_assets content boolean\n  input source_of_funds_justified_and_manifested_in_deed content boolean\n  # Art. 25.2.b), párrafo tercero: «Será requisito necesario [...] que el negocio jurídico gratuito\n  # e inter vivos se formalice en documento público cuando su base imponible sea superior a 10.000\n  # euros», para los elementos cuya transmisión gratuita no lo exige por sí misma; el párrafo\n  # cuarto excluye la bonificación si la elevación a público es posterior al período voluntario.\n  input formalization_in_public_deed_required content boolean\n  input donation_formalized_in_public_deed content boolean\n  input public_deed_formalized_after_voluntary_period content boolean\n  # Art. 25.2.b), párrafo segundo: las bonificaciones alcanzan «exclusivamente [a] la parte de la\n  # cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto\n  # pasivo». La proporción es un dato del llamador y la fracción se arrastra en `decimal`.\n  input proportion_of_assets_declared_in_self_assessment content decimal\n  internal eligible_under_small_amount_rule content boolean\n  internal group_bonification_rate content decimal\n  internal bonification_factor content decimal\n  # Art. 25.2.a), párrafo tercero: «Los contribuyentes que apliquen esta bonificación no estarán\n  # obligados a presentar autoliquidación por el impuesto», salvo los adquirentes de bienes que\n  # deban inscribirse en cualquier registro público.\n  internal self_assessment_exempt_under_small_amount_rule content boolean\n  output bonification_rate content decimal\n  output bonification_amount content money\n  output self_assessment_exempt content boolean\n\ndeclaration scope IsdMadridDonationTaxLiability:\n  # Art. 24: cuota tributaria de la donación en Madrid antes de la bonificación del art. 25.2,\n  # que llega del módulo de la tarifa y del coeficiente (`W5-ISD-MD-04`).\n  input tax_liability_before_bonification content money\n  input taxable_base content money\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input transaction_in_cash_or_article_12_assets content boolean\n  input source_of_funds_justified_and_manifested_in_deed content boolean\n  input formalization_in_public_deed_required content boolean\n  input donation_formalized_in_public_deed content boolean\n  input public_deed_formalized_after_voluntary_period content boolean\n  input proportion_of_assets_declared_in_self_assessment content decimal\n  bonification_scope scope IsdMadridInterVivosBonification\n  output bonification_rate content decimal\n  output bonification_amount content money\n  output tax_liability content money",
+    "catala_metadata_sha256": "0751b3fdd1d6c9f6ca477403e15c2350700c6d4cee55325a4cc5d04b41ec562f",
+    "module_order": [
+      "Isd_madrid_relationship_assimilation",
+      "Isd_madrid_cash_donation_reduction",
+      "Isd_madrid_inter_vivos_business_reductions",
+      "Isd_madrid_tariff_and_coefficient",
+      "Isd_madrid_donation_bonification_and_liability"
+    ],
+    "frozen_at": "2026-12-12",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los cinco módulos madrileños, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt.",
+    "typecheck": "Los cinco bloques se tiparon con Catala 1.3.2 en un fichero temporal FUERA del repo, con el `> Module` y el `> Using` de cada ticket, `-I src/core` y un directorio de apoyo con un módulo que declara `IsdRelationshipGroup` (la enumeración vive en `Isd_state_tariff_and_tax`, que todavía no existe en `src/`). W5-ISD-MD-01, W5-ISD-MD-02 y W5-ISD-MD-03 tipan tal cual, con código de salida 0. W5-ISD-MD-04 y W5-ISD-MD-05 se tiparon con las dos líneas de sub-scope (`scale_scope scope Fiscal_math.ProgressiveScale` y `bonification_scope scope IsdMadridInterVivosBonification`) comentadas, como hacen los esqueletos de la Oleada 2: las entradas obligatorias de un sub-scope se definen en el código del Coder y no en la `catala-metadata`, de modo que sin comentarlas el typecheck falla con «This subscope variable is a mandatory input but no definition was provided» en ambos tickets. Los cinco con código de salida 0 y solo los avisos de «declarado y no definido» propios de un esqueleto."
+  },
+  "closing_interface": {
+    "ticket": "W5-ISD-MD-05",
+    "module_name": "Isd_madrid_donation_bonification_and_liability",
+    "scope": "IsdMadridDonationTaxLiability",
+    "outputs": [
+      {
+        "name": "bonification_rate",
+        "type": "decimal"
+      },
+      {
+        "name": "bonification_amount",
+        "type": "money"
+      },
+      {
+        "name": "tax_liability",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Integración de la Oleada 5B: `IsdMadridDonationTaxLiability.tax_liability` es la cuota tributaria de la donación en la Comunidad de Madrid (arts. 23, 24 y 25.2 del Decreto Legislativo 1/2010 y art. 48 de la Ley 22/2009).",
+      "`IsdMadridMultiplierCoefficient.tax_liability` (W5-ISD-MD-04) es la cuota tributaria antes de la bonificación: la publica el módulo de la tarifa y el coeficiente para que la bonificación se aplique una sola vez.",
+      "`Isd_state_tariff_and_tax.IsdMultiplierCoefficient` (W5-ISD-05) sigue siendo el cierre de los territorios sin competencia ejercida, con la escala y los coeficientes estatales."
+    ]
+  },
+  "batch_order": {
+    "W5-C": "paralela y con archivos disjuntos sobre `main` con la tanda W5-A fusionada: W5-ISD-MD-01 (art. 26), W5-ISD-MD-02 (art. 22 bis), W5-ISD-MD-03 (art. 22.Tres y Cuatro) y W5-ISD-MD-04 (arts. 23 y 24). Las cuatro importan `Isd_state_tariff_and_tax` (W5-ISD-05) con `> Using` para compartir `IsdRelationshipGroup` y consumen la base imponible de `W5-ISD-03` y la base liquidable de `W5-ISD-04`; el grupo asimilado del art. 26 (W5-ISD-MD-01) les llega como `input` declarado en `consumes`, no como `> Using`, y por eso los cuatro ficheros se pueden escribir en paralelo.",
+    "W5-D": "posterior al merge de W5-C: W5-ISD-MD-05, que cierra la cuota con la bonificación del art. 25.2 sobre la cuota tributaria del art. 24."
+  },
+  "conventions": [
+    "**La asimilación del art. 26 va delante del cálculo.** `IsdMadridRelationshipAssimilation` (W5-ISD-MD-01) traduce el parentesco acreditado al grupo del art. 20.2.a) que el capítulo III madrileño usa de verdad: uniones de hecho inscritas asimiladas a cónyuges y menores en tutela o acogimiento asimilados a descendientes. Los demás módulos consumen `effective_relationship_group` y no el grupo en bruto, porque los arts. 22, 22 bis, 24 y 25.2 se aplican «a efectos de [...] este capítulo».",
+    "**Los hechos no calculables son del llamador.** La inscripción de la unión de hecho, el vínculo de tutela o acogimiento, el ejercicio habitual de la actividad por el donante, la permanencia de cinco años, la antigüedad laboral y de dirección, la participación en el capital, el destino de la donación en metálico, la justificación del origen de los fondos y la proporción declarada entran como `input` booleanos o `decimal` con su cita (ADR 003 §4.2 y §4.4). Ningún *scope* los presume.",
+    "**Reducción propia, no mejora, y sin sumar.** El texto titula «reducción propia» a las del art. 22.Tres, 22.Cuatro y 22 bis: se aplican después de las estatales y no sustituyen a ninguna (art. 48.1.a de la Ley 22/2009). Donde hay incompatibilidad —el 99 % propio frente al 95 % del art. 20.6 del ISD— elige el contribuyente y el llamador entrega $0 en la que no aplique (ADR 012 §6 y ADR 021 §3).",
+    "**Una sola enumeración de grupos de parentesco.** `IsdRelationshipGroup` se declara en `Isd_state_tariff_and_tax` (W5-ISD-05) y la capa de Madrid la importa con `> Using`: los grupos del art. 20.2.a) a los que remiten los arts. 22, 22 bis, 24 y 25.2 son los mismos cuatro. Duplicar la enumeración rompería `AGENTS.md` §1.3 (ADR 012 §8).",
+    "**Escala genérica, sin tipos de escala propios.** La tabla del art. 23 se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`; la columna «Cuota íntegra» no se guarda, es redundante y se contrasta en los tests (ADR 003 §1.2). El límite de cada tramo pertenece al tramo inferior.",
+    "**Redondeo único (ADR 003 §3.d).** Los porcentajes del 100 % y del 99 % y el coeficiente multiplicador se aplican con un único producto sobre `money`; la bonificación se aplica sobre una cuota ya redondeada y el factor (tipo × proporción) se arrastra en `decimal`. Prohibido encadenar dos productos o divisiones sobre `money`.",
+    "**La base imponible no se acota y las reducciones y la cuota sí.** El art. 9.1.b) del ISD ordena una minoración y no un suelo: la base imponible conserva su signo (W5-ISD-03). Las reducciones y la cuota de Madrid no pueden ser negativas y se acotan donde el texto lo sostiene (ADR 003 §4.1).",
+    "**Prohibido `> Using` entre tickets de la misma tanda.** Lo que un ticket madrileño necesita de otro del mismo `batch` entra como `input` con el nombre del glosario y se encadena al integrar; los tickets de `W5-D` sí pueden usar los módulos de `W5-C` ya fusionados (AGENTS §5.8)."
+  ],
+  "incompatibilities": [
+    {
+      "article": "Madrid 22.Tres.4 y 22.Cuatro.4",
+      "deductions": [
+        "IsdMadridInterVivosBusinessReduction.business_reduction",
+        "IsdMadridInterVivosShareholdingReduction.shareholding_reduction",
+        "IsdFamilyBusinessDonationReduction.family_business_reduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "con la reducción del art. 20.6 de la Ley 29/1987",
+      "rule": "Esta reducción es incompatible con la contemplada en el artículo 20.6 de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones. La opción por la reducción propia prevista en este apartado deberá efectuarse dentro del plazo de presentación de la autoliquidación correspondiente a la donación.",
+      "resolution": "La reducción estatal del 95 % y la madrileña del 99 % recaen sobre la misma naturaleza de bien y no se suman: el llamador entrega `taxpayer_opted_for_regional_reduction` y, si es `false`, la reducción madrileña es $0 y la estatal se aplica por su cuenta en el *scope* de W5-ISD-04.",
+      "tickets": [
+        "W5-ISD-04",
+        "W5-ISD-MD-03"
+      ]
+    },
+    {
+      "article": "Madrid 25.Dos",
+      "deductions": [
+        "IsdMadridInterVivosBonification.bonification_amount"
+      ],
+      "chooser": "ley",
+      "basis": "entre la letra a) y la letra b) del apartado 2 cuando la base imponible no supera 1.000 euros",
+      "rule": "a) Los sujetos pasivos que realicen adquisiciones lucrativas inter vivos cuya base imponible no supere los 1.000 euros aplicarán una bonificación del 100 por cien de la cuota tributaria [...] b) En las adquisiciones inter vivos, los sujetos pasivos incluidos en los grupos I y II [...] aplicarán una bonificación del 99 por ciento en la cuota tributaria [...]",
+      "resolution": "El texto no declara la incompatibilidad, pero las dos bonificaciones no pueden exceder de la cuota y la letra a) ya la agota: se aplica el 100 % de la letra a) cuando la base imponible no supera 1.000 euros y la letra b) solo por encima de ese umbral, con un único porcentaje y sin encadenar dos productos sobre `money` (ADR 021 §7).",
+      "tickets": [
+        "W5-ISD-MD-05"
+      ]
+    }
+  ],
+  "global_caps": [
+    {
+      "article": "Madrid 22 bis.Uno",
+      "scope": "contribuyente",
+      "amount": "$250,000.00",
+      "deductions": [
+        "IsdMadridCashDonationReduction.cash_donation_reduction"
+      ],
+      "rule": "una reducción del 100 por cien de la donación recibida, con el límite máximo de 250.000 euros. A efectos de la aplicación del límite indicado en el párrafo anterior, se computarán todas las donaciones efectuadas por el mismo donante al mismo donatario en los tres años anteriores al momento del devengo [...]",
+      "resolution": "Es un tope acumulado sobre la reducción y no sobre el importe donado: la reducción de la donación actual es el mínimo entre la donación y el hueco que deja el límite, de modo que no puede superarse por el conjunto de las donaciones computables.",
+      "tickets": [
+        "W5-ISD-MD-02"
+      ]
+    },
+    {
+      "article": "Madrid 22.Tres y 22.Cuatro",
+      "scope": "contribuyente",
+      "amount": "sin límite cuantitativo",
+      "deductions": [
+        "IsdMadridInterVivosBusinessReduction.business_reduction",
+        "IsdMadridInterVivosShareholdingReduction.shareholding_reduction"
+      ],
+      "rule": "se aplicará en la base imponible una reducción del 99 % del valor neto de los citados bienes y derechos",
+      "resolution": "El texto madrileño no fija límite ni en el apartado Tres ni en el Cuatro, a diferencia del art. 8.Ocho gallego: el 99 % se aplica sobre el valor neto sin tope. El único recorte es la proporción del art. 22.Cuatro.3, que minora la base de las participaciones y no la reducción.",
+      "tickets": [
+        "W5-ISD-MD-03"
+      ]
+    },
+    {
+      "article": "Madrid 25.Dos.a)",
+      "scope": "contribuyente",
+      "amount": "$1,000.00",
+      "deductions": [
+        "IsdMadridInterVivosBonification.bonification_amount"
+      ],
+      "rule": "cuya base imponible no supere los 1.000 euros aplicarán una bonificación del 100 por cien de la cuota tributaria derivada de las mismas [...] se computarán todos los negocios lucrativos inter vivos efectuados por el mismo donante al mismo donatario en los tres años anteriores al momento del devengo",
+      "resolution": "El umbral es de base imponible y no de cuota, y el cómputo trienal lo agrega para las donaciones sucesivas: se compara la base imponible de la donación con 1.000 euros, y el importe de las anteriores es el que el llamador ya computa por el art. 30 del ISD.",
+      "tickets": [
+        "W5-ISD-MD-05"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    "Art. 21 del texto madrileño (reducciones «mortis causa»: mejora de los grupos I a IV, discapacidad, seguros de vida y vivienda habitual): la Oleada 5B modela solo la donación.",
+    "Art. 22.Uno y 22.Dos (reducciones «mortis causa» del 99 % de empresa y de participaciones): se citan solo para separar los apartados que sí son de donaciones.",
+    "Art. 22.Cinco (declaración del incumplimiento de la permanencia e intereses de demora) y art. 22 bis.Cuatro (autoliquidación complementaria sin la reducción si el destino no se cumple): fijan deberes formales y recargos, no importes del tributo.",
+    "Art. 23 del ISD (deducción por doble imposición internacional) y art. 23 bis (bonificación de Ceuta y Melilla): exigen la cuota líquida y las Ciudades con Estatuto de Autonomía; Madrid no los regula.",
+    "Art. 24.3 (coeficiente de los seguros sobre la vida) y art. 24.4 (causahabientes no conocidos en una sucesión): no son de donaciones.",
+    "Art. 25.1 (bonificación del 99 % y del 50 % en adquisiciones «mortis causa» y de cantidades de seguros sobre la vida acumuladas): no es de donaciones.",
+    "Art. 26.1 en su encabezado duplicado y la remisión a la Ley 11/2001: se transcriben, pero los requisitos de la unión de hecho y su inscripción entran como hecho acreditado.",
+    "Título II, capítulo I (art. 48, obligaciones formales de Notarios) y arts. 49 y 50: obligaciones formales y de suministro de información, sin importe del tributo.",
+    "Disposición transitoria primera (plazo de permanencia de cinco años del art. 21.3, párrafo primero, para bienes adquiridos desde el 1 de enero de 2002): es «mortis causa» y, además, cita una numeración del art. 21 que no existe en el texto vigente.",
+    "Arts. 19 y 20 (Impuesto sobre el Patrimonio), 27 a 46 (ITP y AJD y tributos sobre el juego) y 47 y 47 bis (hidrocarburos): fuera de esta oleada.",
+    "Art. 30 del ISD (acumulación de donaciones en tres años): exige el histórico de donaciones y la base liquidable teórica; los datos entran como importes del llamador (`previous_reductions_to_same_donee_amount`)."
+  ],
+  "excluded_2027_notes": [],
+  "excluded_2027_notes_note": "El texto madrileño no contiene ninguna nota «Téngase en cuenta» con efectos de 1 de enero de 2027 en el capítulo III (comprobado sobre sus 2.070 renglones: las notas de vigencia del texto son de efectos 2023 para los arts. 3, 8 bis y 13 bis de la parte de IRPF y de 1 de enero de 2020 para el art. 42, tributos sobre el juego). Las modificaciones del ISD son anteriores al ejercicio: los arts. 21, 22 y 22 bis por la Ley 3/2026, de 30 de junio, y los arts. 22 bis y 25 por la Ley 2/2025, de 25 de junio con efectos desde el 1 de julio de 2025, con la corrección de errores publicada en el BOCM número 161, de 8 de julio de 2025, para el apartado 2.b) del art. 25. La instantánea fijada en `sources/MANIFEST.json` tiene `source_effective_date` 2026-07-11, de modo que la redacción transcrita es la vigente en el ejercicio 2026 y no hay redacción 2027 que excluir.",
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "Madrid 23",
+      "summary": "La columna «Cuota íntegra» de la tabla del art. 23 no cierra al céntimo en siete de sus dieciséis filas: aplicando el tipo al tramo anterior, las cuotas de 40.003,36, 56.004,71, 64.005,39, 72.006,05, 80.006,73, 119.947,58 y 159.888,45 euros difieren en ±0,01 de la publicada.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §5: la columna no se guarda (es redundante, ADR 003 §1.2) y el Planner no corrige el BOE (AGENTS §1.1). El módulo transcribe bases, amplitudes y tipos, y el Oracle debe probar las fronteras con las cifras publicadas y no con la columna."
+    },
+    {
+      "id": "D-2",
+      "article": "Madrid 25.Dos",
+      "summary": "Cuando la base imponible no supera 1.000 euros concurren la bonificación del 100 % de la letra a) y la del 99 % (o 50 %) de la letra b), y el texto no dice cuál prevalece ni declara su incompatibilidad.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §7: se aplica la letra a) cuando la base no supera 1.000 euros y la letra b) por encima; la suma de las dos no puede exceder de la cuota y el encadenamiento 99 % + 100 % sería un segundo producto sobre `money` (ADR 003 §3.d)."
+    },
+    {
+      "id": "D-3",
+      "article": "Madrid 22 bis.Uno",
+      "summary": "La reducción alcanza al donatario que sea «colateral de segundo grado por consanguinidad del donante», que el art. 20.2.a) del ISD encuadra en el grupo III, de modo que la condición no se puede leer solo con el grupo.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §4: el grado entra como hecho propio (`donee_is_second_degree_collateral_by_consanguinity`) y el grupo sigue siendo el que publica `IsdMadridRelationshipAssimilation`."
+    },
+    {
+      "id": "D-4",
+      "article": "Madrid 26",
+      "summary": "El art. 26 asimila a descendientes y adoptados a los menores en tutela o acogimiento, pero los grupos I y II se distinguen por la edad (menores de veintiún años o de veintiuno o más), que el precepto no menciona.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §2: la asimilación es al colectivo «descendientes y adoptados» y dentro de él la edad reparte los grupos I y II, con `donee_completed_age` como dato del llamador (ADR 002)."
+    },
+    {
+      "id": "D-5",
+      "article": "Madrid 22.Cuatro.3",
+      "summary": "La proporción entre los activos afectos, minorados en deudas, y el patrimonio neto de la entidad exige el balance, y el párrafo segundo extiende la reducción a la tesorería y a los activos representativos de fondos propios y de cesión de capitales con un límite de beneficios que tampoco se puede calcular sin las cuentas.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §3: la parte computable del valor de las participaciones entra como importe del llamador (`shares_value_affected_to_business_activity`), ya con la proporción y la extensión del párrafo segundo aplicadas, y el módulo aplica el 99 % sobre ese importe."
+    },
+    {
+      "id": "D-6",
+      "article": "Madrid 22 bis.Tres",
+      "summary": "El umbral de 10.000 euros para exigir documento público se calcula «computando todas las donaciones efectuadas por el mismo donante al mismo donatario en los tres años anteriores», pero el precepto no dice si el cómputo alcanza también a las donaciones que no fueron en metálico.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §4: el precepto dice «todas las donaciones» y se lee literalmente; el cómputo lo acredita el llamador, que entrega el booleano de formalización ya resuelto."
+    },
+    {
+      "id": "D-7",
+      "article": "Madrid 22.Tres.1.b) y 22.Cuatro.1.c)",
+      "summary": "Las letras b) y c) exigen que los rendimientos de la actividad «representen más del 50 por 100 de los rendimientos del trabajo y de actividades económicas» del donante, comparación que cruza el ISD con la base del IRPF sin que el texto cierre todos los detalles.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/021-dudas-planner-isd-madrid.md §3: el propio texto admite el período del año en curso o el año natural anterior, y la elección es del llamador, que entrega el booleano ya resuelto."
+    }
+  ],
+  "decisions": [
+    {
+      "article": "Madrid 26",
+      "summary": "Las asimilaciones de las uniones de hecho inscritas a cónyuges y de los menores en tutela o acogimiento a descendientes se modelan en un *scope* propio que publica el grupo efectivo del art. 20.2.a), y los demás módulos madrileños consumen ese grupo y no el bruto.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 22.Tres y 22.Cuatro",
+      "summary": "Las dos reducciones del 99 % se publican por separado, con `taxpayer_opted_for_regional_reduction` como dato del llamador: son propias y su incompatibilidad con el art. 20.6 del ISD se resuelve por opción, sin sumar.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 22 bis",
+      "summary": "La reducción del 100 % en metálico se modela como el mínimo entre la donación y el hueco del límite de 250.000 euros, con el cómputo trienal como importe del llamador y el destino y la formalización como hechos acreditados.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 23",
+      "summary": "La escala propia de dieciséis tramos se transcribe en el módulo madrileño y no se importa de la capa estatal ni de la gallega; la columna «Cuota íntegra» no se guarda y sus diferencias de un céntimo se documentan, no se corrigen.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 24",
+      "summary": "La tabla de coeficientes se modela con sus tramos propios de patrimonio preexistente (403.000, 2.008.000 y 4.021.000) y con la regla del exceso del art. 24.2 entera, incluida la ausencia de coeficiente inferior en el primer tramo.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 25.Dos",
+      "summary": "Las bonificaciones «inter vivos» se aplican sobre la cuota tributaria del art. 24 y después de la normativa estatal (art. 48 de la Ley 22/2009); cuando la base imponible no supera 1.000 euros prevalece el 100 % de la letra a) y el grupo IV no bonifica.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 25.Dos.b)",
+      "summary": "El porcentaje de la bonificación y la proporción declarada se multiplican en `decimal` y se aplican con un único producto sobre `money`, para no encadenar dos productos sobre importes (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "ISD 20.2 y Madrid 22, 22 bis, 24 y 25",
+      "summary": "Los cuatro grupos de parentesco son la enumeración `IsdRelationshipGroup` de `Isd_state_tariff_and_tax`, importada con `> Using`, y no se declara ninguna otra: los preceptos madrileños remiten todos al art. 20.2.a) del ISD.",
+      "adr": "012"
+    },
+    {
+      "article": "Ley 22/2009 48",
+      "summary": "La capa de Madrid se ordena con el art. 48: las reducciones propias se aplican después de las estatales, las bonificaciones después de la cuota estatal y las deducciones y bonificaciones autonómicas son compatibles con las estatales.",
+      "adr": "012"
+    },
+    {
+      "article": "Ubicación de los módulos",
+      "summary": "Los cinco módulos van a `src/ccaa/2026/madrid/` con sus tests en `src/ccaa/tests/`, en paralelo a la capa de Galicia del mismo fragmento estatal y al target `ccaa_2026` de `clerk.toml`.",
+      "adr": "021"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "W5-ISD-MD-01",
+      "batch": "W5-C",
+      "depends_on": [
+        "W5-ISD-05"
+      ],
+      "module_name": "Isd_madrid_relationship_assimilation",
+      "title": "Asimilación madrileña de los grupos de parentesco: uniones de hecho inscritas y menores en tutela o acogimiento",
+      "articles": [
+        "Madrid 26"
+      ],
+      "additional_articles": [
+        "ISD 20.2",
+        "Madrid 22",
+        "Madrid 22 bis",
+        "Madrid 24",
+        "Madrid 25"
+      ],
+      "module_header": "> Module Isd_madrid_relationship_assimilation\n> Using Isd_state_tariff_and_tax",
+      "source_lines": {
+        "asimilacion_uniones_de_hecho_art_26_1": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1162-1166",
+        "asimilacion_menores_tutela_acogimiento_art_26_2": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1168",
+        "grupos_parentesco_art_20_2_a_isd": "sources/isd_29_1987/2026/BOE-A-1987-28141.md:332-340",
+        "notas_de_vigencia_art_26": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1170-1172"
+      },
+      "scopes": [
+        "IsdMadridRelationshipAssimilation"
+      ],
+      "boundary_thresholds": [
+        "21 años"
+      ],
+      "threshold_articles": {
+        "21 años": "art. 20.2.a) de la Ley 29/1987, que separa el grupo I («menores de veintiún años») del grupo II («de veintiuno o más años») y que el art. 26.2 aplica a los menores en tutela o acogimiento"
+      },
+      "edge_classes": [],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "IsdMadridRelationshipAssimilation",
+          "name": "effective_relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup"
+        },
+        {
+          "scope": "IsdMadridRelationshipAssimilation",
+          "name": "assimilation_applied",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IsdMadridRelationshipAssimilation",
+          "name": "registered_de_fact_union_with_donor",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 26.1: la unión de hecho debe cumplir los requisitos de la Ley 11/2001, de 19 de diciembre, y estar inscrita en el Registro de Uniones de Hecho de la Comunidad de Madrid o en un registro análogo. La concurrencia y la inscripción se acreditan; el *scope* no las presume."
+        },
+        {
+          "scope": "IsdMadridRelationshipAssimilation",
+          "name": "minor_under_guardianship_or_foster_care",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 26.2: menor vinculado al transmitente «por razón de tutela o acogimiento familiar en los términos previstos en la legislación civil aplicable»; el vínculo es un hecho acreditado del llamador."
+        },
+        {
+          "scope": "IsdMadridRelationshipAssimilation",
+          "name": "donee_completed_age",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 20.2.a) de la Ley 29/1987: la edad cumplida del donatario a la fecha de la donación decide entre el grupo I y el grupo II de los descendientes y adoptados; se calcula con `Fiscal_types.CompletedAge` (ADR 002)."
+        },
+        {
+          "scope": "IsdMadridRelationshipAssimilation",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-05",
+          "from_scope": "IsdMultiplierCoefficient",
+          "from_name": "relationship_group",
+          "status": null,
+          "note": null
+        }
+      ],
+      "rounding_notes": [
+        "El módulo no hace aritmética con importes: la asimilación reasigna una enumeración y publica un booleano. La única comparación numérica es la edad, que llega como entero ya calculado con `Fiscal_types.CompletedAge` (ADR 002) y no se redondea."
+      ],
+      "notes": [
+        "El art. 26 es una norma de encuadramiento y no de cuantía: «A efectos de la aplicación de lo dispuesto en este capítulo, se asimilarán a cónyuges los miembros de uniones de hecho [...]» y «se asimilan a descendientes y adoptados a los menores vinculados al transmitente por razón de tutela o acogimiento familiar». Es la primera pieza de la capa de Madrid porque de ella dependen el grupo que el art. 22.Tres y el art. 22.Cuatro exigen para la reducción del 99 %, la condición de grupo del art. 22 bis, la tabla de coeficientes del art. 24 y las bonificaciones del art. 25.2.b).",
+        "No crea grupos nuevos ni duplica la enumeración: reutiliza `IsdRelationshipGroup` de `Isd_state_tariff_and_tax` (W5-ISD-05), que es la única declaración de los cuatro grupos del art. 20.2.a) (AGENTS §1.3 y ADR 012 §8).",
+        "La asimilación a cónyuges lleva al grupo II y la asimilación a descendientes lleva al grupo I o al II según la edad, porque el texto asimila a «descendientes y adoptados» y esos dos grupos se definen por la edad del adquirente, no por el grado.",
+        "El art. 26.1 aparece en el texto consolidado con una numeración duplicada (el encabezado «1. Uniones de hecho y menores acogidos y tutelados» precede a un nuevo «1.»); se transcribe tal cual y no se corrige (AGENTS §1.1).",
+        "La asimilación no altera el hecho imponible ni el sujeto pasivo: solo el grupo de parentesco aplicable a los beneficios del capítulo III."
+      ],
+      "wave": 5,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_relationship_assimilation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md",
+      "catala_metadata": "# Art. 26 del Decreto Legislativo 1/2010 (Madrid): uniones de hecho y menores acogidos o\n# tutelados. La asimilación no crea un grupo nuevo: reasigna el grupo del art. 20.2.a) de la\n# Ley 29/1987 con el que el donatario entra en el capítulo III madrileño, y alimenta tanto las\n# reducciones de los arts. 22 y 22 bis como la tabla de coeficientes del art. 24.\ndeclaration scope IsdMadridRelationshipAssimilation:\n  # Art. 26.1: «se asimilarán a cónyuges los miembros de uniones de hecho que cumplan los\n  # requisitos establecidos en la Ley 11/2001, de 19 de diciembre, de Uniones de Hecho de la\n  # Comunidad de Madrid y se encuentren inscritas en el Registro de Uniones de Hecho de la\n  # Comunidad de Madrid o en registros análogos existentes en otras Administraciones públicas».\n  input registered_de_fact_union_with_donor content boolean\n  # Art. 26.2: «se asimilan a descendientes y adoptados a los menores vinculados al transmitente\n  # por razón de tutela o acogimiento familiar en los términos previstos en la legislación civil\n  # aplicable».\n  input minor_under_guardianship_or_foster_care content boolean\n  # Art. 20.2.a) de la Ley 29/1987: el grupo I alcanza a los descendientes y adoptados menores de\n  # veintiún años y el grupo II a los de veintiuno o más; la edad cumplida del donatario a la\n  # fecha de la donación es un dato del llamador (ADR 002).\n  input donee_completed_age content integer\n  # Art. 20.2.a) de la Ley 29/1987: encuadramiento que resulta del parentesco acreditado antes de\n  # la asimilación del art. 26. Es un hecho del llamador y el *scope* no lo deduce (ADR 012 §8).\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  internal assimilated_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  output effective_relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  output assimilation_applied content boolean",
+      "scope_count": 1,
+      "catala_metadata_sha256": "b811c289a31bbcea81d6847301087e481133fd8743038171138e41e7cf03cd3a"
+    },
+    {
+      "id": "W5-ISD-MD-02",
+      "batch": "W5-C",
+      "depends_on": [
+        "W5-ISD-03",
+        "W5-ISD-05",
+        "W5-ISD-MD-01"
+      ],
+      "module_name": "Isd_madrid_cash_donation_reduction",
+      "title": "Reducción propia madrileña del 100 % de las donaciones en metálico con destino tasado y límite de 250.000 euros",
+      "articles": [
+        "Madrid 22 bis"
+      ],
+      "additional_articles": [
+        "Madrid 15",
+        "ISD 9",
+        "ISD 20.1",
+        "Ley 22/2009 48"
+      ],
+      "module_header": "> Module Isd_madrid_cash_donation_reduction\n> Using Isd_state_tariff_and_tax",
+      "source_lines": {
+        "reduccion_art_22_bis_uno": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1043-1047",
+        "fines_art_22_bis_dos": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1049-1057",
+        "formalizacion_art_22_bis_tres": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1059-1063",
+        "incumplimiento_art_22_bis_cuatro": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1065-1069",
+        "requisitos_acciones_art_15": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:703-739",
+        "competencias_ley_22_2009_48": "sources/aux/2026/BOE-A-2009-20375.md:1278-1296",
+        "valor_bienes_adquiridos_art_9_1_b_isd": "sources/isd_29_1987/2026/BOE-A-1987-28141.md:198"
+      },
+      "scopes": [
+        "IsdMadridCashDonationReduction"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$10,000.00",
+        "$250,000.00",
+        "100 %",
+        "3 años",
+        "1 año"
+      ],
+      "threshold_articles": {
+        "$10,000.00": "art. 22 bis.Tres, párrafo segundo: la donación debe formalizarse en documento público «cuando su base imponible sea superior a 10.000 euros»",
+        "$250,000.00": "art. 22 bis.Uno: «con el límite máximo de 250.000 euros», y párrafo segundo, que lo hace acumulado sobre las donaciones de los tres años anteriores",
+        "100 %": "art. 22 bis.Uno: «una reducción del 100 por cien de la donación recibida»",
+        "3 años": "art. 22 bis.Uno, párrafo segundo, y art. 22 bis.Tres: cómputo de las donaciones del mismo donante al mismo donatario «en los tres años anteriores al momento del devengo»",
+        "1 año": "art. 22 bis.Dos: el destino debe cumplirse «en el plazo de un año desde la donación»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "cash_donation_reduction_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "cash_donation_reduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "donation_amount",
+          "type": "money",
+          "from": "W5-ISD-03",
+          "from_scope": "IsdDonationTaxableBase",
+          "from_name": "taxable_base",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-MD-01",
+          "from_scope": "IsdMadridRelationshipAssimilation",
+          "from_name": "effective_relationship_group",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "donee_is_second_degree_collateral_by_consanguinity",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22 bis.Uno: la reducción alcanza también al donatario que «sea un colateral de segundo grado por consanguinidad del donante». Ese grado es un grupo III del art. 20.2.a) —el texto lo admite por el grado y no por el grupo—, así que entra como hecho aparte del encuadramiento."
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "previous_reductions_to_same_donee_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22 bis.Uno, párrafo segundo: importe ya reducido por las donaciones del mismo donante al mismo donatario en los tres años anteriores al devengo, que consumen el límite antes de la donación actual. Exige el histórico de autoliquidaciones, que no está en `sources/`."
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "donation_destined_to_eligible_purpose_within_one_year",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22 bis.Dos: destino, dentro de un año, a vivienda habitual (definición de la disposición adicional vigésima tercera de la Ley 35/2006), a acciones y participaciones del art. 15 de este texto refundido o a bienes, servicios y derechos afectos a una empresa individual o negocio profesional del donatario. El destino se acredita."
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "destination_manifested_in_donation_deed",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22 bis.Tres, párrafo primero: «En el documento en que se formalice la donación deberá manifestarse el destino de las cantidades donadas»."
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "donation_formalized_in_public_deed",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22 bis.Tres, párrafo segundo: documento público cuando la base imponible supere 10.000 euros, computando las donaciones del mismo donante al mismo donatario de los tres años anteriores."
+        },
+        {
+          "scope": "IsdMadridCashDonationReduction",
+          "name": "public_deed_formalized_after_voluntary_period",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22 bis.Tres, párrafo tercero: la elevación a público posterior a la finalización del período voluntario de declaración excluye la reducción."
+        }
+      ],
+      "rounding_notes": [
+        "La reducción es el mínimo entre la donación y el hueco que deja el límite de 250.000 euros: dos importes legales, sin producto ni división y sin redondeo (ADR 003 §3.d). El 100 % no se aplica como producto, porque el texto dice «el 100 por cien de la donación recibida» y la magnitud reducible es la propia donación.",
+        "El hueco del límite es `Money.max of $0, ($250,000.00 − previous_reductions_to_same_donee_amount)`: la resta de dos importes legales y el suelo en $0, que el párrafo segundo del art. 22 bis.Uno sostiene («no podrá superarse el límite de reducción establecido por el conjunto de todas las donaciones computables»).",
+        "No hay umbral porcentual que redondear: los dos umbrales del precepto son importes (250.000 y 10.000 euros) y se comparan en `money`, sin conversión."
+      ],
+      "notes": [
+        "El art. 22 bis es la única reducción madrileña pensada para la donación en metálico: «una reducción del 100 por cien de la donación recibida, con el límite máximo de 250.000 euros», con destino tasado y con un límite que se consume entre donaciones del mismo donante al mismo donatario.",
+        "El título vigente lo dice con todas las letras: «Reducción propia por determinadas donaciones en metálico» (modificado por el art. único.4 de la Ley 3/2026, de 30 de junio). Es reducción propia en el sentido del art. 48.1.a) de la Ley 22/2009 y se aplica después de las estatales, sin sustituir a ninguna.",
+        "El donatario colateral de segundo grado por consanguinidad es un hermano, que el art. 20.2.a) encuadra en el grupo III. El precepto lo admite por el grado y no por el grupo, de modo que el *scope* recibe el hecho aparte: deducirlo del grupo sería inventar una equivalencia que el texto no hace.",
+        "El art. 22 bis.Dos.b) remite al art. 15 de este texto refundido para las acciones y participaciones, con las condiciones de la deducción autonómica de la Oleada 2 (ya implementada en `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md`). No se importa: lo que la reducción necesita es el destino, que es un hecho, y no las condiciones de la deducción.",
+        "El art. 22 bis.Cuatro (autoliquidación complementaria sin la reducción si el destino no se cumple) no se modela: fija un deber de declarar y unos intereses de demora, no un importe del tributo. Queda en `out_of_scope`.",
+        "La reducción se publica como importe y como booleano de aplicabilidad, igual que las reducciones gallegas: el integrador la convierte en la estructura `IsdDonationReduction` de `W5-ISD-04` con `reduction_origin: RegionalOwn`."
+      ],
+      "wave": 5,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_cash_donation_reduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_cash_donation_reduction_oracle.catala_en.md",
+      "catala_metadata": "# Art. 22 bis del Decreto Legislativo 1/2010 (Madrid): reducción propia del 100 por cien de las\n# donaciones en metálico destinadas a vivienda habitual, a acciones o participaciones del art. 15\n# o a una actividad económica del donatario, con el límite de 250.000 euros. Es reducción propia\n# de la Comunidad en el sentido del art. 48.1.a) de la Ley 22/2009: se aplica después de las\n# estatales y no sustituye a ninguna, y se declara con el título que le da el propio texto.\ndeclaration scope IsdMadridCashDonationReduction:\n  # Art. 22 bis.Uno: «una reducción del 100 por cien de la donación recibida, con el límite máximo\n  # de 250.000 euros». El importe donado es el valor de los bienes adquiridos del art. 9.1.b) de\n  # la Ley 29/1987, que la donación en metálico no minora con cargas ni deudas.\n  input donation_amount content money\n  # Art. 22 bis.Uno: «en las que el donatario esté incluido en los grupos I o II de parentesco de\n  # los previstos en el artículo 20.2.a) [...] o sea un colateral de segundo grado por\n  # consanguinidad del donante». El colateral de segundo grado es un grupo III del art. 20.2.a):\n  # el texto lo admite por su grado y no por su grupo, y por eso entra como hecho aparte.\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input donee_is_second_degree_collateral_by_consanguinity content boolean\n  # Art. 22 bis.Uno, párrafo segundo: «se computarán todas las donaciones efectuadas por el mismo\n  # donante al mismo donatario en los tres años anteriores al momento del devengo [...] de forma\n  # que no podrá superarse el límite de reducción establecido por el conjunto de todas las\n  # donaciones computables».\n  input previous_reductions_to_same_donee_amount content money\n  # Art. 22 bis.Dos: el importe donado debe destinarse «en el plazo de un año desde la donación» a\n  # la adquisición de vivienda habitual, de acciones y participaciones del art. 15 o de bienes,\n  # servicios y derechos afectos a una empresa individual o negocio profesional del donatario.\n  input donation_destined_to_eligible_purpose_within_one_year content boolean\n  # Art. 22 bis.Tres: «en el documento en que se formalice la donación deberá manifestarse el\n  # destino de las cantidades donadas», y la donación debe formalizarse en documento público\n  # cuando su base imponible supere 10.000 euros.\n  input destination_manifested_in_donation_deed content boolean\n  input donation_formalized_in_public_deed content boolean\n  # Art. 22 bis.Tres, párrafo tercero: «no será aplicable la reducción cuando la formalización en\n  # documento público se realice con posterioridad a la finalización del correspondiente periodo\n  # voluntario de declaración».\n  input public_deed_formalized_after_voluntary_period content boolean\n  internal eligible_donee content boolean\n  internal formal_requirements_met content boolean\n  internal reduction_headroom content money\n  output cash_donation_reduction_applies content boolean\n  output cash_donation_reduction content money",
+      "scope_count": 1,
+      "catala_metadata_sha256": "d8af8316fa4e00ab6475ff456ac478a8be961a7cc402bc721d498f5a946a18af"
+    },
+    {
+      "id": "W5-ISD-MD-03",
+      "batch": "W5-C",
+      "depends_on": [
+        "W5-ISD-04",
+        "W5-ISD-05",
+        "W5-ISD-MD-01"
+      ],
+      "module_name": "Isd_madrid_inter_vivos_business_reductions",
+      "title": "Reducciones propias madrileñas del 99 % en la donación de empresa, negocio profesional y participaciones en entidades",
+      "articles": [
+        "Madrid 22.Tres",
+        "Madrid 22.Cuatro"
+      ],
+      "additional_articles": [
+        "Madrid 22.Cinco",
+        "ISD 20.6",
+        "Ley 19/1991 11",
+        "Ley 22/2009 48"
+      ],
+      "module_header": "> Module Isd_madrid_inter_vivos_business_reductions\n> Using Isd_state_tariff_and_tax",
+      "source_lines": {
+        "reduccion_empresa_inter_vivos_art_22_tres": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:987-1009",
+        "reduccion_participaciones_inter_vivos_art_22_cuatro": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1011-1037",
+        "incumplimiento_permanencia_art_22_cinco": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1039",
+        "reduccion_estatal_empresa_familiar_art_20_6_isd": "sources/isd_29_1987/2026/BOE-A-1987-28141.md:366-380",
+        "competencias_ley_22_2009_48": "sources/aux/2026/BOE-A-2009-20375.md:1278-1296"
+      },
+      "scopes": [
+        "IsdMadridInterVivosBusinessReduction",
+        "IsdMadridInterVivosShareholdingReduction"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "99 %",
+        "50 %",
+        "5 %",
+        "20 %",
+        "5 años",
+        "10 años",
+        "4 años"
+      ],
+      "threshold_articles": {
+        "99 %": "art. 22.Tres.1 y art. 22.Cuatro.1: «una reducción del 99 % del valor neto de los citados bienes y derechos»",
+        "50 %": "art. 22.Tres.1.b) y art. 22.Cuatro.1.c): rendimientos o retribuciones que «representen más del 50 por 100 de los rendimientos del trabajo y de actividades económicas»",
+        "5 %": "art. 22.Cuatro.1.b): «participación del donante en el capital de la entidad sea al menos del 5 % computado de forma individual»",
+        "20 %": "art. 22.Cuatro.1.b): «o del 20 % del grupo de parentesco formado conjuntamente con su cónyuge, ascendientes, descendientes o colaterales hasta de cuarto grado»",
+        "5 años": "art. 22.Tres.1.c) y art. 22.Cuatro.1.e): el donatario mantiene los bienes o las participaciones «durante los cinco años siguientes a la fecha de la donación»",
+        "10 años": "art. 22.Tres.2.a) y art. 22.Cuatro.2.a): «acreditar una antigüedad mínima de diez años en la empresa o negocio» o en la entidad",
+        "4 años": "art. 22.Tres.2.b) y art. 22.Cuatro.2.b): «con una antigüedad mínima de cuatro años ininterrumpidos en el ejercicio de éstas» funciones de dirección"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "business_reduction_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "business_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "shareholding_reduction_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "shareholding_reduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "business_net_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.3: «el valor neto de los bienes y derechos de las personas físicas necesarios para el desarrollo de su actividad, calculado conforme al artículo 11 de la Ley 19/1991»; el párrafo segundo de la letra b) extiende la reducción a los bienes comunes a ambos cónyuges. La Ley 19/1991 no está fijada en `sources/` y el valor entra ya calculado (ADR 021 §10)."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-MD-01",
+          "from_scope": "IsdMadridRelationshipAssimilation",
+          "from_name": "effective_relationship_group",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donee_is_fourth_degree_collateral_by_consanguinity_or_affinity",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.1.a): la reducción alcanza a los grupos I, II y III «o [a quien] sea colateral de cuarto grado por consanguinidad o afinidad del donante»; el cuarto grado es un grupo IV y el texto lo admite por el grado."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donor_exercised_activity_habitually_personally_and_directly",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.1.b): el donante ejerció la actividad «de forma habitual, personal y directa a la fecha de la donación»."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donor_activity_income_exceeds_half_of_labour_and_economic_income",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.1.b): los rendimientos de la actividad deben representar «más del 50 por 100 de los rendimientos del trabajo y de actividades económicas» del donante, en el período del año de la donación o en el año natural anterior; el cociente se acredita con el IRPF y entra resuelto."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donor_permanent_absolute_or_greater_disability",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.1.b), párrafo segundo: si el donante está «en situación de incapacidad permanente en grado de absoluta o gran invalidez» a la fecha del devengo, los requisitos de la letra b) los cumple cualquiera de las personas de la letra a)."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "requirements_met_by_person_in_letter_a",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.1.b), párrafo segundo: hecho acreditativo de que, en el caso de incapacidad del donante, una de las personas del párrafo a) cumple los requisitos de la letra b)."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donee_keeps_assets_and_affectation_five_years",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.1.c): el donatario mantiene los bienes y derechos adquiridos durante los cinco años siguientes, con su afectación a una actividad económica."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donee_has_labour_contract_with_ten_years_seniority",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.2.a): para los adquirentes del grupo IV distintos de los colaterales de cuarto grado, contrato laboral o de prestación de servicios vigente a la fecha de la donación con diez años de antigüedad."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "donee_exercised_director_functions_four_years",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.2.b): cuatro años ininterrumpidos de funciones de dirección inmediatamente anteriores a la donación."
+        },
+        {
+          "scope": "IsdMadridInterVivosBusinessReduction",
+          "name": "taxpayer_opted_for_regional_reduction",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Tres.4: la reducción propia es incompatible con la del art. 20.6 de la Ley 29/1987 y la opción «deberá efectuarse dentro del plazo de presentación de la autoliquidación correspondiente a la donación». Sin opción, la reducción madrileña no se aplica."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "shares_value_affected_to_business_activity",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.3: la reducción alcanza al valor de las participaciones «en la parte que corresponda a la proporción existente entre los activos necesarios para el ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas derivadas de la misma, y el valor del patrimonio neto de la entidad», con la extensión del párrafo segundo a la tesorería y a los activos representativos de fondos propios y de cesión de capitales. Exige el balance de la entidad y entra ya calculado."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-MD-01",
+          "from_scope": "IsdMadridRelationshipAssimilation",
+          "from_name": "effective_relationship_group",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "donee_is_fourth_degree_collateral_by_consanguinity_or_affinity",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.1.a): los grupos I, II y III «o sea colateral de cuarto grado por consanguinidad o afinidad del donante»."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "donee_has_labour_contract_with_ten_years_seniority",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.2.a): contrato laboral o de prestación de servicios vigente con diez años de antigüedad, para el resto del grupo IV."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "donee_exercised_director_functions_four_years",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.2.b): cuatro años ininterrumpidos de funciones de dirección inmediatamente anteriores a la donación."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "donor_participation_at_least_five_percent_or_twenty_percent_with_family_group",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.1.b): participación del donante de al menos el 5 % individual o del 20 % con el grupo de parentesco."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "donor_or_family_member_exercises_director_functions_with_majority_income",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.1.c): el donante o una persona del grupo ejerce funciones de dirección con retribuciones superiores al 50 % de los rendimientos del trabajo y de actividades económicas."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "entity_main_activity_is_not_asset_management",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.1.d): la entidad no tiene por actividad principal la gestión de un patrimonio mobiliario o inmobiliario conforme al art. 4.Ocho.Dos.a) de la Ley 19/1991."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "donee_keeps_shares_five_years_and_entity_keeps_economic_activity",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.1.e): el donatario mantiene las participaciones cinco años y se conserva el carácter económico de la actividad de la entidad en los términos del art. 4.Ocho.Dos.a) de la Ley 19/1991."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "no_disposals_reducing_acquired_value_substantially",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.1.e), párrafo segundo: «no podrán realizarse actos de disposición y operaciones societarias que, directa o indirectamente, puedan dar lugar a una minoración sustancial del valor de la adquisición»."
+        },
+        {
+          "scope": "IsdMadridInterVivosShareholdingReduction",
+          "name": "taxpayer_opted_for_regional_reduction",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 22.Cuatro.4: misma opción y misma incompatibilidad con el art. 20.6 de la Ley 29/1987 que en el apartado Tres."
+        }
+      ],
+      "rounding_notes": [
+        "Cada reducción es un solo producto `valor × 99 %`: el porcentaje es un `decimal` exacto y el importe se redondea una vez al céntimo al convertir a `money` (ADR 003 §3.c.2 y §3.d). No se encadena ningún segundo producto ni división sobre `money`.",
+        "La proporción del art. 22.Cuatro.3 no se calcula en el módulo: el cociente entre activos afectos y patrimonio neto exige el balance de la entidad y llega ya aplicado en `shares_value_affected_to_business_activity`, de modo que el 99 % se aplica sobre un único importe legal.",
+        "Los umbrales del precepto son porcentajes de renta y de participación (50 %, 5 %, 20 %) y antigüedades (10 y 4 años): llegan como hechos acreditados y no se comparan dentro del módulo, así que no hay redondeo de tipos.",
+        "Las reducciones nunca son negativas y el importe no se acota: si el llamador entrega un valor neto negativo es un error suyo (ADR 003 §4.4) y no se silencia con un suelo en $0."
+      ],
+      "notes": [
+        "El art. 22 regula cuatro bloques y solo dos son de donaciones: el apartado Tres («Reducción por la adquisición gratuita “inter vivos” de empresa individual o negocio profesional») y el Cuatro («[...] de participaciones en entidades»), ambos al 99 % del valor neto. Los apartados Uno y Dos son «mortis causa» y quedan fuera de la oleada.",
+        "Las dos son reducciones *propias* y no mejoras: el texto las titula «reducción propia» y el art. 48.1.a) de la Ley 22/2009 obliga a la Comunidad a decir cuál es la suya. Además son incompatibles con la reducción del art. 20.6 de la Ley 29/1987 (95 %), que la capa estatal calcula en `IsdFamilyBusinessDonationReduction`: la opción la ejerce el contribuyente y el llamador entrega $0 en la que no aplique, sin sumar las dos.",
+        "El art. 22.Cinco (declaración del incumplimiento de la permanencia e intereses de demora) no se modela: fija un deber y un recargo, no un importe del tributo.",
+        "Las condiciones del art. 4.Ocho de la Ley 19/1991 y el cálculo del valor neto del art. 11 de la misma ley no están fijados en `sources/`: entran como hechos y como importes del llamador (ADR 021 §10).",
+        "Los grupos que exige la letra a) de ambos apartados vienen del *scope* de asimilación (W5-ISD-MD-01), porque el art. 26 asimila a cónyuges y a descendientes y cambia el grupo con el que se comprueba la letra a).",
+        "Como en la capa gallega, las reducciones se publican como importe y booleano, y el integrador las convierte en `IsdDonationReduction` con `reduction_origin: RegionalOwn`."
+      ],
+      "wave": 5,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_inter_vivos_business_reductions_oracle.catala_en.md",
+      "catala_metadata": "# Art. 22, apartados Tres y Cuatro, del Decreto Legislativo 1/2010 (Madrid): reducciones propias\n# del 99 por cien en las adquisiciones gratuitas «inter vivos» de empresa individual o negocio\n# profesional y de participaciones en entidades. Son reducciones propias del art. 48.1.a) de la\n# Ley 22/2009 e incompatibles con la reducción del art. 20.6 de la Ley 29/1987, que la capa estatal\n# calcula por su cuenta: la incompatibilidad se resuelve con la opción del llamador y no sumando\n# las dos.\ndeclaration scope IsdMadridInterVivosBusinessReduction:\n  # Art. 22.Tres.3: «la reducción se aplicará sobre el valor neto de los bienes y derechos de las\n  # personas físicas necesarios para el desarrollo de su actividad, calculado conforme al\n  # artículo 11 de la Ley 19/1991». El valor neto lo aporta el llamador ya calculado.\n  input business_net_value content money\n  # Art. 22.Tres.1.a): grupos I, II y III del art. 20.2.a), «o sea colateral de cuarto grado por\n  # consanguinidad o afinidad del donante».\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input donee_is_fourth_degree_collateral_by_consanguinity_or_affinity content boolean\n  # Art. 22.Tres.1.b): el donante ejerció la actividad «de forma habitual, personal y directa» y\n  # percibió rendimientos que «representen más del 50 por 100 de los rendimientos del trabajo y de\n  # actividades económicas»; si el donante está en incapacidad permanente absoluta o gran\n  # invalidez, los requisitos de la letra b) los cumple cualquiera de las personas de la letra a).\n  input donor_exercised_activity_habitually_personally_and_directly content boolean\n  input donor_activity_income_exceeds_half_of_labour_and_economic_income content boolean\n  input donor_permanent_absolute_or_greater_disability content boolean\n  input requirements_met_by_person_in_letter_a content boolean\n  # Art. 22.Tres.1.c): el donatario mantiene los bienes y derechos adquiridos durante los cinco\n  # años siguientes, con su afectación a una actividad económica.\n  input donee_keeps_assets_and_affectation_five_years content boolean\n  # Art. 22.Tres.2: para los adquirentes del grupo IV distintos de los colaterales de cuarto grado,\n  # contrato laboral vigente con una antigüedad mínima de diez años y cuatro años ininterrumpidos\n  # de funciones de dirección.\n  input donee_has_labour_contract_with_ten_years_seniority content boolean\n  input donee_exercised_director_functions_four_years content boolean\n  # Art. 22.Tres.4: «la opción por la reducción propia prevista en este apartado deberá efectuarse\n  # dentro del plazo de presentación de la autoliquidación correspondiente a la donación»; sin\n  # opción no hay reducción, porque la del art. 20.6 de la Ley 29/1987 es la alternativa.\n  input taxpayer_opted_for_regional_reduction content boolean\n  internal eligible_donee content boolean\n  internal requirements_met content boolean\n  output business_reduction_applies content boolean\n  output business_reduction content money\n\ndeclaration scope IsdMadridInterVivosShareholdingReduction:\n  # Art. 22.Cuatro.3: «el importe de la reducción solo alcanzará al valor de las participaciones,\n  # en la parte que corresponda a la proporción existente entre los activos necesarios para el\n  # ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas\n  # derivadas de la misma, y el valor del patrimonio neto de la entidad», con la extensión del\n  # párrafo segundo a la tesorería y a los activos representativos de fondos propios y de cesión\n  # de capitales. La parte computable del valor de las participaciones llega ya calculada.\n  input shares_value_affected_to_business_activity content money\n  # Art. 22.Cuatro.1.a) y 22.Cuatro.2: los mismos grupos que en el apartado Tres, con el contrato\n  # laboral de diez años y las cuatro anualidades de dirección para el resto del grupo IV.\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input donee_is_fourth_degree_collateral_by_consanguinity_or_affinity content boolean\n  input donee_has_labour_contract_with_ten_years_seniority content boolean\n  input donee_exercised_director_functions_four_years content boolean\n  # Art. 22.Cuatro.1.b): participación del donante en el capital de al menos el 5 por 100\n  # computado de forma individual, o del 20 por 100 con el grupo de parentesco.\n  input donor_participation_at_least_five_percent_or_twenty_percent_with_family_group content boolean\n  # Art. 22.Cuatro.1.c): el donante o una persona del grupo de parentesco ejerce funciones de\n  # dirección con retribuciones que representan más del 50 por 100 de los rendimientos del trabajo\n  # y de actividades económicas.\n  input donor_or_family_member_exercises_director_functions_with_majority_income content boolean\n  # Art. 22.Cuatro.1.d): la entidad no tiene por actividad principal la gestión de un patrimonio\n  # mobiliario o inmobiliario conforme al art. 4.Ocho.Dos.a) de la Ley 19/1991.\n  input entity_main_activity_is_not_asset_management content boolean\n  # Art. 22.Cuatro.1.e): el donatario mantiene las participaciones durante los cinco años\n  # siguientes, se conserva el carácter económico de la actividad y no se realizan actos de\n  # disposición u operaciones societarias que minoren sustancialmente el valor de la adquisición.\n  input donee_keeps_shares_five_years_and_entity_keeps_economic_activity content boolean\n  input no_disposals_reducing_acquired_value_substantially content boolean\n  # Art. 22.Cuatro.4: opción por la reducción propia frente a la del art. 20.6 de la Ley 29/1987.\n  input taxpayer_opted_for_regional_reduction content boolean\n  internal eligible_donee content boolean\n  internal requirements_met content boolean\n  output shareholding_reduction_applies content boolean\n  output shareholding_reduction content money",
+      "scope_count": 2,
+      "catala_metadata_sha256": "ecfa9b0d988fc98021cd2213d99304c43de04b1ea5bd570a7cf3c03967ccf7d6"
+    },
+    {
+      "id": "W5-ISD-MD-04",
+      "batch": "W5-C",
+      "depends_on": [
+        "W5-ISD-04",
+        "W5-ISD-05",
+        "W5-ISD-MD-01"
+      ],
+      "module_name": "Isd_madrid_tariff_and_coefficient",
+      "title": "Tarifa madrileña de dieciséis tramos y coeficiente multiplicador con tramos de patrimonio preexistente propios",
+      "articles": [
+        "Madrid 23",
+        "Madrid 24"
+      ],
+      "additional_articles": [
+        "ISD 21",
+        "ISD 22",
+        "Ley 22/2009 48"
+      ],
+      "module_header": "> Module Isd_madrid_tariff_and_coefficient\n> Using Fiscal_math\n> Using Isd_state_tariff_and_tax",
+      "source_lines": {
+        "tarifa_art_23": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1079-1101",
+        "cuota_tributaria_art_24_1_y_tabla": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1103-1114",
+        "reduccion_del_exceso_art_24_2": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1116",
+        "seguros_y_causahabientes_art_24_3_y_4": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1118-1120",
+        "tarifa_estatal_art_21_2": "sources/isd_29_1987/2026/BOE-A-1987-28141.md:434-450",
+        "coeficientes_estatales_art_22_2": "sources/isd_29_1987/2026/BOE-A-1987-28141.md:490-499",
+        "competencias_ley_22_2009_48": "sources/aux/2026/BOE-A-2009-20375.md:1278-1296"
+      },
+      "scopes": [
+        "IsdMadridTariff",
+        "IsdMadridMultiplierCoefficient"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$8,313.20",
+        "$16,001.35",
+        "$24,002.01",
+        "$32,002.70",
+        "$40,003.36",
+        "$48,004.04",
+        "$56,004.71",
+        "$64,005.39",
+        "$72,006.05",
+        "$80,006.73",
+        "$119,947.58",
+        "$159,888.45",
+        "$239,770.16",
+        "$399,408.59",
+        "$798,817.20",
+        "$403,000.00",
+        "$2,008,000.00",
+        "$4,021,000.00",
+        "7,65 %",
+        "8,50 %",
+        "9,35 %",
+        "10,20 %",
+        "11,05 %",
+        "11,90 %",
+        "12,75 %",
+        "13,60 %",
+        "14,45 %",
+        "15,30 %",
+        "16,15 %",
+        "18,70 %",
+        "21,25 %",
+        "25,50 %",
+        "29,75 %",
+        "34 %",
+        "1",
+        "1,05",
+        "1,10",
+        "1,20",
+        "1,5882",
+        "1,6676",
+        "1,7471",
+        "1,9059",
+        "2",
+        "2,1",
+        "2,2",
+        "2,4"
+      ],
+      "threshold_articles": {
+        "$8,313.20": "art. 23, tramo 1 «Resto base liquidable (hasta euros)»",
+        "$16,001.35": "art. 23, tramo 2",
+        "$24,002.01": "art. 23, tramo 3",
+        "$32,002.70": "art. 23, tramo 4",
+        "$40,003.36": "art. 23, tramo 5",
+        "$48,004.04": "art. 23, tramo 6",
+        "$56,004.71": "art. 23, tramo 7",
+        "$64,005.39": "art. 23, tramo 8",
+        "$72,006.05": "art. 23, tramo 9",
+        "$80,006.73": "art. 23, tramo 10",
+        "$119,947.58": "art. 23, tramo 11",
+        "$159,888.45": "art. 23, tramo 12",
+        "$239,770.16": "art. 23, tramo 13",
+        "$399,408.59": "art. 23, tramo 14",
+        "$798,817.20": "art. 23, tramo 15 y «En adelante» del tramo 16",
+        "$403,000.00": "art. 24.1, tabla, «De 0 a 403.000» y «De más de 403.000 a 2.008.000»",
+        "$2,008,000.00": "art. 24.1, tabla, «De más de 2.008.000 a 4.021.000»",
+        "$4,021,000.00": "art. 24.1, tabla, «De más de 4.021.000»",
+        "7,65 %": "art. 23, tramo 1",
+        "8,50 %": "art. 23, tramo 2",
+        "9,35 %": "art. 23, tramo 3",
+        "10,20 %": "art. 23, tramo 4",
+        "11,05 %": "art. 23, tramo 5",
+        "11,90 %": "art. 23, tramo 6",
+        "12,75 %": "art. 23, tramo 7",
+        "13,60 %": "art. 23, tramo 8",
+        "14,45 %": "art. 23, tramo 9",
+        "15,30 %": "art. 23, tramo 10",
+        "16,15 %": "art. 23, tramo 11",
+        "18,70 %": "art. 23, tramo 12",
+        "21,25 %": "art. 23, tramo 13",
+        "25,50 %": "art. 23, tramo 14",
+        "29,75 %": "art. 23, tramo 15",
+        "34 %": "art. 23, tramo 16 («En adelante»)",
+        "1": "art. 24.1, grupos I y II, tramo 1 («1,00»)",
+        "1,05": "art. 24.1, grupos I y II, tramo 2",
+        "1,10": "art. 24.1, grupos I y II, tramo 3",
+        "1,20": "art. 24.1, grupos I y II, tramo 4",
+        "1,5882": "art. 24.1, grupo III, tramo 1",
+        "1,6676": "art. 24.1, grupo III, tramo 2",
+        "1,7471": "art. 24.1, grupo III, tramo 3",
+        "1,9059": "art. 24.1, grupo III, tramo 4",
+        "2": "art. 24.1, grupo IV, tramo 1 («2,00»)",
+        "2,1": "art. 24.1, grupo IV, tramo 2",
+        "2,2": "art. 24.1, grupo IV, tramo 3",
+        "2,4": "art. 24.1, grupo IV, tramo 4"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "IsdMadridTariff",
+          "name": "applicable_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "IsdMadridTariff",
+          "name": "gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "multiplier_coefficient",
+          "type": "decimal"
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "tax_with_multiplier",
+          "type": "money"
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "excess_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IsdMadridTariff",
+          "name": "taxable_base",
+          "type": "money",
+          "from": "W5-ISD-04",
+          "from_scope": "IsdDonationTaxableBaseReductions",
+          "from_name": "taxable_base",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "gross_tax",
+          "type": "money",
+          "from": "W5-ISD-MD-04",
+          "from_scope": "IsdMadridTariff",
+          "from_name": "gross_tax",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-MD-01",
+          "from_scope": "IsdMadridRelationshipAssimilation",
+          "from_name": "effective_relationship_group",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridMultiplierCoefficient",
+          "name": "preexisting_wealth",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 24.1: «en función de la cuantía del patrimonio preexistente», valorado conforme al Impuesto sobre el Patrimonio; es el mismo dato que consume el art. 22.3 del ISD y entra ya construido por el llamador."
+        }
+      ],
+      "rounding_notes": [
+        "`gross_tax` es la cuota de la escala aplicada con `Fiscal_math.ProgressiveScale`: un único importe redondeado al céntimo y sin cadena en `decimal` (ADR 003 §3.c.2).",
+        "`tax_with_multiplier` es un solo producto `cuota íntegra × coeficiente`, con el coeficiente como `decimal` de hasta cuatro decimales: se redondea el importe, nunca el tipo (ADR 003 §3.e.3).",
+        "`tax_with_lower_coefficient` es un segundo producto sobre la misma cuota íntegra y no una cadena sobre el primero: los dos productos son independientes y la regla del exceso compara su diferencia (ADR 003 §3.d).",
+        "La reducción del exceso del art. 24.2 se compone de restas de importes ya redondeados y de un suelo en $0, sin producto ni división.",
+        "La tabla madrileña de coeficientes no se redondea: el texto publica 1,5882, 1,6676, 1,7471 y 1,9059 con cuatro decimales y así se transcriben."
+      ],
+      "notes": [
+        "Madrid ejerce de verdad la competencia del art. 21.1 de la Ley 29/1987: el art. 23 publica una escala propia de dieciséis tramos, del 7,65 % al 34 %, con una primera base de 8.313,20 euros. No es la escala del art. 21.2 estatal (que arranca en 7.993,46) ni la de la letra c) del art. 9 gallego, que reproduce la estatal: se transcribe en el módulo madrileño y no se importa de ninguna otra capa.",
+        "La columna «Cuota íntegra» del art. 23 no cierra al céntimo en siete de sus dieciséis filas: aplicando el tipo al tramo anterior, las cuotas de 40.003,36, 56.004,71, 64.005,39, 72.006,05, 80.006,73, 119.947,58 y 159.888,45 euros difieren en ±0,01 de la publicada. Se transcriben bases, amplitudes y tipos, no la columna, y el Planner no corrige el BOE (AGENTS §1.1); el Oracle debe probar las fronteras con las cifras publicadas (ADR 021 §5).",
+        "El art. 24 no reproduce los tramos estatales de patrimonio preexistente: publica 403.000, 2.008.000 y 4.021.000 euros redondos frente a los 402.678,11, 2.007.380,43 y 4.020.770,98 del art. 22.2 de la Ley 29/1987. Los coeficientes, en cambio, son los mismos doce valores. La frontera cambia el resultado y por eso la tabla se modela aquí y no se importa del módulo estatal.",
+        "El art. 24.2 reproduce la regla de reducción del exceso del párrafo segundo del art. 22.2 estatal y se modela entera, porque es aritmética pura; en el primer tramo no hay coeficiente inferior y la reducción es $0.",
+        "El art. 24.3 (seguros sobre la vida) y el art. 24.4 (causahabientes no conocidos en una sucesión) no son de donaciones y quedan en `out_of_scope`.",
+        "Las quince fronteras internas de la escala y las tres de la tabla de coeficientes se declaran como umbrales del ticket: son las que el Oracle debe probar en `u−0,01`, `u` y `u+0,01`."
+      ],
+      "wave": 5,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_tariff_and_coefficient.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_tariff_and_coefficient_oracle.catala_en.md",
+      "catala_metadata": "# Arts. 23 y 24 del Decreto Legislativo 1/2010 (Madrid): tarifa del impuesto y coeficiente\n# multiplicador del patrimonio preexistente. Madrid ejerce la competencia del art. 21.1 de la\n# Ley 29/1987 con una escala propia de dieciséis tramos —la histórica del impuesto, del 7,65 al\n# 34 por cien— y la del art. 22.1 con una tabla de coeficientes cuyos tramos de patrimonio\n# preexistente están expresados en euros redondos (403.000, 2.008.000 y 4.021.000) y difieren de\n# los del art. 22.2 estatal (402.678,11, 2.007.380,43 y 4.020.770,98).\ndeclaration scope IsdMadridTariff:\n  # Art. 23: «La tarifa prevista en el artículo 21.1 de la Ley 29/1987 [...] será la siguiente».\n  # La base liquidable llega del cierre de las reducciones del art. 20 de la Ley 29/1987.\n  input taxable_base content money\n  scale_scope scope Fiscal_math.ProgressiveScale\n  output applicable_scale content list of Fiscal_math.ScaleBracket\n  output gross_tax content money\n\ndeclaration scope IsdMadridMultiplierCoefficient:\n  # Art. 24.1: «La cuota tributaria prevista en el artículo 22.1 de la Ley 29/1987 [...] se\n  # obtendrá aplicando a la cuota íntegra el coeficiente multiplicador en función de la cuantía del\n  # patrimonio preexistente y de los grupos de parentesco siguientes».\n  input gross_tax content money\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input preexisting_wealth content money\n  internal applicable_coefficient content decimal\n  internal lower_coefficient content decimal\n  # Art. 24.2: «el importe máximo del tramo del patrimonio preexistente que motivaría la\n  # aplicación del citado coeficiente multiplicador inferior»; en el primer tramo no hay\n  # coeficiente inferior y no hay máximo que comparar.\n  internal lower_band_maximum content optional of money\n  internal tax_with_lower_coefficient content money\n  output multiplier_coefficient content decimal\n  output tax_with_multiplier content money\n  # Art. 24.2: «Cuando la diferencia entre la cuota tributaria obtenida por aplicación del\n  # coeficiente multiplicador que corresponda y la que resultaría de aplicar a la misma cuota\n  # íntegra el coeficiente multiplicador inmediato inferior sea mayor que la que exista entre el\n  # importe del patrimonio preexistente tenido en cuenta para la liquidación y el importe máximo\n  # del tramo [...] aquella se reducirá en el importe del exceso».\n  output excess_reduction content money\n  output tax_liability content money",
+      "scope_count": 2,
+      "catala_metadata_sha256": "13b8c1f9ed11f156c63cb0bd98825885ae69f6f487d02cc414d9333df79ffe48"
+    },
+    {
+      "id": "W5-ISD-MD-05",
+      "batch": "W5-D",
+      "depends_on": [
+        "W5-ISD-03",
+        "W5-ISD-MD-01",
+        "W5-ISD-MD-04"
+      ],
+      "module_name": "Isd_madrid_donation_bonification_and_liability",
+      "title": "Bonificaciones madrileñas de la cuota en las adquisiciones lucrativas inter vivos y cierre de la cuota tributaria de la donación",
+      "articles": [
+        "Madrid 25.Dos"
+      ],
+      "additional_articles": [
+        "Madrid 24",
+        "ISD 22",
+        "Ley 22/2009 48"
+      ],
+      "module_header": "> Module Isd_madrid_donation_bonification_and_liability\n> Using Isd_state_tariff_and_tax",
+      "source_lines": {
+        "bonificaciones_inter_vivos_art_25_dos": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1134-1150",
+        "bonificacion_importe_pequeno_art_25_dos_a": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1136-1140",
+        "bonificacion_grupos_art_25_dos_b": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1142-1150",
+        "bonificacion_mortis_causa_art_25_uno": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1128-1132",
+        "cuota_tributaria_art_24": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:1103-1114",
+        "competencias_ley_22_2009_48": "sources/aux/2026/BOE-A-2009-20375.md:1278-1296",
+        "cuota_tributaria_estatal_art_22_1_isd": "sources/isd_29_1987/2026/BOE-A-1987-28141.md:488"
+      },
+      "scopes": [
+        "IsdMadridInterVivosBonification",
+        "IsdMadridDonationTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$1,000.00",
+        "$10,000.00",
+        "100 %",
+        "99 %",
+        "50 %",
+        "3 años"
+      ],
+      "threshold_articles": {
+        "$1,000.00": "art. 25.2.a): «cuya base imponible no supere los 1.000 euros»",
+        "$10,000.00": "art. 25.2.b), párrafo tercero: documento público «cuando su base imponible sea superior a 10.000 euros»",
+        "100 %": "art. 25.2.a): «una bonificación del 100 por cien de la cuota tributaria derivada de las mismas»",
+        "99 %": "art. 25.2.b), párrafo primero: grupos I y II, «una bonificación del 99 por ciento en la cuota tributaria»",
+        "50 %": "art. 25.2.b), párrafo segundo: grupo III, «una bonificación del 50 por ciento»",
+        "3 años": "art. 25.2.a), párrafo segundo: cómputo de los negocios lucrativos inter vivos del mismo donante al mismo donatario «en los tres años anteriores al momento del devengo»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "bonification_rate",
+          "type": "decimal"
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "bonification_amount",
+          "type": "money"
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "self_assessment_exempt",
+          "type": "boolean"
+        },
+        {
+          "scope": "IsdMadridDonationTaxLiability",
+          "name": "bonification_rate",
+          "type": "decimal"
+        },
+        {
+          "scope": "IsdMadridDonationTaxLiability",
+          "name": "bonification_amount",
+          "type": "money"
+        },
+        {
+          "scope": "IsdMadridDonationTaxLiability",
+          "name": "tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "taxable_base",
+          "type": "money",
+          "from": "W5-ISD-03",
+          "from_scope": "IsdDonationTaxableBase",
+          "from_name": "taxable_base",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "tax_liability_before_bonification",
+          "type": "money",
+          "from": "W5-ISD-MD-04",
+          "from_scope": "IsdMadridMultiplierCoefficient",
+          "from_name": "tax_liability",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-MD-01",
+          "from_scope": "IsdMadridRelationshipAssimilation",
+          "from_name": "effective_relationship_group",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "transaction_in_cash_or_article_12_assets",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.2.b), párrafo segundo: la exigencia de justificar el origen de los fondos se activa «cuando el negocio jurídico gratuito e inter vivos sea en metálico o en cualquiera de los bienes o derechos contemplados en el artículo 12 de la Ley 19/1991»."
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "source_of_funds_justified_and_manifested_in_deed",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.2.b), párrafo segundo: «la bonificación solo resultará aplicable cuando el origen de los fondos donados esté debidamente justificado, siempre que, además, se haya manifestado en el propio documento en que se formalice la transmisión el origen de dichos fondos»."
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "formalization_in_public_deed_required",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.2.b), párrafo tercero: el requisito de documento público se refiere a «los elementos patrimoniales cuyas transmisiones a título gratuito no requieren para su eficacia el otorgamiento de documento público»."
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "donation_formalized_in_public_deed",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.2.b), párrafo tercero: documento público cuando la base imponible supere 10.000 euros, computando los negocios del mismo donante al mismo donatario de los tres años anteriores."
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "public_deed_formalized_after_voluntary_period",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.2.b), párrafo cuarto: la elevación a público posterior al período voluntario de declaración excluye la bonificación."
+        },
+        {
+          "scope": "IsdMadridInterVivosBonification",
+          "name": "proportion_of_assets_declared_in_self_assessment",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 25.2.b), párrafo segundo: las bonificaciones se aplican «exclusivamente, sobre la parte de la cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto pasivo». La proporción sale de la autoliquidación y entra como fracción en [0, 1] (ADR 003 §3.e.2)."
+        },
+        {
+          "scope": "IsdMadridDonationTaxLiability",
+          "name": "tax_liability_before_bonification",
+          "type": "money",
+          "from": "W5-ISD-MD-04",
+          "from_scope": "IsdMadridMultiplierCoefficient",
+          "from_name": "tax_liability",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridDonationTaxLiability",
+          "name": "taxable_base",
+          "type": "money",
+          "from": "W5-ISD-03",
+          "from_scope": "IsdDonationTaxableBase",
+          "from_name": "taxable_base",
+          "status": null,
+          "note": null
+        },
+        {
+          "scope": "IsdMadridDonationTaxLiability",
+          "name": "relationship_group",
+          "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup",
+          "from": "W5-ISD-MD-01",
+          "from_scope": "IsdMadridRelationshipAssimilation",
+          "from_name": "effective_relationship_group",
+          "status": null,
+          "note": null
+        }
+      ],
+      "rounding_notes": [
+        "La bonificación es un solo producto sobre la cuota tributaria: `cuota × (tipo de bonificación × proporción declarada)`. Los dos factores porcentuales se multiplican en `decimal` y el producto sobre `money` redondea una única vez al céntimo (ADR 003 §3.c.2, §3.d y §3.e.3). Prohibido bonificar la cuota y volver a aplicar el porcentaje sobre el resultado.",
+        "`tax_liability` es la resta de dos importes legales ya redondeados (`cuota tributaria − bonificación`), sin producto ni división.",
+        "Los umbrales del precepto son importes en euros (1.000 y 10.000) y tipos exactos (100 %, 99 %, 50 %): los importes se comparan en `money` sin conversión y los tipos no se redondean."
+      ],
+      "notes": [
+        "Madrid no tiene deducciones de la cuota del art. 23 de la Ley 29/1987 para la donación: su ventaja es una bonificación del art. 25.2, que el art. 48 de la Ley 22/2009 permite («Las deducciones y bonificaciones aprobadas por las Comunidades Autónomas resultarán, en todo caso, compatibles con las deducciones y bonificaciones establecidas en la normativa estatal») y que se aplica «con posterioridad a las reguladas por la normativa del Estado», es decir, sobre la cuota tributaria del art. 24.",
+        "El art. 25.2.b) da el 99 % a los grupos I y II y el 50 % al grupo III; el grupo IV no bonifica en las adquisiciones «inter vivos». El art. 25.2.a) da el 100 % cuando la base imponible no supera 1.000 euros, sin limitación de grupo.",
+        "Cuando la base imponible no supera 1.000 euros concurren las dos letras. El Planner congela que se aplica el 100 % de la letra a) y no un encadenamiento 99 % + 100 %: la suma de las dos bonificaciones no puede exceder de la cuota, la letra a) ya la agota y aplicar la letra b) sobre el resto sería un segundo producto sobre `money`, prohibido por el ADR 003 §3.d (ADR 021 §7).",
+        "El art. 25.2.a), párrafo tercero, exonera de presentar autoliquidación a quien aplica esa bonificación, salvo que los bienes deban inscribirse en un registro público; se publica como `self_assessment_exempt` para que el llamador pueda no liquidar, pero no condiciona la cuota.",
+        "El art. 25.1 (bonificación del 99 % y del 50 % en adquisiciones «mortis causa») y los apartados 3 y 4 del art. 24 quedan fuera de la oleada: el primero es mortis causa y los segundos son seguros sobre la vida y sucesiones sin causahabientes conocidos.",
+        "`IsdMadridDonationTaxLiability` es el punto único de salida de la capa de Madrid, como `GaliciaIsdDonationTaxLiability` en la gallega: recibe la cuota tributaria del art. 24 y publica la cuota después de la bonificación, sin recalcular ni la base ni la tarifa."
+      ],
+      "wave": 5,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_isd_madrid_donation_bonification_and_liability_oracle.catala_en.md",
+      "catala_metadata": "# Art. 25, apartado 2, del Decreto Legislativo 1/2010 (Madrid): bonificaciones de la cuota en las\n# adquisiciones lucrativas «inter vivos». Madrid no regula deducciones de la cuota del art. 23 de\n# la Ley 29/1987: su ventaja es una bonificación que, conforme al art. 48 de la Ley 22/2009, se\n# aplica después de la cuota tributaria del art. 24.\ndeclaration scope IsdMadridInterVivosBonification:\n  # Art. 25.2.a): «Los sujetos pasivos que realicen adquisiciones lucrativas inter vivos [...]\n  # cuya base imponible no supere los 1.000 euros aplicarán una bonificación del 100 por cien de\n  # la cuota tributaria derivada de las mismas».\n  input taxable_base content money\n  # Art. 25.2.a) y 2.b): la bonificación se calcula sobre «la cuota tributaria derivada de las\n  # mismas», que es la cuota tributaria del art. 24 y la aporta el *scope* de cierre, para que el\n  # porcentaje se aplique una sola vez y sobre un importe ya redondeado al céntimo.\n  input tax_liability_before_bonification content money\n  # Art. 25.2.b): los grupos I y II aplican una bonificación del 99 por cien y el grupo III del 50\n  # por cien; el grupo IV no tiene bonificación en las adquisiciones «inter vivos».\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  # Art. 25.2.b), párrafo segundo: «Cuando el negocio jurídico gratuito e inter vivos sea en\n  # metálico o en cualquiera de los bienes o derechos contemplados en el artículo 12 de la\n  # Ley 19/1991 [...] la bonificación solo resultará aplicable cuando el origen de los fondos\n  # donados esté debidamente justificado, siempre que, además, se haya manifestado en el propio\n  # documento en que se formalice la transmisión el origen de dichos fondos».\n  input transaction_in_cash_or_article_12_assets content boolean\n  input source_of_funds_justified_and_manifested_in_deed content boolean\n  # Art. 25.2.b), párrafo tercero: «Será requisito necesario [...] que el negocio jurídico gratuito\n  # e inter vivos se formalice en documento público cuando su base imponible sea superior a 10.000\n  # euros», para los elementos cuya transmisión gratuita no lo exige por sí misma; el párrafo\n  # cuarto excluye la bonificación si la elevación a público es posterior al período voluntario.\n  input formalization_in_public_deed_required content boolean\n  input donation_formalized_in_public_deed content boolean\n  input public_deed_formalized_after_voluntary_period content boolean\n  # Art. 25.2.b), párrafo segundo: las bonificaciones alcanzan «exclusivamente [a] la parte de la\n  # cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto\n  # pasivo». La proporción es un dato del llamador y la fracción se arrastra en `decimal`.\n  input proportion_of_assets_declared_in_self_assessment content decimal\n  internal eligible_under_small_amount_rule content boolean\n  internal group_bonification_rate content decimal\n  internal bonification_factor content decimal\n  # Art. 25.2.a), párrafo tercero: «Los contribuyentes que apliquen esta bonificación no estarán\n  # obligados a presentar autoliquidación por el impuesto», salvo los adquirentes de bienes que\n  # deban inscribirse en cualquier registro público.\n  internal self_assessment_exempt_under_small_amount_rule content boolean\n  output bonification_rate content decimal\n  output bonification_amount content money\n  output self_assessment_exempt content boolean\n\ndeclaration scope IsdMadridDonationTaxLiability:\n  # Art. 24: cuota tributaria de la donación en Madrid antes de la bonificación del art. 25.2,\n  # que llega del módulo de la tarifa y del coeficiente (`W5-ISD-MD-04`).\n  input tax_liability_before_bonification content money\n  input taxable_base content money\n  input relationship_group content Isd_state_tariff_and_tax.IsdRelationshipGroup\n  input transaction_in_cash_or_article_12_assets content boolean\n  input source_of_funds_justified_and_manifested_in_deed content boolean\n  input formalization_in_public_deed_required content boolean\n  input donation_formalized_in_public_deed content boolean\n  input public_deed_formalized_after_voluntary_period content boolean\n  input proportion_of_assets_declared_in_self_assessment content decimal\n  bonification_scope scope IsdMadridInterVivosBonification\n  output bonification_rate content decimal\n  output bonification_amount content money\n  output tax_liability content money",
+      "scope_count": 2,
+      "catala_metadata_sha256": "0edaf47493591fa24d28b49a13cd345f7bb2a7b1c60ad44894901886d419e278"
+    }
+  ]
+}
