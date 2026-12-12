@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W6-LGT-02",
+  "role": "coder",
+  "module": "Lgt_late_filing_surcharge",
+  "thresholds_verified": [
+    "1 %",
+    "1 % por mes completo",
+    "12 meses",
+    "15 %",
+    "25 %",
+    "6 meses"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "27.2, párrafo primero",
+      "summary": "El porcentaje se compone en decimal —1 % más 1 % por cada mes completo— y el recargo es un solo producto amount_to_be_paid * surcharge_percentage con una única conversión a money; los meses completos entran del llamador y se acotan por abajo en 0 con Integer.max.",
+      "adr": "003"
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "summary": "La rama del 15 por ciento rige cuando presentation_date es posterior a Date.add_round_down of filing_deadline_date, 12 month: el mismo día del duodécimo aniversario todavía aplica la escala (13 %) y el día siguiente ya aplica el 15 por ciento. No se añade tope del 13 por ciento porque el texto no lo pone.",
+      "adr": "018"
+    },
+    {
+      "article": "27.2, párrafos segundo y tercero",
+      "summary": "Las dos ramas se publican con lo que cada una excluye: interest_excluded_by_surcharge es verdadero en la escala (excluye sanciones e intereses devengados hasta la presentación) y falso en la rama del 15 por ciento, que solo excluye las sanciones.",
+      "adr": "018"
+    },
+    {
+      "article": "27.2, párrafo cuarto",
+      "summary": "El tramo de intereses no exigidos entre la presentación y el fin del plazo de pago en período voluntario se publica como booleano ligado a que la liquidación derive de una declaración extemporánea; el plazo concreto lo calcula Lgt_voluntary_period_deadlines (W6-LGT-04).",
+      "adr": "018"
+    },
+    {
+      "article": "27.2.a)",
+      "summary": "El plazo de seis meses se computa con Date.add_round_down of administration_notice_date, 6 month y la circunstancia concurre mientras el día de vencimiento no haya quedado atrás.",
+      "adr": "003"
+    },
+    {
+      "article": "27.2, párrafos quinto a séptimo",
+      "summary": "La supresión del recargo se modela como conjunción de las cuatro circunstancias de las letras a) a d); el presupuesto de hecho —otros períodos del mismo concepto impositivo con hechos idénticos a los regularizados— no es una magnitud y entra como precondición del scope ya calificada por el llamador.",
+      "adr": "018"
+    },
+    {
+      "article": "27.1",
+      "summary": "El requerimiento previo es un hecho del llamador: con requerimiento no hay recargo del art. 27 y la deuda sigue el régimen del interés del art. 26.2.b).",
+      "adr": "018"
+    },
+    {
+      "article": "27.3",
+      "summary": "Los recargos del período ejecutivo se declaran exigibles además cuando no hubo ingreso ni solicitud de aplazamiento, fraccionamiento o compensación al tiempo de la presentación (paid_or_requested_deferral_at_presentation); este módulo no suma ningún importe del período ejecutivo.",
+      "adr": "018"
+    },
+    {
+      "article": "27.5",
+      "summary": "La reducción exige el ingreso total del recargo restante en el plazo del art. 62.2 abierto con su notificación y, además, el ingreso de la deuda principal en el suyo o el cumplimiento del aplazamiento garantizado con aval o seguro de caución; el 25 por ciento es un producto único y el recargo reducido es la resta de dos importes legales, ambos con suelo $0.",
+      "adr": "003"
+    },
+    {
+      "article": "27.4",
+      "summary": "La identificación del período impositivo es un requisito formal sin magnitud: se transcribe y no se modela.",
+      "adr": "018"
+    },
+    {
+      "article": "27, notas de consolidación",
+      "summary": "Las notas <small> de las Leyes 11/2021 y 36/2006 se copian sin el > inicial y no se modelan: ninguna añade cifra o plazo a la redacción fijada para 2026.",
+      "adr": "018"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 205.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 295.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 7.4
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
