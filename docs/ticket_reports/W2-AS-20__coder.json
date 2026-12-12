@@ -1,0 +1,100 @@
+{
+  "ticket_id": "W2-AS-20",
+  "role": "coder",
+  "module": "Asturias_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "77.1.a)",
+      "summary": "El 50 por ciento del agregado del art. 68.2 a 68.5 se compone en `decimal` y entra en el único redondeo de la cuota líquida (`$1.00 * ...`), como fija la catala-metadata congelada: el medio céntimo de un agregado impar no minora nada (con 0,01 de deducciones la cuota queda en 11.377,61) y 0,015 minora un céntimo (11.377,60).",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "El suelo se modela con `label` en la regla del apartado 1 y `exception` en el apartado 2 cuando el resultado previo es negativo, sin acotarlo en la regla base: el apartado 2 es un supuesto con consecuencia propia ($0) y AGENTS.md §1.2 prohíbe el `not` sobre la regla base para silenciar el conflicto.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1",
+      "summary": "Cada sumando se acota en $0 por separado —el agregado del art. 68 antes del porcentaje y cada elemento de `regional_deductions`—, porque una deducción negativa no puede aumentar la cuota líquida ni restar de las demás; el único recorte que la ley ordena sobre la cuota es el suelo del apartado 2.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "El ajuste del mínimo es la diferencia entre el mínimo autonómico y el estatal con su signo y sin recorte, porque `Minimo_personal.TotalPersonalAndFamilyAllowance` reconstruye el mínimo autonómico como estatal más ajuste y el precepto admite «incrementados o disminuidos»; no hay cláusula de no negatividad para la diferencia.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "`regional_deductions` entra como lista con las incompatibilidades de los arts. 14 bis.7, 14 duodecies.5, 14 septies.4 y 14 octies.5 ya resueltas por el llamador, que entrega $0 en las que no aplica y los importes ya prorrateados; el cierre solo suma el importe del art. 77.1.b).",
+      "adr": "004"
+    },
+    {
+      "article": "73",
+      "summary": "Las dos cuotas íntegras se publican por separado desde `Asturias_scale.AsturiasGrossTax` (el art. 80.2 LIRPF las necesita) y la cuota líquida disminuye su suma del art. 73. La escala del art. 2 se aplica por tramos, de modo que en 70.000,00 de base la cuota es 11.377,61 y no los 11.377,62 de la columna «Cuota íntegra» del BOE, y en 20.000,00 es 2.072,35.",
+      "adr": "007"
+    },
+    {
+      "article": "2 bis a 2 quinquies",
+      "summary": "El cierre recibe el mínimo autonómico ya sumado y el sub-scope lo recibe descompuesto en los cuatro conceptos: se le entrega el total en el mínimo del contribuyente y $0 en los demás, que conserva la suma al céntimo porque `AsturiasGrossTax` solo usa la suma y ninguna de sus cuotas depende de la descomposición.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Puerta de fusión (ajena a los arts. 56.3, 73 y 77 LIRPF)",
+      "summary": "BLOQUEO AJENO, no defecto de este ticket, y por eso no va en `checks_run`: `collect_reports` marca inválido un cierre que lleve una comprobación en rojo, y las tres que salen en rojo no son mías. El cruce ciego de W2-AS-20 dio verde (sus dos ramas se fusionan y `clerk typecheck` pasa en el worktree fusionado), pero el planificador de la Oleada 2C rechaza la fusión en su puerta final `_gates` (`scripts/wave2c_scheduler.py:1130-1133`), que corre `scripts/check_boundaries.py` sobre el repo entero y no sobre el ticket: `python3 scripts/check_boundaries.py` sale 1 (0,60 s), `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures` sale 1 (12,59 s) y `python3 scripts/check_contracts.py` sale 1 (0,75 s). Sus dos únicas piedras, en este checkout y en el worktree fusionado, son de otros tickets: (1) `check_boundaries.py` sale 1 por `docs/WAVE2_BACKLOG.json:W2-LR-15: sin evidencia de las clases de entrada empty_and_singleton_list ... en src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md` —el Planner congeló `empty_and_singleton_list` en un módulo sin ninguna entrada `list of`, así que la clase es inalcanzable en el fichero del Coder; la evidencia sí existe en su fichero del Oracle, que `check_boundaries.py` no lee porque `ticket_test_files` solo mira `test_file`/`test_files` y no `oracle_test_file`, al revés que `cross_check_wave2.boundary_gaps`—, y `check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures` reproduce ese único error; (2) `check_contracts.py` sale 1 con 3 errores sin registrar de otros tickets: W2-IB-11 por partida doble (`TaxableBases.savings_tax_base` está declarado como `input` y no como `output`, y W1-14 no lo lista en su `produces`) y W2-LR-15 (`W1-16` no lista `PrimaryResidenceTransitionalDeduction.primary_residence_transitional_deduction_base` en su `produces`). Ninguno de los dos nombra a W2-AS-20: sus tres clases de entrada están cubiertas (`-$1,000.00`, `-$500.00`, bases a `$0.00` y lista `[]` junto a `[$300.00]`) y `check_boundaries.check_edge_classes` sobre este ticket devuelve `True` sin errores ni avisos, solo y en unión con el fichero del Oracle. Arreglo, que NO cabe en mis cuatro ficheros (`AGENTS.md` §5.8 y `verify-scope --role coder`): añadir `\"test_files\": [test_file, oracle_test_file]` a W2-LR-15 en `docs/wave2_backlog/la_rioja.json` y en `docs/WAVE2_BACKLOG.json`, o retirar `empty_and_singleton_list` de ese ticket en el recongelado, o hacer que `ticket_test_files` lea también `oracle_test_file`; y registrar `status: pending` en los tres `consumes` de W2-IB-11 y W2-LR-15 que `check_contracts.py` señala. Mientras eso no se aplique, la puerta de fusión rechaza todos los tickets de la oleada, no solo este.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.3 y arts. 2 bis a 2 quinquies",
+      "summary": "Las dos interfaces congeladas no encajan entre sí: W2-AS-20 recibe el mínimo autonómico sumado y `Asturias_scale.AsturiasGrossTax` (W2-AS-01) lo recibe descompuesto en los cuatro conceptos. El cierre lo puentea con el total en el mínimo del contribuyente y $0 en los otros tres, lo que deja las cuatro salidas idénticas, pero alinear las dos specs —los cuatro mínimos como entradas del cierre— es un cambio de spec del Planner; hasta entonces el puente queda documentado y probado (la suma se conserva al céntimo porque el sub-scope solo usa la suma).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2 y 73",
+      "summary": "Los tests de este ticket esperan 11.377,61 en 70.000,00 de base y 2.072,35 en 20.000,00, que es la suma de los productos ya redondeados tramo a tramo; quien deduzca la cuota de la columna «Cuota íntegra» del BOE esperará 11.377,62 y 2.072,36. El ADR 007 §5 resuelve a favor del cálculo por tramos y el desacuerdo se cierra contra el ADR, no contra el módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "La mitad se redondea una sola vez al final de la cadena (spec en `decimal`), mientras que `State_deductions` (W1-16) redondea su propia mitad en `money`: con un agregado impar de céntimos las dos mitades practicadas pueden separarse un céntimo del importe legal. El ADR 004 §9 lo admite con esa cota y los casos de 0,01 y 0,03 la fijan aquí; el re-congelado que alinearía las dos capas con `money` sigue pendiente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 165.08
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.79
+    },
+    {
+      "command": "python3 -c \"import json,sys;sys.path.insert(0,'scripts');import check_boundaries as cb;from pathlib import Path;t=[x for x in json.load(open('docs/wave2_backlog/asturias.json'))['tickets'] if x['id']=='W2-AS-20'][0];e=[];w=[];print(cb.check_edge_classes(t,'W2-AS-20',Path('.'),e,w),e,w)\"",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.26
+    }
+  ]
+}
