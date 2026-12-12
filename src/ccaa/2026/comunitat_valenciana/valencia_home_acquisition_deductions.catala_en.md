@@ -45,12 +45,13 @@ módulo:
    Esos límites los publica `ValenciaDeductionsIncomeLimits` del ticket W2-CV-03, que este módulo
    consume como `general_income_limit_met` y no vuelve a calcular. El requisito entra en positivo en
    la condición que devenga la deducción, sin ninguna condición `not` (`AGENTS.md` §1.2).
-5. **El requisito de patrimonio del art. 4.Dos (letras k y l).** El apartado Dos condiciona «la
+5. **El requisito de patrimonio del art. 4.Dos (letras k, l y m).** El apartado Dos condiciona «la
    aplicación de las deducciones recogidas en las letras j, k, l, m y o» a que el patrimonio
    comprobado crezca, al menos, en la cuantía de las inversiones. El «importe comprobado del
    patrimonio» es el resultado de un procedimiento de comprobación que no está en `sources/`, así
    que entra como atestación del llamador en `wealth_increase_covers_investment` y no se recalcula
-   (ADR 003 §4.2).
+   (ADR 003 §4.2). La letra m) está enumerada y su `scope` recibe también la atestación: sin ella la
+   deducción es `$0` (ADR 009 §9).
 6. **Compatibilidad e incompatibilidad entre las tres letras.** El párrafo tercero de k) y l)
    declara expresamente la compatibilidad de cada una con las otras dos, de modo que el módulo
    publica las tres deducciones por separado y no las suma ni las excluye entre sí. El párrafo final
@@ -59,14 +60,17 @@ módulo:
    y l»: es una elección del contribuyente sobre deducciones ya practicadas, y el contrato congelado
    de `ValenciaPublicAidHomeDeduction` no lleva el dato, así que la resuelve el llamador y se anota
    como duda al cerrar el ticket.
-7. **El grado de discapacidad (letra l).** «un grado de discapacidad igual o superior al 65 %; o un
-   grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al
-   33 %» se modela con `Fiscal_types.DisabilityLevel`: `AtLeast65` cubre el primero y
-   `Between33And65` el segundo, de manera que la deducción se devenga con cualquier grado distinto
-   de `None`. `Fiscal_types` no distingue la naturaleza del grado —el ADR 005 §19 se la tuvo que
-   añadir como booleano propio al ascendiente de la letra h)—, así que el llamador solo entrega
-   `Between33And65` cuando el grado es intelectual o mental y permanente; el `scope` compara el
-   constructor recibido, como hacen `Valencia_minimum` y la letra g) del mismo artículo.
+7. **El grado de discapacidad y la naturaleza del tramo del 33 % (letra l).** «un grado de
+   discapacidad igual o superior al 65 %; o un grado de discapacidad intelectual o mental reconocido
+   de manera permanente igual o superior al 33 %» se modela con `Fiscal_types.DisabilityLevel` más
+   el booleano `permanent_intellectual_or_mental_disability` que añade la recongelación del ADR 009
+   §9, con el mismo criterio que el ADR 005 §19 fijó para el ascendiente de la letra h): `AtLeast65`
+   cubre el primero y da derecho sin mirar la naturaleza del grado; `Between33And65` solo da derecho
+   con el booleano a *true*, porque el tipo de la enumeración no distingue un grado físico de uno
+   intelectual o mental ni su permanencia; y `None` no da derecho nunca. Sin el booleano, un grado
+   físico del 40 % cobraría una deducción que el texto reserva al grado intelectual o mental
+   permanente. El `scope` compara el constructor recibido, como hacen `Valencia_minimum` y la letra
+   g) del mismo artículo.
 8. **El importe de la letra m) se elige por el hecho, no por el importe.** «la cantidad que proceda
    de entre las siguientes» se resuelve con `urban_rehabilitation_area_aid`: cuando la ayuda se
    destina a la rehabilitación edificatoria y a la regeneración y renovación urbanas de los barrios
@@ -128,8 +132,10 @@ En ningún caso podrán ser beneficiarios de esta deducción los contribuyentes 
 ## El `scope` del ticket
 
 La `catala-metadata` es la congelada por el Planner en `docs/wave2_backlog/comunitat_valenciana.json`
-(ticket `W2-CV-10`, huella `5ba92699b898130720ab3006e8d39c5631fda88f0c22bb419a68d3858e4c86e6`) y se
-reproduce aquí completa y sin cambios. La `catala-metadata` congelada no lleva sub-scopes, así que
+(ticket `W2-CV-10`, huella `314091509bcfb36aa32162103b16b17a02c2f8e2acb9f6e66ec4d4443df30618`) y se
+reproduce aquí completa y sin cambios; la huella es la de la recongelación del ADR 009 §9, que añade
+`permanent_intellectual_or_mental_disability` a la letra l) y `wealth_increase_covers_investment` a la
+letra m). La `catala-metadata` congelada no lleva sub-scopes, así que
 el bloque `catala` de abajo la pega entera, tal cual.
 
 ```catala-metadata
@@ -150,6 +156,11 @@ declaration scope ValenciaDisabledHomeAcquisitionDeduction:
   # 65 %; o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o
   # superior al 33 %», con la misma exclusión de los intereses.
   input disability_level content Fiscal_types.DisabilityLevel
+  # «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o
+  # superior al 33 %»: `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado, así
+  # que la banda `Between33And65` solo da derecho si este dato es verdadero; con `AtLeast65` no
+  # importa (ADR 009 §9, mismo criterio que ADR 005 §19 para la letra h).
+  input permanent_intellectual_or_mental_disability content boolean
   input acquisition_amount_excluding_interest content money
   input general_income_limit_met content boolean
   input deduction_amount_coefficient content decimal
@@ -168,6 +179,12 @@ declaration scope ValenciaPublicAidHomeDeduction:
   # importe de la deducción se prorrateará entre los ejercicios en que se produzca tal
   # imputación». Precondición: >= 1.
   input imputation_years content integer
+  # Art. 4.Dos: «La aplicación de las deducciones recogidas en las letras j, k, l, m y o del
+  # apartado uno precedente requerirá que el importe comprobado del patrimonio del contribuyente
+  # al finalizar el periodo impositivo exceda del valor que arrojase su comprobación al comienzo
+  # del mismo en, al menos, la cuantía de las inversiones realizadas»: la letra m) está
+  # enumerada y sin el requisito la deducción es 0 (ADR 009 §9).
+  input wealth_increase_covers_investment content boolean
   internal deductible_aid_amount content decimal
   output public_aid_home_deduction content money
 ```
@@ -177,9 +194,10 @@ declaration scope ValenciaPublicAidHomeDeduction:
 Las letras k) y l) devengan el 5 % de las cantidades satisfechas —ya sin intereses, ya con el
 coeficiente del apartado Cinco— solo si concurren la edad o el grado, el límite de base liquidable
 del párrafo segundo y la atestación de patrimonio del apartado Dos (decisiones 1 a 7). La letra m)
-elige la cuantía por el hecho del segundo guion y prorratea lo elegido entre los ejercicios de
-imputación (decisiones 8 a 12). Las tres arrastran la cadena en `decimal`, convierten a `money` una
-sola vez y acotan el resultado en `$0` (decisión 13).
+elige la cuantía por el hecho del segundo guion, prorratea lo elegido entre los ejercicios de
+imputación y también exige la atestación de patrimonio, porque el apartado Dos la enumera
+(decisiones 5 y 8 a 12). Las tres arrastran la cadena en `decimal`, convierten a `money` una sola vez
+y acotan el resultado en `$0` (decisión 13).
 
 ```catala
 scope ValenciaYoungFirstHomeDeduction:
@@ -217,17 +235,20 @@ scope ValenciaDisabledHomeAcquisitionDeduction:
   definition disabled_home_acquisition_deduction equals $0
 
   # Art. 4.Uno.l): «personas con un grado de discapacidad igual o superior al 65 %; o un grado de
-  # discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» son
-  # los constructores `AtLeast65` y `Between33And65` de `Fiscal_types.DisabilityLevel`, y la
-  # deducción se devenga con cualquier grado distinto de `None` (decisión 7). El resto de la cadena
-  # es la de la letra k): el 5 % con el coeficiente del art. 4.Cinco.1 sobre la base ya sin
-  # intereses, en `decimal`, con una sola conversión a `money` y el suelo en `$0` (ADR 003 §3.d.1 y
-  # §4.1).
+  # discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» se
+  # modelan con el constructor `AtLeast65` —que da derecho sin mirar la naturaleza del grado— y con
+  # `Between33And65`, que solo da derecho si el dato propio
+  # `permanent_intellectual_or_mental_disability` es verdadero (decisión 7 y ADR 009 §9, mismo
+  # criterio que el ADR 005 §19 para la letra h). El resto de la cadena es la de la letra k): el 5 %
+  # con el coeficiente del art. 4.Cinco.1 sobre la base ya sin intereses, en `decimal`, con una sola
+  # conversión a `money` y el suelo en `$0` (ADR 003 §3.d.1 y §4.1).
   label disabled_home_acquisition_deduction_art_4_uno_l
   exception no_right_to_disabled_home_acquisition_deduction_art_4_uno_l
   definition disabled_home_acquisition_deduction
   under condition
-    (disability_level = Between33And65 or disability_level = AtLeast65)
+    (disability_level = AtLeast65
+     or (disability_level = Between33And65
+         and permanent_intellectual_or_mental_disability))
     and general_income_limit_met
     and wealth_increase_covers_investment
   consequence equals
@@ -252,9 +273,21 @@ scope ValenciaPublicAidHomeDeduction:
         else 112.0)
        / (decimal of (Integer.max of (imputation_years, 1))))
 
+  # Art. 4.Uno.m), párrafos primero a segundo y art. 4.Dos: sin la atestación de incremento del
+  # patrimonio comprobado no hay deducción, porque el apartado Dos enumera también la letra m)
+  # (decisión 5 y ADR 009 §9). La regla base no niega el supuesto con una condición negativa: lo
+  # concede la excepción, que enumera el requisito en positivo (`AGENTS.md` §1.2).
+  label no_right_to_public_aid_home_deduction_art_4_uno_m
+  definition public_aid_home_deduction equals $0
+
   # Art. 4.Uno.m): el importe prorrateado se convierte a `money` una sola vez (ADR 003 §3.d.1) y la
   # deducción nunca es negativa (ADR 003 §4.1); el suelo ya está aplicado sobre la magnitud en
   # `decimal`, así que el producto de abajo no puede bajar de `$0`.
-  definition public_aid_home_deduction equals
+  label public_aid_home_deduction_art_4_uno_m
+  exception no_right_to_public_aid_home_deduction_art_4_uno_m
+  definition public_aid_home_deduction
+  under condition
+    wealth_increase_covers_investment
+  consequence equals
     $1.00 * deductible_aid_amount
 ```

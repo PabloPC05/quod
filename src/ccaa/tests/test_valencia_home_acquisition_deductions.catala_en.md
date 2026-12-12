@@ -9,13 +9,20 @@ años: «igual o inferior a 35» incluye el 35 (ADR 003 §1.1) y el 36 lo deja f
 **65 % y 33 %** de la letra l) no tienen céntimos intermedios —`Fiscal_types.DisabilityLevel` es una
 enumeración de tres constructores, así que la granularidad de la frontera es el constructor mismo—:
 `AtLeast65` es el 65 %, `Between33And65` el tramo del 33 % al 64 % y `None` la ausencia de grado, y
-se prueban los tres. El **5 %** de las dos letras se prueba en el céntimo que hace cambiar el
+se prueban los tres. El tramo del 33 % se prueba además con el booleano
+`permanent_intellectual_or_mental_disability` en sus dos posiciones: desde el ADR 009 §9 ese tramo
+solo devenga con el grado «intelectual o mental reconocido de manera permanente», mientras que el
+del 65 % no mira la naturaleza del grado (ADR 005 §19). El **5 %** de las dos letras se prueba en el
+céntimo que hace cambiar el
 redondeo, igual que en los demás módulos valencianos: `$0.10` compone 0,005 y `money` redondea
 alejándose de cero, de modo que da `$0.01`, mientras que `$0.09` compone 0,0045 y da `$0.00`; con
 `$1,234.56` la cadena compuesta en `decimal` y una sola conversión a `money` da `$61.73` (ADR 003
 §3.d.1). La **cuantía fija de 112 euros** de la letra m) se prueba además en `$111.99`, `$112.00` y
 `$112.01` como literales `money`, que es la frontera del importe declarado por el backlog: los tres
 dan la misma deducción de `$112.00` porque la cuantía fija no depende de la cuantía de la ayuda. El
+**art. 4.Dos** alcanza a la letra m) por su enumeración —«las letras j, k, l, m y o»—, así que la
+atestación de incremento del patrimonio se prueba en las dos ramas de la letra, con la cuantía fija
+y con el tipo medio (ADR 009 §9). El
 `$0` se prueba en `$0.00` y en `$0.01` en las tres letras.
 
 Las clases de entrada declaradas por el ticket son `negative_money` y `zero_divisor`. La primera se
@@ -217,6 +224,7 @@ scope Test_W2CV10_Coder_Discapacidad_Grado_65:
   # Frontera del 65 %: `AtLeast65` es «un grado de discapacidad igual o superior al 65 %» y la
   # deducción es 5 % × 20.000,00 = 1.000,00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $20,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -233,6 +241,7 @@ scope Test_W2CV10_Coder_Discapacidad_Grado_33:
   # Frontera del 33 %: `Between33And65` es el tramo del grado intelectual o mental reconocido de
   # manera permanente igual o superior al 33 % y por debajo del 65 %, y también devenga el 5 %.
   definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $20,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -248,11 +257,47 @@ declaration scope Test_W2CV10_Coder_Discapacidad_Sin_Grado:
 scope Test_W2CV10_Coder_Discapacidad_Sin_Grado:
   # Por debajo de los dos umbrales, `None`: no hay grado reconocido y la letra l) no concede nada.
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $20,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
   definition result.wealth_increase_covers_investment equals true
   assertion result.disabled_home_acquisition_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV10_Coder_Discapacidad_33_Sin_Caracter_Intelectual:
+  output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
+
+scope Test_W2CV10_Coder_Discapacidad_33_Sin_Caracter_Intelectual:
+  # Caso de control del ADR 009 §9: el tramo del 33 % solo da derecho si el grado es «intelectual o
+  # mental reconocido de manera permanente». Un grado físico del 33 % al 64 % llega con el booleano
+  # a *false* y no devenga nada, aunque se cumplan el resto de requisitos.
+  definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals false
+  definition result.acquisition_amount_excluding_interest equals $20,000.00
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.wealth_increase_covers_investment equals true
+  assertion result.disabled_home_acquisition_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV10_Coder_Discapacidad_65_Sin_Caracter_Intelectual:
+  output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
+
+scope Test_W2CV10_Coder_Discapacidad_65_Sin_Caracter_Intelectual:
+  # El primer tramo de la letra l) no califica la naturaleza del grado: con `AtLeast65` la deducción
+  # se devenga aunque el booleano de la permanencia sea *false* (ADR 009 §9 y ADR 005 §19).
+  definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
+  definition result.acquisition_amount_excluding_interest equals $20,000.00
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.wealth_increase_covers_investment equals true
+  assertion result.disabled_home_acquisition_deduction = $1,000.00
 ```
 
 ## 5. Art. 4.Uno.l) — el límite de base liquidable, el patrimonio y el coeficiente
@@ -266,6 +311,7 @@ scope Test_W2CV10_Coder_Discapacidad_Sin_Limite_De_Base:
   # Párrafo segundo de la letra l): sin el límite de base liquidable no hay deducción aunque el
   # grado sea del 65 %.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $20,000.00
   definition result.general_income_limit_met equals false
   definition result.deduction_amount_coefficient equals 1.0
@@ -281,6 +327,7 @@ declaration scope Test_W2CV10_Coder_Discapacidad_Sin_Patrimonio_Suficiente:
 scope Test_W2CV10_Coder_Discapacidad_Sin_Patrimonio_Suficiente:
   # Art. 4.Dos: la letra l) también exige el incremento del patrimonio comprobado.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $20,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -297,6 +344,7 @@ scope Test_W2CV10_Coder_Discapacidad_Coeficiente_Medio:
   # Art. 4.Cinco.1 y ADR 005 §12: el coeficiente multiplica el importe de la deducción de la letra
   # l), que también es de cuantía fija: 5 % × 20.000,00 × 0,5 = 500,00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $20,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.5
@@ -314,6 +362,7 @@ declaration scope Test_W2CV10_Coder_Discapacidad_Cinco_Por_Ciento_Redondeo_Unico
 scope Test_W2CV10_Coder_Discapacidad_Cinco_Por_Ciento_Redondeo_Unico:
   # 5 % × 1.234,56 = 61,728, redondeado una sola vez al céntimo: 61,73 (ADR 003 §3.d.1).
   definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $1,234.56
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -329,6 +378,7 @@ declaration scope Test_W2CV10_Coder_Discapacidad_Medio_Centimo_Al_Alza:
 scope Test_W2CV10_Coder_Discapacidad_Medio_Centimo_Al_Alza:
   # 5 % × 0,10 = 0,005, medio céntimo exacto: `money` redondea alejándose de cero y da 0,01.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.10
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -344,6 +394,7 @@ declaration scope Test_W2CV10_Coder_Discapacidad_Base_Cero:
 scope Test_W2CV10_Coder_Discapacidad_Base_Cero:
   # `$0` de cantidades satisfechas: la deducción es `$0`.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -359,6 +410,7 @@ declaration scope Test_W2CV10_Coder_Discapacidad_Base_Un_Centimo:
 scope Test_W2CV10_Coder_Discapacidad_Base_Un_Centimo:
   # `$0.01` de cantidades satisfechas: 5 % × 0,01 = 0,0005, que no llega al céntimo y da 0,00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.01
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -375,6 +427,7 @@ scope Test_W2CV10_Coder_Discapacidad_Cantidades_Negativas:
   # Clase de entrada `negative_money`: con grado del 65 % y cantidades negativas, el 5 % sería
   # -50,00 y la deducción se acota en `$0` (ADR 003 §4.1).
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals -$1,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -396,6 +449,7 @@ scope Test_W2CV10_Coder_Ayuda_Cuantia_Fija_111_99:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -410,6 +464,7 @@ scope Test_W2CV10_Coder_Ayuda_Cuantia_Fija_112_00:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -425,6 +480,7 @@ scope Test_W2CV10_Coder_Ayuda_Cuantia_Fija_112_01:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -439,6 +495,7 @@ scope Test_W2CV10_Coder_Ayuda_Cuantia_Fija_Prorrateo_Dos_Anios:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 2
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $56.00
 ```
 
@@ -453,6 +510,7 @@ scope Test_W2CV10_Coder_Ayuda_Cuantia_Fija_Prorrateo_Tres_Anios:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 3
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $37.33
 ```
 
@@ -469,7 +527,43 @@ scope Test_W2CV10_Coder_Ayuda_Divisor_Cero:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 0
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
+```
+
+## 7 bis. Art. 4.Dos — el requisito de patrimonio en la letra m)
+
+```catala
+#[test]
+declaration scope Test_W2CV10_Coder_Ayuda_Sin_Patrimonio_Cuantia_Fija:
+  output result scope Valencia_home_acquisition_deductions.ValenciaPublicAidHomeDeduction
+
+scope Test_W2CV10_Coder_Ayuda_Sin_Patrimonio_Cuantia_Fija:
+  # Art. 4.Dos: la enumeración «j, k, l, m y o» alcanza a la letra m), así que sin la atestación de
+  # incremento del patrimonio comprobado los 112 euros del primer guion no se devengan (ADR 009 §9).
+  definition result.public_aid_amount equals $10,000.00
+  definition result.urban_rehabilitation_area_aid equals false
+  definition result.regional_general_average_tax_rate equals Absent
+  definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals false
+  assertion result.public_aid_home_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV10_Coder_Ayuda_Sin_Patrimonio_Tipo_Medio:
+  output result scope Valencia_home_acquisition_deductions.ValenciaPublicAidHomeDeduction
+
+scope Test_W2CV10_Coder_Ayuda_Sin_Patrimonio_Tipo_Medio:
+  # El requisito del art. 4.Dos no distingue guiones: con el hecho de la rehabilitación urbana a
+  # *true* y el tipo medio presente, sin la atestación de patrimonio la deducción es igualmente `$0`
+  # (ADR 009 §9).
+  definition result.public_aid_amount equals $1,000.00
+  definition result.urban_rehabilitation_area_aid equals true
+  definition result.regional_general_average_tax_rate equals Present content 0.10
+  definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals false
+  assertion result.public_aid_home_deduction = $0
 ```
 
 ## 8. Art. 4.Uno.m) — el tipo medio de gravamen general autonómico sobre la ayuda
@@ -487,6 +581,7 @@ scope Test_W2CV10_Coder_Ayuda_Tipo_Medio:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $100.00
 ```
 
@@ -503,6 +598,7 @@ scope Test_W2CV10_Coder_Ayuda_Tipo_Medio_Prorrateo_Tres_Anios:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 3
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $33.33
 ```
 
@@ -518,6 +614,7 @@ scope Test_W2CV10_Coder_Ayuda_Sin_Tipo_Medio:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0
 ```
 
@@ -533,6 +630,7 @@ scope Test_W2CV10_Coder_Ayuda_Negativa_Tipo_Medio:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0
 ```
 
@@ -547,6 +645,7 @@ scope Test_W2CV10_Coder_Ayuda_Cero_Tipo_Medio:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0
 ```
 
@@ -561,5 +660,6 @@ scope Test_W2CV10_Coder_Ayuda_Un_Centimo_Tipo_Medio:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.10
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0.00
 ```

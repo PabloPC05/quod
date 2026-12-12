@@ -4,12 +4,12 @@
   "module": "Valencia_home_acquisition_deductions",
   "thresholds_verified": [
     "35 años: se prueba en 34, 35 y 36 años cumplidos a la fecha de devengo; «edad igual o inferior a 35 años» incluye los 35 exactos y 36 no devenga nada (ADR 003 §1.1)",
-    "5 %: 5 % × $1,234.56 = $61.73 con la cadena compuesta en `decimal` y una sola conversión a `money`; 5 % × $0.10 = $0.01 (medio céntimo al alza), 5 % × $0.09 = $0.00 y 5 % × $0.01 = $0.00 en las dos letras",
-    "65 %: `Fiscal_types.AtLeast65` devenga el 5 % de la letra l); el umbral no tiene céntimos intermedios porque el dato congelado es el constructor de una enumeración de tres valores",
-    "33 %: `Between33And65` devenga el 5 % de la letra l) y `None`, que queda por debajo de los dos umbrales, no devenga nada",
+    "5 %: 5 % × $1,234.56 = $61.73 con la cadena compuesta en `decimal` y una sola conversión a `money`; 5 % × $0.10 = $0.01 (medio céntimo al alza) y 5 % × $0.01 = $0.00 en las dos letras",
+    "65 %: `Fiscal_types.AtLeast65` devenga el 5 % de la letra l) sin mirar la naturaleza del grado —se prueba con el booleano de la permanencia en las dos posiciones—; el umbral no tiene céntimos intermedios porque el dato congelado es el constructor de una enumeración de tres valores",
+    "33 %: `Between33And65` devenga el 5 % solo con `permanent_intellectual_or_mental_disability` a *true* y no devenga nada con el booleano a *false*; `None`, por debajo de los dos umbrales, no devenga nunca (ADR 009 §9)",
     "$112.00, con su frontera en $111.99, $112.00 y $112.01 como literales `money` en bloques ```catala del fichero de tests: la cuantía fija de la letra m) da $112.00 en los tres puntos, porque no depende de la cuantía de la ayuda",
-    "$112.00, prorrateo observable: 112,00 ÷ 2 = 56,00 y 112,00 ÷ 3 = 37,33; con el tipo medio, 10 % × 1.000,00 = 100,00, ÷ 2 ejercicios quedaría en 50,00 y ÷ 3 en 33,33 (un solo redondeo, ADR 003 §3.d.2)",
-    "$0: con $0.00 y con $0.01 de cantidades satisfechas o de ayuda pública la deducción es $0 en las tres letras; con $0.10 de base el 5 % llega a $0.01"
+    "$112.00, prorrateo observable: 112,00 ÷ 2 = 56,00 y 112,00 ÷ 3 = 37,33; con el tipo medio, 10 % × 1.000,00 = 100,00 y ÷ 3 = 33,33 (un solo redondeo, ADR 003 §3.d.2)",
+    "$0: con $0.00 y con $0.01 de cantidades satisfechas o de ayuda pública la deducción es $0 en las tres letras; con $0.10 de base el 5 % llega a $0.01; y la letra m) queda en $0 sin la atestación de patrimonio en sus dos ramas (art. 4.Dos)"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -37,14 +37,14 @@
       "adr": "005"
     },
     {
-      "article": "Valencia 4.Dos",
-      "summary": "El incremento del patrimonio comprobado entra como atestación del llamador (`wealth_increase_covers_investment`) en las dos letras: el «importe comprobado del patrimonio» es el resultado de un procedimiento de comprobación que no está en `sources/` y el módulo no lo recalcula (ADR 003 §4.2).",
-      "adr": "003"
+      "article": "Valencia 4.Dos y 4.Uno.m)",
+      "summary": "El incremento del patrimonio comprobado entra como atestación del llamador (`wealth_increase_covers_investment`) en las tres letras: el «importe comprobado del patrimonio» es el resultado de un procedimiento de comprobación que no está en `sources/` y el módulo no lo recalcula (ADR 003 §4.2). La letra m) está enumerada en la lista del apartado Dos, así que su `scope` recibe también la atestación y sin ella la deducción es `$0`, en cualquiera de sus dos ramas, con la regla base en `$0` y la excepción que enumera el requisito en positivo (ADR 009 §9; AGENTS.md §1.2).",
+      "adr": "009"
     },
     {
       "article": "Valencia 4.Uno.l)",
-      "summary": "«un grado de discapacidad igual o superior al 65 %; o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» se modela con `Fiscal_types.DisabilityLevel`: `AtLeast65` cubre el primero y `Between33And65` el segundo, de modo que la deducción se devenga con cualquier grado distinto de `None`. El tipo no distingue la naturaleza del grado, así que el llamador solo entrega `Between33And65` cuando el grado es intelectual o mental y permanente; queda como duda abierta al cierre.",
-      "adr": null
+      "summary": "«un grado de discapacidad igual o superior al 65 %; o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» se modela con `Fiscal_types.DisabilityLevel` más el booleano `permanent_intellectual_or_mental_disability` que añade la recongelación del ADR 009 §9: `AtLeast65` da derecho sin mirar la naturaleza del grado y `Between33And65` solo con el booleano a *true*, para que un grado físico del 40 % no cobre una deducción que el texto reserva al grado intelectual o mental permanente. Es el criterio que el ADR 005 §19 fijó para el ascendiente de la letra h).",
+      "adr": "009"
     },
     {
       "article": "Valencia 4.Uno.m), guiones primero y segundo",
@@ -70,21 +70,14 @@
       "article": "Valencia 4.Uno.k), l) y m) (redacción vigente en 2026)",
       "summary": "La nota de consolidación del artículo alcanza a las letras c), h), i), l), n) y z) del apartado uno —art. 82.1 de la Ley 3/2026—, y la redacción con efectos 1 de enero de 2027 no entra en el cuerpo de k) ni de m); en la letra l) la redacción se transcribe del cuerpo del precepto y la nota «Téngase en cuenta» no se usa (sources/README.md y AGENTS.md §5.10).",
       "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.k), l) y m) (spec congelada)",
+      "summary": "Se pega la `catala-metadata` recongelada del ADR 009 §9 —huella 314091509bcfb36aa32162103b16b17a02c2f8e2acb9f6e66ec4d4443df30618, que añade `permanent_intellectual_or_mental_disability` a la letra l) y `wealth_increase_covers_investment` a la letra m)— completa y sin cambios, tal como figura en `docs/wave2_backlog/comunitat_valenciana.json`; el resto de la interfaz no cambia.",
+      "adr": "009"
     }
   ],
   "open_doubts": [
-    {
-      "article": "Valencia 4.Uno.l)",
-      "summary": "La letra admite dos grados distintos —el 65 % de cualquier naturaleza y el 33 % intelectual o mental reconocido de manera permanente— y `Fiscal_types.DisabilityLevel` solo tiene tres constructores, sin la naturaleza del grado. El contrato congelado no lleva el booleano y el módulo concede la deducción con cualquier `Between33And65`, igual que la letra g) del mismo artículo, dejando al llamador la acreditación de que el grado es intelectual o mental y permanente. El ADR 005 §19 recongeló por este mismo motivo el ascendiente de la letra h) con `permanent_intellectual_or_mental_disability`; si el Planner quiere la misma estrictez aquí, hay que recongelar W2-CV-10 con ese booleano.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "Valencia 4.Dos y 4.Uno.m)",
-      "summary": "El apartado Dos condiciona también la letra m) al incremento del patrimonio comprobado, pero el contrato congelado de `ValenciaPublicAidHomeDeduction` no recibe la atestación: el `scope` no puede exigirla y el requisito queda documentado como precondición del llamador. Si el Planner quiere que el módulo lo haga cumplir, hace falta una entrada más en la próxima congelación.",
-      "severity": "media",
-      "needs_adr": false
-    },
     {
       "article": "Valencia 4.Uno.m), guion segundo",
       "summary": "El prorrateo por ejercicios de imputación aparece escrito en el guion de los 112 euros y se aplica también a la rama del tipo medio, siguiendo la nota de redondeo del backlog y el contrato congelado (un solo `imputation_years` para el `scope`). La lectura alternativa —que en la rama del tipo medio la cuantía de la ayuda ya sea la parte imputada al ejercicio y no haya que volver a dividir— daría una deducción hasta N veces mayor cuando la ayuda se impute en varios años. Queda pendiente de contraste con el Manual de Renta.",
@@ -105,7 +98,7 @@
     },
     {
       "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
-      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-10, así que las comprobaciones mecánicas no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento, sin errores ni avisos: las dos clases de entrada están cubiertas y el ticket no declara umbrales en dinero —sus umbrales son 35 años, 5 %, 65 % y 33 %—, de modo que la comprobación de fronteras en dinero no aplica.",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— cubre el ticket en este checkout: `check_boundaries.py` da verde con 179/179 tickets con las tres fronteras cubiertas y 219/219 con sus clases de entrada cubiertas, y las dos clases declaradas por W2-CV-10 (`negative_money`, `zero_divisor`) están probadas en el fichero de tests. El ticket no declara umbrales en dinero —sus umbrales son 35 años, 5 %, 65 % y 33 %—, de modo que la comprobación de fronteras en dinero no aplica.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -114,22 +107,22 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 47.3
+      "duration_seconds": null
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 62.0
+      "duration_seconds": 136.7
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": 0.77
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role coder",
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role coder",
       "status": "ok",
-      "duration_seconds": 1.7
+      "duration_seconds": 8.06
     }
   ]
 }
