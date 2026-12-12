@@ -1,0 +1,83 @@
+{
+  "ticket_id": "W5-ISD-MD-01",
+  "role": "oracle",
+  "module": "Isd_madrid_relationship_assimilation",
+  "thresholds_verified": [
+    "21 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "Madrid 26.1",
+      "summary": "La asimilación a cónyuges lleva la adquisición al grupo II del art. 20.2.a) de la Ley 29/1987 desde cualquier grupo bruto (I, II, III y IV) y sin mirar la edad del donatario: los cónyuges figuran en el grupo II sin condición de edad y el art. 26.1 no menciona la edad. Cuatro escenarios (Union_Group_I, Union_Group_III, Union_Group_IV y Union_Age_Seventeen) deben devolver el grupo II con assimilation_applied en true.",
+      "adr": "021"
+    },
+    {
+      "article": "Madrid 26.2 / ISD 20.2.a)",
+      "summary": "La asimilación a descendientes y adoptados se reparte entre los grupos I y II por la edad cumplida, porque el art. 20.2.a) define esos dos grupos por la edad del adquirente y no por el grado («menores de veintiún años» frente a «de veintiuno o más años»). Se prueba en 15, 18, 20, 21, 22, 0 y 90 años y sobre los grupos brutos I, III y IV.",
+      "adr": "021"
+    },
+    {
+      "article": "ISD 20.2.a)",
+      "summary": "Frontera de los 21 años con tres literales: 20 años devuelve el grupo I (último año que aún es «menor de veintiún años»), 21 devuelve el II (primer año que ya es «de veintiuno o más») y 22 el II. La edad entra como integer ya calculado (ADR 002), así que 20 y 22 son los equivalentes enteros de u - 0.01 y u + 0.01 y no existe punto intermedio representable.",
+      "adr": "002"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "La edad sola no asimila: con las dos condiciones del art. 26 en false, un donatario de 0 años (Identity_Group_IV_Newborn) y otro de 21 años (Identity_Group_IV_Age_Twenty_One) conservan el grupo IV, porque el art. 26.2 exige el vínculo de tutela o acogimiento y el art. 20.2.a) clasifica por parentesco. Con las dos condiciones en false los cuatro grupos brutos se publican intactos con assimilation_applied en false.",
+      "adr": null
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "El grupo bruto cede siempre que la asimilación concurre («a efectos de la aplicación de lo dispuesto en este capítulo»): Minor_Group_I_Age_Twenty_One corrige un grupo bruto I a II, Minor_Group_III_Age_Twenty y Minor_Group_III_Age_Twenty_One sustituyen el III por el I y por el II, y Union_Group_I sustituye el I por el II. No se declara ninguna enumeración nueva: los cuatro constructores probados son los de Isd_state_tariff_and_tax (ADR 012 §8).",
+      "adr": "012"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "assimilation_applied se afirma true solo cuando concurre una condición del art. 26 y el grupo efectivo cambia, y false cuando no concurre ninguna. En los dos solapamientos (Union_Group_II_Overlap y Minor_Group_I_Age_Ten_Overlap) el fichero afirma únicamente el grupo efectivo, porque el BOE no fija el sentido del booleano cuando la asimilación no altera el grupo; queda como duda abierta.",
+      "adr": null
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "No se prueban importes, divisores, listas ni fechas: el art. 26 no cuantifica nada y el ticket declara edge_classes vacío y zero_divisor_fields vacío. Se documenta en el fichero para que el cruce automático no eche en falta las clases cerradas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Madrid 26",
+      "summary": "El texto fijado no da precedencia cuando concurren las dos asimilaciones (unión de hecho inscrita y tutela o acogimiento del mismo donatario): el art. 26.1 llevaría al grupo II y el art. 26.2 al I o al II según la edad. El escenario Union_And_Minor_Concurrent solo afirma assimilation_applied y deja el grupo efectivo sin afirmar. Falta que la spec o un ADR digan qué rama prevalece, o que se declare la combinación fuera de dominio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "La spec congelada no define assimilation_applied cuando la condición concurre pero el grupo efectivo coincide con el acreditado. Las dos lecturas posibles (la asimilación se aplica por el solo cumplimiento de la condición, o solo si cambia el grupo) no alteran el grupo efectivo ni ninguna cuota del capítulo III, pero sí el valor del booleano que consume el llamador; el fichero no lo afirma en ese solapamiento y el cruce debe decidirlo con el Coder.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Madrid 26.2",
+      "summary": "El art. 26.2 asimila a los «menores» vinculados por tutela o acogimiento, que en la legislación civil son los menores de edad, mientras que la spec resuelve el encuadramiento con el corte de los veintiún años del art. 20.2.a). Para un menor de 18 años las dos lecturas coinciden en el grupo I; solo difieren en la banda de 18 a 20 años, que el texto fijado no contempla y donde los casos Limit_Age_20_Below y Minor_Group_III_Age_Twenty esperan el grupo I. Queda como nota de lectura, sin discrepancia con el BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-MD-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
