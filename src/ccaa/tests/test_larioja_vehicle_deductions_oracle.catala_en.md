@@ -71,15 +71,21 @@ justificación documental mediante la correspondiente factura».
 5. **El importe de adquisición es la base del 15 %, no un límite de deducción de 50.000,00:** por
    eso la frontera del art. 32.7.2.d) se ve como 300,00 frente a 0,00 y nunca como un importe
    intermedio, con la única excepción de las bases pequeñas (`Umbral_50000_*`).
-6. **Bicicletas: el prorrateo divide importe y límite.** El Manual de Renta 2025 prorratea entre
-   los titulares de la factura «el importe satisfecho y el límite máximo de deducción por
-   vehículo», y el art. 32.13 prorratea además «por partes iguales» entre los cónyuges en
-   gananciales con declaración individual, de modo que el importe por vehículo es
-   `min(15 % × importe, 50,00) / (titulares × contribuyentes)`. `Prorrateo_Alcanza_Al_Limite`
-   distingue esta lectura (25,00) de prorratear solo el importe (30,00).
+6. **Bicicletas: el prorrateo divide importe y límite, y el divisor es el mayor de los dos
+   recuentos.** El Manual de Renta 2025 prorratea entre los titulares de la factura «el importe
+   satisfecho y el límite máximo de deducción por vehículo», y el art. 32.13 prorratea «por partes
+   iguales» entre los cónyuges en gananciales con declaración individual. Pero `invoice_holders` y
+   `taxpayers_sharing_deduction` describen **el mismo** reparto entre las **mismas** personas y no
+   se multiplican (ADR 009 §5): el importe por vehículo es
+   `min(15 % × importe, 50,00) / max(titulares; contribuyentes; 1)`. Caso de control del ADR:
+   bicicleta de 400,00 con 2 titulares de la factura y 2 cónyuges en gananciales -> 25,00 (no
+   12,50). `Prorrateo_Alcanza_Al_Limite` distingue esta lectura (25,00) de prorratear solo el
+   importe (30,00), y `ADR009S5_*` fija la diferencia entre dividir por el mayor (25,00) y
+   multiplicar los dos recuentos (12,50).
 7. **Divisores blindados:** `invoice_holders` y `taxpayers_sharing_deduction` a 0 se comportan
-   como 1 (`Integer.max of (n, 1)`, ADR 003 §3.e), que es la precondición del llamador (`>= 1`)
-   vista desde fuera de contrato.
+   como 1 porque el divisor lleva el suelo de 1 (`max(titulares; contribuyentes; 1)`, ADR 003
+   §3.e y ADR 009 §5), que es la precondición del llamador (`>= 1`) vista desde fuera de
+   contrato.
 8. **El tope de 2 vehículos por unidad familiar del art. 32.13 no tiene entrada propia:** es una
    precondición del llamador (dos bicicletas como máximo en la lista), de modo que su frontera
    no es observable con esta interfaz y no se prueba con un tercer elemento.
@@ -136,6 +142,11 @@ justificación documental mediante la correspondiente factura».
 
 ## 4. Tabla de cálculo a mano — bicicletas de pedaleo no asistido
 
+El prorrateo divide el importe **y** el límite de 50,00 por vehículo, y el divisor es el **mayor**
+de los dos recuentos con suelo de 1, no su producto (ADR 009 §5): `invoice_holders` y
+`taxpayers_sharing_deduction` son la misma lista de personas vista desde la factura y desde la
+declaración.
+
 | Caso | Bicicletas | Titulares | Contribuyentes | Cálculo a mano | Esperado |
 | :--- | :--- | ---: | ---: | :--- | ---: |
 | `Bicicleta_Simple` | 1.000,00 | 1 | 1 | 15 % = 150,00 -> límite 50,00 | `$50.00` |
@@ -147,10 +158,12 @@ justificación documental mediante la correspondiente factura».
 | `Dos_Vehiculos_Tope_Por_Vehiculo` | 2.000,00 y 2.500,00 | 1 | 1 | 50,00 + 50,00 | `$100.00` |
 | `Prorrateo_Dos_Titulares` | 1.000,00 | 2 | 1 | min(150,00; 50,00) / 2 = 25,00 | `$25.00` |
 | `Prorrateo_Gananciales_Individuales` | 1.000,00 | 1 | 2 | min(150,00; 50,00) / 2 = 25,00 | `$25.00` |
-| `Prorrateo_Dos_Titulares_Y_Gananciales` | 1.000,00 | 2 | 2 | min(150,00; 50,00) / 4 = 12,50 | `$12.50` |
+| `Prorrateo_Dos_Titulares_Y_Gananciales` | 1.000,00 | 2 | 2 | min(150,00; 50,00) / max(2; 2; 1) = 25,00 | `$25.00` |
+| `ADR009S5_Control_400_Dos_Titulares_Gananciales` | 400,00 | 2 | 2 | min(60,00; 50,00) / max(2; 2; 1) = 25,00 | `$25.00` |
+| `Prorrateo_El_Divisor_Es_El_Mayor` | 1.000,00 | 2 | 3 | min(150,00; 50,00) / max(2; 3; 1) = 16,666… -> 16,67 | `$16.67` |
 | `Prorrateo_Alcanza_Al_Limite` | 400,00 | 2 | 1 | min(30,00; 25,00) | `$25.00` |
 | `Prorrateo_Limite_Entre_Gananciales` | 400,00 | 1 | 2 | min(60,00; 50,00) / 2 | `$25.00` |
-| `Prorrateo_Dos_Bicicletas_Dos_Por_Dos` | 100,00 y 200,00 | 2 | 2 | (15,00 + 30,00) / 4 | `$11.25` |
+| `Prorrateo_Dos_Bicicletas_Dos_Por_Dos` | 100,00 y 200,00 | 2 | 2 | (15,00 + 30,00) / max(2; 2; 1) = 22,50 | `$22.50` |
 | `Redondeo_Mitad_Al_Alza` | 200,10 | 1 | 1 | 30,015 -> 30,02 | `$30.02` |
 | `Redondeo_Una_Sola_Vez_Sobre_La_Suma` | 0,10 y 0,10 | 1 | 1 | 0,015 + 0,015 = 0,03 | `$0.03` |
 | `Lista_Vacia` | — | 1 | 1 | 0,00 | `$0.00` |
@@ -714,8 +727,9 @@ scope Test_Oracle_LR_W2LR08_Ev_Importe_Un_Centimo:
 
 ## 6. `LaRiojaBicycleDeduction` (art. 32.13)
 
-25 casos: el límite de 50,00 por vehículo en sus dos lados, el prorrateo
-entre titulares de la factura y entre cónyuges en gananciales (también sobre el límite), el
+28 casos: el límite de 50,00 por vehículo en sus dos lados, el prorrateo
+entre titulares de la factura y entre cónyuges en gananciales (también sobre el límite, con el
+divisor `max(titulares; contribuyentes; 1)` del ADR 009 §5 y su caso de control), el
 redondeo único y las clases de entrada `negative_money`, `zero_divisor` y
 `empty_and_singleton_list`.
 
@@ -847,12 +861,44 @@ scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Gananciales_Individuales:
 declaration scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Titulares_Y_Gananciales:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Titulares_Y_Gananciales:
-  # Los dos prorrateos se acumulan sobre el importe y sobre el límite: 15 % x 1.000,00 =
-  # 150,00, acotado en 50,00; entre 2 titulares y 2 cónyuges -> 50,00 / 4 = 12,50.
+  # ADR 009 §5: «`invoice_holders` y `taxpayers_sharing_deduction` describen **el mismo** reparto
+  # entre las mismas personas: no se multiplican», así que la fracción es
+  # 1 / max(titulares; contribuyentes; 1) = 1 / max(2; 2; 1) = 1/2. Cálculo a mano:
+  # 15 % x 1.000,00 = 150,00, acotado en el límite de 50,00 por vehículo -> 50,00; / 2 = 25,00.
+  # Multiplicar los dos recuentos daría 50,00 / 4 = 12,50, que es lo que el ADR prohíbe.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 2
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.bicycle_deduction = $12.50
+  assertion result.bicycle_deduction = $25.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_LR_W2LR08_Bi_ADR009S5_Control_400_Dos_Titulares_Gananciales:
+  output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
+scope Test_Oracle_LR_W2LR08_Bi_ADR009S5_Control_400_Dos_Titulares_Gananciales:
+  # Caso de control obligatorio del ADR 009 §5: «bicicleta de 400,00 €, límite de 50,00, dos
+  # cónyuges en gananciales titulares de la factura -> 25,00 por cónyuge (no 12,50)».
+  # 15 % x 400,00 = 60,00 -> límite 50,00; / max(2; 2; 1) = 25,00.
+  definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $400.00 }]
+  definition result.invoice_holders equals 2
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.bicycle_deduction = $25.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_El_Divisor_Es_El_Mayor:
+  output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
+scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_El_Divisor_Es_El_Mayor:
+  # Cuando los dos recuentos no coinciden, el divisor es el mayor (ADR 009 §5):
+  # max(2; 3; 1) = 3. Cálculo a mano: 15 % x 1.000,00 = 150,00 -> límite 50,00;
+  # 50,00 / 3 = 16,666... -> 16,67 al céntimo más próximo. El producto (2 x 3 = 6) daría 8,33
+  # y el menor (2) daría 25,00, de modo que el caso separa las tres lecturas.
+  definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
+  definition result.invoice_holders equals 2
+  definition result.taxpayers_sharing_deduction equals 3
+  assertion result.bicycle_deduction = $16.67
 ```
 
 ```catala
@@ -887,13 +933,15 @@ scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Limite_Entre_Gananciales:
 declaration scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Bicicletas_Dos_Por_Dos:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Bicicletas_Dos_Por_Dos:
-  # Dos bicicletas de 100,00 y 200,00 con 2 titulares y 2 cónyuges: 15 % -> 15,00 y
-  # 30,00, suma 45,00; / (2 x 2) = 11,25. La cadena va en decimal y se convierte una
-  # sola vez (ADR 003 §3.d.1).
+  # Dos bicicletas de 100,00 y 200,00 con 2 titulares de la factura y 2 cónyuges en gananciales,
+  # que por el ADR 009 §5 son las mismas dos personas: el divisor es max(2; 2; 1) = 2, no 4.
+  # Cálculo a mano: 15 % x 100,00 = 15,00 y 15 % x 200,00 = 30,00, ninguna llega al límite de
+  # 50,00 -> suma 45,00; / 2 = 22,50. La cadena va en decimal y se convierte una sola vez
+  # (ADR 003 §3.d.1).
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $100.00 }; LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $200.00 }]
   definition result.invoice_holders equals 2
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.bicycle_deduction = $11.25
+  assertion result.bicycle_deduction = $22.50
 ```
 
 ```catala
