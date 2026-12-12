@@ -51,7 +51,8 @@ Decisiones de modelado que la letra no cierra y que se aplican aquí:
 6. **La «parte proporcional correspondiente al periodo impositivo» se calcula sobre 365 días**, que
    es la duración del período impositivo del art. 12 LIRPF y la regla de cómputo civil de fecha a
    fecha (ADR 003 §2.1). El cociente se arrastra exacto en `decimal`; solo se redondea al aplicar la
-   conversión final a `money`.
+   conversión final a `money`. La fracción `días / 365` se acota en `[0, 1]` (ADR 003 §3.e.2): es una
+   reducción del máximo anual y nunca puede rebasarlo, así que 366 días siguen dando 800,00 euros.
 7. **Una sola conversión a `money` por deducción.** El porcentaje, el prorrateo y los topes se
    componen en `decimal` y la conversión a `money` ocurre una sola vez, en el último paso
    (ADR 003 §3.c.1 y §3.d.1). Los topes son importes legales y por eso viven en `money` dentro de
@@ -280,8 +281,12 @@ scope BalearicIslandsLeaseRenewalDeduction:
   # periodo impositivo por vivienda». El período impositivo dura 365 días (art. 12 LIRPF y art. 5.1
   # del Código Civil, ADR 003 §2.1), el cociente se arrastra exacto en `decimal` hasta la conversión
   # única a `money` y la guarda `Integer.max of (period_days, 1)` deja el divisor a salvo de cero.
+  # La fracción se acota además a 1 por arriba con `Decimal.min of (1.0, …)`: la «parte
+  # proporcional» es una reducción del máximo anual, nunca un incremento, de modo que un periodo de
+  # 366 días no puede rebasar los 800 euros (ADR 003 §3.e.2).
   definition per_dwelling_cap equals
-    800.0 * (decimal of (Integer.max of (period_days, 1))) / 365.0
+    800.0 * (Decimal.min of (1.0,
+      ((decimal of (Integer.max of (period_days, 1))) / 365.0)))
 
   # Art. 4 quater.3: «el 50 % del rendimiento neto», arrastrado en `decimal` (ADR 003 §3.d.1).
   definition deductible_income equals 50% * (decimal of net_rental_income)

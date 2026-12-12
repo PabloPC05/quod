@@ -13,7 +13,9 @@ aplicable: se fijan en su valor exacto, y la frontera se mide en la base sobre l
 Los importes esperados están calculados a mano desde el texto de los dos artículos, sin ejecutar el
 módulo. La cadena es `min(75 % × primas; 440)`, `min(50 % × gastos; 1.500 o 1.800)`,
 `min(50 % × rendimiento neto; 800 × días ÷ 365; 2.000)` y `min(40 % × gastos; 500)`, con una sola
-conversión a `money` y el resultado acotado en `$0` (ADR 003 §3.d.1 y §4.1).
+conversión a `money` y el resultado acotado en `$0` (ADR 003 §3.d.1 y §4.1). La fracción `días ÷ 365`
+del prorrateo se acota en `[0, 1]` (ADR 003 §3.e.2): la «parte proporcional» solo reduce el máximo
+anual de 800 euros y nunca lo rebasa, de ahí el caso de 366 días.
 
 Las dos clases de entrada del ticket se cubren así: `negative_money`, con primas, gastos y
 rendimientos netos negativos que dejan la deducción en `$0` (ADR 003 §4.1 y §4.4), incluidos los
@@ -563,6 +565,22 @@ scope Test_W2IB05_3_Renovacion_Parte_Proporcional_Periodo_Completo:
   # 365 días: la parte proporcional del máximo es el máximo anual entero, 800,00 euros.
   definition result.net_rental_income equals $5,000
   definition result.period_days equals 365
+  definition result.requirements_met equals true
+  definition result.general_tax_base equals $20,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  assertion result.lease_renewal_deduction = $800.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB05_3_Renovacion_Parte_Proporcional_Anio_Bisiesto:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
+scope Test_W2IB05_3_Renovacion_Parte_Proporcional_Anio_Bisiesto:
+  # 366 días: sin acotar la fracción a 1, el máximo por vivienda sería 800 × 366 ÷ 365 = 802,19 y el
+  # tope legal se rebasaría. La «parte proporcional» solo reduce el máximo anual, así que el cociente
+  # se acota en `[0, 1]` (ADR 003 §3.e.2) y la deducción se queda en los 800,00 euros del máximo.
+  definition result.net_rental_income equals $5,000
+  definition result.period_days equals 366
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000
   definition result.savings_tax_base equals $0
