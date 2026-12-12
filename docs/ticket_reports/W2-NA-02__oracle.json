@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W2-NA-02",
+  "role": "oracle",
+  "module": "Navarre_exempt_income",
+  "thresholds_verified": [
+    "$180,000.00",
+    "$60,000.00",
+    "$30,000.00",
+    "$20,000.00",
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "7.c)",
+      "summary": "La indemnización exenta se deduce encadenando tres cotas: no puede superar lo percibido (dismissal_indemnity), ni la cuantía obligatoria del Estatuto de los Trabajadores (legally_mandatory_dismissal_indemnity), ni los 180.000 euros del párrafo cuarto. El texto exime la indemnización «en la cuantía establecida con carácter obligatorio» y pone el tope sobre «el importe de la indemnización exenta», no sobre la satisfecha.",
+      "adr": null
+    },
+    {
+      "article": "7.n)",
+      "summary": "Exento = min(foreign_work_income, 60.000,00) y suelo en $0: «con el límite máximo de 60.000 euros anuales».",
+      "adr": null
+    },
+    {
+      "article": "7.w)",
+      "summary": "Exento = min(invention_reward_income, 30.000,00) y suelo en $0: «El límite máximo será de 30.000 euros por cada una de las invenciones realizadas», un tope por invención y no por período.",
+      "adr": null
+    },
+    {
+      "article": "7.x)",
+      "summary": "Exento = min(share_purchase_income, 20.000,00) y suelo en $0: «con un límite de 20.000 euros anuales».",
+      "adr": null
+    },
+    {
+      "article": "7.z)",
+      "summary": "El artículo tiene dos topes de 20.000 euros independientes, porque la frase «El importe máximo y conjunto de la exención correspondiente a las ayudas citadas en el párrafo anterior no podrá superar 20.000 euros» se repite tras el ordinal 1.º (FEAGA/FEADER) y tras el 2.º (transformación de flotas), y «el párrafo anterior» son las ayudas de su propio ordinal. La salida única exempt_agricultural_aids es, por tanto, la suma de los dos importes ya acotados por separado (máximo 40.000 euros entre las dos letras).",
+      "adr": null
+    },
+    {
+      "article": "7",
+      "summary": "Suelo en $0 en cada salida y en cada sumando de NavarreExemptIncome (ADR 003 §4.1, la regla de las minoraciones de la Oleada 2 aplicada por analogía: un importe exento negativo no tiene encaje legal y no puede minorar otra renta). Es la evidencia de la clase de entrada negative_money.",
+      "adr": "003"
+    },
+    {
+      "article": "7",
+      "summary": "exempt_income_total es la suma de los dos sumandos y no vuelve a aplicar ningún tope: el máximo que puede aportar capped_exempt_income es 180.000,00 + 60.000,00 + 30.000,00 + 20.000,00 + 20.000,00 + 20.000,00 = 330.000,00 euros. Se prueba en el tope (330.000,00) y por encima (400.000,00).",
+      "adr": null
+    },
+    {
+      "article": "7",
+      "summary": "35 casos en 35 scopes Test_… independientes, con el cálculo escrito al lado de cada uno. Art. 7.c) (9 casos): $0,00 + $0,00 → 0,00 de las cinco salidas; percibido 0,01 y obligatorio 50.000,00 → 0,01; 179.999,99 → 179.999,99 (u-0,01); 180.000,00 → 180.000,00 (u); 180.000,01 → 180.000,00 (u+0,01); 300.000,00 obligatoria → 180.000,00 (exceso 120.000,00); cobrado 100.000,00 con obligatoria 80.000,00 → 80.000,00 (los 20.000,00 de convenio tributan); cobrado 50.000,00 con obligatoria 60.000,00 → 50.000,00; -1.000,00 → 0,00. Art. 7.n) (5): 59.999,99 → 59.999,99; 60.000,00 → 60.000,00; 60.000,01 → 60.000,00; 120.000,00 → 60.000,00 (tributan 60.000,00); -500,00 → 0,00. Art. 7.w) (4): 29.999,99 → 29.999,99; 30.000,00 → 30.000,00; 30.000,01 → 30.000,00; -0,01 → 0,00. Art. 7.x) (3): 19.999,99 → 19.999,99; 20.000,00 → 20.000,00; 20.000,01 → 20.000,00. Art. 7.z) (6): 19.999,99 + 0,00 → 19.999,99; 20.000,00 + 0,00 → 20.000,00; 20.000,01 + 0,00 → 20.000,00; 0,00 + 20.000,01 → 20.000,00 (tope propio del ordinal 2.º); 32.000,00 + 32.000,00 → 20.000,00 + 20.000,00 = 40.000,00; -1,00 + -1,00 → 0,00 + 0,00 = 0,00. Total exento (8): 0,00 + 0,00 → 0,00; 0,01 + 0,00 → 0,01; 0,00 + 0,01 → 0,01; 10.000,00 + 5.000,00 → 15.000,00; 0,00 + 330.000,00 → 330.000,00 (suma de los seis topes); 1.000,00 + 400.000,00 → 401.000,00 (sin re-topar); -3.000,00 + 5.000,00 → 5.000,00; -1,00 + -1,00 → 0,00.",
+      "adr": null
+    },
+    {
+      "article": "7",
+      "summary": "El ticket no declara clases de entrada de divisor, lista ni fecha (edge_classes sólo trae negative_money), así que no procede inventar listas vacías, divisores a 0 ni fechas de fin de mes: el art. 7 no divide, no recorre listas y no computa plazos. El art. 7 tampoco trae escala ni columna «cuota íntegra», de modo que los tramos y la coherencia del cuadro del BOE no aplican a este ticket (son de W2-NA-31, Navarre_scale).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7.z)",
+      "summary": "La catala-metadata congelada expone una única salida exempt_agricultural_aids para las dos ayudas del art. 7.z). Si el Coder la modela como un tope conjunto de 20.000 euros, el caso Test_Oracle_Navarre_Capped_Exemptions_Agricultural_And_Fleet_Two_Caps (32.000,00 de FEAGA/FEADER + 32.000,00 de flotas → 40.000,00) fallará, porque el texto pone un tope distinto tras cada ordinal. Hace falta que el Planner confirme por escrito que la salida única suma dos importes acotados por separado, o que se abra la salida en dos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.c)",
+      "summary": "El contrato de la spec da dos entradas (dismissal_indemnity y legally_mandatory_dismissal_indemnity) y una salida, pero no fija la fórmula. Este fichero asume min(percibida, obligatoria, 180.000,00); si el Coder modela sólo min(obligatoria, 180.000,00), fallará Test_Oracle_Navarre_Capped_Exemptions_Dismissal_Paid_Below_Mandatory (cobrado 50.000,00 con obligatoria 60.000,00 → exento 50.000,00), que es el caso que distingue las dos lecturas. La nota 3 del fragmento («el límite se mide sobre la indemnización exenta, no sobre la satisfecha») apunta a la lectura de este fichero, pero no la cierra.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.a) y 7.k)",
+      "summary": "Los dos artículos topan la exención en «el importe de la prestación máxima que reconozca la Seguridad Social por el concepto que corresponda», una cifra externa que la spec no expone como entrada de estos scopes: entra resuelta por el llamador, como ya documenta la duda D-1 del fragmento. Si la Oleada 2C quiere probar ese tope, necesita un input propio y su ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-02 --role oracle --base 559b43be",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
