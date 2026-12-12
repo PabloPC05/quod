@@ -1,0 +1,93 @@
+{
+  "ticket_id": "W2-NA-01",
+  "role": "coder",
+  "module": "Navarre_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "5.1 y 6",
+      "summary": "El hecho imponible del art. 5.1 y la no sujeción del art. 6 se modelan como regla general con `label` y única `exception` de condición positiva sobre el hecho acreditado del art. 6: `income_item_is_taxable` vale true por el art. 5.1 y pasa a false cuando `income_item_subject_to_inheritance_tax` se cumple. No hay ninguna condición `not` que silencie un `Conflict` (AGENTS.md §1.2) y las tres salidas siguen la misma prelación.",
+      "adr": null
+    },
+    {
+      "article": "5.2.d",
+      "summary": "El signo del importe se conserva: el art. 5.2.d incluye entre los componentes de la renta «los incrementos y disminuciones de patrimonio», de modo que una renta negativa es una renta legalmente posible y el módulo la devuelve íntegra, sin acotarla en $0. El suelo del ADR 003 §4.1 se reserva a las deducciones en cuota, que no es el caso de un hecho imponible, y recortar el importe ocultaría una pérdida patrimonial que los arts. 48 y 49 necesitan ver.",
+      "adr": "003"
+    },
+    {
+      "article": "5.2",
+      "summary": "Los cinco componentes del art. 5.2 viajan como `input` de la enumeración congelada `NavarreIncomeClass` (un constructor por letra) y no alteran la sujeción ni los importes: todas las letras son renta del sujeto pasivo. La clase entra en el contrato porque el art. 5 clasifica la renta antes de repartirla entre la parte general (art. 53) y la especial del ahorro (art. 54); por eso `clerk typecheck` avisa de que no contribuye a ninguna salida de este scope, aviso que se documenta en la nota 4 del módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "6",
+      "summary": "La sujeción al Impuesto sobre Sucesiones y Donaciones es un hecho acreditado del llamador y no se reconstruye en el módulo: el texto de la Ley Foral del IRPF no contiene el hecho imponible del tributo sucesorio y la spec congelada lo entrega como booleano (ADR 003 §4.2 y §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "5 y 6",
+      "summary": "No hay aritmética que redondear: las tres salidas son el importe de entrada o $0, sin coeficientes ni prorrateos, así que no hay cadena en `decimal` ni segunda conversión a `money` (ADR 003 §3.d). El importe viaja tal cual y ningún `internal` intermedio lo redondea dos veces.",
+      "adr": "003"
+    },
+    {
+      "article": "5.1",
+      "summary": "El art. 5.1 no fija ningún umbral en euros, así que el ticket no declara `boundary_thresholds` y los tests prueban los extremos del importe ($0, $0.01 y el negativo de la clase `negative_money`) en lugar de inventar escalones.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.1",
+      "summary": "«La obtención de renta por el sujeto pasivo» no fija un importe mínimo: el módulo clasifica el dato que entrega el llamador y una renta de cero euros queda como imponible con importe $0,00, sin convertir la cuantía en un umbral que la ley no escribe. Si la auditoría prefiere que una renta de importe cero no se declare imponible, hace falta una regla nueva del Planner porque el texto no la da.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6",
+      "summary": "La salida de rentas no sujetas conserva el signo del importe (-$1.234,56 en el caso de disminución de patrimonio no sujeta): el art. 6 no prevé importes negativos y el módulo aplica la misma regla de conservación del signo que en la parte sujeta (ADR 003 §4.1). Queda como duda documental de si un consumidor posterior debe leer ese importe en valor absoluto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.2",
+      "summary": "`income_item_class` no contribuye a ninguna salida de `NavarreTaxableEvent` y `clerk typecheck` lo señala como variable no usada. Es la consecuencia de una spec congelada que ya prevé el reparto de los arts. 53 y 54; si el Planner prefiere que este ticket publique la clase efectivamente aplicada (por ejemplo, una salida con la clase ya validada), hay que recongelar la `catala-metadata`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_navarre_taxable_event.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 157.75
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.58
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.09
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.66
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.63
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-01 --role coder --base wave-2c/navarra",
+      "status": "ok",
+      "duration_seconds": 0.18
+    }
+  ]
+}
