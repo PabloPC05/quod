@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W4-IVR-05",
+  "role": "planner",
+  "module": "Iva_retail_trader",
+  "thresholds_verified": [
+    "80 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "149.uno.2.º",
+      "adr": "003",
+      "summary": "El requisito del 80 por ciento se compara en `decimal` para no desplazar el umbral con el redondeo de `money * decimal`."
+    },
+    {
+      "article": "149.uno.1.º y RIVA 54",
+      "adr": null,
+      "summary": "Las manipulaciones que no son transformación se documentan en el contrato del booleano de transformación, que es un hecho del llamador."
+    },
+    {
+      "article": "149.uno.2.º, párrafo segundo",
+      "adr": "015",
+      "summary": "Las dos excepciones del IAE (sin actividad comercial el año anterior y modalidad de signos, índices y módulos) entran como entradas y se encadenan como excepciones del requisito."
+    },
+    {
+      "article": "RIVA 59.1",
+      "adr": null,
+      "summary": "Las entidades en atribución de rentas solo quedan sometidas si todos sus socios, herederos, comuneros o partícipes son personas físicas."
+    },
+    {
+      "article": "148.tres",
+      "adr": null,
+      "summary": "La lista reglamentaria de productos excluidos se modela en el ticket de la sujeción (W4-IVR-06), que es donde decide si el recargo se exige."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_retail_trader> (fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los nueve módulos unidos por una línea en blanco, en un módulo Ivr_scratch fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comprobación de los rangos `ruta:ini-fin` de source_lines contra los ficheros fijados de sources/ y de los nombres de produces/consumes contra la catala-metadata congelada",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

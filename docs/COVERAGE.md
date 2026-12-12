@@ -442,3 +442,23 @@ Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (
 | W4-IVA-12 | `Iva_investment_goods_delivery` | `src/iva/2026/iva_investment_goods_delivery.catala_en.md` | `pendiente` |
 | W4-IVA-13 | `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` | `pendiente` |
 | W4-IVA-14 | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` | `pendiente` |
+
+## Oleada 4C — IVA, regímenes especiales (spec congelada, sin módulo)
+
+Los nueve módulos están congelados en `docs/wave4_backlog/iva_regimenes.json` (spec del Planner, huella
+`71ebc9d612610ff1a95e96e5e44d2f3ef98b2b3456ed3770d933bf24c29fe48f`) y las decisiones de modelado en
+`docs/ADR/015-dudas-planner-iva-regimenes.md`. Todavía no hay fichero en `src/` ni entrada en
+`clerk.toml`: los crea el Integrador al cablear la tanda. El núcleo del IVA es otro fragmento
+(`docs/wave4_backlog/iva_nucleo.json`, tickets `W4-IVA-*`) y no aparece en esta tabla.
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W4-IVR-01 | `Iva_simplified_scope` | `src/iva/2026/iva_simplified_scope.catala_en.md` | `pendiente` |
+| W4-IVR-02 | `Iva_simplified_settlement` | `src/iva/2026/iva_simplified_settlement.catala_en.md` | `pendiente` |
+| W4-IVR-03 | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` | `pendiente` |
+| W4-IVR-04 | `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` | `pendiente` |
+| W4-IVR-05 | `Iva_retail_trader` | `src/iva/2026/iva_retail_trader.catala_en.md` | `pendiente` |
+| W4-IVR-06 | `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` | `pendiente` |
+| W4-IVR-07 | `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` | `pendiente` |
+| W4-IVR-08 | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | `pendiente` |
+| W4-IVR-09 | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` | `pendiente` |

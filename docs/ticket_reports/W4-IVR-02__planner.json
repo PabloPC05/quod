@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W4-IVR-02",
+  "role": "planner",
+  "module": "Iva_simplified_settlement",
+  "thresholds_verified": [
+    "$0",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "123.uno.A) e)",
+      "adr": "015",
+      "summary": "El 1 por ciento de cuotas de difícil justificación se aplica sobre la cuota devengada del párrafo primero, que comprende el IVA y el recargo de equivalencia."
+    },
+    {
+      "article": "123.uno",
+      "adr": null,
+      "summary": "El orden A → B → C del precepto se conserva: la deducción de activos fijos opera sobre el resultado de las dos letras anteriores."
+    },
+    {
+      "article": "RIVA 38.1, párrafo segundo",
+      "adr": "015",
+      "summary": "El importe mínimo por actividad es un suelo y se aplica con `Money.max`, con el paréntesis del segundo argumento por la precedencia de `Money.max`/`Money.min`."
+    },
+    {
+      "article": "123.uno.A) y RIVA 38.1 y 42",
+      "adr": "015",
+      "summary": "La cuota devengada por módulos, el importe mínimo y la parte del ingreso a cuenta son datos del llamador: la Orden ministerial anual no está en `sources/`."
+    },
+    {
+      "article": "39 RIVA",
+      "adr": null,
+      "summary": "El ingreso a cuenta de los tres primeros trimestres y la liquidación final se modelan en `IvaSimplifiedInstalmentPayments`, con un solo producto y una sola resta."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_simplified_settlement> (fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los nueve módulos unidos por una línea en blanco, en un módulo Ivr_scratch fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comprobación de los rangos `ruta:ini-fin` de source_lines contra los ficheros fijados de sources/ y de los nombres de produces/consumes contra la catala-metadata congelada",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
