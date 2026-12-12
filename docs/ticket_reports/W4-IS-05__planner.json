@@ -35,6 +35,36 @@
       "article": "26.3",
       "adr": null,
       "summary": "El supuesto de la entidad de nueva creación se modela con el ordinal de períodos con base positiva (1, 2, 3) y no con un booleano, porque el texto habla de «los 3 primeros períodos impositivos»."
+    },
+    {
+      "article": "26.1, párrafo primero",
+      "adr": "025",
+      "summary": "Arbitraje del cruce ciego (ADR 025 §2.1): el importe compensado se acota por la base imponible previa positiva, porque la compensación es «con las rentas positivas»; con base previa nula o negativa no se compensa nada y la base del período no puede quedar negativa. El Oracle tiene razón en los tres casos del eje."
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "adr": "025",
+      "summary": "Arbitraje del cruce ciego (ADR 025 §2.2): la quita se compensa sin el 70 por ciento y sin el millón y, por la segunda frase del párrafo, las bases que se compensan con ella no consumen el millón; el techo es `quita + mayor(70 % del resto, millón)`, acotado por la base previa y por el saldo pendiente."
+    },
+    {
+      "article": "26.3",
+      "adr": "025",
+      "summary": "Duda del Oracle y del Coder resuelta en el ADR 025 §2.3: el apartado 3 levanta solo «el límite establecido en el primer párrafo», de modo que en los tres primeros períodos con base positiva de una entidad de nueva creación el techo sigue siendo el millón prorrateado. Las dos partes ya lo implementan así."
+    },
+    {
+      "article": "26 (remaining_negative_bases)",
+      "adr": "025",
+      "summary": "Duda D-4 del Oracle resuelta en el ADR 025 §2.4: la salida devuelve una entrada por cada elemento de entrada, en el mismo orden, con el saldo acotado en $0 (un ejercicio consumido queda con $0.00), la compensación se imputa por año de generación y el importe compensado se descuenta una sola vez, también con dos bases del mismo ejercicio."
+    },
+    {
+      "article": "26 (offset_limit_applies)",
+      "adr": "025",
+      "summary": "Duda D-3 del Oracle resuelta en el ADR 025 §2.5: la salida publica solo la procedencia del límite del primer párrafo —falsa en la extinción y en los tres períodos del art. 26.3— y no si el techo llegó a recortar, que se lee en `applied_loss_offset`."
+    },
+    {
+      "article": "26.4.c) 2.º y 4.º",
+      "adr": "025",
+      "summary": "Duda del Coder (media) cerrada sin cambio de interfaz (ADR 025 §«Dudas del mismo lote»): la actividad diferente o adicional con cifra de negocios superior al 50 por ciento y la baja en el índice de entidades son hechos del llamador, no importes, y su frontera se documenta en los tests."
     }
   ],
   "open_doubts": [],
@@ -50,12 +80,27 @@
       "duration_seconds": null
     },
     {
-      "command": "catala typecheck -I src/core <catala-metadata de Lis_loss_offset>",
+      "command": "python3 scripts/cross_check_wave2.py W4-IS-05 --coder-branch wave-2c/W4-IS-05/coder --oracle-branch wave-2c/W4-IS-05/oracle --json (el cruce informa de 18 fallidos de 29 en ocaml, python y c con una sola aserción fallida, :669; el comando sale con 1 porque el cruce es rojo, que es lo que se arbitra)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los ocho módulos>",
+      "command": "git worktree add --detach /tmp/p025/wt main && git merge wave-2c/W4-IS-05/coder && git merge wave-2c/W4-IS-05/oracle && LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/lis/tests/test_lis_loss_offset_oracle.catala_en.md (Interpreted 5 fallidos, 24 pasados, 29 total, 82 %: Zero_Prior_Base, Negative_Prior_Base, Debt_Waiver_All_Base_Unlimited, Debt_Waiver_Bases_Do_Not_Consume_Million y Offset_Capped_At_Positive_Base)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core -I /home/pablo/actualizar-ramas/quod/_build/libcatala /tmp/p025/d/Lis_scratch5.catala_en.md (> Module Lis_scratch5 + > Using Fiscal_types, valla ```catala-metadata``` con la catala_metadata recongelada de W4-IS-05)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck -I src/core -I /home/pablo/actualizar-ramas/quod/_build/libcatala /tmp/p025/e/Lis_scratch_union.catala_en.md (> Module Lis_scratch_union + > Using Fiscal_types/Fiscal_math, valla ```catala-metadata``` con la unión de los ocho módulos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recalculo del arbitraje: aritmética del módulo del Coder sobre las entradas de los 29 escenarios del Oracle y comparación con sus aserciones → 5 fallos (Zero_Prior_Base, Negative_Prior_Base, Offset_Capped_At_Positive_Base, Debt_Waiver_All_Base_Unlimited, Debt_Waiver_Bases_Do_Not_Consume_Million) y 24 en verde; en los 5 el Oracle tiene razón",
       "status": "ok",
       "duration_seconds": null
     },
