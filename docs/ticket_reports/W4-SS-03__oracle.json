@@ -15,6 +15,11 @@
   ],
   "decisions": [
     {
+      "article": "Contrato de nombres del fichero de tests (scripts/cross_check_wave2.py, `own_markers`)",
+      "summary": "Los 42 scopes de test se llamaban `Test_Oracle_SS03_…`, grafía que no contiene ninguna de las tres marcas propias del ticket (`Ss`, `Ss_reta_computable_income`, `W4SS03`): `SS03` en mayúsculas no coincide con `Ss` y la verificación ciega devolvió los 42 avisos de nombre. Se renombran a `Test_Ss_W4SS03_…`, que lleva dos de las tres marcas. El renombrado es solo de nombres —84 líneas, las 42 `declaration scope` y sus 42 bloques `scope`—: ningún importe, tipo, aserción ni comentario de cálculo cambia de valor, y los 42 `#[test]` siguen dentro de sus bloques ```catala```.",
+      "adr": null
+    },
+    {
       "article": "308.1.c) regla 1.ª, párrafo tercero",
       "summary": "En estimación directa el rendimiento computable es el rendimiento neto MÁS las cuotas de la Seguridad Social y aportaciones a mutualidades alternativas del titular: suma de dos importes en money, sin redondeo intermedio. Casos 1 a 4 del scope 1 (30.000,00 + 3.600,00 = 33.600,00; 0,00 + 3.600,00; 0,01 + 3.600,00 = 3.600,01).",
       "adr": "003"
@@ -77,7 +82,17 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "python3 -c \"import cross_check_wave2 as c; c.oracle_contract_problems(open('src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md').read(), 'W4-SS-03', 'Ss_reta_computable_income')\" → [] (antes del renombrado devolvía los 42 avisos de marca propia)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recálculo a mano de los 42 escenarios con `decimal.Decimal` y `ROUND_HALF_UP` (mitad alejándose de cero, como `money` en `src/core/fiscal_types.catala_en.md` §4) contra las tres fórmulas deducidas del BOE → `escenarios: 42, problemas: 0`; ningún valor esperado cambia",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (después del renombrado; `Typechecking successful!`, solo avisos ajenos de W4-LSC-06)",
       "status": "ok",
       "duration_seconds": null
     },
@@ -87,9 +102,9 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/check_boundaries.py → `OK: 210/216 tickets con las tres fronteras cubiertas, 265/265 tickets con sus clases de entrada cubiertas`; el único aviso de W4-SS-03 es el de ticket sin módulo implementado en `src/` (el módulo llega con la rama del Coder)",
       "status": "ok",
-      "duration_seconds": 0.75
+      "duration_seconds": 0.79
     }
   ]
 }

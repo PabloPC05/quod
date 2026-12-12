@@ -185,9 +185,9 @@ Los tres *scopes* de la `catala-metadata` congelada, con su fórmula escrita a m
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Directa_Suma:
+declaration scope Test_Ss_W4SS03_Regla1_Directa_Suma:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Directa_Suma:
+scope Test_Ss_W4SS03_Regla1_Directa_Suma:
   # Regla 1.ª, párrafo tercero: «el rendimiento computable será el rendimiento neto, incrementado
   # en el importe de las cuotas de la Seguridad Social y aportaciones a mutualidades alternativas
   # del titular de la actividad».
@@ -205,9 +205,9 @@ scope Test_Oracle_SS03_Regla1_Directa_Suma:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Directa_Sin_Cuotas:
+declaration scope Test_Ss_W4SS03_Regla1_Directa_Sin_Cuotas:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Directa_Sin_Cuotas:
+scope Test_Ss_W4SS03_Regla1_Directa_Sin_Cuotas:
   # El incremento de la regla 1.ª no es una cuota estimada: sin cuotas satisfechas el rendimiento
   # computable es el rendimiento neto. 30.000,00 + 0,00 = 30.000,00.
   definition result.net_income equals $30,000.00
@@ -221,9 +221,9 @@ scope Test_Oracle_SS03_Regla1_Directa_Sin_Cuotas:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Cero:
+declaration scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Cero:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Cero:
+scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Cero:
   # Frontera inferior del umbral $0 en el rendimiento neto: 0,00 + 3.600,00 = 3.600,00. El cero no
   # es un importe negativo y el incremento se aplica igual.
   definition result.net_income equals $0.00
@@ -237,9 +237,9 @@ scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Cero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Un_Centimo:
+declaration scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Un_Centimo:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Un_Centimo:
+scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Un_Centimo:
   # Frontera $0,01 del rendimiento neto: 0,01 + 3.600,00 = 3.600,01. La suma se hace en money y no
   # pierde el céntimo (ADR 003 §3.b).
   definition result.net_income equals $0.01
@@ -253,9 +253,9 @@ scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Un_Centimo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Negativo:
+declaration scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Negativo:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Negativo:
+scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Negativo:
   # Clase de entrada negative_money: rendimiento neto negativo literal. El incremento de la regla
   # 1.ª se aplica sobre el importe con su signo: −1.000,00 + 1.500,00 = 500,00.
   definition result.net_income equals -$1,000.00
@@ -269,9 +269,9 @@ scope Test_Oracle_SS03_Regla1_Directa_Rendimiento_Negativo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Directa_Perdida_No_Enjugada:
+declaration scope Test_Ss_W4SS03_Regla1_Directa_Perdida_No_Enjugada:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Directa_Perdida_No_Enjugada:
+scope Test_Ss_W4SS03_Regla1_Directa_Perdida_No_Enjugada:
   # La regla 1.ª no acota el resultado a $0: «solo se acota a $0 donde la ley lo dice» (ADR 003
   # §4.1) y el art. 308.1.c) no lo dice. −5.000,00 + 1.500,00 = −3.500,00, que se publica con su
   # signo para que la regularización y la base mínima de la tabla decidan después.
@@ -286,9 +286,9 @@ scope Test_Oracle_SS03_Regla1_Directa_Perdida_No_Enjugada:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_No_Agraria:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_No_Agraria:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_No_Agraria:
+scope Test_Ss_W4SS03_Regla1_Objetiva_No_Agraria:
   # Regla 1.ª, párrafo cuarto: «en el resto de supuestos» el rendimiento computable es el
   # rendimiento neto previo, sin minoración, y las cuotas no se suman. Los datos de la rama directa
   # van deliberadamente cargados (99.999,00 + 5.000,00 = 104.999,00) para que un módulo que
@@ -304,9 +304,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_No_Agraria:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_Agraria:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_Agraria:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_Agraria:
+scope Test_Ss_W4SS03_Regla1_Objetiva_Agraria:
   # «el rendimiento neto previo minorado en el caso de actividades agrícolas, forestales y
   # ganaderas»: 12.345,67 − 1.234,56 = 11.111,11. Es una resta de importes en money, sin fracción
   # de céntimo.
@@ -321,9 +321,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_Agraria:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_Agraria_Minoracion_Cero:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_Agraria_Minoracion_Cero:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_Agraria_Minoracion_Cero:
+scope Test_Ss_W4SS03_Regla1_Objetiva_Agraria_Minoracion_Cero:
   # Actividad agraria con minoración de importe cero (la instrucción de módulos del ejercicio puede
   # fijarla en 0): 12.345,67 − 0,00 = 12.345,67. La minoración no es un umbral, es un importe del
   # llamador.
@@ -338,9 +338,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_Agraria_Minoracion_Cero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Cero:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Cero:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Cero:
+scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Cero:
   # Frontera $0 del umbral en la rama objetiva: rendimiento neto previo 0,00 y actividad no
   # agraria, de modo que no hay minoración que aplicar: 0,00.
   definition result.net_income equals $0.00
@@ -354,9 +354,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Cero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Un_Centimo:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Un_Centimo:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Un_Centimo:
+scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Un_Centimo:
   # Frontera $0,01 del umbral en la rama objetiva, con minoración cero y actividad agraria:
   # 0,01 − 0,00 = 0,01.
   definition result.net_income equals $0.00
@@ -370,9 +370,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Un_Centimo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo:
+scope Test_Ss_W4SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo:
   # La minoración agraria no está topada por el rendimiento neto previo en el texto: 1.000,00 −
   # 1.500,00 = −500,00, con el signo conservado (ADR 003 §4.1). Un tope a $0 sería una regla que el
   # art. 308.1.c) regla 1.ª no escribe.
@@ -387,9 +387,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Negativo:
+declaration scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Negativo:
   output result scope Ss_reta_computable_income.SsRetaComputableIncome
-scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Negativo:
+scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Negativo:
   # Segunda evidencia de la clase negative_money: rendimiento neto previo negativo en una actividad
   # no agraria. No hay minoración y el previo se publica tal cual: −2.000,00. La rama directa queda
   # cargada con 99.999,00 + 5.000,00 para descartar que se sume.
@@ -406,9 +406,9 @@ scope Test_Oracle_SS03_Regla1_Objetiva_Previo_Negativo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Tipo_General_Siete:
+declaration scope Test_Ss_W4SS03_Regla2_Tipo_General_Siete:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Tipo_General_Siete:
+scope Test_Ss_W4SS03_Regla2_Tipo_General_Siete:
   # Regla 2.ª: «una deducción por gastos genéricos del 7 por ciento» es la regla general. Con un
   # trabajador que no es de las letras b) ni e) los días de alta son irrelevantes.
   # 33.600,00 × 7 % = 2.352,000 → 2.352,00; 33.600,00 − 2.352,00 = 31.248,00.
@@ -421,9 +421,9 @@ scope Test_Oracle_SS03_Regla2_Tipo_General_Siete:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Frontera_Noventa_Dias:
+declaration scope Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Frontera_Noventa_Dias:
+scope Test_Ss_W4SS03_Regla2_Frontera_Noventa_Dias:
   # Párrafo segundo de la regla 2.ª: «bastará con haber figurado noventa días en alta en este
   # régimen especial». Noventa días exactos ya son suficientes, así que el tipo es el 3 por ciento.
   # 33.600,00 × 3 % = 1.008,000 → 1.008,00; 33.600,00 − 1.008,00 = 32.592,00.
@@ -436,9 +436,9 @@ scope Test_Oracle_SS03_Regla2_Frontera_Noventa_Dias:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Ochenta_Y_Nueve_Dias:
+declaration scope Test_Ss_W4SS03_Regla2_Ochenta_Y_Nueve_Dias:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Ochenta_Y_Nueve_Dias:
+scope Test_Ss_W4SS03_Regla2_Ochenta_Y_Nueve_Dias:
   # u − 1 del umbral de 90 días: con 89 días no se alcanza el supuesto del 3 por ciento y opera la
   # regla general del 7 por ciento. 33.600,00 × 7 % = 2.352,00; neto 31.248,00.
   definition result.computable_income equals $33,600.00
@@ -450,9 +450,9 @@ scope Test_Oracle_SS03_Regla2_Ochenta_Y_Nueve_Dias:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Noventa_Y_Un_Dias:
+declaration scope Test_Ss_W4SS03_Regla2_Noventa_Y_Un_Dias:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Noventa_Y_Un_Dias:
+scope Test_Ss_W4SS03_Regla2_Noventa_Y_Un_Dias:
   # u + 1 del umbral: 91 días siguen dando el 3 por ciento (la regla es de suficiencia, no de
   # igualdad). 33.600,00 × 3 % = 1.008,00; neto 32.592,00.
   definition result.computable_income equals $33,600.00
@@ -464,9 +464,9 @@ scope Test_Oracle_SS03_Regla2_Noventa_Y_Un_Dias:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Cero_Dias_De_Alta:
+declaration scope Test_Ss_W4SS03_Regla2_Cero_Dias_De_Alta:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Cero_Dias_De_Alta:
+scope Test_Ss_W4SS03_Regla2_Cero_Dias_De_Alta:
   # Frontera inferior del umbral de días y evidencia de zero_divisor del módulo (un campo
   # 'day' con valor 0): un autónomo de las letras b) y e) sin ningún día de alta en el período a
   # regularizar no llega al 3 por ciento. 33.600,00 × 7 % = 2.352,00; neto 31.248,00.
@@ -479,9 +479,9 @@ scope Test_Oracle_SS03_Regla2_Cero_Dias_De_Alta:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Base_Cero:
+declaration scope Test_Ss_W4SS03_Regla2_Base_Cero:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Base_Cero:
+scope Test_Ss_W4SS03_Regla2_Base_Cero:
   # Frontera $0 del umbral: rendimiento computable de 0,00 y el supuesto del 3 por ciento cumplido.
   # 0,00 × 3 % = 0,000 → 0,00; neto 0,00 − 0,00 = 0,00.
   definition result.computable_income equals $0.00
@@ -493,9 +493,9 @@ scope Test_Oracle_SS03_Regla2_Base_Cero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Base_Un_Centimo_Tres_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Base_Un_Centimo_Tres_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Base_Un_Centimo_Tres_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Base_Un_Centimo_Tres_Por_Ciento:
   # Frontera $0,01 del umbral, con el 3 por ciento: 0,01 × 3 % = 0,0003, que a céntimos es 0,00;
   # neto 0,01 − 0,00 = 0,01. Un módulo que redondease el tipo o el producto a la baja de otro modo
   # seguiría dando 0,00; lo que este caso fija es que el neto no pierde el céntimo.
@@ -508,9 +508,9 @@ scope Test_Oracle_SS03_Regla2_Base_Un_Centimo_Tres_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Base_Un_Centimo_Siete_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Base_Un_Centimo_Siete_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Base_Un_Centimo_Siete_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Base_Un_Centimo_Siete_Por_Ciento:
   # Frontera $0,01 del umbral, con el 7 por ciento: 0,01 × 7 % = 0,0007 → 0,00; neto 0,01.
   definition result.computable_income equals $0.01
   definition result.autonomous_worker_under_article_305_2_b_or_e equals false
@@ -521,9 +521,9 @@ scope Test_Oracle_SS03_Regla2_Base_Un_Centimo_Siete_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Medio_Centimo_Tres_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Medio_Centimo_Tres_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Medio_Centimo_Tres_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Medio_Centimo_Tres_Por_Ciento:
   # Medio céntimo exacto en el 3 por ciento: 0,50 × 3 % = 0,015, que sube a 0,02 porque money
   # redondea alejándose de cero y la conversión es única (ADR 003 §3.c.1 y §3.d.1; semántica fijada
   # en src/core/fiscal_types.catala_en.md §4: $0.05 / 2 = $0.03). Neto 0,50 − 0,02 = 0,48.
@@ -536,9 +536,9 @@ scope Test_Oracle_SS03_Regla2_Medio_Centimo_Tres_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Medio_Centimo_Siete_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Medio_Centimo_Siete_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Medio_Centimo_Siete_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Medio_Centimo_Siete_Por_Ciento:
   # Medio céntimo exacto en el 7 por ciento: 0,50 × 7 % = 0,035 → 0,04 (alejándose de cero).
   # Neto 0,50 − 0,04 = 0,46.
   definition result.computable_income equals $0.50
@@ -550,9 +550,9 @@ scope Test_Oracle_SS03_Regla2_Medio_Centimo_Siete_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Medio_Centimo_Tres_Por_Ciento_Base_Un_Euro_Cincuenta:
+declaration scope Test_Ss_W4SS03_Regla2_Medio_Centimo_Tres_Por_Ciento_Base_Un_Euro_Cincuenta:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Medio_Centimo_Tres_Por_Ciento_Base_Un_Euro_Cincuenta:
+scope Test_Ss_W4SS03_Regla2_Medio_Centimo_Tres_Por_Ciento_Base_Un_Euro_Cincuenta:
   # Segundo medio céntimo del 3 por ciento, con otra base: 1,50 × 3 % = 0,045 → 0,05. Neto
   # 1,50 − 0,05 = 1,45.
   definition result.computable_income equals $1.50
@@ -564,9 +564,9 @@ scope Test_Oracle_SS03_Regla2_Medio_Centimo_Tres_Por_Ciento_Base_Un_Euro_Cincuen
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Redondeo_Unico_Siete_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Redondeo_Unico_Siete_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Redondeo_Unico_Siete_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Redondeo_Unico_Siete_Por_Ciento:
   # Redondeo único con fracción de céntimo: 1.234.567,89 × 7 % = 86.419,7523, que en un solo paso
   # es 86.419,75 (y no 86.419,75 redondeado dos veces). Neto 1.234.567,89 − 86.419,75 =
   # 1.148.148,14.
@@ -579,9 +579,9 @@ scope Test_Oracle_SS03_Regla2_Redondeo_Unico_Siete_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Redondeo_Unico_Tres_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Redondeo_Unico_Tres_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Redondeo_Unico_Tres_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Redondeo_Unico_Tres_Por_Ciento:
   # Redondeo único con el 3 por ciento: 1.234.567,89 × 3 % = 37.037,0367 → 37.037,04. Neto
   # 1.234.567,89 − 37.037,04 = 1.197.530,85.
   definition result.computable_income equals $1,234,567.89
@@ -593,9 +593,9 @@ scope Test_Oracle_SS03_Regla2_Redondeo_Unico_Tres_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Producto_Exacto:
+declaration scope Test_Ss_W4SS03_Regla2_Producto_Exacto:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Producto_Exacto:
+scope Test_Ss_W4SS03_Regla2_Producto_Exacto:
   # Producto sin fracción de céntimo, para separar el redondeo de la aritmética: 1.000,00 × 7 % =
   # 70,000 → 70,00. Neto 1.000,00 − 70,00 = 930,00.
   definition result.computable_income equals $1,000.00
@@ -607,9 +607,9 @@ scope Test_Oracle_SS03_Regla2_Producto_Exacto:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Base_Negativa_Siete_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Base_Negativa_Siete_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Base_Negativa_Siete_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Base_Negativa_Siete_Por_Ciento:
   # Clase negative_money sobre la base de la deducción. El producto sería −1.000,00 × 7 % = −70,00,
   # y una deducción no puede ser negativa: la regla de las deducciones de ADR 003 §4.1 acota el
   # importe en $0. El neto conserva el signo de la base: −1.000,00 − 0,00 = −1.000,00.
@@ -622,9 +622,9 @@ scope Test_Oracle_SS03_Regla2_Base_Negativa_Siete_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Regla2_Base_Negativa_Tres_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Regla2_Base_Negativa_Tres_Por_Ciento:
   output result scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
-scope Test_Oracle_SS03_Regla2_Base_Negativa_Tres_Por_Ciento:
+scope Test_Ss_W4SS03_Regla2_Base_Negativa_Tres_Por_Ciento:
   # El mismo acotado con el 3 por ciento: −1.000,00 × 3 % = −30,000 → deducción 0,00 (ADR 003
   # §4.1) y neto −1.000,00.
   definition result.computable_income equals -$1,000.00
@@ -638,9 +638,9 @@ scope Test_Oracle_SS03_Regla2_Base_Negativa_Tres_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Anual_Completo:
+declaration scope Test_Ss_W4SS03_Promedio_Anual_Completo:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Anual_Completo:
+scope Test_Ss_W4SS03_Promedio_Anual_Completo:
   # Art. 308.1.a) regla 1.ª: «el promedio mensual de sus rendimientos netos anuales». Doce meses de
   # alta en el período a regularizar: 43.200,00 ÷ 12 = 3.600,000000 → 3.600,00.
   definition result.annual_net_computable_income equals $43,200.00
@@ -650,9 +650,9 @@ scope Test_Oracle_SS03_Promedio_Anual_Completo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Doceavo_Con_Fraccion:
+declaration scope Test_Ss_W4SS03_Promedio_Doceavo_Con_Fraccion:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Doceavo_Con_Fraccion:
+scope Test_Ss_W4SS03_Promedio_Doceavo_Con_Fraccion:
   # División con fracción de céntimo, resuelta con una sola conversión a money (ADR 003 §3.c.1):
   # 12.345,67 ÷ 12 = 1.028,8058333… → 1.028,81.
   definition result.annual_net_computable_income equals $12,345.67
@@ -662,9 +662,9 @@ scope Test_Oracle_SS03_Promedio_Doceavo_Con_Fraccion:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Medio_Centimo:
+declaration scope Test_Ss_W4SS03_Promedio_Medio_Centimo:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Medio_Centimo:
+scope Test_Ss_W4SS03_Promedio_Medio_Centimo:
   # Medio céntimo exacto en la división: 7.200,01 ÷ 2 = 3.600,005 → 3.600,01, alejándose de cero
   # (src/core/fiscal_types.catala_en.md §4).
   definition result.annual_net_computable_income equals $7,200.01
@@ -674,9 +674,9 @@ scope Test_Oracle_SS03_Promedio_Medio_Centimo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Un_Mes:
+declaration scope Test_Ss_W4SS03_Promedio_Un_Mes:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Un_Mes:
+scope Test_Ss_W4SS03_Promedio_Un_Mes:
   # Un solo mes en el período a regularizar: 43.200,00 ÷ 1 = 43.200,00. Es el extremo superior del
   # divisor protegido, con el valor mínimo admitido.
   definition result.annual_net_computable_income equals $43,200.00
@@ -686,9 +686,9 @@ scope Test_Oracle_SS03_Promedio_Un_Mes:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Divisor_Cero:
+declaration scope Test_Ss_W4SS03_Promedio_Divisor_Cero:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Divisor_Cero:
+scope Test_Ss_W4SS03_Promedio_Divisor_Cero:
   # Clase zero_divisor sobre months_of_the_regularised_period (el divisor propio del ticket). Un
   # período sin meses es un dato fuera de dominio del llamador y el divisor blindado con
   # Integer.max of (meses, 1) lo absorbe: 43.200,00 ÷ 1 = 43.200,00, sin excepción de división.
@@ -699,9 +699,9 @@ scope Test_Oracle_SS03_Promedio_Divisor_Cero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Once_Meses:
+declaration scope Test_Ss_W4SS03_Promedio_Once_Meses:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Once_Meses:
+scope Test_Ss_W4SS03_Promedio_Once_Meses:
   # Período de once meses (alta a partir de febrero): 43.200,00 ÷ 11 = 3.927,272727… → 3.927,27. El
   # divisor no es 12: la regla 3.ª distribuye los rendimientos en el período a regularizar.
   definition result.annual_net_computable_income equals $43,200.00
@@ -711,9 +711,9 @@ scope Test_Oracle_SS03_Promedio_Once_Meses:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Anual_Cero:
+declaration scope Test_Ss_W4SS03_Promedio_Anual_Cero:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Anual_Cero:
+scope Test_Ss_W4SS03_Promedio_Anual_Cero:
   # Frontera $0 del umbral: 0,00 ÷ 12 = 0,00.
   definition result.annual_net_computable_income equals $0.00
   definition result.months_of_the_regularised_period equals 12
@@ -722,9 +722,9 @@ scope Test_Oracle_SS03_Promedio_Anual_Cero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Anual_Un_Centimo:
+declaration scope Test_Ss_W4SS03_Promedio_Anual_Un_Centimo:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Anual_Un_Centimo:
+scope Test_Ss_W4SS03_Promedio_Anual_Un_Centimo:
   # Frontera $0,01 del umbral: 0,01 ÷ 12 = 0,0008333… → 0,00. El céntimo anual no llega al céntimo
   # mensual y el redondeo único lo deja en cero.
   definition result.annual_net_computable_income equals $0.01
@@ -734,9 +734,9 @@ scope Test_Oracle_SS03_Promedio_Anual_Un_Centimo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Anual_Negativo:
+declaration scope Test_Ss_W4SS03_Promedio_Anual_Negativo:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Anual_Negativo:
+scope Test_Ss_W4SS03_Promedio_Anual_Negativo:
   # Clase negative_money en el anual: −12.000,00 ÷ 12 = −1.000,00, con el signo conservado (ADR 003
   # §4.1: nada en el art. 308.1 lo acota a $0).
   definition result.annual_net_computable_income equals -$12,000.00
@@ -746,9 +746,9 @@ scope Test_Oracle_SS03_Promedio_Anual_Negativo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Negativo_Medio_Centimo:
+declaration scope Test_Ss_W4SS03_Promedio_Negativo_Medio_Centimo:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Negativo_Medio_Centimo:
+scope Test_Ss_W4SS03_Promedio_Negativo_Medio_Centimo:
   # Medio céntimo con signo negativo: −7.200,01 ÷ 2 = −3.600,005 → −3.600,01, porque el redondeo se
   # aleja de cero también en los negativos (src/core/fiscal_types.catala_en.md §4).
   definition result.annual_net_computable_income equals -$7,200.01
@@ -758,9 +758,9 @@ scope Test_Oracle_SS03_Promedio_Negativo_Medio_Centimo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Promedio_Divisor_Negativo:
+declaration scope Test_Ss_W4SS03_Promedio_Divisor_Negativo:
   output result scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Promedio_Divisor_Negativo:
+scope Test_Ss_W4SS03_Promedio_Divisor_Negativo:
   # Segundo valor fuera de dominio del mismo divisor: meses negativos. Integer.max of (−3, 1) = 1,
   # así que 43.200,00 ÷ 1 = 43.200,00 y el signo del anual no se invierte.
   definition result.annual_net_computable_income equals $43,200.00
@@ -772,11 +772,11 @@ scope Test_Oracle_SS03_Promedio_Divisor_Negativo:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Cadena_Directa_Siete_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Cadena_Directa_Siete_Por_Ciento:
   output income scope Ss_reta_computable_income.SsRetaComputableIncome
   output deduction scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
   output average scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Cadena_Directa_Siete_Por_Ciento:
+scope Test_Ss_W4SS03_Cadena_Directa_Siete_Por_Ciento:
   # Cadena completa con estimación directa y tipo general, calculada a mano:
   # regla 1.ª: 30.000,00 + 3.600,00 = 33.600,00
   # regla 2.ª: 33.600,00 × 7 % = 2.352,00; neto 33.600,00 − 2.352,00 = 31.248,00
@@ -800,11 +800,11 @@ scope Test_Oracle_SS03_Cadena_Directa_Siete_Por_Ciento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_SS03_Cadena_Objetiva_Agraria_Tres_Por_Ciento:
+declaration scope Test_Ss_W4SS03_Cadena_Objetiva_Agraria_Tres_Por_Ciento:
   output income scope Ss_reta_computable_income.SsRetaComputableIncome
   output deduction scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
   output average scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
-scope Test_Oracle_SS03_Cadena_Objetiva_Agraria_Tres_Por_Ciento:
+scope Test_Ss_W4SS03_Cadena_Objetiva_Agraria_Tres_Por_Ciento:
   # Cadena completa con estimación objetiva agraria y el 3 por ciento, calculada a mano:
   # regla 1.ª: 120.000,00 − 8.000,00 = 112.000,00 (las cuotas 7.500,00 no se suman en esta rama)
   # regla 2.ª: 112.000,00 × 3 % = 3.360,00; neto 112.000,00 − 3.360,00 = 108.640,00
