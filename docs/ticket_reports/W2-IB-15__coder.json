@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W2-IB-15",
+  "role": "coder",
+  "module": "BalearicIslands_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "LIRPF 77.2",
+      "summary": "El suelo en cero se modela con `label` y `exception` sobre la regla del art. 77.1, no con una condición negativa sobre la regla base: el apartado 2 es un supuesto de hecho propio y AGENTS.md §1.2 prohíbe silenciar el `Conflict` con `not (…)`. La frontera de `$0` se prueba en los tres puntos: `Test_W2IB15_Coder_Suelo_Cero_Art_77_2` (resultado previo exactamente 0,00, la excepción no actúa), `Test_W2IB15_Coder_Suelo_Cero_Un_Centimo_Por_Encima` (0,01) y `Test_W2IB15_Coder_Suelo_Cero_Por_Debajo` (−0,01 → 0,00). El mismo suelo es el que los arts. 6 ter.1 y 6 quater.1 piden para las deducciones autonómicas.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1, 77.1.a) y 77.1.b)",
+      "summary": "Los dos sumandos que aporta el llamador se acotan en `$0` antes de restar, por sumando y no sobre el total: `Money.max of $0, (article_68_2_to_68_5_deductions * 50%)` y `Money.max of $0, amount` dentro del `Money.sum` de `regional_deductions`. Ninguna deducción fuera de dominio puede subir la cuota líquida; lo fijan `Test_W2IB15_Coder_Agregado_Negativo_No_Sube_La_Cuota` (agregado de −1.000,00 con lista de 300,00: la cuota líquida no pasa de 1.785,00) y `Test_W2IB15_Coder_Deduccion_Autonomica_Negativa_No_Resta` (lista de 300,00 y −100,00: resta 300,00 y no 200,00).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El 50 por ciento se lleva en `money` porque así lo declara la `catala-metadata` congelada (`regional_half_of_article_68_deductions content money`), y es un único producto sobre un importe legal, sin ningún `internal` en `decimal` entre dos operaciones: el medio céntimo se va alejando de cero (0,01 × 50 % = 0,005 → 0,01 y 0,05 × 50 % = 0,025 → 0,03). Casos obligatorios: `Test_W2IB15_Coder_Medio_Centimo_Art_77_1_a` (2.085,00 − 0,01 = 2.084,99) y `Test_W2IB15_Coder_Medio_Centimo_Al_Alza_Art_77_1_a` (0,05 → 0,03 → 2.084,97, que un redondeo al par dejaría en 2.084,98).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a) y LIRPF 67.1.b)",
+      "summary": "El 50 por ciento no duplica ni adelanta la mitad estatal: `State_deductions.StateNetTaxLiability` (W1-16) resta el 50 % del mismo agregado a la cuota íntegra estatal y este scope lo resta a la autonómica, cada uno a partir del importe total que aporta el llamador, sin consumir la salida del otro (ADR 004 §9). `Test_W2IB15_Coder_Cuota_Liquida_Estructura_Art_77_1` fija que 1.000,00 euros de deducciones minoran 500,00 (cuota líquida 2.275,00 = 2.085,00 + 990,00 − 500,00 − 300,00) y no 1.000,00.",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 56.3 y Decreto Legislativo 1/2014 art. 2",
+      "summary": "El ajuste es `regional_personal_and_family_allowance − state_personal_and_family_allowance`, con su signo y sin recorte, porque el art. 56.3 admite el aumento y la disminución («incrementados o disminuidos») y el art. 2 del Decreto Legislativo 1/2014 es la aprobación autonómica de las cuantías. Se prueba en los dos sentidos y con el caso de control del ADR: `Test_W2IB15_Coder_Ajuste_Positivo_Art_56_3` (6.815,00 frente a 6.700,00 → $115.00, con cuota íntegra general de 1.471,65) y `Test_W2IB15_Coder_Ajuste_Negativo_Art_56_3` (5.550,00 frente a 6.815,00 → −1.265,00, con cuota íntegra general de 1.585,50).",
+      "adr": "007"
+    },
+    {
+      "article": "Decreto Legislativo 1/2014 art. 2",
+      "summary": "El mínimo personal y familiar autonómico no se recompone aquí: llega como `regional_personal_and_family_allowance` de `BalearicIslandsPersonalAndFamilyAllowance` (W2-IB-02), que es quien aplica la lectura del ADR 007 §4 —mínimo general del contribuyente de 5.550,00 euros sin el 10 % y el 10 % solo sobre los cuatro supuestos enumerados—. El módulo solo publica la diferencia con el mínimo estatal y la pasa al sub-scope de la escala autonómica; no codifica ninguna cuantía de mínimo.",
+      "adr": "007"
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "La cuota íntegra autonómica no se recalcula: la publica `BalearicIslands_scale.BalearicIslandsGrossTax` (arts. 56.2 y 73 a 76, W2-IB-01), que se invoca como sub-scope con las dos bases liquidables, el mínimo autonómico del art. 2 y los dos datos del art. 75. Se publican por separado `regional_general_gross_tax` y `regional_savings_gross_tax` porque el art. 80.2 LIRPF los necesita para diferenciar el tipo de cada tipo de renta (ADR 003 §3.e.5); `Test_W2IB15_Coder_Base_Del_Ahorro` (990,00 de cuota del ahorro, cuota líquida 190,00) y `Test_W2IB15_Coder_Anualidades_Art_75` (270,00 + 1.687,50 − 178,20 = 1.779,30) fijan el encadenado. La resta del art. 77.1 se hace una sola vez sobre la suma del art. 73 y no sobre cada mitad.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "Las anualidades por alimentos y el derecho de los hijos al mínimo por descendientes no se interpretan en este scope: entran al sub-scope de la escala y es allí donde la especialidad del art. 75 se dispara. `Test_W2IB15_Coder_Anualidades_Art_75` (3.000,00 de anualidades, hijos sin derecho → 1.779,30) y `Test_W2IB15_Coder_Hijos_Con_Minimo_Desactivan_El_Art_75` (con derecho → 2.085,00) prueban que el dato llega al sub-scope y que la regla general se recupera.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1.b) y Decreto Legislativo 1/2014 arts. 6 ter.7 y 6 quater.6",
+      "summary": "`regional_deductions` llega con las incompatibilidades del capítulo I del título I del Decreto Legislativo 1/2014 ya resueltas por el llamador y en el orden que fijan los arts. 6 ter.7 y 6 quater.6 —nacimiento y adopción «se aplicarán en primer lugar»—; el scope suma la lista, acota cada sumando y acota el resultado, y no reordena nada por su cuenta. Los dos extremos del recorrido están en `Test_W2IB15_Coder_Lista_Vacia` (1.585,00) y `Test_W2IB15_Coder_Lista_De_Un_Solo_Importe` (1.085,00). El abono del importe no deducido por insuficiencia de cuota (arts. 6 ter.6 y 6 quater.6) es un procedimiento administrativo y queda fuera del modelo.",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 77.1.a) y LIRPF 69 y 70",
+      "summary": "Los «límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70» los aplica el módulo que calcula las deducciones del art. 68 antes de agregarlas; este scope recibe el importe total ya limitado, igual que lo recibe `State_deductions` (W1-16), y no vuelve a aplicarlos. La `catala-metadata` congelada no declara ningún dato del art. 69 o 70, de modo que reconstruirlos aquí sería inventar una interfaz.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "Redondeo único (ADR 003 §3.d): las cuotas íntegras y el ajuste son sumas y restas de importes legales ya redondeados por la escala, el 50 % es un único producto sobre un importe legal y la suma de la lista es exacta porque sus elementos son céntimos redondeados. El módulo no convierte nada a `decimal` y no mantiene ningún `internal` intermedio en `decimal`.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "Una base liquidable general negativa (arts. 48.a y 50.3) no se corrige en este scope: `BalearicIslands_scale` la acota en el reparto del mínimo del art. 56.2 y `Fiscal_math.ProgressiveScale` no grava por debajo de $0, de modo que da cuota íntegra cero y el suelo del art. 77.2 deja la cuota líquida en 0,00 (`Test_W2IB15_Coder_Base_Liquidable_Negativa`).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 77.2",
+      "summary": "La nota del Planner en `docs/wave2_backlog/illes_balears.json` describe el suelo del art. 77.2 como «se acota en `$0`», y este módulo lo modela con `label` y `exception`, que es el patrón del art. 67.2 LIRPF en `StateNetTaxLiability` y el del cierre de Andalucía (W2-AN-12) y de Galicia (W2-GA-15). Las dos formas dan el mismo importe en todos los casos —la única consecuencia legal es cero—, pero el backlog y el módulo no dicen lo mismo; cerrarlo exigiría que el Planner fije la convención en un ADR o corrija la nota al fusionar la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 77.1.a), art. 77.2 y arts. 6 ter.1 y 6 quater.1",
+      "summary": "El art. 77.2 acota el resultado final, pero los arts. 6 ter.1 y 6 quater.1 solo prohíben que la cuota líquida sea negativa «como resultado» de las deducciones autonómicas de nacimiento y adopción, y no dicen nada de la mitad del art. 68.2 a 68.5. La lectura aplicada es que el suelo del art. 77.2 alcanza al resultado completo, que es lo que la letra del apartado 2 dice y lo que el backlog fija; si el Planner quisiera que el 50 % estatal-cedido pudiera dejar la cuota líquida autonómica negativa, el texto no lo permite y habría que abrir ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 77.2 y LIRPF 77.1.a)",
+      "summary": "`scripts/check_boundaries.py` sigue en rojo en este checkout, y el error no es de este ticket: «docs/WAVE2_BACKLOG.json:W2-LR-15: sin evidencia de las clases de entrada empty_and_singleton_list (una lista [] y otra de un solo elemento [ … ] sin ;) en src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md». El resumen remedido hoy es 175/175 tickets con las tres fronteras cubiertas y 212/213 con sus clases de entrada: el único hueco es W2-LR-15, cuyo fichero de tests no contiene ninguna lista. W2-IB-15 no está en `docs/WAVE2_BACKLOG.json` (solo está fusionado W2-IB-11), así que el script no lo evalúa; con las funciones del propio script contra `docs/wave2_backlog/illes_balears.json` da los dos puntos de la frontera de `$0` (`$0.00` y `$0.01`) y sus dos clases de entrada (`negative_money` y `empty_and_singleton_list`) cubiertas, sin avisos. Severidad media y no alta porque no cambia ningún resultado de este módulo: es un hueco de los tests de otro ticket, que cierra su Coder o el Integrador al fusionar la tanda, ya que `verify-scope` de este rol prohíbe tocar ese fichero.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 68.2 a 68.5 y LIRPF 77.1.a)",
+      "summary": "`scripts/check_contracts.py` falla con tres errores remedidos hoy y ninguno nombra a W2-IB-15: dos de W2-IB-11, que consume `BalearicIslandsChildcareDeduction.savings_tax_base` de `TaxableBases.savings_tax_base` declarado como `input` y no listado en el `produces` de W1-14 [src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md:237], y uno de W2-LR-15, que consume `primary_residence_transitional_deduction_base` de W1-16 sin que W1-16 lo publique [src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md:101]. Los tres están en `main` antes de este ticket; quedan registrados para que el Integrador los corrija al fusionar la tanda y no los atribuya a W2-IB-15.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md' → typecheck global del proyecto en verde (solo avisos de otros módulos) y 16/16 casos de este módulo al intérprete, 0 fallos; duración de pared medida con `time`, incluida la espera de plaza de `clerk_slot.sh`",
+      "status": "ok",
+      "duration_seconds": 256.97
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md → OK: 15 párrafos revisados, 5 idénticos byte a byte al BOE, 0 avisos",
+      "status": "ok",
+      "duration_seconds": 1.06
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures → rc=1 sin ningún error ni aviso imputable a W2-IB-15: el único error es el de W2-LR-15 propagado desde check_boundaries.py (sin evidencia de empty_and_singleton_list en su fichero de tests), registrado en open_doubts",
+      "status": "skipped",
+      "duration_seconds": 12.2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py → rc=1; el único error es de W2-LR-15 (su fichero de tests no contiene ninguna lista), no de W2-IB-15, que no está en el backlog fusionado; remedido con las funciones del propio script contra docs/wave2_backlog/illes_balears.json, W2-IB-15 cubre los dos puntos de la frontera de `$0` (`$0.00` y `$0.01`) y sus dos clases de entrada (`negative_money` y `empty_and_singleton_list`), sin avisos",
+      "status": "skipped",
+      "duration_seconds": 1.16
+    },
+    {
+      "command": "python3 scripts/check_contracts.py → rc=1 sin ningún error ni aviso de W2-IB-15: los tres errores son dos de W2-IB-11 (care_deductions.catala_en.md:237) y uno de W2-LR-15 (larioja_rural_and_disability_works_deductions.catala_en.md:101)",
+      "status": "skipped",
+      "duration_seconds": 1.16
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-15 --role coder → OK: cambios acotados a los cuatro ficheros del ticket",
+      "status": "ok",
+      "duration_seconds": 0.44
+    }
+  ]
+}
