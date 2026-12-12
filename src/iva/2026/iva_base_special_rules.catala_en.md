@@ -24,6 +24,13 @@ declaration scope IvaNonMonetaryConsideration:
 declaration scope IvaMixedOperationSplit:
   # Art. 79.dos: varios bienes o servicios con precio único, en proporción al
   # valor de mercado de cada uno.
+  # `split_applies` dice si el reparto del párrafo primero rige para la
+  # operación, es decir, si el párrafo segundo no lo excluye por accesoriedad: es
+  # un predicado legal y no informa de si el cociente es calculable (ADR 022 §1).
+  # Con la suma de valores de mercado en $0.00 el reparto rige igualmente y las
+  # dos bases son $0.00; con un precio único positivo ese dato es error del
+  # llamador (ADR 003 §4.4). Si la accesoriedad excluye el reparto, las dos bases
+  # son también $0.00 y el precio se grava con la operación principal.
   input single_price_amount content money
   input goods_market_value content money
   input services_market_value content money

@@ -22,13 +22,27 @@ declaration enumeration IvaDeductionSupportingDocumentClass:
 
 declaration scope IvaDeductionFormalRequirements:
   # Art. 97.uno a 97.cuatro: requisitos formales de la deducción.
+  # Art. 97.cuatro: la porción que consigna la factura es la de la base imponible
+  # y la cuota repercutida a cada destinatario, así que se aplica sobre
+  # `quota_expressly_and_separately_stated` y no sobre el importe reclamado;
+  # `limit_of_the_deductible_quota` es esa parte y `deductible_amount` su
+  # `Money.min` con `requested_deduction_amount` (ADR 022 §3).
   input supporting_document_class content IvaDeductionSupportingDocumentClass
+  # Cubre los requisitos legales y reglamentarios de los números 1.º a 5.º del
+  # 97.uno —Reglamento de facturación y art. 226 de la Directiva 2006/112/CE en
+  # el número 4.º— y también la constancia de la operación en la
+  # declaración-liquidación del art. 164.uno.6.º que exigen los números 2.º y 4.º
+  # (ADR 022 §3).
   input document_meets_legal_and_regulatory_requirements content boolean
   input document_is_rectified content boolean
   input quota_expressly_and_separately_stated content money
   input requested_deduction_amount content money
   input goods_acquired_in_common_by_several_persons content boolean
   input share_of_base_and_quota_stated_in_invoice content decimal
+  # `deduction_period_is_open` solo se lee cuando `document_is_rectified`: el
+  # plazo del 97.dos se predica de la cuota justificada con documento
+  # rectificativo, y la caducidad del art. 100 en los demás supuestos es del
+  # ticket W4-IVA-08 (ADR 022 §3).
   input deduction_period_is_open content boolean
   internal limit_of_the_deductible_quota content money
   output deduction_exercisable content boolean
@@ -46,6 +60,10 @@ declaration scope IvaDeductionAccrual:
   input accrual_rule content IvaDeductionAccrualRule
   input operation_accrual_date content date
   input delivery_date content date
+  # Art. 98.cuatro: devengo del impuesto correspondiente a las entregas de los
+  # objetos de arte, antigüedades y objetos de colección adquiridos, que es un
+  # devengo de operación distinto del general del 98.uno (ADR 022 §3).
+  input art_objects_delivery_accrual_date content date
   input travel_agency_operation_accrual_date content date
   output deduction_right_accrual_date content date
 ```

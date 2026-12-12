@@ -22,8 +22,19 @@ declaration enumeration IvaNonAffectationClass:
 
 declaration scope IvaAffectationDeduction:
   # Art. 95.uno y 95.dos: bienes que no se afectan directa y exclusivamente.
+  # `non_affectation_class` es opcional: ausente significa que no concurre
+  # ninguna de las cinco causas enumeradas del 95.dos, sea porque el bien está
+  # afecto directa y exclusivamente (95.uno) o porque la causa de no afectación
+  # es una de las que el precepto admite «entre otros» (ADR 022 §2).
   input goods_affected_directly_and_exclusively content boolean
-  input non_affectation_class content IvaNonAffectationClass
+  input non_affectation_class content optional of IvaNonAffectationClass
+  # Art. 95.dos.5.º, excepción final: el alojamiento gratuito en los locales o
+  # instalaciones de la empresa del personal encargado de la vigilancia y
+  # seguridad de los mismos y los servicios económicos y socio-culturales del
+  # personal al servicio de la actividad quedan fuera del número 5.º, luego no
+  # caen en la no afectación y se deducen (ADR 022 §2).
+  input free_lodging_for_surveillance_and_security_staff content boolean
+  input economic_and_socio_cultural_services_for_staff content boolean
   output deductible_share content decimal
 
 declaration enumeration IvaVehicleClass:
@@ -38,6 +49,11 @@ declaration scope IvaInvestmentGoodsAffectationDeduction:
   input expected_business_use_share content decimal
   input proven_effective_business_use_share content optional of decimal
   internal presumed_share content decimal
+  # Art. 95.tres.3.ª: `applied_business_use_share` es la fracción aplicada
+  # inicialmente —el grado previsible de la regla 1.ª o la presunción del 50 o
+  # del 100 por 100 de la regla 2.ª— y nunca el grado efectivo acreditado, que es
+  # el que obliga a regularizar por el procedimiento del capítulo I del título
+  # VIII (ADR 022 §2).
   output applied_business_use_share content decimal
   output regularisation_required content boolean
 

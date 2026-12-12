@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 393 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7250 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7253 |
 
 ## 1. Resumen por módulo
 
@@ -6318,7 +6318,7 @@ Dependencias: `Fiscal_types`
 
 **`IvaAffectationDeduction`**
 
-- entradas: `goods_affected_directly_and_exclusively` (boolean), `non_affectation_class` (IvaNonAffectationClass)
+- entradas: `economic_and_socio_cultural_services_for_staff` (boolean), `free_lodging_for_surveillance_and_security_staff` (boolean), `goods_affected_directly_and_exclusively` (boolean), `non_affectation_class` (optional of IvaNonAffectationClass)
 - internos: —
 - sub-scopes: —
 - salidas: `deductible_share` (decimal)
@@ -6359,7 +6359,7 @@ Dependencias: `Fiscal_types`
 
 **`IvaDeductionAccrual`**
 
-- entradas: `accrual_rule` (IvaDeductionAccrualRule), `delivery_date` (date), `operation_accrual_date` (date), `travel_agency_operation_accrual_date` (date)
+- entradas: `accrual_rule` (IvaDeductionAccrualRule), `art_objects_delivery_accrual_date` (date), `delivery_date` (date), `operation_accrual_date` (date), `travel_agency_operation_accrual_date` (date)
 - internos: —
 - sub-scopes: —
 - salidas: `deduction_right_accrual_date` (date)
