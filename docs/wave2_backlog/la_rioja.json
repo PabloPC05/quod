@@ -1939,8 +1939,7 @@
         "$450.76"
       ],
       "edge_classes": [
-        "negative_money",
-        "empty_and_singleton_list"
+        "negative_money"
       ],
       "edge_classes_strict": true,
       "target_file": "src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md",
