@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W2-BI-20",
+  "role": "coder",
+  "module": "Bizkaia_age_deduction",
+  "thresholds_verified": [
+    "$20,000.00",
+    "$30,000.00",
+    "$393.00",
+    "$714.00",
+    "$200.00",
+    "0.0393",
+    "0.0714",
+    "0.0200",
+    "65 años",
+    "75 años",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "83.1",
+      "summary": "El apartado 1 del art. 83 es una sola regla con dos cuantías: 393 euros con 65 años o más y 714 con 75 o más, y el límite de base imponible de 20.000 euros que añade el párrafo segundo alcanza a las dos, porque el párrafo dice «la aplicación de lo dispuesto en este apartado». Por eso los 714 euros no se aplican con base imponible por encima de 20.000.",
+      "adr": null
+    },
+    {
+      "article": "83.1, 83.2 y 83.3",
+      "summary": "«Edad superior a 65 años», «mayores de 65 años», «superior a 75 años» y «mayores de 75 años» se modelan `taxpayer_age >= 65` y `>= 75`, con la edad cumplida a la fecha de devengo que aporta `Fiscal_types.CompletedAge`; los 65 y los 75 años exactos dan derecho.",
+      "adr": "002"
+    },
+    {
+      "article": "83.2 y 83.3",
+      "summary": "«Superior a 20.000 euros e inferior a 30.000 euros» son `> $20,000.00` y `< $30,000.00` (ADR 003 §1.1): los 20.000,00 exactos se quedan en el apartado 1 —«igual o inferior»— y los 30.000,00 exactos no dan derecho a nada. La minoración es continua en 30.000 (393 − 0,0393 × 10.000 = 0; 714 − 0,0714 × 10.000 = 0; 200 − 0,02 × 10.000 = 0).",
+      "adr": "003"
+    },
+    {
+      "article": "83.2, 83.3 y 83 quinquies.2",
+      "summary": "La minoración lineal se arrastra entera en `decimal` —cuantía, exceso sobre 20.000 y tipo— y se convierte a `money` una sola vez, en el último paso; no hay ningún `internal` en `money` entre dos operaciones y la deducción no encadena dos productos ni divisiones.",
+      "adr": "003"
+    },
+    {
+      "article": "83 y 83 quinquies",
+      "summary": "Cada deducción se modela con una regla base de `$0` y las concesiones legales como excepciones encadenadas con `label`/`exception` bajo condiciones positivas: no se usa ningún `not` en `under condition` ni se silencia el `Conflict` entre el apartado 1 y la rama lineal, cuyas condiciones son disjuntas por construcción.",
+      "adr": "003"
+    },
+    {
+      "article": "83 y 83 quinquies",
+      "summary": "Las dos deducciones se acotan con `Money.max of $0, (…)`: una deducción en cuota nunca es negativa. El suelo cubre el céntimo final del intervalo —0,000393 y 0,000714 euros se redondean a `$0.00`— y una base imponible negativa fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "83.4 y 83 quinquies.3",
+      "summary": "La base imponible del artículo —suma de las bases imponibles general y del ahorro de los arts. 65 y 66, con cero cuando la general arroja saldo negativo y minorada en la reducción del art. 69— la entrega el llamador ya resuelta en `tax_base`: el módulo no reconstruye las dos bases ni la reducción y el contrato de la entrada lo dice junto a cada `scope`.",
+      "adr": "003"
+    },
+    {
+      "article": "83 quinquies.4",
+      "summary": "La incompatibilidad con la deducción por edad se resuelve en el llamador: los dos `scope` se publican por separado, calculan su importe sin mirar al otro y no se suman. Los tests fijan que una misma persona viuda de 70 años con 25.000 euros de base imponible produce 196,50 euros por edad y 100,00 por viudedad, dos importes alternativos.",
+      "adr": "004"
+    },
+    {
+      "article": "83 y 83 quinquies (territorio y fuente)",
+      "summary": "La deducción se toma de la Norma Foral 13/2013 de Bizkaia, texto consolidado oficial de la Diputación Foral a 1 de enero de 2026, y no de la LIRPF ni de la norma de otro territorio histórico: el concierto se despliega por territorio y las cuantías y umbrales de estos dos artículos son propios de Bizkaia.",
+      "adr": "001"
+    },
+    {
+      "article": "393, 714 y 200 euros",
+      "summary": "Las tres cuantías fijas no son umbrales de una escala sino máximos de la deducción: el punto `u + 0,01` de esas cuantías no es alcanzable porque la rama lineal solo resta y el suelo del ADR 003 §4.1 impide pasar de la cuantía del apartado 1. La frontera superior se prueba por el lado de la base imponible (20.000,01 sigue dando la cuantía íntegra tras redondear) y `u - 0,01` con los primeros céntimos que se pierden (392,99 con 20.000,25; 713,99 con 20.000,14; 199,99 con 20.000,50).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "83, en relación con el 99.d)",
+      "summary": "El art. 99.d) eleva a 35.000 euros la base imponible a la que se compara la deducción del art. 83 cuando se tributa conjuntamente, y el texto no dice si esa elevación alcanza también al punto de partida de la minoración lineal de los apartados 2 y 3 (que seguiría en 20.000). La spec congelada no recibe la modalidad de tributación, así que el módulo aplica el límite de 20.000 euros en todo caso y la lectura conjunta queda pendiente de que el Planner recongele el scope con `filing_mode` o con una base ya acotada por el llamador. Es la duda que el fragmento de Bizkaia registra como D-9.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "83 quinquies.4",
+      "summary": "El módulo no puede verificar la incompatibilidad del art. 83 quinquies.4: si el llamador que compone la cuota líquida autonómica suma las dos deducciones, nada en estos dos `scope` lo impide. Queda anotado para el ticket que integre la suma de las deducciones de la comunidad.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json`, que es el único backlog que lee `check_boundaries.py`, todavía no incluye W2-BI-20, así que la ejecución sobre el checkout no evalúa este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/bizkaia.json`: 1/1 tickets con las tres fronteras en dinero y 1/1 con la clase `negative_money`, sin avisos.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_bizkaia_age_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_bizkaia_age_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 118.88
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.61
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <mktemp -d con el fragmento de W2-BI-20>",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-20 --role coder --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
