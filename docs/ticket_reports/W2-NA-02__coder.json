@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-NA-02",
+  "role": "coder",
+  "module": "Navarre_exempt_income",
+  "thresholds_verified": [
+    "$180,000.00",
+    "$60,000.00",
+    "$30,000.00",
+    "$20,000.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "7",
+      "summary": "Las cinco letras con límite del art. 7 no traen porcentajes ni prorrateos, así que cada salida es el mínimo entre la renta recibida y el tope legal, con suelo en `$0` en cada resultado y en cada sumando; no hay cadena en `decimal` que redondear porque no hay producto ni división.",
+      "adr": "003"
+    },
+    {
+      "article": "7.c)",
+      "summary": "El tope de 180.000 euros del párrafo cuarto se mide sobre la indemnización exenta y no sobre la satisfecha: se acota el mínimo entre la cuantía obligatoria del Estatuto de los Trabajadores (que aporta el llamador) y la indemnización total percibida, porque no puede quedar exento más de lo cobrado.",
+      "adr": "003"
+    },
+    {
+      "article": "7.n)",
+      "summary": "La exención se aplica a las retribuciones que el llamador ya ha devengado en el extranjero, con el límite de 60.000 euros anuales; el reparto por días de estancia y el procedimiento del párrafo tercero quedan en el llamador.",
+      "adr": null
+    },
+    {
+      "article": "7.w)",
+      "summary": "El límite de 30.000 euros es «por cada una de las invenciones realizadas», de modo que el scope acota el premio de una invención y quien tenga varias lo aplica una vez por cada una.",
+      "adr": null
+    },
+    {
+      "article": "7.x)",
+      "summary": "Límite de 20.000 euros anuales; la incompatibilidad con la deducción del art. 62.11 se resuelve en el llamador, que entrega la renta solo cuando el contribuyente ha optado por la exención.",
+      "adr": null
+    },
+    {
+      "article": "7.z)",
+      "summary": "Cada párrafo numerado dice que el importe «máximo y conjunto» de sus ayudas no podrá superar 20.000 euros, así que hay dos límites independientes —uno para FEAGA/FEADER y otro para la transformación de flotas—, cada grupo se acota en su tope y la salida suma los dos importes ya acotados, con suelo en `$0` en cada sumando.",
+      "adr": "003"
+    },
+    {
+      "article": "7",
+      "summary": "Los hechos que el precepto exige (el despido o cese, la condición de inventor, los requisitos de los tres números del art. 7.n), el cumplimiento del art. 62.11 y la naturaleza de cada ayuda) entran como datos acreditados del llamador; el módulo no los reconstruye ni declara excepciones que el texto no prevea.",
+      "adr": "003"
+    },
+    {
+      "article": "7",
+      "summary": "`exempt_income_total` suma la renta exenta sin límite propio y la ya acotada por las cinco letras, con suelo en cero en cada parte por separado y sin prorrateo entre contribuyentes, porque el art. 7 no reparte la exención.",
+      "adr": "003"
+    },
+    {
+      "article": "7.a) y 7.k)",
+      "summary": "El tope externo de las prestaciones («el importe de la prestación máxima que reconozca la Seguridad Social por el concepto que corresponda») no se inventa: esas rentas llegan ya acotadas por el llamador dentro de `uncapped_exempt_income`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7.z)",
+      "summary": "El texto repite «El importe máximo y conjunto de la exención correspondiente a las ayudas citadas en el párrafo anterior no podrá superar 20.000 euros» en los dos párrafos numerados. Se ha leído como dos límites independientes, uno por párrafo, de modo que las dos ayudas a la vez pueden dejar 40.000 euros exentos; si el Planner quería un único tope conjunto de 20.000 euros para toda la letra, la salida del caso con los dos grupos cambia y la `catala-metadata` no permite distinguirlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.z).1.º",
+      "summary": "Los párrafos segundo y tercero del art. 7.z).1.º eximen «sin sujeción al límite» las ayudas de los eco-regímenes y las de primera instalación de agricultores, y no son entradas de la interfaz congelada: el llamador tiene que sumarlas por la parte sin límite propio (`uncapped_exempt_income`) para que el total del art. 7 las recoja. Confirmar que es el reparto que espera el llamador y no una entrada que falte en la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.c)",
+      "summary": "La letra no dice expresamente que la exención se limite a lo efectivamente percibido cuando la indemnización satisfecha es menor que la de cuantía obligatoria; el módulo acota también por `dismissal_indemnity`, que es la lectura coherente con la naturaleza indemnizatoria de la renta. Con el caso ordinario —satisfecha igual o mayor que la obligatoria— el resultado es el mismo en las dos lecturas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7.a) y 7.k)",
+      "summary": "Sigue abierta la duda D-1 del fragmento del Planner: el tope de las prestaciones es el importe máximo que reconozca la Seguridad Social por el concepto, que no está en `sources/`, y viaja como dato ya resuelto del llamador. Sin ese dato externalizado el módulo no puede comprobar la exención del art. 7.a) ni la del art. 7.k).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_navarre_exempt_income.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 179.91
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.37
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 10.42
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.87
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-02 --role coder --base 559b43be",
+      "status": "ok",
+      "duration_seconds": 0.15
+    }
+  ]
+}
