@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W2-LR-15",
+  "role": "auditor",
+  "module": "LaRioja_rural_and_disability_works_deductions",
+  "thresholds_verified": [
+    "$9,040.00",
+    "$450.76"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "La Rioja DT 1.ª c)",
+      "summary": "Las 31 líneas de los `source_lines` del ticket (1850-1870 y 1873-1882) más las 5 de la letra c) (1845-1849, abiertas en `sources/` con su ruta y líneas como permite el ticket) se transcriben byte a byte: comprobé las 18 líneas no vacías del bloque por igualdad exacta contra `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md` y `check_legal_text.py` no da ningún aviso (13 párrafos idénticos byte a byte, 0 avisos).",
+      "adr": null
+    },
+    {
+      "article": "La Rioja DT 1.ª d) 3.º",
+      "summary": "Las cuatro notas `<small>` (1863, 1865, 1867 y 1869) se transcriben sin el `>` inicial, como exige el contrato, y la quinta (línea 1871, «Se añade el apartado 3º a la letra d)…») queda fuera de los `source_lines` fijados y no se copia: el módulo lo dice y el Bloque no introduce así ninguna línea con efectos que el ticket no haya fijado.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja DT 1.ª c)",
+      "summary": "El límite anual de 450,76 euros acota la deducción y no la base («con el límite anual de 450,76 euros» va detrás del porcentaje), de modo que se aplica con `Money.min` sobre el producto ya calculado, y su frontera se prueba por los dos lados (5.634,50 × 8 % = 450,76 exactos).",
+      "adr": "006"
+    },
+    {
+      "article": "La Rioja DT 2.ª 2",
+      "summary": "La base máxima de la letra c) es el resultado de minorar 9.040 euros en la base estatal de la DT 18.ª LIRPF y recae sobre la base, no sobre el resultado: el porcentaje se aplica después a `min(cantidades invertidas; base máxima)`. La remisión del primer párrafo alcanza expresamente a la letra c).",
+      "adr": "006"
+    },
+    {
+      "article": "La Rioja DT 2.ª 3",
+      "summary": "Los 9.040 euros son una base máxima anual conjunta de las letras a) y d): la letra d) recibe como entrada la base que la letra a) ya consumió y su base máxima es lo que resta, sin reparto ni elección del llamador. El alcance del tope es exactamente el que el precepto enumera (letras a) y d), ni una más) y el de la DT 2.ª 2 el de las letras b) y c).",
+      "adr": null
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "Suelo en `$0` en cada magnitud de la deducción: la base que se resta de los 9.040 euros, la diferencia, la base de la deducción y el resultado. Una entrada negativa del llamador no eleva el tope legal ni produce una deducción negativa que aumente la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "Un solo redondeo por deducción: el 8 % y el 15 % se componen sobre `decimal` (`$1.00 * (8 % * (decimal of deduction_base))`) y la conversión a `money` ocurre una única vez en el producto final, al céntimo más próximo y mitad al alza. No hay dos productos ni dos divisiones encadenados sobre `money`: `maximum_base` y `deduction_base` son en `money` porque la ley nombra esas dos magnitudes (base máxima y base de la deducción), no porque sean intermedios de un cálculo escalonado.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "El módulo no tiene ninguna condición `under condition` ni ninguna condición negativa, y no hay `label`/`exception` que encadenar: cada letra tiene un tipo único (8 % y 15 %) y ningún supuesto que pueda concurrir sobre la misma magnitud. `check_legal_text.py` no emite ningún aviso de `not` y `check_repo.py` no señala el módulo.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "No hay devengo que medir dentro del *scope*: ninguna de las dos interfaces recibe una fecha ni una edad, y los cortes del texto (1 de enero de 2013, 1 de enero de 2017, cuatro años desde el inicio de la inversión y 31 de diciembre de 2012) son hechos del llamador que el contrato documenta al lado de cada entrada. El backlog no declara `boundary_dates` para este ticket, así que no falta ningún test de frontera de fecha.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "La `catala-metadata` del módulo es byte a byte la congelada en `docs/wave2_backlog/la_rioja.json` (huella `5b97abd21b77ff8dfc1448ddb767fb92b6d8000e21645ca6e6657c2b18a4071b`, comprobada por SHA-256): dos *scope*, dos entradas `money`, dos internos `money`, una salida `money` cada uno, sin sub-scopes y sin `zero_divisor_fields`. Los dos `produces[].scope` están declarados y no hay ningún campo añadido ni renombrado.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "Los dos ficheros de test suman 76 casos con el atributo exacto `#[test]` dentro de bloques ```catala (27 del Coder y 49 del Oracle) y `clerk test --backend interpret` los pasa los 76. Los importes esperados los recalculé a mano desde el BOE uno a uno (8 % y 15 %, topes de 9.040 y de 450,76, redondeos al céntimo y negativos) y coinciden, sin apoyarse en la salida del módulo.",
+      "adr": "007"
+    },
+    {
+      "article": "La Rioja DT 1.ª c)",
+      "summary": "Cada umbral `$9,040.00` de `boundary_thresholds` lleva sus tres literales `$9,039.99`, `$9,040.00` y `$9,040.01` en los cuatro papeles del ticket (cantidad invertida, base estatal, cantidad satisfecha y base consumida) en los dos ficheros, más `$0.00` y `$0.01`; `check_boundaries.py` queda en verde con 176/176 tickets y 216/216 clases.",
+      "adr": "007"
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "La residencia habitual en La Rioja a efectos fiscales, el anexo II, la condición de persona con discapacidad del art. 72.1 RIRPF, el informe técnico del órgano competente y la exclusión de las obras de adecuación en la base estatal no son entradas nuevas ni magnitudes del *scope*: los resuelve el llamador, que ya decidió la capa autonómica antes de invocar el módulo.",
+      "adr": "006"
+    },
+    {
+      "article": "La Rioja DT 1.ª c) y d)",
+      "summary": "Integración comprobada tras la fusión (regla 10 de la red): el ticket figura en `docs/WAVE2_BACKLOG.json`, `docs/COVERAGE.md` tiene su fila y los dos *scope* están en `docs/SYMBOLS_INDEX.md`; `wire_wave2.py la_rioja --check` pasa con los 16 tickets cableados.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "La Rioja DT 1.ª c) y d) — `edge_classes` del backlog",
+      "summary": "Los dos ficheros de test atribuyen al backlog una clase de entrada que no declara: el Oracle escribe «`empty_and_singleton_list` … declarada por el backlog» (`src/ccaa/tests/test_larioja_rural_and_disability_works_deductions_oracle.catala_en.md:198`, repetido en `:546` y en el cuadro de cobertura de `:891`) y el Coder presenta la misma clase como la del ticket (`src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md:45`), pero `docs/wave2_backlog/la_rioja.json` declara solo `negative_money` con `edge_classes_strict: true`. No cambia ningún resultado ni ninguna frontera —la interfaz congelada no tiene ningún campo de tipo lista y los dos ficheros lo razonan bien—, pero la frase sobra o el Planner debe declarar la clase en el backlog.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 3.1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 3.48
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 14.39
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md src/ccaa/tests/test_larioja_rural_and_disability_works_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 17.31
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py la_rioja --check",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-15 --role auditor --base a3c4e552d1a3ba64acb15776beff15a0d32715c0",
+      "status": "ok",
+      "duration_seconds": 0.36
+    }
+  ]
+}
