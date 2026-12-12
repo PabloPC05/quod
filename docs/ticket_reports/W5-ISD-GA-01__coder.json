@@ -1,0 +1,96 @@
+{
+  "ticket_id": "W5-ISD-GA-01",
+  "role": "coder",
+  "module": "Galicia_isd_donation_reduction_rules",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "La naturaleza propia de las reducciones es un hecho del texto (art. 8.Uno en relación con el art. 48.1.a de la Ley 22/2009) y no se pregunta al llamador ni se publica como salida: lo que se modela es su consecuencia, la incompatibilidad con las reducciones estatales establecidas en consideración a la naturaleza del bien.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "La incompatibilidad del art. 8.Uno solo alcanza a las reducciones estatales establecidas en consideración a la naturaleza del bien (el caso del art. 20.6 del ISD, transcrito en el módulo), no a cualquier reducción de la Ley 29/1987: el hecho entra como `state_reduction_based_on_asset_nature` y el módulo no inventa la clasificación.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "La incompatibilidad «entre sí» de las reducciones del artículo no se resuelve en el módulo: el texto no fija prelación, cada reducción se publica en el *scope* de su ticket y la elección es del contribuyente, declarada en `incompatibilities` del fragmento del Planner.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Dos.1",
+      "summary": "La solicitud del sujeto pasivo entra como booleano y el art. 23 (plazo reglamentario, declaración extemporánea, rectificación y renuncia) es procedimental: se transcribe como norma a la que el apartado remite, pero no se modela.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "La base es la resta de tres importes legales que aporta el llamador ya determinados (valor del bien del art. 9 del ISD, cargas y gravámenes del art. 12 y deudas deducibles del art. 17). El prorrateo de las deudas no tiene clave en el texto y la comprobación de que se tuvieron en cuenta en la base imponible individual exige una base ya liquidada que el *scope* no recibe, así que el importe entra prorrateado y comprobado.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "La base se acota en `$0` con `Money.max of $0, (…)` porque la reducción se aplica «sobre el resultado de deducir» y un resultado negativo no es base de reducción alguna.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "Redondeo único: la base es una resta de importes legales en `money`, sin producto ni división, de modo que no hay cadena que arrastrar en `decimal` ni segunda conversión que corregir; el suelo del párrafo anterior es la única operación añadida.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "`reduction_base` se publica con independencia de `regional_reductions_available`: el apartado Dos.2 define una magnitud y los apartados Uno y Dos.1 dicen cuándo puede aplicarse una reducción sobre ella. El texto no convierte la base en cero y anularla escondería un dato de la autoliquidación; el llamador decide con el booleano.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Dos.3",
+      "summary": "El apartado Dos.3 (actos de disposición u operaciones societarias que aminoren el valor de adquisición) y el art. 23.Dos (ingreso de la cantidad derivada del beneficio con intereses de demora) son obligaciones cuyo incumplimiento se regulariza fuera del cálculo: no se inventa una salida para ellas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_isd_donation_reduction_rules.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 50
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_galicia_isd_donation_reduction_rules.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 325
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
