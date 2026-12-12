@@ -1,0 +1,179 @@
+{
+  "ticket_id": "W4-IS-04",
+  "role": "oracle",
+  "module": "Lis_related_party_transactions",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "$250,000.00",
+    "$45,000,000.00",
+    "30 %",
+    "70 %",
+    "75 %",
+    "1,5 veces",
+    "5 veces"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "16.1",
+      "summary": "El límite aplicable es el mayor de los dos importes legales (30 por ciento del beneficio operativo y millón prorrateado), no su suma: con beneficio operativo de $1,000,000.00 el techo esperado es $1,000,000.00 y con beneficio operativo nulo el «en todo caso» sigue deduciendo $500,000.00 de un gasto de $500,000.00 (ADR 011 §4).",
+      "adr": "011"
+    },
+    {
+      "article": "16.1",
+      "summary": "El 30 por ciento del beneficio operativo se espera con un solo redondeo al céntimo más próximo, mitad al alza: 30 % × $3,333,333.33 = 999.999,999 → $1,000,000.00 deducibles y $200,000.00 no deducibles de un gasto de $1,200,000.00 (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "16.2",
+      "summary": "La diferencia entre el límite y los gastos netos del período se espera por unused_limit_to_carry_forward, no como gasto deducible: $0.01 con gastos de $5,999,999.99 frente a un límite de $6,000,000.00, y $0.00 en cuanto los gastos alcanzan o superan el techo.",
+      "adr": null
+    },
+    {
+      "article": "16.4",
+      "summary": "El millón se prorratea por días sobre 365 (ADR 011 §7): 1.000.000 × 182 ÷ 365 = 498.630,136986… → $498,630.14, que con beneficio operativo de $1,000,000.00 supera al 30 por ciento ($300,000.00) y deja $98,630.14 de diferencia del art. 16.2 con gastos de $400,000.00.",
+      "adr": "011"
+    },
+    {
+      "article": "16.5",
+      "summary": "El booleano de la deuda de adquisición no cambia el resultado esperado en ninguno de sus dos valores: con deuda de hasta el 70 por ciento del precio el límite adicional no se aplica y el techo es el del art. 16.1, y con deuda por encima ADR 011 §10 fija que el importe del límite adicional no se reconstruye porque depende del beneficio operativo de la entidad adquirente, que es un dato.",
+      "adr": "011"
+    },
+    {
+      "article": "16.6",
+      "summary": "La entidad de crédito o aseguradora y el período de extinción deducen los gastos financieros netos íntegros ($10,000,000.00 y $7,000,000.00 sobre un techo de $6,000,000.00) y unused_limit_to_carry_forward vale $0.00, porque el art. 16.2 adiciona una diferencia del límite que aquí no existe.",
+      "adr": null
+    },
+    {
+      "article": "16.1",
+      "summary": "Suelo $0 en la deducción y en el importe no deducible con gastos financieros netos negativos (−$500,000.00): los ingresos por cesión de capitales propios superan a los gastos y no hay deducción negativa (ADR 003 §4.1). La diferencia del art. 16.2 en ese supuesto no la fija el texto y no se asevera.",
+      "adr": "003"
+    },
+    {
+      "article": "17.5",
+      "summary": "La diferencia del art. 17.5 se espera con signo: $150,000.00 − $100,000.00 = $50,000.00, $0.00 con valores iguales y −$0.01 y −$20,000.00 cuando el valor de mercado es inferior al fiscal. El texto integra «la diferencia», no una deducción, así que el suelo $0 de ADR 003 §4.1 no la alcanza.",
+      "adr": "003"
+    },
+    {
+      "article": "17.6",
+      "summary": "El art. 17.6 integra «el exceso» y sí tiene suelo: con valor de mercado $100,000.00 y valor fiscal $150,000.00 la renta esperada es $0.00, no −$50,000.00. Es el contraste deliberado con el art. 17.5.",
+      "adr": null
+    },
+    {
+      "article": "17.10",
+      "summary": "Con capital_reduction_returns_contributions en falso la renta esperada es $0.00 aunque el valor de mercado supere al fiscal en $50,000.00: «no determinará para los socios rentas, positivas o negativas».",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "Los dos umbrales se leen al revés uno del otro (ADR 003 §1.1): el contenido simplificado exige cifra de negocios «inferior a 45 millones» (estricto, $45,000,000.00 ya no lo tiene) y la exención de la letra d) exige que la contraprestación «no supere» los $250,000.00 (no estricto, el valor exacto sigue exento).",
+      "adr": "003"
+    },
+    {
+      "article": "18.3",
+      "summary": "La obligación de documentar y el contenido simplificado son dos salidas independientes, como en el glosario: specific_documentation_required responde al párrafo primero y cuarto (exenciones del grupo de consolidación fiscal y de los $250,000.00) y simplified_documentation_required al párrafo segundo con sus cinco exclusiones. Por eso con cifra de negocios de $10,000,000.00 y contraprestación de $1,000,000.00 se esperan las dos en verdadero.",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "Las cinco operaciones del párrafo tercero y las dos exenciones del cuarto entran como hechos del llamador, así que sus escenarios esperan simplified_documentation_required en falso y specific_documentation_required en verdadero (salvo las exenciones, que dejan las dos en falso). El 25 por ciento de la letra 1.º y la vinculación del art. 18.2 son hechos ya calificados (ADR 011 §10) y no se convierten en literales porcentuales.",
+      "adr": "011"
+    },
+    {
+      "article": "18.6",
+      "summary": "Los cortes no son simétricos: la letra a) «más del 75 por ciento» es estricta y 0,75 exacto rompe la presunción; la letra b) «no sea inferior al 75 por ciento» no lo es y 0,75 exacto la mantiene. Se prueban los tres literales de cada corte (0,7499, 0,75 y 0,7501).",
+      "adr": "003"
+    },
+    {
+      "article": "18.6.c) 2.º",
+      "summary": "El mínimo por socio-profesional es 1,5 × salario medio ($45,000.00) y, en ausencia de asalariados análogos, 5 × IPREM ($36,000.00): se prueban los tres literales de cada mínimo y el mínimo exacto cumple, porque el texto dice «no sea inferior» y «no podrá ser inferior».",
+      "adr": null
+    },
+    {
+      "article": "18.6.c) 2.º",
+      "summary": "El mínimo se espera con un solo redondeo al céntimo más próximo, mitad al alza: 1,5 × $30,000.01 = 45.000,015 → $45,000.02, de modo que $45,000.01 no cumple y $45,000.02 sí (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "18.6.c) 2.º",
+      "summary": "Mínimos a cero: con salario medio de $0.00 el mínimo es $0.00 y una retribución de $0.00 cumple; sin asalariados análogos y con IPREM de $0.00 el mínimo es $0.00 y una retribución de $0.01 lo supera. El producto no necesita un divisor blindado.",
+      "adr": null
+    },
+    {
+      "article": "18.11",
+      "summary": "Convenio de signo: el valor convenido es lo que la entidad paga al socio, así que convenido por encima de mercado es diferencia a favor del socio (letra a) y por debajo es diferencia a favor de la entidad (letra b). Con un 25 por ciento de participación, el tramo del porcentaje de $50,000.00 es $12,500.00 y el resto $37,500.00.",
+      "adr": null
+    },
+    {
+      "article": "18.11.a)",
+      "summary": "own_funds_remuneration_amount y partner_profit_distribution_amount son el mismo importe: el texto describe con una sola cifra dos calificaciones distintas, «retribución de fondos propios para la entidad» y «participación en beneficios para el socio».",
+      "adr": null
+    },
+    {
+      "article": "18.11",
+      "summary": "Los porcentajes de participación 0 y 1 (los dos extremos de la fracción, ADR 003 §3.e.2) se prueban sin clamp: con 0 toda la diferencia es utilidad percibida por el socio y con 1 toda es retribución de fondos propios y participación en beneficios.",
+      "adr": "003"
+    },
+    {
+      "article": "16 y 18.3",
+      "summary": "Los internal de la spec (thirty_percent_limit, million_euro_limit, applicable_financial_expense_limit, simplified_documentation_applicable, minimum_remuneration_per_partner, difference_favouring_partner y difference_favouring_entity) no se aseveran porque un test de Catala no puede leerlos; cada uno se prueba por la salida con importes que distinguen la lectura correcta de sus vecinas.",
+      "adr": null
+    },
+    {
+      "article": "Puerta de entrega",
+      "summary": "clerk typecheck del proyecto entero en verde (salida 0, «Typechecking successful!», ningún diagnóstico sobre este fichero) y no clerk test, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. Se comprobó con un control negativo que el fichero se typechequea de verdad: un campo inexistente en el primer caso produjo [ERROR] «unknown identifier for a variable of scope Lis_related_party_transactions.LisNetFinancialExpensesDeduction» sobre este fichero y salida 123, y el fichero se restauró idéntico byte a byte (SHA-256 532fc3d240e62d3c0b04a84d75cef3358184a8540147883f3748c953b26db071 antes y después del sondeo).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "17.7",
+      "summary": "La spec comenta el scope LisCapitalReductionIncome como «art. 17.6, 17.7 y 17.10» pero su única entrada de hecho es capital_reduction_returns_contributions, de modo que la distribución de beneficios del art. 17.7 («se integrará en la base imponible de los socios el valor de mercado de los elementos recibidos») y la prima de emisión del párrafo segundo del art. 17.6 no son expresables. Los escenarios esperan $0.00 cuando el booleano es falso, que es la lectura del art. 17.10; si el módulo devuelve el valor de mercado para ese caso, la culpa es de la spec y hace falta ampliarla, no de los tests.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18.11",
+      "summary": "El texto habla de la diferencia «a favor del socio o partícipe» y «a favor de la entidad» sin fijar convenio de signo, y la spec no recibe la dirección del flujo (quién paga a quién), solo agreed_value y market_value. Los tests adoptan que el valor convenido es lo que la entidad paga al socio. Si el módulo adopta el convenio contrario, los ocho escenarios del art. 18.11 se invertirían simétricamente; conviene que una nota del ADR 011 lo fije.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "17.5",
+      "summary": "El suelo $0 de ADR 003 §4.1 está escrito para deducciones e importes que la ley no permite negativos, y los tests esperan la diferencia del art. 17.5 con signo (−$0.01 y −$20,000.00). Si el módulo aplica el suelo por defecto a toda salida money, esos dos casos fallan y el ADR debe decir expresamente si una integración en la base imponible puede ser negativa. No hay contradicción con el BOE: la duda es de convención.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16.1",
+      "summary": "El art. 16.1 define los gastos financieros netos excluyendo «aquellos gastos no deducibles a que se refieren las letras g) y h) del artículo 15 y el artículo 15 bis», y la entrada net_financial_expenses no distingue si el llamador ya aplicó esa exclusión. Los tests suponen que el dato llega ya depurado, porque el art. 15 está modelado en otro módulo de la oleada (W4-IS-03); el contrato debería decirlo al lado del campo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.6
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 295
+    },
+    {
+      "command": "control negativo del typecheck: definition result.campo_del_control_negativo_que_no_existe equals $1.00 en el primer caso y clerk typecheck otra vez",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
