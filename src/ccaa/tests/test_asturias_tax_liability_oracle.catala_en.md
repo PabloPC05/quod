@@ -394,9 +394,12 @@ declaration scope Test_Oracle_Asturias_W2AS20_Bracket_Limit_17707_20_Plus_One_Ce
   output result scope Asturias_tax_liability.AsturiasTaxLiability
 
 scope Test_Oracle_Asturias_W2AS20_Bracket_Limit_17707_20_Plus_One_Cent:
-  # B7. Punto u + 0,01 del segundo límite: 5.257,21 x 12 % = 630,8652 -> 630,87, de
-  # modo que la cuota sube un céntimo: 1.120,50 + 630,87 = 1.751,37. Es la prueba de
-  # que el producto se redondea por tramo y no se trunca.
+  # B7. Punto u + 0,01 del segundo límite: el céntimo de exceso ya no cae en el tramo
+  # del 12 % (su amplitud es 5.257,20 y el tramo cierra en 17.707,20), sino en el del
+  # 14 %, donde 0,01 x 14 % = 0,0014 -> 0,00. La cuota no se mueve: el tramo del 12 %
+  # aporta su amplitud entera (630,864 -> 630,86) y la cuota sigue en
+  # 1.120,50 + 630,86 = 1.751,36. Prueba que la amplitud recorta el tramo y que un
+  # incremento por debajo del céntimo desaparece (fiscal_math §4.2).
   definition result.regional_personal_and_family_allowance equals $0.00
   definition result.state_personal_and_family_allowance equals $0.00
   definition result.general_taxable_base equals $17,707.21
@@ -405,7 +408,7 @@ scope Test_Oracle_Asturias_W2AS20_Bracket_Limit_17707_20_Plus_One_Cent:
   definition result.children_entitled_to_descendants_allowance equals false
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.regional_deductions equals []
-  assertion result.regional_general_gross_tax = $1,751.37
+  assertion result.regional_general_gross_tax = $1,751.36
 
 #[test]
 declaration scope Test_Oracle_Asturias_W2AS20_Bracket_Limit_33007_20:
@@ -653,8 +656,13 @@ declaration scope Test_Oracle_Asturias_W2AS20_No_General_Base:
 scope Test_Oracle_Asturias_W2AS20_No_General_Base:
   # B21. Art. 56.2, párrafo tercero: sin base liquidable general, el mínimo entero
   # forma parte de la base liquidable del ahorro.
-  #   ahorro: 10.000,00 -> 990,00; menos 6.105,00 x 9,5 % = 579,975 -> 579,98;
-  #           990,00 - 579,98 = 410,02.
+  #   ahorro 10.000,00: 6.000,00 x 9,5 % = 570,00 y 4.000,00 x 10,5 % = 420,00 -> 990,00.
+  #   mínimo en el ahorro 6.105,00: 6.000,00 x 9,5 % = 570,00 y 105,00 x 10,5 % =
+  #   11,025 -> 11,03 -> 581,03.
+  #   990,00 - 581,03 = 408,97.
+  # El mínimo atraviesa el límite de 6.000,00 de la escala del ahorro: aplicarle el
+  # 9,5 % a los 6.105,00 enteros daría 579,98 y una cuota de 410,02, que es la lectura
+  # que el art. 76 (escala por tramos) no sostiene.
   definition result.regional_personal_and_family_allowance equals $6,105.00
   definition result.state_personal_and_family_allowance equals $5,550.00
   definition result.general_taxable_base equals $0.00
@@ -664,7 +672,7 @@ scope Test_Oracle_Asturias_W2AS20_No_General_Base:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.regional_deductions equals []
   assertion result.regional_general_gross_tax = $0.00
-  assertion result.regional_savings_gross_tax = $410.02
+  assertion result.regional_savings_gross_tax = $408.97
 
 #[test]
 declaration scope Test_Oracle_Asturias_W2AS20_Food_Annuities_Art_75:
@@ -1053,7 +1061,7 @@ scope Test_Oracle_Asturias_W2AS20_Integrated_Settlement:
 | B4 | 73 / art. 2 | Límite 12.450,00 + 0,01: la cuota no se mueve |
 | B5 | 73 / art. 2 | Límite 17.707,20 − 0,01 = 1.751,36 |
 | B6 | 73 / art. 2 | Límite 17.707,20 = 1.751,36 (columna del BOE) |
-| B7 | 73 / art. 2 | Límite 17.707,20 + 0,01 = 1.751,37 |
+| B7 | 73 / art. 2 | Límite 17.707,20 + 0,01: el céntimo cae al 14 % y la cuota sigue en 1.751,36 |
 | B8 | 73 / art. 2 | Límite 33.007,20 = 3.893,36 (columna del BOE) |
 | B9 | 73 / art. 2 | Límite 53.407,20 = 7.810,16 (columna del BOE) |
 | B10 | 73 / art. 2 | Límite 70.000,00 − 0,01 = 11.377,61 |
@@ -1067,7 +1075,7 @@ scope Test_Oracle_Asturias_W2AS20_Integrated_Settlement:
 | B18 | 73 / 76 | Límite del ahorro 50.000,00 = 5.190,00 |
 | B19 | 73 / 76 | Límite del ahorro 300.000,00 = 35.940,00 |
 | B20 | 56.2 / 73 | Mínimo que desborda a la base del ahorro: 600,02 |
-| B21 | 56.2 / 73 | Sin base general, todo el mínimo en el ahorro: 410,02 |
+| B21 | 56.2 / 73 | Sin base general, todo el mínimo en el ahorro: 408,97 |
 | B22 | 75 / 73 | Anualidades por alimentos: 2.494,70 + 2.040,00 |
 | B23 | 75 / 73 | Anualidades sin derecho al mínimo por descendientes no: 2.922,90 + 2.040,00 |
 | C1 | 77.1.a) | El 50 % no es el 100 %: 1.000,00 → 500,00 |

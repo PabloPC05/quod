@@ -37,12 +37,22 @@
     },
     {
       "article": "73",
-      "summary": "La cuota de la escala del art. 2 es la suma de los productos redondeados tramo a tramo de Fiscal_math.ProgressiveScale, no la columna «cuota íntegra» del BOE: en 70.000,00 da 11.377,61 frente a 11.377,62 (B11, caso de control del ADR 007 §5), en 90.000,00 15.877,61 frente a 15.877,62 (B13) y en 175.000,00 37.127,61 frente a 37.127,62 (B14), mientras que en 53.407,20 coincide con el BOE, 7.810,16 (B9), que es lo que prueba que la divergencia es de redondeo y no de escala. La divergencia también aparece fuera de los límites publicados: 20.000,00 -> 2.072,35 frente al acumulado exacto 2.072,36 (B15).",
+      "summary": "La cuota de la escala del art. 2 es la suma de los productos redondeados tramo a tramo de Fiscal_math.ProgressiveScale, no la columna «cuota íntegra» del BOE: en 70.000,00 da 11.377,61 frente a 11.377,62 (B11, caso de control del ADR 007 §5), en 90.000,00 15.877,61 frente a 15.877,62 (B13) y en 175.000,00 37.127,61 frente a 37.127,62 (B14), mientras que en 53.407,20 coincide con el BOE, 7.810,16 (B9). La divergencia también aparece fuera de los límites publicados: 20.000,00 -> 2.072,35 frente al acumulado exacto 2.072,36 (B15).",
+      "adr": "007"
+    },
+    {
+      "article": "73",
+      "summary": "Corrección del reintento: en B7 (base 17.707,21) el céntimo que cruza el límite no se grava al 12 % del tramo que cierra (su amplitud es 5.257,20), sino al 14 % del siguiente, y 0,01 x 14 % = 0,00; la cuota se queda en 1.120,50 + 630,86 = 1.751,36. La lectura anterior (630,87 -> 1.751,37) ignoraba la amplitud del tramo y era un error mío, no del módulo.",
       "adr": "007"
     },
     {
       "article": "56.2",
-      "summary": "El mínimo se reparte entre las dos bases como manda el art. 56.2 y cada cuota resta la escala aplicada a la parte del mínimo que le corresponde: con 2.000,00 de base general y 6.105,00 de mínimo, la general resta la escala de su base entera y da 0,00, y el ahorro resta la escala de los 4.105,00 restantes (600,02, B20); sin base general todo el mínimo va al ahorro (410,02, B21).",
+      "summary": "El mínimo se reparte entre las dos bases como manda el art. 56.2 y cada cuota resta la escala aplicada a la parte del mínimo que le corresponde: con 2.000,00 de base general y 6.105,00 de mínimo, la general resta la escala de su base entera y da 0,00, y el ahorro resta la escala de los 4.105,00 restantes (600,02, B20); sin base general todo el mínimo va al ahorro (B21). El mínimo se grava con la escala del ahorro tramo a tramo, así que en B21 los 6.105,00 se parten en 6.000,00 x 9,5 % = 570,00 y 105,00 x 10,5 % = 11,03, y la cuota es 990,00 - 581,03 = 408,97.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "Corrección del reintento: el mínimo que cae en el ahorro atraviesa el límite de 6.000,00 de la escala del art. 76, no se grava con el 9,5 % de una vez. Aplicarle el 9,5 % a los 6.105,00 enteros daba 579,98 y una cuota de 410,02; la escala por tramos da 581,03 y 408,97 (B21). El error era mío.",
       "adr": null
     },
     {
@@ -52,7 +62,7 @@
     },
     {
       "article": "77.1.a)",
-      "summary": "El 50 % del importe total de las deducciones de los apartados 2 a 5 del art. 68 se arrastra en decimal, como tipa la spec congelada (regional_half_of_article_68_deductions y regional_net_tax_liability_before_floor son decimal), de modo que hay una sola conversión a money al final: 0,01 x 50 % = 0,005 desaparece (7.810,16, C2) y 0,03 x 50 % = 0,015 baja la cuota a 7.810,15 (C3). Llevar el 50 % en money, como la spec de Galicia y Madrid, daría 7.810,15 y 7.810,14: C2 y C3 discriminan las dos specs.",
+      "summary": "El 50 % del importe total de las deducciones de los apartados 2 a 5 del art. 68 se arrastra en decimal, como tipa la spec congelada (regional_half_of_article_68_deductions y regional_net_tax_liability_before_floor son decimal), de modo que hay una sola conversión a money al final: 0,01 x 50 % = 0,005 desaparece (7.810,16, C2) y 0,03 x 50 % = 0,015 baja la cuota a 7.810,15 (C3), con el redondeo mitad al alza de ADR 003 §3.d.1.",
       "adr": "003"
     },
     {
@@ -74,7 +84,13 @@
   "open_doubts": [
     {
       "article": "75",
-      "summary": "La catala-metadata congelada entrega food_annuities_to_children y children_entitled_to_descendants_allowance al subscope Asturias_scale.AsturiasGrossTax, pero no fija en este ticket ni en su interfaz que el subscope aplique el art. 75 completo (escala separada a las anualidades y al resto, minoración de la escala del mínimo incrementado en 1.980,00 y suelo de esa minoración). Los casos B22 y B23 esperan la lectura literal del precepto; si W2-AS-01 no lo modela, el hallazgo es de contrato entre los dos tickets, no del art. 75.",
+      "summary": "La catala-metadata congelada entrega food_annuities_to_children y children_entitled_to_descendants_allowance al subscope Asturias_scale.AsturiasGrossTax, pero no fija en este ticket ni en su interfaz que el subscope aplique el art. 75 completo (escala separada a las anualidades y al resto, minoración de la escala del mínimo incrementado en 1.980,00 y suelo de esa minoración). Los casos B22 y B23 esperan la lectura literal del precepto; el contrato entre W2-AS-01 y este ticket no está escrito en ninguna de las dos interfaces.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "76.1",
+      "summary": "El extracto fijado del art. 76 solo reproduce el número 1.º (aplicación de la escala a la base del ahorro) y no el 2.º (minoración por la escala aplicada a la parte del mínimo que cae en el ahorro), que es el que sostiene el reparto del art. 56.2 en B20 y B21. Conviene que el bloque fijado del art. 76 incluya el número 2.º la próxima vez que se regenere el extracto, para que la minoración no dependa de una lectura reconstruida.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -86,14 +102,34 @@
       "duration_seconds": null
     },
     {
+      "command": "clerk test --backend python --color=never src/ccaa/tests/test_asturias_tax_liability_oracle.catala_en.md (worktree desechable con la rama del Coder fusionada; 44 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never src/ccaa/tests/test_asturias_tax_liability_oracle.catala_en.md (mismo worktree; 44 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never src/ccaa/tests/test_asturias_tax_liability_oracle.catala_en.md (mismo worktree; 44 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AS-20 --coder-branch wave2/W2-AS-20/coder --oracle-branch wave2/W2-AS-20/oracle (cruce ciego completo sobre main: typecheck OK, fronteras OK, Oracle 44/44 en ocaml, python y c, Coder 20/20 en los tres)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role oracle",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/check_boundaries.py (el único hueco del repo es de W2-LR-15, ajeno a este ticket; el fichero del Oracle no aparece con huecos ni en el conjunto ni en la atribución por rol)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 0.7
     },
     {
       "command": "python3 scripts/collect_reports.py --strict",
