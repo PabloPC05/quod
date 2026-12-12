@@ -12,12 +12,18 @@ cambios** (huella `b8f08396541991b69b965a4f4f76b91c377db48dc3d9a9741a0a9516d530b
 
 ```catala-metadata
 # Arts. 618 y 619 del Código Civil y art. 3.1.b) de la Ley 29/1987: calificación de la entrega
-# y hecho imponible de la donación. Las tres naturalezas lucrativas que produce este scope son
-# las que el art. 3.1.b) grava; las dos no lucrativas son la renta o la contraprestación del
-# perceptor en el IRPF (art. 6.4 LIRPF) o en el ITP y AJD, fuera de esta oleada.
+# y hecho imponible de la donación. Las naturalezas que grava el art. 3.1.b) son las gratuitas
+# «inter vivos» —la donación de los arts. 618 y 619 y «cualquier otro negocio jurídico a título
+# gratuito»—; el título sucesorio y el seguro sobre la vida lo están por los arts. 3.1.a) y 3.1.c).
+# Las dos no lucrativas son la renta o la contraprestación del perceptor en el IRPF (art. 6.4
+# LIRPF) o en el ITP y AJD, fuera de esta oleada.
 declaration enumeration IsdTransferNature:
   -- LucrativeInterVivos
   -- RemuneratoryInterVivos
+  # Art. 3.1.b) ISD: «cualquier otro negocio jurídico a título gratuito, «intervivos»». Es la
+  # entrega gratuita que no llega a ser donación porque el llamador no acredita la liberalidad o
+  # la aceptación, y la cláusula residual del precepto la sujeta igualmente al impuesto (ADR 024 §1).
+  -- OtherGratuitousInterVivos
   -- PayableServicePayment
   -- OnerousTransmission
   -- SuccessionOrLifeInsurance
@@ -27,6 +33,10 @@ declaration scope IsdTransferClassification:
   # gratuitamente de una cosa en favor de otra, que la acepta». La liberalidad y la aceptación
   # son hechos que solo el llamador puede acreditar; el scope no los presume.
   input liberality_proven content boolean
+  # Art. 618 CC, «en favor de otra, que la acepta», y art. 623 CC: «La donación se perfecciona
+  # desde que el donante conoce la aceptación del donatario». La aceptación es requisito de toda
+  # donación, también de las dos ramas del art. 619 (art. 622 CC), no solo de la del art. 618
+  # (ADR 024 §3).
   input donee_acceptance_proven content boolean
   # Art. 619 CC: «Es también donación la que se hace a una persona por sus méritos o por los
   # servicios prestados al donante, siempre que no constituyan deudas exigibles».
@@ -54,7 +64,8 @@ declaration scope IsdTransferClassification:
   output donee_income_subject_to_personal_income_tax content boolean
   # Arts. 33.1, 34.1.a) y 36 LIRPF: la donación es una alteración en la composición del
   # patrimonio del donante y su ganancia o pérdida se mide por la diferencia entre los valores
-  # de adquisición y de transmisión, tomando este último de las normas del ISD.
+  # de adquisición y de transmisión, tomando este último de las normas del ISD. La entrega
+  # gratuita que no llega a ser donación también es transmisión lucrativa (ADR 024 §1).
   output donor_capital_gain_subject_to_personal_income_tax content boolean
 
 declaration scope IsdDonationTaxableEvent:
@@ -64,5 +75,9 @@ declaration scope IsdDonationTaxableEvent:
   # Sociedades».
   input recipient_is_legal_person content boolean
   output subject_to_inheritance_and_gift_tax content boolean
+  # Art. 3.2 ISD: la remisión alcanza solo a los incrementos del número anterior, es decir a los
+  # que estarían sujetos al ISD; la renta societaria que no nace de ellos se integra por la
+  # normativa del Impuesto sobre Sociedades, que este scope no declara (ADR 024 §5).
   output subject_to_corporate_income_tax content boolean
+
 ```

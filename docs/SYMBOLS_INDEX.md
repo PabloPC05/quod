@@ -14,7 +14,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 775 |
 | Estructuras | 70 |
 | Enumeraciones | 80 |
-| Variantes de enumeración | 394 |
+| Variantes de enumeración | 395 |
 | Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7254 |
 
 ## 1. Resumen por módulo
@@ -6027,7 +6027,7 @@ Dependencias: —
 
 **`IsdTransferNature`**
 
-- variantes: `LucrativeInterVivos`, `RemuneratoryInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`
+- variantes: `LucrativeInterVivos`, `RemuneratoryInterVivos`, `OtherGratuitousInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`
 
 ### `Iva_agriculture_compensation` — `src/iva/2026/iva_agriculture_compensation.catala_en.md`
 
