@@ -1,0 +1,1433 @@
+{
+  "wave": "6",
+  "tax": "LGT",
+  "identifier": "lgt_sanciones",
+  "source_norm": "LGT_58_2003",
+  "norm_ids": [
+    "LGT_58_2003"
+  ],
+  "source": {
+    "local_path": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+    "boe_id": "BOE-A-2003-23186",
+    "commit": "7ad7cc62dd7292a0c49ec52c6a468db4306112ec",
+    "sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3",
+    "tax_year": 2026,
+    "title": "Ley 58/2003, de 17 de diciembre, General Tributaria"
+  },
+  "planner_freeze": {
+    "catala_metadata": "declaration enumeration LgtTaxationRegime:\n  # Art. 13: la obligación se exige con arreglo a la naturaleza jurídica del hecho, acto o negocio.\n  -- DeclaredForm\n  -- LegalNatureRequalification\n  # Art. 15.3: se exige el tributo aplicando la norma de los actos o negocios usuales o propios.\n  -- UsualOrProperActs\n  # Art. 16.1: el hecho imponible gravado es el efectivamente realizado por las partes.\n  -- ActuallyPerformedAct\n\ndeclaration scope LgtQualification:\n  # Art. 13 LGT: calificación; la forma o denominación de los interesados no altera la exigencia.\n  input declared_form_differs_from_legal_nature content boolean\n  input validity_defects_affecting_the_act content boolean\n  output applicable_taxation_regime content LgtTaxationRegime\n  output taxation_follows_legal_nature content boolean\n  output declared_denomination_is_binding content boolean\n  output validity_defects_are_disregarded content boolean\n\ndeclaration scope LgtNormConflictApplication:\n  # Art. 15.1 LGT: supuesto y circunstancias acumulativas del conflicto en la aplicación de la norma.\n  input taxable_event_avoided_totally_or_partially content boolean\n  input tax_base_or_tax_debt_reduced content boolean\n  input acts_notoriously_artificial_or_improper content boolean\n  input no_relevant_effects_distinct_from_tax_saving content boolean\n  # Art. 15.2 LGT: informe previo favorable de la Comisión consultiva del art. 159.\n  input advisory_committee_favourable_report content boolean\n  internal conflict_requirements_met content boolean\n  output conflict_in_norm_application_declared content boolean\n  output applicable_taxation_regime content LgtTaxationRegime\n  output tax_charged_under_usual_or_proper_acts content boolean\n  output late_payment_interest_liquidated content boolean\n  output penalty_requires_article_206_bis content boolean\n\ndeclaration scope LgtSimulation:\n  # Art. 16 LGT: simulación.\n  input simulation_exists content boolean\n  input actually_performed_act_covered_by_taxable_event content boolean\n  output applicable_taxation_regime content LgtTaxationRegime\n  output taxable_event_is_actually_performed_act content boolean\n  output late_payment_interest_liquidated content boolean\n  output penalty_proceeds content boolean\n\ndeclaration enumeration LgtInfringementClass:\n  # Arts. 183.2 y 184.1 LGT: clases de infracción tributaria.\n  -- Minor\n  -- Serious\n  -- VerySerious\n\ndeclaration scope LgtPenaltyBaseApplication:\n  # Art. 184.1, párrafo segundo LGT: calificación unitaria y multa proporcional sobre la totalidad\n  # de la base de la sanción, salvo en el supuesto del art. 191.6.\n  input sanction_base_amount content money\n  input falls_under_article_191_six content boolean\n  output sanction_base content money\n  output unitary_classification content boolean\n  output penalty_applies_over_whole_sanction_base content boolean\n\ndeclaration scope LgtOcultation:\n  # Art. 184.2 LGT: ocultación de datos, con la incidencia superior al 10 por ciento de la base.\n  input declaration_not_filed_or_with_inexistent_or_false_data content boolean\n  input operations_income_or_other_data_partially_omitted content boolean\n  input debt_derived_from_ocultation content money\n  input sanction_base content money\n  internal hidden_debt_share content optional of decimal\n  output ocultation_exists content boolean\n\ndeclaration scope LgtFraudulentMeans:\n  # Art. 184.3 LGT: anomalías sustanciales en la contabilidad, documentos falsos o falseados y\n  # utilización de personas o entidades interpuestas.\n  input absolute_failure_to_keep_accounting_or_books content boolean\n  input separate_accountings_not_disclosing_true_position content boolean\n  input incorrect_keeping_of_books content boolean\n  input incorrect_bookkeeping_affected_amount content money\n  input false_or_falsified_documents_used content boolean\n  input false_documents_affected_amount content money\n  input interposed_persons_used_to_conceal_identity content boolean\n  input sanction_base content money\n  internal incorrect_bookkeeping_share content optional of decimal\n  internal false_documents_share content optional of decimal\n  output substantial_accounting_anomaly content boolean\n  output fraudulent_means_used content boolean\n\ndeclaration scope LgtPenaltyFailureToPay:\n  # Art. 191 LGT: dejar de ingresar la deuda tributaria que debiera resultar de una autoliquidación.\n  input unpaid_amount content money\n  input ocultation_exists content boolean\n  input fraudulent_means_used content boolean\n  input false_or_falsified_documents_used content boolean\n  input incorrect_bookkeeping_incidence_share content decimal\n  input withholdings_and_payments_on_account_not_paid content money\n  input refund_improperly_obtained content money\n  input total_amount_that_should_have_been_paid content money\n  input self_regularisation_without_article_27_four_requirements content boolean\n  input prior_requirement_for_same_concepts_and_periods content boolean\n  internal withholdings_share content optional of decimal\n  internal improper_refund_case content boolean\n  internal sanction_base_amount content money\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output minimum_penalty_percentage content decimal\n  output maximum_penalty_percentage content decimal\n  output economic_damage_is_one_hundred_percent content boolean\n  output article_193_penalty_excluded content boolean\n\ndeclaration scope LgtPenaltyIncompleteDeclaration:\n  # Art. 192 LGT: declaraciones o documentos incompletos o incorrectos para practicar liquidaciones.\n  input declaration_filed content boolean\n  input assessment_amount content money\n  input amount_resulting_from_declared_data content money\n  input ocultation_exists content boolean\n  input fraudulent_means_used content boolean\n  input false_or_falsified_documents_used content boolean\n  input incorrect_bookkeeping_incidence_share content decimal\n  internal sanction_base_amount content money\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output minimum_penalty_percentage content decimal\n  output maximum_penalty_percentage content decimal\n\ndeclaration scope LgtPenaltyImproperRefunds:\n  # Art. 193 LGT: obtener indebidamente devoluciones derivadas de la normativa de cada tributo.\n  input refund_obtained_amount content money\n  input ocultation_exists content boolean\n  input fraudulent_means_used content boolean\n  input false_or_falsified_documents_used content boolean\n  input incorrect_bookkeeping_incidence_share content decimal\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output minimum_penalty_percentage content decimal\n  output maximum_penalty_percentage content decimal\n\ndeclaration enumeration LgtImproperItemKind:\n  # Art. 195.2 LGT: partidas a compensar o deducir en la base, partidas a deducir en la cuota y\n  # créditos tributarios aparentes.\n  -- TaxableBaseOffsetOrDeductionItem\n  -- TaxDueDeductionItem\n  -- ApparentTaxCredit\n\ndeclaration scope LgtPenaltyImproperRefundRequest:\n  # Art. 194.1 LGT: solicitar indebidamente devoluciones sin haberlas obtenido.\n  input improperly_requested_refund_amount content money\n  input relevant_data_omitted_or_false_data_included content boolean\n  input refund_actually_obtained content boolean\n  output infringement_exists content boolean\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output penalty_percentage content decimal\n\ndeclaration scope LgtPenaltyImproperBenefitRequest:\n  # Art. 194.2 LGT: solicitar indebidamente beneficios o incentivos fiscales.\n  input relevant_data_omitted_or_false_data_included content boolean\n  input other_penalty_under_articles_191_192_195_or_194_one content boolean\n  output infringement_exists content boolean\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output fixed_penalty_amount content money\n\ndeclaration scope LgtPenaltyImproperItems:\n  # Arts. 195.1 y 195.2 LGT: determinar o acreditar improcedentemente partidas y créditos aparentes.\n  input improper_item_kind content LgtImproperItemKind\n  input improperly_determined_or_credited_amount content money\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output penalty_percentage content decimal\n  output later_penalties_deduction_applies content boolean\n\ndeclaration enumeration LgtConflictPenaltySituation:\n  # Art. 206 bis.1 LGT, letras a) a d).\n  -- FailureToPay\n  -- ImproperRefundObtained\n  -- ImproperRefundRequested\n  -- ImproperItemsDetermined\n\ndeclaration scope LgtPenaltyNormConflict:\n  # Art. 206 bis LGT: infracción en supuestos de conflicto en la aplicación de la norma tributaria.\n  input regularisation_under_article_15 content boolean\n  input situation content LgtConflictPenaltySituation\n  input substantially_identical_case_to_administrative_criterion content boolean\n  input administrative_criterion_published_before_filing_deadline content boolean\n  input amount content money\n  input improper_items_relate_to_taxable_base content boolean\n  internal regularisation_requirements_met content boolean\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output penalty_percentage content decimal\n  output incompatible_with_articles_191_193_194_195_penalties content boolean\n  output article_188_reductions_apply content boolean\n\ndeclaration scope LgtPenaltyGradation:\n  # Art. 187.1 LGT: comisión repetida, perjuicio económico, incumplimiento sustancial de la\n  # obligación de facturación y acuerdo o conformidad.\n  input minimum_penalty_percentage content decimal\n  input prior_sanction_within_four_years content boolean\n  input prior_sanction_class content Lgt_penalty_common_rules.LgtInfringementClass\n  input prior_infringement_same_nature content boolean\n  input sanction_base content money\n  input total_amount_that_should_have_been_paid content money\n  input operations_subject_to_invoicing_duty_amount content money\n  input invoicing_breach_affected_amount content money\n  input administration_cannot_know_invoicing_amount content boolean\n  input agreement_with_tax_administration content boolean\n  input conformity_of_the_interested_party content boolean\n  internal repetition_increase content decimal\n  internal economic_damage_share content optional of decimal\n  internal economic_damage_increase content decimal\n  internal invoicing_breach_share content optional of decimal\n  internal invoicing_increase content decimal\n  output repetition_criterion_applies content boolean\n  output economic_damage_percentage content optional of decimal\n  output invoicing_breach_is_substantial content boolean\n  output reduction_criterion_applies content boolean\n  output graded_minimum_penalty_percentage content decimal\n\ndeclaration scope LgtPenaltyReduction:\n  # Art. 188.1 y 188.3 LGT: reducciones por actas con acuerdo, por conformidad y por pronto pago.\n  input sanction_amount content money\n  input agreement_with_tax_administration content boolean\n  input conformity_of_the_interested_party content boolean\n  input prompt_payment_without_appeal content boolean\n  output first_reduction_percentage content decimal\n  output amount_after_first_reduction content money\n  output prompt_payment_reduction_percentage content decimal\n  output reduced_sanction_amount content money",
+    "catala_metadata_sha256": "fd7982fb48664a171794606f1fcb07391f3895b321ee124fb32615790733f8e8",
+    "module_order": [
+      "Lgt_qualification_abuse_and_simulation",
+      "Lgt_penalty_common_rules",
+      "Lgt_penalty_failure_to_pay",
+      "Lgt_penalty_assessment_and_refunds",
+      "Lgt_penalty_improper_requests_and_offsets",
+      "Lgt_penalty_norm_conflict",
+      "Lgt_penalty_gradation_and_reductions"
+    ],
+    "frozen_at": "2026-12-12",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los siete módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+  },
+  "batch_order": {
+    "W6-A": "paralela: W6-SAN-01 (arts. 13, 15 y 16) y W6-SAN-02 (art. 184), archivos disjuntos y sin dependencias entre sí",
+    "W6-B": "paralela y posterior al merge de W6-A: W6-SAN-03 (art. 191), W6-SAN-04 (arts. 192 y 193), W6-SAN-05 (arts. 194 y 195), W6-SAN-06 (art. 206 bis) y W6-SAN-07 (arts. 187 y 188), que importan todos `Lgt_penalty_common_rules` con `> Using` para compartir `LgtInfringementClass`"
+  },
+  "closing_interface": {
+    "wave": "6A",
+    "outputs": [
+      {
+        "scope": "LgtNormConflictApplication",
+        "name": "conflict_in_norm_application_declared",
+        "type": "boolean"
+      },
+      {
+        "scope": "LgtNormConflictApplication",
+        "name": "penalty_requires_article_206_bis",
+        "type": "boolean"
+      },
+      {
+        "scope": "LgtSimulation",
+        "name": "taxable_event_is_actually_performed_act",
+        "type": "boolean"
+      },
+      {
+        "scope": "LgtOcultation",
+        "name": "ocultation_exists",
+        "type": "boolean"
+      },
+      {
+        "scope": "LgtFraudulentMeans",
+        "name": "fraudulent_means_used",
+        "type": "boolean"
+      },
+      {
+        "scope": "LgtPenaltyFailureToPay",
+        "name": "infringement_class",
+        "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+      },
+      {
+        "scope": "LgtPenaltyFailureToPay",
+        "name": "sanction_base",
+        "type": "money"
+      },
+      {
+        "scope": "LgtPenaltyFailureToPay",
+        "name": "minimum_penalty_percentage",
+        "type": "decimal"
+      },
+      {
+        "scope": "LgtPenaltyNormConflict",
+        "name": "penalty_percentage",
+        "type": "decimal"
+      },
+      {
+        "scope": "LgtPenaltyGradation",
+        "name": "graded_minimum_penalty_percentage",
+        "type": "decimal"
+      },
+      {
+        "scope": "LgtPenaltyReduction",
+        "name": "reduced_sanction_amount",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Oleada 6A, `Lgt_penalty_common_rules` (W6-SAN-02): `ocultation_exists`, `fraudulent_means_used` y la incidencia de la llevanza incorrecta son la pieza común de los arts. 191 a 195; se calculan una vez y no en cada precepto tipificador.",
+      "Oleada 6A, `Lgt_penalty_norm_conflict` (W6-SAN-06): `conflict_in_norm_application_declared` del art. 15 es el antecedente típico del art. 206 bis.",
+      "Oleada 6A, `Lgt_penalty_gradation_and_reductions` (W6-SAN-07): el mínimo de la clase y la base de la sanción de los arts. 191 a 195 y del 206 bis alimentan la graduación del art. 187 y las reducciones del art. 188.",
+      "Oleada 6A, deuda (`docs/wave6_backlog/lgt_deuda.json`, `W6-LGT-*`): el importe de los intereses de demora de los arts. 15.3 y 16.3, los recargos de los arts. 27 y 28 y los plazos de los arts. 62 y 189 a 190 son de ese fragmento; esta oleada publica el booleano de procedencia, no el importe.",
+      "Oleada 7 (`engine/total_burden.py`): el coste de equivocarse o de regularizar necesita `reduced_sanction_amount` y la clasificación del régimen de los arts. 13, 15 y 16; el motor sigue siendo `parametrico` hasta que la oleada cierre la Wave Gate."
+    ]
+  },
+  "conventions": [
+    "**Redondeo único (ADR 003 §3.d).** Toda magnitud compuesta por más de una operación se arrastra en `decimal` y se convierte a `money` una sola vez, en el último paso. Los porcentajes de multa y los incrementos de puntos son fracciones `decimal` en [0, 1] y nunca se convierten a `money`.",
+    "**Las comparaciones con porcentajes se hacen en `decimal`** (ADR 003 §3.a): los umbrales del 10 por ciento del art. 184.2, del 10 y del 50 por ciento de los arts. 191 a 193 y los tramos del perjuicio económico del art. 187.1.b) y de la facturación del art. 187.1.c) se comparan así para no desplazar el umbral un céntimo.",
+    "**Cociente con denominador cero: `optional` con `Absent`, nunca `0.0`** (ADR 003 §3.e.4). Una incidencia o un perjuicio sin base no es cero: es una magnitud que el texto no define.",
+    "**Prohibido ocultar conflictos (AGENTS.md §1.2).** La calificación de los arts. 191 a 195 se escribe con `label` y `exception` encadenadas en el orden del precepto (muy grave, grave, leve y, en el art. 191.6, leve siempre); las cláusulas del texto que excluyen un supuesto entran como hechos positivos del llamador y no como condiciones negativas en la regla base.",
+    "**Los hechos no calculables son del llamador (ADR 003 §4.2 y §4.4).** La artificiosidad notoria del art. 15.1.a), la ausencia de efectos relevantes del art. 15.1.b), la existencia de simulación del art. 16, el informe de la Comisión consultiva del art. 15.2, la igualdad sustancial con el criterio administrativo del art. 206 bis.2 y la resolución firme del art. 187.1.a) entran como `input` con su cita, no se deducen.",
+    "**Una sola enumeración por concepto (AGENTS.md §1.3).** `LgtInfringementClass` se declara en `Lgt_penalty_common_rules` (arts. 183.2 y 184.1) y el resto de la oleada la importa cualificada; `LgtTaxationRegime` se declara en `Lgt_qualification_abuse_and_simulation`; `LgtImproperItemKind` y `LgtConflictPenaltySituation` viven en su propio módulo y no se duplican.",
+    "**Lo que el texto fijado no contiene no se modela.** Las remisiones al Reglamento general del régimen sancionador (RD 2063/2004), al procedimiento sancionador de los arts. 207 y siguientes y al delito fiscal entran como hechos del llamador; el ADR 019 enumera el alcance exacto.",
+    "**Prerrequisito del llamador.** Un dato fuera de dominio (base de la sanción negativa, incidencia negativa, clase anterior incoherente con el hecho declarado) es error de quien llama: el scope no lo corrige ni inventa un resultado (ADR 003 §4.4)."
+  ],
+  "incompatibilities": [
+    {
+      "id": "I-1",
+      "articles": [
+        "LGT 206 bis.5",
+        "LGT 191",
+        "LGT 193",
+        "LGT 194",
+        "LGT 195"
+      ],
+      "summary": "Las infracciones y sanciones del art. 206 bis son incompatibles con las de los arts. 191, 193, 194 y 195. Cuando concurre el art. 206 bis, la sanción aplicable es la suya y las demás no se imponen.",
+      "produces": "LgtPenaltyNormConflict.incompatible_with_articles_191_193_194_195_penalties",
+      "note": "La incompatibilidad no se extiende al art. 192, que el precepto no nombra (art. 14: prohibición de la analogía). El integrador elige la sanción del 206 bis; los módulos no la suman."
+    },
+    {
+      "id": "I-2",
+      "articles": [
+        "LGT 191.5",
+        "LGT 193"
+      ],
+      "summary": "Cuando la regularización de una devolución obtenida indebidamente se sanciona por el art. 191.5, no se impone además la infracción del art. 193 por obtener esa misma devolución.",
+      "produces": "LgtPenaltyFailureToPay.article_193_penalty_excluded",
+      "note": "El hecho se declara una sola vez, en el módulo del art. 191, y el de la devolución no lo repite."
+    },
+    {
+      "id": "I-3",
+      "articles": [
+        "LGT 194.1",
+        "LGT 194.2"
+      ],
+      "summary": "La multa fija de 300 euros del art. 194.2 solo procede si no corresponde sanción por los arts. 191, 192, 195 ni por el art. 194.1.",
+      "produces": "LgtPenaltyImproperBenefitRequest.infringement_exists",
+      "note": "La concurrencia la resuelve el integrador; el booleano del llamador la declara mientras los módulos no estén encadenados."
+    },
+    {
+      "id": "I-4",
+      "articles": [
+        "LGT 188.1.a)",
+        "LGT 188.1.b)"
+      ],
+      "summary": "Las reducciones por actas con acuerdo (65 por ciento) y por conformidad (30 por ciento) son alternativas entre sí: un procedimiento es de acuerdo o de conformidad, no de las dos cosas.",
+      "produces": "LgtPenaltyReduction.first_reduction_percentage",
+      "note": "El scope aplica el 65 por ciento cuando concurre el acuerdo y, en su defecto, el 30 por ciento cuando concurre la conformidad; el 40 por ciento del apartado 3 nunca se aplica a las actas con acuerdo."
+    }
+  ],
+  "global_caps": [],
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "LGT 188.1 y 188.3",
+      "summary": "La instrucción del Planner citaba las reducciones del art. 188 como «30 % por conformidad, 50 % actas con acuerdo y 25 % por pronto pago», pero el texto fijado en `sources/` dice 65 por ciento por actas con acuerdo, 30 por ciento por conformidad y 40 por ciento por pronto pago, tras la modificación de la Ley 11/2021.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/019-dudas-planner-lgt-sanciones.md §1: se modela el texto fijado (65 / 30 / 40) y no la redacción anterior; la instrucción se corrige, no la norma."
+    },
+    {
+      "id": "D-2",
+      "article": "LGT 15.3",
+      "summary": "El art. 15.3 manda exigir el tributo de los actos usuales y liquidar intereses de demora, pero no menciona sanción; antes de la Ley 34/2015 el precepto sí la preveía. Queda por decidir si la ausencia de mención basta para afirmar que la única sanción posible es la del art. 206 bis.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/019-dudas-planner-lgt-sanciones.md §3: la salida `penalty_requires_article_206_bis` publica esa lectura y el módulo no crea una sanción que el texto no tipifica."
+    },
+    {
+      "id": "D-3",
+      "article": "LGT 184.2 y 187.1.b)",
+      "summary": "Las dos magnitudes porcentuales se parecen y se pueden confundir: el 10 por ciento del art. 184.2 mide la deuda derivada de la ocultación sobre la base de la sanción, y el 10 por ciento del art. 187.1.b) mide la base de la sanción sobre la cuantía total que hubiera debido ingresarse. Son cocientes distintos y ninguno sustituye al otro.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/019-dudas-planner-lgt-sanciones.md §5: cada cociente se calcula en su scope, sobre su denominador y con su cita; el de la ocultación en `Lgt_penalty_common_rules` y el del perjuicio en `Lgt_penalty_gradation_and_reductions`."
+    },
+    {
+      "id": "D-4",
+      "article": "LGT 191.6 y LGT 27.4",
+      "summary": "El art. 191.6 define su supuesto por remisión al art. 27.4, que es del Planner de deuda: sin ese fragmento no se puede comprobar si la autoliquidación posterior cumplía los requisitos del recargo.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/019-dudas-planner-lgt-sanciones.md §8: el hecho entra como booleano del llamador con la cita del art. 27.4 y se declara en `consumes` con `from: null` y `status: \"pending\"` hasta que `docs/wave6_backlog/lgt_deuda.json` esté integrado."
+    },
+    {
+      "id": "D-5",
+      "article": "LGT 194.1",
+      "summary": "El art. 194.1 exige que la devolución se solicite «sin que las devoluciones se hayan obtenido», pero no dice qué ocurre si se solicita y se obtiene solo en parte; el art. 191.5 regula la devolución obtenida.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/019-dudas-planner-lgt-sanciones.md §9: el booleano `refund_actually_obtained` es del llamador y una obtención parcial se declara como obtención; el módulo no prorratea entre los dos preceptos."
+    },
+    {
+      "id": "D-6",
+      "article": "LGT 186",
+      "summary": "El art. 186 regula sanciones no pecuniarias accesorias con umbrales (30.000 y 60.000 euros y tramos de 60.000, 150.000 y 300.000) y duraciones (uno a cinco años). Es computable, pero el encargo de la Oleada 6A no lo incluye y su imposición es potestativa («se podrán imponer»).",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/019-dudas-planner-lgt-sanciones.md §10: queda fuera de alcance con la razón escrita y se cita en `out_of_scope`; si una oleada posterior lo incorpora, los umbrales ya están localizados en `sources/…/BOE-A-2003-23186.md:3672-3694`."
+    }
+  ],
+  "decisions": [
+    {
+      "article": "LGT 188",
+      "summary": "Se modelan las reducciones del texto fijado: 65 por ciento por actas con acuerdo, 30 por ciento por conformidad y 40 por ciento por pronto pago, aplicada esta última después de la de conformidad y nunca sobre las actas con acuerdo.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 13, 15 y 16",
+      "summary": "La calificación, el conflicto en la aplicación de la norma y la simulación se modelan como tres scopes de clasificación con los hechos no calculables como entradas del llamador y una enumeración común del régimen aplicable.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 15.2 y 206 bis.2",
+      "summary": "El informe previo de la Comisión consultiva y la publicidad del criterio administrativo son requisitos de la declaración y del tipo: entran en la conjunción que decide la infracción y no en la regla base.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 184.1",
+      "summary": "La calificación es unitaria y la multa proporcional se aplica sobre la totalidad de la base de la sanción, con la única excepción del art. 191.6, que entra como hecho positivo del llamador.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 184.2 y 184.3",
+      "summary": "La ocultación y los medios fraudulentos se calculan una sola vez en `Lgt_penalty_common_rules` y los arts. 191 a 193 los consumen; la incidencia se compara en `decimal` y con base cero el cociente es `Absent`.",
+      "adr": "003 y 019"
+    },
+    {
+      "article": "LGT 191",
+      "summary": "Se modelan los seis apartados del art. 191, incluidas la devolución obtenida del 191.5 (con perjuicio del 100 por ciento y exclusión de la sanción del art. 193) y la regla de leve siempre del 191.6.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 192 y 193",
+      "summary": "Ambos preceptos se modelan con la escala leve, grave y muy grave del art. 191 pero sin las letras de retenciones, que el texto no contiene; la base de cada uno es la que su apartado 1 define.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 194 y 195",
+      "summary": "El art. 194 se parte en sus dos apartados porque tienen bases y sanciones distintas (15 por ciento proporcional y 300 euros fijos) y el art. 195 declara la clase única grave con el porcentaje según el tipo de partida.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 206 bis",
+      "summary": "El art. 206 bis se modela completo: tipo grave, cuatro situaciones, porcentajes del apartado 4, incompatibilidad con los arts. 191, 193, 194 y 195 y remisión del apartado 6 al art. 188.",
+      "adr": "019"
+    },
+    {
+      "article": "LGT 187",
+      "summary": "Los cuatro criterios de graduación se aplican simultáneamente y en `decimal` sobre el mínimo de la clase; el perjuicio económico y la incidencia de la facturación son cocientes con denominador cero posible.",
+      "adr": "003 y 019"
+    },
+    {
+      "article": "LGT 183.2 y 184.1",
+      "summary": "Se declara una sola enumeración de clases de infracción en `Lgt_penalty_common_rules` y los demás módulos de la oleada la importan cualificada.",
+      "adr": null
+    }
+  ],
+  "out_of_scope": [
+    "Intereses de demora (art. 26), recargos por declaración extemporánea y del período ejecutivo (arts. 27 y 28), prescripción (arts. 66 a 70 y 189) y plazos de pago (arts. 62 y 65): son del Planner de deuda, `docs/wave6_backlog/lgt_deuda.json` (`W6-LGT-*`). Aquí solo se publica el booleano de procedencia.",
+    "Infracciones de los arts. 196 a 206 (imputación por entidades en atribución de rentas, incumplimiento sin perjuicio económico, obligaciones contables, facturación, NIF, resistencia a la actuación administrativa, sigilo, datos al pagador y certificado de retenciones), salvo el art. 206 bis, que sí entra.",
+    "Sanciones no pecuniarias accesorias del art. 186: son potestativas («se podrán imponer»), su imposición es un acto administrativo y el encargo de la oleada no las incluye (ADR 019 §10).",
+    "Procedimiento sancionador (arts. 207 a 212), extinción de la responsabilidad y de las sanciones (arts. 189 y 190) y principio de no concurrencia con el proceso penal (art. 180): no son cálculo, son procedimiento.",
+    "Delito contra la Hacienda Pública (art. 191 bis, disposición adicional 10.ª LGT y Código Penal): el hecho entra como dato del llamador y el módulo no regulariza sobre un supuesto penal.",
+    "Reglamento general del régimen sancionador (RD 2063/2004) y Reglamento general de las actuaciones y los procedimientos de gestión e inspección (RD 1065/2007): no están fijados en `sources/`; sus reglas de detalle de la graduación entran como datos del llamador con la cita del precepto legal que desarrollan.",
+    "Arts. 14 (prohibición de la analogía) y 159 (Comisión consultiva): se citan y no se modelan, porque no tienen salida computable; el informe del art. 159 entra como hecho del llamador."
+  ],
+  "tickets": [
+    {
+      "id": "W6-SAN-01",
+      "wave": "6",
+      "batch": "W6-A",
+      "depends_on": [],
+      "title": "Calificación (art. 13), conflicto en la aplicación de la norma (art. 15) y simulación (art. 16)",
+      "module_name": "Lgt_qualification_abuse_and_simulation",
+      "target_file": "src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_qualification_abuse_and_simulation.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_qualification_abuse_and_simulation_oracle.catala_en.md",
+      "articles": [
+        "LGT 13",
+        "LGT 15",
+        "LGT 16"
+      ],
+      "additional_articles": [
+        "LGT 14",
+        "LGT 159"
+      ],
+      "source_lines": {
+        "calificacion_art_13": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:390-392",
+        "conflicto_art_15": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:398-412",
+        "simulacion_art_16": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:414-420"
+      },
+      "scopes": [
+        "LgtQualification",
+        "LgtNormConflictApplication",
+        "LgtSimulation"
+      ],
+      "boundary_thresholds": [
+        "`true`/`false` de la desviación entre forma declarada y naturaleza jurídica (art. 13)",
+        "`true`/`false` de la evitación del hecho imponible o de la minoración de la base o de la deuda (art. 15.1)",
+        "`true`/`false` de la artificiosidad notoria y de la ausencia de efectos relevantes (art. 15.1.a y b)",
+        "`true`/`false` del informe previo favorable de la Comisión consultiva (art. 15.2)",
+        "`true`/`false` de la existencia de simulación y de la sujeción del acto efectivamente realizado (art. 16.1 y 16.3)"
+      ],
+      "threshold_articles": {
+        "`true`/`false` de la desviación entre forma declarada y naturaleza jurídica (art. 13)": "art. 13 «cualquiera que sea la forma o denominación que los interesados le hubieran dado, y prescindiendo de los defectos que pudieran afectar a su validez»",
+        "`true`/`false` de la evitación del hecho imponible o de la minoración de la base o de la deuda (art. 15.1)": "art. 15.1 «cuando se evite total o parcialmente la realización del hecho imponible o se minore la base o la deuda tributaria»",
+        "`true`/`false` de la artificiosidad notoria y de la ausencia de efectos relevantes (art. 15.1.a y b)": "art. 15.1 a) «notoriamente artificiosos o impropios para la consecución del resultado obtenido» y b) «no resulten efectos jurídicos o económicos relevantes, distintos del ahorro fiscal»",
+        "`true`/`false` del informe previo favorable de la Comisión consultiva (art. 15.2)": "art. 15.2 «será necesario el previo informe favorable de la Comisión consultiva a que se refiere el artículo 159»",
+        "`true`/`false` de la existencia de simulación y de la sujeción del acto efectivamente realizado (art. 16.1 y 16.3)": "art. 16.1 «el hecho imponible gravado será el efectivamente realizado por las partes» y art. 16.3 «en su caso, la sanción pertinente»"
+      },
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LgtQualification",
+          "name": "applicable_taxation_regime",
+          "type": "LgtTaxationRegime"
+        },
+        {
+          "scope": "LgtQualification",
+          "name": "taxation_follows_legal_nature",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtQualification",
+          "name": "declared_denomination_is_binding",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtQualification",
+          "name": "validity_defects_are_disregarded",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "conflict_in_norm_application_declared",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "applicable_taxation_regime",
+          "type": "LgtTaxationRegime"
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "tax_charged_under_usual_or_proper_acts",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "late_payment_interest_liquidated",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "penalty_requires_article_206_bis",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtSimulation",
+          "name": "applicable_taxation_regime",
+          "type": "LgtTaxationRegime"
+        },
+        {
+          "scope": "LgtSimulation",
+          "name": "taxable_event_is_actually_performed_act",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtSimulation",
+          "name": "late_payment_interest_liquidated",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtSimulation",
+          "name": "penalty_proceeds",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtQualification",
+          "name": "declared_form_differs_from_legal_nature",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Hecho del llamador: la forma o denominación declarada por los interesados frente a la naturaleza jurídica del negocio. Sustituir una denominación por una naturaleza es una calificación, no una operación aritmética (ADR 003 §4.2)."
+        },
+        {
+          "scope": "LgtQualification",
+          "name": "validity_defects_affecting_the_act",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Hecho del llamador: el art. 13 manda prescindir «de los defectos que pudieran afectar a su validez»; la nulidad o la anulabilidad se acreditan, no se calculan."
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "acts_notoriously_artificial_or_improper",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 15.1.a): «notoriamente artificiosos o impropios para la consecución del resultado obtenido». Es una prueba, no una operación: entra como hecho del llamador."
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "no_relevant_effects_distinct_from_tax_saving",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 15.1.b): «no resulten efectos jurídicos o económicos relevantes, distintos del ahorro fiscal y de los efectos que se hubieran obtenido con los actos o negocios usuales o propios». Hecho del llamador."
+        },
+        {
+          "scope": "LgtNormConflictApplication",
+          "name": "advisory_committee_favourable_report",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 15.2: informe previo favorable de la Comisión consultiva del art. 159 LGT. Acto administrativo que la LGT fijada no modela: entra como hecho acreditado del llamador."
+        },
+        {
+          "scope": "LgtSimulation",
+          "name": "simulation_exists",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 16.2: «La existencia de simulación será declarada por la Administración tributaria en el correspondiente acto de liquidación». Hecho del llamador: la LGT fijada no contiene los indicios ni la prueba de la simulación."
+        },
+        {
+          "scope": "LgtSimulation",
+          "name": "actually_performed_act_covered_by_taxable_event",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 16.1 y 16.3: si el acto efectivamente realizado no queda bajo el hecho imponible no nace deuda que regularizar; la sujeción del acto real la aporta el llamador."
+        }
+      ],
+      "rounding_notes": [
+        "El módulo no calcula ningún importe: los tres scopes devuelven el régimen aplicable y las consecuencias en la deuda como booleanos y como un constructor de `LgtTaxationRegime`. No hay redondeo que fijar.",
+        "`LgtTaxationRegime` se declara en este módulo y el resto de la oleada lo consume como tipo cualificado (`Lgt_qualification_abuse_and_simulation.LgtTaxationRegime`); no se declara dos veces (AGENTS.md §1.3)."
+      ],
+      "notes": [
+        "Art. 13: `taxation_follows_legal_nature` vale `true` siempre y `declared_denomination_is_binding` `false` siempre; no son entradas porque el precepto no admite excepción. `applicable_taxation_regime` distingue el caso en que la forma declarada coincide con la naturaleza (`DeclaredForm`) del que exige la recalificación (`LegalNatureRequalification`).",
+        "Art. 15.1: los dos limbs del supuesto («se evite total o parcialmente la realización del hecho imponible» / «se minore la base o la deuda tributaria») se reciben por separado y se unen con `or`; las circunstancias a) y b) son acumulativas entre sí y con el supuesto. El resultado es `conflict_requirements_met`.",
+        "Art. 15.2: el informe previo favorable de la Comisión consultiva no es un requisito del supuesto, sino de la declaración. Por eso entra en la conjunción de `conflict_in_norm_application_declared` y no en `conflict_requirements_met`, que se publica como `internal` para que el auditor vea las dos piezas.",
+        "Art. 15.3: el precepto exige «el tributo aplicando la norma que hubiera correspondido a los actos o negocios usuales o propios o eliminando las ventajas fiscales obtenidas» y liquidar intereses de demora; no menciona sanción. La salida `penalty_requires_article_206_bis` publica esa lectura: la sanción del conflicto solo puede llegar por el art. 206 bis, que modela `W6-SAN-06`.",
+        "Art. 16: la simulación y el conflicto del art. 15 no se arbitran en un scope único. La LGT no fija la prelación entre ambos y el hecho de cada uno es del llamador; un scope que eligiera por su cuenta ocultaría un `Conflict` real. Cada scope publica su régimen y el integrador compone.",
+        "Art. 16.3: «se exigirán los intereses de demora y, en su caso, la sanción pertinente». `late_payment_interest_liquidated` y `penalty_proceeds` solo valen `true` cuando el acto efectivamente realizado queda bajo el hecho imponible, porque sin deuda que regularizar no hay ni intereses ni sanción.",
+        "Fuera de este ticket y documentado en el ADR 019: el importe de los intereses de demora (arts. 26 a 28) y el cómputo de plazos y prescripción son del Planner de deuda (`docs/wave6_backlog/lgt_deuda.json`, tickets `W6-LGT-*`); el art. 14 (prohibición de la analogía) se cita y no se modela porque no tiene salida computable."
+      ],
+      "module_header": "> Module Lgt_qualification_abuse_and_simulation\n> Using Fiscal_types",
+      "catala_metadata": "declaration enumeration LgtTaxationRegime:\n  # Art. 13: la obligación se exige con arreglo a la naturaleza jurídica del hecho, acto o negocio.\n  -- DeclaredForm\n  -- LegalNatureRequalification\n  # Art. 15.3: se exige el tributo aplicando la norma de los actos o negocios usuales o propios.\n  -- UsualOrProperActs\n  # Art. 16.1: el hecho imponible gravado es el efectivamente realizado por las partes.\n  -- ActuallyPerformedAct\n\ndeclaration scope LgtQualification:\n  # Art. 13 LGT: calificación; la forma o denominación de los interesados no altera la exigencia.\n  input declared_form_differs_from_legal_nature content boolean\n  input validity_defects_affecting_the_act content boolean\n  output applicable_taxation_regime content LgtTaxationRegime\n  output taxation_follows_legal_nature content boolean\n  output declared_denomination_is_binding content boolean\n  output validity_defects_are_disregarded content boolean\n\ndeclaration scope LgtNormConflictApplication:\n  # Art. 15.1 LGT: supuesto y circunstancias acumulativas del conflicto en la aplicación de la norma.\n  input taxable_event_avoided_totally_or_partially content boolean\n  input tax_base_or_tax_debt_reduced content boolean\n  input acts_notoriously_artificial_or_improper content boolean\n  input no_relevant_effects_distinct_from_tax_saving content boolean\n  # Art. 15.2 LGT: informe previo favorable de la Comisión consultiva del art. 159.\n  input advisory_committee_favourable_report content boolean\n  internal conflict_requirements_met content boolean\n  output conflict_in_norm_application_declared content boolean\n  output applicable_taxation_regime content LgtTaxationRegime\n  output tax_charged_under_usual_or_proper_acts content boolean\n  output late_payment_interest_liquidated content boolean\n  output penalty_requires_article_206_bis content boolean\n\ndeclaration scope LgtSimulation:\n  # Art. 16 LGT: simulación.\n  input simulation_exists content boolean\n  input actually_performed_act_covered_by_taxable_event content boolean\n  output applicable_taxation_regime content LgtTaxationRegime\n  output taxable_event_is_actually_performed_act content boolean\n  output late_payment_interest_liquidated content boolean\n  output penalty_proceeds content boolean",
+      "catala_metadata_sha256": "86d276061d87911b58c88022293d4ab5eec57c79e67a10ded61f7f091dc74c85"
+    },
+    {
+      "id": "W6-SAN-02",
+      "wave": "6",
+      "batch": "W6-A",
+      "depends_on": [],
+      "title": "Calificación de las infracciones: clases, ocultación, medios fraudulentos y base de la sanción (art. 184)",
+      "module_name": "Lgt_penalty_common_rules",
+      "target_file": "src/lgt/2026/lgt_penalty_common_rules.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_common_rules.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_common_rules_oracle.catala_en.md",
+      "articles": [
+        "LGT 184"
+      ],
+      "additional_articles": [
+        "LGT 183"
+      ],
+      "source_lines": {
+        "concepto_y_clases_art_183": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3634-3640",
+        "calificacion_art_184": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3642-3664"
+      },
+      "scopes": [
+        "LgtPenaltyBaseApplication",
+        "LgtOcultation",
+        "LgtFraudulentMeans"
+      ],
+      "boundary_thresholds": [
+        "$0.00",
+        "10 %",
+        "50 %"
+      ],
+      "threshold_articles": {
+        "$0.00": "art. 184.2 y 184.3.a) 3.º y b): la incidencia es un cociente sobre la base de la sanción; con base cero el cociente no está definido (ADR 003 §3.e.4)",
+        "10 %": "art. 184.2 «la incidencia de la deuda derivada de la ocultación ... sea superior al 10 por ciento» y art. 184.3.b) «superior al 10 por ciento de la base de la sanción»",
+        "50 %": "art. 184.3.a) 3.º «represente un porcentaje superior al 50 por ciento del importe de la base de la sanción»"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "sanction_base"
+      ],
+      "produces": [
+        {
+          "scope": "LgtPenaltyBaseApplication",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyBaseApplication",
+          "name": "unitary_classification",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyBaseApplication",
+          "name": "penalty_applies_over_whole_sanction_base",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtOcultation",
+          "name": "ocultation_exists",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtFraudulentMeans",
+          "name": "substantial_accounting_anomaly",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtFraudulentMeans",
+          "name": "fraudulent_means_used",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtPenaltyBaseApplication",
+          "name": "sanction_base_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "La base de la sanción la fija el precepto tipificador de cada infracción (arts. 191.1, 192.1, 193.1, 194.1 y 195.1) en el módulo de su ticket (`W6-SAN-03` a `W6-SAN-05`); este scope solo aplica la regla de unidad del art. 184.1, párrafo segundo."
+        },
+        {
+          "scope": "LgtPenaltyBaseApplication",
+          "name": "falls_under_article_191_six",
+          "type": "boolean",
+          "from": "W6-SAN-03",
+          "from_scope": "LgtPenaltyFailureToPay",
+          "from_name": "self_regularisation_without_article_27_four_requirements",
+          "status": null,
+          "note": "Art. 184.1, párrafo segundo: la aplicación sobre la totalidad de la base tiene una única excepción, el supuesto del art. 191.6, que declara `W6-SAN-03`. Mientras ese ticket no esté integrado, el booleano entra del llamador."
+        },
+        {
+          "scope": "LgtOcultation",
+          "name": "debt_derived_from_ocultation",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 184.2: deuda derivada de la ocultación en relación con la base de la sanción. La cuantía la determina la regularización de cada tributo; no la produce ningún fragmento de esta oleada."
+        },
+        {
+          "scope": "LgtOcultation",
+          "name": "sanction_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Base de la sanción del precepto tipificador (arts. 191 a 195); entra como entrada para poder calcular el cociente del art. 184.2."
+        },
+        {
+          "scope": "LgtFraudulentMeans",
+          "name": "sanction_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Base de la sanción del precepto tipificador; el art. 184.3.a) 3.º y b) miden la incidencia sobre ella."
+        }
+      ],
+      "rounding_notes": [
+        "Los dos cocientes del art. 184 (incidencia de la deuda ocultada sobre la base y de la llevanza incorrecta o de los documentos falsos sobre la base) se calculan y se comparan en `decimal`, nunca en `money` (ADR 003 §3.a y §3.c.1).",
+        "Con base de la sanción igual a `$0` el cociente no está definido: `hidden_debt_share`, `incorrect_bookkeeping_share` y `false_documents_share` son `optional of decimal` y valen `Absent`, y la salida booleana correspondiente es `false` en esa rama (ADR 003 §3.e.4). No se devuelve `0.0`, que afirmaría que la incidencia es nula habiendo base.",
+        "Los umbrales del 10 y del 50 por ciento se comparan con `>`, porque el texto dice «superior al 10 por ciento» y «superior al 50 por ciento» (ADR 003 §1.1). El valor exacto del umbral no cumple.",
+        "La base de la sanción se recibe ya redondeada al céntimo por el precepto tipificador; este módulo no vuelve a redondear ningún importe."
+      ],
+      "notes": [
+        "Art. 184.1, párrafo segundo: `unitary_classification` vale `true` siempre, porque el precepto no admite otra lectura; `penalty_applies_over_whole_sanction_base` es la negación exacta de la única excepción que el texto nombra (art. 191.6). La excepción entra como booleano positivo `falls_under_article_191_six` para no escribir una condición negativa sobre un hecho que no se declara (AGENTS.md §1.2).",
+        "Art. 184.2: la ocultación exige dos cosas a la vez —el hecho objetivo (no presentar declaraciones, incluir hechos u operaciones inexistentes o con importes falsos, u omitir operaciones, ingresos, rentas, productos, bienes o cualquier otro dato) y la incidencia superior al 10 por ciento. Las dos ramas del hecho objetivo se reciben por separado (`declaration_not_filed_or_with_inexistent_or_false_data` y `operations_income_or_other_data_partially_omitted`).",
+        "Art. 184.3.a): de las tres anomalías sustanciales, las dos primeras (incumplimiento absoluto de la llevanza y contabilidades distintas que no permiten conocer la verdadera situación) no llevan umbral; la tercera (llevanza incorrecta con falsedad, omisión o contabilización incorrecta) exige incidencia superior al 50 por ciento. `substantial_accounting_anomaly` publica la concurrencia de cualquiera de las tres.",
+        "Art. 184.3.b): los documentos falsos o falseados son medio fraudulento solo si su incidencia supera el 10 por ciento de la base. El booleano de uso y el importe afectado entran por separado para que el scope pueda aplicar el umbral; con incidencia igual o inferior, el hecho sigue siendo relevante para los arts. 191.2.a) y 191.3.a), que lo tratan como supuesto de infracción no leve sin ser medio fraudulento.",
+        "Art. 184.3.c): la utilización de personas o entidades interpuestas se modela con un solo booleano, porque el precepto agrupa en él la finalidad de ocultar la identidad y la titularidad o la realización figuradas a nombre de un tercero.",
+        "`LgtInfringementClass` (arts. 183.2 y 184.1) se declara aquí y es la única enumeración de clases de la oleada: los módulos de los arts. 191 a 195, el del art. 206 bis y el del art. 187 la importan cualificada y no la redefinen (AGENTS.md §1.3)."
+      ],
+      "module_header": "> Module Lgt_penalty_common_rules\n> Using Fiscal_types",
+      "catala_metadata": "declaration enumeration LgtInfringementClass:\n  # Arts. 183.2 y 184.1 LGT: clases de infracción tributaria.\n  -- Minor\n  -- Serious\n  -- VerySerious\n\ndeclaration scope LgtPenaltyBaseApplication:\n  # Art. 184.1, párrafo segundo LGT: calificación unitaria y multa proporcional sobre la totalidad\n  # de la base de la sanción, salvo en el supuesto del art. 191.6.\n  input sanction_base_amount content money\n  input falls_under_article_191_six content boolean\n  output sanction_base content money\n  output unitary_classification content boolean\n  output penalty_applies_over_whole_sanction_base content boolean\n\ndeclaration scope LgtOcultation:\n  # Art. 184.2 LGT: ocultación de datos, con la incidencia superior al 10 por ciento de la base.\n  input declaration_not_filed_or_with_inexistent_or_false_data content boolean\n  input operations_income_or_other_data_partially_omitted content boolean\n  input debt_derived_from_ocultation content money\n  input sanction_base content money\n  internal hidden_debt_share content optional of decimal\n  output ocultation_exists content boolean\n\ndeclaration scope LgtFraudulentMeans:\n  # Art. 184.3 LGT: anomalías sustanciales en la contabilidad, documentos falsos o falseados y\n  # utilización de personas o entidades interpuestas.\n  input absolute_failure_to_keep_accounting_or_books content boolean\n  input separate_accountings_not_disclosing_true_position content boolean\n  input incorrect_keeping_of_books content boolean\n  input incorrect_bookkeeping_affected_amount content money\n  input false_or_falsified_documents_used content boolean\n  input false_documents_affected_amount content money\n  input interposed_persons_used_to_conceal_identity content boolean\n  input sanction_base content money\n  internal incorrect_bookkeeping_share content optional of decimal\n  internal false_documents_share content optional of decimal\n  output substantial_accounting_anomaly content boolean\n  output fraudulent_means_used content boolean",
+      "catala_metadata_sha256": "6dbf89931cb116dc6993f822ed295776b0cac40923c723c7bad46d9750d38068"
+    },
+    {
+      "id": "W6-SAN-03",
+      "wave": "6",
+      "batch": "W6-B",
+      "depends_on": [
+        "W6-SAN-02"
+      ],
+      "title": "Dejar de ingresar la deuda tributaria de una autoliquidación (art. 191)",
+      "module_name": "Lgt_penalty_failure_to_pay",
+      "target_file": "src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_failure_to_pay_oracle.catala_en.md",
+      "articles": [
+        "LGT 191"
+      ],
+      "additional_articles": [
+        "LGT 27",
+        "LGT 161"
+      ],
+      "source_lines": {
+        "dejar_de_ingresar_art_191": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3816-3864"
+      },
+      "scopes": [
+        "LgtPenaltyFailureToPay"
+      ],
+      "boundary_thresholds": [
+        "$3,000.00",
+        "10 %",
+        "50 %",
+        "100 %"
+      ],
+      "threshold_articles": {
+        "$3,000.00": "art. 191.2 «cuando la base de la sanción sea inferior o igual a 3.000 euros» y art. 191.3 «cuando la base de la sanción sea superior a 3.000 euros»",
+        "10 %": "art. 191.2 b) y 191.3 b) «la incidencia de la llevanza incorrecta de los libros o registros represente un porcentaje superior al 10 por ciento»",
+        "50 %": "art. 191.3 b) «superior al 10 por ciento e inferior o igual al 50 por ciento» y art. 191.3 c) y 191.4 «inferior o igual» / «superior al 50 por ciento del importe de la base de la sanción»",
+        "100 %": "art. 191.5 «el perjuicio económico es del 100 por ciento»"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "sanction_base",
+        "total_amount_that_should_have_been_paid"
+      ],
+      "produces": [
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "minimum_penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "maximum_penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "economic_damage_is_one_hundred_percent",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "article_193_penalty_excluded",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "ocultation_exists",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtOcultation",
+          "from_name": "ocultation_exists",
+          "status": null,
+          "note": "Art. 184.2, aplicado por los arts. 191.2 y 191.3. Se calcula una sola vez en `Lgt_penalty_common_rules` (W6-SAN-02) y se importa cualificado; el módulo no lo reimplementa."
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "fraudulent_means_used",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "fraudulent_means_used",
+          "status": null,
+          "note": "Art. 184.3, aplicado por el art. 191.3, párrafo segundo, y el art. 191.4: la utilización de medios fraudulentos determina en todo caso la calificación como muy grave."
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "false_or_falsified_documents_used",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "false_or_falsified_documents_used",
+          "status": null,
+          "note": "Art. 191.2.a) y 191.3.a): facturas, justificantes o documentos falsos o falseados «aunque ello no sea constitutivo de medio fraudulento». Se publica en `LgtFraudulentMeans` y aquí se recibe como hecho."
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "incorrect_bookkeeping_incidence_share",
+          "type": "decimal",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "incorrect_bookkeeping_share",
+          "status": null,
+          "note": "Art. 191.2.b) y 191.3.b): la incidencia de la llevanza incorrecta de los libros, medida como la define el art. 184.3.a) 3.º. Entra como fracción `decimal` ya calculada; con base de la sanción cero no está definida y el llamador no puede invocar el supuesto (ADR 003 §4.4)."
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "self_regularisation_without_article_27_four_requirements",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 191.6: el supuesto se define por remisión al art. 27.4 (recargos por declaración extemporánea sin requerimiento previo), que modela el Planner de deuda en `docs/wave6_backlog/lgt_deuda.json` (`W6-LGT-*`). Mientras ese fragmento no esté integrado, el llamador aporta el booleano acreditado."
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "prior_requirement_for_same_concepts_and_periods",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 191.6, párrafo segundo: la regla no se aplica si la autoliquidación posterior incluye conceptos y períodos respecto de los que se notificó previamente un requerimiento. Hecho del llamador."
+        },
+        {
+          "scope": "LgtPenaltyFailureToPay",
+          "name": "total_amount_that_should_have_been_paid",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 191.5 y art. 187.1.b) 2.º: cuantía total que hubiera debido ingresarse en la autoliquidación. La calcula el módulo del tributo de que se trate; no la produce `lgt_deuda.json`, que solo modela intereses, recargos y prescripción."
+        }
+      ],
+      "rounding_notes": [
+        "Los porcentajes de multa (50, 50 a 100 y 100 a 150 por ciento) se publican como fracciones `decimal` en [0, 1] (`0.5`, `1.0`, `1.5`) y no se convierten a `money` (ADR 003 §3.e.2). El importe de la multa lo obtiene el consumidor con un único producto `money * decimal`.",
+        "La base de la sanción del art. 191.1 («la cuantía no ingresada en la autoliquidación»), la del art. 191.5 (devolución obtenida más cuantía total que hubiera debido ingresarse) y la del art. 191.6 se suman en `money`, que es exacto al céntimo y no redondea de más (ADR 003 §3.b).",
+        "El cociente de retenciones del art. 191.3.c) y del art. 191.4 (retenciones practicadas y no ingresadas sobre la base de la sanción) se calcula y se compara en `decimal`; con base cero es `Absent` y no un `0.0` (ADR 003 §3.a y §3.e.4).",
+        "La reducción del art. 188 no se aplica en este módulo: se publican el porcentaje mínimo y el máximo de la clase y la reducción la calcula `W6-SAN-07`, para no encadenar dos productos sobre `money`."
+      ],
+      "notes": [
+        "Art. 191.1: la base es la cuantía no ingresada; el segundo párrafo (deuda de los socios, herederos, comuneros o partícipes derivada de cantidades no atribuidas) no añade una magnitud distinta y se documenta en el módulo, sin scope propio.",
+        "Art. 191.2 y 191.3: la escala se modela con `label` y `exception` encadenadas en el orden del precepto (muy grave, grave, leve) y no con condiciones negativas en la regla base (AGENTS.md §1.2 y ADR 003 §4.3). El valor exacto de 3.000 euros pertenece a la clase leve, porque el texto dice «inferior o igual a 3.000 euros» (ADR 003 §1.1).",
+        "Art. 191.2.a) y 191.3.a): los documentos falsos o falseados excluyen la calificación leve aunque no sean medio fraudulento; si además superan el 10 por ciento de la base, el art. 184.3.b) los convierte en medio fraudulento y la clase pasa a muy grave por el art. 191.3, párrafo segundo. La precedencia la resuelve el encadenamiento, no una condición negativa.",
+        "Art. 191.3.c) y 191.4: las cantidades retenidas o que se hubieran debido retener y los ingresos a cuenta repercutidos y no ingresados tienen su propio umbral del 50 por ciento sobre la base de la sanción; por debajo, la infracción es grave; por encima, muy grave. Es una rama que no existe en el art. 192.",
+        "Art. 191.5: cuando hay devolución obtenida indebidamente, la cuantía no ingresada es la devolución más la cuantía total que hubiera debido ingresarse y el perjuicio económico es del 100 por ciento; además la infracción del art. 193 no es sancionable. Las dos consecuencias se publican (`economic_damage_is_one_hundred_percent` y `article_193_penalty_excluded`).",
+        "Art. 191.6: siempre leve. Se modela como `exception` de las tres clases anteriores, con dos hechos del llamador (regularización posterior sin los requisitos del art. 27.4 y ausencia de requerimiento previo sobre los mismos conceptos y períodos).",
+        "Los porcentajes de multa de la clase son los del precepto: 50 por ciento la leve, del 50 al 100 la grave y del 100 al 150 la muy grave; el incremento de puntos por los criterios del art. 187 lo aplica `W6-SAN-07` sobre el mínimo, conforme al art. 191.3, párrafo tercero, y al art. 191.4, párrafo tercero."
+      ],
+      "module_header": "> Module Lgt_penalty_failure_to_pay\n> Using Fiscal_types",
+      "catala_metadata": "declaration scope LgtPenaltyFailureToPay:\n  # Art. 191 LGT: dejar de ingresar la deuda tributaria que debiera resultar de una autoliquidación.\n  input unpaid_amount content money\n  input ocultation_exists content boolean\n  input fraudulent_means_used content boolean\n  input false_or_falsified_documents_used content boolean\n  input incorrect_bookkeeping_incidence_share content decimal\n  input withholdings_and_payments_on_account_not_paid content money\n  input refund_improperly_obtained content money\n  input total_amount_that_should_have_been_paid content money\n  input self_regularisation_without_article_27_four_requirements content boolean\n  input prior_requirement_for_same_concepts_and_periods content boolean\n  internal withholdings_share content optional of decimal\n  internal improper_refund_case content boolean\n  internal sanction_base_amount content money\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output minimum_penalty_percentage content decimal\n  output maximum_penalty_percentage content decimal\n  output economic_damage_is_one_hundred_percent content boolean\n  output article_193_penalty_excluded content boolean",
+      "catala_metadata_sha256": "3cbc91f75239703f79af7198b9b3f91a85347925b149a61d68566e58d893879b"
+    },
+    {
+      "id": "W6-SAN-04",
+      "wave": "6",
+      "batch": "W6-B",
+      "depends_on": [
+        "W6-SAN-02"
+      ],
+      "title": "Declaraciones para practicar liquidaciones y obtención indebida de devoluciones (arts. 192 y 193)",
+      "module_name": "Lgt_penalty_assessment_and_refunds",
+      "target_file": "src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md",
+      "articles": [
+        "LGT 192",
+        "LGT 193"
+      ],
+      "additional_articles": [
+        "LGT 27"
+      ],
+      "source_lines": {
+        "declaraciones_para_liquidaciones_art_192": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3866-3898",
+        "obtener_devoluciones_art_193": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3900-3932"
+      },
+      "scopes": [
+        "LgtPenaltyIncompleteDeclaration",
+        "LgtPenaltyImproperRefunds"
+      ],
+      "boundary_thresholds": [
+        "$3,000.00",
+        "10 %",
+        "50 %"
+      ],
+      "threshold_articles": {
+        "$3,000.00": "art. 192.2 y 193.2 «inferior o igual a 3.000 euros» frente a art. 192.3 y 193.3 «superior a 3.000 euros»",
+        "10 %": "art. 192.2 b) y 192.3 b); art. 193.2 b) y 193.3 b) «porcentaje superior al 10 por ciento de la base de la sanción»",
+        "50 %": "art. 192.3 b) y 193.3 b) «superior al 10 por ciento e inferior o igual al 50 por ciento de la base de la sanción»"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "sanction_base"
+      ],
+      "produces": [
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "minimum_penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "maximum_penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "minimum_penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "maximum_penalty_percentage",
+          "type": "decimal"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "ocultation_exists",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtOcultation",
+          "from_name": "ocultation_exists",
+          "status": null,
+          "note": "Art. 184.2, aplicado por el art. 192.2 y 192.3. Se calcula en `Lgt_penalty_common_rules` y se importa cualificado."
+        },
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "fraudulent_means_used",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "fraudulent_means_used",
+          "status": null,
+          "note": "Art. 184.3, aplicado por el art. 192.3, párrafo segundo, y el art. 192.4."
+        },
+        {
+          "scope": "LgtPenaltyIncompleteDeclaration",
+          "name": "incorrect_bookkeeping_incidence_share",
+          "type": "decimal",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "incorrect_bookkeeping_share",
+          "status": null,
+          "note": "Art. 192.2.b) y 192.3.b): incidencia de la llevanza incorrecta sobre la base de la sanción, con la medida del art. 184.3.a) 3.º."
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "ocultation_exists",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtOcultation",
+          "from_name": "ocultation_exists",
+          "status": null,
+          "note": "Art. 184.2, aplicado por el art. 193.2 y 193.3."
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "fraudulent_means_used",
+          "type": "boolean",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "fraudulent_means_used",
+          "status": null,
+          "note": "Art. 184.3, aplicado por el art. 193.3, párrafo segundo, y el art. 193.4."
+        },
+        {
+          "scope": "LgtPenaltyImproperRefunds",
+          "name": "incorrect_bookkeeping_incidence_share",
+          "type": "decimal",
+          "from": "W6-SAN-02",
+          "from_scope": "LgtFraudulentMeans",
+          "from_name": "incorrect_bookkeeping_share",
+          "status": null,
+          "note": "Art. 193.2.b) y 193.3.b): misma medida que en el art. 192."
+        }
+      ],
+      "rounding_notes": [
+        "Los porcentajes de multa se publican como fracciones `decimal` (`0.5`, `1.0`, `1.5`) y el importe lo obtiene el consumidor con un único producto (ADR 003 §3.e.2 y §3.c.1).",
+        "La base del art. 192.1 es una diferencia de importes legales en `money` («la diferencia entre la cuantía que resulte de la adecuada liquidación del tributo y la que hubiera procedido de acuerdo con los datos declarados»), exacta al céntimo; no se redondea de nuevo.",
+        "La incidencia de la llevanza incorrecta se compara en `decimal` con los umbrales del 10 y del 50 por ciento (ADR 003 §3.a), y el 50 exacto pertenece a la clase grave porque el texto dice «inferior o igual al 50 por ciento».",
+        "La base del art. 193.1 es la cantidad devuelta indebidamente, un importe legal en `money` sin operación alguna."
+      ],
+      "notes": [
+        "Art. 192: la base se publica en una sola salida `sanction_base` con dos ramas —la cuantía de la liquidación cuando no se presentó declaración y la diferencia entre la liquidación adecuada y la que hubiera procedido de los datos declarados—, elegidas con el booleano `declaration_filed`.",
+        "Art. 192 no contiene las letras de retenciones del art. 191.3.c) ni el supuesto del art. 191.4, párrafo segundo: su escala es leve, grave y muy grave con las dos letras de documentos falsos y de llevanza incorrecta, más el medio fraudulento.",
+        "Art. 193: la base es «la cantidad devuelta indebidamente» y la escala repite la del art. 192. La exclusión de la sanción del art. 193 cuando el art. 191.5 ya sanciona la devolución la publica `W6-SAN-03` (`article_193_penalty_excluded`) y no este módulo, para no declarar dos veces el mismo hecho.",
+        "Art. 192.1: la infracción no se comete si la situación «se regularice con arreglo al artículo 27»; el hecho entra como booleano del llamador y se documenta en el módulo, porque el recargo del art. 27 lo modela el Planner de deuda (`W6-LGT-*`)."
+      ],
+      "module_header": "> Module Lgt_penalty_assessment_and_refunds\n> Using Fiscal_types",
+      "catala_metadata": "declaration scope LgtPenaltyIncompleteDeclaration:\n  # Art. 192 LGT: declaraciones o documentos incompletos o incorrectos para practicar liquidaciones.\n  input declaration_filed content boolean\n  input assessment_amount content money\n  input amount_resulting_from_declared_data content money\n  input ocultation_exists content boolean\n  input fraudulent_means_used content boolean\n  input false_or_falsified_documents_used content boolean\n  input incorrect_bookkeeping_incidence_share content decimal\n  internal sanction_base_amount content money\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output minimum_penalty_percentage content decimal\n  output maximum_penalty_percentage content decimal\n\ndeclaration scope LgtPenaltyImproperRefunds:\n  # Art. 193 LGT: obtener indebidamente devoluciones derivadas de la normativa de cada tributo.\n  input refund_obtained_amount content money\n  input ocultation_exists content boolean\n  input fraudulent_means_used content boolean\n  input false_or_falsified_documents_used content boolean\n  input incorrect_bookkeeping_incidence_share content decimal\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output minimum_penalty_percentage content decimal\n  output maximum_penalty_percentage content decimal",
+      "catala_metadata_sha256": "02bc355b62ae52b54d127320a60745d8f373b54aec2291b61e1bde2272b9aa5a"
+    },
+    {
+      "id": "W6-SAN-05",
+      "wave": "6",
+      "batch": "W6-B",
+      "depends_on": [
+        "W6-SAN-02"
+      ],
+      "title": "Solicitud indebida de devoluciones y beneficios y partidas improcedentes (arts. 194 y 195)",
+      "module_name": "Lgt_penalty_improper_requests_and_offsets",
+      "target_file": "src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md",
+      "articles": [
+        "LGT 194",
+        "LGT 195"
+      ],
+      "additional_articles": [
+        "LGT 191",
+        "LGT 192"
+      ],
+      "source_lines": {
+        "solicitar_indebidamente_art_194": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3934-3946",
+        "partidas_improcedentes_art_195": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3948-3960"
+      },
+      "scopes": [
+        "LgtPenaltyImproperRefundRequest",
+        "LgtPenaltyImproperBenefitRequest",
+        "LgtPenaltyImproperItems"
+      ],
+      "boundary_thresholds": [
+        "$300.00",
+        "15 %",
+        "50 %"
+      ],
+      "threshold_articles": {
+        "$300.00": "art. 194.2 «se sancionará con multa pecuniaria fija de 300 euros»",
+        "15 %": "art. 194.1 «multa pecuniaria proporcional del 15 por ciento» y art. 195.2 «del 15 por ciento si se trata de partidas a compensar o deducir en la base imponible»",
+        "50 %": "art. 195.2 «del 50 por ciento si se trata de partidas a deducir en la cuota o de créditos tributarios aparentes»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LgtPenaltyImproperRefundRequest",
+          "name": "infringement_exists",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefundRequest",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefundRequest",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyImproperRefundRequest",
+          "name": "penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyImproperBenefitRequest",
+          "name": "infringement_exists",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyImproperBenefitRequest",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyImproperBenefitRequest",
+          "name": "fixed_penalty_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyImproperItems",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyImproperItems",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyImproperItems",
+          "name": "penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyImproperItems",
+          "name": "later_penalties_deduction_applies",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtPenaltyImproperRefundRequest",
+          "name": "refund_actually_obtained",
+          "type": "boolean",
+          "from": "W6-SAN-04",
+          "from_scope": "LgtPenaltyImproperRefunds",
+          "from_name": "sanction_base",
+          "status": null,
+          "note": "Art. 194.1 exige que la devolución se solicite «sin que las devoluciones se hayan obtenido»: si se obtuvieron, la infracción es la del art. 193 (`W6-SAN-04`). El booleano entra del llamador y el módulo del art. 193 publica la base de la otra rama."
+        },
+        {
+          "scope": "LgtPenaltyImproperBenefitRequest",
+          "name": "other_penalty_under_articles_191_192_195_or_194_one",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 194.2: la infracción solo existe si no procede imponer sanción por los arts. 191, 192, 195 o por el art. 194.1. La concurrencia la resuelve el integrador con las salidas de `W6-SAN-03`, `W6-SAN-04` y de este mismo ticket; el booleano entra del llamador mientras tanto."
+        },
+        {
+          "scope": "LgtPenaltyImproperItems",
+          "name": "improperly_determined_or_credited_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 195.1: «el importe de las cantidades indebidamente determinadas o acreditadas»; en el supuesto del párrafo segundo, el incremento de la renta neta o de las cuotas repercutidas o la minoración de las cantidades o cuotas a deducir, que el llamador aporta ya calculado con esa lectura."
+        }
+      ],
+      "rounding_notes": [
+        "Los porcentajes del art. 194.1 (15 por ciento) y del art. 195.2 (15 y 50 por ciento) se publican como fracciones `decimal`; el importe lo obtiene el consumidor con un único producto (ADR 003 §3.e.2).",
+        "La multa fija del art. 194.2 es el literal `$300.00` del texto: no se prorratea ni se multiplica por nada.",
+        "La deducción del art. 195.3 no se resta aquí: se publica el booleano `later_penalties_deduction_applies` y la resta la hace el integrador cuando exista la sanción ulterior, que aún no se ha impuesto. Restarla ahora exigiría un importe futuro y el texto la limita a «la parte proporcional correspondiente» de esa sanción futura."
+      ],
+      "notes": [
+        "Art. 194.1: la infracción es grave y la base es la cantidad indebidamente solicitada. La salida `infringement_exists` es la conjunción de los dos hechos del precepto (omisión de datos relevantes o inclusión de datos falsos, y que la devolución no se haya obtenido); sin ella el scope devolvería una sanción del 15 por ciento sobre una solicitud que no llegó a producirse.",
+        "Art. 194.2: la multa es fija de 300 euros y la infracción también grave. La cláusula «siempre que ... no proceda imponer al mismo sujeto sanción por alguna de las infracciones previstas en los artículos 191, 192 ó 195 ... o en el primer apartado de este artículo» es una condición positiva del llamador y se modela como tal, no como una negación (AGENTS.md §1.2).",
+        "Art. 195: la clase es grave siempre. El porcentaje depende del tipo de partida y se declara con la enumeración `LgtImproperItemKind`, que distingue las partidas a compensar o deducir en la base (15 por ciento) de las partidas a deducir en la cuota y de los créditos tributarios aparentes (50 por ciento). La enumeración vive en este módulo y no se declara en el del art. 206 bis, que recibe el hecho por un booleano.",
+        "Art. 195.1, párrafo segundo: el supuesto de declaración incorrecta de la renta neta, las cuotas repercutidas, las cantidades o cuotas a deducir o los incentivos fiscales sin falta de ingreso ni devolución indebida no cambia la clase ni el porcentaje; solo cambia la magnitud que se toma como base, y el llamador la aporta en `improperly_determined_or_credited_amount`."
+      ],
+      "module_header": "> Module Lgt_penalty_improper_requests_and_offsets\n> Using Fiscal_types",
+      "catala_metadata": "declaration enumeration LgtImproperItemKind:\n  # Art. 195.2 LGT: partidas a compensar o deducir en la base, partidas a deducir en la cuota y\n  # créditos tributarios aparentes.\n  -- TaxableBaseOffsetOrDeductionItem\n  -- TaxDueDeductionItem\n  -- ApparentTaxCredit\n\ndeclaration scope LgtPenaltyImproperRefundRequest:\n  # Art. 194.1 LGT: solicitar indebidamente devoluciones sin haberlas obtenido.\n  input improperly_requested_refund_amount content money\n  input relevant_data_omitted_or_false_data_included content boolean\n  input refund_actually_obtained content boolean\n  output infringement_exists content boolean\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output penalty_percentage content decimal\n\ndeclaration scope LgtPenaltyImproperBenefitRequest:\n  # Art. 194.2 LGT: solicitar indebidamente beneficios o incentivos fiscales.\n  input relevant_data_omitted_or_false_data_included content boolean\n  input other_penalty_under_articles_191_192_195_or_194_one content boolean\n  output infringement_exists content boolean\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output fixed_penalty_amount content money\n\ndeclaration scope LgtPenaltyImproperItems:\n  # Arts. 195.1 y 195.2 LGT: determinar o acreditar improcedentemente partidas y créditos aparentes.\n  input improper_item_kind content LgtImproperItemKind\n  input improperly_determined_or_credited_amount content money\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output penalty_percentage content decimal\n  output later_penalties_deduction_applies content boolean",
+      "catala_metadata_sha256": "f3d2be2a3061c0588d945c084f85bfdbeff10af0fffca01e6ec2845c04b79897"
+    },
+    {
+      "id": "W6-SAN-06",
+      "wave": "6",
+      "batch": "W6-B",
+      "depends_on": [
+        "W6-SAN-02"
+      ],
+      "title": "Infracción en supuestos de conflicto en la aplicación de la norma tributaria (art. 206 bis)",
+      "module_name": "Lgt_penalty_norm_conflict",
+      "target_file": "src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md",
+      "articles": [
+        "LGT 206 bis"
+      ],
+      "additional_articles": [
+        "LGT 15",
+        "LGT 188"
+      ],
+      "source_lines": {
+        "conflicto_sancion_art_206_bis": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:4318-4352",
+        "conflicto_art_15": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:398-412"
+      },
+      "scopes": [
+        "LgtPenaltyNormConflict"
+      ],
+      "boundary_thresholds": [
+        "15 %",
+        "50 %"
+      ],
+      "threshold_articles": {
+        "15 %": "art. 206 bis.4.c) «multa pecuniaria proporcional del 15 % de la cantidad indebidamente solicitada» y 4.d) «del 15 % ... partidas a compensar o deducir en la base imponible»",
+        "50 %": "art. 206 bis.4.a) y b) «del 50 % de la cuantía no ingresada» y «del 50 % la cantidad devuelta indebidamente», y 4.d) «del 50 % si se trata de partidas a deducir en la cuota o de créditos tributarios aparentes»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "infringement_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass"
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "sanction_base",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "incompatible_with_articles_191_193_194_195_penalties",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "article_188_reductions_apply",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "regularisation_under_article_15",
+          "type": "boolean",
+          "from": "W6-SAN-01",
+          "from_scope": "LgtNormConflictApplication",
+          "from_name": "conflict_in_norm_application_declared",
+          "status": null,
+          "note": "Art. 206 bis.1: la infracción exige que la regularización «se hubiese efectuado mediante la aplicación de lo dispuesto en el artículo 15». La declaración de conflicto la publica `Lgt_qualification_abuse_and_simulation` (W6-SAN-01)."
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "substantially_identical_case_to_administrative_criterion",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 206 bis.2: la infracción existe «exclusivamente cuando se acredite la existencia de igualdad sustancial entre el caso objeto de regularización y aquel o aquellos otros supuestos en los que se hubiera establecido criterio administrativo». Hecho del llamador: la LGT fijada no contiene el criterio publicado, que se aprueba por la vía del art. 15.2."
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "administrative_criterion_published_before_filing_deadline",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 206 bis.2: el criterio administrativo ha de ser «hecho público para general conocimiento antes del inicio del plazo para la presentación de la correspondiente declaración o autoliquidación». La fecha del plazo es del Planner de deuda (`W6-LGT-*`); aquí entra el hecho ya contrastado."
+        },
+        {
+          "scope": "LgtPenaltyNormConflict",
+          "name": "amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Cuantía de la situación del art. 206 bis.1, letras a) a d): la cantidad no ingresada, la devuelta indebidamente, la indebidamente solicitada o la improcedentemente determinada o acreditada, según el constructor de `LgtConflictPenaltySituation`."
+        }
+      ],
+      "rounding_notes": [
+        "Los porcentajes del art. 206 bis.4 (50, 50, 15 y 15 o 50 por ciento) se publican como fracciones `decimal`; el importe lo obtiene el consumidor con un único producto `money * decimal` (ADR 003 §3.c.1 y §3.e.2).",
+        "La base de la sanción es exactamente la magnitud que nombra cada letra del apartado 1, sin prorrateo ni suma: es un importe legal en `money` y no se redondea de nuevo.",
+        "La reducción del art. 188 (art. 206 bis.6) no se aplica aquí: `article_188_reductions_apply` publica que procede y la calcula `W6-SAN-07`."
+      ],
+      "notes": [
+        "Art. 206 bis.1: el hecho típico es el incumplimiento de obligaciones tributarias mediante actos o negocios regularizados por el art. 15 y con una de las cuatro situaciones de las letras a) a d). La situación entra como constructor de `LgtConflictPenaltySituation`, que se declara en este módulo y no duplica la enumeración de partidas del art. 195.",
+        "Art. 206 bis.2: la exigencia de igualdad sustancial con un criterio administrativo publicado antes del plazo de presentación es un requisito del tipo, no una excusa: sin los dos hechos la infracción no existe. `regularisation_requirements_met` es `internal` para que el auditor vea la conjunción y la salida publicada sea una sola.",
+        "Art. 206 bis.3: la infracción es grave siempre; la clase se publica con el constructor `Serious` de `LgtInfringementClass`.",
+        "Art. 206 bis.4.d): el porcentaje depende de si las partidas improcedentes son «a compensar o deducir en la base imponible» (15 por ciento) o «a deducir en la cuota o créditos tributarios aparentes» (50 por ciento). El hecho entra como booleano `improper_items_relate_to_taxable_base` para no importar la enumeración de partidas del art. 195 desde un módulo de la misma tanda.",
+        "Art. 206 bis.5: las infracciones y sanciones del artículo son incompatibles con las de los arts. 191, 193, 194 y 195. Se publica como salida booleana constante: el texto no admite acumulación. La incompatibilidad con el art. 192 no se declara porque el precepto no la nombra, y el módulo no la extiende (art. 14: prohibición de la analogía).",
+        "Art. 206 bis.6: «resultará de aplicación lo dispuesto en el artículo 188». `article_188_reductions_apply` es la salida que encadena con `W6-SAN-07`.",
+        "La infracción del art. 206 bis no se suma a la del art. 191 en las regularizaciones por conflicto: cuando concurre, la sanción es la suya y la del precepto tipificador queda desplazada. El módulo no elige por su cuenta entre las dos; publica la incompatibilidad y el integrador aplica la del 206 bis."
+      ],
+      "module_header": "> Module Lgt_penalty_norm_conflict\n> Using Fiscal_types",
+      "catala_metadata": "declaration enumeration LgtConflictPenaltySituation:\n  # Art. 206 bis.1 LGT, letras a) a d).\n  -- FailureToPay\n  -- ImproperRefundObtained\n  -- ImproperRefundRequested\n  -- ImproperItemsDetermined\n\ndeclaration scope LgtPenaltyNormConflict:\n  # Art. 206 bis LGT: infracción en supuestos de conflicto en la aplicación de la norma tributaria.\n  input regularisation_under_article_15 content boolean\n  input situation content LgtConflictPenaltySituation\n  input substantially_identical_case_to_administrative_criterion content boolean\n  input administrative_criterion_published_before_filing_deadline content boolean\n  input amount content money\n  input improper_items_relate_to_taxable_base content boolean\n  internal regularisation_requirements_met content boolean\n  output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass\n  output sanction_base content money\n  output penalty_percentage content decimal\n  output incompatible_with_articles_191_193_194_195_penalties content boolean\n  output article_188_reductions_apply content boolean",
+      "catala_metadata_sha256": "70d3b342d32e7652c9aa71da1146c881f25f7ff54105966025d1e92d09be9ed7"
+    },
+    {
+      "id": "W6-SAN-07",
+      "wave": "6",
+      "batch": "W6-B",
+      "depends_on": [
+        "W6-SAN-02"
+      ],
+      "title": "Graduación de las sanciones y reducciones (arts. 187 y 188)",
+      "module_name": "Lgt_penalty_gradation_and_reductions",
+      "target_file": "src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_gradation_and_reductions.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md",
+      "articles": [
+        "LGT 187",
+        "LGT 188"
+      ],
+      "additional_articles": [
+        "LGT 62",
+        "LGT 155",
+        "LGT 201"
+      ],
+      "source_lines": {
+        "graduacion_art_187": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3698-3748",
+        "reducciones_art_188": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3750-3782"
+      },
+      "scopes": [
+        "LgtPenaltyGradation",
+        "LgtPenaltyReduction"
+      ],
+      "boundary_thresholds": [
+        "10 %",
+        "20 %",
+        "25 %",
+        "50 %",
+        "75 %",
+        "5 puntos porcentuales",
+        "15 puntos porcentuales",
+        "25 puntos porcentuales",
+        "30 %",
+        "40 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "10 %": "art. 187.1.b) «Cuando el perjuicio económico sea superior al 10 por ciento e inferior o igual al 25 por ciento»",
+        "20 %": "art. 187.1.c) «cuando dicho incumplimiento afecte a más del 20 por ciento del importe de las operaciones sujetas al deber de facturación»",
+        "25 %": "art. 187.1.b) «superior al 25 por ciento e inferior o igual al 50 por ciento»",
+        "50 %": "art. 187.1.b) «superior al 50 por ciento e inferior o igual al 75 por ciento»",
+        "75 %": "art. 187.1.b) «Cuando el perjuicio económico sea superior al 75 por ciento»",
+        "5 puntos porcentuales": "art. 187.1.a) «Cuando el sujeto infractor hubiera sido sancionado por una infracción leve, el incremento será de cinco puntos porcentuales»",
+        "15 puntos porcentuales": "art. 187.1.a) «Cuando el sujeto infractor hubiera sido sancionado por una infracción grave, el incremento será de 15 puntos porcentuales»",
+        "25 puntos porcentuales": "art. 187.1.a) «Cuando el sujeto infractor hubiera sido sancionado por una infracción muy grave, el incremento será de 25 puntos porcentuales»",
+        "30 %": "art. 188.1.b) «Un 30 por ciento en los supuestos de conformidad»",
+        "40 %": "art. 188.3 «se reducirá en el 40 por ciento si concurren las siguientes circunstancias»",
+        "65 %": "art. 188.1.a) «Un 65 por ciento en los supuestos de actas con acuerdo previstos en el artículo 155»"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "total_amount_that_should_have_been_paid",
+        "operations_subject_to_invoicing_duty_amount"
+      ],
+      "produces": [
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "repetition_criterion_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "economic_damage_percentage",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "invoicing_breach_is_substantial",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "reduction_criterion_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "graded_minimum_penalty_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyReduction",
+          "name": "first_reduction_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyReduction",
+          "name": "amount_after_first_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "LgtPenaltyReduction",
+          "name": "prompt_payment_reduction_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtPenaltyReduction",
+          "name": "reduced_sanction_amount",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "minimum_penalty_percentage",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Mínimo de la clase de la infracción, del precepto tipificador (50 por ciento en la leve, 50 en la grave y 100 en la muy grave; 15 en los arts. 194.1 y 195.2 en la base). Lo publican `W6-SAN-03` a `W6-SAN-06`; entra como `decimal` para no encadenar dos productos sobre `money`."
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "prior_sanction_class",
+          "type": "Lgt_penalty_common_rules.LgtInfringementClass",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 187.1.a): la comisión repetida exige que el sujeto «hubiera sido sancionado por una infracción de la misma naturaleza ... en virtud de resolución firme en vía administrativa dentro de los cuatro años anteriores». La clase anterior la aporta el llamador; la enumeración se importa de `Lgt_penalty_common_rules`."
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "sanction_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 187.1.b) 1.º: numerador del perjuicio económico. Es la base de la sanción del precepto tipificador."
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "total_amount_that_should_have_been_paid",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 187.1.b) 2.º: «la cuantía total que hubiera debido ingresarse en la autoliquidación o por la adecuada declaración del tributo o el importe de la devolución inicialmente obtenida». La aporta el módulo del tributo y el llamador elige la rama aplicable."
+        },
+        {
+          "scope": "LgtPenaltyGradation",
+          "name": "administration_cannot_know_invoicing_amount",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 187.1.c), segunda rama: el incumplimiento es sustancial «cuando, como consecuencia de dicho incumplimiento, la Administración tributaria no pueda conocer el importe de las operaciones sujetas al deber de facturación». Hecho del llamador."
+        },
+        {
+          "scope": "LgtPenaltyReduction",
+          "name": "sanction_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Importe de la sanción ya graduada, que resulta de aplicar el porcentaje del precepto tipificador sobre la base. Lo calcula el integrador con las salidas de `W6-SAN-03` a `W6-SAN-06`."
+        },
+        {
+          "scope": "LgtPenaltyReduction",
+          "name": "prompt_payment_without_appeal",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": null,
+          "note": "Art. 188.3.a) y b): el ingreso total en el plazo del art. 62.2 y la ausencia de recurso o reclamación. El plazo y el aplazamiento con aval son del Planner de deuda (`docs/wave6_backlog/lgt_deuda.json`, `W6-LGT-*`); aquí entra el cumplimiento ya acreditado."
+        }
+      ],
+      "rounding_notes": [
+        "Los incrementos de puntos porcentuales del art. 187.1.a) y b) se componen en `decimal` sobre el mínimo de la clase: `graded_minimum_penalty_percentage` es una fracción en [0, 1] y no se convierte a `money` (ADR 003 §3.e.2).",
+        "El perjuicio económico del art. 187.1.b) y la incidencia de la facturación del art. 187.1.c) son cocientes: se calculan y se comparan en `decimal` (ADR 003 §3.a y §3.c.1). Con denominador cero el cociente es `Absent` (`economic_damage_percentage` es `optional of decimal`) y el criterio no se aplica, en lugar de valer `0.0` (ADR 003 §3.e.4).",
+        "Cada reducción del art. 188 se aplica con un solo producto sobre `money` y un solo redondeo al céntimo. El importe tras la reducción del apartado 1 es un importe legal que el propio texto nombra («el importe de la sanción que deba ingresarse ... una vez aplicada ... la reducción por conformidad»), de modo que publicarlo como `money` intermedio es legítimo (ADR 003 §3.c.2) y evita encadenar dos productos en una sola expresión.",
+        "El porcentaje de reducción se compone en `decimal` (`0.65`, `0.30`, `0.40`) y se aplica como complemento: `sanction_amount * (1.0 - 0.65)` o, tras la conformidad, `amount_after_first_reduction * (1.0 - 0.40)`.",
+        "El perjuicio económico y la incidencia de la facturación se comparan con `>` en los cuatro tramos y en el 20 por ciento, porque el texto dice «superior al 10 por ciento», «superior al 25», «superior al 50», «superior al 75» y «más del 20 por ciento»; los cierres «inferior o igual al 25 / 50 / 75» usan `<=` (ADR 003 §1.1). El perjuicio de exactamente el 10 por ciento no incrementa la sanción."
+      ],
+      "notes": [
+        "Art. 187.1.a): la comisión repetida exige dos hechos —sanción firme en vía administrativa dentro de los cuatro años anteriores y de la misma naturaleza— y la clase de la sanción anterior. La «misma naturaleza» se entiende, por el párrafo segundo de la letra a), referida al mismo artículo del capítulo III, con la excepción de que los arts. 191, 192 y 193 se consideran todos de la misma naturaleza: entra como booleano `prior_infringement_same_nature`.",
+        "Art. 187.1.b): los cuatro tramos (10 a 25, 25 a 50, 50 a 75 y más de 75 por ciento) no cubren el perjuicio igual o inferior al 10 por ciento, que no incrementa la sanción. Los cierres son los del texto: `<=` en 25, 50 y 75.",
+        "Art. 187.1.c): el incumplimiento sustancial de la obligación de facturación tiene dos ramas alternativas —más del 20 por ciento del importe de las operaciones sujetas o imposibilidad de la Administración de conocer ese importe—; el apartado 4 del art. 201 sustituye el denominador por los documentos de circulación, y ese caso queda citado y fuera de alcance porque el art. 201 no está en esta oleada.",
+        "Art. 187.1.d): el acuerdo o la conformidad no incrementan el mínimo: reducen la sanción conforme al art. 188. `reduction_criterion_applies` publica la concurrencia y `LgtPenaltyReduction` aplica los porcentajes. La conformidad tácita de los procedimientos de verificación de datos y comprobación limitada (salvo que se requiera conformidad expresa) entra como hecho del llamador.",
+        "Art. 187.2: los criterios son aplicables simultáneamente, de modo que los tres incrementos se suman en `decimal` sobre el mínimo. El módulo no impone un orden ni un tope.",
+        "Art. 188.1: los dos porcentajes del apartado 1 son alternativos entre sí (actas con acuerdo o conformidad) y se aplican a las sanciones de los arts. 191 a 197; el módulo no exige un procedimiento concreto, solo el hecho.",
+        "Art. 188.3: la reducción por pronto pago es del 40 por ciento, no del 25, y se aplica después de la reducción por conformidad y no a las sanciones de las actas con acuerdo. La instrucción con que arrancó este Planner citaba la redacción anterior a la Ley 11/2021 (50 por ciento por actas con acuerdo y 25 por ciento por pronto pago); el texto fijado en `sources/` manda y es el que se modela (ADR 019 §1).",
+        "Art. 188.2 y 188.4: la exigencia del importe de la reducción practicada cuando se recurre y la innecesariedad de recurso independiente son consecuencias de procedimiento: se documentan en el módulo y no son salidas."
+      ],
+      "module_header": "> Module Lgt_penalty_gradation_and_reductions\n> Using Fiscal_types",
+      "catala_metadata": "declaration scope LgtPenaltyGradation:\n  # Art. 187.1 LGT: comisión repetida, perjuicio económico, incumplimiento sustancial de la\n  # obligación de facturación y acuerdo o conformidad.\n  input minimum_penalty_percentage content decimal\n  input prior_sanction_within_four_years content boolean\n  input prior_sanction_class content Lgt_penalty_common_rules.LgtInfringementClass\n  input prior_infringement_same_nature content boolean\n  input sanction_base content money\n  input total_amount_that_should_have_been_paid content money\n  input operations_subject_to_invoicing_duty_amount content money\n  input invoicing_breach_affected_amount content money\n  input administration_cannot_know_invoicing_amount content boolean\n  input agreement_with_tax_administration content boolean\n  input conformity_of_the_interested_party content boolean\n  internal repetition_increase content decimal\n  internal economic_damage_share content optional of decimal\n  internal economic_damage_increase content decimal\n  internal invoicing_breach_share content optional of decimal\n  internal invoicing_increase content decimal\n  output repetition_criterion_applies content boolean\n  output economic_damage_percentage content optional of decimal\n  output invoicing_breach_is_substantial content boolean\n  output reduction_criterion_applies content boolean\n  output graded_minimum_penalty_percentage content decimal\n\ndeclaration scope LgtPenaltyReduction:\n  # Art. 188.1 y 188.3 LGT: reducciones por actas con acuerdo, por conformidad y por pronto pago.\n  input sanction_amount content money\n  input agreement_with_tax_administration content boolean\n  input conformity_of_the_interested_party content boolean\n  input prompt_payment_without_appeal content boolean\n  output first_reduction_percentage content decimal\n  output amount_after_first_reduction content money\n  output prompt_payment_reduction_percentage content decimal\n  output reduced_sanction_amount content money",
+      "catala_metadata_sha256": "3a266077acc00553112c5f3fa5e422bb0cba8c0558e97881f515b99632a0a38d"
+    }
+  ]
+}
