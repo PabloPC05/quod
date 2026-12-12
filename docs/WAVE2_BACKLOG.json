@@ -24005,6 +24005,70 @@
       "catala_metadata": "declaration scope BizkaiaCapitalGainOrLoss:\n  # Art. 44.1.a) y art. 45: importe real de adquisición y de transmisión, gastos y tributos\n  # inherentes (excluidos los intereses) y amortizaciones, computando la amortización mínima.\n  input real_acquisition_amount content money\n  input acquisition_expenses_and_taxes content money\n  input improvements_and_investments content money\n  input accumulated_depreciation content money\n  input real_transmission_amount content money\n  input transmission_expenses_and_taxes content money\n  input normal_market_value content money\n  # Art. 45.2: coeficientes de actualización aprobados reglamentariamente, por año.\n  input updating_coefficient_for_acquisition content decimal\n  input updating_coefficient_for_depreciation content decimal\n  # Art. 46: los valores de las transmisiones lucrativas son los del Impuesto sobre Sucesiones\n  # y Donaciones, que el llamador aporta ya calculados.\n  input lucrative_acquisition_value content money\n  output acquisition_value content money\n  output transmission_value content money\n  output capital_gain_or_loss content money",
       "catala_metadata_sha256": "994dcaf9f14b1a0f75c7b7d22d374fed86fa95ce3c78fb665263e0c24f1c0de2",
       "module_header": "> Module Bizkaia_capital_gains\n> Using Fiscal_types"
+    },
+    {
+      "id": "W2-BI-13",
+      "batch": "W2-B",
+      "depends_on": [],
+      "module_name": "Bizkaia_social_security_reductions",
+      "title": "Reducciones por aportaciones y contribuciones a sistemas de previsión social (arts. 70, 71 y 72)",
+      "articles": [
+        "Bizkaia 70",
+        "Bizkaia 71",
+        "Bizkaia 72"
+      ],
+      "source_lines": {
+        "sistemas_70": "sources/ccaa/2026/bizkaia/NF-13-2013.md:1991-2085",
+        "limites_71": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2087-2119",
+        "discapacidad_72": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2121-2151"
+      },
+      "scopes": [
+        "BizkaiaSocialSecurityReduction"
+      ],
+      "boundary_thresholds": [
+        "$5,000.00",
+        "$8,000.00",
+        "$4,000.00",
+        "$10,000.00",
+        "$24,250.00"
+      ],
+      "fixed_amounts": [
+        "$5,000.00",
+        "$8,000.00",
+        "$4,000.00",
+        "$10,000.00",
+        "$24,250.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_social_security_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_social_security_reductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "BizkaiaSocialSecurityReduction",
+          "name": "social_security_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "BizkaiaSocialSecurityReduction",
+          "name": "disabled_person_reduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "notes": [
+        "Art. 71.1: 5.000 euros (letra a), 8.000 (letra b), 4.000 (letra c) y límite conjunto de 10.000 (letra d) «con preferencia para las realizadas a sistemas de empleo». El orden de aplicación de los límites lo fija el art. 71.4 y el scope lo reproduce.",
+        "Art. 72: 8.000 euros por persona aportante y 24.250 euros para la propia persona con discapacidad, con un límite conjunto de 24.250 euros por beneficiario. El conjunto lo agota la persona con discapacidad, no el aportante: es un tope con `scope: contribuyente` y se declara en `global_caps`.",
+        "Los límites del art. 71.1 y del art. 72 son individuales por partícipe (art. 71.2 y art. 99.c): no se multiplican ni se reparten en tributación conjunta."
+      ],
+      "ccaa": "bizkaia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "catala_metadata": "declaration scope BizkaiaSocialSecurityReduction:\n  # Art. 70.1: aportaciones y contribuciones a sistemas de previsión social, incluidos los\n  # sistemas de empleo y los constituidos a favor de personas con discapacidad (art. 72).\n  input individual_contributions content money\n  input employer_contributions content money\n  input self_employed_employment_system_contributions content money\n  input spouse_contributions content money\n  # Art. 71.3: excesos de ejercicios anteriores pendientes de reducir.\n  input prior_years_excess content money\n  # Art. 72.1: aportaciones a favor de personas con discapacidad y aportaciones propias.\n  input disability_system_contributions_by_third_parties content money\n  input disability_system_own_contributions content money\n  internal joint_limit_available content money\n  output social_security_reduction content money\n  output disabled_person_reduction content money",
+      "catala_metadata_sha256": "782e38e70878f0e1e26a51f832dc6081b6268185d666064cf647edb7877570d1",
+      "module_header": "> Module Bizkaia_social_security_reductions\n> Using Fiscal_types"
     }
   ]
 }
