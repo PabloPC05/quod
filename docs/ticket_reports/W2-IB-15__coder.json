@@ -87,47 +87,48 @@
       "needs_adr": false
     },
     {
+      "article": "LIRPF 77.2 y LIRPF 77.1.a)",
+      "summary": "`scripts/check_boundaries.py` sale en rojo en este checkout por un ticket que no es este: «docs/WAVE2_BACKLOG.json:W2-LR-15: sin evidencia de las clases de entrada empty_and_singleton_list (una lista [] y otra de un solo elemento [ … ] sin ;) en src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md». El resumen es 175/175 tickets con las tres fronteras cubiertas y 212/213 con sus clases de entrada: el único hueco es W2-LR-15, cuyo fichero de tests no contiene ninguna lista. W2-IB-15 no está en `docs/WAVE2_BACKLOG.json` (solo está fusionado W2-IB-11), pero evaluado con la lógica del propio script contra `docs/wave2_backlog/illes_balears.json` da las tres fronteras de `$0` (`$0` y `$0.01`) y sus dos clases (`negative_money` y `empty_and_singleton_list`) cubiertas, sin avisos. Corregirlo exige que el Coder de W2-LR-15 añada un caso con `[]` y otro con una lista de un solo importe a su fichero, o que el Integrador lo haga al fusionar la tanda: `verify-scope` de este rol prohíbe tocar ese fichero.",
+      "severity": "alta",
+      "needs_adr": false
+    },
+    {
       "article": "LIRPF 68.2 a 68.5 y LIRPF 77.1.a)",
-      "summary": "`check_contracts.py` falla con dos errores que no son de este ticket: `W2-IB-11` (`src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md:237`) consume `TaxableBases.savings_tax_base` de `W1-14` como si fuera un `output`, y en `TaxableBases` es un `input` que W1-14 no lista en su `produces`. Ya está en `main` antes de este ticket; queda registrado para que el Integrador lo corrija al fusionar la tanda y no lo atribuya a W2-IB-15.",
+      "summary": "`scripts/check_contracts.py` falla con tres errores que no son de este ticket y ninguno lo nombra: dos de W2-AR-06 (`aragon_rural_housing_deductions.catala_en.md:104-105`, datos del art. 110-7.1 sin productor) y uno de W2-EX-05 (`extremadura_primary_housing_deductions.catala_en.md:181`), más un consumo de W2-LR-15 del productor de W2-LR-14 («congelado pero aún no integrado»). Están en `main` antes de este ticket; quedan registrados para que el Integrador los corrija al fusionar la tanda y no los atribuya a W2-IB-15. El intento anterior anotó aquí dos errores de W2-IB-11 que ya no aparecen en el árbol actual.",
       "severity": "media",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md' → typecheck global en verde (solo avisos de otros módulos) y 16/16 casos del módulo al intérprete; duración de pared, incluida la espera de plaza de `clerk_slot.sh`",
       "status": "ok",
-      "duration_seconds": 25.09
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 219.25
+      "duration_seconds": 285.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md",
       "status": "ok",
-      "duration_seconds": 3.39
+      "duration_seconds": 1.36
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 29.78
+      "duration_seconds": 14.04
     },
     {
-      "command": "python3 scripts/check_contracts.py → rc=1, sin ningún error ni aviso de W2-IB-15: los dos únicos errores son de W2-IB-11 (`src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md:237` consume `TaxableBases.savings_tax_base` de W1-14 como si fuera un `output`), y ya están en `main` antes de este ticket: con los dos ficheros de W2-IB-15 apartados por `git stash` el script devuelve los mismos dos errores",
+      "command": "python3 scripts/check_boundaries.py → rc=1; el único error es de W2-LR-15 (su fichero de tests no tiene ninguna lista), no de W2-IB-15, que no está en el backlog fusionado; evaluado con las funciones del propio script contra docs/wave2_backlog/illes_balears.json, W2-IB-15 devuelve las fronteras de `$0` ($0.00 y $0.01) y sus dos clases de entrada cubiertas, sin avisos",
       "status": "skipped",
-      "duration_seconds": 3.87
+      "duration_seconds": 0.44
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 2.47
+      "command": "python3 scripts/check_contracts.py → rc=1, sin ningún error ni aviso de W2-IB-15: los errores son de W2-AR-06 (dos), W2-EX-05 (uno) y un productor de W2-LR-14 que W2-LR-15 consume y aún no está integrado",
+      "status": "skipped",
+      "duration_seconds": 0.55
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-15 --role coder",
       "status": "ok",
-      "duration_seconds": 1.12
+      "duration_seconds": 0.18
     }
   ]
 }
