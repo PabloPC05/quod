@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 268 |
-| Scopes | 562 |
+| Scopes | 563 |
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5452 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5478 |
 
 ## 1. Resumen por módulo
 
@@ -201,7 +201,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` | 3 | 0 | 0 | — |
 | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Galicia_scale` |
 | `BalearicIslands_birth_and_adoption_deductions` | `src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
-| `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `BalearicIslands_company_investment_deduction` | `src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `BalearicIslands_cultural_and_research_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `BalearicIslands_disability_and_ela_deductions` | `src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
@@ -4018,6 +4018,13 @@ Dependencias: `Fiscal_types`
 
 #### Scopes
 
+**`BalearicIslandsChildcareDeduction`**
+
+- entradas: `accrual_date` (date), `care_employee_registered_with_social_security` (boolean), `childcare_expenses` (money), `days_under_six` (integer), `disability_level` (Fiscal_types.DisabilityLevel), `entitled_to_disability_allowance` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `large_family_general_or_single_parent_category` (boolean), `large_family_special_category` (boolean), `paid_by_means_other_than_cash` (boolean), `period_days` (integer), `savings_tax_base` (money), `self_employment_days_in_period` (integer), `taxpayer_birth_date` (date), `taxpayer_works_for_third_parties_or_self_employed` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `deduction_amount` (decimal), `deduction_rate` (decimal), `enhanced_rate_applies` (boolean), `income_limit` (decimal), `income_limit_met` (boolean), `maximum_deduction` (decimal), `requirements_met` (boolean), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
 **`BalearicIslandsElderlyOrDisabledCareDeduction`**
 
 - entradas: `care_expenses` (money), `care_recipients` (list of BalearicIslandsCareRecipient), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money)
@@ -6436,6 +6443,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `BalearicIslandsBirthDeduction` | scope | `BalearicIslands_birth_and_adoption_deductions` | `src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md` |
 | `BalearicIslandsCareRecipient` | structure | `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` |
 | `BalearicIslandsCatalanLanguageDonationsDeduction` | scope | `BalearicIslands_language_and_third_sector_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md` |
+| `BalearicIslandsChildcareDeduction` | scope | `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` |
 | `BalearicIslandsCivilProtectionEmergencyAidDeduction` | scope | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` |
 | `BalearicIslandsCompanyInvestment` | structure | `BalearicIslands_company_investment_deduction` | `src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md` |
 | `BalearicIslandsCompanyInvestmentDeduction` | scope | `BalearicIslands_company_investment_deduction` | `src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md` |
