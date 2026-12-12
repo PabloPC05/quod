@@ -1,0 +1,129 @@
+{
+  "ticket_id": "W4-SS-01",
+  "role": "coder",
+  "module": "Ss_general_regime_contribution_base",
+  "thresholds_verified": [
+    "$0",
+    "12 meses",
+    "un sexto",
+    "tope máximo de la base de cotización (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "147.1",
+      "summary": "La base mensual es `Money.max` de la remuneración devengada y la efectivamente percibida («o la que efectivamente perciba de ser esta superior»), y no una alternativa condicional, para que el caso en que ambas coinciden no quede sin regla. Las dos magnitudes se acotan en `$0` porque un importe negativo es un dato fuera de dominio del llamador (ADR 003 §4.1 y §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "147.1, párrafo segundo",
+      "summary": "Las percepciones de vencimiento superior al mensual se suman y se dividen por doce en `decimal`, y la conversión a `money` es única: prohibido dividir `money` entre 12 (ADR 003 §3.c.1 y §3.c.3). Un test fija que la suma va antes de la división —(1.000,00 + 1,00) / 12 = 83,42 y no 83,33 + 0,08 = 83,41— para que ningún redondeo intermedio pase inadvertido.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2",
+      "summary": "Las cinco letras se modelan como la enumeración `SsContributionBaseExclusion` y el scope resta los importes que aporta el llamador, cada sumando acotado en `$0` por separado (ADR 003 §4.1). Las cuantías exentas de las letras a) a c) no se calculan: remiten a la norma sectorial, al convenio colectivo y al Estatuto de los Trabajadores, que no están en `sources/`, y entran como importe ya depurado del llamador (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "147.2.e) con el art. 19.4",
+      "summary": "Las horas extraordinarias se publican en dos magnitudes separadas —`monthly_computable_remuneration` sin ellas y `overtime_remuneration` con ellas—, porque el precepto describe dos bases legales («salvo para la cotización por accidentes de trabajo y enfermedades profesionales») y no una base con una excepción; `W4-SS-02` decide por contingencia con `applies_to_overtime_remuneration`. Modelarlo con una condición negativa sería el atajo que `AGENTS.md` §1.2 prohíbe y daría un `Conflict` con un tipo que pidiera las dos cosas.",
+      "adr": "016"
+    },
+    {
+      "article": "148.1 y 148.2",
+      "summary": "El tope máximo entra como parámetro del llamador porque lo fija cada año la Ley de Presupuestos Generales del Estado, que no está en `sources/`. Se aplica después del tope mínimo, es único para todas las actividades, categorías profesionales y contingencias y vale igualmente en pluriempleo. Ambas cotas son importes que se pagan: se comparan y se devuelven en `money` sin redondeo añadido (ADR 003 §3.b).",
+      "adr": "003"
+    },
+    {
+      "article": "148.3 con el art. 19.2",
+      "summary": "La regla general del tope mínimo es la fórmula del art. 19.2 —salario mínimo interprofesional «incrementado en un sexto»— y la cuantía que fije la LPGE es la excepción («salvo disposición expresa en contrario»), encadenada con `label`/`exception` y no hermana (ADR 003 §4.3). La cuantía de la LPGE sustituye a la fórmula y no se maximiza con ella, que es lo que el texto dice: hay un test en que la cuantía legal queda por debajo de la fórmula y prevalece.",
+      "adr": "003"
+    },
+    {
+      "article": "19.2",
+      "summary": "El incremento de un sexto se aplica como un único producto `money * decimal` con el factor 7/6 compuesto en `decimal`, de modo que el resultado se redondea al céntimo una sola vez (ADR 003 §3.c.1 y §3.d). Los tests fijan el sexto exacto (900,00 → 1.050,00), el cociente con fracción (1.000,00 → 1.166,67) y los dos salarios que dejan el resultado a un céntimo de cada lado.",
+      "adr": "003"
+    },
+    {
+      "article": "147.1, párrafos tercero y cuarto",
+      "summary": "La liquidación complementaria de vacaciones devengadas y no disfrutadas se calcula «sin prorrateo alguno» como un solo producto en `decimal` con conversión única a `money`, y se acota en el tope máximo del «mes o meses que resulten afectados», que es un producto del tope mensual por los meses afectados. El párrafo cuarto (normas generales de cotización cuando la remuneración debe incluir la parte proporcional de las vacaciones) no es un supuesto de este scope: quien lo invoca no llama a la liquidación, y así no hay dos definiciones del mismo campo ni `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "147.3, 147.4 y 148.4",
+      "summary": "No se modelan: el art. 147.3 impone una obligación de comunicación a la Tesorería General que no cuantifica la base, y los arts. 147.4 y 148.4 son facultades del Ministerio (cómputo de las horas extraordinarias y adecuación de topes por días u horas) que entran como hechos del llamador. Tampoco los arts. 149 a 153, que son cotización adicional o de supuestos especiales.",
+      "adr": null
+    },
+    {
+      "article": "147 y 148",
+      "summary": "Ningún divisor puede ser cero y ninguno lo es: el prorrateo divide por el doce literal del art. 147.1, párrafo segundo, y los meses afectados de la liquidación de vacaciones solo multiplican. Por eso `zero_divisor_fields` está vacío en el ticket y la clase `zero_divisor` no se declara.",
+      "adr": "003"
+    },
+    {
+      "article": "147 y 148",
+      "summary": "Los `internal` del contrato congelado se calculan todos y no se puede fijar ninguno desde un test (Catala no lo permite): los casos de frontera fijan las salidas, que arrastran las magnitudes internas. `one_sixth_increase_factor` se usa en `wage_increased_by_one_sixth` y `typecheck` no emite ningún aviso de variable sin usar sobre este módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "19.2",
+      "summary": "La rama de la excepción necesita dos veces el contenido del `optional` `minimum_base_fixed_by_the_budget_law`: una para la condición y otra para la consecuencia, porque Catala no liga el contenido de un `Present` en `under condition`/`consequence` y la spec congelada no declara ningún `internal` libre donde guardarlo. La condición reutiliza la salida `budget_law_minimum_base_applies`, pero la consecuencia repite el `match`. Si el Planner prefiere una sola expresión, hace falta un `internal budget_law_minimum_base content money` en la `catala-metadata`; no la he tocado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "147.2.c)",
+      "summary": "El módulo resta el importe que llega en `excluded_remunerations` sin comprobar que no exceda la cuantía exenta legal: la de la norma sectorial o el convenio colectivo para fallecimiento, traslados y suspensiones, y la del Estatuto de los Trabajadores para el despido, que no están en `sources/` (ADR 003 §4.2). Es una precondición documentada del llamador; si el Auditor quiere que el módulo acote el exceso, hace falta una entrada nueva en la spec congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "148.3",
+      "summary": "El art. 148.3 no dice qué ocurre si la cuantía del tope máximo de la LPGE quedara por debajo del tope mínimo: el scope aplica primero el mínimo y después el máximo, de modo que prevalece el máximo por ser la última cota del texto. Es un supuesto fuera de dominio del llamador (la LPGE no lo produce) y no se documenta con una excepción para no inventar una prelación que la ley no fija.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 206
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_general_regime_contribution_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.78
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.11
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.03
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.08
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.23
+    }
+  ]
+}
