@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W4-IS-02",
+  "role": "coder",
+  "module": "Lis_provisions",
+  "thresholds_verified": [
+    "$0.00",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14.1",
+      "summary": "La provisión del art. 14.1 no es deducible en el período de la dotación: el párrafo segundo aplaza la deducción al período en que se abonen las prestaciones, y el scope califica el gasto del período. `PensionPlanContingencyProvision` es, por eso, siempre no deducible aquí, aunque el llamador afirme los requisitos del art. 14.2.",
+      "adr": "023"
+    },
+    {
+      "article": "14.2",
+      "summary": "`LongTermEmployeeBenefit` es deducible si y solo si `contributions_meet_article_14_2_requirements` es verdadero. El booleano resume los tres títulos del apartado —contribución de promotor de plan de pensiones, aportación a plan de previsión social empresarial y contingencia análoga con los números 1.º a 3.º—, que producen la misma consecuencia jurídica.",
+      "adr": "023"
+    },
+    {
+      "article": "14.3.a a 14.3.e",
+      "summary": "Las cinco letras del apartado 3 son las clases no deducibles: `ImplicitOrTacitObligationProvision`, `OnerousContractProvision`, `RestructuringProvision`, `SalesReturnRiskProvision` y `CashSettledShareBasedPaymentExpense`. Se modelan como constructores de la enumeración y no con condiciones negativas sobre una definición compartida (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "14.3.c",
+      "summary": "La excepción de la letra c) entra por `restructuring_refers_to_legal_or_contractual_obligations`: con `true` el gasto por reestructuración queda fuera del supuesto del apartado 3 y se califica por la regla general de imputación contable del art. 11.3.1.º, es decir, es deducible; con `false` es la clase no deducible que nombra la letra.",
+      "adr": "023"
+    },
+    {
+      "article": "14.4",
+      "summary": "El gasto medioambiental es deducible cuando existe un plan formulado por el contribuyente y aceptado por la Administración tributaria; la aceptación es un hecho que no está en `sources/` y lo entrega el llamador en `environmental_plan_approved_by_tax_administration`.",
+      "adr": "003"
+    },
+    {
+      "article": "14.6",
+      "summary": "El pago satisfecho mediante entrega de instrumentos tiene clase propia (`EquitySettledShareBasedPaymentExpense`) y es deducible cuando `equity_instruments_delivered_to_employees` es verdadero, porque el precepto exige la entrega. `CashSettledShareBasedPaymentExpense` es el pago satisfecho en efectivo del art. 14.3.e) y es siempre no deducible: son dos gastos distintos y la entrega no puede volver deducible un gasto que se satisface en efectivo.",
+      "adr": "023"
+    },
+    {
+      "article": "14.1 a 14.6",
+      "summary": "El reparto entre la parte deducible y la no deducible conserva el signo de la dotación y no se acota en `$0`: la parte deducible es la dotación entera con su signo o `$0.00`, y la no deducible es la resta exacta, de modo que las dos suman la dotación del período. El art. 14 no contiene cláusula de no negatividad y el suelo de ADR 003 §4.1 alcanza a las deducciones en cuota, no a los componentes de la base; una dotación negativa es la reversión que el art. 11.5 manda no integrar.",
+      "adr": "023"
+    },
+    {
+      "article": "14.1 a 14.6",
+      "summary": "La calificación se resuelve con una distinción de casos (`match`) sobre `LisProvisionClass` y no con una cadena de `label`/`exception`: cada constructor es una regla propia y no existe una definición común donde dos ramas concurran, así que no nace ningún `Conflict` que silenciar ni, por tanto, excepción que encadenar (AGENTS.md §1.2 prohíbe la condición negativa, no la distinción de casos). Las deducibilidades de los apartados 2, 4 y 6 son reglas de clases distintas, no excepciones de la no deducibilidad del apartado 1, que tiene su propia excepción temporal en el párrafo segundo.",
+      "adr": "023"
+    },
+    {
+      "article": "14.9",
+      "summary": "El porcentaje es un cociente único entre dos agregados de tres períodos —gastos de garantías ÷ ventas con garantías— aplicado una sola vez a las ventas con garantías vivas, y no tres cocientes anuales prorrateados.",
+      "adr": "023"
+    },
+    {
+      "article": "14.9",
+      "summary": "`warranty_expense_ratio` no se acota en `[0, 1]`: el precepto no le pone techo y la proporción no prorratea ningún importe entre sujetos ni elementos (ADR 003 §3.e.2 no la alcanza). El techo sí se acota en `$0.00` porque es un «saldo de la provisión» y un saldo negativo no lo es.",
+      "adr": "023"
+    },
+    {
+      "article": "14.9",
+      "summary": "Sin ventas con garantías en el período ni en los dos anteriores el cociente vale `0 %` y el techo `$0.00`, sin `optional`: el tipo de la salida es un importe y el importe nulo no afirma nada sobre el gravamen. El divisor cero se resuelve con el `if` antes de dividir, no con un `0.0` inventado.",
+      "adr": "023"
+    },
+    {
+      "article": "14.9",
+      "summary": "Un solo redondeo: la proporción y el producto se componen en `decimal` y se convierten a `money` una sola vez, en el último paso; el reparto de los apartados 1 a 6 no redondea nada porque la dotación y su calificación son la misma magnitud.",
+      "adr": "003"
+    },
+    {
+      "article": "14.7, 14.8 y 14.9 párrafos segundo y tercero",
+      "summary": "Quedan fuera de los dos `scope` las cuantías mínimas sectoriales de las aseguradoras, el fondo de provisiones técnicas de las sociedades de garantía recíproca con su 75 por ciento y los párrafos del art. 14.9 sobre devoluciones de ventas y entidades de nueva creación; el texto se transcribe igual porque está en el rango fijado del BOE.",
+      "adr": "023"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14.1 y 14.2",
+      "summary": "El ADR 023 §4 fija el significado de `contributions_meet_article_14_2_requirements` pero no dice sobre qué constructores actúa. Aquí se aplica solo a `LongTermEmployeeBenefit` (el gasto del art. 14.2) y no a `PensionPlanContingencyProvision`, porque la excepción propia del art. 14.1 es temporal (párrafo segundo) y no la del apartado 2. Si el Planner leyera que el booleano también alcanza a la provisión del art. 14.1, el resultado de esa clase cambiaría.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14.9",
+      "summary": "`warranty_expense_ratio` es `internal`, así que el umbral `0 %` del backlog no se puede asertar directamente: se comprueba por su consecuencia, el techo `$0.00` con ventas con garantías vivas positivas y con gastos de garantías nulos o divisor cero. Para asertar el porcentaje haría falta publicarlo, y eso cambiaría la interfaz congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lis/tests/test_lis_provisions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 297
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_provisions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 336
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_provisions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope W4-IS-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 7
+    }
+  ]
+}
