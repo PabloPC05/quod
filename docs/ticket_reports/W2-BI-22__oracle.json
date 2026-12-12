@@ -72,7 +72,7 @@
       "article": "86.2",
       "summary": "La catala-metadata congelada recibe tres canales del apartado 2 (belongs_to_an_increased_percentage_collective, taxpayer_age y disability_level) sin declarar cómo se combinan. Este fichero aplica la lectura literal —letras alternativas, luego or— y prueba cada canal en solitario: si el módulo se queda con el booleano, fallan Rent_Age_Thirty_Five y Rent_Disability_At_Least_65; si los combina con and, falla además Rent_Collective_Flag_Only. Falta que la spec o el ADR del territorio escriban la combinación; el texto legal no admite otra lectura que la disyunción, así que la duda es de contrato del llamador y no una contradicción con la Norma Foral.",
       "severity": "media",
-      "needs_adr": true
+      "needs_adr": false
     },
     {
       "article": "85.2",
