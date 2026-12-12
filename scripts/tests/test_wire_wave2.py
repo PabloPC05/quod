@@ -608,3 +608,12 @@ class ModuleHeaderUsingTest(unittest.TestCase):
 
     def test_minima_sin_datos(self) -> None:
         self.assertEqual(ww.module_header({"module_name": "M"}), "> Module M\n> Using Fiscal_types")
+
+
+class ClerkErrorsTest(unittest.TestCase):
+    def test_sin_cajas_devuelve_la_cola(self) -> None:
+        self.assertEqual(ww.clerk_errors("a\nb\n\nc"), "a\nb\nc")
+
+    def test_limite(self) -> None:
+        text = "".join(f"┌─[ERROR]─\n│  error {i}\n├─➤ f{i}.md:1.1-2:\n" for i in range(5))
+        self.assertTrue(ww.clerk_errors(text, limit=2).endswith("- … y 3 más"))

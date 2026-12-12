@@ -59,7 +59,10 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -867,6 +870,77 @@ def cmd_wire(args: argparse.Namespace) -> int:
     return 0
 
 
+TYPECHECK_COMMAND = ("nix", "develop", "--command", "scripts/clerk_slot.sh", "clerk", "typecheck")
+
+
+def clerk_errors(text: str, limit: int = 15) -> str:
+    """Errores de Catala en una línea cada uno (`fichero:pos: mensaje`), sin duplicados.
+
+    `clerk` pinta cada error en una caja (`┌─[ERROR]─`) de varias líneas; para un agente basta
+    el fichero, la posición y el mensaje. Si no hay cajas, devuelve las últimas líneas.
+    """
+    found: list[str] = []
+    for block in re.split(r"┌─\[ERROR\]─", text)[1:]:
+        lines = [line.strip("│ ").strip() for line in block.splitlines()]
+        message = next((line for line in lines if line and not line.startswith(("├", "└", "┌"))), "")
+        where = next((re.sub(r"^[├└]─➤\s*", "", line).rstrip(":") for line in lines if "➤" in line), "")
+        entry = f"- {where}: {message}" if where else f"- {message}"
+        if message and entry not in found:
+            found.append(entry)
+    if not found:
+        tail = [line for line in (text or "").splitlines() if line.strip()][-5:]
+        return "\n".join(tail)
+    extra = f"\n- … y {len(found) - limit} más" if len(found) > limit else ""
+    return "\n".join(found[:limit]) + extra
+
+
+def cmd_typecheck(args: argparse.Namespace) -> int:
+    """Cablea el fragmento **de este checkout** en un worktree temporal y pasa `clerk typecheck`.
+
+    Es la prueba de que la `catala-metadata` congelada compila con los esqueletos tal como los
+    creará el Integrador, sin tocar el árbol del Planner (su `verify-scope` solo admite el
+    fragmento). El worktree se borra siempre. Catala para en el primer error de cada módulo:
+    repite hasta verde.
+    """
+    root = args.root.resolve()
+    source = fragment_path(root, args.ccaa)
+    if not source.is_file():
+        print(f"No hay fragmento {FRAGMENT_DIR}/{args.ccaa}.json", file=sys.stderr)
+        return 1
+    scratch = Path(tempfile.mkdtemp(prefix=f"wire-typecheck-{args.ccaa}-"))
+    worktree = scratch / "wt"
+    try:
+        added = subprocess.run(
+            ["git", "worktree", "add", "--detach", "--quiet", str(worktree), "HEAD"],
+            cwd=root, capture_output=True, text=True,
+        )
+        if added.returncode != 0:
+            print(f"git worktree add falló: {added.stderr.strip()}", file=sys.stderr)
+            return 1
+        shutil.copy2(source, fragment_path(worktree, args.ccaa))
+        wired = subprocess.run(
+            [sys.executable, "scripts/wire_wave2.py", args.ccaa],
+            cwd=worktree, capture_output=True, text=True,
+        )
+        if wired.returncode != 0:
+            print("El fragmento no se puede cablear:\n" + (wired.stdout + wired.stderr).strip())
+            return 1
+        env = {key: value for key, value in __import__("os").environ.items() if key != "LD_LIBRARY_PATH"}
+        checked = subprocess.run(list(TYPECHECK_COMMAND), cwd=worktree, capture_output=True, text=True, env=env)
+        if checked.returncode != 0:
+            print(
+                f"`clerk typecheck` en rojo con el fragmento de '{args.ccaa}' cableado "
+                "(Catala da el primer error de cada módulo: corrige y repite):\n"
+                + clerk_errors(checked.stdout + checked.stderr, limit=60)
+            )
+            return 1
+        print(f"wire_wave2.py --typecheck OK: '{args.ccaa}' cableado compila con `clerk typecheck`.")
+        return 0
+    finally:
+        subprocess.run(["git", "worktree", "remove", "--force", str(worktree)], cwd=root, capture_output=True)
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Cableado común de la Oleada 2 de Quod")
     parser.add_argument(
@@ -878,7 +952,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="no escribe nada y falla si algún ticket del fragmento no está cableado",
     )
+    parser.add_argument(
+        "--typecheck",
+        action="store_true",
+        help="cablea en un worktree temporal y pasa `clerk typecheck` (no toca este checkout)",
+    )
     args = parser.parse_args(argv)
+    if args.typecheck:
+        return cmd_typecheck(args)
     return cmd_wire(args)
 
 

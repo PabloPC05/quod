@@ -1272,6 +1272,9 @@ Trampas de `{ccaa}` documentadas en `sources/README.md` (se emiten solo las de e
   **cableable**: `target_file`, `test_file` y `oracle_test_file` con nombres únicos frente a las
   demás comunidades (`wire_wave2.py` falla si un test choca con el de otra comunidad) y el nombre
   de fichero del módulo igual a su `> Module`.
+- **Obligatorio antes de entregar:** `python3 scripts/wire_wave2.py {ccaa} --typecheck` en verde
+  (cablea en un worktree temporal, pasa `clerk typecheck` y lo borra; no toca tu árbol). Catala da
+  el primer error de cada módulo: repite hasta que salga OK.
 {closing_report}
 - Cada `consumes[].name` debe ser un `input`/`context` declarado en el `scope` de tu
   `catala-metadata` y cada `produces[].name` un `output`; lo comprueba `check_repo.py`. Un nombre
@@ -1410,9 +1413,14 @@ no escribes el ADR del territorio (lo redacta el Opus de esta máquina con tus d
 - Antes de terminar: `python3 scripts/check_boundaries.py` y `python3 scripts/check_repo.py` en
   verde, y `python3 scripts/orchestrate_wave2.py list --ccaa {ccaa}` listando tus tickets con su
   congelación.
-- **No ejecutes `python3 scripts/wire_wave2.py {ccaa}`**: el cableado es del Integrador. Garantiza
-  que el fragmento sea **cableable**: nombres únicos frente a los demás territorios, fichero igual
-  a su `> Module`, ids con la sigla `{prefix}`.
+- **No ejecutes `python3 scripts/wire_wave2.py {ccaa}`** (escribiría fuera de tu fragmento): el
+  cableado es del Integrador. Garantiza que el fragmento sea **cableable y compile**: nombres únicos
+  frente a los demás territorios, fichero igual a su `> Module`, ids con la sigla `{prefix}`, cada
+  enumeración o estructura que use la metadata declarada en ella, sin nombres repetidos dentro de
+  un `scope`, y los `using_modules` que necesite (`Fiscal_math` si usa `Fiscal_math.…`).
+- **Obligatorio antes de entregar:** `python3 scripts/wire_wave2.py {ccaa} --typecheck` en verde.
+  Cablea tu fragmento en un worktree temporal, pasa `clerk typecheck` y lo borra: no toca tu árbol.
+  Catala da el primer error de cada módulo, así que repite hasta que salga OK.
 {closing_report}
 - Cada `consumes[].name` es un `input`/`context` del `scope` de tu `catala-metadata` y cada
   `produces[].name` un `output`; lo comprueba `check_repo.py`.

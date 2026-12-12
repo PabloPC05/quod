@@ -1383,23 +1383,11 @@ CLERK_ERROR_LIMIT = 15
 
 
 def clerk_errors(text: str, limit: int = CLERK_ERROR_LIMIT) -> str:
-    """Errores de Catala en una línea cada uno (`fichero:pos: mensaje`), sin duplicados.
+    """Errores de `clerk` en una línea cada uno (ver `wire_wave2.clerk_errors`)."""
+    import wire_wave2
 
-    La salida de `clerk` va en cajas (`┌─[ERROR]─`); `one_line` se quedaba con la primera línea
-    de la caja y el agente recibía «┌─[ERROR]─» sin fichero ni mensaje.
-    """
-    found: list[str] = []
-    for block in re.split(r"┌─\[ERROR\]─", text)[1:]:
-        lines = [line.strip("│ ").strip() for line in block.splitlines()]
-        message = next((line for line in lines if line and not line.startswith(("├", "└", "┌"))), "")
-        where = next((re.sub(r"^[├└]─➤\s*", "", line).rstrip(":") for line in lines if "➤" in line), "")
-        entry = f"- {where}: {message}" if where else f"- {message}"
-        if message and entry not in found:
-            found.append(entry)
-    if not found:
-        return one_line(text)
-    extra = f"\n- … y {len(found) - limit} más" if len(found) > limit else ""
-    return "\n".join(found[:limit]) + extra
+    return wire_wave2.clerk_errors(text, limit)
+
 
 AGENT_COMMANDS = frozenset({"vibe-acp", "vibe", "claude", "codex"})
 
