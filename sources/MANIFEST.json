@@ -438,6 +438,32 @@
       "bytes": 941607,
       "source_updated_at": "2026-11-23T11:37:12Z",
       "source_effective_date": "2026-11-21"
+    },
+    {
+      "id": "ISD_29_1987",
+      "boe_id": "BOE-A-1987-28141",
+      "title": "Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones",
+      "tax_year": 2026,
+      "legalize_path": "es/cc/BOE-A-1987-28141.md",
+      "local_path": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+      "commit": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+      "sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+      "bytes": 189830,
+      "source_updated_at": "2026-01-15T11:06:39Z",
+      "source_effective_date": "2022-12-29"
+    },
+    {
+      "id": "LEY_22_2009_FINANCIACION_CCAA",
+      "boe_id": "BOE-A-2009-20375",
+      "title": "Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común",
+      "tax_year": 2026,
+      "legalize_path": "es/e8/BOE-A-2009-20375.md",
+      "local_path": "sources/aux/2026/BOE-A-2009-20375.md",
+      "commit": "52f471acaaa29b4edb7a2f2d197186acfdeebf6e",
+      "sha256": "b9eebc93e7446148ad837859e21d08c3ff0ae638905a14d4d1e72f4940a39edf",
+      "bytes": 308492,
+      "source_updated_at": "2026-06-26T07:37:29Z",
+      "source_effective_date": "2022-08-29"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."

@@ -1,0 +1,51 @@
+{
+  "ticket_id": "W5-ISD-GA-01",
+  "role": "planner",
+  "module": "Galicia_isd_donation_reduction_rules",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 8.Uno",
+      "summary": "Las reducciones son propias de la Comunidad y son incompatibles con las estatales «establecidas en consideración a la naturaleza del bien»: el hecho entra como `state_reduction_based_on_asset_nature` y no como una condición negativa.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Dos.1",
+      "summary": "La reducción no se aplica de oficio: `reduction_requested_by_taxpayer` es una entrada y el art. 23 es procedimental.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Dos.2",
+      "summary": "La base de la reducción es el valor menos cargas y gravámenes y la parte proporcional de las deudas deducibles; el prorrateo no tiene clave en el texto y entra como importe del llamador.",
+      "adr": "012"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id ISD_29_1987 ... && scripts/fetch_norm.sh --add --id LEY_22_2009_FINANCIACION_CCAA ... && scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <dir temporal> sobre la catala-metadata del módulo (Catala 1.3.2, fichero fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

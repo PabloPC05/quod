@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W5-ISD-GA-03",
+  "role": "planner",
+  "module": "Galicia_isd_agrarian_and_forest_reductions",
+  "thresholds_verified": [
+    "$0",
+    "99 %",
+    "1 año",
+    "2 años",
+    "4 años",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 8.Cinco, 8.Siete y 8.Nueve",
+      "summary": "Las tres reducciones del 99 % comparten base y forma de cálculo, así que se agrupan en un ticket con un scope por apartado.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Siete",
+      "summary": "El plazo de mantenimiento no está fijado: se remite a los estatutos de la agrupación y entra como hecho del llamador.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Nueve, párrafo quinto",
+      "summary": "La construcción no afecta a explotación agraria y el suelo sobre el que se asienta quedan fuera de la reducción: el scope resta ese valor de la base de la reducción.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id ISD_29_1987 ... && scripts/fetch_norm.sh --add --id LEY_22_2009_FINANCIACION_CCAA ... && scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <dir temporal> sobre la catala-metadata del módulo (Catala 1.3.2, fichero fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

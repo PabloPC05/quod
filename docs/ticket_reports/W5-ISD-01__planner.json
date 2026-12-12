@@ -1,0 +1,70 @@
+{
+  "ticket_id": "W5-ISD-01",
+  "role": "planner",
+  "module": "Isd_transfer_and_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "CC 618 y CC 619",
+      "summary": "La entrega se califica con las dos definiciones literales del Código Civil y solo las ramas lucrativas llegan al hecho imponible del art. 3.1.b). La liberalidad, la aceptación y el carácter exigible de los servicios son hechos del llamador.",
+      "adr": "012"
+    },
+    {
+      "article": "CC 619",
+      "summary": "«siempre que no constituyan deudas exigibles» se modela con la entrada positiva `service_constitutes_payable_debt`; la metadata no declara ninguna condición negativa artificial (AGENTS §1.2).",
+      "adr": "012"
+    },
+    {
+      "article": "LIRPF 6.4",
+      "summary": "La renta del perceptor solo queda fuera del IRPF si está sujeta al ISD: `donee_income_subject_to_personal_income_tax` es la negación exacta de la sujeción al ISD.",
+      "adr": "012"
+    },
+    {
+      "article": "LIRPF 33 y 36",
+      "summary": "El donante tiene ganancia o pérdida patrimonial por la diferencia de valores (arts. 33.1, 34.1.a) y 36), salvo en la donación del art. 20.6 ISD (art. 33.3.c), cuyo hecho publica W5-ISD-04 y entra como `assets_covered_by_article_20_6`.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 3.1.b y 3.2",
+      "summary": "El hecho imponible y la exclusión de las personas jurídicas viven en un scope propio (`IsdDonationTaxableEvent`), separado de la calificación civil.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CC 619 y LIRPF 6.4",
+      "summary": "La zona intermedia entre la deuda exigible y la liberalidad (retribución pactada por debajo de mercado o gratificación no exigible) no está resuelta por el Código Civil: se deja al hecho del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CC 619 in fine e ISD 29",
+      "summary": "El gravamen del art. 619 se minora por la base (arts. 9.1.b y 16) en lugar de modelar el art. 29 del ISD, que queda fuera del alcance mínimo con su razón escrita.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id ISD_29_1987 ... && scripts/fetch_norm.sh --add --id LEY_22_2009_FINANCIACION_CCAA ... && scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <dir temporal> sobre la catala-metadata del módulo (Catala 1.3.2, fichero fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

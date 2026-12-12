@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W5-ISD-03",
+  "role": "planner",
+  "module": "Isd_donation_taxable_base",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "ISD 9.2",
+      "summary": "El valor de mercado y el valor declarado son datos del llamador: el ISD no contiene reglas propias de valoración para la donación más allá de la remisión al mercado.",
+      "adr": "003"
+    },
+    {
+      "article": "ISD 9.3",
+      "summary": "Las tres ramas del valor de los inmuebles se modelan, incluida «la mayor de las siguientes magnitudes», que es un `Money.max` y no una condición alternativa.",
+      "adr": null
+    },
+    {
+      "article": "ISD 16 y 12",
+      "summary": "La remisión del art. 16 al art. 12 se lee como remisión al requisito de la carga (que disminuya el valor del bien), no a la enumeración de los arts. 12 a 14, que está redactada para las adquisiciones mortis causa.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 17",
+      "summary": "Las dos condiciones de deducibilidad de la deuda (garantía real sobre los mismos bienes y asunción fehaciente) se calculan; la devolución del párrafo segundo se publica como importe afectado porque exige la cuota.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 9.1.b",
+      "summary": "La base imponible no se acota a `$0`: el texto ordena una minoración y no prohíbe el resultado negativo (ADR 003 §4.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "ISD 16 y 12",
+      "summary": "La remisión a los «requisitos establecidos en el artículo 12» puede leerse como remisión a la enumeración de los arts. 12 a 14; el Planner congela la lectura del requisito de la carga.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id ISD_29_1987 ... && scripts/fetch_norm.sh --add --id LEY_22_2009_FINANCIACION_CCAA ... && scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <dir temporal> sobre la catala-metadata del módulo (Catala 1.3.2, fichero fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
