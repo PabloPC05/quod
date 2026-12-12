@@ -90,7 +90,7 @@
     },
     {
       "article": "4.Uno.m)",
-      "summary": "La letra m) no está en la lista de límites del párrafo primero del apartado cuatro, así que el scope no recibe `general_income_limit_met`; lo que sí recibe es el tipo medio ya calculado por Valencia_scale (ADR 003 §4.2). El ticket no contiene escala autonómica, de modo que no hay columna «cuota íntegra» que contrastar.",
+      "summary": "La letra m) no está en la lista de límites del párrafo primero del apartado cuatro, así que el scope no recibe `general_income_limit_met`: la enumeración de la línea 812 solo alcanza «el segundo párrafo de las letras k) y l)». Lo que sí recibe es el tipo medio ya calculado por Valencia_scale (ADR 003 §4.2). El ticket no contiene escala autonómica, de modo que no hay columna «cuota íntegra» que contrastar.",
       "adr": "003"
     },
     {
@@ -133,7 +133,7 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (proyecto entero: Typechecking successful, sin errores nuevos; mis 50 scopes encajan con la catala-metadata congelada)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (proyecto entero: exit 0, Typechecking successful, sin errores nuevos; mis 50 scopes encajan con la catala-metadata congelada. Re-ejecutado en la revisión r2-r2-r2 sobre el árbol limpio: los 17 WARNING del proyecto son de Aragon y Asturias, ninguno de este fichero)",
       "status": "ok",
       "duration_seconds": null
     },
