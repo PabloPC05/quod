@@ -1,0 +1,73 @@
+{
+  "ticket_id": "W4-IS-05",
+  "role": "planner",
+  "module": "Lis_loss_offset",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "70 %",
+    "25 %",
+    "50 %",
+    "3 meses",
+    "2 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "26.1",
+      "adr": "011",
+      "summary": "Duda D-4 resuelta en el ADR 011 §4: el límite de la compensación es el mayor del 70 por ciento de la base previa y del millón de euros prorrateado."
+    },
+    {
+      "article": "26",
+      "adr": "011",
+      "summary": "Duda D-5 resuelta en el ADR 011 §5: las bases pendientes se aplican por orden de generación, de la más antigua a la más reciente, y el scope devuelve el saldo por año."
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "adr": null,
+      "summary": "Las rentas por quitas o esperas de un acuerdo con los acreedores no consumen el millón ni se ven afectadas por la limitación; entran como importe propio."
+    },
+    {
+      "article": "26.3",
+      "adr": null,
+      "summary": "El supuesto de la entidad de nueva creación se modela con el ordinal de períodos con base positiva (1, 2, 3) y no con un booleano, porque el texto habla de «los 3 primeros períodos impositivos»."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id LIS_27_2014 --boe-id BOE-A-2014-12328 --tax-year 2026 --title \"Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades\" es/8b/BOE-A-2014-12328.md sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lis_loss_offset>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los ocho módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

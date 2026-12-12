@@ -425,6 +425,19 @@
       "extraction": "pdftotext 26.06.0 (poppler) -layout -enc UTF-8 + scripts/normalize_foral_pdf.py (solo espacios; invariante de palabras)",
       "commit": null,
       "adr": "docs/ADR/008-fuentes-forales-oficiales.md"
+    },
+    {
+      "id": "LIS_27_2014",
+      "boe_id": "BOE-A-2014-12328",
+      "title": "Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades",
+      "tax_year": 2026,
+      "legalize_path": "es/8b/BOE-A-2014-12328.md",
+      "local_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "bytes": 941607,
+      "source_updated_at": "2026-11-23T11:37:12Z",
+      "source_effective_date": "2026-11-21"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."

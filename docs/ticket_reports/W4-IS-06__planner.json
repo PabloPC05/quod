@@ -1,0 +1,80 @@
+{
+  "ticket_id": "W4-IS-06",
+  "role": "planner",
+  "module": "Lis_tax_rate",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "$10,000,000.00",
+    "$50,000.00",
+    "365 días",
+    "25 %",
+    "23 %",
+    "21 %",
+    "19 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "29.1 y DT 44.ª.2",
+      "adr": "011",
+      "summary": "Duda D-3 resuelta en el ADR 011 §1: la redacción aplicable a los períodos que empiecen en 2026 es el art. 29.1 con las especialidades de la DT 44.ª.2 (19, 21 y 23 por ciento), y se excluyen la DT 44.ª.1 (2025) y la 44.ª.3 y 4 (2027 y 2028). No se crea instantánea histórica."
+    },
+    {
+      "article": "29.1",
+      "adr": "011",
+      "summary": "ADR 011 §2: la escala de micropymes prevalece sobre el tipo único del artículo 101 cuando concurren, que es la única lectura que no deja la escala sin supuesto de aplicación."
+    },
+    {
+      "article": "29.1, párrafo quinto",
+      "adr": "011",
+      "summary": "El 15 por ciento de las entidades de nueva creación se aplica aunque la entidad sea micropyme o de reducida dimensión, porque es inferior a los demás tipos de 2026 (ADR 011 §2)."
+    },
+    {
+      "article": "29.1, último párrafo",
+      "adr": null,
+      "summary": "La entidad patrimonial del art. 5.2 desplaza los tipos reducidos —19, 21 y 23 por ciento por la remisión de la DT 44.ª.2— al tipo general."
+    },
+    {
+      "article": "29.2 a 29.7",
+      "adr": "011",
+      "summary": "Cooperativas, entidades sin fines lucrativos, instituciones de inversión colectiva, fondos de pensiones, entidades de crédito e hidrocarburos y Zona Especial Canaria quedan fuera del alcance (ADR 011 §10)."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id LIS_27_2014 --boe-id BOE-A-2014-12328 --tax-year 2026 --title \"Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades\" es/8b/BOE-A-2014-12328.md sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lis_tax_rate>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los ocho módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
