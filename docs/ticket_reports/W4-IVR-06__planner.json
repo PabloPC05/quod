@@ -1,0 +1,66 @@
+{
+  "ticket_id": "W4-IVR-06",
+  "role": "planner",
+  "module": "Iva_retail_surcharge_subjection",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "160",
+      "adr": "015",
+      "summary": "La base imponible del recargo es la del IVA y se consume del núcleo del IVA con `from: null` y `status: \"pending\"`: no se reconstruye aquí."
+    },
+    {
+      "article": "156",
+      "adr": null,
+      "summary": "Las tres operaciones en las que se exige el recargo se transcriben como variantes de enumeración, con la entrega a comerciante minorista que no sea sociedad mercantil como primera."
+    },
+    {
+      "article": "157",
+      "adr": "003",
+      "summary": "Los cuatro supuestos de no aplicación se encadenan con `label`/`exception` en el orden del precepto, sin condiciones negativas en la regla general."
+    },
+    {
+      "article": "RIVA 59.2",
+      "adr": null,
+      "summary": "La lista de quince artículos y productos excluidos se transcribe como enumeración y entra como `optional`: `Absent` significa que el producto no está excluido."
+    },
+    {
+      "article": "158, 159 y 162",
+      "adr": null,
+      "summary": "Sujetos pasivos, repercusión y liquidación conjunta se citan y no se modelan: son consecuencias de sujeto y de calendario, no cuantías."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_retail_surcharge_subjection> (fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los nueve módulos unidos por una línea en blanco, en un módulo Ivr_scratch fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comprobación de los rangos `ruta:ini-fin` de source_lines contra los ficheros fijados de sources/ y de los nombres de produces/consumes contra la catala-metadata congelada",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
