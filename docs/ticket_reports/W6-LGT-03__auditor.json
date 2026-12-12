@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W6-LGT-03",
+  "role": "auditor",
+  "module": "Lgt_enforcement_surcharges",
+  "thresholds_verified": [
+    "$0",
+    "5 %",
+    "10 %",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "28.1",
+      "summary": "El módulo publica un solo recargo por rama (`enforcement_surcharge_type`) y nunca la suma de los tres: el art. 28.1 declara los recargos «incompatibles entre sí» y el importe sale de un único producto sobre la base. Comprobado en los casos 28.2/28.3/28.4 y en los dos de la excepción del 28.6.",
+      "adr": "018"
+    },
+    {
+      "article": "28.1",
+      "summary": "La base del recargo es «la totalidad de la deuda no ingresada en período voluntario» y entra como una sola entrada del llamador (`unpaid_in_voluntary_period_amount`); el cálculo es `money * decimal` con un único redondeo al céntimo, sin `internal … content money` entre dos operaciones (ADR 003 §3.d). Los tres casos de fracción de céntimo lo verifican: $61.73, $123.46 y $246.91.",
+      "adr": "003"
+    },
+    {
+      "article": "28.2, 28.3 y 28.4",
+      "summary": "La prelación del cobro se resuelve en un solo `if paid_before_enforcement_notice … else if paid_before_reduced_enforcement_deadline … else`, con el 20 por ciento como rama residual, tal como fija ADR 018 §10.2: pago antes de la notificación de la providencia, pago antes del plazo del art. 62.5 y, en otro caso, el ordinario.",
+      "adr": "018"
+    },
+    {
+      "article": "28.6",
+      "summary": "La asistencia mutua se modela como supuesto de no devengo con `label` + `exception` encadenados sobre la regla de prelación, no como condición negativa dentro de ella: no hay ningún `not (…)` en el bloque Catala. Cumple AGENTS.md §1.2 y ADR 003 §4.4.3, y ambos ficheros de tests prueban la excepción concurriendo con la rama del 5 y con la del 20 por ciento.",
+      "adr": "003"
+    },
+    {
+      "article": "28.5",
+      "summary": "`interest_chargeable_from_enforcement_start` es falso exactamente para `Executive` y `ReducedEnforcement` y cierto para `OrdinaryEnforcement` y `NoEnforcementSurcharge`: la exclusión de la segunda frase alcanza solo a los dos recargos que nombra, y el art. 26.2.d) LGT y el art. 72 bis RGR confirman que en los otros dos supuestos los intereses se siguen exigiendo desde el inicio del período ejecutivo.",
+      "adr": "018"
+    },
+    {
+      "article": "RGR 72.1 y 72.2",
+      "summary": "La ventana de devengo («desde el inicio del periodo ejecutivo hasta la fecha de su ingreso») y la base («no incluirá el recargo de apremio») se publican como fechas y como importe; el recargo no es entrada del scope, así que la exclusión del 72.2 se cumple por construcción y no hay segundo producto ni segundo redondeo (ADR 018 §10.3 y §10.5).",
+      "adr": "018"
+    },
+    {
+      "article": "RGR 72.1, párrafo segundo",
+      "summary": "El supuesto de la deuda satisfecha totalmente antes de que concluya el plazo del art. 62.5 no se duplica: es la misma frontera que el art. 28.3 y su consecuencia ya la publica la clasificación del recargo, como manda ADR 018 §10.5.",
+      "adr": "018"
+    },
+    {
+      "article": "RGR 72.5 y art. 62.5",
+      "summary": "El importe mínimo de liquidación por orden ministerial y el plazo de pago de las deudas apremiadas quedan fuera del módulo y entran como hechos ya calificados del llamador, conforme a la tabla de remisiones de ADR 018 §16 («Plazo del art. 62.5 y providencia de apremio» e «Importe mínimo de liquidación de intereses (RGR 72.5)»).",
+      "adr": "018"
+    },
+    {
+      "article": "28.1 a 28.6 y RGR 72.1 y 72.2",
+      "summary": "Cada párrafo legal del módulo existe byte a byte en la norma fijada. Los 13 párrafos y epígrafes del bloque (`###### Artículo 28`, apartados 1 a 6, `###### Artículo 72`, apartados 1 y 2 y el párrafo segundo del 72.1) se comprobaron uno a uno contra `sources/lgt_58_2003/2026/BOE-A-2003-23186.md:582-598` y `sources/lgt_58_2003/2026/BOE-A-2005-14803.md:1556-1562`, incluida la alternancia «período»/«periodo» del BOE. Sin resumen ni paráfrasis (AGENTS.md §1.1 y §5.10).",
+      "adr": null
+    },
+    {
+      "article": "spec congelada",
+      "summary": "La `catala-metadata` del módulo es byte a byte la del Planner (`docs/wave6_backlog/lgt_deuda.json`), con SHA-256 9c77d191e1d98e9450e6b72aafd28e2c26870167f41d4a9074d5579ad713c3b7: los dos scopes, los 4 `input` de cada uno, el `internal surcharge_type`, los 3 y 4 `output` y los 4 constructores de la enumeración coinciden sin añadidos ni supresiones. La implementación Catala no declara ningún campo fuera de esa metadata.",
+      "adr": null
+    },
+    {
+      "article": "28.1 a 28.6",
+      "summary": "Devengo: no hay circunstancias personales ni familiares, ni edad, ni ningún importe o fecha de corte del texto que exija un precepto de devengo de otra norma. El devengo del art. 28.1 («con el inicio de dicho período») y la ventana del RGR 72.1 entran como fechas del llamador; no se usan los arts. 12 y 13 LIRPF ni `CompletedAge`. La clase `boundary_dates` se cubre con fin de mes (`2026-01-31`, `2026-02-28`, `2026-04-30`, `2026-05-31`, `2026-06-30`, `2026-12-31`) y con el 29 de febrero bisiesto (`2024-02-29` en el Coder y `2028-02-29` en el Oracle).",
+      "adr": "001"
+    },
+    {
+      "article": "28.1 a 28.6 y RGR 72",
+      "summary": "Tests que corren: 18 casos en el fichero del Coder y 29 en el del Oracle, todos con el atributo exacto `#[test]` dentro de bloque ```catala``` (47 en total, ninguno con `##[test]`, `#[Test]` ni `# [test]`). `clerk test --backend interpret` sobre los dos ficheros da 47 pasados y 0 fallidos. Los esperados del Oracle se deducen del BOE con la aritmética escrita al lado de cada caso y coinciden con el módulo en los 29.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "RGR 72.3 y 72.4",
+      "summary": "Fichero `src/lgt/tests/test_lgt_enforcement_surcharges_oracle.catala_en.md:393` y `:589` citan «ADR 013 §2» como respaldo de que el tipo de interés y su liquidación son de otro ticket; ADR 013 §2 es la tabla de ordenación de oleadas y no dice eso, y el respaldo real es ADR 018 §10.5. No cambia ningún resultado: es una cita desviada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "28.1",
+      "summary": "Fichero `src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md:11-13` afirma que el literal `$0.01` «también da un recargo de `$0.00` a los tres tipos», pero en ese fichero el céntimo solo se prueba en la rama del 5 % y en la del 20 %; el 10 % a `$0.01` solo existe en el fichero del Oracle (`Test_Oracle_Lgt_W6LGT03_Surcharge_Reduced_Base_One_Cent`). La frontera queda cubierta en el conjunto de los dos ficheros y `check_boundaries.py` está en verde; el enunciado del encabezado no se sostiene con los casos de ese fichero solo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.57
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.77
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.91
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md src/lgt/tests/test_lgt_enforcement_surcharges_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 11.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-03 --role auditor --base 400637586b2daf681cb947b3e331b9d042c8f62e",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
