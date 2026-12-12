@@ -1610,6 +1610,11 @@ Notas:
    de las dos deducciones con la cuota líquida autonómica, que resuelve el ticket de cierre de la
    comunidad.
 
+Etiquetas de regla locales (llevan el artículo y el apartado en el nombre):
+`no_right_to_selfemployment_startup_deduction_art_7_bis`,
+`selfemployment_startup_deduction_art_7_bis`, `no_right_to_hard_to_fill_post_deduction_art_7_ter` y
+`hard_to_fill_post_deduction_art_7_ter`.
+
 ### Madrid_regional_gross_tax (W2-M-01) — `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md`
 
 Escala y cuota íntegra autonómica de Madrid (Decreto Legislativo 1/2010) con la técnica del art. 75
@@ -1729,6 +1734,8 @@ mayores de 65 años y/o con discapacidad. Estructuras `MadridFosteredMinor` y `M
 | Ayudas o subvenciones de la Comunidad de Madrid obtenidas por el acogimiento | `received_regional_grants` | CCAA_MADRID 7.1 |
 | Grado de parentesco de consanguinidad o afinidad del acogido (0 = sin vínculo) | `relationship_degree` | CCAA_MADRID 7.2 |
 | Contribuyentes con derecho a la deducción (prorrateo por partes iguales) | `taxpayers_sharing_deduction` | CCAA_MADRID 6.4 y 7.3 y art. 61.1.ª LIRPF; §7 |
+| Menores en acogimiento familiar que entrega el llamador, ordenados por el número de orden del art. 6.1 | `fostered_minors` | CCAA_MADRID 6.1 y 6.2 |
+| Personas en acogimiento no remunerado que entrega el llamador | `fostered_persons` | CCAA_MADRID 7.1 |
 | Menores y personas acogidas con derecho a la deducción | `qualifying_minors`, `qualifying_persons` | CCAA_MADRID 6.1, 6.2, 7.1 y 7.2 |
 | Cuantía por menor y por persona acogida, en `decimal` | `amount_per_minor`, `amount_per_person` | CCAA_MADRID 6.1 a 6.4 y 7.1 y 7.3 |
 | Deducción por acogimiento familiar de menores | `family_foster_care_deduction` | CCAA_MADRID 6 |
