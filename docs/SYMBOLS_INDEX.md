@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7254 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7255 |
 
 ## 1. Resumen por módulo
 
@@ -5994,7 +5994,7 @@ Dependencias: `Fiscal_math`
 
 - entradas: `real_estate_located_abroad` (boolean), `real_obligation_to_contribute` (boolean), `regional_regulation_applicable` (boolean), `regional_scale_approved` (boolean), `taxable_base` (money), `taxpayer_or_donor_not_resident` (boolean)
 - internos: `state_tariff_applies` (boolean)
-- sub-scopes: —
+- sub-scopes: `scale_scope` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `gross_tax` (money), `state_scale` (list of Fiscal_math.ScaleBracket)
 
 #### Enumeraciones
