@@ -13,17 +13,21 @@ más de dos decimales. Los intermedios (el 70 por ciento de la base previa y el 
 se escriben aquí ya redondeados a céntimos, que es como los publica el contrato del `scope`: son
 dos importes legales, y el mayor de los dos no añade redondeo (ADR 003 §3.c.2 y ADR 011 §4).
 
-**Revisión tras la verificación ciega.** La verificación informó de 18 casos de 29 que no cuadran
-contra la implementación. Los 29 se han recalculado otra vez a mano desde el texto fijado —cada
-aserción tiene su producto en la tabla de §3 y en el comentario del caso— y **ningún valor esperado
-ha cambiado**: los 18 se reparten en dos divergencias, no en 18 errores del fichero.
-Quince de ellos solo discrepan en `remaining_negative_bases`, que el ADR 011 §5 fija como «el saldo
-por año» (pendiente menos compensado, en el año de generación); los tres restantes —el que la
-verificación cita en la línea 656 es el de base previa `$0.00`,
-`Test_Oracle_IS_W4IS05_Zero_Prior_Base_Keeps_Bases_Pending`— dependen de si el techo aplicable se
-recorta por la base previa, que es la duda D-1. Las dos se escalan en el cierre
-(`docs/ticket_reports/W4-IS-05__oracle.json`, dudas D-1 y D-4) y no se ha tocado ninguna cifra para
-hacerlas coincidir con lo que devuelve el módulo (`AGENTS.md` §5.2).
+**Revisión tras el ADR 025.** El ADR 025 §2 arbitró el cruce ciego y decide las cinco dudas del
+cierre con el texto delante: **las veintinueve cifras de este fichero son correctas y se confirman
+una a una**, incluidas las del art. 26.3, el período de extinción y el art. 26.4, y ninguna se
+mueve aquí. Lo que sí cambia es el recuento, que se leía mal: el «18 de 29 fallidos» de la
+verificación **no son dieciocho divergencias**. Los tres backends compilados abortan el fichero en
+la primera aserción que falla y los escenarios de detrás se cuentan como fallidos sin haberse
+ejecutado; con `--backend interpret`, que no aborta, el resultado es **5 de 29**, y son exactamente
+los cinco que el ADR da por buenos contra el módulo (§2.6). Las quince aserciones que se habían
+atribuido a `remaining_negative_bases` no eran quince resultados distintos: eran la misma pregunta
+sin respuesta en la spec, y el ADR 025 §2.4 la responde. Con ese contrato ya fijado se añaden aquí
+los casos que faltaban: la forma de la lista cuando un ejercicio se agota (§2.4), `offset_limit_applies`
+en los dos supuestos en que la limitación no procede y cuando el pendiente ya cabe bajo el techo
+(§2.5) y el reparto del techo entre el tramo de quita y el ordinario cuando la limitación muerde en
+el tramo ordinario (§2.2). Los valores esperados siguen deducidos a mano del texto fijado, nunca de
+una ejecución (`AGENTS.md` §5.2).
 
 ## 1. Texto legal de referencia
 
@@ -136,7 +140,9 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
    exceder la base imponible previa `prior_taxable_base`: una compensación mayor dejaría la base del
    período en negativa, que es exactamente la magnitud que el art. 26 hace nacer para compensarla en
    el futuro. Y si la base previa es cero o negativa no hay renta positiva con la que compensar:
-   `applied_loss_offset` es `$0.00` y las bases siguen pendientes.
+   `applied_loss_offset` es `$0.00` y las bases siguen pendientes. El último paso es, por tanto,
+   `min(total pendiente, max($0, prior_taxable_base), techo aplicable)`, con las tres cotas a la vez
+   (ADR 025 §2.1).
 2. **El límite del art. 26.1 es el mayor de dos importes (ADR 011 §4).** «El límite del 70 por
    ciento de la base imponible previa» y «en todo caso … hasta el importe de 1 millón de euros» no
    se suman: el «en todo caso» introduce un supuesto de compensación incondicional, de modo que el
@@ -155,12 +161,20 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
    cierra además en la extinción, en el cambio de residencia y en la transformación societaria. Por
    eso el dominio útil de `tax_period_days` aquí es 0–366 y un período de 730 días no tiene encaje
    en el art. 26: este fichero no le inventa un límite prorrateado.
-5. **Quitas y esperas (art. 26.1, párrafo tercero).** «La limitación … no resultará de aplicación en
-   el importe de las rentas correspondientes a quitas o esperas»: el importe de
-   `debt_waiver_income` se compensa sin el 70 por ciento y sin el millón, y las bases que se
-   compensan con esas rentas «no se tendrán en consideración respecto del importe de 1 millón».
-   Cuando todas las rentas del período son de quita o espera, la limitación no alcanza a nada y la
-   compensación llega hasta la base entera.
+5. **Quitas y esperas (art. 26.1, párrafo tercero).** El párrafo tiene dos frases y las dos
+   obligan: «La limitación … no resultará de aplicación en el importe de las rentas
+   correspondientes a quitas o esperas» y «las bases imponibles negativas que sean objeto de
+   compensación con dichas rentas no se tendrán en consideración respecto del importe de 1 millón
+   de euros». El techo se compone, por tanto, de dos tramos (ADR 025 §2.2): el **tramo de quita**,
+   `min(max($0, prior_taxable_base), max($0, debt_waiver_income))`, que no lleva ni el 70 por
+   ciento ni el millón y solo se acota en la base previa positiva; y el **tramo ordinario**, que es
+   la base que queda (`base previa positiva − tramo de quita`) y sobre el que el millón se aplica
+   **entero**, porque las bases compensadas con la quita no lo consumen. El techo aplicable es
+   `tramo de quita + max(70 % de la base ordinaria, millón prorrateado)`, después acotado por la
+   base previa y por el saldo pendiente. Cuando todas las rentas del período son de quita o espera,
+   la limitación no alcanza a nada y la compensación llega hasta la base entera. Restar la quita
+   del millón —modelar la primera frase e ignorar la segunda— deja el millón mermado por unas
+   rentas que la Ley manda no computar.
 6. **Art. 26.3: los tres primeros períodos con base positiva de una entidad de nueva creación.**
    «El límite establecido en el primer párrafo del apartado 1 … no resultará de aplicación … en los
    3 primeros períodos impositivos en que se genere una base imponible positiva previa a su
@@ -188,10 +202,15 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
    resultado es `applied_loss_offset = $0.00` y las bases siguen pendientes **íntegras**: el
    precepto niega la compensación, no consume las bases. Con una sola de las circunstancias ausente
    no hay concurrencia y rige el art. 26.1 sin más.
-9. **Orden de aplicación (ADR 011 §5).** El art. 26 no lo fija; se consumen primero las bases de
-   generación más antigua y `remaining_negative_bases` devuelve el saldo por año. Los casos de este
-   fichero usan listas de un solo elemento salvo cuando el saldo ha de quedar intacto, así que
-   ninguna aserción depende del orden de la lista.
+9. **Orden de aplicación y forma de `remaining_negative_bases` (ADR 011 §5 y ADR 025 §2.4).** El
+   art. 26 no fija el orden; se consumen primero las bases de generación más antigua, y dentro de
+   un mismo año, en el orden de la lista. La salida es el **mapa posicional de la entrada**: una
+   entrada por cada elemento de `pending_negative_bases`, en el mismo orden de entrada, con el
+   saldo de cada una acotado en `$0.00`. Un ejercicio consumido del todo sigue en la lista con
+   `$0.00` y no desaparece: el art. 26.5 obliga a «acreditar las bases imponibles negativas cuya
+   compensación pretenda», y el año agotado tiene que seguir visible para documentar que se
+   consumió. El importe compensado se descuenta **una sola vez**, aunque haya dos entradas del
+   mismo ejercicio.
 10. **Los umbrales del 25, del 50, de los 3 meses y de los 2 años los califica el llamador.** El
     art. 26.4.b) («participación inferior al 25 por ciento») y el art. 26.4.c) 1.º y 2.º (los 3
     meses sin actividad y los 2 años posteriores con cifra de negocios superior al 50 por ciento del
@@ -199,12 +218,21 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
     (`acquirer_prior_participation_below_25_percent`,
     `entity_inactive_three_months_before_acquisition`). El módulo no los calcula; lo que se prueba
     aquí es la consecuencia de cada polaridad y la concurrencia del apartado (§10).
+11. **`offset_limit_applies` publica la procedencia del límite del primer párrafo, no si llegó a
+    recortar (ADR 025 §2.5).** Vale `false` en los dos únicos supuestos en que la limitación no
+    procede —el período de extinción (art. 26.1, párrafo cuarto) y los tres primeros períodos con
+    base positiva de una entidad de nueva creación (art. 26.3)— y `true` en el resto, **también
+    cuando el pendiente ya cabe bajo el techo** y el límite no recorta nada: eso se lee en
+    `applied_loss_offset`. Es la única lectura que no obliga a inventar un tercer valor para «no se
+    aplica» frente a «no llega a recortar», distinción que ni el texto ni la interfaz pueden
+    expresar.
 
 ## 3. Tabla de los casos y cálculo a mano
 
 Los importes de la columna «cálculo» son `0,70 × prior_taxable_base` y
 `1.000.000 × tax_period_days ÷ 365`, redondeados al céntimo una sola vez (ADR 003 §3.c.1 y §3.d,
-mitad al alza), y después `min(total pendiente, mayor de los dos, base previa)`.
+mitad al alza), y después `min(total pendiente, base previa positiva, mayor de los dos)`. En los
+casos con quita el techo es `tramo de quita + max(0,70 × base ordinaria, millón)` (ADR 025 §2.2).
 
 | Caso | `prior_taxable_base` | días | pendiente | cálculo | esperado |
 | :--- | ---: | ---: | ---: | :--- | ---: |
@@ -237,6 +265,12 @@ mitad al alza), y después `min(total pendiente, mayor de los dos, base previa)`
 | Lista vacía | 2.000.000,00 | 365 | — | no hay base pendiente | 0,00 |
 | Pendiente por debajo del límite | 10.000.000,00 | 365 | 500.000,00 | 0,70 × = 7.000.000,00, muy por encima de 500.000,00 | 500.000,00 |
 | Tope de la base previa | 500.000,00 | 365 | 2.000.000,00 | techo 1.000.000,00, pero la base previa es 500.000,00 | 500.000,00 |
+| Ejercicio agotado, orden de entrada | 400.000,00 | 365 | 2020: 300.000,00; 2021: 200.000,00 | techo 1.000.000,00, base 400.000,00; FIFO: 2020 entero y 100.000,00 de 2021 | 400.000,00 |
+| FIFO por año con la entrada al revés | 350.000,00 | 365 | 2021: 200.000,00; 2020: 300.000,00 | techo 1.000.000,00, base 350.000,00; FIFO: 2020 entero (300.000,00) y 50.000,00 de 2021 | 350.000,00 |
+| Dos entradas del mismo ejercicio | 1.000.000,00 | 365 | 2020: 400.000,00; 2020: 400.000,00 | techo 1.000.000,00, base 1.000.000,00; pendiente total 800.000,00 | 800.000,00 |
+| Quita repartida, muerde el tramo ordinario | 3.000.000,00 | 365 | 4.000.000,00 | quita 1.000.000,00 + max(0,70 × 2.000.000,00 = 1.400.000,00; 1.000.000,00) = 2.400.000,00 | 2.400.000,00 |
+| Quita repartida, millón entero en el tramo ordinario | 1.500.000,00 | 365 | 2.000.000,00 | quita 1.000.000,00 + max(0,70 × 500.000,00 = 350.000,00; 1.000.000,00) = 2.000.000,00, acotado en la base | 1.500.000,00 |
+| Quita repartida, manda el pendiente | 3.000.000,00 | 365 | 1.500.000,00 | techo 2.400.000,00, pero solo hay 1.500.000,00 pendientes | 1.500.000,00 |
 
 ## 4. El límite del millón de euros: frontera del $1,000,000.00 (art. 26.1, párrafo segundo)
 
@@ -667,6 +701,7 @@ scope Test_Oracle_IS_W4IS05_Zero_Prior_Base_Keeps_Bases_Pending:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $0.00
+  assertion result.offset_limit_applies = true
   assertion result.remaining_negative_bases = [
     Lis_loss_offset.LisNegativeBaseCarryforward {
       -- generation_tax_year: 2022
@@ -699,6 +734,7 @@ scope Test_Oracle_IS_W4IS05_One_Cent_Prior_Base:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $0.01
+  assertion result.offset_limit_applies = true
 ```
 
 ```catala
@@ -732,6 +768,7 @@ scope Test_Oracle_IS_W4IS05_Negative_Prior_Base:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $0.00
+  assertion result.offset_limit_applies = true
   assertion result.remaining_negative_bases = [
     Lis_loss_offset.LisNegativeBaseCarryforward {
       -- generation_tax_year: 2022
@@ -783,6 +820,7 @@ scope Test_Oracle_IS_W4IS05_New_Entity_First_Positive_Period:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $1,000,000.00
+  assertion result.offset_limit_applies = false
   assertion result.remaining_negative_bases = [
     Lis_loss_offset.LisNegativeBaseCarryforward {
       -- generation_tax_year: 2022
@@ -820,6 +858,7 @@ scope Test_Oracle_IS_W4IS05_New_Entity_Third_Positive_Period:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $1,000,000.00
+  assertion result.offset_limit_applies = false
   assertion result.remaining_negative_bases = [
     Lis_loss_offset.LisNegativeBaseCarryforward {
       -- generation_tax_year: 2022
@@ -1115,10 +1154,12 @@ scope Test_Oracle_IS_W4IS05_Acquired_Entity_No_Ownership_After_Period_End:
 ## 11. Art. 26.1, párrafo tercero: quitas y esperas de un acuerdo con los acreedores
 
 La limitación no alcanza a «el importe de las rentas correspondientes a quitas o esperas», y las
-bases que se compensan con ellas no consumen el millón. Los dos casos eligen rentas de quita lo
-bastante grandes para que la compensación llegue a la base previa entera: es la forma de afirmar un
-valor sin depender de cómo reparta el módulo el millón entre los dos tramos de renta (duda D-5 del
-cierre).
+bases que se compensan con ellas no consumen el millón: el techo se compone de los dos tramos que
+fija el ADR 025 §2.2, `tramo de quita + max(70 % de la base ordinaria, millón prorrateado)`. Los dos
+primeros casos llevan la quita hasta la base previa entera y el resultado no depende del reparto;
+los tres siguientes dejan base ordinaria y hacen morder el reparto —uno contra el 70 por ciento,
+otro contra el millón del tramo ordinario y otro contra el saldo pendiente—, que es donde las
+lecturas se separan.
 
 ```catala
 #[test]
@@ -1146,6 +1187,7 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_All_Base_Unlimited:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $2,000,000.00
+  assertion result.offset_limit_applies = true
 ```
 
 ```catala
@@ -1176,9 +1218,141 @@ scope Test_Oracle_IS_W4IS05_Debt_Waiver_Bases_Do_Not_Consume_Million:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $1,200,000.00
+  assertion result.offset_limit_applies = true
 ```
 
-## 12. Las listas de bases pendientes: vacía, de un elemento y el tope de la base previa
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Debt_Waiver_Split_Ordinary_Tranche_Binds:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Debt_Waiver_Split_Ordinary_Tranche_Binds:
+  # El reparto muerde en el tramo ordinario (ADR 025 §2.2): la base previa es $3,000,000.00, de
+  # los que $1,000,000.00 son rentas de quita. El tramo de quita vale 1.000.000,00 y no lleva ni
+  # el 70 por ciento ni el millón. La base ordinaria es 3.000.000,00 − 1.000.000,00 = 2.000.000,00,
+  # su 70 por ciento es 1.400.000,00 y el millón vale 1.000.000,00, así que manda el 70 por ciento:
+  # techo = 1.000.000,00 + 1.400.000,00 = $2,400,000.00.
+  # Lecturas rivales: tratar la base entera como ordinaria da max(0,70 × 3.000.000,00 =
+  # 2.100.000,00; 1.000.000,00) = $2,100,000.00; restar la quita de la base y no sumarla al techo
+  # da $1,400,000.00. Se compensan los $2,400,000.00 del techo y quedan $1,600,000.00.
+  # -- prior_taxable_base: $3,000,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2021: $4,000,000.00] (art. 26.1)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $1,000,000.00 (art. 26.1, párrafo tercero: quita o espera del acuerdo)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
+  # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
+  # -- ownership_acquired_after_period_end, acquirer_prior_participation_below_25_percent,
+  #    entity_inactive_three_months_before_acquisition, entity_is_asset_holding: false × 4 (art. 26.4)
+  definition result.prior_taxable_base equals $3,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2021
+      -- pending_amount: $4,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $1,000,000.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $2,400,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2021
+      -- pending_amount: $1,600,000.00
+    }]
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Debt_Waiver_Million_Intact_Under_Ordinary:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Debt_Waiver_Million_Intact_Under_Ordinary:
+  # La segunda frase del párrafo tercero, aislada: base previa de $1,500,000.00 con
+  # $1,000,000.00 de quita. El tramo de quita es 1.000.000,00; la base ordinaria, 500.000,00, y su
+  # 70 por ciento, 350.000,00, que es menor que el millón. Como las bases compensadas con la quita
+  # «no se tendrán en consideración respecto del importe de 1 millón de euros», el millón llega
+  # entero al tramo ordinario: techo = 1.000.000,00 + 1.000.000,00 = 2.000.000,00, acotado por la
+  # base previa de $1,500,000.00. Descontar la quita del millón daría 1.000.000,00 + 350.000,00 =
+  # $1,350,000.00 y este caso lo delata.
+  # -- prior_taxable_base: $1,500,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2020: $2,000,000.00] (art. 26.1)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $1,000,000.00 (art. 26.1, párrafo tercero)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
+  # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
+  # -- los cuatro hechos del art. 26.4, en false
+  definition result.prior_taxable_base equals $1,500,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $2,000,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $1,000,000.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $1,500,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $500,000.00
+    }]
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Debt_Waiver_Pending_Binds_Under_Cap:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Debt_Waiver_Pending_Binds_Under_Cap:
+  # Mismo techo que el primer caso de reparto —1.000.000,00 + 1.400.000,00 = $2,400,000.00— con
+  # un saldo pendiente menor: solo $1,500,000.00. El importe compensado es el pendiente, porque no
+  # se puede compensar más base negativa de la que hay (art. 26.1), y el ejercicio queda agotado en
+  # `$0.00` sin desaparecer de la lista (ADR 025 §2.4).
+  # -- prior_taxable_base: $3,000,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2020: $1,500,000.00] (art. 26.1)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $1,000,000.00 (art. 26.1, párrafo tercero)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
+  # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
+  # -- los cuatro hechos del art. 26.4, en false
+  definition result.prior_taxable_base equals $3,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $1,500,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $1,000,000.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $1,500,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $0.00
+    }]
+```
+
+## 12. Las listas de bases pendientes: vacía, de un elemento, el ejercicio agotado y el tope de la base previa
 
 ```catala
 #[test]
@@ -1200,6 +1374,7 @@ scope Test_Oracle_IS_W4IS05_Empty_Pending_List:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $0.00
+  assertion result.offset_limit_applies = true
   assertion result.remaining_negative_bases = []
 ```
 
@@ -1232,6 +1407,7 @@ scope Test_Oracle_IS_W4IS05_Pending_Below_Limit:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $500,000.00
+  assertion result.offset_limit_applies = true
 ```
 
 ```catala
@@ -1261,10 +1437,168 @@ scope Test_Oracle_IS_W4IS05_Offset_Capped_At_Positive_Base:
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
   assertion result.applied_loss_offset = $500,000.00
+  assertion result.offset_limit_applies = true
   assertion result.remaining_negative_bases = [
     Lis_loss_offset.LisNegativeBaseCarryforward {
       -- generation_tax_year: 2022
       -- pending_amount: $1,500,000.00
+    }]
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Remaining_Keeps_Exhausted_Year:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Remaining_Keeps_Exhausted_Year:
+  # Forma de la salida con un ejercicio agotado (ADR 025 §2.4): dos bases pendientes,
+  # [2020: $300,000.00; 2021: $200,000.00], y una base previa de $400,000.00. El techo es
+  # max(0,70 × 400.000,00 = 280.000,00; 1.000.000,00) = $1,000,000.00 y la base previa lo acota a
+  # $400,000.00, que es menor que los $500,000.00 pendientes: se compensan $400,000.00.
+  # Se imputan primero a la base más antigua (ADR 011 §5): 2020 se agota entero (300.000,00) y a
+  # 2021 le quedan 100.000,00 compensados. La salida conserva las dos entradas, en el orden de
+  # entrada, con el saldo de cada una y el año agotado en `$0.00`: [2020: $0.00; 2021: $100,000.00].
+  # Una salida que borrase el ejercicio agotado devolvería una sola entrada y este caso lo delata.
+  # -- prior_taxable_base: $400,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2020: $300,000.00; 2021: $200,000.00] (art. 26.1 y art. 26.5)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
+  # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
+  # -- los cuatro hechos del art. 26.4, en false
+  definition result.prior_taxable_base equals $400,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $300,000.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2021
+      -- pending_amount: $200,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $400,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $0.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2021
+      -- pending_amount: $100,000.00
+    }]
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Remaining_Keeps_Input_Order_Under_FIFO:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Remaining_Keeps_Input_Order_Under_FIFO:
+  # La entrada llega desordenada —[2021: $200,000.00; 2020: $300,000.00]— y la salida la respeta:
+  # el mapa es posicional sobre la entrada, no una lista reordenada por año (ADR 025 §2.4.1).
+  # La base previa es $350,000.00, el techo max(245.000,00; 1.000.000,00) = $1,000,000.00 y el
+  # importe compensado lo acota la base, que es menor que los $500,000.00 pendientes: $350,000.00.
+  # El FIFO va por año de generación, del más antiguo al más reciente: 2020 se lleva sus
+  # 300.000,00 enteros y a 2021 le quedan 50.000,00 compensados. Salida, en el orden de entrada:
+  # [2021: $150,000.00; 2020: $0.00]. Un módulo que imputara por orden de lista agotaría 2021 antes
+  # y devolvería [2021: $0.00; 2020: $150,000.00]; uno que reordenara la salida devolvería el par
+  # al revés.
+  # -- prior_taxable_base: $350,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2021: $200,000.00; 2020: $300,000.00] (art. 26.1 y art. 26.5)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
+  # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
+  # -- los cuatro hechos del art. 26.4, en false
+  definition result.prior_taxable_base equals $350,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2021
+      -- pending_amount: $200,000.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $300,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $350,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2021
+      -- pending_amount: $150,000.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $0.00
+    }]
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Remaining_Two_Entries_Same_Year:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Remaining_Two_Entries_Same_Year:
+  # Dos entradas del mismo ejercicio: [2020: $400,000.00; 2020: $400,000.00]. La base previa es
+  # $1,000,000.00, el techo max(700.000,00; 1.000.000,00) = $1,000,000.00 y el pendiente total
+  # 800.000,00, que es el menor de los tres: se compensa $800,000.00. Las dos entradas se agotan y
+  # las dos siguen en la salida con `$0.00`, una por elemento y en el orden de entrada: el importe
+  # compensado se descuenta una sola vez (ADR 025 §2.4.3), no una vez por entrada.
+  # -- prior_taxable_base: $1,000,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2020: $400,000.00; 2020: $400,000.00] (art. 26.1 y art. 26.5)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: false / 0 (art. 26.3)
+  # -- period_is_entity_extinction: false (art. 26.1, párrafo cuarto)
+  # -- los cuatro hechos del art. 26.4, en false
+  definition result.prior_taxable_base equals $1,000,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $400,000.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $400,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $800,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $0.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $0.00
     }]
 ```
 
@@ -1282,78 +1616,83 @@ del art. 26.4 entran al `scope` ya calificados
 los 2 años posteriores, y por eso aquí solo se prueba la consecuencia de cada polaridad y de la
 concurrencia (§10). La frontera literal queda documentada: 24,99 por ciento cumple «inferior al 25
 por ciento» y 25,00 por ciento no; 49,99 por ciento no cumple «superior al 50 por ciento» y 50,01 sí;
-los 3 meses exactos y los 2 años exactos los valora el llamador al poner el hecho. Es la duda D-2
+los 3 meses exactos y los 2 años exactos los valora el llamador al poner el hecho. Es la duda D-6
 del cierre.
 
 **Clases de entrada del ticket (`negative_money`, `empty_and_singleton_list`).** `negative_money`:
-la base previa de −$1,000.00 de §7. `empty_and_singleton_list`: la lista vacía de §12 y las listas de
-un solo elemento de §4, §5, §6, §8, §9, §10, §11 y de la última aserción de §12. `zero_divisor`:
-aunque el ticket no la declara, el divisor del art. 26.2 está cubierto con `tax_period_days = 0` en
-§6. `boundary_dates`: no procede, porque el `scope` no recibe ninguna fecha; la duración del período
-entra como días (`tax_period_days`, ADR 011 §7) y el fin de mes y el 29 de febrero los resuelve el
-llamador al contarlos.
+la base previa de −$1,000.00 de §7. `empty_and_singleton_list`: la lista vacía de §12, las listas de
+un solo elemento de §4, §5, §6, §8, §9, §10 y §11, y las listas de dos elementos de §7 y §12 (que
+son, además, las que prueban la forma de la salida). `zero_divisor`: aunque el ticket no la declara,
+el divisor del art. 26.2 está cubierto con `tax_period_days = 0` en §6. `boundary_dates`: no
+procede, porque el `scope` no recibe ninguna fecha; la duración del período entra como días
+(`tax_period_days`, ADR 011 §7) y el fin de mes y el 29 de febrero los resuelve el llamador al
+contarlos.
 
-**Lo que no se puede aseverar.** Los cuatro `internal` de la spec (`total_pending_negative_bases`,
-`seventy_percent_limit`, `million_euro_limit`, `applicable_offset_limit`) no se leen desde un test de
-Catala: se prueban por sus consecuencias en `applied_loss_offset`. `offset_limit_applies` se asevera
-solo donde el régimen es inequívoco: verdadero cuando un límite del art. 26.1 recorta el pendiente y
-falso en el período de extinción, donde el párrafo cuarto levanta los dos. En los tres primeros
-períodos del art. 26.3 no se asevera —la exención es parcial: cae el 70 por ciento y sigue el
-millón— y en los casos en que el pendiente ya está por debajo del techo tampoco, porque el texto no
-distingue «no se aplica el límite» de «el límite no llega a recortar» (duda D-3 del cierre). `remaining_negative_bases` se asevera con listas de un
-solo elemento de saldo positivo o con la lista intacta, nunca con un saldo de cero, porque la spec no
-fija si un año consumido del todo sigue en la lista (duda D-4 del cierre).
+**Lo que no se puede aseverar.** Los cuatro `internal` de la spec
+(`total_pending_negative_bases`, `seventy_percent_limit`, `million_euro_limit`,
+`applicable_offset_limit`) no se leen desde un test de Catala: se prueban por sus consecuencias en
+`applied_loss_offset`. `offset_limit_applies` se asevera ya con el contrato del ADR 025 §2.5:
+`false` en el período de extinción (§9), `false` en los tres primeros períodos con base positiva de
+una entidad de nueva creación (§8) y `true` en el resto, **también** cuando el pendiente ya cabe
+bajo el techo y el límite no recorta nada (§12) o cuando la base previa es nula o negativa (§7). No
+se asevera en los dos casos del art. 26.4 (§10): allí la compensación es `$0.00` por la concurrencia
+del apartado y no por el techo, y tanto «el límite procede y no hay nada que compensar» como «no
+procede» son defendibles con el texto; el ADR 025 §2.5 ampara no aseverar donde el régimen es
+ambiguo. `remaining_negative_bases` se asevera con el contrato del ADR 025 §2.4 en las tres formas
+que el texto obliga a distinguir: listas intactas cuando no se compensa nada (§7, §10), una entrada
+por elemento del saldo con el ejercicio agotado en `$0.00` (§11 y §12), y el orden de entrada
+preservado aunque la entrada llegue desordenada (§12).
 
 **Errores que esta red evita.** Un `clerk test` sobre este fichero no puede dar «0 fallos sobre cero
-casos»: los veintinueve escenarios llevan el atributo exacto `#[test]` dentro de un bloque `catala`.
+casos»: los treinta y cinco escenarios llevan el atributo exacto `#[test]` dentro de un bloque `catala`.
 Ningún `money` del fichero lleva tres decimales ni el literal `€`, y ningún importe intermedio se
 encadena: los dos límites se escriben ya redondeados porque son importes legales (ADR 003 §3.c.2).
 
-## 14. Dudas abiertas del cierre
+## 14. Las cinco dudas del cierre, ya decididas, y las dos notas que quedan
 
-Las siete dudas de esta sección están también en
-`docs/ticket_reports/W4-IS-05__oracle.json`, con su severidad y su `needs_adr`.
+El ADR 025 §2 arbitró el cruce desde el BOE y decidió las cinco dudas que esta sección escalaba en la
+revisión anterior. **Ninguna se reabre aquí**; el fichero adopta la lectura decidida. Las decisiones
+están también en `docs/ticket_reports/W4-IS-05__oracle.json`.
 
-- **D-1 (severidad alta, `needs_adr`).** El art. 26.1 compensa «con las rentas positivas», de modo
-  que el importe compensado no puede exceder `prior_taxable_base` ni compensarse nada con una base
-  previa nula o negativa: la lectura legal no está en duda. Lo que la `catala-metadata` congelada no
-  fija es si el último paso acota el techo aplicable a la base. Los casos
-  `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base`
-  aseveran la lectura literal; si el módulo compensa el techo sin acotarlo, la base del período queda
-  negativa —y nace otra base negativa que el propio art. 26 obligaría a compensar en el futuro, en un
-  bucle sin fin—. La verificación ciega confirma que este es el eje de la discrepancia: falla el
-  caso de base previa `$0.00` (línea 656 de la revisión verificada), que es el primero de los tres.
-  Hace falta que el ADR 011 lo diga por escrito.
-- **D-2 (severidad alta, `needs_adr`).** El art. 26.3 levanta «el límite establecido en el primer
-  párrafo del apartado 1», no el «en todo caso … 1 millón de euros» del párrafo segundo, que el
-  apartado 2 prorratea como límite propio. Los casos `New_Entity_First_Positive_Period` y
-  `New_Entity_Third_Positive_Period` aseveran por eso $1,000,000.00 compensados (y no la base entera).
-  La nota del backlog dice «el límite no se aplica» sin distinguir los dos, así que la diferencia
-  necesita ADR.
-- **D-3 (severidad media, `needs_adr`).** El texto no distingue «no se aplica el límite» (párrafo
-  cuarto del art. 26.1) de «el límite no llega a recortar» (pendiente por debajo del techo), y el
-  art. 26.3 deja una exención a medias. Los casos en que el pendiente ya cabe no aseveran
-  `offset_limit_applies`, y los tres primeros períodos de una entidad de nueva creación tampoco.
-- **D-4 (severidad alta, `needs_adr`).** La spec devuelve `remaining_negative_bases` sin decir si un
-  ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de
-  generación; el ADR 011 §5 solo dice «el saldo por año». Las aserciones de este fichero evitan las
-  dos preguntas —listas de un solo elemento con saldo positivo, la lista intacta cuando no se
-  compensa nada y la lista vacía—, pero la forma de la salida tiene que quedar escrita. La
-  verificación ciega apunta a que aquí está la divergencia de más peso: quince de los veintinueve
-  casos solo discrepan en esta salida, y en todos ellos el fichero asevera el saldo (pendiente menos
-  compensado) del único año de la lista, que es lo que el ADR fija. Antes de cruzar las dos ramas hay
-  que escribir si el saldo se descuenta por año y qué pasa con un año que queda a cero.
-- **D-5 (severidad media).** El párrafo tercero del art. 26.1 exime del límite las rentas de quita o
-  espera y aparta del millón las bases compensadas con ellas, pero no reparte explícitamente el techo
-  entre los dos tramos de renta. Los dos casos de §11 eligen rentas de quita que agotan la base
-  previa, así que el resultado es el mismo con cualquier reparto razonable; el reparto exacto cuando
-  la limitación sí muerde en el tramo ordinario queda sin aserción.
-- **D-6 (severidad media).** Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de
-  los 2 años del art. 26.4 no se pueden probar en el módulo: llegan como hechos ya calificados y la
-  cifra de negocios ni siquiera entra. La frontera queda documentada aquí (§13), y quien llame al
-  `scope` tiene que aplicarla.
-- **D-7 (severidad baja).** `tax_period_days` no tiene cota superior en la spec y el art. 26.2 solo
-  prorratea períodos «de duración inferior al año»; el período impositivo coincide con el ejercicio
-  económico (art. 27.1) y el ejercicio no pasa de doce meses (art. 34.3 del Código de Comercio, que
-  no está en `sources/`). Este fichero no prueba ningún período de más de 366 días: el caso de 730
-  días que traía la primera entrega se retiró por esa razón (§6).
+- **D-1, decidida (ADR 025 §2.1).** El importe compensado nunca excede `max($0, prior_taxable_base)`:
+  el párrafo segundo dice cuántas bases negativas entran, no contra qué, y la compensación se hace
+  «con las rentas positivas». Con base previa `$0.00` o negativa no hay renta y no se compensa nada
+  (`Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base`, `Offset_Capped_At_Positive_Base`).
+- **D-2, decidida (ADR 025 §2.3).** El art. 26.3 levanta solo el 70 por ciento del párrafo primero; el
+  millón del párrafo segundo y su prorrateo siguen rigiendo en los tres primeros períodos con base
+  positiva (`New_Entity_First_Positive_Period`, `New_Entity_Third_Positive_Period` → $1,000,000.00).
+  El contraste con el párrafo cuarto del art. 26.1 —que dice «el límite previsto en este apartado»,
+  sin «primer párrafo»— es el que sostiene la diferencia con el período de extinción.
+- **D-3, decidida (ADR 025 §2.5).** `offset_limit_applies` publica la procedencia del límite del
+  primer párrafo: `false` en la extinción y en los tres primeros períodos de la entidad de nueva
+  creación, `true` en el resto, también cuando el pendiente ya cabe y el límite no recorta nada.
+- **D-4, decidida (ADR 025 §2.4).** `remaining_negative_bases` es el mapa posicional de la entrada:
+  una entrada por elemento, en el orden de entrada, con el saldo acotado en `$0.00` y el ejercicio
+  agotado dentro de la lista; la compensación se imputa por año de generación y se descuenta una sola
+  vez (`Remaining_Keeps_Exhausted_Year`, `Remaining_Keeps_Input_Order_Under_FIFO`,
+  `Remaining_Two_Entries_Same_Year`).
+- **D-5, decidida (ADR 025 §2.2).** El techo se reparte en dos tramos: el de quita, sin límite y
+  acotado solo en la base previa, y el ordinario, con `max(70 %, millón)` y el millón entero. Los tres
+  casos nuevos de §11 prueban el reparto cuando muerde (`Debt_Waiver_Split_Ordinary_Tranche_Binds`,
+  `Debt_Waiver_Million_Intact_Under_Ordinary`, `Debt_Waiver_Pending_Binds_Under_Cap`).
+
+Quedan dos notas que no son discrepancias entre la spec y la ley, sino límites del módulo:
+
+- **D-6 (severidad media, sin ADR).** Los umbrales del 25 por ciento, del 50 por ciento, de los 3
+  meses y de los 2 años del art. 26.4 no se pueden probar en el módulo: llegan como hechos ya
+  calificados y la cifra de negocios ni siquiera entra. La frontera literal queda documentada en §13
+  y la aplica quien llama al `scope`.
+- **D-7 (severidad baja, sin ADR).** `tax_period_days` no tiene cota superior en la spec y el art.
+  26.2 solo prorratea períodos «de duración inferior al año»; el período impositivo coincide con el
+  ejercicio económico (art. 27.1) y el ejercicio no pasa de doce meses (art. 34.3 del Código de
+  Comercio, que no está en `sources/`). Este fichero no prueba ningún período de más de 366 días.
+
+**Una observación que este fichero no asevera.** El ADR 025 §2.6 documenta un defecto del módulo que
+ninguna de las dos partes había probado: con **dos entradas del mismo ejercicio** y compensación
+**parcial**, el importe compensado se descuenta una vez por entrada y el saldo sale corto (con
+`[2020: $400,000.00; 2020: $400,000.00]` y `$400,000.00` compensados, el saldo correcto es
+`$400,000.00` y el módulo devuelve `$0.00`). La regla ya está fijada —§2.4.3, el importe se descuenta
+una sola vez— y `Remaining_Two_Entries_Same_Year` prueba el caso en que las dos entradas se agotan,
+donde el defecto no se manifiesta. La aserción del caso parcial no se escribe aquí porque el Coder no
+se relanza en esta ronda y el ADR no le pide esa corrección: queda como el caso que la auditoría
+*streaming* debe cruzar antes de fusionar.
