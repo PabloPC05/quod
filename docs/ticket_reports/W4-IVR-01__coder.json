@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W4-IVR-01",
+  "role": "coder",
+  "module": "Iva_simplified_scope",
+  "thresholds_verified": [
+    "$150,000.00",
+    "$250,000.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "122.uno",
+      "summary": "La regla general es la aplicación del régimen (apartado uno con los requisitos del art. 34 RIVA) y se declara con `label`; la renuncia del art. 122.tres y la exclusión del art. 122.dos entran como excepciones encadenadas, en el orden del texto, para que ninguna de las dos silencie a la otra ni aparezca una condición negativa en la regla general (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "122.dos",
+      "summary": "`exclusion_causes` publica todas las circunstancias que concurren, en el orden de los números del apartado dos y de las letras del art. 36.1 RIVA, porque el precepto excluye a quienes estén «en los que concurra cualquiera de las siguientes circunstancias» y el art. 36.3 RIVA regulariza por todas ellas. La condición de la excepción de exclusión es que la lista no esté vacía, con `(number of exclusion_causes) > 0`.",
+      "adr": null
+    },
+    {
+      "article": "122.dos.2.º y 122.dos.3.º",
+      "summary": "Los tres umbrales (150.000, 250.000 y 150.000 euros) son importes legales y se comparan en `money` con los `internal` del contrato congelado; el precepto dice «supere» y «hayan superado», así que la comparación es estricta y el importe exacto del umbral no excluye.",
+      "adr": "003"
+    },
+    {
+      "article": "122",
+      "summary": "El `scope` no calcula ninguna magnitud compuesta (solo compara importes legales y clasifica), así que la regla de redondeo único no se activa, no hay ningún intermedio en `decimal` que convertir y no hay ningún divisor que blindar.",
+      "adr": "003"
+    },
+    {
+      "article": "34.1.º y 36.1.a) RIVA",
+      "summary": "Los hechos que no están en `sources/` (límites por actividad del Ministro, Orden del art. 37 RIVA, plazo y forma de la renuncia de los arts. 33 y 35 RIVA) entran como entradas del llamador en vez de reconstruirse.",
+      "adr": "003"
+    },
+    {
+      "article": "34.1.º RIVA",
+      "summary": "`all_members_are_individuals` entra en la conjunción de la regla general: la exigencia de que todos los socios, herederos, comuneros o partícipes sean personas físicas es «en este último caso», el de las entidades en régimen de atribución de rentas, y el contrato congelado no recibe un campo que separe la persona física de la entidad. Para una persona física el llamador lo entrega cierto, que es la única lectura posible: una persona física no tiene socios.",
+      "adr": null
+    },
+    {
+      "article": "122.dos.1.º",
+      "summary": "La salvedad «salvo que por tales actividades estén acogidos a los regímenes especiales de la agricultura, ganadería y pesca o del recargo de equivalencia» es la entrada `other_activities_under_agriculture_or_retail_surcharge` y desactiva la causa; la segunda excepción del mismo número («otras actividades que se determinen reglamentariamente») no se reconstruye y viaja dentro del hecho que entrega el llamador.",
+      "adr": null
+    },
+    {
+      "article": "122.tres",
+      "summary": "El período mínimo de tres años se publica como `internal` `renunciation_minimum_years`, constante literal del precepto; el plazo y la forma reglamentarios no están en el texto fijado.",
+      "adr": null
+    },
+    {
+      "article": "36.3 RIVA",
+      "summary": "La regularización en régimen general cuando la Inspección constata una causa de exclusión no es un cálculo: queda fuera del `scope` y se cita en la nota 5 del módulo.",
+      "adr": null
+    },
+    {
+      "article": "122.dos.2.º y 122.dos.3.º",
+      "summary": "Se transcribe solo la redacción vigente en 2026 (art. 1.29 de la Ley 28/2014, aplicable desde el 1 de enero de 2016); las notas «Redacción anterior» del art. 122.dos y del art. 36.1.b) y f) RIVA se excluyen citándolas, sin copiar sus cuantías.",
+      "adr": null
+    },
+    {
+      "article": "122",
+      "summary": "Las notas de consolidación del BOE se copian como líneas `<small>…</small>`, nunca con `>` inicial: fuera de `> Module`, `> Using` e `> Include`, un `>` inicial es una directiva de módulo y rompe el `typecheck` global.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "122.tres",
+      "summary": "El contrato congelado declara `internal renunciation_minimum_years` pero ningún output lo consume, así que `clerk typecheck` emite un aviso «Unused variable» sobre mi módulo (no es error y la puerta queda en verde). Si el Planner quiere publicarlo, hace falta un `output renunciation_minimum_years content integer` en la `catala-metadata`; no lo he tocado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "122.dos.1.º",
+      "summary": "La segunda excepción del número 1.º («no supondrá la exclusión … la realización de otras actividades que se determinen reglamentariamente») no tiene entrada propia en la spec congelada: se resuelve entregando `other_activities_outside_the_simplified_regime` ya depurada de esas actividades, que es una carga para el llamador documentada en la nota 1 del módulo. Si el Planner prefiere un booleano propio, hace falta cambiar la `catala-metadata`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_scope.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 219
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_simplified_scope.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.7
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.6
+    }
+  ]
+}
