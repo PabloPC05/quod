@@ -401,3 +401,17 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 | W5-ISD-GA-04 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `pendiente` |
 | W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `pendiente` |
+
+## Oleada 6A — LGT, deuda tributaria (spec congelada, sin módulo)
+
+Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W6-LGT-01 | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | `pendiente` |
+| W6-LGT-02 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | `pendiente` |
+| W6-LGT-03 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | `pendiente` |
+| W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `pendiente` |
+| W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `pendiente` |
+| W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `pendiente` |
+| W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `pendiente` |

@@ -1,0 +1,78 @@
+{
+  "ticket_id": "W6-LGT-04",
+  "role": "planner",
+  "module": "Lgt_voluntary_period_deadlines",
+  "thresholds_verified": [
+    "día uno",
+    "día 15",
+    "día 16",
+    "día 20",
+    "día cinco",
+    "último día del mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "62.1",
+      "adr": null,
+      "summary": "La LGT no fija el plazo de las deudas resultantes de una autoliquidación: el scope recibe la fecha que fija la normativa del tributo y publica la fecha final del período voluntario con el traslado al día hábil siguiente."
+    },
+    {
+      "article": "62.2 a) y b)",
+      "adr": null,
+      "summary": "Los dos tramos se distinguen por el día de la notificación: entre los días uno y 15 hasta el día 20 del mes posterior, entre el 16 y el último del mes hasta el día cinco del segundo mes posterior. El «último del mes» se resuelve con Date.last_day_of_month y el tramo aplicado se publica."
+    },
+    {
+      "article": "62.2 y RGR 11.2",
+      "adr": "018",
+      "summary": "El traslado al día hábil siguiente se modela con dos datos: el sábado lo detecta el módulo con Date.day_of_week y el resto de días inhábiles y el primer día hábil siguiente los aporta el llamador, porque el calendario no está en sources/ (ADR 003 §2.5.3 y ADR 018 §11)."
+    },
+    {
+      "article": "62.1 y RGR 11.2",
+      "adr": "018",
+      "summary": "El RGR 11.2 se aplica también al art. 62.1, que no dice nada, porque el reglamento rige los ingresos de la gestión recaudatoria en período voluntario y ejecutivo (ADR 018 §11)."
+    },
+    {
+      "article": "62.3 y 62.4",
+      "adr": "018",
+      "summary": "Fuera del ticket: las deudas de notificación colectiva y los efectos timbrados son calculables con fechas pero el encargo acota el ticket a los apartados 1 y 2; quedan citados con sus líneas para un ticket posterior (ADR 018 §11)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "62.1 y 62.2",
+      "summary": "Los arts. 62.2 y RGR 11.2 trasladan el vencimiento al día hábil siguiente y el calendario de inhábiles no está en sources/. Cerrada en ADR 018 §11: el sábado lo detecta el módulo y el resto entra del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/lgt_58_2003/2026/BOE-A-2003-23186.md sources/lgt_58_2003/2026/BOE-A-2005-14803.md sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lgt_voluntary_period_deadlines>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los siete módulos, sin prefijos entre módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

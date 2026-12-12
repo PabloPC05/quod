@@ -1,0 +1,98 @@
+{
+  "ticket_id": "W6-LGT-01",
+  "role": "planner",
+  "module": "Lgt_late_payment_interest",
+  "thresholds_verified": [
+    "$0",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "26.1 a 26.3",
+      "adr": null,
+      "summary": "El interés de demora se modela en cuatro piezas: exigencia y base (26.1 a 26.3), período con exclusiones (26.4 y 26.5), tipo (26.6) e importe por días. La base es uno de los dos importes que nombra el art. 26.3 —no ingresado en plazo o devolución cobrada improcedentemente— y el scope elige, no suma."
+    },
+    {
+      "article": "26.2.b) y 26.2.d)",
+      "adr": null,
+      "summary": "Las salvedades de las letras b) y d) son los regímenes de los arts. 27.2 y 28.5: entran como booleanos ya calificados por W6-LGT-02 y W6-LGT-03 y el scope no los reinterpreta."
+    },
+    {
+      "article": "26.6",
+      "adr": "018",
+      "summary": "El tipo del interés de demora de 2026 no está en sources/: el interés legal del dinero y el tipo que puede fijar la Ley de Presupuestos entran como tipos del llamador y no se transcriben las cifras históricas de las notas (ADR 018 §4)."
+    },
+    {
+      "article": "26.3 y 26.6",
+      "adr": "018",
+      "summary": "El interés se prorratea con 365 días de denominador, compuesto en decimal y redondeado una sola vez al convertirlo a money; el divisor es convención de cálculo y el ticket queda pendiente hasta un caso de la AEAT (ADR 018 §2)."
+    },
+    {
+      "article": "26.4",
+      "adr": "018",
+      "summary": "La contra-excepción del párrafo segundo —el plazo para resolver aplazamientos y fraccionamientos no excluye intereses— se modela como clase de dilación propia encadenada como excepción de la regla general (ADR 018 §5)."
+    },
+    {
+      "article": "26.3, 26.4 y 26.6",
+      "adr": "018",
+      "summary": "Los días de retraso, los días de cada dilación y los días de cada tramo de tipo entran del llamador: Catala 1.3.2 no tiene primitiva que reste dos fechas en días, comprobado contra Date y Duration de la biblioteca estándar (ADR 018 §3)."
+    },
+    {
+      "article": "26.5",
+      "adr": "018",
+      "summary": "La fecha de inicio no se recompone: es la que correspondió a la liquidación anulada. El fin se acota con el plazo máximo de ejecución, que entra como fecha del llamador (ADR 018 §6)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.6",
+      "summary": "El tipo del interés de demora de 2026 no está en el texto fijado; las notas solo traen los de 2022 y 2023. Cerrada en ADR 018 §4: entradas del llamador, sin cifra inventada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.3 y 26.6",
+      "summary": "Ni la LGT ni el RGR fijan el divisor del año para prorratear el tipo anual. Cerrada en ADR 018 §2: 365 días, un solo divisor, con el riesgo asumido y anotado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.3",
+      "summary": "La ley cuenta en días y en meses completos y Catala no resta fechas: el recuento no se puede derivar. Cerrada en ADR 018 §3 y §7: entra como integer del llamador con su contrato escrito.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/lgt_58_2003/2026/BOE-A-2003-23186.md sources/lgt_58_2003/2026/BOE-A-2005-14803.md sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lgt_late_payment_interest>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los siete módulos, sin prefijos entre módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
