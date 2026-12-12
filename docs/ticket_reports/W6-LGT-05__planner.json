@@ -1,0 +1,74 @@
+{
+  "ticket_id": "W6-LGT-05",
+  "role": "planner",
+  "module": "Lgt_prescription_periods",
+  "thresholds_verified": [
+    "4 años",
+    "10 años"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "66",
+      "adr": null,
+      "summary": "Los cuatro derechos de las letras a) a d) prescriben al mismo plazo, que el módulo publica como integer para que ningún consumidor escriba el cuatro dos veces; la enumeración documenta el objeto de cada cómputo."
+    },
+    {
+      "article": "66 bis.1",
+      "adr": null,
+      "summary": "La prescripción del art. 66 no afecta al derecho a comprobar e investigar salvo el apartado 2: es una regla de no aplicación y el plazo general de comprobación se queda en cuatro años."
+    },
+    {
+      "article": "66 bis.2",
+      "adr": null,
+      "summary": "Los diez años alcanzan solo a las bases o cuotas compensadas o pendientes de compensación y a las deducciones aplicadas o pendientes de aplicación, y se cuentan desde el día siguiente al del plazo reglamentario de presentación, que el scope publica."
+    },
+    {
+      "article": "66 bis.3",
+      "adr": "018",
+      "summary": "La obligación de aportar liquidaciones y contabilidad es formal y no un plazo: se cita y no se modela (ADR 018 §12)."
+    },
+    {
+      "article": "66 y 66 bis",
+      "adr": "018",
+      "summary": "No se compone una prescripción única: el módulo publica los dos plazos por separado y transcribe el requisito de que la comprobación se haga en procedimientos no prescritos (ADR 018 §12)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "66 y 66 bis",
+      "summary": "El cruce entre los cuatro años del art. 66 y los diez del art. 66 bis.2 no se resuelve en el texto. Cerrada en ADR 018 §12: los dos plazos se publican por separado y el requisito del párrafo tercero se transcribe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/lgt_58_2003/2026/BOE-A-2003-23186.md sources/lgt_58_2003/2026/BOE-A-2005-14803.md sources/lgt_58_2003/2026/BOE-A-2007-15984.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lgt_prescription_periods>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los siete módulos, sin prefijos entre módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
