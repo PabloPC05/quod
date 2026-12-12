@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W6-LGT-03",
+  "role": "coder",
+  "module": "Lgt_enforcement_surcharges",
+  "thresholds_verified": [
+    "$0",
+    "5 %",
+    "10 %",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "28.1",
+      "adr": null,
+      "summary": "Los tres recargos son incompatibles entre sí: `enforcement_surcharge_type` publica un solo valor de la enumeración y el importe es un único producto de la deuda no ingresada por su tipo, de modo que el módulo nunca suma dos recargos."
+    },
+    {
+      "article": "28.2 a 28.4",
+      "adr": null,
+      "summary": "La prelación del cobro se resuelve en una sola definición encadenada: el 5 por ciento si el pago es anterior a la providencia de apremio, el 10 por ciento antes del plazo del art. 62.5 y el 20 por ciento como rama residual del texto, sin ninguna condición negativa escrita a mano."
+    },
+    {
+      "article": "28.6",
+      "adr": "003",
+      "summary": "La asistencia mutua es un supuesto de no devengo, no un cuarto recargo: se modela con `NoEnforcementSurcharge` como excepción encadenada (`label`/`exception`) sobre la regla general, porque puede concurrir con cualquiera de los tres tipos y están prohibidas las condiciones negativas que silenciarían el conflicto (AGENTS.md §1.2; ADR 003 §4.4.3)."
+    },
+    {
+      "article": "28.2, 28.3 y 28.4",
+      "adr": "003",
+      "summary": "Los tres tipos se publican como fracción de la unidad (0.05, 0.10 y 0.20) y no en escala 0–100 (ADR 003 §3.e.2); el supuesto de no devengo del art. 28.6 publica 0."
+    },
+    {
+      "article": "28.1",
+      "adr": "003",
+      "summary": "El importe del recargo es un solo producto de `money` por `decimal`, que redondea al céntimo una única vez en el último paso (ADR 003 §3.d); el porcentaje se arrastra exacto y no hay ningún importe intermedio."
+    },
+    {
+      "article": "28.5",
+      "adr": null,
+      "summary": "La exclusión de la segunda frase alcanza exactamente a los recargos ejecutivo y reducido; con el recargo de apremio ordinario y con el supuesto de no devengo del art. 28.6 los intereses del período ejecutivo se siguen exigiendo desde su inicio (RGR 72.1 y art. 72 bis)."
+    },
+    {
+      "article": "72.2 RGR",
+      "adr": null,
+      "summary": "La base de los intereses es la deuda no ingresada y no incluye el recargo de apremio; el recargo no es una entrada del scope, así que la exclusión del precepto se cumple por construcción y no hay segundo producto ni segundo redondeo."
+    },
+    {
+      "article": "72.1 RGR",
+      "adr": null,
+      "summary": "La ventana de devengo es la que nombra el párrafo primero: desde el inicio del período ejecutivo hasta la fecha del ingreso. Las dos fechas entran como datos del llamador; el cómputo de días y el tipo son de `Lgt_late_payment_interest`."
+    },
+    {
+      "article": "28.3 y 62.5",
+      "adr": "018",
+      "summary": "El plazo del art. 62.5 pertenece al procedimiento de apremio y queda fuera de la oleada: su cumplimiento entra como hecho ya calificado (`paid_before_reduced_enforcement_deadline`) y el módulo no reconstruye el procedimiento (ADR 018 §10)."
+    },
+    {
+      "article": "72.5 RGR",
+      "adr": "018",
+      "summary": "El importe mínimo de liquidación que fija el Ministro de Economía y Hacienda es una cifra que no está en `sources/` y queda fuera del módulo (ADR 018 §16)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "28.1",
+      "summary": "Con una base de $0.00 el tipo publicado sigue siendo el de la prelación (ejecutivo, reducido u ordinario) y el importe es $0.00; el texto solo dice que los recargos «se calculan sobre la totalidad de la deuda no ingresada», así que la falta de deuda se ha leído como importe cero y no como un cambio del tipo exigible. El backlog lo describe como «sin deuda no ingresada no hay recargo»; si esa frase se quisiera leer como no devengo habría que tocar la spec congelada del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "72.1 RGR",
+      "summary": "Si `payment_date` fuese anterior a `enforcement_period_start_date`, la ventana publicada saldría invertida; el precepto no prevé ese orden y es un dato fuera de dominio del llamador, que el módulo no corrige ni enmascara (ADR 003 §4.4).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "28.5 y 28.6",
+      "summary": "El art. 28.5 no nombra el supuesto de no devengo del art. 28.6 al excluir los intereses: se ha leído que los intereses del período ejecutivo se siguen exigiendo desde su inicio (RGR 72.1 y art. 72 bis), porque la exclusión solo alcanza al recargo ejecutivo y al reducido.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.26
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 103.67
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 8.67
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 24.8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.91
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.38
+    }
+  ]
+}
