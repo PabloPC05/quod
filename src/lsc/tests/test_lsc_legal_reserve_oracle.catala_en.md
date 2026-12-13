@@ -69,13 +69,19 @@ El apartado 2 solo permite aplicar la reserva legal a compensar pérdidas «en e
 otras reservas disponibles suficientes para este fin». De ahí:
 
 - el déficit de otras reservas es `max($0, pérdidas − reservas disponibles)`, y
-- lo que se necesita de reservas disponibles para cubrir las pérdidas es la propia cifra de pérdidas,
-  `max($0, pérdidas)`, que es la lectura de `available_reserves_required`.
+- la cifra de reservas disponibles que la ley toma como referencia para cubrir las pérdidas es la
+  propia cifra de pérdidas **con su signo**: `available_reserves_required` es `losses_to_be_offset`
+  tal cual, sin suelo.
 
-Unas reservas disponibles negativas **conservan su signo** (ADR 023 §2): un saldo negativo no es un
-saldo disponible y aumenta el déficit en su cuantía, de modo que unas pérdidas de `$1,000.00` con
-`-$500.00` disponibles dejan un déficit de `$1,500.00`. Unas pérdidas negativas no son una pérdida a
-compensar: el déficit se acota en `$0` y nada se aplica.
+El suelo `$0` va donde el precepto lo impone —el déficit interno y el importe aplicable de la reserva
+legal, §1.5— y **no** sobre la cifra de referencia: el art. 274.2 no contiene ninguna cláusula de no
+negatividad (no dice «no podrá ser negativo», ni «sin que pueda resultar negativa», ni «en todo caso
+será cero»), y ADR 003 §4.1 solo manda acotar donde la ley lo dice, de modo que fuera de esos casos
+el signo se conserva y se ve (ADR 023 §2). Unas reservas disponibles negativas también conservan su
+signo: un saldo negativo no es un saldo disponible y aumenta el déficit en su cuantía, de modo que
+unas pérdidas de `$1,000.00` con `-$500.00` disponibles dejan un déficit de `$1,500.00`. Unas pérdidas
+negativas no son una pérdida a compensar: el déficit se acota en `$0` y nada se aplica, mientras que
+la cifra de referencia conserva el signo del dato (`-$1,000.00`).
 
 ### 1.5 La reserva legal que se puede destinar a pérdidas
 
@@ -441,7 +447,7 @@ pasar de su saldo (§1.5).
 | `$0.00` | `$5,000.00` | `$5,000.00` | **$5,000.00** | `$2,000.00` | **$2,000.00** |
 | `$2,000.00` | `$5,000.00` | `$3,000.00` | no se afirma (§5.3) | `$2,000.00` | **$2,000.00** |
 | `-$500.00` | `$1,000.00` | `$1,500.00` | no se afirma (§5.3) | `$3,000.00` | **$1,500.00** |
-| `$0.00` | `-$1,000.00` | `$0.00` | **$0.00** | `$3,000.00` | **$0.00** |
+| `$0.00` | `-$1,000.00` | `$0.00` | **-$1,000.00** (signo del dato, §1.4) | `$3,000.00` | **$0.00** |
 
 ```catala
 #[test]
@@ -556,13 +562,14 @@ declaration scope Test_LscLegalReserveAvailability_Oracle_Negative_Losses:
   output result scope Lsc_legal_reserve.LscLegalReserveAvailability
 
 scope Test_LscLegalReserveAvailability_Oracle_Negative_Losses:
-  # Pérdidas de -$1.000,00 no son una pérdida a compensar: déficit $0.00 y nada se aplica.
+  # Pérdidas de -$1.000,00 no son una pérdida a compensar: el déficit se acota en $0.00 y nada se
+  # aplica, pero la cifra de referencia conserva el signo del dato (-$1.000,00; ADR 003 §4.1).
   definition result.share_capital equals $50,000.00
   definition result.legal_reserve_balance equals $3,000.00
   definition result.available_reserves equals $0.00
   definition result.losses_to_be_offset equals -$1,000.00
   assertion result.legal_reserve_within_ceiling = true
-  assertion result.available_reserves_required = $0.00
+  assertion result.available_reserves_required = -$1,000.00
   assertion result.legal_reserve_usable_for_losses = $0.00
 
 #[test]
@@ -901,12 +908,15 @@ false` y `available_reserves_required`, y no afirman esta salida. Duda abierta e
 ### 5.3 `available_reserves_required`: ¿lo que la ley exige o lo que falta?
 
 El art. 274.2 exige que «no existan otras reservas disponibles suficientes para este fin», de modo que
-la cifra que la ley pone como referencia es la de las pérdidas a compensar, `max($0, pérdidas)`. La
-metadata congelada publica además el interno `available_reserves_shortfall`, que es lo que falta
-(`max($0, pérdidas − disponibles)`). Este fichero afirma `available_reserves_required` solo en los
-casos en que las otras reservas disponibles son `$0.00`, donde las dos lecturas dan el mismo importe
-(`max($0, pérdidas)`); en los demás afirman el déficit a través del importe aplicable de la reserva
-legal, que no depende de la lectura. Duda abierta en el cierre JSON.
+la cifra que la ley pone como referencia es la de las pérdidas a compensar, **con su signo**
+(`losses_to_be_offset`, §1.4). La metadata congelada publica además el interno
+`available_reserves_shortfall`, que es lo que falta (`max($0, pérdidas − disponibles)`). Este fichero
+afirma `available_reserves_required` solo en los casos en que las otras reservas disponibles son
+`$0.00`, donde la única diferencia que queda entre las dos lecturas es el signo de unas pérdidas
+negativas: con `-$1,000.00` la referencia es `-$1,000.00` y el déficit `$0.00`, y el fichero afirma la
+referencia porque el suelo solo cae donde la ley lo dice (ADR 003 §4.1). En los demás casos se afirma
+el déficit a través del importe aplicable de la reserva legal, que no depende de la lectura. Duda
+abierta en el cierre JSON.
 
 ## 6. Cobertura de las fronteras y de las clases de entrada del ticket
 

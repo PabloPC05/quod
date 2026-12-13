@@ -23,7 +23,7 @@
     },
     {
       "article": "LSC 274.1",
-      "summary": "Un beneficio del ejercicio negativo no obliga a dotar: 10 % de -$1,000.00 = -$100.00 y la dotación se acota en $0.00 (ADR 003 §4.1). El signo negativo del resultado se conserva en la cuenta del llamador, no en esta salida.",
+      "summary": "Un beneficio del ejercicio negativo no obliga a dotar: 10 % de -$1,000.00 = -$100.00 y la dotación se acota en $0.00, que es una minoración con suelo expreso en el propio precepto («se destinará … hasta que esta alcance»). El signo negativo del resultado se conserva en la cuenta del llamador, no en esta salida.",
       "adr": "003"
     },
     {
@@ -40,6 +40,11 @@
       "article": "LSC 274.2",
       "summary": "El déficit de otras reservas disponibles es max($0, pérdidas - disponibles): con $4,999.99 disponibles y $5,000.00 de pérdidas falta un céntimo y la reserva legal aporta exactamente $0.01; con $5,000.00 disponibles el art. 274.2 no habilita nada y el importe es $0.00. Unas reservas disponibles negativas conservan el signo (ADR 023 §2) y elevan el déficit: -$500.00 con $1,000.00 de pérdidas dejan $1,500.00.",
       "adr": "023"
+    },
+    {
+      "article": "LSC 274.2",
+      "summary": "La cifra de reservas disponibles que la ley toma como referencia para compensar pérdidas es la propia cifra de pérdidas con su signo: available_reserves_required vale losses_to_be_offset tal cual. El art. 274.2 no contiene cláusula de no negatividad («no podrá ser negativo», «sin que pueda resultar negativa», «en todo caso será cero» no aparecen) y ADR 003 §4.1 solo manda acotar donde la ley lo dice, de modo que el signo se conserva y se ve (ADR 023 §2). Con -$1,000.00 de pérdidas la referencia es -$1,000.00, mientras que el déficit interno y el importe aplicable sí se acotan en $0.00.",
+      "adr": "003"
     },
     {
       "article": "LSC 274.2",
@@ -63,8 +68,8 @@
     },
     {
       "article": "LSC 274.1",
-      "summary": "El fichero tiene 51 escenarios #[test] repartidos en 21 del art. 274.1, 18 del art. 274.2 y 12 del art. 326, todos con la aritmética escrita al lado del valor esperado y deducidos del texto fijado, sin ejecutar el módulo.",
-      "adr": null
+      "summary": "El fichero tiene 51 escenarios #[test] repartidos en 21 del art. 274.1, 18 del art. 274.2 y 12 del art. 326, todos con la aritmética escrita al lado del valor esperado y deducidos del texto fijado. En el reintento se corrigió el único valor que el BOE no respaldaba: available_reserves_required con pérdidas de -$1,000.00, que había quedado acotado en $0.00 contra lo que manda ADR 003 §4.1.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
@@ -82,7 +87,7 @@
     },
     {
       "article": "LSC 274.2",
-      "summary": "available_reserves_required no distingue en la spec entre «las otras reservas disponibles que la ley exige» (max($0, pérdidas), que es la lectura de este fichero) y «las que faltan» (max($0, pérdidas - disponibles), que ya tiene el interno available_reserves_shortfall). El fichero solo la afirma cuando las otras reservas son $0.00, donde las dos lecturas dan el mismo importe, y en el resto prueba el déficit por el importe aplicable de la reserva legal (§5.3 del fichero).",
+      "summary": "available_reserves_required no distingue en la spec entre «las otras reservas disponibles que la ley exige» (la cifra de pérdidas con su signo, que es la lectura de este fichero) y «las que faltan» (max($0, pérdidas - disponibles), que ya tiene el interno available_reserves_shortfall). El fichero solo la afirma cuando las otras reservas son $0.00, donde la única diferencia que queda es el signo de unas pérdidas negativas, que ADR 003 §4.1 resuelve a favor de conservarlo; en el resto prueba el déficit por el importe aplicable de la reserva legal (§5.3 del fichero).",
       "severity": "baja",
       "needs_adr": false
     }
@@ -94,6 +99,11 @@
       "duration_seconds": null
     },
     {
+      "command": "python3 scripts/cross_check_wave2.py W4-LSC-02 --coder-branch wave-2c/W4-LSC-02/coder --oracle-branch wave-2c/W4-LSC-02/oracle --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-02 --role oracle",
       "status": "ok",
       "duration_seconds": null
@@ -101,7 +111,7 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.91
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/collect_reports.py --strict",
