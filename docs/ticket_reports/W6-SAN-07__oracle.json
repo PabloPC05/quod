@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W6-SAN-07",
+  "role": "oracle",
+  "module": "Lgt_penalty_gradation_and_reductions",
+  "thresholds_verified": [
+    "10 %",
+    "20 %",
+    "25 %",
+    "50 %",
+    "75 %",
+    "5 puntos porcentuales",
+    "15 puntos porcentuales",
+    "25 puntos porcentuales",
+    "30 %",
+    "40 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "187.1.b) y 187.1.c)",
+      "summary": "Las dos magnitudes del artículo son cocientes entre importes y se comparan sobre la proporción exacta, no multiplicando money por un porcentaje (ADR 003 §3.a). El denominador de todos los casos de frontera es $10,000.00 para que cada proporción sea un decimal exacto y el céntimo de frontera no se pierda.",
+      "adr": "003"
+    },
+    {
+      "article": "187.1.a), b), c) y d)",
+      "summary": "Un porcentaje se publica como fracción en [0, 1]: 0.50 de mínimo, 0.05 / 0.15 / 0.25 de la comisión repetida, 0.10 / 0.15 / 0.20 / 0.25 del perjuicio, 0.65 / 0.30 / 0.40 de las reducciones. Los nombres terminan en _percentage y no en _percent, que es el criterio con el que el proyecto nombra la escala 0-100 (ADR 003 §3.e.2, divergencia D-4).",
+      "adr": "003"
+    },
+    {
+      "article": "187.1.b) y 187.1.c)",
+      "summary": "Con divisor $0.00 la salida opcional es Absent y la regla que la consume no incrementa; no se publica 0.0 (ADR 003 §3.e.4). Los dos divisores del ticket son total_amount_that_should_have_been_paid y operations_subject_to_invoicing_duty_amount.",
+      "adr": "003"
+    },
+    {
+      "article": "187.1.b)",
+      "summary": "«Superior a U … e inferior o igual a V» se modela con > en el extremo inferior y <= en el superior, así que el cierre 25, 50 y 75 por ciento cae en el tramo inferior y el 10 por ciento exacto no incrementa (ADR 003 §1.1 y §1.2). El artículo no es un cuadro de tipos con columna de «cuota íntegra»: la comprobación del §1.2 se agota en los cuatro cierres.",
+      "adr": "003"
+    },
+    {
+      "article": "187.2",
+      "summary": "Los incrementos de las letras a) y b) se suman al mínimo del precepto tipificador en decimal y sin orden ni tope: 0,50 + 0,15 + 0,15 = 0,80; 1,00 + 0,25 + 0,25 = 1,50.",
+      "adr": "003 y 019"
+    },
+    {
+      "article": "187.1.c)",
+      "summary": "La letra c) define cuándo el incumplimiento es sustancial pero no escribe ningún porcentaje de incremento, a diferencia de las letras a) y b); leído con el encabezado del apartado 1 («se graduarán exclusivamente»), el mínimo graduado no se mueve cuando es la única circunstancia concurrente. Cinco casos lo afirman.",
+      "adr": null
+    },
+    {
+      "article": "187.1.a)",
+      "summary": "La clase de la sanción anterior solo se usa si concurren los dos hechos del supuesto (sanción firme dentro de los cuatro años y de la misma naturaleza): con cualquiera de los dos en false el incremento es 0 y repetition_criterion_applies es false.",
+      "adr": null
+    },
+    {
+      "article": "188.1 y 188.3",
+      "summary": "La reducción del apartado 3 se aplica sobre el importe resultante de la conformidad («una vez aplicada, en su caso, la reducción por conformidad») y también cuando no hay conformidad, porque el texto dice «en su caso».",
+      "adr": null
+    },
+    {
+      "article": "188.3, párrafo final",
+      "summary": "«La reducción prevista en este apartado no será aplicable a las sanciones que procedan en los supuestos de actas con acuerdo»: es la prelación expresa del artículo y se modela como excepción. Con acta con acuerdo y pronto pago a la vez, prompt_payment_reduction_percentage es 0.0 y el importe se queda en el de la reducción del 65 por ciento.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LGT 187.1.c)",
+      "summary": "La metadata congelada declara el interno invoicing_increase, pero el texto fijado no fija ningún porcentaje para la letra c): los dos únicos apartados con incremento escrito son las letras a) y b). Mis casos deducen incremento 0 y lo afirman en los cinco escenarios con incumplimiento sustancial (graded_minimum_penalty_percentage = 0.50). Si el módulo sumara puntos por la letra c), el hallazgo es de la spec o de la implementación, no del caso.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LGT 187.1.b)",
+      "summary": "El texto no acota la relación base ÷ cuantía y puede superar 1 cuando la base es mayor que la cuantía que hubiera debido ingresarse (el caso Damage_Base_Above_Total da 2,0). No afirmo la salida porcentual en ese escenario, solo el tramo (último, 0,25), que es el mismo tanto si el módulo acota en [0, 1] como si arrastra el valor.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LGT 187.1.b)",
+      "summary": "Con base de la sanción negativa la relación es negativa: no afirmo el valor de economic_damage_percentage (acotado en 0 o con signo), solo que no incrementa el mínimo, que es igual bajo las dos lecturas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LGT 188.1",
+      "summary": "Cuando concurren a la vez el acta con acuerdo (65 por ciento) y la conformidad (30 por ciento), el apartado 1 enumera dos letras sin regla de prelación. A propósito no fijo first_reduction_percentage en ese escenario: solo afirmo que reduction_criterion_applies es true en LgtPenaltyGradation. Necesita criterio del Planner o del Auditor.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LGT 188.1 y 188.3",
+      "summary": "La cadena sanción → primera reducción → pronto pago son dos importes legales y cada uno se redondea a céntimos (ADR 003 §3.c.2), pero el texto no dice si el 40 por ciento se aplica al importe ya redondeado o a la cadena exacta. Todos mis casos dan productos exactos en céntimos, de modo que ninguna aserción depende de esa elección; queda como duda para un caso con fracción de céntimo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LGT 188",
+      "summary": "Un importe de sanción negativo está fuera del dominio del llamador: el ADR 003 §4.1 (suelo $0 en las deducciones en cuota) y la conservación del signo del ADR 023 §2 darían importes distintos. En First_Reduction_Negative_Amount afirmo solo el porcentaje (0,30) y no los importes.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (línea base antes de escribir el fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (con los 50 casos del Oracle: los constructores de LgtInfringementClass exigieron `> Using Lgt_penalty_common_rules` en la segunda línea del fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.91
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-07 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
