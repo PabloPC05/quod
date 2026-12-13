@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W4-IVA-07",
+  "role": "auditor",
+  "module": "Iva_deduction_requirements",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "97.dos",
+      "summary": "El derecho se compone como la disyunción del ADR 026 §4.1: `document_meets_legal_and_regulatory_requirements or (document_is_rectified and deduction_period_is_open)`, que es literal del precepto. El plazo del segundo inciso («las cuotas cuyo ejercicio se justifique mediante un documento rectificativo») no se lee con el documento conforme: el caso conforme + rectificado + período cerrado deduce en los tests del Coder y del Oracle, y el defectuoso rectificado con período cerrado no deduce.",
+      "adr": "026"
+    },
+    {
+      "article": "97.tres",
+      "summary": "El techo no se condiciona al derecho: `deductible_amount` es `Money.max of $0, (Money.min of (requested_deduction_amount, limit_of_the_deductible_quota))` y se publica también cuando `deduction_exercisable` es falso, como exige el ADR 026 §4.2; los tests de los dos ficheros aseveran las dos salidas a la vez en los casos sin derecho.",
+      "adr": "026"
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "La porción se aplica sobre `quota_expressly_and_separately_stated` —«la porción de base imponible y cuota repercutida a cada uno de los destinatarios»— y no sobre el importe reclamado, y va acotada en `[0, 1]` con `Decimal.max of (0.0, Decimal.min of (1.0, …))`. Recalculé a mano los casos discriminantes del Oracle (§2.4): 2.000,00 × 0,50 = 1.000,00; 2.000,00 × 0,25 = 500,00; 2.000,00 × 1,5 acotado = 2.000,00.",
+      "adr": "022"
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "Un solo redondeo: el producto se compone en `decimal` con `decimal of` y se convierte a `money` una única vez con `$1.00 * (…)`; el techo y lo reclamado se comparan ya en `money`. Comprobé a mano el único caso con producto no exacto (Coder, `…_Porcion_Unica_Conversion`): 1.234,57 × 0,3333 = 411,482181 → $411.48, que es redondeo alejándose de cero y no truncamiento, como fija el ADR 003 §3.e.1 para todo precepto que no sea el art. 80.2 LIRPF.",
+      "adr": "003"
+    },
+    {
+      "article": "97.tres",
+      "summary": "No hay ningún `internal … content money` entre dos operaciones ni productos o divisiones encadenados sobre `money`: `limit_of_the_deductible_quota` sólo entra en `Money.min`, que compara y no redondea, y el suelo `$0` se aplica una sola vez sobre el resultado.",
+      "adr": "003"
+    },
+    {
+      "article": "97.cuatro",
+      "summary": "Suelo `$0` en la deducción en cuota y signo conservado en el límite: una cuota consignada negativa llega al `Money.min` sin corregir y el suelo del resultado la devuelve a $0.00, que es lo que aseveran los cuatro casos `negative_money`; el módulo no acota un importe que el texto permite negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "98",
+      "summary": "El módulo no reconstruye ninguna fecha: elige entre las cuatro que aporta el llamador según la regla de devengo, y `ArtObjectsAntiquesAndCollectibles` lee `art_objects_delivery_accrual_date`, que es «el momento en que se devengue el impuesto correspondiente a las entregas de dichos bienes» y no el devengo general del 98.uno. El apartado dos, **(Derogado)**, no se modela. No hay aritmética de fechas que pueda llevar corte ni plazo.",
+      "adr": "022"
+    },
+    {
+      "article": "97, 98 y 100",
+      "summary": "Literalidad: comparé línea a línea los tres bloques fijados (`sources/liva_37_1992/2026/BOE-A-1992-28740.md:4207-4240`, `:4241-4258` y `:4301-4308`) contra el módulo. Todos los párrafos legales están byte a byte, incluidos el «Se modidfica» del BOE y los epígrafes `######`; las nueve notas de consolidación van sin el `>` inicial, como manda el prompt, y `check_legal_text.py` da 0 avisos y ninguna línea de la redacción 2027.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata``` del módulo es la `catala_metadata` de `docs/wave4_backlog/iva_nucleo.json` más un salto de línea final (sha256 del bloque = sha256 de la spec + «\\n»), y la spec del backlog vale `de497a62…`, la que recongeló el ADR 026 §8.2. Ningún `input`, `output` ni sub-scope movido.",
+      "adr": "026"
+    },
+    {
+      "article": null,
+      "summary": "Sin hacks anti-conflicto: el módulo no usa ninguna regla `under condition`, ni `label`/`exception`, así que no hay condición negativa que silencie un `Conflict` ni excepciones hermanas donde el texto encadena. `check_repo.py` no emite ningún aviso de condición negativa para este módulo.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Tests que corren: 23 casos del Coder y 34 del Oracle, todos con el atributo exacto `#[test]` dentro de un bloque ```catala``` (57 bloques, ninguno malformado), y `clerk test --backend interpret` da 57/57 en verde. Las tres fronteras de `$0` están cubiertas en los dos ficheros (`$0.00`, `$0.00` con reclamación de un céntimo y `$0.01`) y `check_boundaries.py` deja W4-IVA-07 fuera de la lista de incompletos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "97.uno, párrafo primero",
+      "summary": "Hallazgo documental y de contrato, sin efecto sobre ningún resultado: `supporting_document_class` es inerte. `src/iva/2026/iva_deduction_requirements.catala_en.md:87` declara la entrada y ninguna definición la lee, y `clerk` avisa: «Unused variable: supporting_document_class does not contribute to computing any of scope IvaDeductionFormalRequirements outputs». La consecuencia es que el requisito del art. 97.uno, párrafo primero —«Sólo podrán ejercitar el derecho a la deducción los empresarios o profesionales que estén en posesión del documento justificativo de su derecho»— no tiene efecto computacional: cualquier clase declarada deja `deduction_exercisable` en manos de los booleanos, y los cinco casos del art. 97.uno del Oracle (§2.6) y las variaciones de clase del Coder son cálculos idénticos, no cinco escenarios distintos. No lo rechazo: el tipo obliga a que la posesión sea una de las cinco del precepto, la spec congelada no da a la clase ningún otro efecto y cambiarla es del Planner. Queda anotado para que decida si el `input` sobra o si debe condicionar el derecho.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "97 (referencia de la spec)",
+      "summary": "Hallazgo documental: `src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md:7` presenta la huella `5f64c413b3c898b1d2c1c2a6ebebcad687e0ae7718fd5c2914ca1457eabaad28` como «la de `docs/wave4_backlog/iva_nucleo.json`», pero esa huella es la anterior a la recongelación del ADR 026 §8.2: el backlog y la valla del módulo (`:68`) llevan `de497a6203dce4d4bba7081d7afbd0f3241497890eca0dfa30cb2bc324e4fa98`. Ningún caso se ve afectado —el ADR 026 §4.3 declara que en este ticket no se movió ningún puerto y los 34 escenarios pasan contra la spec nueva—, pero la referencia contradice al repo y puede confundir a una auditoría posterior.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "97.uno, número 1.º",
+      "summary": "Hallazgo documental en la cabecera: `src/iva/2026/iva_deduction_requirements.catala_en.md:10-11` (y `:53`) justifican no transcribir el Reglamento con que «el art. 97.uno remite al desarrollo reglamentario de la factura, que no está fijado en `sources/`», y lo hacen en la misma frase en que nombran el RIVA `RIVA_1624_1992`, que sí está fijado (`sources/liva_37_1992/2026/BOE-A-1992-28925.md`, `BOE-A-1992-28925`, 614 KB, en `sources/MANIFEST.json`). Lo que no está fijado es el RD 1619/2012 —el Reglamento de facturación aplicable— y el art. 226 de la Directiva 2006/112/CE, que es lo que sostiene el booleano congelado por el ADR 022 §3.4 y el ADR 014 §11. No altera ningún resultado ni párrafo legal, pero la razón escrita es falsa y conviene corregirla a «el Reglamento de facturación vigente (RD 1619/2012) no está fijado en `sources/`».",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_deduction_requirements.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.196
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.942
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.817
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_deduction_requirements.catala_en.md src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.07
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-07 --role auditor --base 70bf17d61dcce00d11b420db265ce3cd6b95c2f2",
+      "status": "ok",
+      "duration_seconds": 0.148
+    }
+  ]
+}
