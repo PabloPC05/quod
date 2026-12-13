@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W5-ISD-GA-05",
+  "role": "auditor",
+  "module": "Galicia_isd_tariff",
+  "thresholds_verified": [
+    "$0",
+    "$50,000.00",
+    "$125,000.00",
+    "$300,000.00",
+    "$800,000.00",
+    "$1,600,000.00",
+    "$200,000.00",
+    "$600,000.00",
+    "$7,993.46",
+    "$398,777.54",
+    "5 %",
+    "7 %",
+    "9 %",
+    "11 %",
+    "15 %",
+    "18 %",
+    "7,65 %",
+    "34 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "9",
+      "summary": "La interfaz del módulo es la `catala-metadata` congelada del ticket, sin una sola diferencia: el bloque incrustado es idéntico al de `docs/wave5_backlog/isd_donaciones.json` salvo el salto de línea final, la huella sigue siendo `fa2d7e5b6f6889209c61e5530416c3af61f77c9b3825bc2e35853bf2696291f3`, y las cinco declaraciones (tres `input`, tres `internal`, el sub-scope `scale_scope` y los dos `output`) están tal cual (`AGENTS.md` §1.4; regla 5 de la red).",
+      "adr": null
+    },
+    {
+      "article": "9.a)",
+      "summary": "Los seis tramos de la tarifa general (`$0`, `$50,000.00`, `$125,000.00`, `$300,000.00`, `$800,000.00`, `$1,600,000.00`, con amplitudes `$50,000.00`, `$75,000.00`, `$175,000.00`, `$500,000.00`, `$800,000.00` y `Absent`) y sus tipos (5 %, 7 %, 9 %, 11 %, 15 % y 18 %) coinciden uno a uno con la tabla de `sources/ccaa/2026/galicia/BOE-A-2011-18161.md:1132-1146`, comprobados por comparación programática de límite, amplitud y tipo, no a ojo.",
+      "adr": "003"
+    },
+    {
+      "article": "9.b)",
+      "summary": "La tarifa de la donación transcribe los tres tramos (`$0`/`$200,000.00` al 5 %, `$200,000.00`/`$400,000.00` al 7 % y `$600,000.00` «En diante» al 9 %) de `BOE-A-2011-18161.md:1148-1156`, y las dos cuotas de la columna «Cuota íntegra» cierran al céntimo (`$10,000.00` y `$38,000.00`).",
+      "adr": "003"
+    },
+    {
+      "article": "9.c)",
+      "summary": "Los dieciséis tramos de los grupos III y IV coinciden con `BOE-A-2011-18161.md:1158-1178`, incluida la amplitud del sexto tramo publicada como `7.987,46` (línea 1168) y no como la estatal `7.987,45`: con esa cifra la cadena de límites cierra (`39.943,26 + 7.987,46 = 47.930,72`) y la columna «Cuota íntegra» cierra al céntimo en las quince filas (de `611,50` a `199.291,40`). Se copia el BOE sin corregirlo (`AGENTS.md` §1.1).",
+      "adr": "012"
+    },
+    {
+      "article": "9, párrafo final de la letra b)",
+      "summary": "La vuelta a la tarifa de la letra a) se modela como una elección dentro del `match` sobre el grupo (`if donation_formalized_in_public_deed then donation_scale else general_scale`), no como `under condition … not (…)`: no hay ni una condición negativa en el módulo, así que no hay hack anti-conflicto que silencie un `Conflict` ni excepciones hermanas encadenadas (`AGENTS.md` §1.2).",
+      "adr": "012"
+    },
+    {
+      "article": "9",
+      "summary": "El reparto de tablas es el del texto: grupos I y II con escritura → letra b); grupos I y II sin escritura → letra a) por la remisión expresa de la letra b); grupos III y IV → letra c) con escritura o sin ella. La matriz de ocho casos de los dos ficheros de test lo cubre y las tres tablas dan importes distintos con la misma base (`$24,000.00`, `$34,500.00` y `$81,018.76` con `$400,000.00`), de modo que un cruce de tablas no pasa inadvertido.",
+      "adr": "012"
+    },
+    {
+      "article": "6.Dos",
+      "summary": "La enumeración `Isd_state_tariff_and_tax.IsdRelationshipGroup` se reutiliza en lugar de declarar otra: los cuatro grupos del art. 6.dos gallego son los mismos del art. 20.2 del ISD y solo cambian las cuantías de la reducción, que este *scope* no aplica. El art. 6.dos se reproduce literalmente (líneas 757-767) y el módulo no toca la base liquidable.",
+      "adr": "012"
+    },
+    {
+      "article": "21.2 ISD",
+      "summary": "La escala estatal se cita solo como contraste y no se aplica ni se importa: cada módulo transcribe su tabla y `Fiscal_math` no contiene cifras legales (`AGENTS.md` §1.3). Las dos únicas diferencias entre la letra c) gallega y el art. 21.2 son el céntimo del sexto tramo, y ambas tablas se transcriben como se publican.",
+      "adr": "012"
+    },
+    {
+      "article": "9",
+      "summary": "Literalidad: los tres bloques legales del módulo (art. 9 completo, art. 6.Dos y art. 21.2 del ISD) son idénticos byte a byte a sus extractos de `sources/` —comparados como bloque completo, no línea a línea—, y `check_legal_text.py` revisa 84 párrafos con 0 avisos: ni paráfrasis ni la redacción de 2027, que no alcanza a Galicia 6, Galicia 9 ni a los arts. 20 a 22 del ISD según la tabla de vigencia de `sources/README.md`.",
+      "adr": null
+    },
+    {
+      "article": "9",
+      "summary": "Redondeo único: el módulo no declara ningún `internal … content money` ni encadena dos operaciones. La única magnitud en `money` es `gross_tax`, que es directamente el `scale_gross_tax` de `Fiscal_math.ProgressiveScale`; las tres tablas viven en `list of Fiscal_math.ScaleBracket` y los tipos son `decimal` en `[0, 1]` (5 % a 34 %), sin ninguna fracción de prorrateo que acotar.",
+      "adr": "003"
+    },
+    {
+      "article": "9",
+      "summary": "No hay topes ni prorrateos que auditar en el art. 9 (el precepto no reparte límites entre contribuyentes) y no hay devengo ni fecha de corte en juego: el módulo no declara fecha, edad ni circunstancia personal, de modo que no procede `boundary_dates` ni la medición con `CompletedAge` del `TaxPeriod.accrual_date`, y no cita los arts. 12 y 13 LIRPF.",
+      "adr": "001"
+    },
+    {
+      "article": "9",
+      "summary": "Fronteras: cada uno de los diez umbrales monetarios del ticket aparece en los dos ficheros de test con los tres literales `u - $0.01`, `u` y `u + $0.01` (y `$0.00` y `$0.01` en `u = $0`), y las ocho fronteras interiores de la letra c) se prueban además límite a límite. `check_boundaries.py` queda en verde para el ticket.",
+      "adr": null
+    },
+    {
+      "article": "9",
+      "summary": "Clases de entrada: `negative_money` con tres bases negativas (`-$0,01` en la letra b), `-$100.00` en la a) y `-$1.000,00` en la c), todas con cuota `$0.00`) y `empty_and_singleton_list` sobre `Fiscal_math.ProgressiveScale`, que es el único contrato de lista que el módulo tiene —sus tres tablas son literales y nunca están vacías— y el sub-scope que declara como `scale_scope`; ambas con `#[test]` real.",
+      "adr": null
+    },
+    {
+      "article": "9",
+      "summary": "Los 147 casos (56 del Coder y 91 del Oracle) llevan el atributo exacto `#[test]` dentro de bloques ```catala``` y ejecutan de verdad: `clerk test --backend interpret` da 147 interpretados y 0 fallos. Los valores esperados los recalculé a mano desde la tabla del BOE antes de correrlos y coinciden, de modo que el Oracle no está copiando la salida del módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.c), tramo sexto",
+      "summary": "`docs/ADR/012-dudas-planner-isd-donaciones.md:528-529` afirma que «Con esa cifra [7.987,46] la columna «Cuota íntegra» no cierra al céntimo en ese tramo», y la aritmética de la tabla de `BOE-A-2011-18161.md:1168-1169` lo desmiente: `7.987,46 × 11,90 % = 950,50774 → 950,51` y `3.734,59 + 950,51 = 4.685,10`, que es exactamente la cuota publicada en la fila siguiente, además de `39.943,26 + 7.987,46 = 47.930,72`. El defecto que el ADR describe no es de la tabla gallega sino de la del art. 21.2 del ISD, y no está en la columna de cuota sino en la cadena de límites con `7.987,45` (`39.943,26 + 7.987,45 = 47.930,71 ≠ 47.930,72`, `sources/isd_29_1987/2026/BOE-A-1987-28141.md:443-444`). El módulo y los dos ficheros de test siguen la lectura correcta —transcriben `7.987,46` y afirman `$4.685,10` en `$47,930.72`—, así que no hay ningún defecto de código ni de test: es una errata de una frase del ADR, que no cambiaría ningún resultado y no pide criterio jurídico, solo aritmética. Lo único que hace falta es que el Integrador corrija o retire esa frase al pasar la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.68
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.91
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.91
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check",
+      "status": "ok",
+      "duration_seconds": 0.45
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_isd_tariff.catala_en.md src/ccaa/tests/test_galicia_isd_tariff_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.42
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-05 --role auditor --base 0bcdb027df535c6f5f2942b22ac9e493554518bf",
+      "status": "ok",
+      "duration_seconds": 0.23
+    }
+  ]
+}
