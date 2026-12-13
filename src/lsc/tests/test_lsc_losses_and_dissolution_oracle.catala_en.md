@@ -146,10 +146,10 @@ Capital base de casi todos los escenarios: **`$300,000.00`**, elegido porque es 
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Two_Thirds_Minus_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Two_Thirds_Minus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Two_Thirds_Minus_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_327_Two_Thirds_Minus_One_Cent:
   # Art. 327: «por debajo de las dos terceras partes de la cifra del capital». 2/3 de
   # $300,000.00 = $200,000.00; $199,999.99 queda por debajo por un céntimo, con la sociedad
   # anónima y el ejercicio social ya transcurrido sin recuperación.
@@ -169,10 +169,10 @@ scope Test_Oracle_LSC08_327_Two_Thirds_Minus_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Two_Thirds_Exactly:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Two_Thirds_Exactly:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Two_Thirds_Exactly:
+scope Test_Lsc_Losses_And_Dissolution_327_Two_Thirds_Exactly:
   # Art. 327: la igualdad con las dos terceras partes no queda «por debajo» de ellas, así que la
   # reducción no es obligatoria aunque el ejercicio haya transcurrido sin recuperación.
   # -- is_public_limited_company: true (art. 327: «En la sociedad anónima»)
@@ -191,10 +191,10 @@ scope Test_Oracle_LSC08_327_Two_Thirds_Exactly:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Two_Thirds_Plus_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Two_Thirds_Plus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Two_Thirds_Plus_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_327_Two_Thirds_Plus_One_Cent:
   # Art. 327: un céntimo por encima de las dos terceras partes deja de cumplir el supuesto.
   # -- is_public_limited_company: true
   # -- share_capital: $300,000.00
@@ -212,10 +212,10 @@ scope Test_Oracle_LSC08_327_Two_Thirds_Plus_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Financial_Year_Not_Elapsed:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Financial_Year_Not_Elapsed:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Financial_Year_Not_Elapsed:
+scope Test_Lsc_Losses_And_Dissolution_327_Financial_Year_Not_Elapsed:
   # Art. 327: el patrimonio neto está por debajo de los dos tercios, pero el ejercicio social no ha
   # transcurrido sin recuperación, y el texto exige las dos cosas («y hubiere transcurrido»). El
   # umbral se publica igual porque es una cifra legal, no la conclusión.
@@ -235,10 +235,10 @@ scope Test_Oracle_LSC08_327_Financial_Year_Not_Elapsed:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Not_A_Public_Limited_Company:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Not_A_Public_Limited_Company:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Not_A_Public_Limited_Company:
+scope Test_Lsc_Losses_And_Dissolution_327_Not_A_Public_Limited_Company:
   # Art. 327: el precepto empieza «En la sociedad anónima», así que una sociedad de
   # responsabilidad limitada con el patrimonio neto a cero no cae en su supuesto, por mucho que se
   # cumplan los otros dos requisitos. El umbral sigue siendo la cifra legal: 2/3 del capital, que es
@@ -259,10 +259,10 @@ scope Test_Oracle_LSC08_327_Not_A_Public_Limited_Company:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Net_Assets_Zero:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Net_Assets_Zero:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Net_Assets_Zero:
+scope Test_Lsc_Losses_And_Dissolution_327_Net_Assets_Zero:
   # Umbral $0 del backlog (art. 327 con patrimonio neto nulo): 0 < 200,000.00, el supuesto se cumple.
   # -- is_public_limited_company: true
   # -- share_capital: $300,000.00
@@ -280,10 +280,10 @@ scope Test_Oracle_LSC08_327_Net_Assets_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Net_Assets_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Net_Assets_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Net_Assets_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_327_Net_Assets_One_Cent:
   # Umbral $0 del backlog, punto superior: 0,01 < 200,000.00, el supuesto se cumple.
   # -- is_public_limited_company: true
   # -- share_capital: $300,000.00
@@ -301,10 +301,10 @@ scope Test_Oracle_LSC08_327_Net_Assets_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Negative_Net_Assets:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Negative_Net_Assets:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Negative_Net_Assets:
+scope Test_Lsc_Losses_And_Dissolution_327_Negative_Net_Assets:
   # Evidencia de negative_money (AGENTS.md §2 y §3): un patrimonio neto negativo no es una base
   # liquidable, pero el art. 327 no pone suelo — «las pérdidas hayan disminuido su patrimonio neto»
   # admite que lo dejen en negativo, y el signo se conserva (ADR 023 §2). −50,000.00 < 200,000.00.
@@ -324,10 +324,10 @@ scope Test_Oracle_LSC08_327_Negative_Net_Assets:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Zero_Capital:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Zero_Capital:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Zero_Capital:
+scope Test_Lsc_Losses_And_Dissolution_327_Zero_Capital:
   # Capital a cero, que es el divisor que hay que blindar antes de calcular las dos terceras partes:
   # 2/3 de $0.00 es $0.00 y el patrimonio neto nulo no queda por debajo de $0.00, así que el
   # supuesto no se cumple y el módulo no divide por cero.
@@ -347,10 +347,10 @@ scope Test_Oracle_LSC08_327_Zero_Capital:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Threshold_Rounding_Below:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Threshold_Rounding_Below:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Threshold_Rounding_Below:
+scope Test_Lsc_Losses_And_Dissolution_327_Threshold_Rounding_Below:
   # 2/3 de $100,000.00 = 66,666.6666…; el umbral publicado, con un solo redondeo al céntimo, es
   # $66,666.67 (el tercer decimal es 6, así que redondeo aritmético y redondeo al par coinciden).
   # Con $66,666.66 el patrimonio neto queda por debajo del umbral exacto y el supuesto se cumple.
@@ -368,10 +368,10 @@ scope Test_Oracle_LSC08_327_Threshold_Rounding_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Threshold_Rounding_Above:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Threshold_Rounding_Above:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Threshold_Rounding_Above:
+scope Test_Lsc_Losses_And_Dissolution_327_Threshold_Rounding_Above:
   # El mismo capital: $66,666.67 ya supera las dos terceras partes exactas (66,666.6666…) por un
   # céntimo, así que el supuesto no se cumple. Es el par que distingue comparar contra la fracción
   # exacta de comparar contra una cifra truncada a céntimos.
@@ -391,10 +391,10 @@ scope Test_Oracle_LSC08_327_Threshold_Rounding_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_327_Large_Capital:
+declaration scope Test_Lsc_Losses_And_Dissolution_327_Large_Capital:
   output result scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
 
-scope Test_Oracle_LSC08_327_Large_Capital:
+scope Test_Lsc_Losses_And_Dissolution_327_Large_Capital:
   # Magnitud grande, misma aritmética: 2/3 de $9,000,000.00 = $6,000,000.00 exacto, y
   # $5,999,999.99 queda por debajo por un céntimo.
   # -- is_public_limited_company: true
@@ -413,10 +413,10 @@ scope Test_Oracle_LSC08_327_Large_Capital:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Half_Minus_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Half_Minus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Half_Minus_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_363_Half_Minus_One_Cent:
   # Art. 363.1.e): «inferior a la mitad del capital social». 1/2 de $300,000.00 = $150,000.00;
   # $149,999.99 es inferior por un céntimo y ninguna de las dos excepciones concurre.
   # -- share_capital: $300,000.00 (art. 363.1.e): «la mitad del capital social»)
@@ -435,10 +435,10 @@ scope Test_Oracle_LSC08_363_Half_Minus_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Half_Exactly:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Half_Exactly:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Half_Exactly:
+scope Test_Lsc_Losses_And_Dissolution_363_Half_Exactly:
   # Art. 363.1.e): «inferior a la mitad», no «igual o inferior». Un patrimonio neto exactamente
   # igual a la mitad del capital no es causa de disolución.
   # -- share_capital: $300,000.00
@@ -457,10 +457,10 @@ scope Test_Oracle_LSC08_363_Half_Exactly:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Half_Plus_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Half_Plus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Half_Plus_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_363_Half_Plus_One_Cent:
   # Un céntimo por encima de la mitad y el supuesto deja de cumplirse.
   # -- share_capital: $300,000.00
   # -- net_assets: $150,000.01 (por encima de 1/2 del capital)
@@ -478,10 +478,10 @@ scope Test_Oracle_LSC08_363_Half_Plus_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Capital_Modified:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Capital_Modified:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Capital_Modified:
+scope Test_Lsc_Losses_And_Dissolution_363_Capital_Modified:
   # Art. 363.1.e), primera excepción: «a no ser que éste se aumente o se reduzca en la medida
   # suficiente». El patrimonio neto está por debajo de la mitad, pero la excepción derrota el
   # supuesto por sí sola, sin necesidad de la segunda.
@@ -501,10 +501,10 @@ scope Test_Oracle_LSC08_363_Capital_Modified:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Insolvency_Applicable:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Insolvency_Applicable:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Insolvency_Applicable:
+scope Test_Lsc_Losses_And_Dissolution_363_Insolvency_Applicable:
   # Art. 363.1.e), segunda excepción: «siempre que no sea procedente solicitar la declaración de
   # concurso». Si procede, no hay disolución por esta letra aunque el patrimonio neto esté por
   # debajo de la mitad, porque la ley manda el concurso como cauce.
@@ -524,10 +524,10 @@ scope Test_Oracle_LSC08_363_Insolvency_Applicable:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Both_Exceptions:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Both_Exceptions:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Both_Exceptions:
+scope Test_Lsc_Losses_And_Dissolution_363_Both_Exceptions:
   # Las dos excepciones concurren: el resultado es el mismo `false` y ninguna de las dos «gana» a la
   # otra, que es lo que exige encadenar excepciones y no hermanarlas (AGENTS.md §1.2).
   # -- share_capital: $300,000.00
@@ -546,10 +546,10 @@ scope Test_Oracle_LSC08_363_Both_Exceptions:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Net_Assets_Zero:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Net_Assets_Zero:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Net_Assets_Zero:
+scope Test_Lsc_Losses_And_Dissolution_363_Net_Assets_Zero:
   # Umbral $0 del backlog (art. 363.1.e) con patrimonio neto nulo): 0 < 150,000.00.
   # -- share_capital: $300,000.00
   # -- net_assets: $0.00
@@ -567,10 +567,10 @@ scope Test_Oracle_LSC08_363_Net_Assets_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Net_Assets_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Net_Assets_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Net_Assets_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_363_Net_Assets_One_Cent:
   # Punto superior del umbral $0: 0,01 < 150,000.00.
   # -- share_capital: $300,000.00
   # -- net_assets: $0.01
@@ -588,10 +588,10 @@ scope Test_Oracle_LSC08_363_Net_Assets_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Negative_Net_Assets:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Negative_Net_Assets:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Negative_Net_Assets:
+scope Test_Lsc_Losses_And_Dissolution_363_Negative_Net_Assets:
   # Segunda evidencia de negative_money: −1,000.00 < 150,000.00, con el signo conservado.
   # -- share_capital: $300,000.00
   # -- net_assets: -$1,000.00
@@ -609,10 +609,10 @@ scope Test_Oracle_LSC08_363_Negative_Net_Assets:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363_Zero_Capital:
+declaration scope Test_Lsc_Losses_And_Dissolution_363_Zero_Capital:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_363_Zero_Capital:
+scope Test_Lsc_Losses_And_Dissolution_363_Zero_Capital:
   # Capital a cero: 1/2 de $0.00 es $0.00 y un patrimonio neto nulo no es «inferior» a cero, así que
   # el supuesto no se cumple y el módulo no divide por cero.
   # -- share_capital: $0.00
@@ -631,10 +631,10 @@ scope Test_Oracle_LSC08_363_Zero_Capital:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363f_Minimum_Minus_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Minus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
-scope Test_Oracle_LSC08_363f_Minimum_Minus_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Minus_One_Cent:
   # Art. 363.1.f): «por debajo del mínimo legal». Con el mínimo en $3,000.00 (art. 4.1, sociedad de
   # responsabilidad limitada), $2,999.99 está por debajo y no es consecuencia del cumplimiento de
   # una ley.
@@ -651,10 +651,10 @@ scope Test_Oracle_LSC08_363f_Minimum_Minus_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363f_Minimum_Exactly:
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Exactly:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
-scope Test_Oracle_LSC08_363f_Minimum_Exactly:
+scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Exactly:
   # «Por debajo del mínimo legal» no incluye la igualdad: un capital de $3,000.00 con el mínimo en
   # $3,000.00 no está por debajo.
   # -- share_capital: $3,000.00 (art. 363.1.f): no está por debajo del mínimo legal)
@@ -670,10 +670,10 @@ scope Test_Oracle_LSC08_363f_Minimum_Exactly:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363f_Minimum_Plus_One_Cent:
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Plus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
-scope Test_Oracle_LSC08_363f_Minimum_Plus_One_Cent:
+scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Plus_One_Cent:
   # Un céntimo por encima del mínimo legal y la causa de disolución no concurre.
   # -- share_capital: $3,000.01 (art. 363.1.f): por encima del mínimo legal)
   # -- minimum_share_capital: $3,000.00 (art. 4.1)
@@ -688,10 +688,10 @@ scope Test_Oracle_LSC08_363f_Minimum_Plus_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363f_Consequence_Of_Legal_Compliance:
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Consequence_Of_Legal_Compliance:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
-scope Test_Oracle_LSC08_363f_Consequence_Of_Legal_Compliance:
+scope Test_Lsc_Losses_And_Dissolution_363f_Consequence_Of_Legal_Compliance:
   # Art. 363.1.f), excepción: «que no sea consecuencia del cumplimiento de una ley». El capital está
   # por debajo del mínimo, pero la reducción la impone una ley, así que no hay causa de disolución.
   # -- share_capital: $2,999.99
@@ -707,10 +707,10 @@ scope Test_Oracle_LSC08_363f_Consequence_Of_Legal_Compliance:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363f_Zero_Capital:
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Zero_Capital:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
-scope Test_Oracle_LSC08_363f_Zero_Capital:
+scope Test_Lsc_Losses_And_Dissolution_363f_Zero_Capital:
   # Capital a cero, el extremo inferior del umbral: 0 < 3,000.00 y la reducción no deriva de una ley.
   # -- share_capital: $0.00
   # -- minimum_share_capital: $3,000.00 (art. 4.1)
@@ -725,10 +725,10 @@ scope Test_Oracle_LSC08_363f_Zero_Capital:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_363f_Public_Limited_Company_Minimum:
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Public_Limited_Company_Minimum:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
-scope Test_Oracle_LSC08_363f_Public_Limited_Company_Minimum:
+scope Test_Lsc_Losses_And_Dissolution_363f_Public_Limited_Company_Minimum:
   # El mínimo legal es un dato del llamador porque depende del tipo social: el art. 4.2 lo fija en
   # sesenta mil euros para la sociedad anónima y el art. 4.1 en un euro para la limitada (con las
   # reglas de los tres mil euros mientras no los alcance). Aquí el capital está un céntimo por
@@ -746,11 +746,11 @@ scope Test_Oracle_LSC08_363f_Public_Limited_Company_Minimum:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_Band_Between_Half_And_Two_Thirds:
+declaration scope Test_Lsc_Losses_And_Dissolution_Band_Between_Half_And_Two_Thirds:
   output reduction scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
   output dissolution scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_Band_Between_Half_And_Two_Thirds:
+scope Test_Lsc_Losses_And_Dissolution_Band_Between_Half_And_Two_Thirds:
   # Capital $300,000.00 y patrimonio neto $175,000.00: por debajo de los dos tercios
   # (175,000.00 × 3 = 525,000.00 < 600,000.00 = 300,000.00 × 2), así que el art. 327 obliga a
   # reducir; pero no por debajo de la mitad (175,000.00 × 2 = 350,000.00 > 300,000.00), así que el
@@ -780,11 +780,11 @@ scope Test_Oracle_LSC08_Band_Between_Half_And_Two_Thirds:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LSC08_Both_Articles_Below_Half:
+declaration scope Test_Lsc_Losses_And_Dissolution_Both_Articles_Below_Half:
   output reduction scope Lsc_losses_and_dissolution.LscMandatoryCapitalReduction
   output dissolution scope Lsc_losses_and_dissolution.LscDissolutionByLosses
 
-scope Test_Oracle_LSC08_Both_Articles_Below_Half:
+scope Test_Lsc_Losses_And_Dissolution_Both_Articles_Below_Half:
   # Patrimonio neto $149,999.99 con capital $300,000.00: por debajo de la mitad y, por tanto, por
   # debajo de los dos tercios. Los dos artículos se cumplen a la vez, sin excepciones.
   # -- is_public_limited_company: true (art. 327)

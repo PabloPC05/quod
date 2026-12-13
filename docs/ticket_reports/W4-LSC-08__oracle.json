@@ -73,6 +73,11 @@
       "article": "327 y 363.1.e)",
       "summary": "Los tres internal de la spec no son aseverables desde un escenario de test, así que se prueban por los dos caminos de su salida booleana, que es la práctica del resto de la oleada.",
       "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los scopes de test llevan el prefijo `Test_Lsc_Losses_And_Dissolution_`, que es la marca del módulo: el `typecheck` es del proyecto entero y comparte espacio de nombres, así que un prefijo genérico colisiona con los scopes de otros tickets. El renombrado no cambia ningún valor esperado ni ningún literal de frontera.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -119,6 +124,11 @@
     },
     {
       "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py",
       "status": "ok",
       "duration_seconds": null
     },
