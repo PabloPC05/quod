@@ -13,7 +13,13 @@ hallazgo es que el módulo o la spec están mal: se escala con el cierre JSON, n
 Texto fijado: `sources/isd_29_1987/2026/BOE-A-1987-28141.md` (BOE-A-1987-28141, commit
 ecc4d995586c21893790b4a1b83594d88cdb9b58) [ISD_29_1987]. La interfaz que se prueba es la
 `catala-metadata` congelada en `docs/wave5_backlog/isd_donaciones.json`, con huella
-`af8e352715fb84997a6ab7d472c68b971dbfcdc3d5d90d218961f3076aa4e394`.
+`1af42d8c253becd8dd1edff7bc0d871bdec21eb60c4a6537dfa39a0e8ac851b9`.
+
+Esta versión incorpora el arbitraje de ADR 031 §4: el art. 22.3.c) se transcribe «hereda», el art.
+21.2 se cuenta con **tres** condiciones (la segunda subsumida en la tercera, ADR 031 §4.2) y la cuota
+íntegra que grava el coeficiente es la que el llamador entrega, no necesariamente la estatal (ADR 031
+§4.3). No se ha cambiado ninguna cifra de los casos anteriores: el coeficiente y la cuota que
+aseveran son los de la tabla estatal cuando la tabla estatal rige (ADR 031 §4.5).
 
 ## 0. Convenciones que fijan los valores esperados
 
@@ -38,6 +44,15 @@ ecc4d995586c21893790b4a1b83594d88cdb9b58) [ISD_29_1987]. La interfaz que se prue
   coeficiente` con un `money * decimal` que redondea el importe y no el tipo (ADR 003 §3.e.3). La
   reducción del exceso del art. 22.2 y la cuota tributaria son restas de importes legales ya
   redondeados, exactas al céntimo.
+- **Qué significa `gross_tax` en cada *scope*.** En `IsdStateTariff` es la cuota íntegra de la tabla
+  estatal y vale `$0.00` cuando la tarifa estatal no rige —escala autonómica aprobada y su normativa
+  aplicable, sin ninguno de los tres supuestos del art. 21.3—, porque el Estado no liquida entonces
+  cuota íntegra ninguna: `$0.00` es una cuota estatal nula, no un centinela de «no aplicable» (ADR
+  031 §4.3 y §4.5). En `IsdMultiplierCoefficient`, en cambio, `gross_tax` es un **dato del
+  llamador**: la cuota íntegra aplicable, sea la estatal o la autonómica que publica el módulo de
+  tarifa de la Comunidad (ADR 031 §4.3, decisión 2). Por eso los casos del coeficiente entregan
+  siempre la cuota íntegra como literal y nunca esperan el `$0.00` de la tarifa estatal como si fuera
+  una cuota nula (ADR 031 §4.5, punto 3).
 
 ## 1. Texto fijado, copiado literalmente de `sources/`
 
@@ -75,6 +90,10 @@ ecc4d995586c21893790b4a1b83594d88cdb9b58) [ISD_29_1987]. La interfaz que se prue
 
 ### Artículo 22 ISD — `sources/isd_29_1987/2026/BOE-A-1987-28141.md:488-513`
 
+El bloque es el rango completo `:488-513`, sin saltarse ningún párrafo: el apartado 1, el apartado 2
+con su tabla, el párrafo final del apartado 2 (la reducción del exceso) y sus dos párrafos de cierre
+(seguros sobre la vida y causahabientes desconocidos), y el apartado 3 con sus tres letras.
+
 ```text
 1\. La cuota tributaria por este impuesto se obtendrá aplicando a la cuota íntegra el coeficiente multiplicador en función de la cuantía de los tramos del patrimonio preexistente que, conforme a lo previsto en la Ley 21/2001, de 27 de diciembre, por la que se regulan las medidas fiscales y administrativas del nuevo sistema de financiación de las Comunidades Autónomas de régimen común y Ciudades con Estatuto de Autonomía, hayan sido aprobados por la Comunidad Autónoma y del grupo, según el grado de parentesco, señalado en el artículo 20.
 
@@ -91,13 +110,17 @@ ecc4d995586c21893790b4a1b83594d88cdb9b58) [ISD_29_1987]. La interfaz que se prue
 
 Cuando la diferencia entre la cuota tributaria obtenida por la aplicación del coeficiente multiplicador que corresponda y la que resultaría de aplicar a la misma cuota íntegra el coeficiente multiplicador inmediato inferior sea mayor que la que exista entre el importe del patrimonio preexistente tenido en cuenta para la liquidación y el importe máximo del tramo de patrimonio preexistente que motivaría la aplicación del citado coeficiente multiplicador inferior, aquélla se reducirá en el importe del exceso.
 
+En los casos de seguros sobre la vida se aplicará el coeficiente que corresponde al patrimonio preexistente del beneficiario y al grupo en que por su parentesco con el contratante estuviese encuadrado. En los seguros colectivos o contratados por las empresas en favor de sus empleados se estará al coeficiente que corresponda al patrimonio preexistente del beneficiario y al grado de parentesco entre éste y el asegurado.
+
+Si no fuesen conocidos los causahabientes en una sucesión, se aplicará el coeficiente establecido para los colaterales de cuarto grado y extraños cuando el patrimonio preexistente exceda de 4.020.770,98 euros, sin perjuicio de la devolución que proceda una vez que aquéllos fuesen conocidos.
+
 3\. En la valoración del patrimonio preexistente del contribuyente se aplicarán las siguientes reglas:
 
 a) La valoración se realizará conforme a las reglas del Impuesto sobre el Patrimonio.
 
 b) Cuando se trate de adquisiciones "mortis causa", se excluirá el valor de los bienes y derechos por cuya adquisición se haya satisfecho el impuesto como consecuencia de una donación anterior realizada por el causante. La misma regla se aplicará en el caso de acumulación de donaciones.
 
-c) En el patrimonio preexistente se incluirá el valor de los bienes y derechos que el cónyuge que herede perciba como consecuencia de la disolución de la sociedad conyugal.
+c) En el patrimonio preexistente se incluirá el valor de los bienes y derechos que el cónyuge que hereda perciba como consecuencia de la disolución de la sociedad conyugal.
 ```
 
 ### Grupos del art. 20.2.a) ISD — `sources/isd_29_1987/2026/BOE-A-1987-28141.md:332-340`
@@ -113,6 +136,20 @@ Grupo III: adquisiciones por colaterales de segundo y tercer grado, ascendientes
 
 Grupo IV: en las adquisiciones por colaterales de cuarto grado, grados más distantes y extraños, no habrá lugar a reducción.
 ```
+
+### Artículo 22.4 ISD — `sources/isd_29_1987/2026/BOE-A-1987-28141.md:515-515`
+
+```text
+4\. En el caso de obligación real de contribuir, el coeficiente multiplicador será el establecido en el apartado 2 anterior. El mismo coeficiente multiplicador será aplicable en el supuesto de obligación personal de contribuir, en los casos de donación de bienes inmuebles situados en el extranjero o cuando el sujeto pasivo o el causante fuesen no residentes en territorio español.
+```
+
+Del art. 22 quedan fuera de la interfaz congelada tres párrafos: los dos de cierre del apartado 2
+(seguros sobre la vida y causahabientes desconocidos, `:503` y `:505`, transcritos arriba dentro del
+bloque `:488-513`) y el apartado 4, que se acaba de copiar. El apartado 4 no tiene entrada propia en
+`IsdMultiplierCoefficient` —el llamador lo satisface entregando `regional_coefficients_approved` en
+falso— y los otros dos son hechos del llamador (seguro sobre la vida, causahabientes desconocidos):
+los tres constan en §10 y el apartado 4, además, en las dudas del cierre JSON.
+
 ## 2. La tabla del art. 21.2 — transcripción literal y coherencia de la columna «Cuota íntegra»
 
 La transcripción se prueba tramo a tramo contra la tabla del BOE: dieciséis filas, la primera con
@@ -1134,13 +1171,24 @@ scope Test_Isd_State_Tariff_Base_Negative_Money:
 ```
 ### La cadena de excepciones de los arts. 21.2 y 21.3
 
-El art. 21.1 remite a la escala autonómica; el art. 21.2 abre la escala estatal con dos condiciones
-alternativas («no hubiese aprobado la escala» **o** «no resultase aplicable […] la normativa propia
-de la Comunidad») y el art. 21.3 hace prevalecer la tarifa estatal en tres supuestos que ganan
-incluso a una escala autonómica aprobada y aplicable: obligación real de contribuir, donación de
-bienes inmuebles situados en el extranjero y sujeto pasivo o causante no residentes. Los casos
-prueban las tres condiciones de entrada por separado, nunca anidadas en una negación: cada una debe
-bastar por sí sola.
+El art. 21.1 remite a la escala autonómica; el art. 21.2 abre la escala estatal con **tres**
+condiciones alternativas: que la Comunidad «no hubiese aprobado la escala», que «no hubiese asumido
+competencias normativas en materia de Impuesto sobre Sucesiones y Donaciones» **o** que «no resultase
+aplicable a los sujetos pasivos la normativa propia de la Comunidad». La segunda se declara con el
+booleano de la tercera —`regional_regulation_applicable` en falso—, porque una Comunidad sin
+competencias normativas sobre el ISD no tiene normativa propia que resulte aplicable: son el mismo
+hecho jurídico visto desde su causa y desde su efecto, y la interfaz congelada no añade una cuarta
+entrada para él (ADR 031 §4.2).
+
+El art. 21.3 añade **tres supuestos propios**, que no condiciones de las anteriores, y hace prevalecer
+la tarifa estatal en ellos incluso con una escala autonómica aprobada y aplicable: obligación real de
+contribuir, donación de bienes inmuebles situados en el extranjero y sujeto pasivo o causante no
+residentes en territorio español.
+
+Los casos prueban cada condición y cada supuesto de entrada por separado, nunca anidados en una
+negación: cada uno debe bastar por sí solo para que rija la tarifa estatal, y el caso con la escala
+autonómica aprobada y su normativa aplicable —sin ningún supuesto del art. 21.3— comprueba el otro
+lado, la tarifa estatal que no rige.
 
 ```catala
 #[test]
@@ -1150,6 +1198,8 @@ declaration scope Test_Isd_State_Tariff_Regional_Scale_Not_Approved:
 scope Test_Isd_State_Tariff_Regional_Scale_Not_Approved:
   # art. 21.2, primera condición: «Si la Comunidad Autónoma no hubiese aprobado la escala».
   # regional_scale_approved = false basta, aunque la normativa autonómica sea aplicable.
+  # Base 100.000,00: cuota del tramo 11 (79.880,52 → 9.166,06) más (100.000,00 - 79.880,52) =
+  # 20.119,48 × 16,15 % = 3.249,2962 → 3.249,30; total 9.166,06 + 3.249,30 = $12,415.36.
   definition result.taxable_base equals $100,000.00
   definition result.regional_scale_approved equals false
   definition result.regional_regulation_applicable equals true
@@ -1165,8 +1215,12 @@ declaration scope Test_Isd_State_Tariff_Regional_Regulation_Not_Applicable:
   output result scope Isd_state_tariff_and_tax.IsdStateTariff
 
 scope Test_Isd_State_Tariff_Regional_Regulation_Not_Applicable:
-  # art. 21.2, segunda condición: «o no resultase aplicable a los sujetos pasivos la normativa
-  # propia de la Comunidad». La escala está aprobada pero no se aplica al sujeto pasivo.
+  # art. 21.2, condiciones segunda y tercera: «o si aquélla no hubiese asumido competencias
+  # normativas en materia de Impuesto sobre Sucesiones y Donaciones o no resultase aplicable a los
+  # sujetos pasivos la normativa propia de la Comunidad». Las dos se declaran con el mismo booleano
+  # (ADR 031 §4.2): la escala está aprobada pero la normativa autonómica no se aplica al sujeto
+  # pasivo, que es el efecto del supuesto en que la Comunidad no asumió competencias. Basta este
+  # booleano en falso para que rija la tabla estatal, con la misma cuota que en el caso anterior.
   definition result.taxable_base equals $100,000.00
   definition result.regional_scale_approved equals true
   definition result.regional_regulation_applicable equals false
@@ -1174,6 +1228,27 @@ scope Test_Isd_State_Tariff_Regional_Regulation_Not_Applicable:
   definition result.real_estate_located_abroad equals false
   definition result.taxpayer_or_donor_not_resident equals false
   assertion result.gross_tax = $12,415.36
+```
+
+```catala
+#[test]
+declaration scope Test_Isd_State_Tariff_Regional_Scale_Applies:
+  output result scope Isd_state_tariff_and_tax.IsdStateTariff
+
+scope Test_Isd_State_Tariff_Regional_Scale_Applies:
+  # El otro lado de la cadena: escala autonómica aprobada y su normativa aplicable al sujeto pasivo,
+  # sin ninguno de los tres supuestos del art. 21.3. Ninguna de las tres condiciones del art. 21.2
+  # se cumple, así que la tarifa estatal no rige: la cuota íntegra es la de la escala autonómica del
+  # art. 21.1, que publica el módulo de la Comunidad, y este scope vale $0.00. Ese cero es una cuota
+  # estatal nula, no un centinela de «no aplicable»: no hay magnitud ausente (ADR 031 §4.3,
+  # decisión 1). El llamador no toma de aquí la cuota íntegra del art. 22.
+  definition result.taxable_base equals $100,000.00
+  definition result.regional_scale_approved equals true
+  definition result.regional_regulation_applicable equals true
+  definition result.real_obligation_to_contribute equals false
+  definition result.real_estate_located_abroad equals false
+  definition result.taxpayer_or_donor_not_resident equals false
+  assertion result.gross_tax = $0.00
 ```
 
 ```catala
@@ -1226,6 +1301,26 @@ scope Test_Isd_State_Tariff_Non_Resident_Prevails:
   definition result.real_estate_located_abroad equals false
   definition result.taxpayer_or_donor_not_resident equals true
   assertion result.gross_tax = $611.50
+```
+
+```catala
+#[test]
+declaration scope Test_Isd_State_Tariff_Art_21_2_And_21_3_Both_Active:
+  output result scope Isd_state_tariff_and_tax.IsdStateTariff
+
+scope Test_Isd_State_Tariff_Art_21_2_And_21_3_Both_Active:
+  # Las tres condiciones del art. 21.2 y los tres supuestos del art. 21.3 activos a la vez: la
+  # tarifa estatal rige por las dos vías y el resultado es el mismo, la cuota del límite 398.777,54,
+  # $80,655.08 (columna del BOE). El caso comprueba la cadena de excepciones: los supuestos del
+  # art. 21.3 ganan a la regla general sin entrar en conflicto con las condiciones del art. 21.2, que
+  # abren la misma tarifa (AGENTS.md §1.2: excepciones encadenadas, nunca hermanas).
+  definition result.taxable_base equals $398,777.54
+  definition result.regional_scale_approved equals false
+  definition result.regional_regulation_applicable equals false
+  definition result.real_obligation_to_contribute equals true
+  definition result.real_estate_located_abroad equals true
+  definition result.taxpayer_or_donor_not_resident equals true
+  assertion result.gross_tax = $80,655.08
 ```
 ## 4. La tabla del art. 22.2 — coeficiente multiplicador por tramo de patrimonio y grupo
 
@@ -1738,7 +1833,9 @@ La regla, con `C` el coeficiente que corresponde, `C'` el inmediato inferior de 
 - en el primer tramo no hay coeficiente inferior y la reducción es `$0.00`.
 
 Los casos están elegidos para cubrir las tres columnas de grupo, los cuatro tramos y los dos lados
-del «mayor que» al céntimo.
+del «mayor que» al céntimo. Todos llevan `regional_coefficients_approved = false`: la regla del
+párrafo final vive dentro del apartado 2 y solo opera con la tabla estatal viva (ADR 031 §4.5, punto
+4); con coeficientes autonómicos la reducción es `$0.00`, y ese otro lado se prueba en §7.
 
 ```catala
 #[test]
@@ -1747,7 +1844,7 @@ declaration scope Test_Isd_Multiplier_Excess_First_Tier_No_Lower_Coefficient:
 
 scope Test_Isd_Multiplier_Excess_First_Tier_No_Lower_Coefficient:
   # Patrimonio en el límite del tramo 1: coeficiente 1,0000, sin coeficiente inmediato inferior.
-  # La reducción es $0.00 y la cuota tributaria es la cuota íntegra: $1,000.00 × 1,0000 = $10,000.00.
+  # La reducción es $0.00 y la cuota tributaria es la cuota íntegra: $10,000.00 × 1,0000 = $10,000.00.
   # Con el grupo IV el coeficiente del mismo tramo es 2,0000 y tampoco hay inferior: $20,000.00.
   definition result.relationship_group equals GroupI
   definition result.preexisting_wealth equals $402,678.11
@@ -2023,9 +2120,9 @@ scope Test_Isd_Multiplier_Excess_At_Last_Tier_Floor_Not_Reduced:
 ```
 ## 7. Condiciones de entrada del coeficiente estatal
 
-El art. 22.2 abre la tabla estatal con dos condiciones alternativas, igual que el art. 21.2: que la
-Comunidad «no hubiese aprobado el coeficiente o la cuantía de los tramos» **o** que su normativa «no
-resultase aplicable a los sujetos pasivos». Cada una basta por sí sola.
+El art. 22.2 abre la tabla estatal con dos condiciones alternativas —y solo dos, a diferencia de las
+tres del art. 21.2—: que la Comunidad «no hubiese aprobado el coeficiente o la cuantía de los tramos»
+**o** que su normativa «no resultase aplicable a los sujetos pasivos». Cada una basta por sí sola.
 
 ```catala
 #[test]
@@ -2058,6 +2155,44 @@ scope Test_Isd_Multiplier_Regional_Regulation_Not_Applicable:
   definition result.preexisting_wealth equals $500,000.00
   definition result.regional_coefficients_approved equals true
   definition result.regional_regulation_applicable equals false
+  definition result.gross_tax equals $1,000.00
+  assertion result.multiplier_coefficient = 1.6676
+  assertion result.tax_with_multiplier = $1,667.60
+  assertion result.excess_reduction = $0.00
+  assertion result.tax_liability = $1,667.60
+```
+
+### Coeficientes autonómicos vigentes: el otro lado de la tabla del art. 22.2
+
+Con la Comunidad habiendo aprobado sus coeficientes y su normativa resultando aplicable no se cumple
+ninguna de las dos condiciones del art. 22.2 y la tabla estatal no se aplica: el coeficiente
+multiplicador que grava es el autonómico, que publica el módulo de la Comunidad (ADR 012 §9 y ADR 021
+§8). El *scope* estatal sigue publicando las magnitudes de su propio régimen (ADR 031 §4.3, decisión
+3), y la reducción del exceso —párrafo final del apartado 2, que vive dentro del apartado que no se
+aplica— vale `$0.00` (ADR 031 §4.5, punto 4).
+
+El caso está elegido para que la reducción discrimine: el patrimonio queda un céntimo por encima del
+techo `$402,678.11`, de modo que con la tabla estatal viva el exceso del grupo III sería
+`$1,667.60 − $1,588.20 − $0.01 = $79.39`. Si la reducción no se anula, el caso falla.
+
+```catala
+#[test]
+declaration scope Test_Isd_Multiplier_Regional_Coefficients_Approved:
+  output result scope Isd_state_tariff_and_tax.IsdMultiplierCoefficient
+
+scope Test_Isd_Multiplier_Regional_Coefficients_Approved:
+  # Coeficientes autonómicos aprobados y normativa autonómica aplicable: no se cumple ninguna de las
+  # dos condiciones del art. 22.2.
+  # gross_tax: $1,000.00, la cuota íntegra que entrega el llamador —en este territorio la publica la
+  # escala autonómica del art. 21.1, no la tarifa estatal, cuya salida vale $0.00 porque no rige—.
+  # Magnitudes de la tabla estatal (ADR 031 §4.3, decisión 3): patrimonio 402.678,12 → tramo 2,
+  # grupo III 1,6676; cuota 1.000,00 × 1,6676 = $1,667.60.
+  # Reducción del exceso: $0.00, porque la regla del párrafo final del art. 22.2 solo opera con la
+  # tabla estatal viva (ADR 031 §4.5, punto 4). Cuota tributaria: 1.667,60 − 0,00 = $1,667.60.
+  definition result.relationship_group equals GroupIII
+  definition result.preexisting_wealth equals $402,678.12
+  definition result.regional_coefficients_approved equals true
+  definition result.regional_regulation_applicable equals true
   definition result.gross_tax equals $1,000.00
   assertion result.multiplier_coefficient = 1.6676
   assertion result.tax_with_multiplier = $1,667.60
@@ -2151,6 +2286,9 @@ scope Test_Isd_Multiplier_Negative_Preexisting_Wealth:
 | `Test_Isd_Multiplier_Boundary_402077098_Below` | patrimonio $4,020,770.97, grupo I, cuota íntegra $1,000.00 | coef 1.1, cuota $1,100.00, reducción $0.00, tributaria $1,100.00 | art. 22.2, fila del tramo y párrafo final |
 | `Test_Isd_Multiplier_Boundary_402077098_At` | patrimonio $4,020,770.98, grupo I, cuota íntegra $1,000.00 | coef 1.1, cuota $1,100.00, reducción $0.00, tributaria $1,100.00 | art. 22.2, fila del tramo y párrafo final |
 | `Test_Isd_Multiplier_Boundary_402077098_Above` | patrimonio $4,020,770.99, grupo I, cuota íntegra $1,000.00 | coef 1.2, cuota $1,200.00, reducción $99.99, tributaria $1,100.01 | art. 22.2, fila del tramo y párrafo final |
+| `Test_Isd_State_Tariff_Art_21_2_And_21_3_Both_Active` | base $398,777.54, las tres condiciones del art. 21.2 y los tres supuestos del art. 21.3 activos | `gross_tax` $80,655.08 | cadena de excepciones sin conflicto; columna «Cuota íntegra», fila 15 |
+| `Test_Isd_State_Tariff_Regional_Scale_Applies` | base $100,000.00, escala autonómica aprobada y aplicable, sin supuesto del art. 21.3 | `gross_tax` $0.00 | tarifa estatal que no rige (ADR 031 §4.3, decisión 1) |
+| `Test_Isd_Multiplier_Regional_Coefficients_Approved` | patrimonio $402,678.12, grupo III, cuota íntegra $1,000.00, coeficientes autonómicos aprobados y aplicables | coef 1.6676, cuota $1,667.60, reducción $0.00, tributaria $1,667.60 | magnitudes de la tabla estatal con la reducción del exceso anulada (ADR 031 §4.3 y §4.5) |
 
 Cada fila de esta tabla se ha calculado desde la tabla del BOE, no desde una ejecución; la
 aritmética completa de cada caso está en el comentario del *scope* correspondiente.
@@ -2159,8 +2297,18 @@ aritmética completa de cada caso está en el comentario del *scope* correspondi
 
 - La escala autonómica del art. 21.1 y el coeficiente autonómico del art. 22.1: sus importes no
   están en la norma estatal, entran por `regional_scale_approved` / `regional_coefficients_approved`
-  y no hay tabla que transcribir.
+  y no hay tabla que transcribir. Con la escala autonómica viva, la cuota íntegra aplicable la
+  publica el módulo de tarifa de la Comunidad y es la que el llamador entrega a
+  `IsdMultiplierCoefficient.gross_tax` (ADR 031 §4.3, decisiones 1 y 2).
 - La valoración del patrimonio preexistente del art. 22.3 (reglas del Impuesto sobre el Patrimonio,
   exclusión de la donación anterior y acumulación, inclusión de los bienes del cónyuge): es un dato
   del llamador (ADR 012 §8).
+- El art. 22.4: el coeficiente multiplicador de la obligación real de contribuir, del inmueble en el
+  extranjero y del no residente es «el establecido en el apartado 2 anterior», y `IsdMultiplierCoefficient`
+  no tiene una entrada propia para esos tres hechos; el llamador los satisface entregando
+  `regional_coefficients_approved` en falso. Queda como duda en el cierre JSON.
+- Los dos párrafos de cierre del apartado 2 del art. 22 (seguros sobre la vida y causahabientes
+  desconocidos, `:503` y `:505`): son hechos del llamador —quién es el beneficiario del seguro y qué
+  grado se aplica cuando los causahabientes no son conocidos— y no tienen entrada en la interfaz
+  congelada.
 - La bonificación del art. 23 bis, que el llamador aplica sobre `tax_liability`.
