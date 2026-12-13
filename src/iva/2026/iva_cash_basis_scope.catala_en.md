@@ -13,6 +13,9 @@ cambios** (huella `7dafe07e79c4c5d4019598c9d46cd96e136cebabd8bf73974b0071a19481f
 ```catala-metadata
 declaration enumeration IvaCashBasisExclusionCause:
   # Art. 163 decies y RIVA 61 nonies: causas de exclusión del criterio de caja.
+  # `NoOptionForTheRegime` recoge las dos formas de no tener opción vigente del art. 163
+  # undecies —no haber optado y haber renunciado—, de modo que `applicable` nunca es falso
+  # con la lista vacía (ADR 027 §3).
   -- PriorYearOperationsVolumeExceeded
   -- CashCollectionsFromTheSameRecipientExceeded
   -- NoOptionForTheRegime

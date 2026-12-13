@@ -14,8 +14,8 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 775 |
 | Estructuras | 70 |
 | Enumeraciones | 80 |
-| Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7257 |
+| Variantes de enumeración | 396 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7258 |
 
 ## 1. Resumen por módulo
 
@@ -6074,7 +6074,7 @@ Dependencias: —
 
 **`IvaAgricultureObjectiveScope`**
 
-- entradas: `activity_class` (IvaAgricultureNonEligibleActivity), `obtains_natural_products_directly_from_crops_exploitations_or_catches` (boolean), `prior_year_accessory_services_amount` (money), `prior_year_main_operations_volume` (money), `products_marketed_continuously_in_fixed_establishments_outside_the_exploitation` (boolean), `products_marketed_in_establishments_where_other_activities_are_performed` (boolean), `products_marketed_mixed_with_goods_acquired_from_third_parties` (boolean), `products_used_for_transformation_elaboration_or_manufacture` (boolean), `services_are_accessory_to_the_exploitation` (boolean), `services_contribute_to_the_recipient_production` (boolean), `services_rendered_with_the_ordinary_means_of_the_exploitation` (boolean)
+- entradas: `activity_class` (optional of IvaAgricultureNonEligibleActivity), `obtains_natural_products_directly_from_crops_exploitations_or_catches` (boolean), `prior_year_accessory_services_amount` (money), `prior_year_main_operations_volume` (money), `products_marketed_continuously_in_fixed_establishments_outside_the_exploitation` (boolean), `products_marketed_in_establishments_where_other_activities_are_performed` (boolean), `products_marketed_mixed_with_goods_acquired_from_third_parties` (boolean), `products_used_for_transformation_elaboration_or_manufacture` (boolean), `services_are_accessory_to_the_exploitation` (boolean), `services_contribute_to_the_recipient_production` (boolean), `services_rendered_with_the_ordinary_means_of_the_exploitation` (boolean)
 - internos: —
 - sub-scopes: —
 - salidas: `accessory_services_included` (boolean), `activity_included_in_the_regime` (boolean), `products_excluded_from_the_regime` (boolean)
@@ -6702,7 +6702,7 @@ Dependencias: —
 
 **`IvaRetailTraderCondition`**
 
-- entradas: `all_members_are_individuals` (boolean), `applies_objective_estimate_with_signs_indices_and_modules` (boolean), `goods_have_been_manufactured_elaborated_or_transformed` (boolean), `habitually_delivers_movable_or_livestock_goods` (boolean), `is_individual_or_income_attribution_entity` (boolean), `no_commercial_activity_in_the_prior_year` (boolean), `sales_to_public_entities_or_final_consumers` (money), `total_sales_of_those_goods` (money)
+- entradas: `activity_is_in_a_sector_determined_by_regulation` (boolean), `all_members_are_individuals` (boolean), `applies_objective_estimate_with_signs_indices_and_modules` (boolean), `goods_have_been_manufactured_elaborated_or_transformed` (boolean), `habitually_delivers_movable_or_livestock_goods` (boolean), `is_individual_or_income_attribution_entity` (boolean), `no_commercial_activity_in_the_prior_year` (boolean), `sales_to_public_entities_or_final_consumers` (money), `total_sales_of_those_goods` (money)
 - internos: —
 - sub-scopes: —
 - salidas: `eighty_percent_requirement_met` (boolean), `exclusion_causes` (list of IvaRetailTraderExclusionCause), `retail_trader` (boolean)
@@ -6711,7 +6711,7 @@ Dependencias: —
 
 **`IvaRetailTraderExclusionCause`**
 
-- variantes: `MerchantCompany`, `NotAllMembersAreIndividuals`, `ProductsTransformedByTheTaxpayer`, `SalesToFinalConsumersBelowEightyPercent`, `ActivityNotListedByTheMinisterialOrder`
+- variantes: `MerchantCompany`, `NotAllMembersAreIndividuals`, `ProductsTransformedByTheTaxpayer`, `SalesToFinalConsumersBelowEightyPercent`, `ActivityNotListedByTheMinisterialOrder`, `GoodsNotDeliveredHabitually`
 
 ### `Iva_simplified_scope` — `src/iva/2026/iva_simplified_scope.catala_en.md`
 

@@ -55,12 +55,15 @@ declaration enumeration IvaAgricultureNonEligibleActivity:
 
 declaration scope IvaAgricultureObjectiveScope:
   # Arts. 125, 126 y 127; RIVA 45 y 46: explotaciones, productos y servicios accesorios.
+  # `Absent` en `activity_class` es «ninguna de las cuatro actividades del art. 126.dos», de
+  # modo que el ámbito del art. 125 se decide solo por el hecho de obtener productos
+  # naturales; una clase presente excluye siempre (ADR 027 §1).
   input obtains_natural_products_directly_from_crops_exploitations_or_catches content boolean
   input products_used_for_transformation_elaboration_or_manufacture content boolean
   input products_marketed_mixed_with_goods_acquired_from_third_parties content boolean
   input products_marketed_continuously_in_fixed_establishments_outside_the_exploitation content boolean
   input products_marketed_in_establishments_where_other_activities_are_performed content boolean
-  input activity_class content IvaAgricultureNonEligibleActivity
+  input activity_class content optional of IvaAgricultureNonEligibleActivity
   input services_are_accessory_to_the_exploitation content boolean
   input services_rendered_with_the_ordinary_means_of_the_exploitation content boolean
   input services_contribute_to_the_recipient_production content boolean

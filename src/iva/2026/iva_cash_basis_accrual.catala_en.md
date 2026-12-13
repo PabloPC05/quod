@@ -12,7 +12,10 @@ cambios** (huella `8eb549bab6010a3425062999282a309b2d95257425f8d041f72579e696518
 
 ```catala-metadata
 declaration scope IvaCashBasisAccrual:
-  # Art. 163 terdecies.uno y dos: devengo diferido al cobro.
+  # Art. 163 terdecies.uno y dos: devengo diferido al cobro. La rama la decide el constructor
+  # de `collection_date` —`Absent` es «no se ha producido el cobro»— y la cuota es el tipo por
+  # el importe percibido o, si no lo hubo, por `total_operation_amount`, el precio pendiente
+  # (ADR 027 §5).
   input operation_date content date
   input collection_date content optional of date
   input collected_amount content money
@@ -23,7 +26,9 @@ declaration scope IvaCashBasisAccrual:
   output vat_accrued_in_the_period content money
 
 declaration scope IvaCashBasisDeduction:
-  # Art. 163 terdecies.tres: nacimiento, ejercicio y caducidad del derecho a la deducción.
+  # Art. 163 terdecies.tres: nacimiento, ejercicio y caducidad del derecho a la deducción. Sin
+  # pago, el derecho nace con la cuota soportada entera y `paid_amount` no elige la rama
+  # (ADR 027 §5).
   input operation_date content date
   input payment_date content optional of date
   input paid_amount content money
@@ -37,6 +42,9 @@ declaration scope IvaCashBasisDeduction:
 
 declaration scope IvaCashBasisRecipientDeduction:
   # Art. 163 quinquiesdecies.uno: derecho a la deducción del destinatario no acogido.
+  # `recipient_is_under_the_cash_basis_regime` identifica el precepto aplicable y no anula la
+  # salida: el destinatario acogido deduce por el art. 163 terdecies.tres.a), con la misma
+  # fecha y la misma cuota (ADR 027 §5).
   input recipient_is_under_the_cash_basis_regime content boolean
   input operation_date content date
   input payment_date content optional of date
