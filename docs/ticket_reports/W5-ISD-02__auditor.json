@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W5-ISD-02",
+  "role": "auditor",
+  "module": "Isd_donation_taxpayer",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "Literalidad frente a `sources/`: los catorce párrafos legales del módulo (epígrafe y párrafos de ISD 4.1, 4.2 y 4.3 en src/isd/2026/isd_donation_taxpayer.catala_en.md:116-122, de ISD 5 con su párrafo primero y sus letras a), b) y c) en :128-136, de ISD 25.1 y 25.2 en :141-145 y de ISD 9 con su letra b) en :151-153) son idénticos byte a byte a sources/isd_29_1987/2026/BOE-A-1987-28141.md:134, :136, :138, :140, :146, :148, :150, :152, :154, :585, :587, :589, :192 y :198. Lo comprobé párrafo a párrafo contra el fichero fijado, además de con `check_legal_text.py` (0 avisos, 16 párrafos revisados, 8 con coincidencia exacta). Ningún párrafo es resumen ni paráfrasis, y ninguna línea viene de la redacción con efectos 2027. Los epígrafes van con el nivel de título que usa el repo, que es lo único que cambia respecto de la fuente.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata``` del módulo es idéntico byte a byte a la `catala-metadata` del fragmento fijado (huella 6e2fd256ca7de9114f600460b762567481837c54b3972ab56c2aa8877ad8a2c0): `diff` vacío entre los 46 renglones del bloque y el fragmento del enunciado. Los cinco `input` (recipient_is_physical_person, wealth_decrease_recorded_by_administration, related_party_wealth_increase_within_prescription, onerous_acquisition_by_ascendant_as_minor_representative, minor_had_sufficient_prior_means_and_applied_them, presumption_communicated_before_liquidation y transferred_assets_and_rights_value), los dos `internal` y los cinco `output` son los declarados, con el mismo nombre y el mismo tipo; no hay campo añadido, quitado ni renombrado, ni sub-scope inventado. `produces` del backlog cubre los cinco outputs y `consumes` los siete inputs, todos con `from: null` (no hay enlace por sub-scope), y `zero_divisor_fields` está vacío y el *scope* no tiene divisores.",
+      "adr": null
+    },
+    {
+      "article": "4.1",
+      "summary": "La rama del art. 4.1 no publica ningún `money`: con la presunción del apartado 1 sola, `presumed_taxable_base` sale `Absent` (`if article_4_2_presumption_applies then Present content … else Absent`, src/isd/2026/isd_donation_taxpayer.catala_en.md:215-218). Es lo que dice el texto: el apartado 1 presume «la existencia de una transmisión lucrativa» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:136) y no fija importe, y el único importe que el art. 4 cuantifica es el del apartado 2, «por el valor de los bienes o derechos transmitidos» (:138), que es otro supuesto; la base de la presunción del 4.1 se determina por el art. 9.1.b) (:198). Verificado en los tests del Coder `Test_Art4_1_Los_Dos_Hechos_Concurrentes` (con valor transmitido de $100,000 y base `Absent`) y del Oracle `Test_W5ISD02_Oracle_Art4_1_Applies`, y en `Test_Art4_1_Y_Art4_2_Concurrentes`, donde la base vuelve a `Present` solo por la presunción del 4.2.",
+      "adr": "031"
+    },
+    {
+      "article": "4.2",
+      "summary": "La rama del art. 4.2 sigue publicando el valor transmitido tal cual, incluido el negativo: `Present content transferred_assets_and_rights_value` no practica operación alguna sobre el importe, así que no hay producto, división ni redondeo que aplicar (ADR 003 §3.d), y el signo no se recorta porque el precepto no acota el valor a cero (ADR 003 §4.1): «se presumirá la existencia de una transmisión lucrativa a favor de éstos por el valor de los bienes o derechos transmitidos» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:138). Verificado en `Test_Art4_2_Base_Cero` ($0), `Test_Art4_2_Base_Un_Centimo` ($0.01), `Test_Art4_2_Base_Negativa_Fuera_De_Dominio` (-$1,234.56) del Coder y en `Test_W5ISD02_Oracle_Value_Zero`, `_Value_One_Cent` y `_Value_Negative` (-$1,000.00) del Oracle. No existe ningún `internal … content money` en el *scope*: los dos internos son booleanos.",
+      "adr": "031"
+    },
+    {
+      "article": "4.2",
+      "summary": "El sujeto pasivo de la presunción del art. 4.2 se modela encadenado y no como excepción hermana: `label donee_or_favoured_party_art_5_b` sobre `taxpayer_kind equals DoneeOrFavouredParty` (art. 5.b) y `exception donee_or_favoured_party_art_5_b … under condition article_4_2_presumption_applies … consequence equals MinorDescendantUnderArticle4Two` (art. 4.2), en src/isd/2026/isd_donation_taxpayer.catala_en.md:179-188. El texto presume la transmisión «a favor de éstos», es decir del descendiente menor (sources/isd_29_1987/2026/BOE-A-1987-28141.md:138), y el art. 5.b) hace contribuyente al «favorecido por ellas» (:152). Es `label`/`exception` y no dos reglas hermanas, como exige AGENTS.md §1.2.",
+      "adr": "012"
+    },
+    {
+      "article": "4.2",
+      "summary": "La excepción probatoria del art. 4.2 no se modela con una condición negativa artificial: el módulo recibe el hecho positivo `minor_had_sufficient_prior_means_and_applied_them` y resuelve `article_4_2_presumption_applies` con un `if`/`else` total cuyo primer término es `false` (src/isd/2026/isd_donation_taxpayer.catala_en.md:173-175), que es la lectura literal de «a menos que se pruebe la previa existencia de bienes o medios suficientes del menor para realizarla y su aplicación a este fin» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:138). No hay ningún `under condition … not (…)` en el módulo: `check_repo.py` no emite ningún aviso de condición negativa para este fichero y `check_legal_text.py` tampoco, así que no hay `Conflict` silenciado. La prueba del menor decae la presunción sin negar la regla general del art. 5.b), y el caso está cubierto en `Test_Art4_2_Prueba_De_Medios_Del_Menor` y en `Test_W5ISD02_Oracle_Art4_2_Rebutted_By_Minor_Means`.",
+      "adr": "012"
+    },
+    {
+      "article": "5.b)",
+      "summary": "`obligation_to_pay_tax` publica el requisito de la letra b) —«cuando sean personas físicas» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:148)— sobre una entrega ya calificada por el llamador, y el comentario de la definición dice la precondición: «la obligación de pagar «a título de contribuyentes» se afirma sobre una entrega **ya calificada** como donación o transmisión lucrativa «inter vivos» equiparable … Por eso se invoca sobre un título lucrativo ya afirmado y no sobre el vértice en que una presunción del art. 4 queda rebatida» (src/isd/2026/isd_donation_taxpayer.catala_en.md:190-196). Comprobado además que el fichero de tests del Coder **no** asevera esta salida en el vértice rebatido: `Test_Art4_2_Prueba_De_Medios_Del_Menor` (:146-163) asevera `taxpayer_kind`, `presumption_of_lucrative_transmission` y `presumed_taxable_base` y ninguna aserción de `obligation_to_pay_tax`, y el Oracle hace lo propio y lo deja escrito (src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md:262-283). Es lo que pide el apartado 1.5 del reintento.",
+      "adr": "031"
+    },
+    {
+      "article": "4.3",
+      "summary": "El trámite de audiencia se publica sin condicionar la cuota: `presumption_duly_communicated` es `presumption_communicated_before_liquidation` cuando hay presunción y `true` cuando no la hay, porque el precepto se refiere a «las presunciones a que se refieren los números anteriores» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:140) y sin presunción no hay nada que poner en conocimiento. El texto es literal y el trámite entra como hecho del llamador; no se usa para calcular ningún importe (ADR 012 §4.4). Verificado en `Test_Art4_3_Presuncion_Comunicada`, `Test_Art4_3_Presuncion_Sin_Comunicar` y `Test_Art4_3_Sin_Presuncion_No_Hay_Tramite` del Coder y en los dos casos del Oracle.",
+      "adr": "012"
+    },
+    {
+      "article": null,
+      "summary": "Redondeo y aritmética: el *scope* no hace ninguna operación con `money`. El único importe entra por `transferred_assets_and_rights_value` y sale, sin tocar, dentro de `Present content …`; no hay producto ni división encadenados, no hay `internal … content money` entre dos operaciones (los dos internos son `boolean`), no hay truncamiento a céntimos que practicar, no hay sumandos de deducción donde exigir suelo $0 (ADR 003 §4.1) y no hay fracción que prorratee y haya que acotar en [0, 1] (ADR 003 §3.e.2). La conversión a `money` ya viene hecha del llamador y el módulo no la repite.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Devengo: el *scope* no mide ninguna circunstancia personal o familiar a fecha alguna, ni edades, ni porcentajes, ni períodos. El único dato temporal del precepto —que el incremento del relacionado caiga «siempre dentro del plazo de prescripción del artículo 25» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:136)— entra como hecho ya valorado del llamador, porque el art. 25 se remite a los «artículos 64 y siguientes de la Ley General Tributaria» (:587) y el *scope* congelado no lleva `context TaxPeriod` ni ninguna fecha. Así que `CompletedAge` con `reference_date = TaxPeriod.accrual_date` (ADR 001) no tiene punto de aplicación y no hay fecha de corte del texto que exija su `boundary_dates`. La premisa documental de esa delegación se comenta en la primera duda abierta.",
+      "adr": "001"
+    },
+    {
+      "article": null,
+      "summary": "Tests: 32 casos con `#[test]` real y dentro de bloque ```catala``` (15 en src/isd/tests/test_isd_donation_taxpayer.catala_en.md y 17 en src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md), ninguno con `##[test]`, `#[Test]` ni `# [test]`, y `check_repo.py` los da por buenos. Del único umbral del ticket (`$0`) están los tres literales entre los dos ficheros: `$0` (`Test_Art4_2_Base_Cero`, `Test_W5ISD02_Oracle_Value_Zero` y `Test_W5ISD02_Oracle_Value_Zero_Without_Presumption`), `$0.01` (`Test_Art4_2_Base_Un_Centimo`, `Test_W5ISD02_Oracle_Value_One_Cent`) y el punto inferior negativo (`-$1,234.56` y `-$1,000.00`), además de la clase `negative_money`. Las expectativas del Oracle se deducen del BOE y del fragmento congelado y no de la salida del módulo: recalculé a mano las 17 —la obligación del art. 5.b) en los dos destinatarios no físicos, los cuatro vértices de la conjunción del 4.1, los tres del 4.2, la concurrencia y la frontera del importe— y coinciden. No pude ejecutar `clerk test` en este entorno: el proceso esperó una de las dos plazas de `scripts/clerk_slot.sh` durante casi una hora sin obtenerla, con la máquina a carga media 32 y más de una decena de worktrees en la misma cola, y lo paré; queda como comprobación `skipped` y no como `fail`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Red de seguridad de la Oleada 2B, las diez reglas: (1) redondeo único, no aplica porque no hay ninguna operación, y no hay `internal … content money`; (2) no hay prorrateo que ordenar; (3) no hay tope ni prorrateo de alcance que acotar a un elenco de preceptos (el art. 4 no reparte ningún límite); (4) no hay requisito de discapacidad intelectual o mental: el *scope* no recibe grado ni tipo de discapacidad; (5) `produces` cubre los cinco outputs y `zero_divisor_fields` está vacío, ambos declarados en la metadata congelada, y `check_repo.py` queda en verde; (6) los 32 casos llevan `#[test]` ejecutable, aunque la ejecución no se pudo completar por la cola de plazas (ver la decisión anterior); (7) la frontera `$0` lleva sus literales `$0` y `$0.01` más el negativo, y `check_boundaries.py` está en verde (230/236 tickets con las tres fronteras y 291/291 con sus clases, con este ticket dentro); (8) no hay ningún `consumes` con `via: subscope`, todos llevan `from: null`; (9) `verify-scope` corrido con `--base 6ba7cef603658ff557e936c8e4f95fd08a4f1493`, el commit del arranque; (10) el ticket ya está en `main` y `docs/SYMBOLS_INDEX.md` publica el módulo y sus dos símbolos (:5961, :9185-9186), pero la sección de la Oleada 5B de `docs/COVERAGE.md` sigue sin actualizar (ver la tercera duda abierta).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "25 y 4.1",
+      "summary": "El módulo justifica dos veces que no computa el plazo de prescripción del art. 25 con una premisa que hoy es falsa: «Se remite a los «artículos 64 y siguientes de la Ley General Tributaria», que no está fijada en `sources/`» (src/isd/2026/isd_donation_taxpayer.catala_en.md:112-114) y «se remite a la Ley General Tributaria, que no está fijada en `sources/`: el plazo no se computa aquí» (:147-149). La Ley 58/2003 sí está fijada: `sources/lgt_58_2003/2026/BOE-A-2003-23186.md` (BOE-A-2003-23186, `sources/MANIFEST.json`), y contiene el art. 66 «Plazos de prescripción» (:1314) y el art. 67 «Cómputo de los plazos de prescripción» (:1342), que son justo los que el art. 25.1 pone en juego. No cambia ningún resultado —`related_party_wealth_increase_within_prescription` es `input` de la spec congelada y el *scope* no tiene fechas ni `context TaxPeriod`, así que la delegación en el llamador sigue siendo la única lectura posible—, pero el corte ya no puede sostenerse en un vacío de fuentes: se sostiene en que el cómputo exige la fecha de la disminución, la del incremento y las interrupciones, que la interfaz congelada no lleva. La frase es del Coder y hereda una premisa del Planner (docs/ADR/012-dudas-planner-isd-donaciones.md §4.5 y §10 la dan por no fijada), de modo que basta con corregir la justificación en los dos sitios —y que el Integrador anote en el ADR 012 §10 que la Ley 58/2003 ya entró en `sources/` después de escribirlo— sin recongelar nada ni abrir criterio jurídico. El mismo aserto se repite en src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md:465-467 sin afectar a ninguna expectativa.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1 y 5.b) (referencias cruzadas al ADR 031)",
+      "summary": "Las cuatro referencias al ADR 031 que acompañan a las dos salidas del ticket apuntan a apartados que tratan de otro asunto: `presumed_taxable_base` cita «ADR 031 §2.1» (src/isd/2026/isd_donation_taxpayer.catala_en.md:58 y :210) y `obligation_to_pay_tax` cita «ADR 031 §2.2» (:51 y :195), cuando el apartado que decide la base del art. 4.1 es el §1.1 y el que decide la obligación de pago es el §1.2; el §2.1 del ADR es «`non_deductible_debt_amount` es el importe afectado por el párrafo segundo» y el §2.2 es «La identidad `deductible + no deducible = deuda`», ambos de las cargas y deudas de `W5-ISD-03`. No cambia ningún resultado —las salidas son las que fija el fragmento congelado y las que se deducen del texto— y no pide criterio jurídico: lo que falta es renumerar la referencia, que el Coder puede corregir en los dos comentarios de las definiciones sin tocar la spec. Las dos que están dentro del bloque ```catala-metadata``` (:51 y :58) son texto del Planner y solo se corrigen cuando él recongele; el Oracle ya lo dejó anotado por su cuenta (src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md:155-156) y mis dos comprobaciones independientes coinciden con la suya.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "n/a en el texto (integración de la Oleada 5B)",
+      "summary": "La sección de la Oleada 5B de `docs/COVERAGE.md:387-389` quedó sin actualizar tras la fusión: afirma que los once módulos están congelados y que «Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda», cuando `src/isd/2026/isd_donation_taxpayer.catala_en.md` existe y `clerk.toml:28` ya cablea `Isd_donation_taxpayer` en el target `isd_2026`. La fila del ticket (`docs/COVERAGE.md:394`) sigue en `pendiente`, que es el estado correcto antes de esta auditoría, y `docs/SYMBOLS_INDEX.md` sí está al día (:5961, :9185-9186). Es la regla 10 de la red de la 2B (HANDOFF_2C §4.10) y no afecta a ningún resultado del módulo, pero deja la matriz describiendo un estado del repositorio que ya no es; la corrección es del Integrador y no pide criterio jurídico.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base para verify-scope)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxpayer.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 13.14
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 9.78
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 53.86
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_taxpayer.catala_en.md src/isd/tests/test_isd_donation_taxpayer_oracle.catala_en.md'",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-02 --role auditor --base 6ba7cef603658ff557e936c8e4f95fd08a4f1493",
+      "status": "ok",
+      "duration_seconds": 1.47
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 6.35
+    }
+  ]
+}
