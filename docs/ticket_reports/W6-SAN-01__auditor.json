@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W6-SAN-01",
+  "role": "auditor",
+  "module": "Lgt_qualification_abuse_and_simulation",
+  "thresholds_verified": [
+    "`true`/`false` de la desviación entre forma declarada y naturaleza jurídica (art. 13)",
+    "`true`/`false` de la evitación del hecho imponible o de la minoración de la base o de la deuda (art. 15.1)",
+    "`true`/`false` de la artificiosidad notoria y de la ausencia de efectos relevantes (art. 15.1.a y b)",
+    "`true`/`false` del informe previo favorable de la Comisión consultiva (art. 15.2)",
+    "`true`/`false` de la existencia de simulación y de la sujeción del acto efectivamente realizado (art. 16.1 y 16.3)"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "13",
+      "summary": "Los tres mandatos del precepto son incondicionales y se publican como constantes: `taxation_follows_legal_nature` = true, `declared_denomination_is_binding` = false y `validity_defects_are_disregarded` = true. El único hecho que decide el constructor es `declared_form_differs_from_legal_nature`, que es la lectura literal de «cualquiera que sea la forma o denominación que los interesados le hubieran dado».",
+      "adr": "019"
+    },
+    {
+      "article": "15.1",
+      "summary": "La conjunción reproduce el precepto: supuesto disyuntivo («se evite … o se minore la base o la deuda tributaria») y las letras a) y b) acumulativas («en los que concurran las siguientes circunstancias»), es decir `(evitación or minoración) and a) and b)`. Ninguna de las cuatro condiciones se presume.",
+      "adr": "019"
+    },
+    {
+      "article": "15.2",
+      "summary": "El informe previo favorable de la Comisión consultiva del art. 159 entra en `conflict_in_norm_application_declared` y no en `conflict_requirements_met`, porque el precepto lo exige «para que la Administración tributaria pueda declarar» el conflicto: condiciona la declaración, no el supuesto.",
+      "adr": "019"
+    },
+    {
+      "article": "15.3",
+      "summary": "Las dos vías del apartado 3 («aplicando la norma que hubiera correspondido a los actos o negocios usuales o propios o eliminando las ventajas fiscales obtenidas») se publican como un solo régimen (`UsualOrProperActs`) y no como dos cálculos alternativos; intereses y `penalty_requires_article_206_bis` cuelgan de la declaración del conflicto, y sin ella el régimen es `DeclaredForm`, que el texto deja sin alterar. La sanción no se crea: el art. 15.3 no tipifica ninguna (duda D-2 del fragmento, resuelta).",
+      "adr": "019"
+    },
+    {
+      "article": "16.1",
+      "summary": "`taxable_event_is_actually_performed_act` sigue a `simulation_exists` y no a la sujeción del acto real: el art. 16.1 es condicional («En los actos o negocios en los que exista simulación») y su consecuencia es cerrada. Sin simulación declarada (art. 16.2) el régimen es `DeclaredForm`.",
+      "adr": "019"
+    },
+    {
+      "article": "16.3",
+      "summary": "Intereses de demora y sanción exigen, además de la simulación, que el acto efectivamente realizado quede bajo el hecho imponible: «En la regularización que proceda como consecuencia de la existencia de simulación» presupone deuda que regularizar. El «en su caso» de la sanción remite a los arts. 183 y siguientes y no se evalúa aquí.",
+      "adr": "019"
+    },
+    {
+      "article": null,
+      "summary": "No hay redondeo que auditar: los tres scopes no manejan `money`, `decimal` ni `date`, solo booleanos y el constructor `LgtTaxationRegime`, así que no existe producto ni división encadenados, ni truncamiento a céntimos, ni suelo `$0`, ni fracción que prorratear (ADR 003 §3.d, §3.e y §4.1 sin objeto). Tampoco hay devengo ni edad: no entra ninguna fecha, luego no aplican el art. 12/13 LIRPF ni `CompletedAge`.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo es idéntica a la spec congelada del fragmento (huella `86d276061d87911b58c88022293d4ab5eec57c79e67a10ded61f7f091dc74c85`, verificada con sha256 sobre `planner_freeze.catala_metadata`): mismo `input`, `output` e `internal`, misma enumeración y mismos tres scopes, sin añadidos ni omisiones. Los 12 `produces` y 9 `consumes` del ticket están declarados en esa metadata (`check_repo.py` en verde).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Texto literal: los 9 párrafos legales del módulo (art. 13; art. 15.1, a), b), 2 y 3; art. 16.1, 2 y 3) son byte a byte los de `sources/lgt_58_2003/2026/BOE-A-2003-23186.md` líneas 390-392, 398-412 y 414-420, y las 18 citas entre comillas angulares del módulo y de sus comentarios aparecen literalmente en el fichero fijado. Las dos notas `<small>` del art. 15 se transcriben sin el `>` inicial (sangradas), y la nota de la línea 388 —«Se modifica el apartado 3 por el art. único.2 de la Ley 34/2015»— se omite con razón: pertenece al art. 12.3, no al art. 13.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Sin hacks anti-conflicto: el módulo no contiene ni una sola condición negativa (cero ocurrencias de `not`) y los arts. 13, 15 y 16 no encadenan excepciones, así que no procede `label`/`exception`. El reparto en tres scopes evita el `Conflict` que produciría un scope único que eligiera entre conflicto y simulación.",
+      "adr": "019"
+    },
+    {
+      "article": null,
+      "summary": "Tests que corren de verdad: 37 casos con el atributo exacto `#[test]` (19 del Coder y 18 del Oracle), todos en verde con `clerk test --backend interpret`. Cada umbral booleano del ticket aparece con sus dos literales, incluidos los cuatro cruces de `LgtSimulation` y los dos miembros del art. 15.1 por separado y juntos; el ticket no declara `edge_classes`, así que no hay clase de entrada que cubrir.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "13",
+      "summary": "`src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md:160` declara el `input validity_defects_affecting_the_act`, pero ninguna salida lo consulta y `clerk` emite «Unused variable: validity_defects_affecting_the_act does not contribute to computing any of scope LgtQualification outputs». Es consecuencia de la interfaz congelada y de la literalidad del art. 13 («y prescindiendo de los defectos que pudieran afectar a su validez»: la ley manda prescindir existan o no), no un defecto del Coder, que lo documenta en las líneas 52-58; cablearlo a una salida sería el atajo prohibido. Cerrarlo exige que el Planner reabra la spec y decida si el hecho se elimina de la interfaz o se queda como documentación del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14, 15 y 16",
+      "summary": "Dos citas internas apuntan a un apartado del ADR que no es el que contiene la justificación: `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md:35` atribuye al «ADR 019 §2» la exclusión del art. 14 (que vive en el `out_of_scope` del fragmento, ítem 7) y la línea 118 le atribuye la no prelación entre conflicto y simulación, que es el ADR 019 §3.1. No cambia ningún resultado ni contradice el BOE («el texto no fija la prelación entre el conflicto y la simulación»), pero la referencia debe corregirse al §3 para que la traza sea comprobable.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.38
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.75
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 8.93
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_qualification_abuse_and_simulation.catala_en.md src/lgt/tests/test_lgt_qualification_abuse_and_simulation_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 27.8
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-01 --role auditor --base a34b0154f92f3d800d6e535ff48006f73b35be8a",
+      "status": "ok",
+      "duration_seconds": 0.17
+    }
+  ]
+}
