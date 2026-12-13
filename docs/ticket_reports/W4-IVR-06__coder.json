@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W4-IVR-06",
+  "role": "coder",
+  "module": "Iva_retail_surcharge_subjection",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "-$1,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "156, párrafo primero y números 1.º a 3.º",
+      "summary": "La sujeción exige las dos condiciones del art. 156 y no depende de la clase de operación: el párrafo primero pide operaciones «que estén sujetas y no exentas del Impuesto sobre el Valor Añadido» y los números 2.º y 3.º remiten al adquirente del número 1.º («los comerciantes a que se refiere el número anterior», «los citados comerciantes»). `operation_class` tipifica cuál de los tres números se realiza y el compilador avisa de que no contribuye a ninguna salida; el aviso es deliberado y no se silencia con una condición constante ni con un `match` de cuatro ramas idénticas.",
+      "adr": null
+    },
+    {
+      "article": "157, números 1.º a 4.º",
+      "summary": "Los cuatro supuestos de no aplicación se modelan con `label`/`exception` encadenadas en el orden de los números del precepto, cada una dejando `surcharge_applies` en `false`; la regla general del art. 156 es la primera de la cadena y no hay ninguna condición negativa que silencie el solapamiento entre supuestos.",
+      "adr": null
+    },
+    {
+      "article": "157.4.º",
+      "summary": "«Las operaciones del número anterior relativas a artículos excluidos» se sirve con la única entrada opcional del contrato congelado: `excluded_product_class` `Present` excluye y `Absent` no excluye nada, de modo que el llamador marca la variante del art. 59.2 del RIVA solo cuando concurre el supuesto del número 3.º. La lectura queda como duda abierta de severidad baja.",
+      "adr": null
+    },
+    {
+      "article": "160",
+      "summary": "La base imponible del recargo es la del Impuesto y entra como importe legal del llamador: el módulo no la reconstruye, no le suma ni le resta componentes y no recalcula el art. 78, porque la base del IVA es del núcleo y duplicarla crearía dos fuentes para el mismo número.",
+      "adr": "015"
+    },
+    {
+      "article": "160",
+      "summary": "La base publicada conserva el signo: el art. 160 no la acota ni la declara importe no negativo, así que una base negativa —dato fuera del dominio de los arts. 78 y 79— se publica negativa, y el suelo `$0` de ADR 003 §4.1 no se aplica porque no hay ninguna deducción en cuota.",
+      "adr": "023"
+    },
+    {
+      "article": "157 con el 160",
+      "summary": "`surcharge_taxable_base` es `$0.00` cuando el recargo no se exige: sin recargo no hay base del recargo, del mismo modo que `Iva_tax_rate` publica el tipo del `0 %` en las operaciones no sujetas en lugar de dejar la magnitud del Impuesto.",
+      "adr": null
+    },
+    {
+      "article": "156, 157 y 160",
+      "summary": "Ni redondeo ni divisores: el módulo no multiplica ni divide ningún importe —los dos valores en `money` son la base legal recibida y el `$0.00` de la no sujeción—, así que la regla de redondeo único no tiene cadena que ordenar y la de los divisores a salvo de cero no se activa. La cuota con el tipo del art. 161 es del ticket W4-IVR-07.",
+      "adr": "003"
+    },
+    {
+      "article": "158",
+      "summary": "El art. 158 no tiene campo propio: los obligados al pago son el sujeto pasivo que efectúa la entrega sujeta y el propio comerciante en las adquisiciones intracomunitarias, importaciones e inversión del sujeto pasivo del art. 84.uno.2.º; la consecuencia es de sujeto y no de cuantía y queda documentada en la prosa del módulo.",
+      "adr": null
+    },
+    {
+      "article": "RIVA 59.2",
+      "summary": "La lista reglamentaria de artículos excluidos entra solo como la enumeración congelada de quince variantes: el bloque del `source_lines` del ticket está marcado como redacción posterior a 2026 y excluido, así que no se copia ni se parafrasea y las excepciones de las letras 5.ª y 6.ª son hechos del llamador que deciden la variante.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "157.1.º y 157.2.º",
+      "summary": "El precepto exceptúa «las entregas» en los números 1.º y 2.º, y el módulo aplica la excepción a la operación que el llamador declare sujeta al recargo sin condicionarla a la clase del art. 156: la spec congelada da cuatro hechos independientes y ninguna condición de clase, así que condicionarla sería añadir un requisito que el contrato no declara, pero un llamador que marque la acreditación en una adquisición intracomunitaria vería decaer el recargo donde el texto habla de entregas. Se cierra con un ADR que fije si los supuestos de no aplicación se limitan a las operaciones que el ordinal nombra.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "160",
+      "summary": "La spec congelada no dice qué publica `surcharge_taxable_base` cuando el recargo no se exige. El módulo devuelve `$0.00` porque sin recargo no hay base del recargo y porque es el patrón de las salidas consecuenciales del proyecto; una lectura literal del art. 160 podría publicar la base del Impuesto en todo caso. Se resuelve en el cruce con el Oracle.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "157.4.º con el 157.3.º",
+      "summary": "«Las operaciones del número anterior relativas a artículos excluidos» ata la lista del art. 59.2 del RIVA a las operaciones del número 3.º, y el contrato congelado da una sola entrada opcional para la lista, de modo que el módulo excluye siempre que la clase venga `Present` y la carga de marcar solo en el supuesto del número 3.º queda del lado del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "RIVA 59.2",
+      "summary": "La lista de artículos excluidos no se puede contrastar con `sources/` desde este ticket porque su bloque está excluido como redacción posterior a 2026: las quince variantes se toman de la enumeración congelada por el Planner y su literal queda pendiente para quien tenga la instantánea vigente del Reglamento.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_retail_surcharge_subjection.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 169.15
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.12
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.33
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.78
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.86
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.23
+    }
+  ]
+}
