@@ -19,11 +19,18 @@ Texto fijado (el único admisible):
   letra i) del art. 15.
 
 Interfaz que se prueba: la `catala-metadata` congelada en `docs/wave4_backlog/sociedades.json`,
-huella `a5d5ee81744be5998603987588e4ade01ec6fae574b14e29eeb6f2f6c028b81f`, con los *scopes*
+huella `f936598d7af2e7cf15611dca89021ebcf9b2f98f1c73c232b9e8759b2ab36968`, con los *scopes*
 `LisNonDeductibleExpenses` (entradas `expenses` y `net_turnover_amount`; salidas
 `deductible_expenses` y `non_deductible_expenses`) y `LisSeverancePaymentDeduction` (entradas
 `severance_payment_for_each_recipient` y `mandatory_employment_statute_amount`; salidas
 `deductible_severance_payments` y `non_deductible_severance_payments`).
+
+La huella es la recongelada por `docs/ADR/028-arbitraje-ss-pf-is.md`, cuyas dos decisiones para
+este ticket se aplican aquí al pie de la letra: §7.1 saca la letra i) de la enumeración
+`LisNonDeductibleExpenseClass` —se modela entera en `LisSeverancePaymentDeduction` y
+`LisNonDeductibleExpenses` no la recibe— y §7.2 fija la lectura de la letra l): la disminución es
+deducible **hasta el importe integrado** con carácter previo en la base imponible. El límite del 1
+por ciento de la letra e) no se toca (§7.3).
 
 Clases de entrada del ticket: `empty_and_singleton_list` y `negative_money` (§6, §7 y §8).
 
@@ -110,14 +117,15 @@ Notas de consolidación del BOE sobre el art. 15, copiadas sin el `>` inicial po
 
 ## 1. Cómo se deducen los valores esperados
 
-1. **La enumeración congelada es cerrada y tiene trece constructores**, que se corresponden con las
-   letras a) a n) del art. 15 sin la letra j), derogada: `OwnFundsRemuneration` (a),
-   `CorporateIncomeTaxAccounting` (b), `FinesAndPenalties` (c), `GamblingLosses` (d),
-   `GiftsAndLiberalities` (e), `ActsContraryToLegalOrder` (f), `TaxHavenServices` (g),
-   `IntragroupAcquisitionFinancingExpenses` (h), `SeverancePayments` (i), `EquityImpairmentLosses`
+1. **La enumeración congelada es cerrada y tiene doce constructores**, que se corresponden con las
+   letras a) a n) del art. 15 sin la letra j), derogada, y sin la letra i), que no es una clase de
+   gasto sino un límite por perceptor y vive en `LisSeverancePaymentDeduction` (ADR 028 §7.1):
+   `OwnFundsRemuneration` (a), `CorporateIncomeTaxAccounting` (b), `FinesAndPenalties` (c),
+   `GamblingLosses` (d), `GiftsAndLiberalities` (e), `ActsContraryToLegalOrder` (f),
+   `TaxHavenServices` (g), `IntragroupAcquisitionFinancingExpenses` (h), `EquityImpairmentLosses`
    (k), `FairValueDecreases` (l), `DocumentedLegalActsDuty` (m) y `Article38BisDeductedExpenses`
    (n). Cada letra es una regla de todo o nada, salvo e), g), h) y l), que el texto abre con una
-   excepción, y salvo i), que tiene un límite por perceptor.
+   excepción; la letra i) se prueba aparte, en §8.
 2. **El reparto de cada gasto es el del precepto**: lo que la letra declara deducible suma a
    `deductible_expenses` y lo que declara no deducible suma a `non_deductible_expenses`. Por
    construcción, `deductible_expenses + non_deductible_expenses = suma de los `expense_amount`` en
@@ -145,10 +153,12 @@ Notas de consolidación del BOE sobre el art. 15, copiadas sin el `>` inicial po
    al céntimo más próximo y mitad al alza (§3, casos del límite no exacto). La suma de los
    deducibles es una suma exacta de `money`.
 
-## 2. Las trece clases de la enumeración (art. 15, letras a) a n))
+## 2. Las doce clases de la enumeración (art. 15, letras a) a n), sin la j) derogada ni la i))
 
 Un caso por constructor, con un gasto cada uno y ningún hecho que abra una excepción. La cifra de
 negocios es siempre `$100,000.00` para que el límite del 1 por ciento sea `$1,000.00` y no interfiera.
+La letra i) no tiene caso aquí porque no está en la enumeración: `LisNonDeductibleExpenses` no la
+recibe (ADR 028 §7.1) y su límite por perceptor se prueba en `LisSeverancePaymentDeduction` (§8).
 
 
 ```catala
@@ -461,32 +471,6 @@ scope Test_Oracle_W4IS03_Class_Article38BisDeductedExpenses:
   definition result.net_turnover_amount equals $100,000.00
   assertion result.deductible_expenses = $0.00
   assertion result.non_deductible_expenses = $9,900.00
-```
-
-```catala
-#[test]
-declaration scope Test_Oracle_W4IS03_Class_SeverancePayments_Limit_Belongs_To_The_Other_Scope:
-  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
-
-scope Test_Oracle_W4IS03_Class_SeverancePayments_Limit_Belongs_To_The_Other_Scope:
-  # Art. 15.i): el límite «para cada perceptor» es el mayor de 1 millón de euros y del importe
-  # obligatorio del Estatuto; el Estatuto no es entrada de LisNonDeductibleExpenses, así que este
-  # scope no puede aplicar el límite y la spec congelada no dice si la clase llega ya deducible
-  # o ya no deducible. El caso fija la entrada y no aserta un reparto que el texto legal no
-  # resuelve aquí: el reparto lo prueba LisSeverancePaymentDeduction (§8) y la duda va al cierre.
-  definition result.expenses equals
-      [Lis_non_deductible_expenses.LisExpenseItem {
-        -- expense_amount: $2,000,000.00
-        -- expense_class: SeverancePayments
-        -- effective_transaction_proven: false
-        -- valid_economic_reasons_proven: false
-        -- is_customer_or_supplier_entertainment: false
-        -- is_customary_personnel_expense: false
-        -- is_sales_promotion_expense: false
-        -- is_correlated_with_income: false
-        -- is_high_management_director_remuneration: false
-        -- prior_increase_in_taxable_base: $0.00 }]
-  definition result.net_turnover_amount equals $100,000.00
 ```
 
 ## 3. Art. 15.e): donativos y liberalidades, sus excepciones y el límite del 1 por ciento
@@ -1104,7 +1088,13 @@ scope Test_Oracle_W4IS03_Proof_Flags_Do_Not_Cross_Classes:
 ## 5. Art. 15.l): disminuciones de valor razonable e incremento previo
 
 La letra l) exceptúa la no deducibilidad cuando con carácter previo se integró en la base
-imponible un incremento de valor «correspondiente a valores homogéneos del mismo importe».
+imponible un incremento de valor «correspondiente a valores homogéneos del mismo importe». La
+lectura que fija `docs/ADR/028-arbitraje-ss-pf-is.md` §7.2 es la del importe integrado como techo:
+la disminución es deducible **hasta** `prior_increase_in_taxable_base` y el exceso sigue no
+deducible, que es el contrato escrito al lado del campo en la `catala-metadata` congelada. Con
+incremento previo nulo o mayor que la disminución las dos lecturas coinciden, de modo que la
+frontera del importe integrado se prueba en `$0.00`, en `$0.01` y con el importe superado por la
+disminución.
 
 ```catala
 #[test]
@@ -1188,10 +1178,9 @@ declaration scope Test_Oracle_W4IS03_Fair_Value_Only_One_Cent_Of_Prior_Increase:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_Oracle_W4IS03_Fair_Value_Only_One_Cent_Of_Prior_Increase:
-  # Frontera de $0 del incremento previo: $0.01 integrado antes. El texto legal dice «del mismo
-  # importe», de modo que un incremento previo de un céntimo no cubre una disminución de $5,000.00
-  # y la spec congelada no fija si la excepción es de importe exacto o hasta el importe integrado;
-  # el caso deja la entrada montada y no aserta (duda del cierre).
+  # Frontera de $0 del incremento previo: $0.01 integrado antes con una disminución de $5,000.00.
+  # «Deducción hasta el importe integrado» (ADR 028 §7.2): deducible $0.01 y no deducible
+  # 5.000,00 - 0,01 = $4,999.99.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $5,000.00
@@ -1205,6 +1194,35 @@ scope Test_Oracle_W4IS03_Fair_Value_Only_One_Cent_Of_Prior_Increase:
         -- is_high_management_director_remuneration: false
         -- prior_increase_in_taxable_base: $0.01 }]
   definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $0.01
+  assertion result.non_deductible_expenses = $4,999.99
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Fair_Value_Prior_Increase_Covers_Only_Its_Amount:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Fair_Value_Prior_Increase_Covers_Only_Its_Amount:
+  # Cálculo a mano del arbitraje (ADR 028 §7.2): «deducir hasta el importe integrado». Disminución
+  # de valor razonable de $500.00 con $200.00 integrados con carácter previo en la base imponible:
+  # deducible $200.00 y no deducible 500,00 - 200,00 = $300.00. El exceso sobre lo integrado sigue
+  # el régimen general de la letra l) y se queda fuera de la deducción.
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $500.00
+        -- expense_class: FairValueDecreases
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $200.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $200.00
+  assertion result.non_deductible_expenses = $300.00
 ```
 
 ## 6. Los dos extremos de la lista de gastos (empty_and_singleton_list)
@@ -1380,6 +1398,14 @@ con carácter obligatorio en el Estatuto de los Trabajadores», y no cuenta el q
 del millón se prueba por los dos lados del máximo: como importe de la indemnización y como
 importe obligatorio del Estatuto.
 
+Esta letra está **solo** en este *scope*: ADR 028 §7.1 la saca de `LisNonDeductibleExpenseClass`
+porque no declara un gasto íntegramente no deducible sino el exceso sobre el umbral, de modo que
+`LisNonDeductibleExpenses` no la recibe y el importe no se resta dos veces al encadenar los dos
+*scopes*. Los dos cálculos a mano que el ADR fija como referencia se prueban literalmente: una
+indemnización de `$250.00` con el Estatuto en `$33,000.00` es deducible entera (umbral
+`$1,000,000.00`), y una de `$1,400,000.00` deja `$1,000,000.00` deducibles y `$400,000.00` no
+deducibles.
+
 ```catala
 #[test]
 declaration scope Test_Oracle_W4IS03_Severance_Payment_Limit_Minus_0_01:
@@ -1439,6 +1465,39 @@ scope Test_Oracle_W4IS03_Severance_Payment_Far_Above_The_Limit:
   definition result.mandatory_employment_statute_amount equals $500,000.00
   assertion result.deductible_severance_payments = $1,000,000.00
   assertion result.non_deductible_severance_payments = $1,500,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Severance_ADR028_Small_Payment_Is_Fully_Deductible:
+  output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
+
+scope Test_Oracle_W4IS03_Severance_ADR028_Small_Payment_Is_Fully_Deductible:
+  # Primer cálculo a mano del arbitraje (ADR 028 §7.1): indemnización de $250.00 con el importe
+  # obligatorio del Estatuto en $33,000.00. El umbral es el mayor de 1.000.000,00 y 33.000,00 =
+  # $1,000,000.00, así que la indemnización es deducible entera: deducible $250.00, no deducible
+  # $0.00. Es el caso normal del despido objetivo: manda el millón, no el Estatuto.
+  definition result.severance_payment_for_each_recipient equals
+      [$250.00]
+  definition result.mandatory_employment_statute_amount equals $33,000.00
+  assertion result.deductible_severance_payments = $250.00
+  assertion result.non_deductible_severance_payments = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Severance_ADR028_One_Million_Four_Hundred_Thousand:
+  output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
+
+scope Test_Oracle_W4IS03_Severance_ADR028_One_Million_Four_Hundred_Thousand:
+  # Segundo cálculo a mano del arbitraje (ADR 028 §7.1): indemnización de $1,400,000.00 con el
+  # Estatuto en $33,000.00 -> umbral $1,000,000.00. Deducible $1,000,000.00 y no deducible
+  # 1.400.000,00 - 1.000.000,00 = $400,000.00.
+  definition result.severance_payment_for_each_recipient equals
+      [$1,400,000.00]
+  definition result.mandatory_employment_statute_amount equals $33,000.00
+  assertion result.deductible_severance_payments = $1,000,000.00
+  assertion result.non_deductible_severance_payments = $400,000.00
 ```
 
 ```catala
@@ -1635,15 +1694,19 @@ scope Test_Oracle_W4IS03_Severance_Negative_Payment:
 
 | Umbral | Texto | `u − 0,01` | `u` | `u + 0,01` | Escenarios |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `$0` | art. 15.e) párrafo 3 y suelo de toda deducción (ADR 003 §4.1) | — (el punto inferior sería negativo, y el negativo se prueba aparte en §7) | `$0.00` de gasto y de atención, `$0.00` de cifra de negocios | `$0.01` de atención y `$0.01` de gasto no deducible | §2, §3, §6, §7 |
-| `$1,000,000.00` | art. 15.i) 1.º, «1 millón de euros» | `$999,999.99` como indemnización y como importe del Estatuto | `$1,000,000.00` en las dos entradas | `$1,000,000.01` en las dos entradas | §8, 8 casos |
+| `$0` | art. 15.e) párrafo 3, art. 15.l) (incremento previo nulo) y suelo de toda deducción (ADR 003 §4.1) | — (el punto inferior sería negativo, y el negativo se prueba aparte en §7) | `$0.00` de gasto y de atención, `$0.00` de cifra de negocios, `$0.00` de incremento previo | `$0.01` de atención, `$0.01` de gasto no deducible y `$0.01` de incremento previo | §2, §3, §5, §6, §7 |
+| `$1,000,000.00` | art. 15.i) 1.º, «1 millón de euros» | `$999,999.99` como indemnización y como importe del Estatuto | `$1,000,000.00` en las dos entradas | `$1,000,000.01` en las dos entradas | §8, dieciocho casos |
 | 1 % | art. 15.e) párrafo 3, límite del 1 por ciento de la cifra de negocios | atención `$999.99` con límite `$1,000.00`; y el céntimo del límite redondeado (`$123.46` frente a `$123.45` si se truncara) | atención `$1,000.00`, igual al límite, cabe entera | atención `$1,000.01` deja `$0.01` fuera | §3, doce casos |
+
+Además, la letra l) tiene su propia frontera de importe integrado (ADR 028 §7.2): con una
+disminución de `$500.00`, el incremento previo de `$200.00` deja `$200.00` deducibles y `$300.00` no
+deducibles (§5), y con una disminución de `$5,000.00`, el de `$0.01` deja `$0.01` y `$4,999.99`.
 
 Clases de entrada declaradas por el ticket y su evidencia:
 
 | Clase | Evidencia |
 | :--- | :--- |
-| `empty_and_singleton_list` | `[]` en `LisNonDeductibleExpenses` (§6) y en `LisSeverancePaymentDeduction` (§8); listas de un solo elemento `[$0.00]` y `[$0.01]` en §6 y en §8, `[$999,999.99]`, `[$2,500,000.00]` y `[$1,000,000.01]` en §8 |
+| `empty_and_singleton_list` | `[]` en `LisNonDeductibleExpenses` (§6) y en `LisSeverancePaymentDeduction` (§8); listas de un solo elemento `[$0.00]` y `[$0.01]` en §6 y en §8, y `[$250.00]`, `[$999,999.99]`, `[$1,000,000.01]`, `[$1,400,000.00]` y `[$2,500,000.00]` en §8 |
 | `negative_money` | `-$1,500.00`, `-$0.01`, `-$500.00` y `-$1,000.00` en §7 y §8 |
 
 `zero_divisor` no se declara en el ticket: el único producto del módulo es el 1 por ciento de la
@@ -1652,15 +1715,17 @@ denominador nulo no rompe el cálculo.
 
 ## 10. Dudas abiertas que estos casos no asertan
 
-Tres entradas se dejan montadas sin aserción —y una cuarta asertada solo en su suelo— porque la spec
+Dos entradas se dejan montadas sin aserción —y una tercera asertada solo en su suelo— porque la spec
 congelada no fija la regla y el texto legal admite más de una lectura; van al `open_doubts` del cierre
 JSON (`docs/ticket_reports/W4-IS-03__oracle.json`), no a un caso ajustado:
 
-1. `SeverancePayments` dentro de `LisNonDeductibleExpenses` (§2): el límite del art. 15.i) necesita
-   el importe obligatorio del Estatuto, que no es entrada del *scope*.
-2. `is_customer_or_supplier_entertainment` y `is_correlated_with_income` a la vez (§3): excepción
+1. `is_customer_or_supplier_entertainment` y `is_correlated_with_income` a la vez (§3): excepción
    plena del párrafo 2 o límite del párrafo 3.
-3. `prior_increase_in_taxable_base` menor que la disminución (§5): «del mismo importe» no dice si la
-   excepción es de importe exacto o hasta lo integrado.
-4. Signo de `non_deductible_expenses` con importes negativos (§7 y §8): el suelo `$0` fija el
+2. Signo de `non_deductible_expenses` con importes negativos (§7 y §8): el suelo `$0` fija el
    deducible, pero el texto legal no dice qué es un gasto negativo.
+
+Dos dudas de la entrega anterior quedan **cerradas** por `docs/ADR/028-arbitraje-ss-pf-is.md` y sus
+casos pasan a asertarse: la letra i) ya no está en la enumeración —sale de
+`LisNonDeductibleExpenses` y vive en `LisSeverancePaymentDeduction`, §7.1— y la letra l) deduce
+hasta el importe integrado, de modo que un incremento previo de `$200.00` sobre una disminución de
+`$500.00` deja `$200.00` deducibles y `$300.00` no deducibles (§7.2, §5).
