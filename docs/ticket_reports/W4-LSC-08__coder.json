@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W4-LSC-08",
+  "role": "coder",
+  "module": "Lsc_losses_and_dissolution",
+  "thresholds_verified": [
+    "$0",
+    "1/2 del capital ($50,000.00 con un capital de $100,000.00)",
+    "2/3 del capital ($60,000.00 con un capital de $90,000.00)"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "327",
+      "summary": "La comparación con las dos terceras partes de la cifra del capital se hace en `decimal` multiplicando los dos lados (patrimonio neto × 3 < capital × 2), no dividiendo un `money`: así la desigualdad es la del texto y el umbral no se desplaza ni un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "327",
+      "summary": "`mandatory_reduction_threshold` se compone en `decimal` ((capital × 2) / 3) y se convierte a `money` una sola vez, en el último paso; no hay ningún `money` intermedio en el módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "327",
+      "summary": "El precepto no exceptúa ningún supuesto: la forma social exigida («En la sociedad anónima») entra como conjunción de la obligación y no como excepción de una regla general previa.",
+      "adr": null
+    },
+    {
+      "article": "327",
+      "summary": "El ejercicio social transcurrido sin recuperación del patrimonio neto es un hecho del llamador: el texto fijado del ticket no contiene la regla de cómputo del ejercicio social.",
+      "adr": "003"
+    },
+    {
+      "article": "363.1.e)",
+      "summary": "«Inferior a la mitad del capital social» se comprueba en `decimal` (patrimonio neto × 2 < capital), con la desigualdad estricta que deja la mitad exacta fuera del supuesto.",
+      "adr": "003"
+    },
+    {
+      "article": "363.1.e)",
+      "summary": "Las dos salvedades del precepto (capital aumentado o reducido en la medida suficiente y concurso no procedente) se modelan como excepciones encadenadas a la regla general, en el orden del texto, para que puedan concurrir sin `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "363.1.e)",
+      "summary": "`dissolution_threshold` es la mitad del capital en `decimal` con una sola conversión a `money`; la mitad de un importe con dos decimales es exacta y no hay redondeo intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "363.1.f)",
+      "summary": "«Por debajo del mínimo legal» se compara en `money` con `money`, que es exacto y no necesita conversión; el capital igual al mínimo legal no es causa de disolución.",
+      "adr": "003"
+    },
+    {
+      "article": "363.1.f)",
+      "summary": "La salvedad «que no sea consecuencia del cumplimiento de una ley» se modela como excepción con su `label`, encadenada a la regla general, en lugar de negar la condición en la regla.",
+      "adr": null
+    },
+    {
+      "article": "363",
+      "summary": "Solo entran las letras e) y f) del apartado 1, que son las que se resuelven con importes del balance; las letras a) a d), g) y h) y el apartado 2 son hechos o remisiones sin importe y se transcriben fuera del `scope`.",
+      "adr": "020"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "363.1.e)",
+      "summary": "El precepto dice «siempre que no sea procedente solicitar la declaración de concurso»: se ha modelado como excepción de la causa de disolución (si procede el concurso, la sociedad no se disuelve por esta letra). La lectura alternativa —que la disolución se acuerda igualmente y el concurso solo desplaza la obligación de instarla— no cambia el resultado del `scope` pero sí la lectura del llamador; conviene que el Auditor la confirme contra el art. 363.1.e) y el art. 365.1.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/lsc/tests/test_lsc_losses_and_dissolution.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 299.7
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 94.0
+    },
+    {
+      "command": "clerk test --backend interpret src/lsc/tests/test_lsc_losses_and_dissolution.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.8
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_losses_and_dissolution.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.1
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 12.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 9.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.5
+    }
+  ]
+}
