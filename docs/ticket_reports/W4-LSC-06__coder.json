@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W4-LSC-06",
+  "role": "coder",
+  "module": "Lsc_profit_sharing_remuneration",
+  "thresholds_verified": [
+    "10 %",
+    "4 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "218.1",
+      "summary": "El porcentaje aplicable es el que concreta la junta general dentro del maximo estatutario; si el acuerdo lo excede, el aplicable es ese maximo, porque el precepto ordena determinarlo «dentro del maximo establecido en los estatutos sociales».",
+      "adr": null
+    },
+    {
+      "article": "218.2",
+      "summary": "El diez por ciento de la sociedad de responsabilidad limitada se modela como techo indisponible del porcentaje aplicable, ademas de publicarse como hecho en statutory_maximum_exceeded: el precepto dice «en ningun caso».",
+      "adr": null
+    },
+    {
+      "article": "218.2",
+      "summary": "En la limitada la base de la participacion son los beneficios repartibles sin atenciones previas de reservas ni dividendo preferente: esas atenciones son del apartado 3, que rige solo para la anonima.",
+      "adr": null
+    },
+    {
+      "article": "218.3",
+      "summary": "El dividendo preferente es el mayor entre el cuatro por ciento legal y el tipo estatutario, expresado como fraccion en [0, 1] y acotado en ese intervalo.",
+      "adr": "003"
+    },
+    {
+      "article": "218.3",
+      "summary": "Las comparaciones del porcentaje aplicable y del tipo preferente se hacen en decimal sobre fracciones, nunca con money, para no desplazar los umbrales un centimo.",
+      "adr": "003"
+    },
+    {
+      "article": "218.3",
+      "summary": "profit_available_for_sharing se declara en money porque es el remanente que la ley nombra, y conserva su signo; el suelo $0 se aplica solo a la participacion, que es la detraccion.",
+      "adr": "023"
+    },
+    {
+      "article": "218.2 y 218.3",
+      "summary": "El dividendo preferente y la participacion son dos productos independientes sobre bases legales distintas, cada uno con un unico redondeo al centimo: no hay ningun internal money entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "219.1",
+      "summary": "La retribucion en acciones exige los dos requisitos acumulativos del precepto: prevision expresa en los estatutos y acuerdo de la junta general.",
+      "adr": null
+    },
+    {
+      "article": "219.1 y 219.2",
+      "summary": "Sin prevision estatutaria o sin acuerdo de la junta no hay maximo acordado que respetar, asi que todas las acciones asignadas en el ejercicio se publican como exceso del acuerdo; el exceso sobre el maximo acordado tiene suelo en 0.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "218.3",
+      "summary": "El contrato de nominal_share_value se interpreta como el valor nominal agregado de las acciones sobre el que se reconoce el dividendo preferente; si el llamador entrega el nominal de una sola accion y el reparto se hace titulo a titulo, el importe del dividendo se queda corto. No hay en sources/ ninguna regla que fije la agregacion.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "219.1",
+      "summary": "Se publica shares_exceeding_agreement como todas las acciones asignadas cuando el sistema no es aplicable (falta la prevision estatutaria o el acuerdo de la junta). Es la lectura literal de un precepto que hace depender la aplicacion del acuerdo, pero el Oracle podria leer que sin sistema aplicable no hay exceso que contar.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 65
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 174
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
