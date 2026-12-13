@@ -153,6 +153,7 @@ redondeo:
 | `$5,000.00` | `$1,000.00` | 500.000 × 20 ÷ 100 = 100.000 |
 | `$5,000.05` | `$1,000.01` | 500.005 × 20 ÷ 100 = 100.001 |
 | `$15,000.00` | `$3,000.00` | 1.500.000 × 20 ÷ 100 = 300.000 |
+| `-$1,000.00` | `-$200.00` | 100.000 × 20 ÷ 100 = 20.000, con el signo del beneficio (§4.9) |
 
 ### 1.8 Umbrales, tramos y clases de borde
 
@@ -790,16 +791,27 @@ scope Test_W4LSC01_Sub_Minimum_Endowment_And_Liability_Together:
 
 ### 4.9 Importes negativos: capital social y beneficio
 
-Un capital social negativo no es un dato de dominio, pero el texto del párrafo cuarto resta cifras:
-`$3,000.00 - (-$1,000.00)` son `$4,000.00` de responsabilidad y el mismo capital negativo deja
-`$4,000.00` de hueco hasta el umbral, que no se dota porque el beneficio es cero.
+La frontera `negative_money` se prueba con las tres entradas que admiten signo: el capital suscrito
+del art. 5 (§3.5), el capital social y el beneficio del art. 4.1. Ninguna de las tres es un dato de
+dominio y las tres conservan el signo: ni el art. 4 ni el art. 5 tienen cláusula de no negatividad
+—no dicen «no podrá ser negativo» ni «sin que pueda resultar negativa»—, y ADR 003 §4.1 manda acotar
+solo donde la ley lo dice, de modo que fuera de esos casos el signo se conserva y se ve (ADR 023 §2
+lo aplicó a la dotación negativa de una provisión).
 
-El beneficio negativo tampoco tiene dotación: «una cifra al menos igual al 20 por ciento del
-beneficio» es una cifra que se **destina** a la reserva legal, y una pérdida no se destina a reserva
-alguna; el 20 por ciento de `-$1,000.00` es un importe negativo que no cabe en la reserva legal, que
-solo se dota con cargo a beneficio (ADR 003 §4.1: se acota a `$0` el resultado negativo que no tiene
-encaje legal). El valor esperado es `$0.00`; la lectura alternativa —arrastrar el signo y devolver
-`-$200.00`— queda abierta como duda en el cierre del ticket.
+El párrafo cuarto del art. 4.1 es una resta entre dos importes legales: «la diferencia entre el
+importe de tres mil euros y la cifra del capital suscrito». Con el capital suscrito en
+`-$1,000.00` la diferencia es `$3,000.00 - (-$1,000.00) = $4,000.00`, y el suelo `$0.00` de la
+magnitud no la toca porque la diferencia es positiva. El mismo capital deja `$4,000.00` de hueco
+hasta el umbral, pero no se dota nada porque el beneficio es cero: el 20 por ciento de `$0.00` es
+`$0.00` y el tope de `$4,000.00` no aprieta.
+
+El beneficio negativo no se acota a `$0.00`: el párrafo tercero manda destinar «una cifra al menos
+igual al 20 por ciento del beneficio», y el 20 por ciento de `-$1,000.00` es `-$200.00`, que es el
+único importe que el precepto nombra. Se calcula en `decimal` en un solo paso y se convierte a
+`money` una vez (ADR 003 §3.d); el tope no aprieta —faltan `$1,000.00` para los tres mil—, así que
+el valor esperado es `-$200.00`. Acotar a `$0.00` porque la reserva legal no se dota con pérdidas
+exigiría un precepto de no negatividad que el art. 4.1 no contiene; la lectura alternativa queda
+abierta como duda en el cierre del ticket.
 
 ```catala
 #[test]
@@ -829,7 +841,7 @@ scope Test_W4LSC01_Sub_Minimum_Negative_Profit:
   definition result.legal_reserve_balance equals $0.00
   definition result.equity_insufficient_to_meet_social_obligations equals false
   assertion result.sub_minimum_capital_rules_apply = true
-  assertion result.mandatory_reserve_endowment = $0.00
+  assertion result.mandatory_reserve_endowment = -$200.00
   assertion result.partners_solidary_liability_amount = $0.00
 ```
 
@@ -843,7 +855,7 @@ scope Test_W4LSC01_Sub_Minimum_Negative_Profit:
 | `$60,000.00` con `$59,999.99` y `$60,000.01` | §3.3 |
 | `20 %` en el cruce con el tope (`$4,999.95`, `$5,000.00`, `$5,000.05`) | §4.6 |
 | El tope cuenta reserva y capital (`$999.99`, `$1,000.00`, `$1,000.01` de reserva) | §4.7 |
-| `negative_money` | §3.5; §4.9 |
+| `negative_money` | §3.5 (capital suscrito `-$1,000.00` y `-$0.01`); §4.9 (capital social `-$1,000.00` y beneficio `-$1,000.00`, con dotación `-$200.00`) |
 | Excepción del art. 5 | §3.4 |
 | Chapeau del art. 4.1 (tipo social y umbral) | §4.3, §4.2 |
 | Responsabilidad solidaria con y sin insuficiencia patrimonial | §4.8 |

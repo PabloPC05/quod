@@ -50,20 +50,26 @@
     },
     {
       "article": "4.1",
-      "summary": "Un beneficio negativo no genera dotación: se espera $0.00, porque una cifra negativa no puede destinarse a la reserva legal y el resultado negativo no tiene encaje legal (mismo criterio que el ADR 003 §4.1 aplica a los importes acotados sin cita expresa).",
+      "summary": "Los importes negativos conservan su signo en los tres scopes: ni el art. 4 ni el art. 5 tienen cláusula de no negatividad, y ADR 003 §4.1 manda acotar a $0 solo donde la ley lo dice. Con beneficio de -$1,000.00 la dotación es -$200.00 (20 por ciento en un solo paso, tope de $1,000.00 sin apretar) y con capital social de -$1,000.00 la responsabilidad del párrafo cuarto es $3,000.00 - (-$1,000.00) = $4,000.00.",
       "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "4.1",
-      "summary": "El tope de la dotación se ha deducido del texto como $3,000.00 - (capital + reserva legal), porque la ley dice «hasta que dicha reserva junto con el capital social alcance el importe de tres mil euros». La spec congela el internal reserve_amount_missing_from_threshold sin fijar si descuenta también el saldo de la reserva: si el módulo descuenta solo el capital, los tres casos de reserva de $999.99, $1,000.00 y $1,000.01 (test del §4.7) fallan y el hallazgo es del módulo, no del caso.",
+      "summary": "Caso del §4.9 (capital social -$1,000.00, beneficio $0.00, patrimonio insuficiente): la verificación ciega marca esta aserción (línea 817, partners_solidary_liability_amount = $4,000.00) como fallida. El cálculo a mano desde el párrafo cuarto —«la diferencia entre el importe de tres mil euros y la cifra del capital suscrito»— es $3,000.00 - (-$1,000.00) = $4,000.00, y el suelo $0.00 del precepto no la toca porque la diferencia es positiva; ADR 003 §4.1 solo permite acotar donde la ley lo dice y el art. 4.1 no acota el capital suscrito. Si el módulo devuelve otra cifra, ha acotado en $0 una entrada del llamador sin precepto que lo mande y el hallazgo es del módulo, no del caso.",
       "severity": "media",
       "needs_adr": false
     },
     {
       "article": "4.1",
-      "summary": "Con beneficio negativo la spec no fija el signo de la dotación. El valor esperado de este fichero es $0.00 (no hay beneficio que destinar a la reserva legal); la lectura alternativa —arrastrar el signo y devolver -$200.00 con un beneficio de -$1,000.00— no se descarta por el texto y necesita una decisión del Planner o del Auditor antes de fusionar.",
+      "summary": "El signo de la dotación con beneficio negativo no lo fija la spec congelada. Este fichero espera -$200.00 (el 20 por ciento de -$1,000.00, con el tope de $1,000.00 sin apretar) porque ADR 003 §4.1 acota a $0 solo donde la ley lo dice y el art. 4.1 no tiene cláusula de no negatividad, igual que el ADR 023 §2 resolvió con la dotación negativa de una provisión. La lectura alternativa —acotar a $0.00 porque la reserva legal solo se dota con cargo a beneficio— necesita una decisión del Planner o del Auditor antes de fusionar; el caso del §4.9 se ha corregido de $0.00 a -$200.00 en este reintento por esa razón.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1",
+      "summary": "El tope de la dotación se ha deducido del texto como $3,000.00 - (capital + reserva legal), porque la ley dice «hasta que dicha reserva junto con el capital social alcance el importe de tres mil euros». La spec congela el internal reserve_amount_missing_from_threshold sin fijar si descuenta también el saldo de la reserva: si el módulo descuenta solo el capital, los tres casos de reserva de $999.99, $1,000.00 y $1,000.01 (test del §4.7) fallan y el hallazgo es del módulo, no del caso.",
       "severity": "media",
       "needs_adr": false
     },
@@ -81,17 +87,17 @@
       "duration_seconds": null
     },
     {
-      "command": "catala typecheck -I src -I src/core -I src/lsc/2026 src/lsc/tests/test_lsc_minimum_capital_oracle.catala_en.md",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": null
     }
