@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W6-SAN-05",
+  "role": "coder",
+  "module": "Lgt_penalty_improper_requests_and_offsets",
+  "thresholds_verified": [
+    "$300.00",
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "194.1",
+      "summary": "`infringement_exists` es la conjunción de la conducta del precepto —omisión de datos relevantes o inclusión de datos falsos— con que la devolución no se haya obtenido. La segunda condición entra como `not (refund_actually_obtained)` porque es el texto el que la exige en negativo («sin que las devoluciones se hayan obtenido») y el hecho que se niega es un `input` declarado y positivo del llamador, no una condición inventada para silenciar un conflicto (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "194.1",
+      "summary": "`sanction_base` publica la cantidad indebidamente solicitada tal cual entra y sin acotarla en `$0`: el apartado fija la base sin mínimo y no hay ninguna operación que redondee, así que no hay segundo redondeo que evitar (ADR 003 §3.d). Que la sanción se liquide o no lo decide `infringement_exists`, que es una salida aparte; un importe negativo del llamador conserva su signo (ADR 023 §2).",
+      "adr": "003"
+    },
+    {
+      "article": "194.1",
+      "summary": "El tipo del 15 por ciento se publica como fracción `decimal` (`15%` = `0.15`) y el módulo no lo multiplica por la base: el importe de la multa lo obtiene el consumidor con un único producto, que es la forma de redondear una sola vez (ADR 003 §3.d y §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "194.1 y 194.2",
+      "summary": "`infringement_class` vale `Serious` en los tres scopes y sin depender de ningún dato del llamador: los arts. 194.1, 194.2 y 195.1 califican su tipo como grave apodícticamente, así que la salida publica la clase del tipo y `infringement_exists` dice si la conducta concurre.",
+      "adr": null
+    },
+    {
+      "article": "194.2",
+      "summary": "La cláusula «siempre que … no proceda imponer al mismo sujeto sanción por alguna de las infracciones previstas en los artículos 191, 192 ó 195 de esta ley, o en el primer apartado de este artículo» se modela como hecho positivo del llamador (`other_penalty_under_articles_191_192_195_or_194_one`) y se niega en la conjunción, nunca como una segunda definición negativa ni como una condición oculta (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "194.2",
+      "summary": "`fixed_penalty_amount` es el literal `$300.00` del texto: no se prorratea, no se multiplica por ningún porcentaje y no se obtiene de otra magnitud, de modo que no hay redondeo que aplicar (ADR 003 §3.d). El scope no tiene ninguna entrada de importe, que es lo que el precepto describe de una multa fija.",
+      "adr": "003"
+    },
+    {
+      "article": "195.2",
+      "summary": "El porcentaje se resuelve con la enumeración congelada `LgtImproperItemKind`: 15 por ciento para `TaxableBaseOffsetOrDeductionItem` y 50 por ciento para `TaxDueDeductionItem` y `ApparentTaxCredit`, porque el precepto agrupa las partidas a deducir en la cuota y los créditos tributarios aparentes en la misma rama. Los dos tipos se publican como fracción `decimal` (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "195.1, párrafo segundo",
+      "summary": "El supuesto de declaración incorrecta de la renta neta, las cuotas repercutidas, las cantidades o cuotas a deducir o los incentivos fiscales no recibe un tipo propio: el precepto solo cambia la magnitud que se toma como base, y esa magnitud entra ya calculada en `improperly_determined_or_credited_amount`.",
+      "adr": null
+    },
+    {
+      "article": "195.3",
+      "summary": "La deducción en las sanciones ulteriores se publica como el booleano `later_penalties_deduction_applies`, sin restar ningún importe: la sanción ulterior no se ha impuesto todavía y el texto limita la deducción a «la parte proporcional correspondiente» de esa sanción futura, que el módulo no puede cuantificar.",
+      "adr": "019"
+    },
+    {
+      "article": "194.1 y 195.1",
+      "summary": "Ninguna salida de importe se acota en `$0`: no hay deducciones en cuota ni sumandos de una base que lo exijan (ADR 003 §4.1), y los importes negativos del llamador conservan su signo (ADR 023 §2). Los tests fijan los dos casos negativos que declara la clase de entrada `negative_money`.",
+      "adr": "023"
+    },
+    {
+      "article": "194",
+      "summary": "La frontera de los `$300.00` del backlog es la multa fija del art. 194.2, un importe cerrado sin entrada de la que dependa, así que se prueba con los tres literales sobre la base del art. 194.1 (`$299.99`, `$300.00` y `$300.01`): los tres dan el mismo tipo y la base pasa tal cual, que es lo que fija que los 300 euros sean una multa del apartado 2 y no un suelo de la base ni del tipo del apartado 1.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "194.1",
+      "summary": "El art. 194.1 exige que la devolución no se haya obtenido y no regula la obtención parcial; el booleano es del llamador y el módulo no prorratea entre los arts. 194.1 y 193 (duda ya abierta por el Planner). Se mantiene abierta para el integrador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "194.1 y 195.1",
+      "summary": "La spec congelada no publica el importe de la sanción —solo la base y el porcentaje—, ni un campo donde devolver la clase de cada partida distinta de la grave. Se ha respetado la spec sin ampliarla. Si el integrador necesita el importe liquidado, tiene que multiplicar base por porcentaje, con un único producto (ADR 003 §3.d), o recongelar la spec con la salida de importe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 418.64
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.53
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.92
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.06
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
