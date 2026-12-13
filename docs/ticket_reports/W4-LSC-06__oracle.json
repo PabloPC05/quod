@@ -48,12 +48,12 @@
     },
     {
       "article": "218.3",
-      "summary": "`profit_available_for_sharing = max($0, beneficios líquidos − reserva legal − reserva estatutaria − dividendo preferente)`, con suelo `$0` en la deducción: el dividendo ya reconocido conserva su importe y la participación cae a `$0.00` cuando las atenciones lo agotan o lo superan.",
-      "adr": "003 §4.1"
+      "summary": "El remanente del paso 3 (`profit_available_for_sharing` = beneficios líquidos − reserva legal − reserva estatutaria − dividendo preferente) conserva su signo y el suelo `$0` recae sobre la detracción: `profit_sharing_amount = max($0, remanente × porcentaje)`. Un remanente de −$0.01 da $0.00 de participación sin recortar el remanente, porque el art. 218.3 prohíbe detraer una participación negativa, no que el remanente sea negativo. Probado en §3.5 (remanente $0.00, $0.50, $0.10, −$0.01 y −$4,000.00) y §3.6.",
+      "adr": "030 §6.3"
     },
     {
       "article": "218.2",
-      "summary": "Un beneficio repartible negativo conserva su signo hasta el suelo `$0` (nunca valor absoluto): `-$1,000.00` da `$0.00` de participación en la limitada y en la anónima (§3.6).",
+      "summary": "Un beneficio repartible negativo conserva su signo hasta la operación (nunca valor absoluto ni acotado antes de multiplicar): −$1,000.00 × 10 % = −$100.00, que el suelo de la participación deja en $0.00, en la limitada y en la anónima (§3.6).",
       "adr": "023 §2"
     },
     {
@@ -68,8 +68,13 @@
     },
     {
       "article": "219.2",
-      "summary": "`shares_exceeding_agreement = max(0, shares_assigned_in_the_year − maximum_shares_agreed)`: agotar el máximo no es excederlo (1,000 de 1,000 da 0) y un céntimo del umbral en acciones es una acción (1,001 da 1); el suelo 0 cubre el caso de asignar menos que el máximo.",
-      "adr": null
+      "summary": "`shares_exceeding_agreement = max(shares_assigned_in_the_year − maximum_shares_agreed, 0)` en los dos regímenes de aplicabilidad: el exceso es aritmético y la falta de previsión estatutaria o de acuerdo se publica en `share_based_remuneration_applicable`, no como exceso. Agotar el máximo no es excederlo (1,000 de 1,000 da 0), un céntimo del umbral en acciones es una acción (1,001 da 1) y el suelo 0 cubre asignar menos que el máximo. Los casos discriminantes están en §4.1: 1,000/50 sin previsión estatutaria → 0; 1,000/1,200 con acuerdo → 200; 1,000/100 sin acuerdo → 0; 1,000/1,200 sin acuerdo → 200.",
+      "adr": "030 §6.2"
+    },
+    {
+      "article": "219.2",
+      "summary": "Un exceso de 0 con el sistema no aplicable no es un hallazgo, y contar como exceso todas las acciones asignadas sería una cobertura inventada: el art. 219 no dice qué ocurre si se aplica el sistema sin previsión estatutaria ni sin acuerdo, y su silencio no se convierte en consecuencia (§4.1).",
+      "adr": "003 §1.2.6"
     }
   ],
   "open_doubts": [
@@ -107,7 +112,7 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.66
+      "duration_seconds": 0.73
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-06 --role oracle",
