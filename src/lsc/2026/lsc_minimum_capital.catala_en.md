@@ -14,8 +14,8 @@ sociedad de responsabilidad limitada mientras su capital no llega a tres mil eur
 reparte en tres `scope`s que comparten el mismo mínimo legal: `LscMinimumShareCapital` publica la
 cifra mínima del tipo social (un euro o sesenta mil euros), `LscCapitalBelowLegalMinimum` dice si
 una escritura deja el capital por debajo de esa cifra (art. 5) y `LscSubMinimumCapitalRules`
-publica las dos consecuencias del párrafo segundo y de la letra c) del art. 4.1 —la reserva del
-veinte por ciento del beneficio y la responsabilidad solidaria de los socios en la liquidación—.
+publica las dos consecuencias de los párrafos tercero y cuarto del art. 4.1 —la reserva del veinte
+por ciento del beneficio y la responsabilidad solidaria de los socios en la liquidación—.
 
 Decisiones de modelado que la letra de los artículos no cierra sola y que se aplican aquí:
 
@@ -43,29 +43,31 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    alcance el importe de tres mil euros»: la dotación obligatoria es el menor de los dos importes
    —el veinte por ciento del beneficio y lo que falta para que reserva y capital sumen tres mil
    euros—, porque la obligación cesa justo al alcanzar el umbral y dotar más sería obligar por
-   encima de la letra. La distancia al umbral es `$3,000.00` menos el capital social menos la
-   reserva legal ya dotada, y los tres sumandos entran acotados para que el resultado nunca salga
-   del intervalo `[0, 3000]`.
+   encima del precepto. La distancia al umbral es `$3,000.00` menos el capital social menos la
+   reserva legal ya dotada: los dos sustraendos conservan su signo y el suelo `$0` recae sobre el
+   resultado, porque la obligación de dar cesa al alcanzar la cifra (ADR 030 §1.3).
 6. **Un beneficio negativo no genera dotación.** «El 20 por ciento del beneficio» supone un
    beneficio: en un ejercicio con pérdida el veinte por ciento sería una cifra negativa y no una
    cantidad que «deba destinarse», así que el beneficio se acota en `$0` antes de aplicar el
    porcentaje y la dotación se acota en `$0` después (ADR 003 §4.1).
-7. **La responsabilidad de la letra c) es la diferencia hasta tres mil euros del capital suscrito.**
-   «Los socios responderán solidariamente de la diferencia entre el importe de tres mil euros y la
-   cifra del capital suscrito»: es una resta exacta entre dos importes legales, sin producto ni
-   división, acotada en `$0` para que un capital por encima del umbral —que además deja fuera las
-   reglas— no produzca una responsabilidad negativa. Solo nace «en caso de liquidación, voluntaria
-   o forzosa» y cuando «el patrimonio de la sociedad fuera insuficiente para atender el pago de las
-   obligaciones sociales»; el módulo no califica esos dos hechos, que entran del llamador.
+7. **La responsabilidad del párrafo cuarto es la diferencia hasta tres mil euros del capital
+   suscrito.** «Los socios responderán solidariamente de la diferencia entre el importe de tres mil
+   euros y la cifra del capital suscrito»: es una resta exacta entre dos importes legales, sin
+   producto ni división. El capital suscrito entra con su signo, sin acotar, porque acotar un
+   sustraendo cambia el resultado de la resta que el precepto manda hacer con esa cifra (ADR 030
+   §1.2); el suelo `$0` recae sobre la diferencia, que además nunca es negativa cuando las reglas
+   se aplican. La obligación solo nace «en caso de liquidación, voluntaria o forzosa» y cuando «el
+   patrimonio de la sociedad fuera insuficiente para atender el pago de las obligaciones sociales»;
+   el módulo no califica esos dos hechos, que entran del llamador.
 8. **Un solo redondeo.** El único producto es el veinte por ciento del beneficio, aplicado una sola
-   vez sobre `money` (ADR 003 §3.c.3); la distancia al umbral y la responsabilidad de la letra c)
-   son restas de importes legales, sin cadena de operaciones que redondee dos veces.
+   vez sobre `money` (ADR 003 §3.c.3); la distancia al umbral y la responsabilidad del párrafo
+   cuarto son restas de importes legales, sin cadena de operaciones que redondee dos veces.
 9. **El art. 4 bis no se modela.** El régimen de formación sucesiva está suprimido desde la
-   Ley 18/2022 (ADR 020 §4) y de él solo sobreviven las reglas del párrafo segundo y de la letra c)
+   Ley 18/2022 (ADR 020 §4) y de él solo sobreviven las reglas de los párrafos tercero y cuarto
    del art. 4.1, que son las que este módulo calcula; el artículo suprimido se cita y no se copia.
 
 Esta es la `catala-metadata` congelada por el Planner (`docs/wave4_backlog/lsc.json`, ticket
-`W4-LSC-01`, huella `06a25c1a88a3ebca39ec4f8edcca1e21ae57bcf6f42531242ded142df49c8079`). No se
+`W4-LSC-01`, huella `0b561ff218a62f263d36014743d707efedf3320561204ab8a5a7d08192565e85`). No se
 modifica sin pasar por el Planner.
 
 ```catala-metadata
@@ -84,10 +86,12 @@ declaration scope LscCapitalBelowLegalMinimum:
   output capital_below_legal_minimum content boolean
 
 declaration scope LscSubMinimumCapitalRules:
-  # Art. 4.1, párrafo segundo y letras: reglas aplicables mientras el capital de la sociedad de
-  # responsabilidad limitada no alcance la cifra de tres mil euros (reserva del veinte por
-  # ciento del beneficio hasta que reserva y capital sumen tres mil euros, y responsabilidad
-  # solidaria de los socios por la diferencia en caso de liquidación).
+  # Art. 4.1, párrafos segundo a cuarto (el texto consolidado no los numera con letras): reglas
+  # aplicables mientras el capital de la sociedad de responsabilidad limitada no alcance la cifra
+  # de tres mil euros (reserva del veinte por ciento del beneficio hasta que reserva y capital
+  # sumen tres mil euros, y responsabilidad solidaria de los socios por la diferencia en caso de
+  # liquidación). Los dos importes legales que se restan —capital suscrito y saldo de la reserva—
+  # conservan su signo y el suelo `$0` recae sobre el resultado (ADR 030 §1.2 y §1.3).
   input is_limited_liability_company content boolean
   input share_capital content money
   input profit_of_the_year content money
@@ -103,9 +107,9 @@ declaration scope LscSubMinimumCapitalRules:
 
 ## Artículo 4. Capital social mínimo
 
-El apartado 1 fija el mínimo de la sociedad de responsabilidad limitada y, en su párrafo segundo y
-en su letra c), las dos reglas que se aplican mientras el capital no llega a tres mil euros; el
-apartado 2 fija el mínimo de la anónima.
+El apartado 1 fija el mínimo de la sociedad de responsabilidad limitada y, en sus párrafos tercero
+y cuarto, las dos reglas que se aplican mientras el capital no llega a tres mil euros; el apartado 2
+fija el mínimo de la anónima.
 
 ###### Artículo 4. Capital social mínimo.
 
@@ -180,24 +184,24 @@ scope LscSubMinimumCapitalRules:
   # Contrato del llamador (art. 4.1, párrafo segundo): el tipo social de las «sociedades de
   # responsabilidad limitada» a las que se refiere el párrafo (nota 4).
   # -- is_limited_liability_company: la sociedad es de responsabilidad limitada.
-  # Contrato del llamador (art. 4.1, párrafo segundo y letra c)): la cifra de capital social del
-  # balance, que es la misma cifra que la letra c) llama «capital suscrito» al calcular la
+  # Contrato del llamador (art. 4.1, párrafos tercero y cuarto): la cifra de capital social del
+  # balance, que es la misma cifra que el párrafo cuarto llama «capital suscrito» al calcular la
   # responsabilidad de los socios (nota 7).
   # -- share_capital: cifra de capital social a la fecha del acuerdo.
-  # Contrato del llamador (art. 4.1, párrafo segundo): el beneficio del ejercicio cuya aplicación
+  # Contrato del llamador (art. 4.1, párrafo tercero): el beneficio del ejercicio cuya aplicación
   # se acuerda, antes de dotar la reserva legal (nota 6).
   # -- profit_of_the_year: beneficio del ejercicio, con su signo; una pérdida entra negativa.
-  # Contrato del llamador (art. 4.1, párrafo segundo): el saldo de la reserva legal, porque la
+  # Contrato del llamador (art. 4.1, párrafo tercero): el saldo de la reserva legal, porque la
   # obligación de dotar cesa cuando «dicha reserva junto con el capital social» llega al umbral.
   # -- legal_reserve_balance: saldo de la reserva legal a la fecha del acuerdo.
-  # Contrato del llamador (art. 4.1, letra c)): la liquidación, voluntaria o forzosa, en la que «el
+  # Contrato del llamador (art. 4.1, párrafo cuarto): la liquidación, voluntaria o forzosa, en la que «el
   # patrimonio de la sociedad fuera insuficiente para atender el pago de las obligaciones
   # sociales». El módulo no califica la insuficiencia ni la liquidación (nota 7).
   # -- equity_insufficient_to_meet_social_obligations: en la liquidación el patrimonio no alcanza
   #    a pagar las obligaciones sociales.
 
-  # Art. 4.1, párrafo segundo: «la cifra de tres mil euros» que abre y cierra el párrafo y que la
-  # letra c) vuelve a nombrar (nota 4).
+  # Art. 4.1, párrafo segundo: «la cifra de tres mil euros» que abre el párrafo y que el párrafo
+  # cuarto vuelve a nombrar (nota 4).
   definition sub_minimum_capital_threshold equals $3,000.00
 
   # Art. 4.1, párrafo segundo: las reglas se aplican a la sociedad de responsabilidad limitada
@@ -206,17 +210,16 @@ scope LscSubMinimumCapitalRules:
   definition rules_apply equals
     is_limited_liability_company and share_capital < sub_minimum_capital_threshold
 
-  # Art. 4.1, párrafo segundo: lo que falta para que «dicha reserva junto con el capital social
-  # alcance el importe de tres mil euros». El capital y la reserva entran acotados en `$0` para que
-  # una cifra negativa no agrande la distancia hasta el umbral, y el resultado se acota en `$0`
-  # porque la obligación cesa al alcanzarlo (nota 5 y ADR 003 §4.1).
+  # Art. 4.1, párrafo tercero: lo que falta para que «dicha reserva junto con el capital social
+  # alcance el importe de tres mil euros». El capital y la reserva son sustraendos y entran con su
+  # signo, sin acotar: acotarlos cambiaría el resultado de la resta que el precepto manda hacer con
+  # esas cifras. El suelo `$0` recae sobre la distancia, porque la obligación de dar cesa al
+  # alcanzar la cifra (nota 5 y ADR 030 §1.3).
   definition reserve_amount_missing_from_threshold equals
-    Money.max of $0,
-      (sub_minimum_capital_threshold
-        - (Money.max of $0, share_capital)
-        - (Money.max of $0, legal_reserve_balance))
+    Money.max of
+      $0, (sub_minimum_capital_threshold - share_capital - legal_reserve_balance)
 
-  # Art. 4.1, párrafo segundo: «una cifra al menos igual al 20 por ciento del beneficio hasta que
+  # Art. 4.1, párrafo tercero: «una cifra al menos igual al 20 por ciento del beneficio hasta que
   # dicha reserva junto con el capital social alcance el importe de tres mil euros». La dotación es
   # el menor de los dos importes legales —el veinte por ciento del beneficio y la distancia al
   # umbral—; el porcentaje se aplica con un único producto sobre `money` (nota 5 y nota 8).
@@ -227,15 +230,16 @@ scope LscSubMinimumCapitalRules:
           ((Money.max of $0, profit_of_the_year) * 20%))
     else $0
 
-  # Art. 4.1, letra c): «los socios responderán solidariamente de la diferencia entre el importe de
-  # tres mil euros y la cifra del capital suscrito», solo «en caso de liquidación» y con patrimonio
-  # insuficiente. Es la resta exacta de dos importes legales, acotada en `$0` (nota 7).
+  # Art. 4.1, párrafo cuarto: «los socios responderán solidariamente de la diferencia entre el
+  # importe de tres mil euros y la cifra del capital suscrito», solo «en caso de liquidación» y con
+  # patrimonio insuficiente. Es la resta exacta de dos importes legales con el capital suscrito en
+  # su signo; el suelo `$0` recae sobre la diferencia (nota 7 y ADR 030 §1.2).
   definition partners_solidary_liability_amount equals
     if rules_apply and equity_insufficient_to_meet_social_obligations then
-      Money.max of $0, (sub_minimum_capital_threshold - (Money.max of $0, share_capital))
+      Money.max of $0, (sub_minimum_capital_threshold - share_capital)
     else $0
 
-  # Art. 4.1, párrafo segundo: la salida publica la condición que abre las dos reglas del párrafo
-  # (nota 4).
+  # Art. 4.1, párrafo segundo: la salida publica la condición que abre las reglas de los párrafos
+  # tercero y cuarto (nota 4).
   definition sub_minimum_capital_rules_apply equals rules_apply
 ```

@@ -6,7 +6,7 @@ Cubre los tres `scope`s del módulo: el mínimo legal de cada tipo social (art. 
 prohibición de la escritura con capital por debajo de ese mínimo y su excepción (art. 5), y las dos
 reglas que se aplican a la sociedad de responsabilidad limitada mientras su capital no alcanza tres
 mil euros —la reserva del veinte por ciento del beneficio y la responsabilidad solidaria de los
-socios en la liquidación— (art. 4.1, párrafo segundo y letra c)).
+socios en la liquidación— (art. 4.1, párrafos tercero y cuarto).
 
 Umbrales del backlog, con sus tres literales cada uno:
 
@@ -254,7 +254,10 @@ scope Test_Lsc_Sub_Minimum_Capital_Rules_Sa_Menos_Un_Centimo:
 
 La dotación es el menor de los dos importes legales: el veinte por ciento del beneficio y lo que
 falta para que reserva y capital lleguen a tres mil euros. Se prueba con el porcentaje por debajo
-del tope, por encima de él, con el tope ya agotado y con la aritmética de un céntimo.
+del tope, por encima de él, con el tope ya agotado y con la aritmética de un céntimo. La distancia
+se toma con el signo del capital y del saldo de la reserva, así que con las dos cifras negativas
+(`-$500.00` y `-$100.00`) crece hasta `$3,600.00` y es ella la que topa la dotación cuando el
+veinte por ciento la supera (ADR 030 §1.3).
 
 ```catala
 
@@ -376,12 +379,27 @@ scope Test_Lsc_Sub_Minimum_Capital_Rules_Reserva_Capital_Y_Reserva_Negativos:
   assertion result.mandatory_reserve_endowment = $200.00
   assertion result.partners_solidary_liability_amount = $0.00
 
+#[test]
+declaration scope Test_Lsc_Sub_Minimum_Capital_Rules_Reserva_Distancia_Con_Signo:
+  output result scope Lsc_minimum_capital.LscSubMinimumCapitalRules
+
+scope Test_Lsc_Sub_Minimum_Capital_Rules_Reserva_Distancia_Con_Signo:
+  definition result.is_limited_liability_company equals true
+  definition result.share_capital equals -$500.00
+  definition result.profit_of_the_year equals $20,000.00
+  definition result.legal_reserve_balance equals -$100.00
+  definition result.equity_insufficient_to_meet_social_obligations equals false
+  assertion result.sub_minimum_capital_rules_apply = true
+  assertion result.mandatory_reserve_endowment = $3,600.00
+
 ```
 
-## 6. Art. 4.1, letra c) — la responsabilidad solidaria de los socios
+## 6. Art. 4.1, párrafo cuarto — la responsabilidad solidaria de los socios
 
 La diferencia entre los tres mil euros y la cifra del capital suscrito solo nace en la liquidación
-con patrimonio insuficiente y solo si las reglas del párrafo segundo se aplican.
+con patrimonio insuficiente y solo si las reglas del párrafo segundo se aplican. La resta es la del
+texto, con el capital suscrito en su signo: un capital negativo agranda la diferencia en lugar de
+quedar acotado antes de restar (ADR 030 §1.2).
 
 ```catala
 
@@ -435,6 +453,6 @@ scope Test_Lsc_Sub_Minimum_Capital_Rules_Responsabilidad_Capital_Negativo:
   definition result.legal_reserve_balance equals $0.00
   definition result.equity_insufficient_to_meet_social_obligations equals true
   assertion result.sub_minimum_capital_rules_apply = true
-  assertion result.partners_solidary_liability_amount = $3,000.00
+  assertion result.partners_solidary_liability_amount = $3,500.00
 
 ```
