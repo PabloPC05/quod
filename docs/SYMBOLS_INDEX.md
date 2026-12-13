@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 396 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7262 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7261 |
 
 ## 1. Resumen por módulo
 
@@ -3936,7 +3936,7 @@ Dependencias: —
 **`GaliciaIsdDonationReductionRules`**
 
 - entradas: `asset_or_right_value` (money), `charges_and_encumbrances_amount` (money), `proportional_deductible_debts_amount` (money), `reduction_requested_by_taxpayer` (boolean), `state_reduction_based_on_asset_nature` (boolean)
-- internos: `reduction_base_before_floor` (money)
+- internos: —
 - sub-scopes: —
 - salidas: `reduction_base` (money), `regional_reductions_available` (boolean)
 
