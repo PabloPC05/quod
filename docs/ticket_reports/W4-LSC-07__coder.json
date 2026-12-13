@@ -40,7 +40,12 @@
     },
     {
       "article": "146.2",
-      "summary": "El porcentaje de autocartera se compone y se compara en `decimal` (nominal agregado dividido por el capital social frente a `0.2`), no multiplicando `money` por un decimal, que redondearía a céntimos antes de comparar y desplazaría el umbral.",
+      "summary": "El porcentaje de autocartera se compone y se compara en `decimal` (nominal agregado dividido por el capital social frente a `0.2`), no multiplicando `money` por un decimal, que redondearía a céntimos antes de comparar y desplazaría el umbral hasta un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "146.2",
+      "summary": "Corrección de la auditoría ciega: la fracción que la spec congelada obliga a declarar como `decimal` vale `0.0` cuando el capital no es positivo —no se puede devolver `Absent` sin tocar la spec—, así que `own_shares_acquisition_permitted` exige además `share_capital > $0` salvo que el nominal agregado (adquirido más el ya poseído por la sociedad y su grupo) sea nulo. Con capital de `$0.00` el veinte por ciento es `$0.00` y un nominal agregado de `$10,000.00` lo supera: la adquisición no cabe, y la fracción ausente no puede convertir el incumplimiento en permiso. La rama queda aislada por `Test_LscPublicLimitedOwnSharesLimit_Zero_Capital_Does_Not_Authorise_Twenty_Percent`.",
       "adr": "003"
     },
     {
@@ -69,12 +74,29 @@
       "adr": "023"
     }
   ],
-  "open_doubts": [],
+  "open_doubts": [
+    {
+      "article": "146.2",
+      "summary": "Con capital social de `$0.00` y nominal agregado también nulo la adquisición queda permitida si el patrimonio neto cumple el art. 146.1.b): el veinte por ciento de un capital nulo es `$0.00` y el nominal no lo supera, así que formalmente el art. 146.2 no se infringe, pero el supuesto es vacío (no hay participaciones cuyo nominal adquirir). El Oracle del ticket (`Test_Lsc_Plc_Zero_Share_Capital_Guards_The_Quotient`) exige ese permiso, y por eso la corrección de la auditoría se limita a negarlo cuando el capital no es positivo y el nominal agregado sí: negar todo permiso con capital no positivo rompería ese caso del Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
   "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_own_shares.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 105
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_own_shares_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 40
+    },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_own_shares.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 218
+      "duration_seconds": 230
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_own_shares.catala_en.md",
