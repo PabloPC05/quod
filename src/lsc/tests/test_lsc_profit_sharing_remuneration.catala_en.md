@@ -20,6 +20,11 @@ Umbrales del texto fijado en `sources/lsc_1_2010/2026/BOE-A-2010-10544.md`:
 Además se cubre la clase de entrada `negative_money` del ticket, con beneficios repartibles negativos
 en los dos tipos sociales.
 
+Los casos del art. 219 miden el exceso **contra el máximo acordado en los dos regímenes**: la falta de
+previsión estatutaria o de acuerdo de la junta se publica en `share_based_remuneration_applicable` y no
+convierte en exceso nada de lo asignado dentro del máximo (ADR 030 §6.2). El suelo `$0` de la cadena del
+art. 218.3 recae sobre la detracción y no sobre el remanente, que conserva su signo (ADR 030 §6.3).
+
 ## 1. Art. 218.1 y 218.2 — el porcentaje aplicable y el tope del diez por ciento
 
 ```catala
@@ -452,8 +457,25 @@ scope Test_Share_Based_Remuneration_Zero_Maximum:
 ```
 
 ```catala
-# Sin acuerdo de la junta no hay máximo acordado que respetar: las 100 acciones asignadas exceden
-# del acuerdo y el sistema no es aplicable (art. 219.1).
+# Exceso sobre el máximo acordado en el régimen aplicable: 1.200 acciones asignadas contra un máximo
+# de 1.000 son 200 de exceso (ADR 030 §6.2).
+#[test]
+declaration scope Test_Share_Based_Remuneration_Above_Maximum:
+  output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
+
+scope Test_Share_Based_Remuneration_Above_Maximum:
+  definition result.share_based_remuneration_set_in_bylaws equals true
+  definition result.general_meeting_agreement equals true
+  definition result.maximum_shares_agreed equals 1000
+  definition result.shares_assigned_in_the_year equals 1200
+  assertion result.share_based_remuneration_applicable = true
+  assertion result.shares_exceeding_agreement = 200
+```
+
+```catala
+# Sin acuerdo de la junta el sistema no es aplicable, pero no hay exceso que contar: el exceso se mide
+# siempre contra el máximo acordado y las 100 acciones asignadas no lo superan. El hecho se publica en
+# `share_based_remuneration_applicable` (ADR 030 §6.2).
 #[test]
 declaration scope Test_Share_Based_Remuneration_No_Agreement:
   output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
@@ -464,11 +486,12 @@ scope Test_Share_Based_Remuneration_No_Agreement:
   definition result.maximum_shares_agreed equals 1000
   definition result.shares_assigned_in_the_year equals 100
   assertion result.share_based_remuneration_applicable = false
-  assertion result.shares_exceeding_agreement = 100
+  assertion result.shares_exceeding_agreement = 0
 ```
 
 ```catala
-# Sin previsión estatutaria tampoco es aplicable, y las 50 acciones asignadas exceden del acuerdo.
+# Sin previsión estatutaria tampoco es aplicable, y las 50 acciones asignadas contra un máximo acordado
+# de 1.000 no exceden de él: cero excesos (ADR 030 §6.2).
 #[test]
 declaration scope Test_Share_Based_Remuneration_No_Bylaws:
   output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
@@ -479,7 +502,7 @@ scope Test_Share_Based_Remuneration_No_Bylaws:
   definition result.maximum_shares_agreed equals 1000
   definition result.shares_assigned_in_the_year equals 50
   assertion result.share_based_remuneration_applicable = false
-  assertion result.shares_exceeding_agreement = 50
+  assertion result.shares_exceeding_agreement = 0
 ```
 
 ```catala

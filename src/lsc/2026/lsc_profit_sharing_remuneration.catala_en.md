@@ -12,7 +12,8 @@ enumera `sources/README.md`, así que la del fichero de `2026/` es la vigente du
 
 Tres *scope* cubren los dos artículos, con la `catala-metadata` congelada por el Planner
 (`docs/wave4_backlog/lsc.json`, huella
-`9f42eb13f494415d4b9d4d2b6dd9e6c34c777b88fc29f8ca6be83cc928f9609a`): `LscDirectorProfitSharingPercentage`
+`ffaee9e695e02cb017e1030100b61bca7d939251f252bb3a79eab7d42833674f`, la que fija el recongelado de
+`ADR 030 §8.6`): `LscDirectorProfitSharingPercentage`
 (art. 218.1 y 218.2: el porcentaje de participación que fijan los estatutos y concreta la junta
 general, y el tope del diez por ciento de la sociedad de responsabilidad limitada),
 `LscDirectorProfitSharingAmount` (art. 218.2 y 218.3: el importe de la participación a partir de los
@@ -54,6 +55,9 @@ declaration scope LscShareBasedDirectorRemuneration:
   # Art. 219: la entrega de acciones u opciones sobre acciones o la retribución referenciada al
   # valor de las acciones debe preverse expresamente en los estatutos y su aplicación requiere
   # acuerdo de la junta general, con el número máximo de acciones asignable en cada ejercicio.
+  # `shares_exceeding_agreement` es el exceso aritmético sobre `maximum_shares_agreed`, acotado en
+  # `0`, sea o no aplicable el sistema: la falta de previsión estatutaria o de acuerdo se publica
+  # en `share_based_remuneration_applicable` (ADR 030 §6.2).
   input share_based_remuneration_set_in_bylaws content boolean
   input general_meeting_agreement content boolean
   input maximum_shares_agreed content integer
@@ -130,10 +134,15 @@ ninguna rama especial.
 
 `profit_available_for_sharing` es un importe legal —el remanente que el art. 218.3 nombra antes de
 detraer la participación— y por eso se declara en `money` y no en `decimal` (ADR 003 §3.c.2). Conserva
-su signo: si las atenciones previas superan los beneficios líquidos, el remanente es negativo y se ve
-(ADR 023 §2). Lo que no puede ser negativo es la participación: el art. 218.3 la detrae de un
-remanente, y una detracción de importe negativo sería una aportación que la ley no prevé, así que
-`profit_sharing_amount` se acota en `$0.00` (ADR 003 §4.1).
+su signo: si las atenciones previas y el dividendo preferente superan los beneficios líquidos, el
+remanente es negativo y se ve (ADR 023 §2). El suelo `$0` **no recae sobre el remanente sino sobre la
+detracción** (ADR 030 §6.3): lo que el art. 218.3 prohíbe que sea negativo es la participación que se
+detrae de los beneficios líquidos —una detracción de importe negativo sería una aportación que la ley
+no prevé—, y el remanente intermedio negativo no es un error de modelado sino el dato que el precepto
+describe cuando las atenciones agotan el beneficio. Por eso `profit_available_for_sharing` se publica
+con su signo y `profit_sharing_amount` se acota en `$0.00` (ADR 003 §4.1); acotar el remanente antes de
+aplicar el porcentaje daría la misma cifra con `percentage_applicable` en `[0, 1]`, pero escondería un
+importe que el precepto nombra y que el llamador necesita ver.
 
 ## 4. La retribución en acciones (art. 219)
 
@@ -143,15 +152,25 @@ expresa en los estatutos y acuerdo de la junta general de accionistas. `share_ba
 publica la concurrencia de los dos hechos, que son datos del llamador.
 
 El art. 219.2 obliga al acuerdo a incluir «el número máximo de acciones que se podrán asignar en cada
-ejercicio». El *scope* compara ese máximo con las acciones efectivamente asignadas en el ejercicio:
+ejercicio». El *scope* compara ese máximo con las acciones efectivamente asignadas en el ejercicio, y
+lo hace igual en los dos regímenes, porque el único número con el que el precepto mide el exceso es el
+máximo acordado:
 
-- `shares_exceeding_agreed_maximum` es el exceso sobre el máximo acordado, con suelo en `0` porque un
-  número negativo de acciones no es un exceso (ADR 003 §4.1).
-- `shares_exceeding_agreement` es el exceso imputable al acuerdo. Si el sistema no es aplicable —falta
-  la previsión estatutaria o falta el acuerdo de la junta— no hay máximo acordado que respetar y todas
-  las acciones asignadas en el ejercicio exceden del acuerdo: es la lectura literal de un precepto que
-  hace depender «su aplicación» del acuerdo y que no admite asignación alguna sin él. Publicar `0` en
-  ese caso escondería una asignación sin cobertura, que es justo lo que el precepto prohíbe.
+- `shares_exceeding_agreed_maximum` es el exceso aritmético sobre el máximo acordado, con suelo en `0`
+  porque un número negativo de acciones no es un exceso (ADR 003 §4.1).
+- `shares_exceeding_agreement` es ese mismo exceso, sin segunda regla: la definición única es la
+  anterior y la salida se limita a aplicarla (ADR 030 §6.2).
+
+La falta de previsión estatutaria o de acuerdo de la junta **no inventa un exceso**. El art. 219.1 no
+declara no contractuales las acciones asignadas sin previsión ni anula el acuerdo: fija dos requisitos
+de validez cuya concurrencia publica `share_based_remuneration_applicable`, que es la salida que el
+ticket declara para ese hecho. Deducir del silencio del precepto que todas las acciones asignadas
+exceden del acuerdo sería la cobertura inventada que prohíbe el ADR 003 §1.2.6, y además publicaría el
+mismo hecho en dos salidas con dos cifras incompatibles: un sistema no aplicable con 50 acciones
+asignadas contra un máximo acordado de 1.000 no tiene ningún exceso que medir, y publica `0`.
+
+La duda documental que el Auditor planteó sobre este punto queda cerrada por el arbitraje, y la
+recongelación de `ADR 030 §8.6` la incorpora al comentario de la `catala-metadata`.
 
 El art. 219.2 nombra además el precio de ejercicio de las opciones, el valor de las acciones de
 referencia y el plazo del plan: son contenido obligatorio del acuerdo, no magnitudes que este módulo
@@ -238,7 +257,8 @@ scope LscDirectorProfitSharingAmount:
 
   # Art. 218.2 y 218.3: la participación es el porcentaje aplicable del remanente. Un único producto
   # `money * decimal`, con un solo redondeo al céntimo; el porcentaje viene acotado en `[0, 1]` del
-  # scope del art. 218.1 y el suelo `$0` impide que una detracción sea negativa (ADR 003 §4.1).
+  # scope del art. 218.1. El suelo `$0` recae sobre esta detracción y no sobre el remanente, que
+  # conserva su signo (ADR 030 §6.3 y ADR 003 §4.1).
   definition profit_sharing_amount equals
     Money.max of $0, (profit_available_for_sharing * percentage_applicable)
 
@@ -254,10 +274,10 @@ scope LscShareBasedDirectorRemuneration:
   definition shares_exceeding_agreed_maximum equals
     Integer.max of ((shares_assigned_in_the_year - maximum_shares_agreed), 0)
 
-  # Art. 219.1 y 219.2: sin previsión estatutaria o sin acuerdo de la junta no hay máximo acordado
-  # que respetar, de modo que todas las acciones asignadas en el ejercicio exceden del acuerdo; con
-  # el sistema aplicable, el exceso es el que supera el máximo acordado.
-  definition shares_exceeding_agreement equals
-    if share_based_remuneration_applicable then shares_exceeding_agreed_maximum
-    else Integer.max of (shares_assigned_in_the_year, 0)
+  # Art. 219.1 y 219.2: el único número que el precepto nombra para medir el exceso es «el número
+  # máximo de acciones que se podrán asignar en cada ejercicio», y el exceso se mide contra él en los
+  # dos regímenes (ADR 030 §6.2). La falta de previsión estatutaria o de acuerdo no inventa un exceso
+  # —cobertura que el texto no prevé (ADR 003 §1.2.6)—: se publica en
+  # `share_based_remuneration_applicable`. La definición única es `shares_exceeding_agreed_maximum`.
+  definition shares_exceeding_agreement equals shares_exceeding_agreed_maximum
 ```
