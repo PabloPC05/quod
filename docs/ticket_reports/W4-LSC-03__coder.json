@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W4-LSC-03",
+  "role": "coder",
+  "module": "Lsc_dividend_distribution",
+  "thresholds_verified": [
+    "$0",
+    "0 %",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "273.2",
+      "summary": "«Las atenciones previstas por la ley o los estatutos» del art. 273.2 son la dotación de la reserva legal del art. 274.1: el módulo la recibe de LscLegalReserveEndowment.legal_reserve_endowment (W4-LSC-02) y la resta del beneficio del ejercicio antes de mirar nada más, sin recalcular el 10 por ciento.",
+      "adr": "020"
+    },
+    {
+      "article": "273.2",
+      "summary": "La base del reparto suma cada término con su signo —beneficio del ejercicio, menos la dotación de la reserva legal, menos el beneficio aplicado a pérdidas anteriores, más reservas de libre disposición— y no se acota ningún sumando antes de operar; el suelo $0 recae sobre el total y sobre la salida. Con -$50,000.00 de resultado y $80,000.00 de reservas la base es $30,000.00.",
+      "adr": "030"
+    },
+    {
+      "article": "273.2",
+      "summary": "La holgura del patrimonio neto es el menor de los dos límites del inciso final del párrafo primero —patrimonio neto menos capital social, y patrimonio neto menos beneficios imputados directamente al patrimonio neto menos capital social—, acotada en $0 porque es un tope del reparto; el acotado no es una cláusula de no negatividad sobre un sumando.",
+      "adr": "030"
+    },
+    {
+      "article": "273.2",
+      "summary": "El párrafo segundo solo procede cuando el patrimonio neto es inferior al capital social, y el importe destinado a las pérdidas anteriores es el beneficio disponible hasta donde alcanzan las pérdidas: ni más beneficio del que hay ni más pérdida de la que existe.",
+      "adr": null
+    },
+    {
+      "article": "273.2",
+      "summary": "El máximo distribuible es el menor de los dos límites que el párrafo primero impone a la vez —la base del reparto y la holgura del patrimonio neto—, con suelo $0 porque el precepto prohíbe repartir sin holgura pero no publica un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "273.2",
+      "summary": "Un beneficio del ejercicio negativo o unas reservas de libre disposición negativas conservan su signo en los cálculos intermedios porque son sumandos de una base y no deducciones en cuota; el recorte a $0 se reserva a la holgura y a la salida distributable.",
+      "adr": "023"
+    },
+    {
+      "article": "273.3",
+      "summary": "available_reserves_required es el importe exigido —el saldo de gastos de investigación y desarrollo del activo, con su signo, que las reservas disponibles deben alcanzar— y no el déficit frente a él. La prueba es reservas disponibles >= ese saldo, con >= porque el precepto admite la igualdad, y compara dos importes legales en money sin conversión.",
+      "adr": "030"
+    },
+    {
+      "article": "273.4",
+      "summary": "El apartado 4 está suprimido por la disposición final 4.12 de la Ley 22/2015: no se modela la reserva por fondo de comercio y el módulo cita la supresión y su redacción anterior como nota excluida.",
+      "adr": "020"
+    },
+    {
+      "article": "275",
+      "summary": "La prorrata la decide el tipo social: participación en el capital social en la sociedad limitada (art. 275.1) y capital desembolsado en la anónima (art. 275.2). La fracción se acota en [0, 1] y se arrastra en decimal hasta un único producto con un solo redondeo al céntimo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "273.2",
+      "summary": "El párrafo segundo no dice si el beneficio destinado a compensar pérdidas anteriores deja de formar parte del fondo repartible cuando el patrimonio neto ya supera el capital por otra vía. Aquí solo se destina beneficio cuando el patrimonio neto está por debajo del capital, y en ese supuesto la holgura es nula, así que el máximo distribuible no cambia en ningún caso; queda como duda documental para el Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "275",
+      "summary": "El art. 275 no prevé el reparto del céntimo que sobra cuando las fracciones de los socios no suman la unidad: el módulo publica el dividendo de cada socio por separado y no ajusta el residuo del reparto. La duda es de alcance (el cierre del reparto entre varios socios no está en el ticket), no de cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_dividend_distribution.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 97.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_dividend_distribution.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 519.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_dividend_distribution.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.97
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.89
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.98
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.95
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.18
+    }
+  ]
+}
