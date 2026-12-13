@@ -162,7 +162,7 @@ el mismo significado y en otros *scopes* (ver §«Reutilizaciones y colisiones»
 | La obligación nace del ajuste secundario del art. 18.11 LIS | `secondary_adjustment_under_article_18_11_lis` | `boolean` | Art. 103.2 |
 | Valor convenido | `agreed_value` | `money` | Art. 103.2 |
 | Valor de mercado | `market_value` | `money` | Art. 103.2 |
-| Base del ingreso a cuenta del capital mobiliario | `payment_on_account_base` | `money` | Arts. 103.1 y 103.2 |
+| Base del ingreso a cuenta del capital mobiliario | `payment_on_account_base` | `decimal` (intermedia; se convierte a `money` una sola vez, en el importe) | Arts. 103.1 y 103.2 |
 
 ## Reutilizaciones y colisiones
 

@@ -656,8 +656,9 @@ CHEATSHEET = (
     "  `Conflict` (`AGENTS.md` §1.2); encadena excepciones, nunca hermanas.\n"
     "- Redondeo único (ADR 003 §3.d): la cadena en `decimal` y una sola conversión a `money`, nunca dos\n"
     "  productos o divisiones encadenados sobre `money`.\n"
-    "- Suelo `$0` en toda deducción **en cuota** y en **cada sumando** por separado (ADR 003 §4.1);\n"
-    "  un gasto, una base o un sumando de la base negativos **conservan su signo** (ADR 023 §2).\n"
+    "- Suelo `$0` en toda deducción **en cuota** (estatal o autonómica) y en **cada sumando de esa\n"
+    "  deducción**, y solo donde el precepto lo dice: un gasto, una base, una cuota, una cotización y\n"
+    "  cada sumando suyo **conservan su signo** (ADR 003 §4.1 y ADR 023 §2; ADR 028 §0).\n"
     "- Cuotas de titularidad, porcentajes y fracciones que prorratean se acotan en `[0, 1]` (ADR 003 §3.e.2).\n"
     "- Divisores a salvo de cero con `Integer.max of (n, 1)`.\n"
     "- En una escala el límite es del tramo inferior y la «cuota íntegra» del BOE cierra la comprobación\n"
@@ -1896,7 +1897,8 @@ No corriges nada: rechazas ante cualquier divergencia o atajo prohibido y devuel
    `check_legal_text.py` avisa de cada `not`: decide tú si es literal del BOE y cita la frase.
 3. **Redondeos.** Ningún producto ni división encadenados sobre `money`, ningún `internal …
    content money` entre dos operaciones (ADR 003 §3.d); truncamientos a céntimos como manda
-   ADR 003 §3.e; suelo `$0` en cada sumando de una deducción (ADR 003 §4.1); fracciones que
+   ADR 003 §3.e; suelo `$0` en cada sumando de una **deducción en cuota** (ADR 003 §4.1), que no se
+   extiende a bases, gastos, cuotas ni cotizaciones (ADR 023 §2 y ADR 028 §0); fracciones que
    prorratean acotadas en `[0, 1]` (ADR 003 §3.e.2).
 4. **Devengo.** Las circunstancias personales y familiares se miden a la fecha de devengo:
    {accrual}; la edad, con `CompletedAge` y `reference_date = TaxPeriod.accrual_date`

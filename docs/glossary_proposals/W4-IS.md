@@ -185,12 +185,19 @@ mediante la entrega de los instrumentos (deducible cuando se produzca la entrega
 | Indemnizaciones deducibles | `deductible_severance_payments` | `money` | Art. 15.i) |
 | Indemnizaciones no deducibles | `non_deductible_severance_payments` | `money` | Art. 15.i) |
 
-Constructores: `OwnFundsRemuneration` (15.a), `CorporateIncomeTaxAccounting` (15.b),
+Constructores (doce): `OwnFundsRemuneration` (15.a), `CorporateIncomeTaxAccounting` (15.b),
 `FinesAndPenalties` (15.c), `GamblingLosses` (15.d), `GiftsAndLiberalities` (15.e),
 `ActsContraryToLegalOrder` (15.f), `TaxHavenServices` (15.g),
-`IntragroupAcquisitionFinancingExpenses` (15.h), `SeverancePayments` (15.i),
-`EquityImpairmentLosses` (15.k), `FairValueDecreases` (15.l), `DocumentedLegalActsDuty` (15.m) y
-`Article38BisDeductedExpenses` (15.n).
+`IntragroupAcquisitionFinancingExpenses` (15.h), `EquityImpairmentLosses` (15.k),
+`FairValueDecreases` (15.l), `DocumentedLegalActsDuty` (15.m) y `Article38BisDeductedExpenses`
+(15.n).
+
+La letra i) no tiene constructor en este enumerado porque no declara un gasto íntegramente no
+deducible sino el exceso sobre el mayor de 1 millón de euros y del importe obligatorio del
+Estatuto, por perceptor: su `scope` es `LisSeverancePaymentDeduction`, que ya publica
+`deductible_severance_payments` y `non_deductible_severance_payments` (ADR 028 §7.1). El
+`SeverancePayments` anterior se retira para que un mismo euro no se cuente deducible en un
+`scope` y no deducible en el otro.
 
 ## W4-IS-04 — `Lis_related_party_transactions` (arts. 16, 17 y 18)
 
