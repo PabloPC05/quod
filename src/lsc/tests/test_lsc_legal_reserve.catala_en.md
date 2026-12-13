@@ -22,6 +22,20 @@ capital, con el saldo de la reserva legal en `$19,999.99`, `$20,000.00` y `$20,0
 `$100,000.00`; y el diez por ciento, con el de la dotación en el céntimo que separa dos redondeos y con
 el del nuevo capital en `$24,999.99`, `$25,000.00` y `$25,000.01` sobre `$250,000.00`.
 
+Las tres comparaciones contra un porcentaje del capital se deciden en `decimal` (ADR 003 §3.a y
+ADR 020 §5), y por eso cada una lleva además los dos casos discriminantes del redondeo: un capital cuyo
+porcentaje redondea a la baja con el saldo justo en el importe redondeado —`$12,345.67` al veinte por
+ciento y `$12,345.64` al diez por ciento, condición que no se alcanza— y uno cuyo porcentaje redondea al
+alza con el saldo justo en el importe redondeado —`$12,345.68` al veinte por ciento y `$12,345.65` al
+diez por ciento—. Comparar contra el importe redondeado invertiría los cuatro.
+
+La misma regla en la microescala, donde el porcentaje del capital no llega a un céntimo: `$0.02` al
+veinte por ciento deja el techo publicado en `$0.00` y el umbral exacto en `$0.004`, de modo que un saldo
+nulo no alcanza el techo; `$0.03` deja el techo publicado en `$0.01` y el umbral exacto en `$0.006`, de
+modo que un saldo de `$0.01` ya supera el límite del art. 274.2; y `$0.05` al diez por ciento deja la
+reserva exigida publicada en `$0.01` con el umbral exacto en `$0.005`, que un saldo nulo no alcanza y uno
+de `$0.01` sí.
+
 ## 1. Art. 274.1 — dotación y techo del veinte por ciento
 
 ```catala
@@ -162,6 +176,54 @@ scope Test_Diez_Por_Ciento_Redondeo_A_La_Alza:
   assertion result.legal_reserve_endowment = $15,000.01
   assertion result.legal_reserve_reaches_ceiling = false
 ```
+```catala
+#[test]
+declaration scope Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado:
+  output result scope Lsc_legal_reserve.LscLegalReserveEndowment
+
+scope Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado:
+  # 20 % de $12,345.67 = $2,469.134 exacto; el importe publicado redondea a la baja, $2,469.13. Un
+  # saldo igual a ese importe todavía no ha llegado al veinte por ciento del capital: la comparación
+  # va en `decimal` y no contra el importe redondeado (ADR 003 §3.a y ADR 020 §5).
+  definition result.profit_of_the_year equals $200,000.00
+  definition result.share_capital equals $12,345.67
+  definition result.legal_reserve_balance equals $2,469.13
+  assertion result.legal_reserve_ceiling = $2,469.13
+  assertion result.legal_reserve_endowment = $0.00
+  assertion result.legal_reserve_reaches_ceiling = false
+```
+```catala
+#[test]
+declaration scope Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado:
+  output result scope Lsc_legal_reserve.LscLegalReserveEndowment
+
+scope Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado:
+  # 20 % de $12,345.68 = $2,469.136 exacto; el importe publicado redondea al alza, $2,469.14. Un
+  # saldo de $2,469.14 sí alcanza el veinte por ciento exacto del capital, y el saldo ya está en el
+  # importe legal publicado, de modo que no queda dotación que hacer.
+  definition result.profit_of_the_year equals $200,000.00
+  definition result.share_capital equals $12,345.68
+  definition result.legal_reserve_balance equals $2,469.14
+  assertion result.legal_reserve_ceiling = $2,469.14
+  assertion result.legal_reserve_endowment = $0.00
+  assertion result.legal_reserve_reaches_ceiling = true
+```
+```catala
+#[test]
+declaration scope Test_Techo_Microscopico_Redondeo_A_La_Baja:
+  output result scope Lsc_legal_reserve.LscLegalReserveEndowment
+
+scope Test_Techo_Microscopico_Redondeo_A_La_Baja:
+  # 20 % de $0.02 = $0.004 exacto; el importe publicado redondea a la baja, $0.00. Con el saldo en
+  # $0.00 la reserva legal no alcanza el veinte por ciento exacto aunque el importe legal del techo
+  # sea nulo: la comparación va en `decimal` y no contra el importe redondeado (ADR 003 §3.a).
+  definition result.profit_of_the_year equals $200,000.00
+  definition result.share_capital equals $0.02
+  definition result.legal_reserve_balance equals $0.00
+  assertion result.legal_reserve_ceiling = $0.00
+  assertion result.legal_reserve_endowment = $0.00
+  assertion result.legal_reserve_reaches_ceiling = false
+```
 
 ## 2. Art. 274.2 — destino de la reserva legal a la compensación de pérdidas
 
@@ -294,6 +356,55 @@ scope Test_Perdidas_Negativas:
   assertion result.available_reserves_required = -$1,000.00
   assertion result.legal_reserve_usable_for_losses = $0.00
 ```
+```catala
+#[test]
+declaration scope Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado_Disponible:
+  output result scope Lsc_legal_reserve.LscLegalReserveAvailability
+
+scope Test_Techo_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado_Disponible:
+  # 20 % de $12,345.68 = $2,469.136 exacto; el importe publicado redondea al alza, $2,469.14. Un
+  # saldo igual a ese importe ya ha superado el límite indicado, y la comparación va contra la
+  # fracción del capital en `decimal` (ADR 003 §3.a y ADR 020 §5).
+  definition result.share_capital equals $12,345.68
+  definition result.legal_reserve_balance equals $2,469.14
+  definition result.available_reserves equals $0.00
+  definition result.losses_to_be_offset equals $5,000.00
+  assertion result.legal_reserve_within_ceiling = false
+  assertion result.available_reserves_required = $5,000.00
+  assertion result.legal_reserve_usable_for_losses = $2,469.14
+```
+```catala
+#[test]
+declaration scope Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado_Disponible:
+  output result scope Lsc_legal_reserve.LscLegalReserveAvailability
+
+scope Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado_Disponible:
+  # 20 % de $12,345.67 = $2,469.134 exacto; el importe publicado redondea a la baja, $2,469.13. Un
+  # saldo igual a ese importe todavía no supera el límite indicado.
+  definition result.share_capital equals $12,345.67
+  definition result.legal_reserve_balance equals $2,469.13
+  definition result.available_reserves equals $0.00
+  definition result.losses_to_be_offset equals $5,000.00
+  assertion result.legal_reserve_within_ceiling = true
+  assertion result.legal_reserve_usable_for_losses = $2,469.13
+```
+```catala
+#[test]
+declaration scope Test_Techo_Microscopico_Redondeo_A_La_Alza_Disponible:
+  output result scope Lsc_legal_reserve.LscLegalReserveAvailability
+
+scope Test_Techo_Microscopico_Redondeo_A_La_Alza_Disponible:
+  # 20 % de $0.03 = $0.006 exacto; el importe publicado redondea al alza, $0.01. Un saldo de $0.01
+  # iguala ese importe pero ya supera el veinte por ciento exacto del capital, así que la reserva
+  # legal queda fuera del límite indicado del art. 274.2 (ADR 003 §3.a).
+  definition result.share_capital equals $0.03
+  definition result.legal_reserve_balance equals $0.01
+  definition result.available_reserves equals $0.00
+  definition result.losses_to_be_offset equals $5,000.00
+  assertion result.legal_reserve_within_ceiling = false
+  assertion result.available_reserves_required = $5,000.00
+  assertion result.legal_reserve_usable_for_losses = $0.01
+```
 
 ## 3. Art. 326 — condición del reparto tras la reducción de capital
 
@@ -360,7 +471,7 @@ scope Test_Nuevo_Capital_Un_Centimo:
   definition result.new_share_capital equals $0.01
   definition result.legal_reserve_balance equals $0.00
   assertion result.legal_reserve_required_after_reduction = $0.00
-  assertion result.legal_reserve_condition_met = true
+  assertion result.legal_reserve_condition_met = false
 ```
 ```catala
 #[test]
@@ -372,4 +483,58 @@ scope Test_Nuevo_Capital_Reserva_Insuficiente:
   definition result.legal_reserve_balance equals $50,000.00
   assertion result.legal_reserve_required_after_reduction = $100,000.00
   assertion result.legal_reserve_condition_met = false
+```
+```catala
+#[test]
+declaration scope Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado:
+  output result scope Lsc_legal_reserve.LscLegalReserveAfterCapitalReduction
+
+scope Test_Diez_Por_Ciento_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado:
+  # 10 % de $12,345.64 = $1,234.564 exacto; el importe publicado redondea a la baja, $1,234.56. Un
+  # saldo igual a ese importe no alcanza el diez por ciento del nuevo capital: la comparación va en
+  # `decimal` y no contra el importe redondeado (ADR 003 §3.a y ADR 020 §5).
+  definition result.new_share_capital equals $12,345.64
+  definition result.legal_reserve_balance equals $1,234.56
+  assertion result.legal_reserve_required_after_reduction = $1,234.56
+  assertion result.legal_reserve_condition_met = false
+```
+```catala
+#[test]
+declaration scope Test_Diez_Por_Ciento_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado:
+  output result scope Lsc_legal_reserve.LscLegalReserveAfterCapitalReduction
+
+scope Test_Diez_Por_Ciento_Redondeo_A_La_Alza_Saldo_En_El_Importe_Redondeado:
+  # 10 % de $12,345.65 = $1,234.565 exacto; el importe publicado redondea al alza, $1,234.57. Un
+  # saldo igual a ese importe sí alcanza el diez por ciento exacto del nuevo capital.
+  definition result.new_share_capital equals $12,345.65
+  definition result.legal_reserve_balance equals $1,234.57
+  assertion result.legal_reserve_required_after_reduction = $1,234.57
+  assertion result.legal_reserve_condition_met = true
+```
+```catala
+#[test]
+declaration scope Test_Nuevo_Capital_Microscopico_Condicion_No_Alcanzada:
+  output result scope Lsc_legal_reserve.LscLegalReserveAfterCapitalReduction
+
+scope Test_Nuevo_Capital_Microscopico_Condicion_No_Alcanzada:
+  # 10 % de $0.05 = $0.005 exacto; el importe publicado redondea al alza, $0.01. Un saldo de $0.00
+  # no alcanza el diez por ciento exacto del nuevo capital, de modo que el reparto no queda
+  # habilitado aunque el importe legal de la reserva exigida sea de un céntimo (ADR 003 §3.a).
+  definition result.new_share_capital equals $0.05
+  definition result.legal_reserve_balance equals $0.00
+  assertion result.legal_reserve_required_after_reduction = $0.01
+  assertion result.legal_reserve_condition_met = false
+```
+```catala
+#[test]
+declaration scope Test_Nuevo_Capital_Microscopico_Condicion_Alcanzada:
+  output result scope Lsc_legal_reserve.LscLegalReserveAfterCapitalReduction
+
+scope Test_Nuevo_Capital_Microscopico_Condicion_Alcanzada:
+  # Con el mismo capital de $0.05, un saldo de $0.01 supera el diez por ciento exacto ($0.005) y la
+  # condición del art. 326 se cumple.
+  definition result.new_share_capital equals $0.05
+  definition result.legal_reserve_balance equals $0.01
+  assertion result.legal_reserve_required_after_reduction = $0.01
+  assertion result.legal_reserve_condition_met = true
 ```
