@@ -6,8 +6,9 @@ Casos del **Oracle ciego**: cada valor esperado está deducido a mano del texto 
 `catala-metadata` congelada, nunca de una ejecución ni del módulo del Coder (`AGENTS.md` §5.2).
 Fuente única: `sources/isd_29_1987/2026/BOE-A-1987-28141.md` (BOE-A-1987-28141, commit
 `ecc4d995586c21893790b4a1b83594d88cdb9b58`) [ISD_29_1987]. La interfaz que se prueba es la
-`catala-metadata` congelada por el Planner, con huella
-`ba6689ea9e62464eef158b1e6c9ebf205024eb314801d6a760c86d7936cb20ba`.
+`catala-metadata` congelada por el Planner, en su versión recongelada tras el arbitraje de
+`docs/ADR/031-arbitraje-isd-donaciones.md`, con huella
+`6e2fd256ca7de9114f600460b762567481837c54b3972ab56c2aa8877ad8a2c0`.
 
 ## Texto fijado de los preceptos que se prueban
 
@@ -45,6 +46,13 @@ Artículo 25 (líneas 585-589), al que el art. 4.1 remite el plazo de prescripci
 1\. La prescripción se aplicará de acuerdo con lo previsto en los artículos 64 y siguientes de la Ley General Tributaria.
 ```
 
+Artículo 9.1.b) (línea 198), la base imponible de la donación a la que remite la presunción del
+art. 4.1 cuando esta no fija importe:
+
+```text
+b) En las donaciones y demás transmisiones lucrativas ''inter vivos'' equiparables, el valor neto de los bienes y derechos adquiridos, entendiéndose como tal el valor de los bienes y derechos minorado por las cargas y deudas que fueren deducibles.
+```
+
 ## Reglas deducidas del texto (cada una con su caso)
 
 | Regla | Deducción | Casos |
@@ -53,9 +61,9 @@ Artículo 25 (líneas 585-589), al que el art. 4.1 remite el plazo de prescripci
 | R2 | Art. 4.1: la presunción exige **dos** hechos, la disminución del patrimonio registrada por la Administración **y** el incremento correspondiente en cónyuge, descendientes, herederos o legatarios, «siempre dentro del plazo de prescripción del artículo 25». Faltando cualquiera de los dos no hay presunción. | 4, 5, 6, 7 |
 | R3 | Art. 4.2: la presunción exige la adquisición onerosa del ascendiente como representante del descendiente menor de edad **y** que no se pruebe «la previa existencia de bienes o medios suficientes del menor para realizarla y su aplicación a este fin» (la excepción va en el propio precepto: «a menos que»). | 8, 9, 10 |
 | R4 | `presumption_of_lucrative_transmission` es la disyunción de R2 y R3: el art. 4 numera dos presunciones autónomas del mismo hecho imponible. | 4, 8, 11 |
-| R5 | `presumed_taxable_base`: el único importe que el art. 4 cuantifica es el del apartado 2, «por el valor de los bienes o derechos transmitidos». Con la presunción del 4.2 es `Present` de ese valor; sin ninguna presunción es `Absent` (ADR 012 §4.2: `Absent` y no `$0`, porque un cero afirmaría una presunción con base nula). | 8, 9, 10, 16, 17, 18, 19 |
+| R5 | `presumed_taxable_base`: de los dos números del art. 4 solo el segundo cuantifica la adquisición —«se presumirá la existencia de una transmisión lucrativa a favor de éstos por el valor de los bienes o derechos transmitidos» (`:138`)—, mientras que el primero presume «la existencia de una transmisión lucrativa» y no fija importe (`:136`); con la del art. 4.1 la base se determina por el art. 9.1.b) (`:198`), que es otra magnitud. Así: con la presunción del 4.2, `Present` de ese valor; sin ninguna presunción **y con la del 4.1 sola**, `Absent` (ADR 031 §1.1; `Absent` y no `$0`, porque un cero afirmaría una presunción de base nula, ADR 012 §4.2). | 4, 8, 9, 10, 11, 14, 15, 16, 17 |
 | R6 | `taxpayer_kind`: el art. 4.2 presume la transmisión «a favor de éstos», es decir, del descendiente menor, y el art. 5.b) hace contribuyente al «favorecido por ellas»; por eso, cuando la presunción del 4.2 se cumple, la clase es `MinorDescendantUnderArticle4Two`, y en otro caso la del donatario del art. 5.b), `DoneeOrFavouredParty`. | 1, 8, 9, 10, 11 |
-| R7 | Art. 4.3: el trámite de audiencia se refiere a «las presunciones a que se refieren los números anteriores» y se publica tal cual llega en `presumption_duly_communicated`; no condiciona la obligación de pago. | 13, 14 |
+| R7 | Art. 4.3: el trámite de audiencia se refiere a «las presunciones a que se refieren los números anteriores» y se publica tal cual llega en `presumption_duly_communicated`; no condiciona la obligación de pago. | 12, 13 |
 
 Los umbrales del ticket son un solo importe, `$0`, y la clase de entrada declarada es
 `negative_money`. No hay edades, porcentajes, escalas, divisores, listas ni fechas en la
@@ -136,6 +144,16 @@ scope Test_W5ISD02_Oracle_Art4_1_Applies:
   # patrimonial correspondiente en el cónyuge, descendientes, herederos o legatarios». Se dan los
   # dos hechos: hay presunción de transmisión lucrativa. Lo presumido es el título, no el sujeto
   # pasivo: el contribuyente sigue siendo el donatario o favorecido del art. 5.b) (ADR 012 §4.1).
+  # La base presumida es `Absent` y no un importe: este apartado presume «la existencia de una
+  # transmisión lucrativa» (`:136`) y no fija cuantía, y el único importe que el art. 4 cuantifica
+  # es el del apartado 2, «por el valor de los bienes o derechos transmitidos» (`:138`), que es el
+  # del supuesto del ascendiente representante del menor y no el de este. Trasladar aquí el valor
+  # de `transferred_assets_and_rights_value` —100.000,00, que el llamador entrega como valor de lo
+  # transmitido— sería convertir el importe del 4.2 en el del 4.1. Con esta presunción la base
+  # imponible se determina por el art. 9.1.b) (`:198`), «el valor neto de los bienes y derechos
+  # adquiridos [...] minorado por las cargas y deudas que fueren deducibles», que es otra magnitud
+  # y no la publica este *scope* (ADR 031 §1.1; el comentario de la `catala-metadata` cita §2.1, que
+  # en el ADR trata de otro ticket, `W5-ISD-03`).
   definition result.recipient_is_physical_person equals true
   definition result.wealth_decrease_recorded_by_administration equals true
   definition result.related_party_wealth_increase_within_prescription equals true
@@ -145,6 +163,7 @@ scope Test_W5ISD02_Oracle_Art4_1_Applies:
   definition result.transferred_assets_and_rights_value equals $100,000.00
   assertion result.presumption_of_lucrative_transmission = true
   assertion result.taxpayer_kind = DoneeOrFavouredParty
+  assertion result.presumed_taxable_base = Absent
   assertion result.obligation_to_pay_tax = true
 ```
 
@@ -245,13 +264,13 @@ declaration scope Test_W5ISD02_Oracle_Art4_2_Rebutted_By_Minor_Means:
 scope Test_W5ISD02_Oracle_Art4_2_Rebutted_By_Minor_Means:
   # Art. 4.2, excepción del propio precepto: «a menos que se pruebe la previa existencia de
   # bienes o medios suficientes del menor para realizarla y su aplicación a este fin». Probada
-  # la excepción no hay presunción, no hay base presumida y la clase vuelve a la del art. 5.b);
-  # la adquisición onerosa queda como estaba, sin transmisión lucrativa que gravar. Este caso no
-  # asevera `obligation_to_pay_tax` a propósito: rebatida la presunción no hay donación a la que
-  # anudar el art. 5.b), pero la `catala-metadata` congelada no tiene ninguna entrada que afirme
-  # o niegue la existencia de la donación, así que la obligación en este vértice es una duda
-  # abierta del Planner (la del art. 4.2 rebatido, en el cierre JSON) y no un valor deducible sin
-  # inventar la interfaz.
+  # la excepción no hay presunción y no hay base presumida; la clase vuelve a la del art. 5.b).
+  # Este caso no asevera `obligation_to_pay_tax` a propósito (ADR 031 §1.4.2). `obligation_to_pay_tax`
+  # publica el requisito de la letra b) del art. 5 —que el perceptor sea persona física— sobre una
+  # entrega que el llamador ya calificó como donación o transmisión lucrativa equiparable, y no
+  # reclasifica la entrega ni niega la obligación en el vértice en que la presunción del art. 4
+  # queda rebatida (ADR 031 §2.2): rebatida la presunción, lo que no hay es hecho presunto, no una
+  # recalificación de la entrega, que es materia del llamador (`W5-ISD-01`).
   definition result.recipient_is_physical_person equals true
   definition result.wealth_decrease_recorded_by_administration equals false
   definition result.related_party_wealth_increase_within_prescription equals false
@@ -447,9 +466,15 @@ scope Test_W5ISD02_Oracle_Value_Zero_Without_Presumption:
   General Tributaria», que no está en `sources/`; entra ya valorado en
   `related_party_wealth_increase_within_prescription` (ADR 012 §4.5) y por eso el único caso que
   se prueba es su ausencia (caso «Outside_Prescription»).
+- **`presumed_taxable_base`:** `Present` solo en la rama del art. 4.2 (valor transmitido, con su
+  frontera de `$0`, `$0.01` y el negativo) y `Absent` en todas las demás, incluida la del art. 4.1
+  sola («Applies»), que presume el título sin fijar cuantía (`:136` frente a `:138`) y deja la base
+  al art. 9.1.b) (`:198`) (ADR 031 §1.1).
 - **`obligation_to_pay_tax`:** se asevera en todos los casos en que los hechos describen una
   donación o una adquisición onerosa ya calificada (persona física destinataria ⇒ obligación, por
   el art. 5.b); se asevera `false` en los dos casos de destinatario que no es persona física. La
-  única excepción es el caso del art. 4.2 rebatido, donde los hechos excluyen la transmisión
-  lucrativa pero la interfaz congelada no permite afirmarlo: queda como duda abierta del Planner
-  en el cierre JSON, no como valor silenciado.
+  única excepción es el caso del art. 4.2 rebatido, deliberadamente no aseverado (ADR 031 §1.4.2):
+  la salida publica el requisito de la letra b) sobre una entrega que ya viene calificada del
+  llamador y no niega la obligación en el vértice en que una presunción queda rebatida
+  (ADR 031 §2.2), así que ese vértice no es un valor deducible del texto sino el reflejo de una
+  precondición del llamador.
