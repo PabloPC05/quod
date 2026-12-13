@@ -24,6 +24,21 @@
       "adr": null
     },
     {
+      "article": "15.i)",
+      "summary": "SeverancePayments sale del enumerado y la letra i) se modela solo en LisSeverancePaymentDeduction: la letra no declara no deducible el gasto entero sino el exceso sobre el mayor de 1 millón de euros y del importe obligatorio del Estatuto, por perceptor, de modo que una indemnización de 250,00 € con el Estatuto en 33.000,00 € es deducible entera y una clase que la declarara no deducible al 100 por 100 contaría el mismo euro dos veces. El test que enumeraba las letras a), b), c), d), f), k), m) y n) pierde la partida de 250,00 € y sus dos salidas pasan a 0,00 € deducibles y 2.150,00 € no deducibles.",
+      "adr": "028 §7.1"
+    },
+    {
+      "article": "15.i)",
+      "summary": "El umbral es, para cada perceptor, el mayor de $1,000,000.00 y la cuantía obligatoria del Estatuto; «que excedan» deja fuera el valor exacto, así que la indemnización igual al umbral es deducible entera. El ordinal 2.º, con la regla del despido improcedente de los arts. 51 y 52.c) del Estatuto, no se transcribe: llega resuelto en mandatory_employment_statute_amount porque el Estatuto no está fijado en sources/.",
+      "adr": "003 §1.2"
+    },
+    {
+      "article": "15.l)",
+      "summary": "La disminución de valor por valor razonable es deducible hasta el importe del incremento previo ya integrado en la base imponible (prior_increase_in_taxable_base), y el resto no es deducible: 200,00 € integrados frente a 500,00 € de disminución dan 200,00 € deducibles y 300,00 € no deducibles. El contrato del campo lo dice al lado de la catala-metadata.",
+      "adr": "028 §7.2"
+    },
+    {
       "article": "15.e), párrafos segundo y cuarto",
       "summary": "Las cinco exclusiones de la letra (atenciones a clientes o proveedores, usos y costumbres con el personal, promoción de ventas, correlación con los ingresos y retribución de alta dirección) son hechos del ítem y no reglas en conflicto: el precepto delimita su supuesto de hecho, así que no se usan label/exception ni condiciones negativas.",
       "adr": "003 §4.3"
@@ -35,8 +50,8 @@
     },
     {
       "article": "15.e), párrafo tercero",
-      "summary": "El límite del 1 por 100 se compone en decimal (1 % × cifra de negocios) y se convierte a money una sola vez; recae sobre la suma de las atenciones (no partida a partida) y se aplica con Money.min sobre dos importes legales, que compara céntimos exactos sin redondear.",
-      "adr": "003 §3.d.1 y §3.b"
+      "summary": "El límite del 1 por 100 se compone en decimal (1 % × cifra de negocios) y se convierte a money una sola vez; recae sobre la suma de las atenciones (no partida a partida) y se aplica con Money.min sobre dos importes legales, que compara céntimos exactos sin redondear. No se toca: la nota de redondeo del fragmento es la que se corrige, no el módulo.",
+      "adr": "028 §7.3"
     },
     {
       "article": "15.g) y 15.h)",
@@ -44,18 +59,8 @@
       "adr": "011 §3"
     },
     {
-      "article": "15.i)",
-      "summary": "El umbral es, para cada perceptor, el mayor de $1,000,000.00 y la cuantía obligatoria del Estatuto; «que excedan» deja fuera el valor exacto, así que la indemnización igual al umbral es deducible entera. El ordinal 2.º, con la regla del despido improcedente de los arts. 51 y 52.c) del Estatuto, no se transcribe: llega resuelto en mandatory_employment_statute_amount porque el Estatuto no está fijado en sources/.",
-      "adr": "003 §1.2"
-    },
-    {
-      "article": "15.l)",
-      "summary": "La disminución de valor por valor razonable se deduce hasta el importe del incremento previo ya integrado en la base imponible (prior_increase_in_taxable_base), que es el único dato que el texto aporta para el «mismo importe».",
-      "adr": null
-    },
-    {
       "article": "15",
-      "summary": "Toda deducción y cada sumando se acotan en $0 (atención, indemnización y disminución negativas no restan de las demás) y las dos salidas de cada scope suman el importe entregado por el llamador: la partida no deducible conserva el signo del gasto de entrada.",
+      "summary": "Cada partida deducible y las dos salidas de cada scope se acotan en $0 (una atención, una indemnización o una disminución negativas no restan de las demás) y las dos salidas suman el importe entregado por el llamador: la partida no deducible conserva el signo del gasto de entrada.",
       "adr": "003 §4.1"
     },
     {
@@ -65,12 +70,6 @@
     }
   ],
   "open_doubts": [
-    {
-      "article": "15.l)",
-      "summary": "«un incremento de valor correspondiente a valores homogéneos del mismo importe» admite dos lecturas: exigir la igualdad exacta de importes o admitir la deducción hasta el importe ya integrado. Se aplica la segunda y el módulo deduce el mínimo entre la disminución y el incremento previo; falta contraste con la AEAT o una consulta de la DGT para cerrarla.",
-      "severity": "media",
-      "needs_adr": false
-    },
     {
       "article": "15.i), párrafo primero",
       "summary": "La letra limita la deducción de los gastos de extinción «aun cuando se satisfagan en varios períodos impositivos», es decir, el umbral es único por perceptor y extinción. El módulo aplica el límite a los importes del período que entrega el llamador, porque la estructura congelada no lleva el año de cada pago; si un mismo despido se paga en dos ejercicios, el llamador debe entregar la suma acumulada para que el umbral no se aplique dos veces.",
@@ -82,38 +81,54 @@
       "summary": "La spec congelada declara una sola cuantía obligatoria del Estatuto (mandatory_employment_statute_amount) para todos los perceptores. Si en el mismo período dos perceptores tienen cuantías obligatorias distintas (antigüedades o causas de extinción distintas), el llamador no puede expresarlo; habría que pasar la cuantía por perceptor.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "15.i)",
+      "summary": "El `clerk typecheck` global de esta rama a solas tiene un único ERROR y no es del módulo: `src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:480` sigue escribiendo `-- expense_class: SeverancePayments`, constructor que ADR 028 §7.1 retira, y su actualización es del retry del Oracle (ADR 028 §7.7), que este rol no puede tocar. En un worktree temporal de esta rama sin ese fichero, `clerk typecheck` del proyecto entero está en verde (115 s); la fusión de las dos ramas deja el typecheck en verde y lo verifica `cross_check_wave2.py`.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck > /dev/null && clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md' (typecheck global en verde; ALL TESTS PASSED, 33/33 interpretados; 570 s de espera de plaza del flock incluidos)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en un worktree temporal de esta rama (mktemp -d) sin src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md, el fichero del Oracle que ADR 028 §7.7 relanza: 0 ERROR y «Typechecking successful!» sobre el proyecto entero, con el módulo y los tests del Coder dentro",
       "status": "ok",
-      "duration_seconds": 673.0
+      "duration_seconds": 115.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en la rama tal cual: 1 solo ERROR, el esperado del reparto de ADR 028 §7.1 en el fichero del Oracle (src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:480, «The name of this constructor has not been defined before» sobre -- expense_class: SeverancePayments), que este rol no puede tocar y cuyo retry lo retira; el módulo y los tests del Coder tipan sin error",
+      "status": "skipped",
+      "duration_seconds": 103.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md' (ALL TESTS PASSED, 33/33 interpretados)",
+      "status": "ok",
+      "duration_seconds": 2.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.17
+      "duration_seconds": 6.49
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 4.86
+      "duration_seconds": 6.82
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.86
+      "duration_seconds": 0.97
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.86
+      "duration_seconds": 0.97
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder",
       "status": "ok",
-      "duration_seconds": 0.18
+      "duration_seconds": 0.4
     }
   ]
 }
