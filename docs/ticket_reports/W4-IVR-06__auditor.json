@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W4-IVR-06",
+  "role": "auditor",
+  "module": "Iva_retail_surcharge_subjection",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "156, 157, 158 y 160",
+      "summary": "Las cuatro citas legales del módulo (`src/iva/2026/iva_retail_surcharge_subjection.catala_en.md:84-104`) existen byte a byte en `sources/liva_37_1992/2026/BOE-A-1992-28740.md:5573-5581` (art. 156), `:5583-5593` (art. 157), `:5595-5601` (art. 158) y `:5607-5609` (art. 160): `check_legal_text.py --file` da 19 párrafos revisados, 12 idénticos byte a byte y 0 avisos, y una comparación línea a línea independiente de los cuatro bloques no encuentra ni una diferencia. Ni resumen, ni paráfrasis, ni redacción de 2027 (`AGENTS.md` §1.1 y §5.10).",
+      "adr": null
+    },
+    {
+      "article": "157",
+      "summary": "Los cuatro supuestos de no aplicación se modelan con `label`/`exception` encadenadas en el orden de los números del precepto (`:171-215`), nunca con condición negativa: `check_legal_text.py` no emite ningún aviso de `not` para este fichero y el módulo no contiene ni un `under condition … not (…)` (`AGENTS.md` §1.2; es además lo que congela la nota del Planner en `docs/wave4_backlog/iva_regimenes.json`, «se modelan con `label`/`exception` encadenadas en el orden del precepto, nunca con condiciones negativas en la regla general»). La regla general del art. 156 queda como primera de la cadena y las cuatro excepciones devuelven `false` sin `Conflict`: lo prueban `Articulo_Excluido_Y_Acreditacion_157_1_157_4` (Coder) y `delivery_all_four_exceptions` (Oracle).",
+      "adr": null
+    },
+    {
+      "article": "157.4 y RIVA 59.2",
+      "summary": "Conforme con la lectura del Reglamento: «En ningún caso será de aplicación este régimen especial en relación con los siguientes artículos o productos» (`sources/liva_37_1992/2026/BOE-A-1992-28925.md:2282`) frente al encadenamiento literal del 157.4.º —«Las operaciones del número anterior relativas a artículos excluidos de la aplicación del régimen especial del recargo de equivalencia» (:5591)—. La congelación del Planner fija esa lectura («`Absent` significa que el producto no está en la lista y por tanto el recargo no decae por esta causa») y los tests del Oracle la ejercitan (`delivery_excluded_vessels`, `delivery_excluded_investment_gold`, `delivery_excluded_luxury_fur`, con el bien siendo objeto de comercio). La duda D-3 del Oracle queda cerrada sin ADR por la nota congelada; lo que procede es corregir la nota de la decisión 3 del módulo, que describe el contrato contrario (ver `open_doubts`).",
+      "adr": null
+    },
+    {
+      "article": "160",
+      "summary": "La base del recargo es la del Impuesto y entra del llamador sin reconstruirse: «La base imponible del recargo de equivalencia será la misma que resulte para el Impuesto sobre el Valor Añadido» (:5609). `vat_taxable_base_of_the_operation` se publica tal cual, sin sumarle ni restarle componentes y sin recalcular el art. 78, que es del núcleo del IVA (ADR 015 §6: `consumes` con `from: null` y `status: \"pending\"`, sin inventar el nombre del módulo del núcleo).",
+      "adr": "015"
+    },
+    {
+      "article": "160",
+      "summary": "La base conserva su signo y no se le pone suelo `$0`: el módulo no tiene ninguna condición de acotación sobre `surcharge_taxable_base`, y una base negativa se publica negativa (`Test_W4IVR06_Coder_Base_Negativa_160` con `-$1,000.00`; `delivery_base_minus_0_01` con `-$0.01` y `delivery_base_negative_1234_56` con `-$1,234.56` en el Oracle). El suelo de ADR 003 §4.1 alcanza a las deducciones en cuota y a cada sumando de una deducción, y aquí no hay ninguna; el art. 160 tampoco acota el resultado.",
+      "adr": "023"
+    },
+    {
+      "article": "160 y 157",
+      "summary": "`surcharge_taxable_base` es `$0.00` cuando el recargo no se exige (decisión 6 del módulo, `:246-249`): la spec congelada no fija qué publica una base de un recargo que no llega a exigirse —el Oracle lo escaló como D-1— y el reparto elegido está documentado en el módulo y fijado por los tests del Coder. Es el mismo criterio con el que se aprobó `W4-IVA-04`: `applicable_tax_rate` publica `0%` cuando el tipo no se aplica porque «la spec congelada no fija qué publica un tipo que no se aplica y el reparto elegido está documentado en el módulo y fijado por los tests» (`docs/ticket_reports/W4-IVA-04__auditor.json`, decisiones). D-1 queda cerrada sin ADR.",
+      "adr": null
+    },
+    {
+      "article": "156, 157 y 160",
+      "summary": "Redondeo único: el módulo no tiene ni un producto ni un cociente, ni un `internal … content money`, ni ningún campo en `decimal` —sus dos magnitudes en `money` son la base legal recibida y el `$0.00` de la no sujeción—, así que ADR 003 §3.d y la regla 1 de la red de la 2B no tienen cadena que ordenar y no hay truncamiento a céntimos que comprobar (ADR 003 §3.e). No hay fracciones que prorrateen (ADR 003 §3.e.2), ni topes ni prorrateos, ni divisores: `zero_divisor_fields` está vacío en el backlog.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo (`:126-162`) es byte a byte la congelada por el Planner (`docs/wave4_backlog/iva_regimenes.json`, bloque de `planner_freeze.catala_metadata` para este ticket, sha256 `61753bed24e245d20e40698d507da7cde9f42a89beeac51b39cec88b1148db96`): las dos enumeraciones y el único `scope`, con los mismos ocho `input`, los dos `output` y el mismo tipo en cada campo; `diff` no da ninguna diferencia y no hay declaración añadida, quitada ni renombrada. Regla 5 de la red: `produces[].scope` (`IvaRetailSurchargeSubjection`) está declarado, `zero_divisor_fields` está vacío y no hay sub-scopes (regla 8, sin contratos que comprobar).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Tests que corren: 16 casos en el fichero del Coder y 23 en el del Oracle, todos con el atributo exacto `#[test]` dentro de un bloque ```catala``` (sin `##[test]`, `#[Test]` ni `# [test]`), y `clerk test --backend interpret` de los dos ficheros da 0 fallos sobre 39 casos en 3,5 s (regla 6 de la red; ADR 007 §17). Fronteras del umbral `$0` del ticket: `$0.00` y `$0.01` en los dos ficheros, y `-$0.01` en el Oracle (`delivery_base_minus_0_01`), con `check_boundaries.py` en verde (regla 7).",
+      "adr": "007"
+    },
+    {
+      "article": "156, 157 y 160",
+      "summary": "Devengo: no aplica. Estos preceptos no contienen ninguna circunstancia personal o familiar, ninguna edad ni ninguna fecha de corte —los arts. 156 y 157 miran la condición del adquirente y del vendedor, y el art. 160 es una identidad de base—, así que el módulo no declara `accrual_date` ni usa `CompletedAge` y no hay `boundary_dates` que probar (ADR 001). No procede el precepto de devengo de la LIRPF, que además no es la norma de este ticket.",
+      "adr": "001"
+    },
+    {
+      "article": null,
+      "summary": "`clerk typecheck` avisa de que `operation_class` «does not contribute to computing any of scope IvaRetailSurchargeSubjection outputs» (`:154`). Es conforme: la spec congelada declara la entrada y el art. 156 no hace depender la exigencia del recargo de cuál de sus tres números se realice, sino de que la operación esté sujeta y no exenta y de que el adquirente sea el comerciante minorista del número 1.º al que remiten los números 2.º y 3.º («los comerciantes a que se refiere el número anterior», «los citados comerciantes»); el módulo lo razona en su decisión 1 y los tests ejercitan las cuatro variantes de la enumeración.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "El módulo no está huérfano: figura en el target `iva_2026` de `clerk.toml:34`, tiene su fila en `docs/COVERAGE.md:461` y sus símbolos ya están en `docs/SYMBOLS_INDEX.md` (`generate_symbol_index.py --check` en verde con 350 módulos y 925 símbolos).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "RIVA 59.2 (ticket, `additional_articles`)",
+      "summary": "El módulo afirma en `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md:22-26` que el bloque del `source_lines` del art. 59.2 del RIVA «está marcado como redacción posterior a 2026 y excluido, así que no se copia aquí ni se parafrasea», y esa premisa es falsa contra `sources/`: `sources/liva_37_1992/2026/BOE-A-1992-28925.md:2280-2322` es el texto consolidado vigente en 2026 —cierra con «Se modifica el apartado 2 por el art. 1.10.4 del Real Decreto 3422/2000, de 15 de diciembre» y no lleva ninguna nota «Téngase en cuenta»—, el `MANIFEST` fija `RIVA_1624_1992` para 2026 sin instantánea 2027, y las adiciones con efectos 1 de enero de 2027 de ese Reglamento están en las líneas 1454, 1710, 2840, 2852, 3468 y 4052, ninguna dentro del bloque. La causa es del arnés, no del Coder: `scripts/orchestrate_wave2.py:894` declara `_EXCLUDED_MARKERS = (\"excluida\", \"excluido\", \"2027\")` y `_excluded_in_2027` (:912) compara por subcadena con la etiqueta, de modo que `productos_excluidos_art_59_2_riva` casa por el «excluido» de «excluidos» y el extracto se retuvo en los prompts del Coder y del Oracle. El efecto es que el módulo, único sitio donde debería estar la cita literal del precepto, no la transcribe —el Oracle sí la pega y coincide byte a byte con `sources/`—. Corrección: transcribir el art. 59.2 en el módulo (o sustituir la nota por la razón real) y arreglar la heurística de la etiqueta. No cambia ningún resultado del `scope`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "157.4",
+      "summary": "La decisión 3 del módulo (`:48-54`) describe un contrato del llamador que ni la implementación ni la congelación ni los tests siguen: dice que «el llamador marca la clase del artículo excluido solo cuando concurre el supuesto del número 3.º», pero la excepción `no_subjection_for_excluded_products_art_157_4` (`:207-215`) dispara con `Present` solo, la nota del Planner dice «`Absent` significa que el producto no está en la lista y por tanto el recargo no decae por esta causa» —es decir, `Present` basta— y el Oracle fija ese mismo contrato en `delivery_excluded_vessels`, `delivery_excluded_investment_gold` y `delivery_excluded_luxury_fur`, donde el bien es objeto de comercio del adquirente (`goods_are_not_the_object_of_the_buyer_trade = false`) y el recargo decae igualmente. No hay divergencia de resultado —los tres coinciden en `false`— y la lectura es la del RIVA 59.2 («En ningún caso será de aplicación…»), pero la nota del módulo hay que alinearla con ella para que el llamador no reciba dos contratos incompatibles.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "157.1",
+      "summary": "El número 1.º exceptúa «Las entregas efectuadas a comerciantes que acrediten… no estar sometidos al régimen especial» (:5587), esto es, solo entregas, mientras que la excepción del módulo (`:186-190`) no está limitada por clase de operación y alcanza también a la adquisición intracomunitaria, la importación y la inversión del sujeto pasivo: `intracommunity_buyer_accredits_not_under_regime` (Oracle) fija precisamente ese caso en `false`. El resultado coincide con el que daría la lectura estricta por la condición subjetiva —quien acredita no estar sometido al régimen no es «los citados comerciantes» del art. 156.2.º y 3.º—, y solo divergiría con un llamador que marcara a la vez `buyer_accredits_not_being_under_the_retail_surcharge_regime` y `buyer_is_a_retail_trader_that_is_not_a_merchant_company` sobre una operación que no es entrega. Conviene anotarlo en la decisión 2 del módulo; no es un tope ni un prorrateo fuera de alcance (regla 3 de la red), porque no hay ningún tope implicado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "160 y 161",
+      "summary": "El comentario de `src/iva/tests/test_iva_retail_surcharge_subjection.catala_en.md:327` afirma que `-$1,000.00` «es el punto `-$0.01` del umbral `$0` en su forma legible»; no lo es: `-$1,000.00` dista mil dólares del literal `$u-0.01` y el literal inferior del umbral solo aparece en el Oracle (`delivery_base_minus_0_01`, con `-$0.01`). No hay hueco de cobertura —`check_boundaries.py` exige para `$0` los literales `$0` y `$0.01`, presentes en los dos ficheros, y el Oracle añade los dos negativos— así que es un comentario que hay que corregir, no un caso que falte.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_retail_surcharge_subjection.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.97
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.89
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.79
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_retail_surcharge_subjection.catala_en.md src/iva/tests/test_iva_retail_surcharge_subjection_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.51
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-06 --role auditor --base aade8bcfbd0efc9ef759d835f4229edf331d5d93",
+      "status": "ok",
+      "duration_seconds": 0.24
+    }
+  ]
+}
