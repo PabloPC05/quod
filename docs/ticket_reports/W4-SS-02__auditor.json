@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W4-SS-02",
+  "role": "auditor",
+  "module": "Ss_contribution_quota",
+  "thresholds_verified": [
+    "$0",
+    "10 % de la tarifa de primas",
+    "20 % de la tarifa de primas",
+    "tipo de cotización por contingencia (parámetro del llamador: 0 % y 100 %)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "145.1",
+      "summary": "La cuota es el tipo por la base, por contingencia y con la aportación empresarial separada de la obrera. El módulo no contiene ninguna cifra de tipo: la Ley de Presupuestos Generales del Estado de 2026 no está en `sources/` (la única que hay, `sources/aux/2026/BOE-A-2022-22128.md`, es la de 2023 y solo remite a la tarifa de primas de la DA 4.ª de la Ley 42/2006 sin reproducir sus porcentajes), así que los tipos entran por `contingency_rates`.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2.e) y 19.4, párrafos segundo y tercero",
+      "summary": "Hay dos bases legales y la base se decide por contingencia con `applies_to_overtime_remuneration`: `rate_base` es `contribution_base + overtime_remuneration` y el tipo que no declara las horas extraordinarias se aplica sobre `contribution_base`. La rama es positiva (`if … then … else …`) y el módulo no contiene un solo `not`, de modo que no hay condición negativa que silencie un `Conflict`. Las horas extraordinarias quedan dentro de la base de desempleo (párrafo segundo, `sources/…:381`) y de FOGASA y formación profesional (párrafo tercero, `sources/…:383`), como manda el art. 147.2.e) *in fine* (`sources/…:2559`).",
+      "adr": "016"
+    },
+    {
+      "article": "19.4, párrafo tercero",
+      "summary": "La base del Fondo de Garantía Salarial y de formación profesional se cita por el párrafo **tercero** en los cinco sitios donde el módulo la nombra (nota 2, nota 3, comentario de `SsContingencyRate`, comentario de `rate_base` y comentarios de los tests), y el párrafo se transcribe literal en el bloque legal. La corrección del ADR 028 §1.1 está aplicada y no queda ninguna cita al párrafo segundo para esas dos contingencias.",
+      "adr": "028"
+    },
+    {
+      "article": "145 y 146",
+      "summary": "Ningún sumando de las dos aportaciones se acota en `$0`: el módulo no contiene `Money.max`, `Money.min`, `Decimal.round_to_decimal` ni ningún truncamiento, y las dos sumas conservan el signo de cada producto. Ni el art. 145.1 ni el art. 146.3 escriben una cláusula de no negatividad, a diferencia del art. 85.1 RIRPF que el ADR 028 §0.2 usa de contraste. Los tests negativos esperan importes con signo (`-$311.38`, `-$58.02`, `-$369.40`) en vez de `$0`.",
+      "adr": "028"
+    },
+    {
+      "article": "146.3",
+      "summary": "La cadena es `no_adjustment_art_146_3` → `reduction_for_effective_prevention_art_146_3` → `breach_increase_art_146_3` → `repeated_breach_increase_art_146_3`, cada una `exception` de la anterior y en el orden del precepto. No hay dos `exception` del mismo `label` (el caso de los tres booleanos en `true` no produce `Conflict`) y ninguna condición es negativa: «podrá reducirse en el supuesto de empresas que se distingan por el empleo de medios eficaces de prevención» y «podrá aumentarse en el caso de empresas que incumplan sus obligaciones» son condiciones positivas, y `repeated_breach` sin incumplimiento no ajusta porque la reiteración presupone el incumplimiento («en caso de reiterado incumplimiento de las aludidas obligaciones»).",
+      "adr": "003"
+    },
+    {
+      "article": "146.3",
+      "summary": "Los dos topes se leen como fracción del tipo y no como puntos ni como techo del tipo resultante: `adjustment_rate` toma 0, −0,10, +0,10 o +0,20 y el tipo ajustado es `tariff_rate + (tariff_rate * adjustment_rate)`, compuesto en `decimal` porque lo que se acota es un tipo y no un importe. `adjusted_rate` publica el máximo que el apartado permite; el ajuste concedido llega por `tariff_rate`, y un caso con los tres booleanos en `false` devuelve `tariff_rate` exacto (0,05 y 0,015 en el Oracle), que es lo que el ADR 028 §1.3 fija.",
+      "adr": "028"
+    },
+    {
+      "article": "145.1 y 146",
+      "summary": "Un solo redondeo por contingencia: cada cuota es un producto único `money * decimal` y la aportación es `Money.sum` de esos céntimos exactos, sin redondear dos veces la misma magnitud. El único interno `content money` es `rate_base`, que es una suma de dos `money` sin producto encadenado y que el Planner congeló así en la spec; `adjustment_rate` es `decimal` y no hay `internal … content money` entre dos operaciones. El caso `Test_Ss_Quota_Fractional_Cents` discrimina la lectura correcta (387,66 frente a 387,65 con un solo redondeo del agregado).",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La spec congelada está intacta: el bloque ```catala-metadata``` del módulo es byte a byte el `catala_metadata` de `docs/wave4_backlog/cotizaciones.json`, con la misma huella `9d00fc766d7c5a59f53e15a226aa563235aa9ca14556201e550886742f1f4db0`. Los dos `produces[].scope` están declarados en esa metadata, `zero_divisor_fields` está vacío, no hay ningún `consumes` con `via: subscope` y las dos entradas enlazadas a `W4-SS-01` apuntan a campos que existen (`SsGeneralRegimeContributionBase.contribution_base`, `SsGeneralRegimeComputableRemuneration.overtime_remuneration`).",
+      "adr": null
+    },
+    {
+      "article": "146.4 y 145.2",
+      "summary": "Los dos apartados que el módulo no calcula quedan como hecho del llamador con motivo escrito y comprobado: ni el Real Decreto 1539/2003 ni la lista de coeficientes reductores ni la tarifa de primas están en `sources/`, y el art. 155.2 al que remite el art. 145.2 pertenece a la acción protectora; la metadata congelada no declara ninguna entrada para ellos, así que no hay dato que modelar. El tipo de AT y EP llega ya elegido en `contingency_rates`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Devengo: el módulo no mide ninguna circunstancia personal o familiar ni ninguna edad, no usa `CompletedAge` ni `TaxPeriod` ni ninguna fecha de corte, y no invoca los arts. 12 y 13 LIRPF. La cuota es un producto del mes con la base que entrega el llamador, así que la regla de devengo del ADR 001 no tiene aquí hecho al que aplicarse y no hay `boundary_dates` que probar.",
+      "adr": "001"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "145.1",
+      "summary": "`src/lgss/tests/test_ss_contribution_quota.catala_en.md:134-135`. El comentario de `Test_Ss_Quota_Fractional_Cents` afirma que agregar en `decimal` antes de redondear «daría 387,64 + 78,39 = 466,03: los dos céntimos de diferencia son justo lo que este caso fija». La suma exacta de los cinco productos de la aportación empresarial es 291,35616 + 67,9008 + 2,46912 + 7,40736 + 18,5184 = 387,65184, que redondeada da 387,65 y no 387,64, de modo que el total sería 466,04 y la diferencia es de **un** céntimo, no de dos. La aserción `$387.66` sigue discriminando (frente a 387,65) y no cambia ningún resultado; lo que está mal es la cifra del contraejemplo. Ancla legal: art. 145.1, «Su establecimiento y su distribución, para determinar las aportaciones respectivas del empresario y trabajador obligados a cotizar, se efectuarán en la correspondiente Ley de Presupuestos Generales del Estado» (`sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2513`), que hace de cada cuota de contingencia un importe legal propio con su redondeo (ADR 003 §3.c.2 y §3.d); el BOE no dice nada sobre el redondeo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "146.3",
+      "summary": "`src/lgss/tests/test_ss_contribution_quota_oracle.catala_en.md:132-133` y `:838-839`. El fichero del Oracle sostiene que «la nota de redondeo del ticket admite las dos» lecturas —redondear cada producto o agregar en `decimal` y redondear una vez— y elige sus casos para que coincidan. No es así: `rounding_notes[0]` de `docs/wave4_backlog/cotizaciones.json` congela «la cuota es un único producto `money * decimal` por contingencia, con un solo redondeo al céntimo», que es una sola lectura y la que el módulo implementa; el fichero del Oracle, por tanto, no discrimina el reparto del redondeo y el único caso que lo fija es el del Coder. En el mismo párrafo, las referencias internas «§3.4, §3.6 y §3.9» corresponden a §4.4, §4.6 y §4.9. Ancla legal: art. 146.3, «La reducción y el aumento previstos en este apartado no podrán exceder del 10 por ciento de los tipos de cotización, si bien el aumento podrá llegar hasta un 20 por ciento en caso de reiterado incumplimiento de las aludidas obligaciones» (`sources/lgss_8_2015/2026/BOE-A-2015-11724.md:2523`), que acota un tipo y no un importe. Severidad baja: los valores esperados del Oracle coinciden con los del módulo bajo las dos lecturas.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_contribution_quota.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 15.79
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 7.83
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 46.96
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_contribution_quota.catala_en.md src/lgss/tests/test_ss_contribution_quota_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-02 --role auditor --base 6ba7cef603658ff557e936c8e4f95fd08a4f1493",
+      "status": "ok",
+      "duration_seconds": 2.68
+    }
+  ]
+}
