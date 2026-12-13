@@ -1,0 +1,149 @@
+{
+  "ticket_id": "W6-SAN-06",
+  "role": "auditor",
+  "module": "Lgt_penalty_norm_conflict",
+  "thresholds_verified": [
+    "15%",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "206 bis",
+      "summary": "Los dos bloques fijados se copian byte a byte: comprobé línea a línea que las 35 líneas de sources/lgt_58_2003/2026/BOE-A-2003-23186.md:4318-4352 (art. 206 bis) y las 15 de :398-412 (art. 15) aparecen íntegras en el módulo, sin una sola alteración, y que las tres notas <small> llevan el `>` inicial quitado para no romper el typecheck. check_legal_text.py revisa 33 párrafos, 20 idénticos al BOE, 0 avisos y ninguna línea de la redacción 2027. El módulo no resume ni parafrasea: el art. 15 se transcribe entero aunque solo se use como remisión.",
+      "adr": null
+    },
+    {
+      "article": "206 bis",
+      "summary": "La `catala-metadata` del módulo (líneas 148-172) es la congelada por el Planner: comparé el bloque contra `catala_metadata` de docs/wave6_backlog/lgt_sanciones.json y solo difieren en el salto de línea final que cierra el fence; con `rstrip` la huella es 70d3b342d32e7652c9aa71da1146c881f25f7ff54105966025d1e92d09be9ed7, la del fragmento. Los seis `input`, el `internal` y las cinco `output` están en el mismo orden y con los mismos tipos: ningún campo añadido, quitado ni renombrado, y no hay sub-scopes.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.1 y 206 bis.2",
+      "summary": "La única excepción del módulo se modela con `label art_206_bis_4_base_de_la_sancion` (línea 223) y `exception` de ese mismo label (línea 229), con la condición positiva `regularisation_requirements_met`: no hay ninguna condición `not (…)` en el fichero y check_repo.py no emite para él el aviso de condición negativa que sí saca en otros 23 ficheros del repo. No hay excepciones hermanas: es un solo par, en el orden del texto (primero la regla general de la base, después el tipo).",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "Redondeo único. `sanction_base` es `$0` en la regla general y `amount` en la excepción (líneas 224 y 231): ninguna operación sobre `money`, ni un producto, ni una división, ni ningún `internal … content money` entre dos operaciones. El importe no se recalcula en el módulo sino en el consumidor con un único producto `money * decimal`, que es lo que fijan las `rounding_notes` del fragmento y ADR 003 §3.d.",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "Los porcentajes se publican como fracciones `decimal` dentro de `[0, 1]` (`50%` = 0,5 y `15%` = 0,15, líneas 242-249), nunca en escala 0-100: la letra a) y la b) al 0,5, la c) al 0,15 y la d) al 0,15 si las partidas van a la base imponible y al 0,5 si van a la cuota o son créditos tributarios aparentes, tal como transcribe el apartado 4. Es la unidad que exige ADR 003 §3.e.2 y la que hace posible el producto único del consumidor.",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "La base de la sanción no se acota en `$0` y está bien: ADR 003 §4.1 reserva el suelo para las deducciones en cuota y para el resultado negativo que la ley prohíbe, y §4.4 manda no corregir el dato fuera de dominio del llamador; ADR 023 §2 confirma que «un gasto, una base o un sumando de la base negativos conservan su signo». La cuantía no ingresada, devuelta, solicitada o determinada no es una deducción en cuota, y el art. 206 bis no fija suelo en ninguna de sus letras. Comprobé en el BOE que el precepto no dice «sin que pueda resultar negativa» ni nada equivalente, así que no hay recorte que citar.",
+      "adr": "023"
+    },
+    {
+      "article": "206 bis.3",
+      "summary": "«La infracción tributaria prevista en este artículo será grave»: `infringement_class` se publica con el constructor `Serious` de `Lgt_penalty_common_rules.LgtInfringementClass` (línea 218), la enumeración única de la tanda que fija ADR 019 §2, sin gradación, sin umbral y sin condición. El módulo no declara una segunda enumeración de clase, que sería la duplicación prohibida por AGENTS.md §1.3.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.5",
+      "summary": "La incompatibilidad se publica constante en `true` y alcanza exactamente a los arts. 191, 193, 194 y 195 que el precepto nombra; el art. 192 no se añade. Es el alcance literal correcto: el texto dice «serán incompatibles con las que corresponderían por las reguladas en los artículos 191, 193, 194 y 195 de esta Ley» y extenderlo sería analogía, que el art. 14 LGT prohíbe.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.6",
+      "summary": "«En los supuestos regulados en este artículo resultará de aplicación lo dispuesto en el artículo 188 de esta Ley»: `article_188_reductions_apply` se publica constante en `true` y el módulo no cuantifica la reducción, que es de W6-SAN-07. El módulo no inventa la reducción ni la suma al importe, como manda el reparto de tickets de ADR 019 §2.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis",
+      "summary": "Devengo: no hay nada que anclar. El contrato no recibe edad, fecha, ni circunstancia personal o familiar, y el precepto no tiene fecha de corte, así que no procede `CompletedAge`, ni `reference_date = TaxPeriod.accrual_date`, ni ningún caso `boundary_dates`; el hecho temporal del apartado 2 («antes del inicio del plazo para la presentación») entra ya contrastado como booleano del llamador, con su cita en el contrato, y la fecha del plazo es del Planner de deuda. No se ha usado ningún artículo de devengo ajeno a LGT_58_2003.",
+      "adr": "001"
+    },
+    {
+      "article": "206 bis",
+      "summary": "Tests que corren de verdad: 61 marcas `#[test]` exactas, 19 en el fichero del Coder y 42 en el del Oracle, ninguna con `##[test]`, `#[Test]` ni `# [test]`, y `clerk test --backend interpret` da 61/61 en el 100 %. Los 42 escenarios del Oracle están todos dentro de bloques ```catala``` y declaran su `output result scope`.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "Umbrales del 15 % y del 50 %: la fracción está fijada en el literal exacto `0.15` y `0.50` en los dos ficheros (14 y 23 casos en el del Oracle, sección 10) y los tres literales del umbral se prueban sobre el importe de la multa, que es donde el consumidor aplica la fracción: `$14.99`, `$15.00` y `$15.01` en el 15 % (bases $99.93, $100.00 y $100.07) y en el 50 % (bases $29.98, $30.00 y $30.02). Verifiqué la aritmética a mano: 99,93 × 15 % = 14,9895 → 14,99; 100,07 × 15 % = 15,0105 → 15,01; 29,98 × 50 % = 14,99; 30,02 × 50 % = 15,01. Conviene saber que check_boundaries.py no ejerce estos dos umbrales por sí solo: `money_thresholds` solo conserva los que empiezan por `$`, de modo que su cobertura en verde no dice nada de los porcentajes y la he tenido que verificar a mano.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "Clase `negative_money`: nueve casos con importe negativo literal (`-$0.01`, `-$1,234.56`, `-$3,456.78`, `-$8,765.43`, `-$5,000.00`), dos en el fichero del Coder y siete en el del Oracle, que fijan que la base y el importe conservan el signo en las cuatro letras. check_boundaries.py informa de 276/276 tickets con sus clases de entrada cubiertas.",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "Rehice a mano los esperados del Oracle que no son aserciones (columna «multa que resulta al consumidor») y coinciden con el BOE y con la semántica de `money` de docs/CATALA_1X_SPEC.md §2: 12.345,67 × 50 % = 6.172,835 → $6,172.84; 3.456,78 × 15 % = 518,517 → $518.52; 8.765,43 × 15 % = 1.314,8145 → $1,314.81; 999.999,99 × 50 % = 499.999,995 → $500,000.00; 0,01 × 15 % = 0,0015 → $0.00. Ninguna aserción del fichero depende de un valor leído de la implementación.",
+      "adr": null
+    },
+    {
+      "article": "206 bis",
+      "summary": "Red de seguridad de la 2B, casillas 2, 3, 4, 5, 8 y 10: no hay prorrateo ni tope que acotar antes de repartir (2), ni precepto enumerado al que ceñir un tope (3), ni discapacidad que exija booleano propio (4), los `produces` son los cinco del fragmento y no hay `zero_divisor_fields` (5), no hay `consumes` con `via: subscope` (8), y la integración está hecha: la fila `pendiente` de W6-SAN-06 en docs/COVERAGE.md:494, el ticket en docs/wave6_backlog/lgt_sanciones.json y `generate_symbol_index.py --check` en verde con `LgtPenaltyNormConflict` y `LgtConflictPenaltySituation` en docs/SYMBOLS_INDEX.md:7275 y :7284 (10). Las casillas 1, 6, 7 y 9 se responden en sus propias entradas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "206 bis.4 y 206 bis.3",
+      "summary": "La spec congelada no dice qué publican `penalty_percentage` e `infringement_class` cuando el tipo del art. 206 bis no concurre, y el módulo decide por su cuenta: `definition penalty_percentage equals match situation with pattern …` en src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md:242 publica el 50 % o el 15 % de la letra aunque `regularisation_requirements_met` sea falso, y `definition infringement_class equals Serious` en :218 publica «grave» aunque no haya infracción. El fichero del Coder fija esa lectura como expectativa en src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md:150 (caso `Test_Art206_bis_2_Sin_Regularizacion_Del_Art_15`, con `regularisation_under_article_15 = false` y `assertion result.penalty_percentage = 50%`), mientras que el del Oracle la deja abierta a propósito en test_lgt_penalty_norm_conflict_oracle.catala_en.md:985 («Estos casos no afirman `penalty_percentage` ni `infringement_class`») y solo fija `sanction_base = $0.00`. Las dos lecturas son defendibles y ninguna cambia un importe —la base vale `$0` y el producto del consumidor da `$0`—, pero el precepto liga el porcentaje a una sanción que en esa rama no existe: BOE, art. 206 bis.4 «La sanción consistirá en: … Multa pecuniaria proporcional del 50 % de la cuantía no ingresada en el supuesto del apartado 1.a)», y art. 206 bis.2 «constituirá infracción tributaria exclusivamente cuando se acredite la existencia de igualdad sustancial». La lectura contraria (0,0 o una salida opcional) afirmaría un porcentaje que el texto tampoco fija. No lo bloqueo porque el módulo no se aparta del fragmento congelado ni del BOE y lo razona en el comentario de las líneas 232-241: si el Integrador quiere un valor canónico para esa rama hace falta recongelar la spec (un `optional of decimal` o un constructor de «sin sanción»), que es decisión del Planner y no del Coder.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.641
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.77
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.953
+    },
+    {
+      "command": "python3 (comparación byte a byte del bloque catala-metadata del módulo con `catala_metadata` de docs/wave6_backlog/lgt_sanciones.json y su huella SHA-256)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comparación línea a línea de las 50 líneas de sources/lgt_58_2003/2026/BOE-A-2003-23186.md:4318-4352 y :398-412 contra el módulo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.786
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-06 --role auditor --base 096e14932322334026e0a266ee8e5f594be6c101",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}
