@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W4-PF-04",
+  "role": "auditor",
+  "module": "Pf_farming_forestry_and_objective_withholding",
+  "thresholds_verified": [
+    "2 %",
+    "1 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "summary": "Conforme: literalidad. `check_legal_text.py --file` da 0 avisos (50 párrafos revisados, 40 idénticos byte a byte, ninguno de la redacción 2027) y los 7 bloques ```text del fichero del Oracle se localizan íntegros y sin una sola diferencia en las líneas que declaran: RIRPF 3031, 3039, 3051, 3053, 3055 y 3078, y LIRPF pre2027 3838. El módulo transcribe además el art. 95.6.1.º, la tabla de epígrafes del 95.6.2.º y el 95.6.3.º completos.",
+      "adr": null
+    },
+    {
+      "article": "RIRPF 95.4 y 95.5",
+      "summary": "Conforme: «Estos porcentajes se aplicarán sobre los ingresos íntegros satisfechos, con excepción de las subvenciones corrientes y de capital y de las indemnizaciones» se modela como base = ingresos íntegros − subvenciones − indemnizaciones en las tres clases de los apartados 4 y 5 (agrícola, engorde de porcino y avicultura, forestal), y sin minoración en la clase del apartado 6, cuyo número 1.º dice solo «sobre los ingresos íntegros satisfechos».",
+      "adr": null
+    },
+    {
+      "article": "RIRPF 95.6.3.º",
+      "summary": "Conforme: «No procederá la práctica de la retención prevista en este apartado» se limita al apartado 6 (la comunicación no libera de la retención de los apartados 4 y 5) y se modela como excepción etiquetada sobre `retention_required_art_95_6_1` y sobre `withholding_amount_arts_95_4_to_95_6`, con la condición positiva `direct_estimation_communication_applies`; el módulo no contiene ninguna condición `under condition … not (…)` y `check_repo.py` no emite aviso para él. Las dos excepciones no son hermanas del mismo hecho: cada una cuelga de la definición que el propio texto exceptúa.",
+      "adr": null
+    },
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "summary": "Conforme: un solo redondeo. La base son sumas y restas de importes legales en `money`, exactas por tener dos decimales, y el único producto es `withholding_base * withholding_rate` (`money × decimal`), así que el céntimo se fija una sola vez; el `internal subsidies_and_compensations_amount content money` que el Planner congeló queda entre dos sumas y no entre dos productos ni cocientes, de modo que no redondea dos veces.",
+      "adr": "003"
+    },
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "summary": "Conforme: ni la base ni el importe se acotan en `$0`; el suelo de ADR 003 §4.1 está limitado por su propio texto a «toda deducción en cuota» y una retención no lo es, así que una base o un ingreso negativos conservan su signo (ADR 023 §2.2 y §2.4). No hay prorrateo ni fracción que acotar en `[0, 1]` ni producto o división encadenados sobre `money`.",
+      "adr": "023"
+    },
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "summary": "Conforme: `catala-metadata` idéntica byte a byte a la congelada en `docs/wave4_backlog/pagos_a_cuenta.json` (SHA-256 `be69f55883ea831ad325a693d281c10d1f373476fc5b30df544409467eaa9a42` en los dos lados): mismos constructores de la enumeración, mismos 6 `input`, 3 `internal` y 3 `output`, en el mismo orden y con los mismos tipos. Los 3 `produces[].scope` están declarados y `zero_divisor_fields` está vacío, como en el backlog.",
+      "adr": null
+    },
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "summary": "Conforme: 42 casos con el atributo exacto `#[test]` (18 del Coder y 24 del Oracle), los 42 en verde con `clerk test --backend interpret` (0 fallos, 100 %). Cada umbral trae sus tres literales —`1,99 % / 2 % / 2,01 %` y `0,99 % / 1 % / 1,01 %` en los dos ficheros— y el `$0` trae `$0.00` y `$0.01` de base, más el importe `$0` de la no retención (caso 7). La clase `negative_money` se prueba con ingresos negativos, con subvención negativa (que aumenta la base a `$10,500.00`) y con la base negativa de los casos 19 a 22. Los esperados del Oracle los he recalculado a mano desde el texto y coinciden con los del fichero, incluidos los dos casos de redondeo (`$8,533.33 × 0,02 = $170.67` y `× 0,0199 = $169.81`).",
+      "adr": null
+    },
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "summary": "Conforme: devengo. El módulo no mide circunstancias personales ni familiares ni edades (no usa `CompletedAge` ni `accrual_date`) y no hay fecha de corte en el texto de los apartados 4 a 6, así que no procede ni anclaje temporal ni `boundary_dates`; `edge_classes` del ticket declara solo `negative_money` y es lo único que reclamo como verificado.",
+      "adr": "001"
+    },
+    {
+      "article": "RIRPF 95.6.1.º y 95.6.2.º",
+      "summary": "Conforme: el tipo no se reconstruye en el módulo. El 1 y el 2 por ciento entran por `withholding_rate` (spec congelada: «Este scope consume el tipo y no lo reconstruye») y la tabla de epígrafes del 95.6.2.º se transcribe sin generar diecinueve constructores, porque es una calificación previa sin cifras que calcular; la reducción del 60 por ciento de Ceuta y Melilla queda también fuera del módulo por la misma razón.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 101.5",
+      "summary": "`src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md:13-16` justifica citar el art. 101.5 de la instantánea `pre2027` «porque su redacción cambia con efectos 1 de enero de 2027: los porcentajes del apartado están en el fichero principal con otra ordenación». Es inexacto: las letras b) a d) son idénticas byte a byte en los dos ficheros (`source_lines` en `BOE-A-2006-20764.md:3851-3855` y en `pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md:3838-3842`) y el apartado que la reforma con efectos 2027 toca es el 101.11, «Los porcentajes de los pagos fraccionados que deban practicar los contribuyentes que ejerzan actividades económicas», por el art. 2.1 del RDL 43/2026 (`sources/README.md:132`). El texto citado sí es el vigente en 2026 y coincide en los dos ficheros, así que no hay redacción de 2027 ni cambio de resultado: sobra la justificación, no la cita.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "RIRPF 95.1",
+      "summary": "`src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md:62-63` atribuye la reducción del 60 por ciento de Ceuta y Melilla a «los arts. 101.5 LIRPF y 95.1 RIRPF». El art. 95.1 RIRPF no alcanza a estas clases: su reducción —«Estos porcentajes se reducirán en un 60 por ciento cuando los rendimientos tengan derecho a la deducción en la cuota prevista en el artículo 68.4 de la Ley del Impuesto» (`sources/lirpf_35_2006/2026/BOE-A-2007-6820.md:3013`)— está dentro del apartado 1, que solo fija los porcentajes de las actividades profesionales, mientras que los agrícolas, ganaderos y forestales están en los apartados 4 a 6. El único texto que podría reducirlos es el párrafo del art. 101.5 LIRPF que va entre las letras a) y b) (`BOE-A-2006-20764.md:3849`), y si ese párrafo alcanza a b) a d) es una lectura que este ticket no necesita cerrar porque el tipo entra ya definitivo de W1-18; conviene corregir la nota para no mandar a W1-18 a un precepto que no cubre la clase agrícola.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "RIRPF 95.4 y 95.5",
+      "summary": "`src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md:123` cita «Art. 95.4.2.º y 95.4.5.º» para el 2 por ciento agrícola y forestal. El art. 95.4 solo tiene los números 1.º y 2.º; el 2 por ciento de la actividad forestal es el apartado 5 del art. 95 —«5. Cuando los rendimientos sean contraprestación de una actividad forestal, se aplicará el tipo de retención del 2 por ciento sobre los ingresos íntegros satisfechos…» (`sources/lirpf_35_2006/2026/BOE-A-2007-6820.md:3051`)—. Es una referencia inexistente en la tabla de reglas del Oracle; no afecta a ninguna aserción ni a ningún importe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.47
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.75
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.07
+    },
+    {
+      "command": "python3 - (bloques ```text del fichero del Oracle, comparados byte a byte contra sources/lirpf_35_2006/2026/BOE-A-2007-6820.md, BOE-A-2006-20764.md y pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md)",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 - (bloque ```catala-metadata del módulo, comparado byte a byte con `catala_metadata` de docs/wave4_backlog/pagos_a_cuenta.json y su SHA-256)",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding.catala_en.md src/lirpf/tests/test_pf_farming_forestry_and_objective_withholding_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.96
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-04 --role auditor --base 91e54bf0cc398a67cd71941ffd99a1057b346796",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
