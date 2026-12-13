@@ -167,8 +167,8 @@ A estos efectos, se considerará patrimonio neto el importe que se califique com
 - **Modelado.** El patrimonio neto no entra ya calculado: el párrafo segundo del art. 146.1.b) lo define con una minoración (los beneficios imputados directamente) y dos incrementos (el capital social suscrito no exigido y el nominal y las primas de emisión registrados como pasivo), y el *scope* los aplica. Las cuatro magnitudes son importes legales que aporta el llamador, de modo que la cadena es una suma de `money` sin producto ni división: **no hay redondeo intermedio que corregir** (ADR 003 §3.c.2 y §3.d).
 - **Art. 146.1.b), segundo inciso.** «No produzca el efecto de que el patrimonio neto resulte inferior al importe del capital social más las reservas legal o estatutariamente indisponibles»: la condición se cumple con patrimonio neto **igual o superior** a esa suma, porque el precepto rechaza solo el resultado inferior. El umbral `$0` es la diferencia nula entre patrimonio neto y la suma, y se prueba en `$0.00`, `-$0.01` y `$0.01`.
 - **Ningún importe se acota en `$0`.** El patrimonio neto es una base contable: un importe negativo conserva su signo, y el módulo lo publica con él (ADR 023 §2 y ADR 003 §4.1, que limita el suelo a las deducciones en cuota). Acotarlo escondería al llamador un patrimonio neto negativo.
-- **Art. 146.2.** El porcentaje se compone en `decimal` y se compara con el veinte por ciento también en `decimal`, sin pasar por `money` (ADR 003 §3.a): `money * decimal` redondearía a céntimos antes de comparar y desplazaría el umbral. El límite del veinte por ciento se publica en `money` porque es un importe legal, y se obtiene con un solo producto y una sola conversión (ADR 003 §3.d).
-- **Divisor cero.** El porcentaje divide por el capital social; con capital cero se entrega `0.0` en lugar de dividir, y una fracción que prorratea se acota en `[0, 1]` (ADR 003 §3.e.2).
+- **Art. 146.2 con el capital como base.** «El valor nominal de las acciones adquiridas directa o indirectamente, sumándose al de las que ya posean la sociedad adquirente y sus filiales, y, en su caso, la sociedad dominante y sus filiales, no podrá ser superior al veinte por ciento»: la fracción se compone y se compara en `decimal` (ADR 003 §3.a), y la condición exige además un capital social positivo, porque el veinte por ciento se mide sobre el capital y sin capital no hay porcentaje que comparar. El veinte por ciento de un capital de `$0.00` es `$0.00`, de modo que un nominal agregado positivo lo supera y la adquisición no cabe. El límite del veinte por ciento se publica en `money` porque es un importe legal, y se obtiene con un solo producto y una sola conversión (ADR 003 §3.d).
+- **La fracción del ticket no puede convertir el incumplimiento en permiso.** La spec congelada declara `internal own_shares_percentage content decimal`, de modo que con capital nulo —donde el cociente no existe— no se puede devolver `Absent` (ADR 003 §3.e.4). La fracción se acota en `[0, 1]` (ADR 003 §3.e.2) y se entrega como `0.0` cuando el capital no es positivo, pero la condición del art. 146.2 pide un capital positivo, así que ese `0.0` —ausencia de cociente, no una fracción nula— nunca decide y no fabrica un permiso (ADR 003 §3.e.4 y §4.4). Sin el requisito, un capital de `$0.00` con un nominal agregado de `$10,000.00` daría por cumplido el art. 146.2; así no lo da.
 
 ```catala
 scope LscPublicLimitedOwnSharesLimit:
@@ -224,10 +224,11 @@ scope LscPublicLimitedOwnSharesLimit:
   definition own_shares_nominal_limit equals
     $1.00 * (0.2 * (decimal of share_capital))
 
-  # Art. 146.2: la fracción que representa el nominal adquirido, más el ya poseído por la
-  # sociedad y su grupo, sobre el capital social. Se compone y se compara en `decimal`
-  # (ADR 003 §3.a) y se acota en `[0, 1]` (ADR 003 §3.e.2). Con capital cero no hay fracción que
-  # calcular y no se divide por cero.
+  # Art. 146.2: la fracción informativa que representa el nominal adquirido, más el ya poseído
+  # por la sociedad y su grupo, sobre el capital social. Se compone en `decimal` y se acota en
+  # `[0, 1]` (ADR 003 §3.e.2). Con capital no positivo el cociente no existe y no se divide por
+  # cero: el `0.0` es la ausencia de fracción, no una fracción nula, y ninguna definición
+  # publicada decide con él (ADR 003 §3.e.4 y §4.4).
   definition own_shares_percentage equals
     if share_capital <= $0 then 0.0
     else
@@ -239,10 +240,16 @@ scope LscPublicLimitedOwnSharesLimit:
   definition net_assets_condition_met_for_acquisition equals net_assets_condition_met
 
   # Arts. 146.1.b) y 146.2: la adquisición cabe cuando se cumplen las dos condiciones que el
-  # ticket modela: el patrimonio neto no queda por debajo del capital más las reservas
-  # indisponibles y el nominal agregado no supera el veinte por ciento del capital.
+  # ticket modela. La del art. 146.2 —«no podrá ser superior al veinte por ciento»— se mide sobre
+  # el capital social, de modo que con un capital no positivo solo se cumple si no hay nominal
+  # alguno que adquirir: el veinte por ciento de un capital de `$0.00` es `$0.00` y cualquier
+  # nominal agregado positivo lo supera. Sin esa comprobación la fracción informativa, que con
+  # capital nulo vale `0.0` por ausencia de cociente (ADR 003 §3.e.4), convertiría el
+  # incumplimiento en permiso (ADR 003 §3.a y §4.4).
   definition own_shares_acquisition_permitted equals
-    net_assets_condition_met and own_shares_percentage <= 0.2
+    net_assets_condition_met
+      and (share_capital > $0 or (acquired_own_shares_nominal_value + prior_own_shares_nominal_value + group_own_shares_nominal_value) <= $0)
+      and own_shares_percentage <= 0.2
 ```
 
 ## 3. Duración de la autorización de la junta general (art. 146.1.a)

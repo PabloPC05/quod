@@ -11,9 +11,9 @@ Umbrales tomados del texto legal (los del backlog son orientativos) y, por cada 
 | `5 años` | art. 146.1.a): la duración de la autorización «no podrá exceder de cinco años» | el día del acuerdo, el vencimiento exacto (`+ 5 años`), el día anterior y el día siguiente, más el 29 de febrero bisiesto y un fin de mes |
 
 - **`$0` en el patrimonio neto.** La condición del art. 146.1.b) prohíbe que el patrimonio neto resulte *inferior* a la suma del capital y las reservas indisponibles, así que la igualdad la cumple: los tres casos de la tabla fijan la frontera en el céntimo.
-- **`20 %` en `decimal`.** El porcentaje se compone dividiendo por el capital social, no multiplicando `money` por un decimal (ADR 003 §3.a): los tres casos caen a un céntimo del umbral y `$20,000.00` da exactamente el veinte por ciento, que la condición admite porque el art. 146.2 solo prohíbe superarlo. La fracción es `internal` y no se publica: lo que se comprueba es la condición y el límite en `money`.
+- **`20 %` en `decimal` y con capital positivo.** La fracción se compone dividiendo por el capital social, no multiplicando `money` por un decimal (ADR 003 §3.a): los tres casos caen a un céntimo del umbral y `$20,000.00` da exactamente el veinte por ciento, que la condición admite porque el art. 146.2 solo prohíbe superarlo. La condición exige además un capital social positivo, de modo que un capital nulo no puede fabricar una fracción que permita la adquisición.
 - **`5 años` con `Date.add_round_down`.** El vencimiento se redondea al último día del mes cuando el día equivalente no existe (ADR 003 §2.2 y ADR 001, art. 5.1 del Código Civil): el 29 de febrero de 2024 vence el 28 de febrero de 2029.
-- **Clases de entrada.** `negative_money` (patrimonio neto negativo y reserva negativa), `zero_divisor` (capital social `$0.00` antes de dividir) y `boundary_dates` (`|2024-02-29|` y `|2026-01-31|`).
+- **Clases de entrada.** `negative_money` (patrimonio neto negativo y reserva negativa), `zero_divisor` (capital social `$0.00`, con patrimonio neto negativo y con patrimonio neto positivo y nominal agregado muy superior al veinte por ciento de un capital nulo) y `boundary_dates` (`|2024-02-29|` y `|2026-01-31|`).
 
 ## 1. `LscLimitedLiabilityOwnSharesAcquisition` — art. 140
 
@@ -315,10 +315,12 @@ declaration scope Test_LscPublicLimitedOwnSharesLimit_Zero_Share_Capital_And_Neg
 
 scope Test_LscPublicLimitedOwnSharesLimit_Zero_Share_Capital_And_Negative_Equity:
   # Divisor cero y patrimonio neto negativo. Con capital social de $0.00 no hay fracción que
-  # calcular: el porcentaje se entrega como 0.0 en lugar de dividir por cero (ADR 003 §3.e.2). El
-  # patrimonio neto conserva su signo (ADR 023 §2), de modo que -$5,000.00 queda por debajo del
-  # capital más las reservas indisponibles ($0.00) y la adquisición no cabe. El límite del veinte
-  # por ciento de un capital nulo es $0.00.
+  # calcular: la fracción informativa se entrega como 0.0 en lugar de dividir por cero
+  # (ADR 003 §3.e.2) y la condición del art. 146.2 exige un capital positivo, así que ese 0.0 no
+  # puede leerse como cumplimiento (ADR 003 §3.e.4). El patrimonio neto conserva su signo
+  # (ADR 023 §2), de modo que -$5,000.00 queda por debajo del capital más las reservas
+  # indisponibles ($0.00) y la adquisición no cabe. El límite del veinte por ciento de un capital
+  # nulo es $0.00.
   definition result.equity_recognised_in_annual_accounts equals -$5,000.00
   definition result.profit_directly_recognised_in_equity equals $0.00
   definition result.uncalled_subscribed_capital equals $0.00
@@ -331,6 +333,32 @@ scope Test_LscPublicLimitedOwnSharesLimit_Zero_Share_Capital_And_Negative_Equity
   assertion result.own_shares_nominal_limit = $0.00
   assertion result.net_assets_for_acquisition = -$5,000.00
   assertion result.net_assets_condition_met_for_acquisition = false
+  assertion result.own_shares_acquisition_permitted = false
+```
+
+```catala
+#[test]
+declaration scope Test_LscPublicLimitedOwnSharesLimit_Zero_Capital_Does_Not_Authorise_Twenty_Percent:
+  output result scope Lsc_own_shares.LscPublicLimitedOwnSharesLimit
+
+scope Test_LscPublicLimitedOwnSharesLimit_Zero_Capital_Does_Not_Authorise_Twenty_Percent:
+  # Art. 146.2: aísla la rama que el capital nulo no puede tapar. El patrimonio neto es positivo
+  # ($1,000.00 frente a un capital más reservas de $0.00), así que la condición del art. 146.1.b)
+  # se cumple; el veinte por ciento de un capital de $0.00 es $0.00 y un nominal agregado de
+  # $10,000.00 lo supera, de modo que la adquisición no cabe. La condición exige un capital
+  # positivo, de modo que la fracción inexistente que la spec obliga a entregar como 0.0 no puede
+  # convertir este incumplimiento en permiso (ADR 003 §3.e.4 y §4.4).
+  definition result.equity_recognised_in_annual_accounts equals $1,000.00
+  definition result.profit_directly_recognised_in_equity equals $0.00
+  definition result.uncalled_subscribed_capital equals $0.00
+  definition result.nominal_and_share_premium_recorded_as_liability equals $0.00
+  definition result.share_capital equals $0.00
+  definition result.legal_and_statutory_indisposable_reserves equals $0.00
+  definition result.acquired_own_shares_nominal_value equals $10,000.00
+  definition result.prior_own_shares_nominal_value equals $0.00
+  definition result.group_own_shares_nominal_value equals $0.00
+  assertion result.own_shares_nominal_limit = $0.00
+  assertion result.net_assets_condition_met_for_acquisition = true
   assertion result.own_shares_acquisition_permitted = false
 ```
 
