@@ -1,0 +1,102 @@
+{
+  "ticket_id": "W4-PF-04",
+  "role": "oracle",
+  "module": "Pf_farming_forestry_and_objective_withholding",
+  "thresholds_verified": [
+    "2 %",
+    "1 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "RIRPF 95.4, párrafo segundo, y 95.5",
+      "adr": "023",
+      "summary": "La base de las clases agrícola, ganadera y forestal es `gross_income_paid - current_and_capital_subsidies - compensation_payments`, sin suelo `$0`: el suelo de ADR 003 §4.1 es de las deducciones en cuota y esto es un importe a retener, así que una base negativa conserva su signo (ADR 023 §2). Casos 1, 2, 3, 17, 19, 20, 21."
+    },
+    {
+      "article": "RIRPF 95.6.1.º",
+      "adr": null,
+      "summary": "El art. 95.6.1.º aplica el 1 por ciento «sobre los ingresos íntegros satisfechos» y no repite la cláusula «con excepción de las subvenciones corrientes y de capital y de las indemnizaciones» de los arts. 95.4 y 95.5; el 95.6.3.º tampoco la introduce. En la clase `BusinessActivityUnderObjectiveEstimation` la base es el ingreso íntegro, sin restar esas partidas. Casos 6, 8, 15, 22."
+    },
+    {
+      "article": "RIRPF 95.6.3.º",
+      "adr": null,
+      "summary": "La no retención se limita a «la retención prevista en este apartado», es decir al apartado 6: se prueba que con `taxpayer_communicated_direct_estimation_to_payer = true` la clase `BusinessActivityUnderObjectiveEstimation` no retiene, y que las clases de los arts. 95.4 y 95.5 sí retienen aunque el contribuyente haya comunicado la estimación directa. Casos 7, 4, 5."
+    },
+    {
+      "article": "RIRPF 95.6.3.º",
+      "adr": null,
+      "summary": "La comunicación suprime «la práctica de la retención», no la base: en el caso 7 la base sigue siendo el ingreso íntegro (`$10,000.00`) y solo el importe cae a `$0.00` con `retention_required = false`."
+    },
+    {
+      "article": "RIRPF 95.6.2.º",
+      "adr": "011",
+      "summary": "La tabla de diecinueve epígrafes del IAE se transcribe pero no se prueba como enumeración: no contiene ninguna cifra que calcular, así que la clasificación de la actividad es un hecho del llamador que se refleja eligiendo el constructor `BusinessActivityUnderObjectiveEstimation`. Se citan los cuatro constructores declarados y todos tienen caso."
+    },
+    {
+      "article": "RIRPF 95.4.2.º y 95.5",
+      "adr": "003",
+      "summary": "Umbrales del 2 por ciento y del 1 por ciento probados con los literales 0.0199, 0.02 y 0.0201 y 0.0099, 0.01 y 0.0101 sobre una base de `$10,000.00`, con producto exacto en céntimos ($199.00/$200.00/$201.00 y $99.00/$100.00/$101.00); el umbral `$0` se prueba en base `$0.00` y `$0.01`. Casos 9 a 18."
+    },
+    {
+      "article": "RIRPF 95.4, párrafo segundo",
+      "adr": "003",
+      "summary": "Redondeo único (ADR 003 §3.d): la cadena es un solo `money × decimal`; los casos 23 y 24 fijan importes que no dan céntimos exactos (17.066,66 y 16.981,3267 céntimos) y esperan un único redondeo al céntimo más próximo, sin truncar."
+    },
+    {
+      "article": "RIRPF 95.4.1.º y 101.5.b) LIRPF",
+      "adr": null,
+      "summary": "El corte entre el 1 y el 2 por ciento se hace por la clase (`PorkOrPoultryFatteningActivity`) y no por un importe, tal como fija la spec congelada: casos 1 frente a 2 con idénticas cantidades."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "RIRPF 95.6.3.º",
+      "summary": "La `catala-metadata` congelada documenta `taxpayer_communicated_direct_estimation_to_payer` sin decir a qué clases alcanza, mientras que el texto limita la excepción a «la retención prevista en este apartado». El Oracle prueba la lectura literal (solo la clase del art. 95.6 no retiene, casos 4, 5 y 7); si la implementación aplica la comunicación a las cuatro clases, los casos 4 y 5 fallarán por diseño del módulo y hay que precisar la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "RIRPF 95.6.3.º",
+      "summary": "La spec no dice si `withholding_base` se anula cuando la retención no procede. El Oracle asume que la base sigue siendo «los ingresos íntegros satisfechos» del art. 95.6.1.º (caso 7, base `$10,000.00` con importe `$0.00`); una implementación que devuelva `$0.00` en la base rompería la aserción sin contradecir el BOE, así que la spec debería pronunciarse.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "RIRPF 95.4, párrafos tercero a quinto, y 95.6.2.º",
+      "summary": "La calificación previa (qué es actividad agrícola o ganadera, qué es proceso de transformación y si la actividad está en la tabla de epígrafes del IAE) se delega en el llamador porque las Tarifas del IAE no están en `sources/`. Ningún caso del Oracle puede probar esa calificación: queda como hecho del pagador, ya aceptado por el Planner en su cierre.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.7
+    },
+    {
+      "command": "python3 - <<'EOF' (comprobación de las fronteras de $0 y del importe negativo literal de W4-PF-04 con check_boundaries.boundary_points y NEGATIVE_MONEY_RE)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - <<'EOF' (cross_check_wave2.oracle_contract_problems sobre el fichero del Oracle: `> Using` del módulo y marca W4PF04 en los 24 scopes)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
