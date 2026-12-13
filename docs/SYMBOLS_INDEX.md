@@ -7397,14 +7397,14 @@ Dependencias: —
 **`LgtAssessmentLiquidationDeadline`**
 
 - entradas: `deadline_is_statutory_holiday` (boolean), `next_business_day_date` (date), `notification_received_date` (date)
-- internos: `calendar_deadline_date` (date), `deadline_falls_on_saturday` (boolean), `notification_day` (integer)
+- internos: `calendar_deadline_date` (date), `deadline_falls_on_weekend` (boolean), `notification_day` (integer)
 - sub-scopes: —
 - salidas: `first_half_of_month_notification` (boolean), `voluntary_period_end_date` (date)
 
 **`LgtSelfAssessmentDeadline`**
 
 - entradas: `deadline_is_statutory_holiday` (boolean), `next_business_day_date` (date), `tax_deadline_date` (date)
-- internos: `deadline_falls_on_saturday` (boolean)
+- internos: `deadline_falls_on_weekend` (boolean)
 - sub-scopes: —
 - salidas: `voluntary_period_end_date` (date)
 
