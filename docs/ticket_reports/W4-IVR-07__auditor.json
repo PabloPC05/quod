@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W4-IVR-07",
+  "role": "auditor",
+  "module": "Iva_retail_surcharge_rate",
+  "thresholds_verified": [
+    "5,2 %",
+    "1,4 %",
+    "0,50 %",
+    "1,75 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "161",
+      "summary": "Los cuatro tipos del art. 161 se modelan como fracciones exactas en [0, 1] (5.2% = 0.052, 1.4% = 0.014, 0.5% = 0.005, 1.75% = 0.0175) y no se convierten nunca a money: son tipos, no importes, y el 0,50 por ciento tiene cuatro decimales exactos de fracción, así que no necesita redondeo previo. Auditado en src/iva/2026/iva_retail_surcharge_rate.catala_en.md:155-159 y 165-169.",
+      "adr": "003"
+    },
+    {
+      "article": "161, 162",
+      "summary": "Redondeo único conforme: la cuota es un solo producto sobre money —$1.00 * (applicable_surcharge_rate * (decimal of vat_taxable_base_of_the_operation))—, el tipo se compone con la base en decimal y la conversión a money ocurre una sola vez al cerrar la operación. No hay ningún internal content money entre dos operaciones ni producto o división encadenados sobre money; applicable_surcharge_rate se declara y se arrastra en decimal, como congela la spec. Auditado en src/iva/2026/iva_retail_surcharge_rate.catala_en.md:176-177.",
+      "adr": "003"
+    },
+    {
+      "article": "161, 162",
+      "summary": "Sin suelo $0 y con el signo de la base conservado: ningún precepto del art. 161 ni del art. 162 acota la cuota a cero, y el suelo del ADR 003 §4.1 está limitado por su propio texto a las deducciones en cuota, que no es este producto. Una base negativa —dato fuera del dominio del art. 160— devuelve cuota negativa en vez de esconder el error del llamador. Cubierto por los tests de la clase negative_money en ambos ficheros.",
+      "adr": "003"
+    },
+    {
+      "article": "161",
+      "summary": "La clase del tipo entra del llamador (rate_class) en los dos scopes y el módulo no reconstruye la base del art. 160 ni la tabla de bienes del art. 91: ambos son del núcleo del IVA. Coincide con los consumes con from: null, from_name: null y status: \"pending\" del backlog, que no inventa el nombre del módulo del núcleo.",
+      "adr": "015"
+    },
+    {
+      "article": "161",
+      "summary": "La selección del tipo es un match exhaustivo sobre los cuatro constructores de la enumeración congelada, sin under condition, sin exception, sin label y sin ninguna condición negativa: no hay definición común donde dos ramas puedan concurrir, así que no nace ningún Conflict que silenciar (AGENTS.md §1.2). check_repo.py no emite ningún aviso de condición negativa para este módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "162",
+      "summary": "El art. 162 se lee como regla de gestión y no de cuantía: el módulo devuelve la cuota repercutida y no la suma al Impuesto devengado, porque el precepto solo manda liquidar e ingresar el recargo «conjuntamente con el Impuesto sobre el Valor Añadido».",
+      "adr": null
+    },
+    {
+      "article": "160, 161, 162, 90, 91",
+      "summary": "Los párrafos legales del módulo son byte a byte el texto fijado: art. 161 completo con sus tres notas de consolidación (líneas 5611-5627), art. 162 (5629-5631), frase del art. 160 (5609), art. 90 uno (3703-3707), nota y encabezamiento del art. 91 (3721-3723) y los encabezamientos de los apartados uno y dos (3725 y 3855). check_legal_text.py: 15 párrafos revisados, 8 idénticos byte a byte, 0 avisos; los párrafos no idénticos son prosa de modelado del módulo, no texto legal. Las notas del BOE van sangradas y no como cita Markdown, así que no se leen como directivas de módulo.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La catala-metadata del módulo es la congelada por el Planner: los cuatro constructores de IvaRetailSurchargeRateClass y las declaraciones de IvaRetailSurchargeRate e IvaRetailSurchargeAmount (input rate_class, input vat_taxable_base_of_the_operation, internal applicable_surcharge_rate content decimal, output surcharge_rate decimal y output surcharge_amount money) coinciden con las de docs/wave4_backlog/iva_regimenes.json, huella 533028ee3379d089b3749e702d38c2dd3d2d252906ec9d1404d7568f86b66b92. Ningún input, output ni sub-scope añadido, quitado o cambiado de tipo; el bloque solo difiere del literal del backlog en el salto de línea final del cercado.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Contratos de fragmento completos (red §4.5 y §4.8): cada produces[].scope (IvaRetailSurchargeRate, IvaRetailSurchargeAmount) está declarado en la metadata, zero_divisor_fields está vacío y los consumes van sin from_name, sin subscope. El módulo está cableado en clerk.toml:34 y dado de alta en docs/SYMBOLS_INDEX.md con sus dos scopes y la enumeración, así que generate_symbol_index.py corrió tras la fusión.",
+      "adr": null
+    },
+    {
+      "article": "161, 162",
+      "summary": "Tests que corren de verdad: 57 casos con el atributo exacto #[test] dentro de bloques ```catala —24 del Coder y 33 del Oracle—, los 57 pasados con clerk test --backend interpret, 0 fallos. Los valores esperados de ambos ficheros los recalculé a mano desde el BOE y src/core/fiscal_types.catala_en.md §4.2 (redondeo alejándose de cero, por operación): las cuatro fronteras de cuota (5,19/5,20/5,21; 13,99/14,00/14,01; 4,99/5,00/5,01; 17,49/17,50/17,51), las bases umbral en que la cuota alcanza el primer céntimo (0,09/0,10/0,11; 0,35/0,36/0,37; 0,99/1,00/1,01; 0,28/0,29/0,30), los empates de medio céntimo en $1.00 × 0,005 y −$1.00 × 0,005, las bases $0.00 y $0.01 y la base negativa (-$1,000.00 → -$52.00) cuadran con los esperados sin ejecutar el módulo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "161",
+      "summary": "El módulo no decide la prelación entre el art. 161.2.º y .3.º y el art. 161.4.º cuando una entrega de labores del tabaco cae además en el apartado uno o dos del art. 91: los cuatro constructores de IvaRetailSurchargeRateClass son excluyentes por construcción y la clase la elige el llamador, de modo que el módulo puede recibir cualquiera de las dos lecturas sin protestar. Es una duda de criterio jurídico que el código resuelve por delegación (ADR 015 §6 asigna la elección de clase al núcleo del IVA), no un defecto del módulo, y por eso no pide cambio de código: si el criterio no se documenta, dos llamadores del núcleo pueden repercutir tipos distintos sobre la misma operación. Ubicación: src/iva/2026/iva_retail_surcharge_rate.catala_en.md:60-66 (decisión 6) y src/iva/tests/test_iva_retail_surcharge_rate_oracle.catala_en.md:528-536, que ya lo deja abierto. Frase del BOE sobre la que queda la duda: «Para las entregas de bienes a las que resulte aplicable el tipo impositivo establecido en el artículo 91, apartado uno de esta Ley, el 1,4 por ciento» frente a «Para las entregas de bienes objeto del Impuesto Especial sobre las Labores del Tabaco, el 1,75 por ciento».",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Integración del ticket (arts. 161 y 162)",
+      "summary": "Integración de la red §4.10 a medias: tras la fusión, docs/COVERAGE.md:462 sigue con la fila de W4-IVR-07 en estado `pendiente` y el encabezado de su sección (docs/COVERAGE.md:449-455) todavía afirma que el lote «Todavía no hay fichero en src/ ni entrada en clerk.toml», cuando el fichero existe, el módulo está en clerk.toml:34 y el índice de símbolos ya lo lista. Las otras dos patas del §4.10 están hechas: docs/SYMBOLS_INDEX.md contiene el módulo (líneas 304, 6648 y 9272-9276) y docs/WAVE2_BACKLOG.json no aloja tickets de la Oleada 4 —su backlog es docs/wave4_backlog/iva_regimenes.json, que ya trae el ticket congelado—. Es el paso manual del Integrador, no un defecto del Coder ni del Oracle: no cambia ningún resultado, pero deja la fila de cobertura en contradicción con el árbol.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD  # base de la auditoría: 31f38efac9e48aee43922fc4706687ddf440de27",
+      "status": "ok",
+      "duration_seconds": 0.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_retail_surcharge_rate.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.55
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.70
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.02
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_retail_surcharge_rate.catala_en.md src/iva/tests/test_iva_retail_surcharge_rate_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 59.67
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-07 --role auditor --base 31f38efac9e48aee43922fc4706687ddf440de27",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
