@@ -10,28 +10,41 @@ Fuentes únicas: `sources/lgt_58_2003/2026/BOE-A-2003-23186.md` (BOE-A-2003-2318
 `29f6c742991b269ffbfb6d301a3172d0ed9f8a10`) para el art. 11.2 del RGR.
 
 La interfaz que se prueba es la `catala-metadata` congelada por el Planner, con huella
-`3767c1d0147207b2445ac30c8651804c2599b655283d4c7f5efbe420a5243bcd`. Los dos *scopes* del ticket son
-`LgtSelfAssessmentDeadline` (art. 62.1) y `LgtAssessmentLiquidationDeadline` (art. 62.2), y todos los
-escenarios de este fichero se declaran con el prefijo `Test_W6LGT04_`.
+`c3b5bc69ecbe91093f6adf90a82ee4194b542537399bd282b62bd4c821e868a1` (la del ADR 029 §«Consecuencias»,
+que sustituye a `3767c1d0…`). Los dos *scopes* del ticket son `LgtSelfAssessmentDeadline` (art. 62.1)
+y `LgtAssessmentLiquidationDeadline` (art. 62.2), y todos los escenarios de este fichero se declaran
+con el prefijo `Test_W6LGT04_`.
 
 El módulo no calcula importes: no hay `money` ni `decimal` en el contrato, así que no hay redondeos,
 suelos ni divisores que probar. Toda la frontera del ticket es de fechas, y la evidencia de la clase
-`boundary_dates` son los finales de mes (`2026-01-31`, `2026-02-28`, `2026-06-30`, `2026-12-31`) y los
-29 de febrero bisiestos (`2024-02-29`, `2028-02-29`).
+`boundary_dates` son los finales de mes (`2026-01-31`, `2026-02-28` y `2026-06-30`) y los 29 de
+febrero bisiestos (`2024-02-29` y `2028-02-29`).
+
+**El fin de semana entero se traslada, no solo el sábado.** El RGR 11.2 dice «un sábado **o un día
+inhábil**» y el art. 62.2 dice «si éste no fuera hábil, hasta el inmediato hábil siguiente»; el
+domingo es inhábil y se deduce de la fecha, igual que el sábado, sin ningún calendario externo
+(ADR 029 §3.1, que enmienda el ADR 018 §11.3). Por eso **ningún escenario de este fichero admite un
+domingo como fecha final del período voluntario**: los tres vencimientos en domingo que el intento
+anterior daba por buenos (`2026-04-05`, `2026-09-20` y `2026-04-19`) esperan ahora el primer día
+hábil siguiente que entrega el llamador en `next_business_day_date` (ADR 029 §3.5). El interno que
+lo resuelve se llama `deadline_falls_on_weekend` en los dos *scopes*.
 
 Aritmética de días de la semana usada en todo el fichero (calendario gregoriano, año natural):
 
 | Fecha | Día |
 | :--- | :--- |
 | `2026-01-01`, `2026-01-15` | jueves |
-| `2026-01-16`, `2026-02-20`, `2026-05-01`, `2026-03-20`, `2027-02-05` | viernes |
+| `2024-03-01`, `2024-04-05`, `2026-01-16`, `2026-02-20`, `2026-03-06`, `2026-03-20`, `2026-04-17`, `2026-05-01`, `2027-02-05` | viernes |
 | `2026-01-31`, `2026-02-28`, `2026-04-18`, `2026-05-16`, `2026-06-20`, `2026-08-15`, `2026-09-05`, `2026-10-31`, `2026-12-05` | sábado |
-| `2026-04-19`, `2026-04-05`, `2026-07-05`, `2026-09-20`, `2026-02-01` | domingo |
-| `2026-04-20`, `2026-02-02`, `2026-06-22`, `2026-04-06`, `2026-07-06`, `2026-09-07`, `2026-09-21`, `2026-12-07` | lunes |
-| `2024-02-29`, `2026-03-05`, `2026-07-16`, `2028-04-06` | jueves |
-| `2026-06-30`, `2028-02-29`, `2026-10-20`, `2026-12-15` | martes |
-| `2026-08-05`, `2026-12-16`, `2027-01-20` | miércoles |
-| `2024-04-05` | viernes |
+| `2026-02-01`, `2026-03-15`, `2026-04-05`, `2026-04-19`, `2026-07-05`, `2026-09-20` | domingo |
+| `2024-04-08`, `2026-02-02`, `2026-02-23`, `2026-03-23`, `2026-04-06`, `2026-04-20`, `2026-06-22`, `2026-07-06`, `2026-07-20`, `2026-09-07`, `2026-09-21`, `2026-12-07`, `2027-02-08` | lunes |
+| `2024-02-29`, `2026-03-05`, `2026-07-16`, `2026-08-06`, `2027-01-21`, `2028-04-06` | jueves |
+| `2026-06-30`, `2026-10-20`, `2026-12-15`, `2028-02-29` | martes |
+| `2026-04-22`, `2026-08-05`, `2026-10-21`, `2026-12-16`, `2027-01-20`, `2028-04-05` | miércoles |
+
+Las fechas que fijan la frontera de la semana completa son del mismo año y de la misma semana: el
+viernes `2026-04-17`, el sábado `2026-04-18` y el domingo `2026-04-19`, con el lunes `2026-04-20`
+como primer día hábil de los dos últimos.
 
 ## 0. Texto fijado que se aplica
 
@@ -67,19 +80,26 @@ El art. 62.1 no fija ninguna fecha: «deberán pagarse en los plazos que estable
 tributo». La LGT, por tanto, no aporta ningún umbral propio y el *scope* recibe la fecha que fija esa
 otra normativa en `tax_deadline_date`. Lo único que añade el derecho positivo es el art. 11.2 del
 RGR: «si el vencimiento de cualquier plazo coincide con un sábado o un día inhábil, quedará trasladado
-al primer día hábil siguiente».
+al primer día hábil siguiente». De los dos supuestos que nombra ese inciso, el módulo deduce por sí
+mismo el fin de semana completo —sábado y domingo, `deadline_falls_on_weekend`—, porque la posición de
+un día en la semana es aritmética de fechas; le quedan al llamador el resto de días inhábiles, que son
+los festivos (`deadline_is_statutory_holiday`), y la fecha del primer día hábil siguiente
+(`next_business_day_date`), que es un dato del calendario administrativo (ADR 029 §3.1).
 
 De ahí, la tabla completa de resultados para el *scope*:
 
 | `tax_deadline_date` | día | `deadline_is_statutory_holiday` | `next_business_day_date` | `voluntary_period_end_date` esperado | lectura |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `2026-04-20` | lunes | `false` | `2026-04-21` | `2026-04-20` | ni sábado ni inhábil: RGR 11.2 no actúa |
+| `2026-04-17` | viernes | `false` | `2026-04-20` | `2026-04-17` | viernes hábil: RGR 11.2 no actúa |
 | `2026-04-18` | sábado | `false` | `2026-04-20` | `2026-04-20` | «coincide con un sábado»: se traslada |
-| `2026-04-20` | lunes | `true` | `2026-04-21` | `2026-04-21` | «o un día inhábil»: se traslada aunque sea lunes |
+| `2026-04-19` | domingo | `false` | `2026-04-20` | `2026-04-20` | «o un día inhábil»: el domingo se deduce de la fecha |
+| `2026-04-20` | lunes | `false` | `2026-04-21` | `2026-04-20` | ni sábado ni domingo ni festivo: no actúa |
+| `2026-04-20` | lunes | `true` | `2026-04-21` | `2026-04-21` | festivo: se traslada aunque sea lunes |
 | `2026-04-18` | sábado | `true` | `2026-04-20` | `2026-04-20` | dos causas, un solo traslado: no se suman días |
+| `2026-04-19` | domingo | `true` | `2026-04-20` | `2026-04-20` | dos causas, un solo traslado |
 | `2026-04-18` | sábado | `false` | `2026-04-22` | `2026-04-22` | el «primer día hábil siguiente» lo pone el llamador tal cual |
-| `2026-04-19` | domingo | `true` | `2026-04-20` | `2026-04-20` | el domingo es inhábil y lo declara el llamador |
-| `2026-04-19` | domingo | `false` | `2026-04-20` | `2026-04-19` | sin el calendario el módulo solo ve que no es sábado (duda D1) |
+| `2026-12-15` | martes | `false` | `2026-12-16` | `2026-12-15` | martes hábil: el booleano del festivo no inventa traslados |
+| `2026-12-15` | martes | `true` | `2026-12-16` | `2026-12-16` | festivo declarado en martes: lo traslada el llamador |
 | `2026-01-31` | sábado | `false` | `2026-02-02` | `2026-02-02` | fin de mes: el 1 de febrero es domingo, el hábil es el 2 |
 | `2024-02-29` | jueves | `false` | `2024-03-01` | `2024-02-29` | 29 de febrero bisiesto hábil: no se toca |
 | `2024-02-29` | jueves | `true` | `2024-03-01` | `2024-03-01` | 29 de febrero bisiesto inhábil: se traslada |
@@ -103,12 +123,43 @@ scope Test_W6LGT04_Self_Deadline_Business_Day:
 
 ```catala
 #[test]
+declaration scope Test_W6LGT04_Self_Deadline_Friday_Not_Moved:
+  output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
+
+scope Test_W6LGT04_Self_Deadline_Friday_Not_Moved:
+  # Frontera inferior de la semana, extremo que no se traslada: el viernes 17 de abril de 2026 es
+  # hábil y no es fin de semana, así que RGR 11.2 no actúa aunque next_business_day_date venga
+  # rellena con el lunes 20.
+  definition result.tax_deadline_date equals |2026-04-17|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-04-20|
+  assertion result.voluntary_period_end_date = |2026-04-17|
+```
+
+```catala
+#[test]
 declaration scope Test_W6LGT04_Self_Deadline_Saturday:
   output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
 
 scope Test_W6LGT04_Self_Deadline_Saturday:
-  # RGR 11.2 «coincide con un sábado»: el 18 de abril de 2026 es sábado, el 20 es lunes.
+  # RGR 11.2 «coincide con un sábado»: el 18 de abril de 2026 es sábado, el 20 es lunes. Comparte
+  # next_business_day_date con el domingo siguiente: misma semana, mismo día hábil, mismo resultado.
   definition result.tax_deadline_date equals |2026-04-18|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-04-20|
+  assertion result.voluntary_period_end_date = |2026-04-20|
+```
+
+```catala
+#[test]
+declaration scope Test_W6LGT04_Self_Deadline_Sunday_Weekend:
+  output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
+
+scope Test_W6LGT04_Self_Deadline_Sunday_Weekend:
+  # RGR 11.2 «o un día inhábil» y ADR 029 §3.1: el domingo 19 de abril de 2026 no necesita que el
+  # llamador lo declare, porque el módulo lo deduce de la fecha con Date.day_of_week. Un domingo no
+  # puede ser la fecha final del período voluntario. Mismo next_business_day_date que el sábado 18.
+  definition result.tax_deadline_date equals |2026-04-19|
   definition result.deadline_is_statutory_holiday equals false
   definition result.next_business_day_date equals |2026-04-20|
   assertion result.voluntary_period_end_date = |2026-04-20|
@@ -160,8 +211,8 @@ declaration scope Test_W6LGT04_Self_Deadline_Sunday_Flagged:
   output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
 
 scope Test_W6LGT04_Self_Deadline_Sunday_Flagged:
-  # RGR 11.2 dice «sábado o un día inhábil»: el domingo 19 de abril de 2026 es inhábil y el
-  # llamador lo declara con deadline_is_statutory_holiday.
+  # Dos causas para el mismo traslado: el domingo 19 de abril de 2026 es fin de semana y además el
+  # llamador lo declara inhábil por calendario. RGR 11.2 traslada una vez, no dos.
   definition result.tax_deadline_date equals |2026-04-19|
   definition result.deadline_is_statutory_holiday equals true
   definition result.next_business_day_date equals |2026-04-20|
@@ -170,17 +221,32 @@ scope Test_W6LGT04_Self_Deadline_Sunday_Flagged:
 
 ```catala
 #[test]
-declaration scope Test_W6LGT04_Self_Deadline_Sunday_Not_Flagged:
+declaration scope Test_W6LGT04_Self_Deadline_Tuesday_Business_Day:
   output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
 
-scope Test_W6LGT04_Self_Deadline_Sunday_Not_Flagged:
-  # Contrato de la interfaz congelada, no resultado del derecho: el único día no hábil que el
-  # módulo deduce por sí mismo es el sábado (deadline_falls_on_saturday). Si el llamador no
-  # declara inhábil el domingo, la fecha sale sin trasladar. Es la duda D1 del informe.
-  definition result.tax_deadline_date equals |2026-04-19|
+scope Test_W6LGT04_Self_Deadline_Tuesday_Business_Day:
+  # Control del par anterior: el martes 15 de diciembre de 2026 es hábil y el booleano del festivo
+  # está a falso, así que la fecha se publica tal cual aunque next_business_day_date venga rellena.
+  definition result.tax_deadline_date equals |2026-12-15|
   definition result.deadline_is_statutory_holiday equals false
-  definition result.next_business_day_date equals |2026-04-20|
-  assertion result.voluntary_period_end_date = |2026-04-19|
+  definition result.next_business_day_date equals |2026-12-16|
+  assertion result.voluntary_period_end_date = |2026-12-15|
+```
+
+```catala
+#[test]
+declaration scope Test_W6LGT04_Self_Deadline_Tuesday_Statutory_Holiday:
+  output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
+
+scope Test_W6LGT04_Self_Deadline_Tuesday_Statutory_Holiday:
+  # ADR 029 §3.5: el traslado por festivo sigue siendo del llamador. El martes 15 de diciembre de
+  # 2026 no es fin de semana y el módulo no puede deducir que sea inhábil: lo declara el llamador
+  # con deadline_is_statutory_holiday y la fecha final pasa a ser el miércoles 16 que él entrega.
+  # Es la prueba de que el campo no se ha quedado vacío de sentido al detectar ya el domingo.
+  definition result.tax_deadline_date equals |2026-12-15|
+  definition result.deadline_is_statutory_holiday equals true
+  definition result.next_business_day_date equals |2026-12-16|
+  assertion result.voluntary_period_end_date = |2026-12-16|
 ```
 
 ```catala
@@ -249,9 +315,10 @@ la frontera 15/16, que es donde se prueba la partición:
 
 El traslado del segundo inciso de cada letra («o, si éste no fuera hábil, hasta el inmediato hábil
 siguiente») se aplica **al vencimiento calculado**, no a la notificación: si el 20 del mes posterior o
-el 5 del segundo mes posterior caen en sábado o día inhábil, la fecha se traslada. En este *scope* el
-módulo deduce por sí mismo el sábado y el llamador declara el resto de días inhábiles y el primer día
-hábil siguiente, igual que en el art. 62.1.
+el 5 del segundo mes posterior caen en sábado, en domingo o en un festivo, la fecha se traslada. En
+este *scope* el módulo deduce por sí mismo el fin de semana completo —sábado y domingo, sobre la fecha
+que él mismo compone— y el llamador declara los festivos y el primer día hábil siguiente, igual que en
+el art. 62.1 (ADR 029 §3.1 y §3.4).
 
 El «último día del mes» del tramo b) es el que tenga el mes de la notificación: 31 en enero, 30 en
 junio, 28 en febrero de 2026 y 29 en febrero de 2024 y de 2028. Se prueban los cuatro.
@@ -263,14 +330,16 @@ junio, 28 en febrero de 2026 y 29 en febrero de 2024 y de 2028. Se prueban los c
 | `2026-01-16` | 16 | b | marzo de 2026 | 5 | jueves | `false` | `2026-03-06` | `false` | `2026-03-05` |
 | `2026-01-31` | 31 (último) | b | marzo de 2026 | 5 | jueves | `false` | `2026-03-06` | `false` | `2026-03-05` |
 | `2026-02-15` | 15 | a | marzo de 2026 | 20 | viernes | `false` | `2026-03-23` | `true` | `2026-03-20` |
-| `2026-02-28` | 28 (último, no bisiesto) | b | abril de 2026 | 5 | domingo | `true` | `2026-04-06` | `false` | `2026-04-06` |
+| `2026-02-28` | 28 (último, no bisiesto) | b | abril de 2026 | 5 | domingo | `false` | `2026-04-06` | `false` | `2026-04-06` |
 | `2026-03-15` | 15 | a | abril de 2026 | 20 | lunes | `false` | `2026-04-21` | `true` | `2026-04-20` |
 | `2026-05-01` | 1 | a | junio de 2026 | 20 | sábado | `false` | `2026-06-22` | `true` | `2026-06-22` |
 | `2026-05-16` | 16 | b | julio de 2026 | 5 | domingo | `true` | `2026-07-06` | `false` | `2026-07-06` |
 | `2026-06-30` | 30 (último) | b | agosto de 2026 | 5 | miércoles | `false` | `2026-08-06` | `false` | `2026-08-05` |
 | `2026-07-16` | 16 | b | septiembre de 2026 | 5 | sábado | `false` | `2026-09-07` | `false` | `2026-09-07` |
-| `2026-08-01` | 1 | a | septiembre de 2026 | 20 | domingo | `false` | `2026-09-21` | `true` | `2026-09-20` |
+| `2026-08-01` | 1 | a | septiembre de 2026 | 20 | domingo | `false` | `2026-09-21` | `true` | `2026-09-21` |
 | `2026-08-15` | 15 | a | septiembre de 2026 | 20 | domingo | `true` | `2026-09-21` | `true` | `2026-09-21` |
+| `2026-09-01` | 1 | a | octubre de 2026 | 20 | martes | `false` | `2026-10-21` | `true` | `2026-10-20` |
+| `2026-09-01` | 1 | a | octubre de 2026 | 20 | martes | `true` | `2026-10-21` | `true` | `2026-10-21` |
 | `2026-10-20` | 20 | b | diciembre de 2026 | 5 | sábado | `false` | `2026-12-07` | `false` | `2026-12-07` |
 | `2026-12-15` | 15 | a | enero de 2027 | 20 | miércoles | `false` | `2027-01-21` | `true` | `2027-01-20` |
 | `2026-12-16` | 16 | b | febrero de 2027 | 5 | viernes | `false` | `2027-02-08` | `false` | `2027-02-05` |
@@ -285,24 +354,30 @@ Cómo se calcula cada fecha, a mano:
 4. `2026-01-31` → último día de enero, tramo b) → marzo → `2026-03-05`.
 5. `2026-02-15` → tramo a) → marzo de 2026, día 20 viernes: `2026-03-20`.
 6. `2026-02-28` → último día de febrero de 2026 (no bisiesto), tramo b) → abril de 2026, día 5, que es
-   domingo: el llamador lo declara inhábil y da por primer día hábil el lunes `2026-04-06`.
+   domingo: el módulo lo deduce del calendario y el primer día hábil que da el llamador es el lunes
+   `2026-04-06`. El booleano del festivo está a `false` a propósito: el domingo solo ya traslada.
 7. `2026-03-15` → tramo a) → abril de 2026, día 20 lunes: `2026-04-20`.
 8. `2026-05-01` → tramo a) → junio de 2026, día 20 sábado: el módulo lo detecta y el primer día hábil
    siguiente es el lunes `2026-06-22`.
-9. `2026-05-16` → tramo b) → julio de 2026, día 5 domingo: inhábil declarado, lunes `2026-07-06`.
+9. `2026-05-16` → tramo b) → julio de 2026, día 5 domingo: fin de semana y además declarado inhábil,
+   un solo traslado, lunes `2026-07-06`.
 10. `2026-06-30` → último día de junio, tramo b) → agosto de 2026, día 5 miércoles: `2026-08-05`.
 11. `2026-07-16` → tramo b) → septiembre de 2026, día 5 sábado: lunes `2026-09-07`.
-12. `2026-08-01` → tramo a) → septiembre de 2026, día 20 domingo, sin declarar inhábil: `2026-09-20`
-    (contrato de la interfaz, duda D1).
-13. `2026-08-15` → día 15, tramo a) → `2026-09-20`, que es domingo, aquí sí declarado inhábil: lunes
-    `2026-09-21`.
-14. `2026-10-20` → día 20, tramo b) → segundo mes posterior diciembre de 2026, día 5 sábado: lunes
+12. `2026-08-01` → tramo a) → septiembre de 2026, día 20 domingo, sin declarar inhábil: el domingo es
+    inhábil por sí mismo, así que el esperado es el lunes `2026-09-21` y no el propio día 20 (ADR 029
+    §3.1; es el escenario que el intento anterior daba por bueno).
+13. `2026-08-15` → día 15, tramo a) → `2026-09-20`, que es domingo, aquí además declarado inhábil:
+    lunes `2026-09-21`, un solo traslado.
+14. `2026-09-01` → tramo a) → octubre de 2026, día 20 martes. Con el booleano a `false` el martes es
+    hábil y la fecha final es `2026-10-20`; con el booleano a `true` el llamador declara el festivo y
+    el esperado es el miércoles `2026-10-21` que él entrega. El módulo no deduce festivos.
+15. `2026-10-20` → día 20, tramo b) → segundo mes posterior diciembre de 2026, día 5 sábado: lunes
     `2026-12-07`.
-15. `2026-12-15` → tramo a) → enero de 2027, día 20 miércoles: `2027-01-20` (el plazo cruza el año).
-16. `2026-12-16` → tramo b) → febrero de 2027, día 5 viernes: `2027-02-05`.
-17. `2024-02-29` → último día de febrero de 2024 (bisiesto), tramo b) → abril de 2024, día 5 viernes:
+16. `2026-12-15` → tramo a) → enero de 2027, día 20 miércoles: `2027-01-20` (el plazo cruza el año).
+17. `2026-12-16` → tramo b) → febrero de 2027, día 5 viernes: `2027-02-05`.
+18. `2024-02-29` → último día de febrero de 2024 (bisiesto), tramo b) → abril de 2024, día 5 viernes:
     `2024-04-05`.
-18. `2028-02-29` → último día de febrero de 2028 (bisiesto), tramo b) → abril de 2028, día 5 miércoles:
+19. `2028-02-29` → último día de febrero de 2028 (bisiesto), tramo b) → abril de 2028, día 5 miércoles:
     `2028-04-05`.
 
 ```catala
@@ -380,14 +455,16 @@ scope Test_W6LGT04_Liquidation_Day_15_February:
 
 ```catala
 #[test]
-declaration scope Test_W6LGT04_Liquidation_Last_Day_Of_February_Non_Leap_Holiday:
+declaration scope Test_W6LGT04_Liquidation_Last_Day_Of_February_Non_Leap_Sunday:
   output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
 
-scope Test_W6LGT04_Liquidation_Last_Day_Of_February_Non_Leap_Holiday:
-  # Último día de febrero de 2026 (28, no bisiesto), tramo b) → 5 de abril de 2026, domingo:
-  # inhábil declarado por el llamador, se traslada al lunes 6 de abril.
+scope Test_W6LGT04_Liquidation_Last_Day_Of_February_Non_Leap_Sunday:
+  # Último día de febrero de 2026 (28, no bisiesto), tramo b) → 5 de abril de 2026, domingo: el
+  # módulo compone la fecha con Date.of_year_month_day y ve que es domingo, así que se traslada al
+  # lunes 6 de abril aunque el llamador no lo declare inhábil (el booleano está a false). Es el
+  # tercer domingo que el intento anterior daba por bueno.
   definition result.notification_received_date equals |2026-02-28|
-  definition result.deadline_is_statutory_holiday equals true
+  definition result.deadline_is_statutory_holiday equals false
   definition result.next_business_day_date equals |2026-04-06|
   assertion result.first_half_of_month_notification = false
   assertion result.voluntary_period_end_date = |2026-04-06|
@@ -468,18 +545,19 @@ scope Test_W6LGT04_Liquidation_Day_5_On_Saturday:
 
 ```catala
 #[test]
-declaration scope Test_W6LGT04_Liquidation_Day_20_On_Sunday_Not_Flagged:
+declaration scope Test_W6LGT04_Liquidation_Day_20_On_Sunday_Weekend:
   output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
 
-scope Test_W6LGT04_Liquidation_Day_20_On_Sunday_Not_Flagged:
-  # Contrato de la interfaz congelada: notificación el 1 de agosto de 2026, tramo a) → 20 de
-  # septiembre de 2026, domingo. El módulo solo deduce el sábado, así que sin declarar inhábil
-  # devuelve el propio día 20. Es la duda D1 del informe.
+scope Test_W6LGT04_Liquidation_Day_20_On_Sunday_Weekend:
+  # Notificación el 1 de agosto de 2026, tramo a) → 20 de septiembre de 2026, domingo. ADR 029
+  # §3.1: el domingo es inhábil y se deduce de la fecha, así que no puede ser la fecha final del
+  # período voluntario aunque el llamador no lo declare; el esperado es el lunes 21 que él entrega
+  # por next_business_day_date. Es el domingo que el intento anterior daba por bueno.
   definition result.notification_received_date equals |2026-08-01|
   definition result.deadline_is_statutory_holiday equals false
   definition result.next_business_day_date equals |2026-09-21|
   assertion result.first_half_of_month_notification = true
-  assertion result.voluntary_period_end_date = |2026-09-20|
+  assertion result.voluntary_period_end_date = |2026-09-21|
 ```
 
 ```catala
@@ -488,12 +566,45 @@ declaration scope Test_W6LGT04_Liquidation_Day_20_On_Sunday_Holiday:
   output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
 
 scope Test_W6LGT04_Liquidation_Day_20_On_Sunday_Holiday:
-  # El mismo 20 de septiembre de 2026, ahora declarado inhábil: se traslada al lunes 21.
+  # El mismo 20 de septiembre de 2026, ahora declarado además inhábil: dos causas, un solo traslado,
+  # lunes 21.
   definition result.notification_received_date equals |2026-08-15|
   definition result.deadline_is_statutory_holiday equals true
   definition result.next_business_day_date equals |2026-09-21|
   assertion result.first_half_of_month_notification = true
   assertion result.voluntary_period_end_date = |2026-09-21|
+```
+
+```catala
+#[test]
+declaration scope Test_W6LGT04_Liquidation_Tuesday_Business_Day:
+  output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
+
+scope Test_W6LGT04_Liquidation_Tuesday_Business_Day:
+  # Notificación el 1 de septiembre de 2026, tramo a) → día 20 del mes posterior, octubre, que es
+  # martes. Hábil y sin declarar festivo: la fecha se publica tal cual aunque next_business_day_date
+  # venga rellena.
+  definition result.notification_received_date equals |2026-09-01|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-10-21|
+  assertion result.first_half_of_month_notification = true
+  assertion result.voluntary_period_end_date = |2026-10-20|
+```
+
+```catala
+#[test]
+declaration scope Test_W6LGT04_Liquidation_Tuesday_Statutory_Holiday:
+  output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
+
+scope Test_W6LGT04_Liquidation_Tuesday_Statutory_Holiday:
+  # El mismo martes 20 de octubre de 2026, declarado inhábil por el llamador: el módulo no deduce
+  # festivos y el traslado lo aporta él (miércoles 21). Es la prueba de que el booleano no se ha
+  # quedado vacío de sentido al detectar ya el módulo el domingo (ADR 029 §3.5).
+  definition result.notification_received_date equals |2026-09-01|
+  definition result.deadline_is_statutory_holiday equals true
+  definition result.next_business_day_date equals |2026-10-21|
+  assertion result.first_half_of_month_notification = true
+  assertion result.voluntary_period_end_date = |2026-10-21|
 ```
 
 ```catala
@@ -575,23 +686,26 @@ Los seis umbrales del backlog, con el escenario que los fija y el artículo del 
 
 | Umbral | Escenarios | Artículo |
 | :--- | :--- | :--- |
-| día uno | `Test_W6LGT04_Liquidation_Day_1_First_Tramo`, `Test_W6LGT04_Liquidation_Day_20_On_Saturday`, `Test_W6LGT04_Liquidation_Day_20_On_Sunday_Not_Flagged` | 62.2 a) «entre los días uno y 15 de cada mes» |
+| día uno | `Test_W6LGT04_Liquidation_Day_1_First_Tramo`, `Test_W6LGT04_Liquidation_Day_20_On_Saturday`, `Test_W6LGT04_Liquidation_Tuesday_Business_Day` | 62.2 a) «entre los días uno y 15 de cada mes» |
 | día 15 | `Test_W6LGT04_Liquidation_Day_15_Last_Of_First_Tramo`, `Test_W6LGT04_Liquidation_Day_15_February`, `Test_W6LGT04_Liquidation_Day_15_March`, `Test_W6LGT04_Liquidation_Day_20_On_Sunday_Holiday` | 62.2 a) último día del primer tramo |
 | día 16 | `Test_W6LGT04_Liquidation_Day_16_First_Of_Second_Tramo`, `Test_W6LGT04_Liquidation_Day_5_On_Sunday_Holiday`, `Test_W6LGT04_Liquidation_Day_5_On_Saturday`, `Test_W6LGT04_Liquidation_Year_Rollover_Second_Tramo` | 62.2 b) primer día del segundo tramo |
-| día 20 | `Test_W6LGT04_Liquidation_Day_20_On_Saturday`, `Test_W6LGT04_Liquidation_Day_20_On_Sunday_Not_Flagged`, `Test_W6LGT04_Liquidation_Day_20_On_Sunday_Holiday`, `Test_W6LGT04_Liquidation_Year_Rollover_First_Tramo` | 62.2 a) «hasta el día 20 del mes posterior» |
+| día 20 | `Test_W6LGT04_Liquidation_Day_20_On_Saturday`, `Test_W6LGT04_Liquidation_Day_20_On_Sunday_Weekend`, `Test_W6LGT04_Liquidation_Day_20_On_Sunday_Holiday`, `Test_W6LGT04_Liquidation_Tuesday_Business_Day`, `Test_W6LGT04_Liquidation_Tuesday_Statutory_Holiday`, `Test_W6LGT04_Liquidation_Year_Rollover_First_Tramo` | 62.2 a) «hasta el día 20 del mes posterior» |
 | día cinco | `Test_W6LGT04_Liquidation_Day_16_First_Of_Second_Tramo`, `Test_W6LGT04_Liquidation_Day_5_On_Sunday_Holiday`, `Test_W6LGT04_Liquidation_Day_5_On_Saturday`, `Test_W6LGT04_Liquidation_Day_20_Second_Tramo_To_December` | 62.2 b) «hasta el día cinco del segundo mes posterior» |
-| último día del mes | `Test_W6LGT04_Liquidation_Last_Day_Of_31_Day_Month` (31), `Test_W6LGT04_Liquidation_Last_Day_Of_June` (30), `Test_W6LGT04_Liquidation_Last_Day_Of_February_Non_Leap_Holiday` (28), `Test_W6LGT04_Liquidation_Leap_Day_2024_Last_Of_Month` (29), `Test_W6LGT04_Liquidation_Leap_Day_2028_Last_Of_Month` (29) | 62.2 b) «y último de cada mes» |
+| último día del mes | `Test_W6LGT04_Liquidation_Last_Day_Of_31_Day_Month` (31), `Test_W6LGT04_Liquidation_Last_Day_Of_June` (30), `Test_W6LGT04_Liquidation_Last_Day_Of_February_Non_Leap_Sunday` (28), `Test_W6LGT04_Liquidation_Leap_Day_2024_Last_Of_Month` (29), `Test_W6LGT04_Liquidation_Leap_Day_2028_Last_Of_Month` (29) | 62.2 b) «y último de cada mes» |
 
-Los umbrales de este ticket son días del calendario, no importes: la frontera `u-0.01`/`u`/`u+0.01`
-de `AGENTS.md` §3 se traduce aquí al día anterior, el día y el día siguiente de cada umbral, y así
-se han elegido los escenarios (15 antes y después del 16; 19 y 21 alrededor del 20; 28, 29, 30 y 31
-para el último día del mes).
+Los umbrales de este ticket son días del calendario, no importes, así que la frontera
+`u-0.01`/`u`/`u+0.01` de `AGENTS.md` §3 no tiene aquí un importe al que aplicarse y se traduce al día
+anterior y al día siguiente del umbral que la ley nombra. La partición que la ley sí gradúa es la del
+día de la notificación, y su frontera es **15/16**, probada con los dos literales en el mismo enero de
+2026; los otros dos umbrales —el día 20 y el día cinco— los fija la ley como fecha de vencimiento y lo
+que varía en los escenarios es el día de la semana en que caen, no el número del día. El último día
+del mes se prueba en sus cuatro largos posibles: 31, 30, 28 y 29.
 
 La única clase de entrada declarada es `boundary_dates`, y su evidencia son los finales de mes
-(`2026-01-31`, `2026-02-28`, `2026-06-30`, `2026-12-05`) y los 29 de febrero de año bisiesto
-(`2024-02-29` y `2028-02-29`, ambos usados dos veces, en el art. 62.1 y en el art. 62.2). El ticket
-no declara `negative_money`, `zero_divisor` ni `empty_and_singleton_list` y el contrato no tiene ni
-importes, ni listas, ni divisores: no hay entrada donde esas clases se puedan dar.
+(`2026-01-31`, `2026-02-28` y `2026-06-30`) y los 29 de febrero de año bisiesto (`2024-02-29` y
+`2028-02-29`, ambos usados dos veces, en el art. 62.1 y en el art. 62.2). El ticket no declara
+`negative_money`, `zero_divisor` ni `empty_and_singleton_list` y el contrato no tiene ni importes, ni
+listas, ni divisores: no hay entrada donde esas clases se puedan dar.
 
 ## 4. Excepciones y prelación
 
@@ -611,14 +725,19 @@ no se calcula.
 
 ## 5. Dudas que este fichero deja abiertas
 
-D1. El RGR 11.2 dice «un sábado o un día inhábil» y la interfaz congelada solo deja que el módulo
-deduzca el sábado: el domingo y el resto de días inhábiles dependen de que el llamador marque
-`deadline_is_statutory_holiday`, cuyo nombre habla de «festivo» y no de «día inhábil». Dos escenarios
-documentan el contrato tal como está congelado
-(`Test_W6LGT04_Self_Deadline_Sunday_Not_Flagged` y
-`Test_W6LGT04_Liquidation_Day_20_On_Sunday_Not_Flagged`) y devuelven la fecha sin trasladar.
+D1. El nombre de `deadline_is_statutory_holiday` sigue hablando de «festivo» y no de «día inhábil»,
+aunque ya no cubra el fin de semana: desde el ADR 029 §3.1 el campo es exactamente eso, el inhábil
+que no es sábado ni domingo, y el módulo deduce el fin de semana completo con
+`deadline_falls_on_weekend`. Queda como duda documental (`baja`): una entrada del glosario que fije
+esa lectura, o un nombre como `deadline_is_non_weekend_holiday`, evitaría la lectura vieja. No cambia
+ningún resultado y no necesita ADR.
 
 D2. El art. 62.2 a) y b) dicen «si éste no fuera hábil» y el art. 62.1 no dice nada sobre el traslado:
 la interfaz aplica el RGR 11.2 también al 62.1 por decisión del Planner. Los escenarios del art. 62.1
 prueban esa lectura; si se prefiere la lectura estricta (solo el 62.2 traslada), el art. 62.1 de este
 fichero habría que rehacerlo entero.
+
+D3. `next_business_day_date` es una fecha que aporta el llamador y el módulo no la valida: si llega
+igual o anterior al vencimiento, la fecha final sale sin trasladar o hacia atrás y la interfaz no
+tiene entrada para detectarlo. Es una precondición del contrato (ADR 003 §4.4), no un supuesto
+regulado, y por eso ningún escenario la ejercita.
