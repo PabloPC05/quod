@@ -39,8 +39,11 @@ declaration scope Test_W4IS03_Coder_Letras_No_Deducibles:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_W4IS03_Coder_Letras_No_Deducibles:
-  # Art. 15, letras a), b), c), d), f), k), l), m) y n): los gastos de todas ellas son no deducibles.
-  # 1.000,00 + 200,00 + 50,00 + 25,00 + 400,00 + 300,00 + 100,00 + 75,00 + 250,00 = 2.400,00.
+  # Art. 15, letras a), b), c), d), f), k), m) y n): los gastos de todas ellas son no deducibles.
+  # La letra i) no está en el enumerado ni en este caso: no declara no deducible el gasto entero sino
+  # el exceso sobre el mayor del millón de euros y del importe obligatorio del Estatuto, y se modela
+  # en `LisSeverancePaymentDeduction` (ADR 028 §7.1).
+  # 1.000,00 + 200,00 + 50,00 + 25,00 + 400,00 + 300,00 + 100,00 + 75,00 = 2.150,00.
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
       -- expense_amount: $1,000.00
@@ -129,22 +132,11 @@ scope Test_W4IS03_Coder_Letras_No_Deducibles:
       -- is_sales_promotion_expense: false
       -- is_correlated_with_income: false
       -- is_high_management_director_remuneration: false
-      -- prior_increase_in_taxable_base: $0.00 };
-    Lis_non_deductible_expenses.LisExpenseItem {
-      -- expense_amount: $250.00
-      -- expense_class: SeverancePayments
-      -- effective_transaction_proven: false
-      -- valid_economic_reasons_proven: false
-      -- is_customer_or_supplier_entertainment: false
-      -- is_customary_personnel_expense: false
-      -- is_sales_promotion_expense: false
-      -- is_correlated_with_income: false
-      -- is_high_management_director_remuneration: false
       -- prior_increase_in_taxable_base: $0.00 }]
   definition result.net_turnover_amount equals $100,000.00
   assertion result.deductible_expenses = $0.00
-  assertion result.non_deductible_expenses = $2,400.00
-  assertion (result.deductible_expenses + result.non_deductible_expenses) = $2,400.00
+  assertion result.non_deductible_expenses = $2,150.00
+  assertion (result.deductible_expenses + result.non_deductible_expenses) = $2,150.00
 ```
 
 ```catala

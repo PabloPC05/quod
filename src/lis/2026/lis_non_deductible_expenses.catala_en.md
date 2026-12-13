@@ -11,7 +11,7 @@
 - Todo el texto en español de este módulo es copia literal del BOE: no se resume ni se parafrasea
   (`AGENTS.md` §1.1). Las notas `<small>` de consolidación van como viñeta, sin la marca `>` del original, porque
   Catala lee cualquier `>` inicial como directiva de módulo.
-- Scopes: `LisNonDeductibleExpenses` (art. 15, letras a) a n), con el límite del 1 por 100 de la letra e),
+- Scopes: `LisNonDeductibleExpenses` (art. 15, letras a) a n) salvo la i), con el límite del 1 por 100 de la letra e),
   párrafo tercero) y `LisSeverancePaymentDeduction` (art. 15.i)).
 - Umbrales con test de frontera: `$0` (gasto sin importe y perceptor sin indemnización), `$1,000,000.00` (letra
   i), ordinal 1.º) y el 1 por 100 del importe neto de la cifra de negocios (letra e), párrafo tercero).
@@ -132,16 +132,22 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
    no deducible por la letra a), con independencia de ese hecho. La calificación de las cifras que publica el
    régimen de la LSC es, por tanto, de este módulo y no de `W4-LSC-05` (`LscDirectorRemunerationMaximum` y
    `LscExecutiveDirectorContract`, que solo publican los importes y los hechos).
-5. **Letra l): la disminución se deduce hasta el incremento previo integrado en la base.** «salvo que, con
-   carácter previo, se haya integrado en la base imponible, en su caso, un incremento de valor correspondiente a
-   valores homogéneos del mismo importe» deja dos lecturas: exigir la igualdad exacta de importes o admitir la
-   deducción hasta el importe ya integrado. Se aplica la segunda, que es la única que no pierde la parte del
-   incremento que el llamador sí declara (`prior_increase_in_taxable_base`), y queda anotada como duda abierta.
-6. **Letra i): umbral por perceptor en su propio scope.** El límite es «para cada perceptor» el mayor de 1 millón
-   de euros y la cuantía obligatoria del Estatuto, así que la entrada es la lista de importes satisfechos y el
-   cálculo es por elemento. El ordinal 2.º («el importe establecido con carácter obligatorio … sin que pueda
-   considerarse como tal la establecida en virtud de convenio, pacto o contrato», con la regla del despido
-   improcedente de los arts. 51 y 52.c) del Estatuto) no se transcribe: llega ya resuelto en
+5. **Letra l): la disminución se deduce hasta el incremento previo integrado en la base (ADR 028 §7.2).** «salvo
+   que, con carácter previo, se haya integrado en la base imponible, en su caso, un incremento de valor
+   correspondiente a valores homogéneos del mismo importe» admite dos lecturas: exigir la igualdad exacta de
+   importes o admitir la deducción hasta el importe ya integrado. El ADR 028 §7.2 fija la segunda —«el importe es
+   la magnitud que mide la excepción»—, de modo que el deducible es el mínimo entre la disminución y el
+   incremento previo: 200,00 euros integrados frente a 500,00 de disminución dan 200,00 deducibles y 300,00 no
+   deducibles.
+6. **Letra i): umbral por perceptor en su propio scope, y fuera del enumerado (ADR 028 §7.1).** La letra i) no
+   declara no deducible el gasto entero sino «que excedan, para cada perceptor, del mayor de los siguientes
+   importes», así que no hay constructor para ella en `LisNonDeductibleExpenseClass`: el reparto es una sola vez,
+   en `LisSeverancePaymentDeduction`, porque una indemnización de 250,00 euros con el Estatuto en 33.000,00 es
+   deducible entera y una clase que la declarara no deducible al 100 por 100 contaría el mismo euro dos veces. El
+   límite es el mayor de 1 millón de euros y la cuantía obligatoria del Estatuto, la entrada es la lista de
+   importes satisfechos y el cálculo es por elemento. El ordinal 2.º («el importe establecido con carácter
+   obligatorio … sin que pueda considerarse como tal la establecida en virtud de convenio, pacto o contrato», con
+   la regla del despido improcedente de los arts. 51 y 52.c) del Estatuto) no se transcribe: llega ya resuelto en
    `mandatory_employment_statute_amount`, porque ni el Estatuto ni su normativa están fijados en `sources/`.
 7. **Redondeo único del límite del 1 por 100 (ADR 003 §3.d.1 y §3.a).** El límite es un importe legal: se compone
    en `decimal` (1 por 100 × cifra de negocios) y se convierte a `money` una sola vez, con `$1.00 *`. Su
@@ -172,12 +178,15 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
 ## 4. El `scope` del ticket
 
 La `catala-metadata` congelada por el Planner para `docs/wave4_backlog/sociedades.json` (ticket `W4-IS-03`,
-huella `a5d5ee81744be5998603987588e4ade01ec6fae574b14e29eeb6f2f6c028b81f`) se reproduce aquí completa y sin
+huella `f936598d7af2e7cf15611dca89021ebcf9b2f98f1c73c232b9e8759b2ab36968`) se reproduce aquí completa y sin
 cambios:
 
 ```catala-metadata
 declaration enumeration LisNonDeductibleExpenseClass:
-  # Art. 15, letras a) a n): gastos que no tienen la consideración de fiscalmente deducibles.
+  # Art. 15, letras a) a n) salvo la i): gastos que no tienen la consideración de fiscalmente
+  # deducibles. La letra i) no declara un gasto íntegramente no deducible, sino el exceso sobre
+  # el mayor del millón de euros y del importe obligatorio del Estatuto, y se modela en
+  # `LisSeverancePaymentDeduction` (ADR 028 §7.1).
   -- OwnFundsRemuneration
   -- CorporateIncomeTaxAccounting
   -- FinesAndPenalties
@@ -186,7 +195,6 @@ declaration enumeration LisNonDeductibleExpenseClass:
   -- ActsContraryToLegalOrder
   -- TaxHavenServices
   -- IntragroupAcquisitionFinancingExpenses
-  -- SeverancePayments
   -- EquityImpairmentLosses
   -- FairValueDecreases
   -- DocumentedLegalActsDuty
@@ -203,6 +211,8 @@ declaration structure LisExpenseItem:
   data is_sales_promotion_expense content boolean
   data is_correlated_with_income content boolean
   data is_high_management_director_remuneration content boolean
+  # Art. 15.l): incremento de valor de valores homogéneos integrado con carácter previo en la
+  # base imponible; la disminución es deducible hasta ese importe (ADR 028 §7.2).
   data prior_increase_in_taxable_base content money
 
 declaration scope LisNonDeductibleExpenses:
@@ -246,7 +256,8 @@ Contrato de las entradas (`-- campo: valor`), que es lo que el llamador entrega 
   por el desempeño de funciones de alta dirección, u otras funciones derivadas de un contrato de carácter laboral
   con la entidad»), con la calificación del ADR 020 §7.
 - `prior_increase_in_taxable_base`: art. 15.l), «un incremento de valor correspondiente a valores homogéneos del
-  mismo importe» ya integrado en la base imponible en un período anterior.
+  mismo importe» ya integrado en la base imponible en un período anterior; la disminución de valor es deducible
+  **hasta ese importe**, y el resto no es deducible (ADR 028 §7.2).
 - `net_turnover_amount`: art. 15.e), párrafo tercero, «el importe neto de la cifra de negocios del período
   impositivo», determinado con arreglo a los apartados 2 y 3 del art. 101 de la LIS.
 - `severance_payment_for_each_recipient`: art. 15.i), las cantidades satisfechas «para cada perceptor», incluidas
@@ -282,7 +293,7 @@ scope LisNonDeductibleExpenses:
           to Money.max of $0, (expense.expense_amount)))),
       (customer_entertainment_limit)
 
-  # Art. 15, letras a) a n): el importe deducible de cada gasto del período según su clase y los hechos
+  # Art. 15, letras a) a n) salvo la i): el importe deducible de cada gasto del período según su clase y los hechos
   # que acompañan al ítem. Las atenciones a clientes o proveedores entran aquí por su importe íntegro
   # acotado en `$0`: el límite del 1 por 100 es del agregado y se aplica una sola vez en
   # `deductible_expenses` (decisión 8). Las cinco excepciones de la letra e) y las dos pruebas de las
