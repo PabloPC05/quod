@@ -67,7 +67,10 @@ declaration scope Test_Art4_1_Los_Dos_Hechos_Concurrentes:
 
 scope Test_Art4_1_Los_Dos_Hechos_Concurrentes:
   # Art. 4.1: la disminución acreditada por la Administración y el incremento patrimonial del
-  # cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25.
+  # cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25. La presunción
+  # existe, pero el apartado 1 no cuantifica la adquisición (`:136`): la base imponible se
+  # determina por el art. 9.1.b) como en cualquier otra donación, así que el importe presumido es
+  # `Absent` y no el valor transmitido del apartado 2 (`:138`; ADR 031 §2.1).
   definition result.recipient_is_physical_person equals true
   definition result.wealth_decrease_recorded_by_administration equals true
   definition result.related_party_wealth_increase_within_prescription equals true
@@ -78,7 +81,7 @@ scope Test_Art4_1_Los_Dos_Hechos_Concurrentes:
   assertion result.taxpayer_kind = DoneeOrFavouredParty
   assertion result.obligation_to_pay_tax = true
   assertion result.presumption_of_lucrative_transmission = true
-  assertion result.presumed_taxable_base = Present content $100,000
+  assertion result.presumed_taxable_base = Absent
   assertion result.presumption_duly_communicated = true
 
 #[test]
