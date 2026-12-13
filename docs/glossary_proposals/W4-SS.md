@@ -71,7 +71,7 @@ fragmento.
 | Incumplimiento de las obligaciones de seguridad y salud | `breaches_occupational_safety_obligations` | entrada, `boolean` | LGSS 146.3 |
 | Reiteración del incumplimiento | `repeated_breach` | entrada, `boolean` | LGSS 146.3 |
 | Ajuste aplicable a la tarifa de primas | `adjustment_rate` | interna, `decimal` | LGSS 146.3 |
-| Tipo de AT y EP ajustado | `adjusted_rate` | salida, `decimal` | LGSS 146.3 |
+| Tipo de AT y EP ajustado | `adjusted_rate` | salida, `decimal` (el **máximo** que permite el apartado; el concedido llega en `tariff_rate`) | LGSS 146.3 |
 
 ## Entradas y salidas (rendimientos computables del RETA, `Ss_reta_computable_income`)
 
@@ -83,6 +83,7 @@ fragmento.
 | Rendimiento neto previo en estimación objetiva | `objective_estimation_prior_net_income` | entrada, `money` | LGSS 308.1.c) regla 1.ª, párrafo cuarto |
 | Minoración del rendimiento neto previo de las actividades agrícolas, forestales y ganaderas | `agricultural_forestry_or_livestock_minimisation` | entrada, `money` | LGSS 308.1.c) regla 1.ª, párrafo cuarto |
 | La actividad es agrícola, forestal o ganadera | `agricultural_forestry_or_livestock_activity` | entrada, `boolean` | LGSS 308.1.c) regla 1.ª, párrafo cuarto |
+| El rendimiento lo imputa una entidad en atribución de rentas (suprime el incremento de las cuotas) | `income_imputed_by_entity_in_income_attribution` | entrada, `boolean` | LGSS 308.1.c) regla 1.ª, párrafo quinto |
 | Rendimiento computable en estimación objetiva | `objective_estimation_computable_income` | interna, `money` | LGSS 308.1.c) regla 1.ª |
 | Rendimiento computable de la actividad | `computable_income` | salida, `money` | LGSS 308.1.c) regla 1.ª |
 | Deducción por gastos genéricos aplicable | `generic_expense_deduction_rate` | interna, `decimal` | LGSS 308.1.c) regla 2.ª |
@@ -103,7 +104,7 @@ fragmento.
 | Base mínima de cotización del Régimen General (límite inferior del tramo 1 general) | `general_regime_minimum_contribution_base` | entrada, `money` | LGSS 308.1, párrafo cuarto |
 | Se aplica la tabla reducida | `reduced_table_applies` | salida, `boolean` | LGSS 308.1.a) regla 2.ª |
 | Tramo aplicable | `applicable_bracket` | salida, `SsRetaBracket` | LGSS 308.1.a) reglas 1.ª y 2.ª |
-| Base de cotización mensual elegida | `chosen_contribution_base` | entrada, `money` | LGSS 308.1.a) regla 1.ª |
+| Base de cotización mensual elegida | `chosen_contribution_base` | entrada, `money` (en los períodos de la regla 5.ª, la base que fija expresamente la Inspección, que ha de ser superior) | LGSS 308.1.a) reglas 1.ª y 5.ª |
 | Base mínima del grupo 7 del Régimen General | `general_regime_group_7_minimum_base` | entrada, `money` (parámetro del llamador) | LGSS 308.1.a) regla 4.ª |
 | Base mínima del tramo 1 de la tabla general | `first_general_table_bracket_minimum_base` | entrada, `money` (parámetro del llamador) | LGSS 308.1.a) regla 5.ª |
 | Autónomo de las letras b), e) o k) del art. 305.2 | `autonomous_worker_under_article_305_2_b_e_or_k` | entrada, `boolean` | LGSS 308.1.a) regla 4.ª |
