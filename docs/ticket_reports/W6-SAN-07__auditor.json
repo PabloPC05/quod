@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W6-SAN-07",
+  "role": "auditor",
+  "module": "Lgt_penalty_gradation_and_reductions",
+  "thresholds_verified": [
+    "10 %",
+    "20 %",
+    "25 %",
+    "50 %",
+    "75 %",
+    "5 puntos porcentuales",
+    "15 puntos porcentuales",
+    "25 puntos porcentuales",
+    "30 %",
+    "40 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "187",
+      "summary": "Texto legal literal: las 29 líneas del art. 187 (sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3698-3748) y las 20 del art. 188 (:3750-3782) aparecen íntegras y sin una sola alteración dentro de src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md, comprobadas línea a línea y no solo por el script. `check_legal_text.py --file` cierra con 51 párrafos revisados, 33 idénticos byte a byte y 0 avisos, y ninguna línea es de la redacción con efectos 2027: los porcentajes modelados son los del texto fijado de 2026 (65, 30 y 40 por ciento), no los anteriores a la Ley 11/2021.",
+      "adr": null
+    },
+    {
+      "article": "187",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es el `catala_metadata` de docs/wave6_backlog/lgt_sanciones.json y su SHA-256 es 3a266077acc00553112c5f3fa5e422bb0cba8c0558e97881f515b99632a0a38d, la huella que fija el fragmento (única diferencia: el salto de línea final del bloque, sin efecto en la declaración). Los once `input`, los cinco `internal` y los nueve `output` de los dos scopes están todos, con el mismo nombre, tipo y orden, y el `> Module` / `> Using` coincide con `module_header`.",
+      "adr": null
+    },
+    {
+      "article": "187.1.a)",
+      "summary": "Los tres incrementos de la comisión repetida son los del precepto: `repetition_increase` devuelve 0.05, 0.15 y 0.25 para `Minor`, `Serious` y `VerySerious`, y cero cuando no concurre la circunstancia, y `repetition_criterion_applies` exige los dos hechos del párrafo primero y del párrafo segundo («resolución firme en vía administrativa dentro de los cuatro años anteriores» y «de la misma naturaleza»). El plazo de cuatro años entra como booleano del llamador porque así lo congeló el Planner (`prior_sanction_within_four_years`), y el contrato del comentario lo dice.",
+      "adr": null
+    },
+    {
+      "article": "187.1.b) y 187.1.c)",
+      "summary": "Los dos cocientes se calculan y se comparan en `decimal`, nunca en `money`, así que ningún umbral se desplaza a céntimos (ADR 003 §3.a). No se acotan en `[0, 1]`: no son fracciones de reparto sino la incidencia de un importe sobre otro, y el propio texto admite valores por encima del 100 por ciento al fijar los tramos del 10 y del 75; es la misma convención que ya usa el módulo hermano ya fusionado Lgt_penalty_common_rules para `hidden_debt_share` (ADR 003 §3.e.2 se aplica a cuotas de titularidad y prorrateos, no a una incidencia medida).",
+      "adr": "003"
+    },
+    {
+      "article": "187.1.b)",
+      "summary": "Los cuatro tramos se cierran como los escribe el texto: `>` en el 10, el 25, el 50 y el 75 y `<=` en el 25, el 50 y el 75, de modo que el 10 por ciento exacto no incrementa y el 25, el 50 y el 75 exactos quedan en el tramo inferior (ADR 003 §1.1 y §1.2). La frontera del 20 por ciento de la letra c) usa `>` igualmente («más del 20 por ciento»), y su segunda rama —que la Administración no pueda conocer el importe— es una disyunción que basta por sí sola.",
+      "adr": "003"
+    },
+    {
+      "article": "187.1.b) y 187.1.c)",
+      "summary": "Cociente con denominador cero: los dos divisores del ticket (`total_amount_that_should_have_been_paid` y `operations_subject_to_invoicing_duty_amount`) están protegidos con `if … > $0` y publican `Absent`, no un `0.0` que afirmaría un perjuicio nulo (ADR 003 §3.e.4); el `Money.max of …, ($0.01)` que acompaña al divisor es inerte dentro de esa guarda, no un segundo criterio. `invoicing_increase` vale 0 porque la letra c) no fija puntos porcentuales, y el efecto del incumplimiento lo cuantifica el precepto tipificador.",
+      "adr": "003"
+    },
+    {
+      "article": "188.1 y 188.3",
+      "summary": "Redondeo: el módulo no tiene ningún `internal … content money`, y cada reducción es un solo producto sobre el importe del tramo, redondeado una vez al céntimo. El importe intermedio `amount_after_first_reduction` es un importe que la ley nombra —«el importe de la sanción que deba ingresarse … una vez aplicada, en su caso, la reducción por conformidad» y «el importe restante de dicha sanción» (art. 188.3 y 188.3.a)—, de modo que el redondeo intermedio no es un artefacto de cálculo sino el importe que el precepto manda calcular (ADR 003 §3.c.2), y además venía congelado en `money` por el Planner. Comprobado el alcance de la lectura: de los 95 casos, solo Test_Art188_1_Redondeo_Unico_Por_Tramo ($234.56 → $98.51) y Test_Art188_Sancion_Un_Centimo ($0.01 → $0.01) dependen de redondear por tramo; los cuatro casos del Oracle con céntimos están elegidos para que las dos lecturas coincidan.",
+      "adr": "003"
+    },
+    {
+      "article": "188.3",
+      "summary": "Sin atajos anti-conflicto: los bloques `catala` del módulo no contienen ni un `not` ni un `!=`, y la exclusión de la reducción por pronto pago en las actas con acuerdo («La reducción prevista en este apartado no será aplicable a las sanciones que procedan en los supuestos de actas con acuerdo») se modela con el par `label art_188_3_reduccion_por_pronto_pago` / `exception art_188_3_reduccion_por_pronto_pago` bajo `under condition agreement_with_tax_administration`, es decir excepción encadenada y no hermana (AGENTS.md §1.2 y ADR 003 §4.3). La excepción se ejecuta de verdad: con acta con acuerdo y pronto pago a la vez el porcentaje del apartado 3 sale 0 y el importe se queda en el de la reducción del 65 por ciento.",
+      "adr": null
+    },
+    {
+      "article": "187 y 188",
+      "summary": "Tests: 95 casos (45 del Coder y 50 del Oracle), todos con el atributo exacto `#[test]` dentro de un bloque ```catala y ejecutados de verdad por `clerk test` (95/95, ratio 100 %), de modo que no hay el «0 fallos sobre cero casos» de la red de seguridad. Reimplementadas las reglas de los arts. 187 y 188 en un modelo decimal independiente y contrastadas contra las 95 aserciones de los dos ficheros, el resultado es 0 discrepancias: los esperados del Oracle cuadran con el BOE y coinciden con los del Coder en todos los casos de entrada repetidos (0 contradicciones).",
+      "adr": null
+    },
+    {
+      "article": "187 y 188",
+      "summary": "Fronteras y clases de borde: los umbrales del 10, 20, 25, 50 y 75 por ciento llevan sus tres literales `u-0,01`/`u`/`u+0,01` en los dos ficheros, los incrementos de 5, 15 y 25 puntos y las reducciones del 30, 40 y 65 por ciento tienen su caso con el valor exacto y el cálculo escrito al lado, y `$0` se prueba en `$0.00` y en `$0.01`. `zero_divisor` se cubre con los dos divisores a cero y `negative_money` con base, importe afectado y sanción negativos; `check_boundaries.py` queda en verde (277/277 tickets con clases cubiertas).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Integración tras la fusión: el ticket tiene su fila en docs/COVERAGE.md:495, sus dos scopes están en docs/SYMBOLS_INDEX.md:7222 y :7229 con su fila de tabla, y la norma que cita el módulo (commit 7ad7cc62dd7292a0c49ec52c6a468db4306112ec) es la que fija sources/MANIFEST.json para LGT_58_2003. `check_repo.py` y `clerk typecheck` global (1m25s, «Typechecking successful!») quedan en verde.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "188.2 y 188.4",
+      "summary": "Fidelidad documental del extracto del Oracle: src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md:80 abre «### 0.2. Artículo 188» y reproduce el artículo hasta :89 («b) Un 30 por ciento en los supuestos de conformidad.»), pero salta en :91 al «3\\.» de sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3770 sin marca de elisión, de modo que se omiten el apartado 2 (sources :3757-3762, «El importe de la reducción practicada conforme a lo dispuesto en el apartado anterior se exigirá sin más requisito que la notificación al interesado») y el apartado 4 (sources :3774-3776), mientras el art. 187 sí se reproduce entero en §0.1. No cambia ningún resultado ni afecta a la implementación —el párrafo siguiente del propio Oracle declara que esos dos apartados quedan fuera del contrato, `check_legal_text.py` no revisa `tests/` por diseño y el módulo es byte a byte literal—, pero el extracto no es la transcripción completa que su encabezado sugiere: para cerrarlo basta con añadir los dos apartados o una marca de omisión explícita.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de `verify-scope`: 4a0528e0e8fa2ad5621b7de5df5e32b8f3c5f9b0)",
+      "status": "ok",
+      "duration_seconds": 0.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.42
+    },
+    {
+      "command": "python3 - <<'PY' (comparación línea a línea de las 49 líneas de los arts. 187 y 188 de sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3698-3748 y :3750-3782 contra el módulo y contra el extracto del Oracle, y comparación byte a byte del bloque `catala-metadata` con la spec congelada y su SHA-256)",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.67
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.93
+    },
+    {
+      "command": "python3 - <<'PY' (modelo decimal independiente de los arts. 187 y 188 contra las 95 aserciones de los dos ficheros de tests: 0 discrepancias; cruce Coder/Oracle por tupla de entradas: 0 contradicciones; búsqueda de `not`, `!=` y de atributos `#[test]` no canónicos)",
+      "status": "ok",
+      "duration_seconds": 0.06
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_gradation_and_reductions.catala_en.md src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.99
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 85.19
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.46
+    }
+  ]
+}
