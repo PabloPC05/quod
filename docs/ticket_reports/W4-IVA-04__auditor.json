@@ -1,0 +1,145 @@
+{
+  "ticket_id": "W4-IVA-04",
+  "role": "auditor",
+  "module": "Iva_tax_rate",
+  "thresholds_verified": [
+    "$0",
+    "21 %",
+    "10 %",
+    "4 %",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "90.uno",
+      "summary": "El tipo general se publica como la fracción `21%` (0,21) y nunca se convierte a `money`: un tipo no es un importe legal.",
+      "adr": "003"
+    },
+    {
+      "article": "91.uno, 91.dos y 91.cuatro",
+      "summary": "Los tipos del 10, 4 y 0 por ciento se publican como las fracciones `10%`, `4%` y `0%` sobre la enumeración congelada `IvaTaxRateClass`; las listas de bienes y servicios del art. 91 no se enumeran porque son criterios cualitativos que entran calificados por el llamador.",
+      "adr": "014"
+    },
+    {
+      "article": "90.dos",
+      "summary": "`accrual_date` entra en la interfaz de `IvaTaxRate` y de `IvaTaxAmount` porque «El tipo impositivo aplicable a cada operación será el vigente en el momento del devengo», y el módulo no la compara con ninguna fecha porque ninguna de las modificaciones del art. 91 con efectos 1 de diciembre de 2026 toca un porcentaje.",
+      "adr": "014"
+    },
+    {
+      "article": "90 y 91",
+      "summary": "La cuota devengada es un único producto `$1.00 * (vat_rate * (decimal of taxable_base))`: el tipo y la base se componen en `decimal` y hay un solo redondeo al céntimo, sin ningún `internal … content money` entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "90 y 91",
+      "summary": "La cuota no se acota a `$0`: los arts. 90 y 91 no lo mandan y la cuota devengada no es una deducción, así que una base fuera de dominio devuelve una cuota del mismo signo y el error de quien llama se ve.",
+      "adr": "003"
+    },
+    {
+      "article": "90.uno y 91 con los arts. 4, 7 y 20 a 25",
+      "summary": "`tax_rate_applies` es cierto solo para `SubjectAndNotExempt`: en las operaciones exentas del art. 20 y en las no sujetas del art. 7 no hay tipo que exigir y la cuota devengada es cero, que es lo que publican los tres scopes para esas dos clases.",
+      "adr": null
+    },
+    {
+      "article": "90.uno y 91",
+      "summary": "`applicable_rate_class` publica siempre la clase que declaró el llamador aunque el tipo no se aplique, y `applicable_tax_rate` devuelve `0%` en ese caso: la clase describe el bien o el servicio y su ausencia de gravamen es un hecho distinto. La spec congelada no fija qué publica un tipo que no se aplica y el reparto elegido está documentado en el módulo y fijado por los tests.",
+      "adr": null
+    },
+    {
+      "article": "91.tres",
+      "summary": "El apartado tres no añade tipo propio: extiende el 10 y el 4 por ciento a las ejecuciones de obra con resultado inmediato de los bienes de los apartados uno.1 y dos.1, y la clase del bien resultante la declara el llamador.",
+      "adr": null
+    },
+    {
+      "article": "90.tres",
+      "summary": "Las reimportaciones y las operaciones asimiladas a las importaciones aplican el tipo que hubiera correspondido a la operación subyacente, que es exactamente la clase que declara el llamador; el apartado no fija ningún porcentaje propio que modelar.",
+      "adr": null
+    },
+    {
+      "article": "91.cuatro",
+      "summary": "El 0 por ciento de las entregas en concepto de donativos es un tipo y no una exención: la operación está sujeta y no exenta y su cuota devengada es cero. La condición de entidad del art. 2 de la Ley 49/2002 y los fines de interés general de su art. 3 entran calificados y el módulo no los comprueba.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo es byte a byte la congelada por el Planner (`docs/wave4_backlog/iva_nucleo.json`, sha256 01632e13c0c55c3d8d6eabcb897a3c340260fbe0a2dc4a2514aeb36a9336047c): un solo bloque, sin sub-scopes, con los mismos `input`, `output` e `internal` y el mismo tipo en cada campo.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "No hay dos reglas que concurran sobre una salida: las tres consecuencias del primer scope y el tipo son funciones totales de enumeraciones cerradas, de modo que no procede `label`/`exception` ni condición negativa alguna; `check_legal_text.py` no da ningún aviso de `not`.",
+      "adr": null
+    },
+    {
+      "article": "90 y 91",
+      "summary": "El módulo publica solo la cuota devengada y no calcula la resta del art. 99.uno ni ningún saldo: esa magnitud es la que recibe el ticket de la liquidación, que es el reparto que fija el ADR 014 §7.",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "90 y 91 (los dos scopes con `accrual_date`)",
+      "summary": "`clerk typecheck` avisa en `src/iva/2026/iva_tax_rate.catala_en.md:339` y `:350` de que `accrual_date` «does not contribute to computing any of scope … outputs». No cambia ningún resultado —el art. 90.dos no tiene nada que comparar porque el art. 91 no mueve ningún porcentaje dentro de 2026— y el campo es obligatorio por la spec congelada, pero el aviso saldrá en cada compilación del proyecto. Cerrarlo pide una decisión del Planner sobre la spec (quitarlo de la interfaz o declarar la tabla de tipos por período), no una corrección del Coder: usar la fecha exigiría inventar una entrada en vigor que `sources/` no fija.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.uno",
+      "summary": "El comentario de `src/iva/2026/iva_tax_rate.catala_en.md:359-362` cita el art. 4.uno como «Estarán sujetas al impuesto las entregas de bienes y prestaciones de servicios … en el desarrollo de su actividad empresarial o profesional» y cierra la cita con `»` sin marca de elisión, omitiendo el final del párrafo del BOE: «, incluso si se efectúan en favor de los propios socios, asociados, miembros o partícipes de las entidades que las realicen» (`sources/liva_37_1992/2026/BOE-A-1992-28740.md:325`). Las palabras copiadas son literales y en orden; lo que falta es el `[...]` que el resto de `src/` usa en las citas recortadas (`filing_obligation_and_modelo100.catala_en.md:439`, `imputed_income.catala_en.md:652`). Es un defecto de la cita de un comentario, no del texto legal transcrito —que está byte a byte— y no altera ningún resultado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "90 y 91 (citas del ADR 014 en el fichero del Oracle)",
+      "summary": "Las referencias al ADR 014 de `src/iva/tests/test_iva_tax_rate_oracle.catala_en.md` apuntan a apartados que no dicen lo que se les atribuye: en `:646` y `:654` la decisión de que las clases del art. 91 entran del llamador se cita como «ADR 014 §2», cuando es el §3 (§2 es el redondeo de la prorrata del art. 104); y en `:261` el reparto de las tres notas del art. 91 con efectos 1 de diciembre de 2026 se cita como «ADR 014 §3», cuando es el §1, que además duplica el número 6.º del apartado dos como «dos.1.6.º». Ningún valor esperado depende de la cita, pero quien lea el fichero para reconstruir la deducción no encuentra el apartado que se le promete.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_tax_rate.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.91
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.07
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/iva/tests/test_iva_tax_rate.catala_en.md src/iva/tests/test_iva_tax_rate_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 121.65
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-04 --role auditor --base 9a0662b117a30df2451d2a062aab06308e4019da",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 - (difflib: párrafos del módulo, líneas 3703-3932, contra sources/liva_37_1992/2026/BOE-A-1992-28740.md:3703-3932, descontando la sangría)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "sha256 de la `catala-metadata` del módulo contra `catala_metadata_sha256` de docs/wave4_backlog/iva_nucleo.json",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
