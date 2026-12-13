@@ -8,14 +8,31 @@ procede de ninguna ejecución del módulo (`AGENTS.md` §5.2). No se ha leído e
 sus tests: si un caso falla, el hallazgo es que el módulo o la spec congelada están mal, y se escala
 con el cierre JSON del ticket, no se ajusta el caso.
 
-Texto fijado: `sources/lirpf_35_2006/2026/BOE-A-2007-6820.md` (BOE-A-2007-6820, commit
-`d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d`) [RIRPF_439_2007], artículos 75.2.a) (líneas 2225-2229),
-75.3.g) (líneas 2267-2275) y 100 (líneas 3156-3160); y
-`sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md` (BOE-A-2006-20764,
-commit `42269705b9fe77b1a0287b361335ad251c6f0702`) [RIRPF_439_2007_PRE2027_A], artículo 101.8 LIRPF
-(líneas 3854-3856). La interfaz que se prueba es la `catala-metadata` congelada por el Planner en
-`docs/wave4_backlog/pagos_a_cuenta.json`, con huella
-`65ec7da7f855116fc9e7fb96d43a2c632dbb7488ba8c3080b2d79b9b6227541d`.
+Texto fijado:
+
+- `sources/lirpf_35_2006/2026/BOE-A-2007-6820.md` (BOE-A-2007-6820, commit
+  `d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d`, SHA-256
+  `475b41ff1678c27a334e833ac2afcb607addb961c059aa5b2d6eb177bd3b48d6`) [RIRPF_439_2007], artículos
+  75.2.a) (líneas 2225-2229), 75.3.g) (líneas 2267-2275) y 100 (líneas 3156-3160).
+- `sources/lirpf_35_2006/2026/pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md` (BOE-A-2007-6820,
+  commit `42269705b9fe77b1a0287b361335ad251c6f0702`, SHA-256
+  `331c1a61a17efb2813807b8a288ce7a2583ca0ad7e900906ee1108742be84be4`) [RIRPF_439_2007_PRE2027_A],
+  artículo 100 en su redacción pre2027 (líneas 3148-3152), idéntica a la del fichero principal: se
+  cita para contrastar que el precepto no contiene cláusula de no negatividad en ninguna de las dos
+  redacciones.
+- `sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md` (BOE-A-2006-20764,
+  commit `dd330ae0614f9cf0baed9f67923437b00efbd706`, SHA-256
+  `f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2`) [LIRPF_35_2006_PRE2027_A],
+  artículo 101.8 LIRPF (líneas 3854-3856), que es el `source_lines` `tipo_y_reduccion_lirpf_101_8`
+  del ticket.
+
+Las tres citas se componen con la ruta, el `boe_id`, el commit y el SHA-256 de la propia instantánea
+de `sources/MANIFEST.json` (ADR 028 §4.2 y §4.3): el fichero `pre2027` del RIRPF es `BOE-A-2007-6820`
+con commit `42269705b9fe…`, y el del art. 101.8 es el `pre2027` de la LIRPF, `BOE-A-2006-20764` con
+commit `dd330ae0614f…`.
+
+La interfaz que se prueba es la `catala-metadata` congelada por el Planner, con huella
+`8b8093d0f1b3daaba81847eec5e0edeb55f20c4f7bb71b5c5fcde919599cfbb2`.
 
 ## 0. Texto de los artículos (cita literal)
 
@@ -70,32 +87,41 @@ Este porcentaje se reducirá en un 60 por ciento cuando el inmueble esté situad
    el backlog reparte el trabajo con `Withholdings.FixedWithholdings` (W1-18), donde
    `UrbanPropertyLease` fija el 19 % y su reducción del 60 % en Ceuta y Melilla. Este módulo **no
    reconstruye** ni el 19 % ni el 60 %: aplica el tipo que recibe. Por eso los casos del §3 fijan el
-   valor exacto de los dos umbrales porcentuales del backlog con literales `19%` y `7.6%`
+   valor exacto de los dos umbrales porcentuales del backlog con los literales `19%` y `7.6%`
    (= 19 % × 40 %, el tipo del art. 100, párrafo segundo, y del art. 101.8 LIRPF).
-2. **Redondeo único** (ADR 003 §3.d y `rounding_notes` del ticket): el importe es **un solo**
-   producto `money × decimal` con una única conversión al céntimo. Ningún caso encadena dos
-   operaciones sobre `money`, así que la única elección que discrimina es redondear contra truncar,
-   y el caso del §3.2 la separa (234,5683 → 234,57 redondeando, 234,56 truncando).
+2. **Redondeo único** (ADR 003 §3.d): el importe es **un solo** producto `money × decimal` con una
+   única conversión al céntimo. Ningún caso encadena dos operaciones sobre `money`, así que la única
+   elección que discrimina es redondear contra truncar, y los casos del §3.2 y del §7.2 la separan
+   (234,5683 → 234,57 redondeando, 234,56 truncando; y en negativo, −234,5664 → −234,57 frente a
+   −234,56).
 3. **Desigualdades** (ADR 003 §1.1):
    - «no superen los 900 euros anuales» → `<= $900.00`: **$900.00 queda dentro de la exclusión**
-     (§4.2) y $900.01 ya no (§4.3). El backlog fija la misma lectura en sus `rounding_notes`.
+     (§4.2) y $900.01 ya no (§4.3), contrato que el backlog fija en sus `rounding_notes`.
    - «no hubiese resultado cuota cero» y «no superen» son condiciones de hecho del pagador que llegan
      como booleanos (`landlord_activity_under_group_861_with_non_zero_quota`,
      `dwelling_leased_by_company_for_its_employees`); el módulo no los recalcula.
-4. **Las tres exclusiones del art. 75.3.g) no se jerarquizan.** La letra g) enumera tres supuestos
-   del mismo rango («en los siguientes supuestos») y admite que concurran; la ley no dice que uno
-   prevalezca sobre otro, y la consecuencia es idéntica en los tres (no hay obligación de retener).
-   Los casos del §6 prueban cada supuesto aislado y las concurrencias de dos y de tres, todas con el
-   mismo resultado: `retention_required = false` y `withholding_amount = $0.00` (ADR 003 §4.3).
-5. **Sin escala, sin listas y sin divisores.** El artículo es un único producto con dos condiciones
+4. **El signo se conserva: el art. 100 no acota la base en `$0`.** El precepto es una sola frase y no
+   contiene cláusula de no negatividad —el contraste con el art. 85.1 RIRPF, único sitio donde el
+   Reglamento escribe «sin que pueda resultar negativa», lo prueba—, así que la base es la suma de los
+   conceptos satisfechos **con su signo** y el importe es su producto por el tipo (ADR 028 §0.2 y
+   §4.1). El §7.2 fija el caso negativo completo: base `-$1,234.56` e importe `-$234.57`.
+5. **La exclusión del art. 75.3.g) deja base e importe en `$0.00`.** Los tres supuestos de la letra g)
+   suprimen la obligación de retener, y con ella el importe; la base publicada tampoco subsiste
+   (ADR 028, indicaciones al Oracle del ticket). Se afirma `withholding_base = $0.00` en **todos** los
+   casos excluidos, no solo el importe.
+6. **Las tres exclusiones del art. 75.3.g) no se jerarquizan.** La letra g) enumera tres supuestos del
+   mismo rango («en los siguientes supuestos») y admite que concurran; la ley no dice que uno
+   prevalezca sobre otro, y la consecuencia es idéntica en los tres (no hay obligación de retener). Los
+   casos del §6 prueban cada supuesto aislado y las concurrencias de dos y de tres, todas con el mismo
+   resultado: `retention_required = false`, `withholding_base = $0.00` y `withholding_amount = $0.00`
+   (ADR 003 §4.3). No hay, por tanto, ninguna cadena de `label`/`exception` que el texto haga
+   prevalecer sobre otra: la letra g) es una sola condición positiva frente a la regla general del
+   art. 100.
+7. **Sin escala, sin listas y sin divisores.** El artículo es un único producto con tres condiciones
    de hecho: no hay tramos que probar en sus límites (esa comprobación es de los tickets de escala
-   estatal y autonómica) ni listas en la interfaz (`empty_and_singleton_list` no la declara el
-   ticket) ni un divisor (`zero_divisor_fields` está vacío en el backlog). La única clase de entrada
-   declarada es `negative_money`, y se prueba en el §7.
-6. **Dato fuera de dominio** (ADR 003 §4.4): un importe negativo no es un supuesto regulado. Donde la
-   consecuencia aritmética es unívoca (una comparación `money` con `money`, §7.1) se afirma; donde el
-   texto no dice qué resultado daría (el importe de una retención negativa, §7.2) **no se afirma nada
-   y la duda se abre en el cierre JSON**, en vez de inventar un valor.
+   estatal y autonómica, y el art. 100 no tiene columna «cuota íntegra») ni listas en la interfaz
+   (`empty_and_singleton_list` no la declara el ticket) ni un divisor (`zero_divisor_fields` está
+   vacío en el backlog). La única clase de entrada declarada es `negative_money`, y se prueba en el §7.
 
 ## 2. Aritmética con la que se fijan los importes
 
@@ -108,9 +134,10 @@ Con `withholding_rate = 19% = 0,19` y base `B`:
 | $2,345.67 | 445,6773 | $445.68 |
 | $3,000.00 | 570,0000 | $570.00 |
 | $2,000.00 | 380,0000 | $380.00 |
-| $500.00 | 95,0000 | $95.00 |
 | $0.01 | 0,0019 | $0.00 |
 | $0.00 | 0 | $0.00 |
+| -$1,234.56 | -234,5664 | -$234.57 |
+| -$1,500.00 | -285,0000 | -$285.00 |
 
 Con `withholding_rate = 7.6% = 0,076` (19 % reducido en el 60 %: 19 % × 40 %):
 
@@ -126,7 +153,7 @@ modo de redondeo: es el punto `u + 0.01` del umbral `$0` del §5.
 
 `retention_required = true` en los cinco casos de esta sección: no concurre ninguno de los supuestos
 del art. 75.3.g) (rentas del arrendatario muy por encima de 900 euros anuales, ni empresa con
-vivienda para empleados, ni actividad del grupo 861).
+vivienda para empleados, ni actividad del grupo 861 con cuota no cero).
 
 ### 3.1 Base `$1,500.00` al 19 %
 
@@ -198,7 +225,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Art100_Base_2345_67:
 
 El art. 100, párrafo segundo, y el art. 101.8 LIRPF: «Este porcentaje se reducirá en el 60 por
 ciento». 19 % × (1 − 0,60) = 19 % × 0,40 = **7,6 %**, y 1.000,00 × 0,076 = **76,00**. El tipo llega
-ya reducido del llamador: el módulo no lo rebaja otra vez.
+ya reducido del llamador: un módulo que lo rebajara otra vez daría 1.000,00 × 0,19 × 0,40 = 30,40.
 
 ```catala
 #[test]
@@ -214,13 +241,14 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Art100_Ceuta_Melilla_1000:
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   assertion result.retention_required = true
   assertion result.withholding_base = $1,000.00
-  # 1.000,00 × 0,076 = 76,00
+  # 1.000,00 × 0,076 = 76,00 (rebajar otra vez daría 30,40)
   assertion result.withholding_amount = $76.00
 ```
 
 ### 3.5 Ceuta o Melilla al 7,6 % con base `$1,234.57`
 
-1.234,57 × 0,076 = 93,82732 → **93,83** (truncar daría 93,82).
+1.234,57 × 0,076 = 93,82732 → **93,83** (truncar daría 93,82; rebajar otra vez el tipo daría
+37,53).
 
 ```catala
 #[test]
@@ -245,11 +273,11 @@ Base `$3,000.00` y tipo del 19 % en los tres casos; lo único que cambia es la r
 por el arrendatario al mismo arrendador. «No superen los 900 euros anuales» es `<= $900.00`
 (ADR 003 §1.1), así que el umbral exacto está **dentro** de la exclusión.
 
-| `annual_rent_paid_by_tenant_to_same_landlord` | ¿Excluido? | `retention_required` | `withholding_amount` |
-| ---: | :--- | :--- | ---: |
-| $899.99 | sí (u − 0.01) | `false` | $0.00 |
-| $900.00 | sí (u) | `false` | $0.00 |
-| $900.01 | no (u + 0.01) | `true` | $570.00 |
+| `annual_rent_paid_by_tenant_to_same_landlord` | ¿Excluido? | `retention_required` | `withholding_base` | `withholding_amount` |
+| ---: | :--- | :--- | ---: | ---: |
+| $899.99 | sí (u − 0.01) | `false` | $0.00 | $0.00 |
+| $900.00 | sí (u) | `false` | $0.00 | $0.00 |
+| $900.01 | no (u + 0.01) | `true` | $3,000.00 | $570.00 |
 
 ```catala
 #[test]
@@ -264,6 +292,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Art753g_2_Rent_899_99:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $899.99
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 ```catala
@@ -280,6 +309,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Art753g_2_Rent_900:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $900.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 ```catala
@@ -391,6 +421,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Art753g_1_Company_Dwelling:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $12,000.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 ```catala
@@ -407,6 +438,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Art753g_3_Group_861_Quota:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $12,000.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals true
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 ```catala
@@ -422,6 +454,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Exclusions_1_And_2_Concur:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $900.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 ```catala
@@ -437,6 +470,7 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Exclusions_2_And_3_Concur:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $900.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals true
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 ```catala
@@ -452,10 +486,11 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Exclusions_All_Three_Concur:
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $900.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals true
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 
-## 7. Evidencia `negative_money` — un importe negativo literal
+## 7. Evidencia `negative_money` — importes negativos literales
 
 ### 7.1 Renta anual negativa: la comparación del art. 75.3.g).2.º es numérica
 
@@ -476,30 +511,62 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Annual_Rent:
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   # -1.234,56 <= 900,00 → opera el supuesto 2.º del art. 75.3.g)
   assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
   assertion result.withholding_amount = $0.00
 ```
 
-### 7.2 Base negativa: la sujeción no depende del signo y el importe no se afirma
+### 7.2 Base negativa: el art. 100 no acota y el signo se conserva
 
-`lease_consideration_excluding_vat = -$1,500.00` con una renta anual muy por encima del umbral: los
-tres supuestos del art. 75.3.g) quedan fuera y la renta sigue sujeta (art. 75.2.a), «independientemente
-de su calificación»). **Del importe no se afirma nada**: ni el art. 100 ni la spec congelada dicen
-qué retención resulta de una base negativa, y un importe negativo no tiene encaje como pago a cuenta.
-La duda queda abierta en el cierre JSON del ticket (severidad media) en lugar de inventar el valor.
+`lease_consideration_excluding_vat = -$1,234.56` con una renta anual muy por encima del umbral: los
+tres supuestos del art. 75.3.g) quedan fuera y la renta sigue sujeta (art. 75.2.a),
+«independientemente de su calificación»). El art. 100 es una sola frase —«será el resultado de
+aplicar el porcentaje del 19 por ciento sobre todos los conceptos que se satisfagan al arrendador»— y
+no contiene cláusula de no negatividad, a diferencia del art. 85.1 RIRPF («sin que pueda resultar
+negativa»): la base es **-$1,234.56** y el importe **-$234.57** (−234,5664 redondeado al céntimo más
+próximo; truncar hacia cero daría −234,56). Es lo que ADR 028 §4.1 decide y lo que el llamador
+necesita ver cuando el arrendatario ha satisfecho de más.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Base:
+declaration scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Consideration:
   output result scope Pf_urban_lease_withholding.PfUrbanLeaseWithholding
 
-scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Base:
-  definition result.lease_consideration_excluding_vat equals -$1,500.00
+scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Consideration:
+  definition result.lease_consideration_excluding_vat equals -$1,234.56
   definition result.withholding_rate equals 19%
   definition result.dwelling_leased_by_company_for_its_employees equals false
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $18,000.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
   # Ninguna exclusión del art. 75.3.g) opera: la renta está sujeta.
   assertion result.retention_required = true
+  # El art. 100 no acota: la base es la suma de los conceptos satisfechos con su signo.
+  assertion result.withholding_base = -$1,234.56
+  # -1.234,56 × 0,19 = -234,5664 → -234,57
+  assertion result.withholding_amount = -$234.57
+```
+
+### 7.3 Base negativa con la exclusión del art. 75.3.g).2.º operando
+
+La exclusión y la base negativa a la vez: la letra g) suprime la obligación de retener y deja base e
+importe en cero, cualquiera que sea el signo del importe satisfecho (ADR 028 §4.1). Un módulo que
+aplicara primero el tipo y luego la exclusión publicaría −234,57; uno que acotara la base en `$0`
+daría el mismo `$0.00` que aquí se espera, pero por el motivo equivocado.
+
+```catala
+#[test]
+declaration scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Base_Excluded:
+  output result scope Pf_urban_lease_withholding.PfUrbanLeaseWithholding
+
+scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Base_Excluded:
+  definition result.lease_consideration_excluding_vat equals -$1,234.56
+  definition result.withholding_rate equals 19%
+  definition result.dwelling_leased_by_company_for_its_employees equals false
+  # 900,00 no supera el umbral: opera el supuesto 2.º del art. 75.3.g).
+  definition result.annual_rent_paid_by_tenant_to_same_landlord equals $900.00
+  definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
+  assertion result.retention_required = false
+  assertion result.withholding_base = $0.00
+  assertion result.withholding_amount = $0.00
 ```
 
 ## 8. Resumen de la cobertura
@@ -508,9 +575,10 @@ scope Test_Oracle_PfUrbanLeaseWithholding_Negative_Base:
 | :--- | :--- |
 | Art. 100 RIRPF y art. 101.8 LIRPF — tipo del 19 % | §3.1, §3.2, §3.3 |
 | Art. 100, párrafo segundo — reducción del 60 % (tipo 7,6 %) | §3.4, §3.5 |
-| Art. 75.3.g).2.º — umbral `$900.00` en `u − 0.01`, `u` y `u + 0.01` | §4 |
-| Umbral `$0` en `$0.00` y `$0.01` | §5 |
-| Art. 75.3.g).1.º y 3.º, y concurrencia de los tres supuestos | §6 |
-| Clase `negative_money` | §7.1 (literal negativo en una comparación) y §7.2 (literal negativo en la base) |
-| Escala del impuesto | no aplica: el art. 100 es un único producto, sin tramos |
+| Art. 75.3.g).2.º — umbral `$900.00` en `u − 0.01`, `u` y `u + 0.01` | §4.1, §4.2, §4.3 |
+| Umbral `$0` en `$0.00` y `$0.01` | §5.1, §5.2 |
+| Art. 75.3.g).1.º y 3.º, y concurrencia de los tres supuestos | §6.1 a §6.6 |
+| Clase `negative_money` | §7.1 (renta anual), §7.2 (base), §7.3 (base negativa excluida) |
+| Base e importe negativos sin acotar (ADR 028 §4.1) | §7.2 |
+| Escala del impuesto | no aplica: el art. 100 es un único producto, sin tramos ni columna «cuota íntegra» |
 | Clases `zero_divisor`, `empty_and_singleton_list` y `boundary_dates` | no declaradas por el ticket: el scope no divide, ni recibe listas, ni fechas |
