@@ -11,7 +11,11 @@ con el cierre JSON, no se ajusta el caso.
 Texto fijado: `sources/lsc_1_2010/2026/BOE-A-2010-10544.md` (BOE-A-2010-10544, commit
 71d07b76177e89a689b272407a8a08ec108cd77c) [LSC_1_2010]. La interfaz que se prueba es la
 `catala-metadata` congelada en `docs/wave4_backlog/lsc.json`, con huella
-`9f42eb13f494415d4b9d4d2b6dd9e6c34c777b88fc29f8ca6be83cc928f9609a`.
+`ffaee9e695e02cb017e1030100b61bca7d939251f252bb3a79eab7d42833674f` (la que fija el recongelado
+de `ADR 030 §8.6`; la huella anterior, `9f42eb13…f9609a`, solo cambiaba el comentario del alcance
+del art. 219). Las dos lecturas que el árbitro fijó para este ticket son `ADR 030 §6.2` (el exceso
+del art. 219 es aritmético) y `ADR 030 §6.3` (el suelo `$0` de la cadena del art. 218.3 recae sobre
+la detracción y no sobre el remanente).
 
 ## 0. Convenciones que fijan los valores esperados
 
@@ -30,10 +34,14 @@ Texto fijado: `sources/lsc_1_2010/2026/BOE-A-2010-10544.md` (BOE-A-2010-10544, c
   beneficios líquidos» del art. 218.3 después de cubrir las atenciones de las dos reservas y de
   haber reconocido el dividendo preferente. Por eso la spec lo declara `content money` y cada resta
   es exacta al céntimo entre importes ya redondeados (ADR 003 §3.c.2).
-- **Suelo `$0` en cada sumando de la deducción por separado** (ADR 003 §4.1). El beneficio
-  disponible para la participación no puede ser negativo: si las reservas y el dividendo preferente
-  agotan o superan los beneficios líquidos, el disponible es `$0.00` y la participación `$0.00`, pero
-  el dividendo preferente conserva su importe porque es un derecho ya reconocido a los accionistas.
+- **El suelo `$0` de la cadena del art. 218.3 recae sobre la detracción, no sobre el remanente**
+  (ADR 030 §6.3). `profit_available_for_sharing` —«los beneficios líquidos» menos las dos
+  atenciones y el dividendo preferente— **conserva su signo**, porque es un importe que la ley
+  nombra y el precepto no lo declara no negativo; lo que el art. 218.3 prohíbe es detraer una
+  participación negativa, y por eso el suelo se aplica al final, sobre `profit_sharing_amount`. Con
+  un remanente de `−$0.01` y un porcentaje del `10 %` la detracción sería `−$0.001`, que el suelo
+  deja en `$0.00`; el remanente publicado sigue siendo `−$0.01`. El dividendo preferente conserva
+  su importe en todo caso, porque es un derecho ya reconocido a los accionistas.
 - **Un beneficio negativo conserva su signo hasta el suelo** (ADR 023 §2): `distributable_profit`
   negativo entra con signo negativo y el resultado cae en `$0.00` por el suelo, no por un valor
   absoluto.
@@ -296,10 +304,13 @@ estatutos hayan establecido». La cadena, con un solo redondeo por importe legal
    cuatro por ciento … **o el tipo más alto** que los estatutos hayan establecido».
 2. `priority_dividend_amount = nominal_share_value × priority_dividend_percentage` (un producto,
    redondeado al céntimo).
-3. `profit_available_for_sharing = max($0, distributable_profit − legal_reserve_endowment −
-   statutory_reserve_endowment − priority_dividend_amount)` (suelo `$0`).
-4. `profit_sharing_amount = profit_available_for_sharing × percentage_applicable` (un producto,
-   redondeado al céntimo, con suelo `$0`).
+3. `profit_available_for_sharing = distributable_profit − legal_reserve_endowment −
+   statutory_reserve_endowment − priority_dividend_amount`, **sin suelo**: el remanente conserva su
+   signo cuando las atenciones y el dividendo agotan o superan los beneficios líquidos, porque el
+   art. 218.3 nombra ese importe y no lo declara no negativo (ADR 030 §6.3).
+4. `profit_sharing_amount = max($0, profit_available_for_sharing × percentage_applicable)` (un
+   producto redondeado al céntimo y **el suelo `$0` sobre la detracción**): lo que el precepto
+   prohíbe es detraer una participación negativa, no que el remanente sea negativo (ADR 030 §6.3).
 
 ### 3.2 El umbral del cuatro por ciento en su frontera: `3 %`, `4 %` y `5 %`
 
@@ -555,7 +566,11 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Ten_Cents_Distributable_Profit:
   assertion result.priority_dividend_amount = $0.00
 ```
 
-### 3.5 El suelo `$0` cuando las reservas y el dividendo agotan el beneficio
+### 3.5 El suelo `$0` cuando las reservas y el dividendo agotan o superan el beneficio
+
+El remanente del paso 3 se publica con su signo y el suelo recae sobre la participación detraída
+(ADR 030 §6.3): en los casos con remanente negativo la participación esperada es `$0.00` por el
+suelo de la detracción, no porque el remanente se haya recortado antes de operar.
 
 ```catala
 #[test]
@@ -659,7 +674,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Available_Negative_One_Cent:
   definition result.statutory_preferential_dividend_percentage equals 0.00
   # El dividendo del art. 218.3 se reconoce íntegro: es anterior a la participación.
   assertion result.priority_dividend_amount = $2,000.00
-  # $16,999.99 − $10,000.00 − $5,000.00 − $2,000.00 = −$0.01, que cae al suelo $0 (ADR 003 §4.1).
+  # $16,999.99 − $10,000.00 − $5,000.00 − $2,000.00 = −$0.01 de remanente, con su signo (ADR 030
+  # §6.3); la detracción sería −$0.01 × 10% = −$0.001, que el suelo $0 deja en $0.00.
   assertion result.profit_sharing_amount = $0.00
 ```
 
@@ -685,14 +701,17 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Reserves_Exceed_Profit:
   definition result.statutory_preferential_dividend_percentage equals 4%
   # $50,000.00 × 4% = $2,000.00, reconocido a los accionistas antes de la participación.
   assertion result.priority_dividend_amount = $2,000.00
-  # $10,000.00 − $8,000.00 − $4,000.00 − $2,000.00 = −$4,000.00, que cae al suelo $0.
+  # $10,000.00 − $8,000.00 − $4,000.00 − $2,000.00 = −$4,000.00 de remanente, con su signo
+  # (ADR 030 §6.3); la detracción sería −$4,000.00 × 10% = −$400.00, que el suelo $0 deja en $0.00.
   assertion result.profit_sharing_amount = $0.00
 ```
 
 ### 3.6 Beneficio negativo (clase `negative_money`)
 
-Un beneficio líquido negativo no es una base de participación: el importe conserva su signo hasta el
-suelo `$0` (ADR 023 §2), nunca se convierte en un valor absoluto.
+Un beneficio líquido negativo no es una base de participación, pero el importe **conserva su signo**
+hasta la operación (ADR 023 §2 y ADR 030 §6.3): nunca se convierte en un valor absoluto ni se acota
+el remanente. El suelo `$0` recae sobre la detracción, que es lo que el art. 218.3 no permite que
+sea negativa.
 
 ```catala
 #[test]
@@ -714,7 +733,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Negative_Distributable_Profit:
   definition result.statutory_reserve_endowment equals $0.00
   definition result.nominal_share_value equals $0.00
   definition result.statutory_preferential_dividend_percentage equals 0.00
-  # -$1,000.00 × 10% = -$100.00, que el suelo deja en $0.00 (ADR 003 §4.1 y ADR 023 §2).
+  # −$1,000.00 × 10% = −$100.00: la detracción conserva el signo del beneficio y el suelo $0 de la
+  # participación la deja en $0.00 (ADR 030 §6.3 y ADR 023 §2).
   assertion result.profit_sharing_amount = $0.00
   # En la limitada no hay dividendo preferente del art. 218.3.
   assertion result.priority_dividend_amount = $0.00
@@ -743,7 +763,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Negative_Distributable_Profit:
   # $50,000.00 × 4% = $2,000.00: el dividendo es un derecho reconocido y no depende del signo
   # del beneficio del ejercicio.
   assertion result.priority_dividend_amount = $2,000.00
-  # -$1,000.00 − $0.00 − $0.00 − $2,000.00 = −$3,000.00, que cae al suelo $0.
+  # -$1,000.00 − $0.00 − $0.00 − $2,000.00 = −$3,000.00 de remanente, con su signo (ADR 030 §6.3);
+  # la detracción sería −$3,000.00 × 10% = −$300.00, que el suelo $0 deja en $0.00.
   assertion result.profit_sharing_amount = $0.00
 ```
 
@@ -834,6 +855,14 @@ El art. 219.1 acumula dos requisitos —«deberá preverse expresamente en los e
 su aplicación requerirá un acuerdo de la junta general»—, de modo que el sistema solo es aplicable
 si concurren los dos. El art. 219.2 añade el contenido del acuerdo, del que este módulo solo toma
 «el número máximo de acciones que se podrán asignar en cada ejercicio» frente a las asignadas.
+
+**El exceso es aritmético y la aplicabilidad se publica aparte** (ADR 030 §6.2). El único número que
+el precepto nombra es el máximo acordado, así que
+`shares_exceeding_agreement = max(shares_assigned_in_the_year − maximum_shares_agreed, 0)` **en los
+dos regímenes**: asignar menos que el máximo no es excederlo, y la falta de previsión estatutaria o
+de acuerdo no inventa un exceso —el art. 219 no dice qué ocurre si se aplica el sistema sin ellas, y
+una consecuencia que el texto no prevé no se deduce de su silencio (ADR 003 §1.2.6)—. Ese hecho se
+publica en `share_based_remuneration_applicable`.
 
 ```catala
 #[test]
@@ -989,6 +1018,98 @@ scope Test_Lsc_Share_Based_Remuneration_Neither_Requirement:
   assertion result.shares_exceeding_agreement = 0
 ```
 
+### 4.1 El caso discriminante del ADR 030 §6.2: el sistema no aplicable no inventa un exceso
+
+Los escenarios de §4 que hasta aquí publicaban `0` de exceso con el sistema no aplicable llevaban
+**cero** acciones asignadas, así que no distinguían la lectura aritmética de la lectura que cuenta
+todas las asignadas como exceso. Los cuatro casos siguientes sí discriminan: dos con el sistema no
+aplicable y acciones asignadas **por debajo** del máximo (exceso `0`, que es lo que la lectura
+aritmética predice y la otra lectura no), y dos con acciones asignadas **por encima** del máximo
+(exceso `200`, que se publica igual con el sistema aplicable y sin él).
+
+```catala
+#[test]
+declaration scope Test_Lsc_Share_Based_Remuneration_Not_Provided_In_Bylaws_Fifty_Shares:
+  output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
+
+scope Test_Lsc_Share_Based_Remuneration_Not_Provided_In_Bylaws_Fifty_Shares:
+  # share_based_remuneration_set_in_bylaws: false — los estatutos no prevén el sistema (art. 219.1).
+  # general_meeting_agreement: true — la junta general sí acordó su aplicación.
+  # maximum_shares_agreed: 1,000 — número máximo por ejercicio del acuerdo (art. 219.2).
+  # shares_assigned_in_the_year: 50 — cincuenta acciones asignadas, muy por debajo del máximo.
+  definition result.share_based_remuneration_set_in_bylaws equals false
+  definition result.general_meeting_agreement equals true
+  definition result.maximum_shares_agreed equals 1000
+  definition result.shares_assigned_in_the_year equals 50
+  # «deberá preverse expresamente en los estatutos sociales»: falta un requisito del art. 219.1.
+  assertion result.share_based_remuneration_applicable = false
+  # 50 − 1,000 = −950, que el suelo 0 deja en 0: la falta de previsión estatutaria no convierte en
+  # exceso las 50 acciones asignadas (ADR 030 §6.2).
+  assertion result.shares_exceeding_agreement = 0
+```
+
+```catala
+#[test]
+declaration scope Test_Lsc_Share_Based_Remuneration_Two_Hundred_Above_Agreed_Maximum:
+  output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
+
+scope Test_Lsc_Share_Based_Remuneration_Two_Hundred_Above_Agreed_Maximum:
+  # share_based_remuneration_set_in_bylaws: true — previsión estatutaria (art. 219.1).
+  # general_meeting_agreement: true — acuerdo de la junta general (art. 219.1).
+  # maximum_shares_agreed: 1,000 — número máximo por ejercicio (art. 219.2).
+  # shares_assigned_in_the_year: 1,200 — doscientas acciones por encima del máximo.
+  definition result.share_based_remuneration_set_in_bylaws equals true
+  definition result.general_meeting_agreement equals true
+  definition result.maximum_shares_agreed equals 1000
+  definition result.shares_assigned_in_the_year equals 1200
+  # Los dos requisitos concurren: el sistema es aplicable.
+  assertion result.share_based_remuneration_applicable = true
+  # 1,200 − 1,000 = 200 acciones fuera del número máximo del art. 219.2.
+  assertion result.shares_exceeding_agreement = 200
+```
+
+```catala
+#[test]
+declaration scope Test_Lsc_Share_Based_Remuneration_Without_Agreement_One_Hundred_Shares:
+  output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
+
+scope Test_Lsc_Share_Based_Remuneration_Without_Agreement_One_Hundred_Shares:
+  # share_based_remuneration_set_in_bylaws: true — previsión estatutaria.
+  # general_meeting_agreement: false — «su aplicación requerirá un acuerdo de la junta general».
+  # maximum_shares_agreed: 1,000 — número máximo que consta en el acuerdo (art. 219.2).
+  # shares_assigned_in_the_year: 100 — cien acciones asignadas, por debajo del máximo.
+  definition result.share_based_remuneration_set_in_bylaws equals true
+  definition result.general_meeting_agreement equals false
+  definition result.maximum_shares_agreed equals 1000
+  definition result.shares_assigned_in_the_year equals 100
+  # Sin acuerdo de la junta el sistema no es aplicable (art. 219.1).
+  assertion result.share_based_remuneration_applicable = false
+  # 100 − 1,000 = −900, que el suelo 0 deja en 0: sin acuerdo no hay exceso que publicar
+  # (ADR 030 §6.2).
+  assertion result.shares_exceeding_agreement = 0
+```
+
+```catala
+#[test]
+declaration scope Test_Lsc_Share_Based_Remuneration_Without_Agreement_Above_Maximum:
+  output result scope Lsc_profit_sharing_remuneration.LscShareBasedDirectorRemuneration
+
+scope Test_Lsc_Share_Based_Remuneration_Without_Agreement_Above_Maximum:
+  # share_based_remuneration_set_in_bylaws: true — previsión estatutaria.
+  # general_meeting_agreement: false — falta el acuerdo de la junta (art. 219.1).
+  # maximum_shares_agreed: 1,000 — el número máximo del art. 219.2 (ADR 030 §6.2, fila 3 de su
+  # tabla: el máximo consta aunque falte el acuerdo).
+  # shares_assigned_in_the_year: 1,200 — doscientas acciones por encima del máximo.
+  definition result.share_based_remuneration_set_in_bylaws equals true
+  definition result.general_meeting_agreement equals false
+  definition result.maximum_shares_agreed equals 1000
+  definition result.shares_assigned_in_the_year equals 1200
+  # Sin acuerdo no es aplicable, pero el exceso se mide igualmente contra el máximo acordado.
+  assertion result.share_based_remuneration_applicable = false
+  # 1,200 − 1,000 = 200: el exceso es aritmético en los dos regímenes (ADR 030 §6.2).
+  assertion result.shares_exceeding_agreement = 200
+```
+
 ## 5. Cobertura de los umbrales y de las clases de borde del ticket
 
 | Umbral del backlog | Fronteras probadas | Casos |
@@ -996,6 +1117,16 @@ scope Test_Lsc_Share_Based_Remuneration_Neither_Requirement:
 | `10 %` (art. 218.2) | `9.99 %`, `10 %` y `10.01 %` de máximo estatutario en la limitada, más `20 %` | §2.2 |
 | `4 %` (art. 218.3) | `3 %`, `4 %`, `5 %` y `6 %` de tipo estatutario, en la anónima | §3.2 |
 | `$0` | `$0.00` y `$0.01` de beneficio repartible, y `$0.00`/`$0.01`/`$0.50` de disponible | §3.4 y §3.5 |
+
+El art. 219.2 no fija un umbral en dinero —su máximo es un número de acciones, `content integer`—,
+así que el ticket no lo declara en `boundary_thresholds`; se prueba igualmente en su frontera entera
+con `999`, `1,000` y `1,001` acciones asignadas contra un máximo de `1,000` (§4), más el máximo `0`
+(§4) y el exceso de `200` del caso discriminante de ADR 030 §6.2 (§4.1).
+
+`shares_exceeding_agreement` se prueba en los dos regímenes de aplicabilidad (§4.1): si la lectura
+del módulo contara como exceso todas las acciones asignadas cuando el sistema no es aplicable, los
+esperados `0` de los casos con `50` y `100` acciones asignadas fallarían, que es exactamente el
+hallazgo que fijó ADR 030 §6.2.
 
 La única clase de entrada declarada por el ticket es `negative_money`, y se acredita con dos
 importes negativos literales (`-$1,000.00` de beneficio en la limitada y en la anónima, §3.6), con
