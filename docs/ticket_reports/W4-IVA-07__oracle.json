@@ -12,7 +12,7 @@
   "decisions": [
     {
       "article": "97.uno y 97.dos",
-      "summary": "Treinta y tres escenarios en src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md, deducidos a mano. El derecho se ejerce si el documento cumple los requisitos del 97.dos, primer inciso, o si se rectifica y el período está abierto: deduction_exercisable = document_meets_legal_and_regulatory_requirements or (document_is_rectified and deduction_period_is_open). Casos: 2.1 (conforme, reclamado $800.00 bajo la cuota de $1,000.00 → $800.00), 2.3 (defectuoso sin rectificar → falso; rectificado con período abierto → verdadero; rectificado con el plazo del art. 100 agotado → falso).",
+      "summary": "Treinta y cuatro escenarios en src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md, deducidos a mano desde el BOE fijado y la catala-metadata congelada. El derecho se ejerce si el documento cumple los requisitos del 97.dos, primer inciso, o si se rectifica y el período está abierto: deduction_exercisable = document_meets_legal_and_regulatory_requirements or (document_is_rectified and deduction_period_is_open). Casos: 2.1 (conforme, reclamado $800.00 bajo la cuota de $1,000.00 → $800.00), 2.3 (defectuoso sin rectificar → falso; rectificado con período abierto → verdadero; rectificado con el plazo del art. 100 agotado → falso).",
       "adr": null
     },
     {
@@ -31,24 +31,34 @@
       "adr": "022"
     },
     {
+      "article": "97.cuatro y 97.tres",
+      "summary": "Caso añadido en el reintento: la porción del 97.cuatro es un techo y no una cuota a deducir. Con cuota $2,000.00, porción 0.50 y reclamado $500.00 el techo es $1,000.00 pero min($500.00, $1,000.00) = $500.00: los tres casos anteriores de la serie tenían el reclamado por encima o igual al techo, así que ninguno distinguía «deducible = techo» de «deducible = min(reclamado, techo)».",
+      "adr": "022"
+    },
+    {
       "article": "97.cuatro",
       "summary": "La porción es una fracción que prorratea y se acota en [0, 1] (ADR 003 §3.e.2): 1.5 → techo $2,000.00 × 1 = $2,000.00 y min($5,000.00, $2,000.00) = $2,000.00 (sin acotar serían $3,000.00, por encima del 97.tres); 0.0 → techo $0.00; -0.5 → $0.00, valor que no depende de si se acota la fracción o se aplica el suelo $0 de la deducción.",
       "adr": "003"
     },
     {
       "article": "97.dos",
-      "summary": "ADR 022 §3.3: un documento que cumple todos los requisitos se deduce sin leer deduction_period_is_open; el caso C4 (conforme con el período cerrado) deduce $1,000.00 sobre una cuota de $1,000.00.",
+      "summary": "ADR 022 §3.3: un documento que cumple todos los requisitos se deduce sin leer deduction_period_is_open; el caso C4 (conforme con el período cerrado) deduce $1,000.00 sobre una cuota de $1,000.00. El reintento asevera además el cruce de los dos incisos —documento conforme y a la vez rectificativo, con el período cerrado— por la lectura amplia del §3.3, que hasta ahora se dejaba sin valor esperado: deduction_exercisable = true y min($1,000.00, $1,000.00) = $1,000.00.",
       "adr": "022"
     },
     {
       "article": "97.uno a 97.cuatro",
-      "summary": "Los cinco documentos justificativos del 97.uno (números 1.º a 5.º) se prueban uno a uno con cuota $500.00 y reclamado $500.00 → $500.00: la enumeración no cambia el requisito, que es el del 97.dos. La constancia en la declaración-liquidación del art. 164.uno.6.º y los requisitos del Reglamento de facturación y del art. 226 de la Directiva entran plegados en document_meets_legal_and_regulatory_requirements (ADR 022 §3.4).",
+      "summary": "Los cinco documentos justificativos del 97.uno (números 1.º a 5.º) se prueban uno a uno con cuota y reclamado de $500.00 → $500.00: la enumeración no cambia el requisito, que es el del 97.dos. La constancia en la declaración-liquidación del art. 164.uno.6.º y los requisitos del Reglamento de facturación y del art. 226 de la Directiva entran plegados en document_meets_legal_and_regulatory_requirements (ADR 022 §3.4).",
       "adr": "022"
     },
     {
       "article": "97.tres y 97.cuatro, importes negativos",
       "summary": "Clase negative_money con suelo $0 del ADR 003 §4.1: reclamado -$500.00 contra cuota $1,000.00 → min = -$500.00 → $0.00; cuota consignada -$1,000.00 contra reclamado $500.00 → min = -$1,000.00 → $0.00. Una deducción en cuota nunca es negativa.",
       "adr": "003"
+    },
+    {
+      "article": "97.uno, 97.dos y 97.tres: importe cuando no hay derecho",
+      "summary": "Recálculo del reintento. Los tres casos sin derecho (documento defectuoso no rectificado, rectificado con el período cerrado y adquisición en común con documentación defectuosa) aseveraban $0.00 en deductible_amount; era mi error. El ADR 022 §3.1 fija la fórmula del scope sin condicionarla al derecho —limit_of_the_deductible_quota = cuota × porción acotada, deductible_amount = Money.min (reclamado, techo)— y el art. 97.dos no se opone: el derecho se publica en deduction_exercisable, que en esos tres casos es falso. Valores corregidos, calculados a mano: min($1,000.00, $1,000.00) = $1,000.00 en el defectuoso sin rectificar; min($1,000.00, $1,000.00) = $1,000.00 en el rectificado con plazo agotado; y en el de adquisición en común, techo $2,000.00 × 0.50 = $1,000.00 y min($1,000.00, $1,000.00) = $1,000.00.",
+      "adr": "022"
     },
     {
       "article": "98.uno y 98.tres a 98.cinco",
@@ -64,24 +74,19 @@
       "article": "97.cuatro",
       "summary": "El internal limit_of_the_deductible_quota no se asevera porque un test de Catala no puede leer los internos del scope; el techo se prueba por deductible_amount con parejas de cuota, porción y reclamado cuyo Money.min distingue la lectura del ADR 022 §3.1 de sus vecinas.",
       "adr": "022"
-    },
-    {
-      "article": "97.dos",
-      "summary": "El importe deducible sin derecho se asevera en $0.00 (casos 2.7, 2.9 y 2.20): el 97.uno solo permite ejercitar la deducción a quien está en posesión del documento justificativo y el 97.dos dice que el documento defectuoso no rectificado «no justificará el derecho a la deducción». Queda como duda D-2 porque la fórmula congelada enuncia el importe sin condicionarlo al derecho.",
-      "adr": null
     }
   ],
   "open_doubts": [
     {
       "article": "97.dos",
-      "summary": "Documento que cumple todos los requisitos y que además es rectificativo, con el período cerrado. El primer inciso del 97.dos hace deducible el documento conforme y el segundo limita al período la cuota cuyo ejercicio se justifique mediante documento rectificativo, de modo que el BOE no resuelve el cruce: el contrato congelado dice que deduction_period_is_open «solo se lee cuando document_is_rectified» (lectura restrictiva, no deduce) y el ADR 022 §3.3 dice que un documento conforme deduce sin leer la entrada (lectura amplia). El caso Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The_Period queda montado y sin valor esperado. Se cierra con una nota en el ADR 022 sin ADR nuevo.",
-      "severity": "media",
+      "summary": "Cruce de los dos incisos del 97.dos para un documento que cumple todos los requisitos y que además es rectificativo con el período cerrado. El BOE no dice cuál prevalece; el ADR 022 §3.3 lo cierra por la lectura amplia («para un documento que cumple todos los requisitos, el derecho se ejerce sin leer esa entrada») y el caso Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The_Period asevera ahora deduction_exercisable = true, mientras que el comentario congelado del scope dice que deduction_period_is_open «solo se lee cuando document_is_rectified», que sugiere lo contrario. Queda anotado por si el Planner quiere escribir la precedencia en el contrato; el ADR ya la decide y no hace falta uno nuevo.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "97.uno y 97.dos",
-      "summary": "La spec congelada fija deductible_amount = Money.min (requested_deduction_amount, limit_of_the_deductible_quota) sin condición (ADR 022 §3.1), mientras que el 97.dos dice que el documento defectuoso no rectificado «no justificará el derecho a la deducción»: leída al pie de la letra, la fórmula devolvería un importe positivo sin derecho a deducir. El Oracle asevera la lectura legal ($0.00) en los casos 2.7, 2.9 y 2.20 y deja el hallazgo aquí: falta que el ADR 022 diga si el importe se condiciona a deduction_exercisable, y si el módulo devuelve el Money.min en esos casos el desacuerdo es de la spec, no del test.",
-      "severity": "media",
+      "article": "97.uno, 97.dos y 97.tres",
+      "summary": "El contrato fija deductible_amount = Money.min (requested_deduction_amount, limit_of_the_deductible_quota) sin condicionarlo al derecho (ADR 022 §3.1), mientras que el 97.uno solo permite ejercitar la deducción a quien está en posesión del documento justificativo y el 97.dos dice que el documento defectuoso no rectificado «no justificará el derecho a la deducción». El Oracle asevera la fórmula del techo tal como está congelada y publica el derecho en deduction_exercisable (falso en los tres casos sin derecho), de modo que la composición no deja deducir nada; queda la duda de contrato por si el ADR 022 prefiere condicionar el importe y devolver $0.00 en esos casos. Es duda de cuantía del contrato, no del texto legal, así que no exige ADR para fusionar.",
+      "severity": "baja",
       "needs_adr": false
     }
   ],
@@ -92,17 +97,12 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck iva_2026'",
+      "command": "control negativo del typecheck: se comprobó en la entrega anterior que clerk typecheck no compila los ficheros de tests (una aserción sobre un campo inexistente lo dejaba en verde), por lo que además se corrieron los 34 escenarios con el intérprete",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "control negativo: se inyecta 'assertion result.total_nonsense_field = $800.00' en el fichero de tests, 'clerk typecheck' global e 'clerk typecheck iva_2026' siguen en verde (el typecheck del proyecto no compila los ficheros de tests) y 'clerk test --backend interpret src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md' falla con «Variable total_nonsense_field is not a declared output»; inyección revertida",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md' — solo como prueba de que los 33 escenarios compilan contra la catala-metadata congelada; las 33 aserciones fallan por construcción («no applicable rule to define this variable», el esqueleto del módulo aún no tiene reglas), no por el fichero del Oracle, y no se usa como criterio de entrega",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md' — diagnóstico de coherencia, no criterio de entrega: los 34 escenarios dan «no applicable rule to define this variable» (src/iva/2026/iva_deduction_requirements.catala_en.md no tiene ninguna regla todavía: el esqueleto no se ha implementado en esta rama) y ninguna aserción se evalúa en falso",
       "status": "ok",
       "duration_seconds": null
     },
@@ -114,10 +114,10 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.01
+      "duration_seconds": 0.6
     },
     {
-      "command": "python3 -c 'boundary_points(\"$0\") contra el fichero del Oracle' (0 y 1 céntimo presentes, negative_money y boundary_dates presentes en los bloques ```catala)",
+      "command": "grep -n '^>' src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md — solo la línea 1 es una directiva ('> Using Iva_deduction_requirements')",
       "status": "ok",
       "duration_seconds": null
     }

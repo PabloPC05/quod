@@ -143,12 +143,14 @@ caducidad es del ticket `W4-IVA-08`.
 
    El producto se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1 y §3.d).
    La porción es una fracción que prorratea y se acota en `[0, 1]` (ADR 003 §3.e.2).
-4. **Sin derecho no hay cuantía (art. 97.uno y 97.dos).** «Sólo podrán ejercitar el derecho a la
-   deducción los empresarios o profesionales que estén en posesión del documento justificativo» y los
-   documentos defectuosos «no justificarán el derecho»: cuando `deduction_exercisable` es falso, el
-   importe deducible del período es `$0.00`, y no el `Money.min` de §1.3. La spec congelada enuncia la
-   fórmula del importe sin condicionarla al derecho (ADR 022 §3.1), así que esta lectura se contrasta en
-   los casos 2.7, 2.9 y 2.20 y queda como duda D-2 de §6.
+4. **Sin derecho no se ejercita la deducción (art. 97.uno y 97.dos).** «Sólo podrán ejercitar el
+   derecho a la deducción los empresarios o profesionales que estén en posesión del documento
+   justificativo» y los documentos defectuosos «no justificarán el derecho»: `deduction_exercisable` es
+   falso. El importe de la deducción es, en cambio, el techo del 97.tres tal como lo fija el ADR 022
+   §3.1, `Money.min of requested_deduction_amount, limit_of_the_deductible_quota`, sin condicionarlo al
+   derecho: la fórmula mide la cuantía admisible del 97.tres y el derecho se publica aparte. Los casos
+   sin derecho (§2.3 y §2.4) aseveran por eso las dos cosas a la vez, derecho falso y techo calculado,
+   y el llamador que compone ambos no deduce nada. Queda anotado como duda D-2 de §6.
 5. **Suelo `$0` de la deducción (ADR 003 §4.1).** Toda deducción en cuota es una minoración y su importe
    nunca es negativo: un importe reclamado negativo o una cuota consignada negativa devuelven `$0.00`,
    no un importe negativo.
@@ -295,8 +297,10 @@ declaration scope Test_Oracle_IVA_W4IVA07_97_Defective_Document_Not_Rectified:
 
 scope Test_Oracle_IVA_W4IVA07_97_Defective_Document_Not_Rectified:
   # 97.dos, primer inciso: el documento defectuoso «no justificará el derecho a la deducción, salvo que
-  # se produzca la correspondiente rectificación». Sin rectificar no hay derecho, y sin derecho no hay
-  # cuantía: $0.00 (duda D-2 de §6 sobre la fórmula incondicionada del ADR 022 §3.1).
+  # se produzca la correspondiente rectificación», de modo que el derecho no se ejercita. La cuantía del
+  # 97.tres se publica con la fórmula que fija el ADR 022 §3.1, que no la condiciona al derecho:
+  # min($1,000.00, $1,000.00) = $1,000.00. Es el llamador quien no deduce ese importe porque
+  # deduction_exercisable es falso (duda D-2 de §6).
   definition result.supporting_document_class equals OriginalInvoice
   definition result.document_meets_legal_and_regulatory_requirements equals false
   definition result.document_is_rectified equals false
@@ -306,7 +310,7 @@ scope Test_Oracle_IVA_W4IVA07_97_Defective_Document_Not_Rectified:
   definition result.share_of_base_and_quota_stated_in_invoice equals 1.0
   definition result.deduction_period_is_open equals true
   assertion result.deduction_exercisable = false
-  assertion result.deductible_amount = $0.00
+  assertion result.deductible_amount = $1,000.00
 ```
 
 ```catala
@@ -338,7 +342,8 @@ scope Test_Oracle_IVA_W4IVA07_97_Defective_Document_Rectified_Period_Closed:
   # 97.dos, segundo inciso: la cuota justificada con documento rectificativo «sólo podrá efectuarse
   # en el período impositivo en el que el empresario o profesional reciba dicho documento o en los
   # siguientes, siempre que no haya transcurrido el plazo al que hace referencia el artículo 100».
-  # Con el plazo agotado no hay derecho y la cuantía es $0.00.
+  # Con el plazo agotado no hay derecho; la cuantía del 97.tres sigue la fórmula incondicionada del
+  # ADR 022 §3.1: min($1,000.00, $1,000.00) = $1,000.00.
   definition result.supporting_document_class equals OriginalInvoice
   definition result.document_meets_legal_and_regulatory_requirements equals false
   definition result.document_is_rectified equals true
@@ -348,7 +353,7 @@ scope Test_Oracle_IVA_W4IVA07_97_Defective_Document_Rectified_Period_Closed:
   definition result.share_of_base_and_quota_stated_in_invoice equals 1.0
   definition result.deduction_period_is_open equals false
   assertion result.deduction_exercisable = false
-  assertion result.deductible_amount = $0.00
+  assertion result.deductible_amount = $1,000.00
 ```
 
 ```catala
@@ -378,11 +383,13 @@ declaration scope Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The
   output result scope Iva_deduction_requirements.IvaDeductionFormalRequirements
 
 scope Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The_Period:
-  # Combinación contradictoria: un documento que ya cumple todos los requisitos y que además es
-  # rectificativo, con el período cerrado. El primer inciso del 97.dos deduce (no hay defecto que
-  # rectificar) y el segundo solo admite la cuota rectificada dentro del período; la spec congelada
-  # dice que deduction_period_is_open «solo se lee cuando document_is_rectified», que da la lectura
-  # contraria. Es la duda D-1 de §6 y no se inventa valor esperado: se deja la entrada montada.
+  # Cruce de los dos incisos del 97.dos: el documento ya cumple todos los requisitos y además es
+  # rectificativo, con el período cerrado. El primer inciso deduce porque no hay defecto que rectificar
+  # y el segundo solo admite la cuota rectificada dentro del período. Lo resuelve el ADR 022 §3.3: el
+  # plazo «condiciona únicamente la cuota cuyo ejercicio se justifica mediante un documento
+  # rectificativo», y para un documento que cumple todos los requisitos el derecho «se ejerce sin leer
+  # esa entrada», de modo que la entrada se lee en falso y el derecho se ejercita igualmente:
+  # min($1,000.00, $1,000.00) = $1,000.00. La lectura estricta —no deducir— se anota en D-1 de §6.
   definition result.supporting_document_class equals OriginalInvoice
   definition result.document_meets_legal_and_regulatory_requirements equals true
   definition result.document_is_rectified equals true
@@ -391,6 +398,8 @@ scope Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The_Period:
   definition result.goods_acquired_in_common_by_several_persons equals false
   definition result.share_of_base_and_quota_stated_in_invoice equals 1.0
   definition result.deduction_period_is_open equals false
+  assertion result.deduction_exercisable = true
+  assertion result.deductible_amount = $1,000.00
 ```
 
 ### 2.4 Art. 97.cuatro: la porción de la cuota repercutida a cada adquirente
@@ -414,6 +423,29 @@ scope Test_Oracle_IVA_W4IVA07_97_Common_Half_Share_Keeps_The_Requested_Amount:
   definition result.deduction_period_is_open equals false
   assertion result.deduction_exercisable = true
   assertion result.deductible_amount = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IVA_W4IVA07_97_Common_Half_Share_With_A_Smaller_Request:
+  output result scope Iva_deduction_requirements.IvaDeductionFormalRequirements
+
+scope Test_Oracle_IVA_W4IVA07_97_Common_Half_Share_With_A_Smaller_Request:
+  # La porción del 97.cuatro es un techo y no una cuota a deducir: con la misma cuota de $2,000.00 y
+  # la misma porción del 50 por 100, el techo es $2,000.00 × 0.50 = $1,000.00, pero el sujeto pasivo
+  # solo reclama $500.00 y el 97.tres no autoriza a deducir más de lo repercutido y pretendido:
+  # min($500.00, $1,000.00) = $500.00. La lectura que tomara la porción como importe deducible daría
+  # $1,000.00 y estaría deduciendo una cuota que nadie ha soportado.
+  definition result.supporting_document_class equals OriginalInvoice
+  definition result.document_meets_legal_and_regulatory_requirements equals true
+  definition result.document_is_rectified equals false
+  definition result.quota_expressly_and_separately_stated equals $2,000.00
+  definition result.requested_deduction_amount equals $500.00
+  definition result.goods_acquired_in_common_by_several_persons equals true
+  definition result.share_of_base_and_quota_stated_in_invoice equals 0.50
+  definition result.deduction_period_is_open equals false
+  assertion result.deduction_exercisable = true
+  assertion result.deductible_amount = $500.00
 ```
 
 ```catala
@@ -527,7 +559,9 @@ declaration scope Test_Oracle_IVA_W4IVA07_97_Common_With_Defective_Documentation
 scope Test_Oracle_IVA_W4IVA07_97_Common_With_Defective_Documentation:
   # 97.cuatro exige que la porción se consigne «en forma distinta y separada» en el original y en
   # cada duplicado; el incumplimiento de ese requisito documental llega plegado en
-  # document_meets_legal_and_regulatory_requirements (ADR 022 §3.4). Sin él no hay derecho: $0.00.
+  # document_meets_legal_and_regulatory_requirements (ADR 022 §3.4), de modo que el derecho no se
+  # ejercita. La cuantía del techo sigue la fórmula del ADR 022 §3.1, incondicionada:
+  # $2,000.00 × 0.50 = $1,000.00 y min($1,000.00, $1,000.00) = $1,000.00.
   definition result.supporting_document_class equals OriginalInvoice
   definition result.document_meets_legal_and_regulatory_requirements equals false
   definition result.document_is_rectified equals false
@@ -537,7 +571,7 @@ scope Test_Oracle_IVA_W4IVA07_97_Common_With_Defective_Documentation:
   definition result.share_of_base_and_quota_stated_in_invoice equals 0.50
   definition result.deduction_period_is_open equals true
   assertion result.deduction_exercisable = false
-  assertion result.deductible_amount = $0.00
+  assertion result.deductible_amount = $1,000.00
 ```
 
 ### 2.5 Importes negativos (clase `negative_money`): suelo `$0` del ADR 003 §4.1
@@ -846,26 +880,35 @@ Clases de entrada del ticket:
   `|2026-11-30|` y `|2026-12-31|` (fines de mes) y `|2024-02-29|` (29 de febrero de un año bisiesto)
   en los ocho escenarios del §3.
 
+Las clases `zero_divisor` y `empty_and_singleton_list` no se declaran en este ticket porque el contrato
+no tiene ningún divisor ni ninguna entrada de tipo lista: el reparto del 97.cuatro entra como una
+fracción `decimal` ya calculada (`share_of_base_and_quota_stated_in_invoice`), y `$0` en esa entrada es
+la evidencia del divisor cero que aquí existe —el caso `Common_Share_Zero`— sin que el módulo tenga que
+dividir por ella.
+
 ## 5. Casos con el valor esperado pendiente de decisión
 
-- §2.3 `Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The_Period` — duda D-1.
-- El importe deducible de los casos sin derecho (§2.3 y §2.4) se asevera en `$0.00` por lectura literal
-  del art. 97.dos, pero la spec congelada enuncia la fórmula del importe sin condicionarla al derecho
-  — duda D-2. Si el módulo devuelve el `Money.min` en esos casos, el hallazgo es de la spec.
+Los treinta y cuatro escenarios aseveran su valor esperado. El único que quedó sin aseverar en la
+entrega anterior —§2.3 `Test_Oracle_IVA_W4IVA07_97_Compliant_And_Rectified_Outside_The_Period`— se
+resuelve ahora con el ADR 022 §3.3, que es la norma que manda sobre mi lectura (duda D-1 de §6).
 
 ## 6. Dudas para el cierre
 
-- **D-1 (art. 97.dos, severidad media).** El primer inciso hace deducible el documento que cumple los
+- **D-1 (art. 97.dos, severidad baja).** El primer inciso hace deducible el documento que cumple los
   requisitos y el segundo limita al período la cuota justificada con documento rectificativo. Para un
   documento que cumple los requisitos **y** es rectificativo con el período cerrado, el BOE no dice si
-  prevalece la primera regla o la segunda; el contrato congelado dice que `deduction_period_is_open`
-  «solo se lee cuando `document_is_rectified`», lo que da la lectura restrictiva, y el ADR 022 §3.3
-  dice que un documento conforme deduce sin leer la entrada, lo que da la amplia. No se inventa valor
-  esperado.
-- **D-2 (art. 97.uno y 97.dos, severidad media).** La fórmula del ADR 022 §3.1 fija
+  prevalece la primera regla o la segunda; el ADR 022 §3.3 lo cierra por la lectura amplia («para un
+  documento que cumple todos los requisitos, el derecho se ejerce sin leer esa entrada») y así se
+  asevera en §2.3, mientras que el contrato congelado dice que la entrada «solo se lee cuando
+  `document_is_rectified`», que sugiere lo contrario. Queda anotado por si el Planner prefiere escribir
+  la precedencia en el comentario del `scope`.
+- **D-2 (art. 97.uno, 97.dos y 97.tres, severidad baja).** La fórmula del ADR 022 §3.1 fija
   `deductible_amount = Money.min (requested_deduction_amount, limit_of_the_deductible_quota)` sin
-  condición. El art. 97.dos dice que el documento defectuoso y no rectificado «no justificará el
-  derecho a la deducción», de modo que el importe deducible del período es `$0.00`: es la lectura que
-  aseveran los casos 2.7, 2.9 y 2.20. Falta que el ADR 022 diga si el importe se condiciona a
-  `deduction_exercisable`, porque hoy la fórmula, leída al pie de la letra, daría un importe positivo
-  sin derecho.
+  condición, mientras que el art. 97.uno barra el ejercicio a quien no está en posesión del documento
+  justificativo y el 97.dos dice que el documento defectuoso no rectificado «no justificará el derecho
+  a la deducción». Las dos lecturas se concilian porque `deduction_exercisable` publica el derecho y
+  `deductible_amount` publica el techo del 97.tres: los casos sin derecho aseveran derecho falso y
+  techo calculado (§2.3 y §2.4), y cualquier llamador que componga los dos no deduce nada. Queda como
+  duda de contrato —no de cuantía— por si el ADR 022 prefiere condicionar el importe al derecho y
+  devolver `$0.00` en esos tres casos.
+
