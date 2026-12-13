@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W4-IVR-08",
+  "role": "coder",
+  "module": "Iva_cash_basis_scope",
+  "thresholds_verified": [
+    "$2,000,000.00",
+    "$100,000.00",
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "163 undecies",
+      "summary": "La opción es la regla general de aplicación del régimen («opten por su aplicación») y la renuncia es su excepción con `label` y `exception`; las causas de exclusión del art. 163 decies se encadenan a la renuncia y ninguna de las dos se silencia con una condición negativa (AGENTS.md §1.2).",
+      "adr": "027"
+    },
+    {
+      "article": "163 undecies y RIVA 61 octies",
+      "summary": "La renuncia añade `NoOptionForTheRegime` a `exclusion_causes` con la tercera rama `not (opted_for_the_regime) or renounced_the_regime`, de modo que `applicable` nunca es falso con la lista vacía; la variante recoge las dos formas de no tener opción vigente y el llamador las distingue con sus dos entradas.",
+      "adr": "027"
+    },
+    {
+      "article": "163 decies.tres",
+      "summary": "El apartado tres suspende la comparación de volumen del apartado uno, que mide un año en el que el sujeto no tenía actividad: `activity_not_started_before_the_current_year` con un volumen cualquiera devuelve la lista vacía y `applicable` verdadero. La suspensión alcanza solo al volumen; los cobros en efectivo del apartado cinco son una exclusión propia y siguen excluyendo.",
+      "adr": "027"
+    },
+    {
+      "article": "163 decies.uno y cinco",
+      "summary": "Las dos comparaciones son estrictas porque el precepto dice «no haya superado» y «superen»: el importe exacto del umbral no excluye, y solo u+0.01 de $2,000,000.00 y de $100,000.00 genera causa de exclusión. Se comparan en `money` con importes legales en `money` (ADR 003 §3.b).",
+      "adr": "003"
+    },
+    {
+      "article": "163 decies.cinco y RIVA 61 nonies",
+      "summary": "Los 100.000 euros de cobros en efectivo de un mismo destinatario y los 2.000.000 de euros del volumen se modelan como constantes internas en `money` porque el Reglamento que los fija está en `sources/`, y no como entradas del llamador.",
+      "adr": "015"
+    },
+    {
+      "article": "163 decies.dos y tres",
+      "summary": "La elevación al año del volumen de operaciones la hace el llamador, porque la regla de cálculo no está en el texto fijado: `activity_started_in_the_prior_year` se declara por la spec congelada y no tiene efecto observable, y el aviso «Unused variable» de `clerk typecheck` es deliberado.",
+      "adr": "015"
+    },
+    {
+      "article": "163 duodecies.uno y dos",
+      "summary": "El territorio de aplicación del Impuesto es la regla general y la exclusión objetiva del apartado dos su excepción con `label`/`exception`; las seis letras entran como `operation_exclusion` opcional, de modo que `Absent` significa que no concurre ninguna y la operación queda cubierta.",
+      "adr": "027"
+    },
+    {
+      "article": "163 decies, 163 undecies, 163 duodecies y RIVA 61 septies a 61 nonies",
+      "summary": "El módulo no calcula ninguna magnitud: compara dos importes con dos constantes y publica una lista y dos booleanos, así que la regla de redondeo único no tiene cadena que ordenar, no hay divisor que blindar y no hay deducción en cuota a la que aplicar el suelo $0. Un volumen o unos cobros negativos no superan ningún umbral y no generan causa de exclusión.",
+      "adr": "003"
+    },
+    {
+      "article": "RIVA 61 septies, 61 octies y 61 nonies",
+      "summary": "Los plazos y las formas de la opción y de la renuncia, los efectos de la exclusión en el año inmediato posterior y la nueva opción de quien deja de superar los límites entran como datos del llamador y no se reconstruyen; el período mínimo de tres años se publica como constante interna y no contribuye a ninguna salida.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "163 decies.tres frente al 163 decies.cinco",
+      "summary": "El apartado tres «suspende la comparación del apartado uno» y así lo implementa el módulo, pero su texto no distingue entre los requisitos del apartado uno y los del apartado cinco: un llamador podría leer que quien no había iniciado actividad antes del año en curso no queda excluido por los cobros en efectivo de los 100.000 euros. El módulo los mantiene independientes porque el apartado tres habla de la actividad y de la aplicación del régimen en el año en curso, y el apartado cinco es una exclusión propia; se cierra en el cruce con el Oracle.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "163 decies.uno y RIVA 61 nonies, párrafo primero",
+      "summary": "La enumeración congelada tiene una sola variante para el exceso de volumen —`PriorYearOperationsVolumeExceeded`—, y el artículo 163 decies.uno mide el año natural anterior mientras el artículo 61 nonies mide el año natural en que se produce la exclusión. El módulo publica la variante en los dos supuestos porque el ámbito del cómputo lo aporta la entrada `prior_year_operations_volume` y el contrato no tiene una segunda variante; el nombre de la variante queda más estrecho que el precepto del Reglamento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "163 decies.cuatro",
+      "summary": "El volumen de operaciones se computa por el devengo del Impuesto como si el régimen no se hubiera aplicado. El módulo recibe el importe ya calculado con ese criterio y no comprueba el criterio, porque el texto fijado no da las fechas de devengo de las operaciones; queda del lado del llamador y se documenta en el contrato de la entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_cash_basis_scope.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 454.37
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_cash_basis_scope.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 6.71
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 13.32
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 2.32
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.99
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.31
+    }
+  ]
+}
