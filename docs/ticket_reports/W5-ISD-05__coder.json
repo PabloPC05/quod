@@ -57,13 +57,18 @@
     },
     {
       "article": "21.2",
-      "summary": "Los supuestos del art. 21.2 (escala autonómica no aprobada, normativa autonómica no aplicable) y los tres del art. 21.3 (obligación real, inmuebles en el extranjero, no residentes) se reúnen en una sola definición con `or`: son alternativos entre sí y concurrentes entre grupos, sin prelación que encadenar como excepciones.",
+      "summary": "El art. 21.2 abre la tarifa estatal con tres condiciones —escala no aprobada, competencias normativas no asumidas y normativa propia no aplicable— y no con dos: la segunda se declara con `regional_regulation_applicable` en falso, porque una Comunidad sin competencias no tiene normativa propia aplicable, de modo que cinco booleanos cubren las tres condiciones del art. 21.2 y los tres supuestos del art. 21.3.",
+      "adr": "031"
+    },
+    {
+      "article": "21.2",
+      "summary": "Los tres supuestos del art. 21.3 (obligación real, inmuebles en el extranjero, no residentes) se reúnen con los del art. 21.2 en una sola definición con `or`: son alternativos entre sí y concurrentes entre grupos, sin prelación que encadenar como excepciones.",
       "adr": "012"
     },
     {
       "article": "21.1",
-      "summary": "`gross_tax` publica `$0.00` cuando la tarifa estatal no rige, porque la cuota íntegra es entonces la de la escala autonómica del art. 21.1, que este módulo no transcribe ni calcula; el llamador toma el importe del módulo de la tarifa autonómica.",
-      "adr": "012"
+      "summary": "`gross_tax` publica `$0.00` cuando la tarifa estatal no rige y ese cero significa «la tarifa estatal no rige», no «cuota nula»: la cuota íntegra es entonces la de la escala autonómica del art. 21.1, que publica el módulo de la Comunidad, y el llamador toma de ahí la cuota aplicable; el contrato queda escrito en la prosa y en el comentario de la salida.",
+      "adr": "031"
     },
     {
       "article": "22.2",
@@ -74,6 +79,11 @@
       "article": "22.2",
       "summary": "La regla del exceso del párrafo final se modela entera: dos productos legales sobre `money` (cuota con el coeficiente aplicable y cuota con el inmediato inferior), su diferencia, la diferencia de patrimonio con suelo en `$0` y el exceso acotado en `$0`. En el primer tramo no hay coeficiente inferior: `previous_coefficient` se fija igual al aplicable, con lo que la diferencia es `$0.00` y la reducción también, sin rama especial.",
       "adr": "012"
+    },
+    {
+      "article": "22.2",
+      "summary": "La reducción del exceso solo opera con la tabla estatal viva: con coeficientes autonómicos `excess_reduction` vale `$0.00`, y `multiplier_coefficient`, `tax_with_multiplier` y `tax_liability` siguen publicando las magnitudes de la tabla estatal, porque el coeficiente aplicable lo publica el módulo autonómico y la aritmética de este módulo no cambia.",
+      "adr": "031"
     },
     {
       "article": "22.1",
@@ -89,19 +99,18 @@
       "article": "22.3",
       "summary": "El patrimonio preexistente entra ya valorado como `preexisting_wealth`: el art. 22.3.a) remite a las reglas del Impuesto sobre el Patrimonio y sus letras b) y c) contienen reglas de exclusión e inclusión que el llamador aplica al construir el importe.",
       "adr": "003"
+    },
+    {
+      "article": "21.2",
+      "summary": "El bloque `catala-metadata` se pega de la spec recongelada del fragmento (huella 1af42d8c253becd8dd1edff7bc0d871bdec21eb60c4a6537dfa39a0e8ac851b9) sin cambiar una línea, y la prosa de la sección 3 se corrige para contar tres condiciones en el art. 21.2; la aritmética de `state_tariff_applies`, `state_scale`, `gross_tax` y `IsdMultiplierCoefficient` no se toca.",
+      "adr": "031"
     }
   ],
   "open_doubts": [
     {
-      "article": "22.3.c)",
-      "summary": "El bloque de texto fijado del ticket transcribe «el cónyuge que herede perciba», mientras que `sources/isd_29_1987/2026/BOE-A-1987-28141.md:513` dice «el cónyuge que hereda perciba» (y así lo copia también la norma cántabra en `sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md:783`). El módulo copia la redacción de `sources/`, que es la que `scripts/check_legal_text.py` compara byte a byte; conviene corregir el extracto del fragmento del Planner para que no vuelva a propagarse.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
       "article": "21.2",
-      "summary": "El contrato congelado no declara `gross_tax` como `optional`, así que hay que fijar un importe para el caso en que la tarifa estatal no rige. Se publica `$0.00` con el significado «este módulo no aporta cuota íntegra»; el Oracle debe conocer la convención para que sus casos ciegos no esperen la cuota de la escala estatal en ese supuesto.",
-      "severity": "media",
+      "summary": "Los comentarios de la `catala-metadata` congelada citan «ADR 031 §5.2» y «§5.3», mientras que los apartados del ADR que resuelven este ticket son el §4.2 (tres condiciones del art. 21.2) y el §4.3 (`gross_tax` no cableado y `$0.00` con la tarifa autonómica viva). El bloque se pega intacto, como manda la congelación, y la prosa del módulo cita los apartados reales; conviene alinear la cita en la próxima recongelación del fragmento.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -113,34 +122,39 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_state_tariff_and_tax.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 98
+      "duration_seconds": 467.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/isd/tests/test_isd_state_tariff_and_tax.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 23.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_state_tariff_and_tax.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.3
+      "duration_seconds": 2.14
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 5.15
+      "duration_seconds": 5.02
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.8
+      "duration_seconds": 0.86
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.81
+      "duration_seconds": 0.73
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-05 --role coder",
       "status": "ok",
-      "duration_seconds": 0.24
+      "duration_seconds": 0.18
     }
   ]
 }
