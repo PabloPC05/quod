@@ -8,10 +8,18 @@ Fuente única: `sources/isd_29_1987/2026/BOE-A-1987-28141.md` (BOE-A-1987-28141,
 `ecc4d995586c21893790b4a1b83594d88cdb9b58`), artículos 9 (líneas 192-210), 12 (256-258), 16
 (284-286) y 17 (290-294).
 
-La interfaz que se prueba es la `catala-metadata` congelada por el Planner, con huella
-`450a6a729683a65edc43a3b70e8f0025c9054c345124b4ca3d599050da30e116`. Los tres *scopes* del ticket
+La interfaz que se prueba es la `catala-metadata` recongelada por el ADR 031, con huella
+`027afff18bdef58a8b6c9d77e03068f8fd1268cb3156b1cbf9fff4cc76f318be`. Los tres *scopes* del ticket
 son `IsdDonationAssetValue`, `IsdDonationDeductibleAmounts` y `IsdDonationTaxableBase`, y todos los
 escenarios de este fichero se declaran con el prefijo `Test_W5ISD03_`.
+
+Este fichero aplica dos resoluciones del ADR 031 que cambian esperados y no solo lecturas:
+`non_deductible_debt_amount` es **el importe afectado por el párrafo segundo del art. 17** —el de la
+deuda garantizada con derechos reales sobre los bienes transmitidos cuando no se ha asumido su pago, y
+`$0.00` en los demás casos, incluidos los de deuda sin garantía real (ADR 031 §2.1 y §2.2)—, y ni las
+dos minoraciones de los arts. 16 y 17 ni la base del art. 9.1.b) se acotan en `$0`, porque ninguno de
+los tres preceptos lo manda y un importe negativo es un dato fuera de dominio del llamador
+(ADR 031 §1 y §2.3).
 
 ## 0. Texto fijado que se aplica
 
@@ -560,13 +568,23 @@ importe: el único importe que la spec expone es el de la deuda del art. 17.
 El art. 17 exige **dos** condiciones a la vez para deducir la deuda —«sólo serán deducibles las deudas
 que estuviesen garantizadas con derechos reales que recaigan sobre los mismos bienes transmitidos, **en
 el caso de que** el adquirente haya asumido fehacientemente la obligación de pagar la deuda
-garantizada»—, así que basta que falle una para que la deuda no sea deducible. El párrafo segundo
-añade que, si no se asume, «no será deducible el importe de la deuda» y nace un derecho a la devolución
-de la porción de cuota correspondiente a ese importe: es lo que la spec publica como
-`non_deductible_debt_amount`, el importe afectado, sin calcular la devolución (falta la cuota).
-Los tests lo fijan como el importe de la deuda que no se deduce, de modo que
-`deductible_debts + non_deductible_debt_amount = debts_amount` en todos los casos; con las dos
-condiciones cumplidas el importe afectado es `$0.00`.
+garantizada»—, así que basta que falle una para que la deuda no sea deducible.
+
+El párrafo segundo regula **una sola** de las dos: «**Si no asumiese fehacientemente esta
+obligación** no será deducible el importe de la deuda, sin perjuicio del derecho del adquirente a la
+devolución de la porción de la cuota tributaria correspondiente a dicho importe». «Esta obligación» es
+la que el párrafo primero nombra al final —«la obligación de pagar la deuda **garantizada**»—, de modo
+que la hipótesis del segundo párrafo exige que la deuda esté garantizada con derechos reales sobre los
+mismos bienes transmitidos y que el adquirente no la haya asumido. Fuera de ese supuesto no hay «deuda
+garantizada» cuya obligación se pueda incumplir y el derecho de devolución no nace: si la deuda no está
+garantizada no se deduce nunca, pero tampoco queda afectada por el párrafo segundo (ADR 031 §2.1).
+
+Por eso `non_deductible_debt_amount` es el **importe afectado** y no «el importe no deducible»: vale el
+importe de la deuda en el único caso de deuda garantizada y no asumida, y `$0.00` en todos los demás,
+incluidos los dos de deuda sin derecho real. De ahí no se sigue ninguna identidad entre
+`deductible_debts` y `non_deductible_debt_amount`: el art. 17 no reparte la deuda en una parte
+deducible y otra afectada, condiciona la deducción y abre la devolución en un supuesto concreto
+(ADR 031 §2.2), así que ningún esperado de este fichero se obtiene de una suma de salidas.
 
 ### 2.1 Frontera `$0` de los tres importes
 
@@ -658,8 +676,8 @@ scope Test_W5ISD03_Charges_With_Article_12_Requirements:
 | ---: | :---: | :---: | ---: | ---: | :--- |
 | `$5,000.00` | sí | sí | `$5,000.00` | `$0.00` | 17, párrafo primero |
 | `$5,000.00` | sí | no | `$0.00` | `$5,000.00` | 17, párrafo segundo |
-| `$5,000.00` | no | sí | `$0.00` | `$5,000.00` | 17, párrafo primero |
-| `$5,000.00` | no | no | `$0.00` | `$5,000.00` | 17, párrafo primero |
+| `$5,000.00` | no | sí | `$0.00` | `$0.00` | 17, párrafo primero: falta la garantía |
+| `$5,000.00` | no | no | `$0.00` | `$0.00` | 17, párrafo primero: el segundo no alcanza |
 | `$0.01` | sí | no | `$0.00` | `$0.01` | 17, párrafo segundo |
 
 ```catala
@@ -703,7 +721,7 @@ scope Test_W5ISD03_Debts_Not_Secured_Not_Deductible:
   definition result.donee_feasibly_assumed_debt_payment equals true
   assertion result.deductible_charges = $0.00
   assertion result.deductible_debts = $0.00
-  assertion result.non_deductible_debt_amount = $5,000.00
+  assertion result.non_deductible_debt_amount = $0.00
 
 #[test]
 declaration scope Test_W5ISD03_Debts_Neither_Secured_Nor_Assumed:
@@ -717,7 +735,7 @@ scope Test_W5ISD03_Debts_Neither_Secured_Nor_Assumed:
   definition result.donee_feasibly_assumed_debt_payment equals false
   assertion result.deductible_charges = $0.00
   assertion result.deductible_debts = $0.00
-  assertion result.non_deductible_debt_amount = $5,000.00
+  assertion result.non_deductible_debt_amount = $0.00
 
 #[test]
 declaration scope Test_W5ISD03_Debts_001_Not_Assumed:
@@ -740,6 +758,24 @@ La carga con requisitos del art. 12 se deduce aunque la deuda no; el importe afe
 se mezcla con las cargas. Un importe de carga negativo es un error del llamador: si además no reúne
 los requisitos del art. 12, no se deduce en ninguna cuantía y la respuesta es `$0.00` sea cual sea su
 signo.
+
+Si los requisitos del art. 12 **sí** se cumplen, el art. 16 no deja margen: «del valor de los bienes
+y derechos adquiridos se deducirán las cargas que reúnan los requisitos» y el precepto no acota el
+resultado en `$0` ni en ninguna otra cifra. Una carga de `-$1,000.00` se deduce como `-$1,000.00` y
+no como `$0.00`, igual que una deuda deducible negativa se deduce negativa: el signo lo pone el
+llamador y el scope no lo corrige (ADR 003 §4.4 y ADR 031 §1 y §2.3). El mismo razonamiento alcanza al
+importe afectado del art. 17, que es «el importe de la deuda» y no un importe saneado.
+
+| Carga | Requisitos del art. 12 | Carga deducible esperada | Artículo |
+| ---: | :---: | ---: | :--- |
+| `-$1,000.00` | no | `$0.00` | 16 y 12 |
+| `-$1,000.00` | sí | `-$1,000.00` | 16 |
+| `$1,000.00` | sí | `$1,000.00` | 16 |
+
+| Deuda | Garantía real | Asumida | Deuda deducible esperada | Importe afectado esperado | Artículo |
+| ---: | :---: | :---: | ---: | ---: | :--- |
+| `-$2,000.00` | sí | sí | `-$2,000.00` | `$0.00` | 17, párrafo primero |
+| `-$5,000.00` | sí | no | `$0.00` | `-$5,000.00` | 17, párrafo segundo |
 
 ```catala
 #[test]
@@ -769,6 +805,48 @@ scope Test_W5ISD03_Negative_Charges_Without_Requirements:
   assertion result.deductible_charges = $0.00
   assertion result.deductible_debts = $0.00
   assertion result.non_deductible_debt_amount = $0.00
+
+#[test]
+declaration scope Test_W5ISD03_Negative_Charges_With_Requirements:
+  output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
+
+scope Test_W5ISD03_Negative_Charges_With_Requirements:
+  definition result.charges_amount equals -$1,000.00
+  definition result.charges_meet_article_12_requirements equals true
+  definition result.debts_amount equals $0.00
+  definition result.debts_secured_by_real_rights_on_donated_assets equals true
+  definition result.donee_feasibly_assumed_debt_payment equals true
+  assertion result.deductible_charges = -$1,000.00
+  assertion result.deductible_debts = $0.00
+  assertion result.non_deductible_debt_amount = $0.00
+
+#[test]
+declaration scope Test_W5ISD03_Negative_Debts_Secured_And_Assumed:
+  output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
+
+scope Test_W5ISD03_Negative_Debts_Secured_And_Assumed:
+  definition result.charges_amount equals $0.00
+  definition result.charges_meet_article_12_requirements equals true
+  definition result.debts_amount equals -$2,000.00
+  definition result.debts_secured_by_real_rights_on_donated_assets equals true
+  definition result.donee_feasibly_assumed_debt_payment equals true
+  assertion result.deductible_charges = $0.00
+  assertion result.deductible_debts = -$2,000.00
+  assertion result.non_deductible_debt_amount = $0.00
+
+#[test]
+declaration scope Test_W5ISD03_Negative_Debts_Secured_Not_Assumed:
+  output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
+
+scope Test_W5ISD03_Negative_Debts_Secured_Not_Assumed:
+  definition result.charges_amount equals $0.00
+  definition result.charges_meet_article_12_requirements equals true
+  definition result.debts_amount equals -$5,000.00
+  definition result.debts_secured_by_real_rights_on_donated_assets equals true
+  definition result.donee_feasibly_assumed_debt_payment equals false
+  assertion result.deductible_charges = $0.00
+  assertion result.deductible_debts = $0.00
+  assertion result.non_deductible_debt_amount = -$5,000.00
 ```
 
 ## 3. `IsdDonationTaxableBase`: «minorado por las cargas y deudas que fueren deducibles»
@@ -780,10 +858,14 @@ cadena que arrastrar en `decimal` ni redondeo que aplicar (ADR 003 §3.c.2 y §3
 
 El precepto **no** pone suelo en `$0`: ordena una minoración y no dice que la base no pueda resultar
 negativa. Acotarla donde la ley no lo manda ocultaría que las cargas y deudas superan el valor del
-bien, que es un error del llamador y no una base imponible de cero (ADR 003 §4.1 y §4.4). Los casos
-`Test_W5ISD03_Base_Charges_Exceed_Asset_By_001`, `Test_W5ISD03_Base_Charges_One_Cent_Above_Asset`,
+bien, que es un error del llamador y no una base imponible de cero (ADR 003 §4.1 y §4.4, ADR 031 §1).
+Los casos `Test_W5ISD03_Base_Charges_Exceed_Asset_By_001`, `Test_W5ISD03_Base_Charges_One_Cent_Above_Asset`,
 `Test_W5ISD03_Base_Negative_Charges_And_Debts` y `Test_W5ISD03_Base_Debts_Exceed_Asset` fijan esa
 lectura con la base en negativo.
+
+La otra cara de la misma regla: si la minoración entra en negativo, la base **sube** por encima del
+valor de los bienes, porque restar un importe negativo es sumarlo. El art. 9.1.b) no distingue el signo
+del sumando y el scope no puede corregirlo sin una cita que no existe (ADR 031 §1 y §2.3).
 
 ### 3.1 Frontera `$0` y la base en negativo
 
@@ -797,6 +879,8 @@ lectura con la base en negativo.
 | `$100,000.00` | `$99,999.99` | `$0.00` | `$0.01` | `100000 - 99999.99` |
 | `$100,000.00` | `$100,000.01` | `$0.00` | `-$0.01` | `100000 - 100000.01` |
 | `$0.01` | `$0.00` | `$0.02` | `-$0.01` | `0.01 - 0.02` |
+| `$100,000.00` | `-$10,000.00` | `$0.00` | `$110,000.00` | `100000 - (-10000)` |
+| `$100,000.00` | `$0.00` | `-$2,000.00` | `$102,000.00` | `100000 - (-2000)` |
 
 ```catala
 #[test]
@@ -878,6 +962,26 @@ scope Test_W5ISD03_Base_Debts_Exceed_Asset:
   definition result.deductible_charges equals $0.00
   definition result.deductible_debts equals $0.02
   assertion result.taxable_base = -$0.01
+
+#[test]
+declaration scope Test_W5ISD03_Base_Negative_Charges_Raise_Base:
+  output result scope Isd_donation_taxable_base.IsdDonationTaxableBase
+
+scope Test_W5ISD03_Base_Negative_Charges_Raise_Base:
+  definition result.asset_value equals $100,000.00
+  definition result.deductible_charges equals -$10,000.00
+  definition result.deductible_debts equals $0.00
+  assertion result.taxable_base = $110,000.00
+
+#[test]
+declaration scope Test_W5ISD03_Base_Negative_Debts_Raise_Base:
+  output result scope Isd_donation_taxable_base.IsdDonationTaxableBase
+
+scope Test_W5ISD03_Base_Negative_Debts_Raise_Base:
+  definition result.asset_value equals $100,000.00
+  definition result.deductible_charges equals $0.00
+  definition result.deductible_debts equals -$2,000.00
+  assertion result.taxable_base = $102,000.00
 ```
 
 ### 3.2 La cadena completa del art. 9.1.b) con magnitudes de donación
@@ -887,6 +991,7 @@ scope Test_W5ISD03_Base_Debts_Exceed_Asset:
 | `$150,000.00` | `$0.00` | `$0.00` | `$150,000.00` | sin minoración |
 | `$200,000.00` | `$10,000.00` | `$5,000.00` | `$185,000.00` | `200000 - 10000 - 5000` |
 | `$100,000.00` | `$80,000.00` | `$30,000.00` | `-$10,000.00` | `100000 - 80000 - 30000` |
+| `$200,000.00` | `-$5,000.00` | `$0.00` | `$205,000.00` | `200000 - (-5000)` |
 | `-$0.01` | `$0.00` | `$0.00` | `-$0.01` | valor negativo del llamador |
 
 ```catala
@@ -934,8 +1039,10 @@ scope Test_W5ISD03_Base_Negative_Asset_Value:
 ## 4. La cadena de los tres scopes, de la valoración a la base imponible
 
 Los tres *scopes* encadenan en el orden del texto: art. 9.2 y 9.3 fijan el valor, los arts. 16 y 17
-las deducciones y el art. 9.1.b) resta las dos. Los dos primeros casos dan la base al céntimo sin
-ningún redondeo intermedio; el tercero deja la base en negativo.
+las deducciones y el art. 9.1.b) resta las dos. Los cinco casos dan la base al céntimo sin ningún
+redondeo intermedio; el tercero deja la base en negativo, el cuarto es el de la deuda sin derecho real
+—`$0.00` deducible y `$0.00` de importe afectado, que es la corrección del ADR 031 §2.1— y el quinto
+sube la base por encima del valor porque la carga deducible es negativa.
 
 ```catala
 #[test]
@@ -1003,6 +1110,51 @@ scope Test_W5ISD03_Chain_No_Reference_Negative_Base:
   definition result.deductible_debts equals amounts.deductible_debts
   assertion asset.asset_value = $100,000.00
   assertion result.taxable_base = -$10,000.00
+
+#[test]
+declaration scope Test_W5ISD03_Chain_Not_Secured_No_Affected_Amount:
+  output asset scope Isd_donation_taxable_base.IsdDonationAssetValue
+  output amounts scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
+  output result scope Isd_donation_taxable_base.IsdDonationTaxableBase
+
+scope Test_W5ISD03_Chain_Not_Secured_No_Affected_Amount:
+  definition asset.market_value equals $120,000.00
+  definition asset.declared_value equals Absent
+  definition asset.assets_are_real_estate equals false
+  definition asset.cadastral_reference_value equals Absent
+  definition amounts.charges_amount equals $20,000.00
+  definition amounts.charges_meet_article_12_requirements equals true
+  definition amounts.debts_amount equals $30,000.00
+  definition amounts.debts_secured_by_real_rights_on_donated_assets equals false
+  definition amounts.donee_feasibly_assumed_debt_payment equals false
+  definition result.asset_value equals asset.asset_value
+  definition result.deductible_charges equals amounts.deductible_charges
+  definition result.deductible_debts equals amounts.deductible_debts
+  assertion amounts.deductible_debts = $0.00
+  assertion amounts.non_deductible_debt_amount = $0.00
+  assertion result.taxable_base = $100,000.00
+
+#[test]
+declaration scope Test_W5ISD03_Chain_Negative_Charge_Raises_Base:
+  output asset scope Isd_donation_taxable_base.IsdDonationAssetValue
+  output amounts scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
+  output result scope Isd_donation_taxable_base.IsdDonationTaxableBase
+
+scope Test_W5ISD03_Chain_Negative_Charge_Raises_Base:
+  definition asset.market_value equals $200,000.00
+  definition asset.declared_value equals Absent
+  definition asset.assets_are_real_estate equals false
+  definition asset.cadastral_reference_value equals Absent
+  definition amounts.charges_amount equals -$5,000.00
+  definition amounts.charges_meet_article_12_requirements equals true
+  definition amounts.debts_amount equals $0.00
+  definition amounts.debts_secured_by_real_rights_on_donated_assets equals true
+  definition amounts.donee_feasibly_assumed_debt_payment equals true
+  definition result.asset_value equals asset.asset_value
+  definition result.deductible_charges equals amounts.deductible_charges
+  definition result.deductible_debts equals amounts.deductible_debts
+  assertion amounts.deductible_charges = -$5,000.00
+  assertion result.taxable_base = $205,000.00
 ```
 
 ## 5. Lo que este ticket no tiene
