@@ -37,18 +37,23 @@
     },
     {
       "article": "249.3 y 249.4",
-      "summary": "Sin contrato aprobado por el consejo no hay retribución ejecutiva percibible: el apartado 3 exige la aprobación previa «para su validez», así que payable_executive_remuneration es $0.00 y todo lo devengado es retribución no contractual, aunque la cuantía esté detallada y los conceptos previstos.",
-      "adr": null
+      "summary": "Sin contrato aprobado por el consejo no hay previsión alguna y nada de lo devengado es percibible: payable_executive_remuneration es $0.00 y todo lo devengado es retribución no contractual, aunque la cuantía esté detallada y los conceptos previstos.",
+      "adr": "030"
     },
     {
       "article": "249.4",
-      "summary": "Con contrato aprobado, lo percibible es Money.min of (devengado, previsto en el contrato) y lo no contractual es Money.max of $0, (devengado - previsto): el precepto prohíbe percibir lo no previsto, no obliga a pagar lo previsto y no devengado, y la resta se acota en $0.",
+      "summary": "Con contrato aprobado, lo percibible es Money.min of (devengado, previsto en el contrato) y lo no contractual es Money.max of $0, (devengado - previsto): el precepto prohíbe percibir lo no previsto, no obliga a pagar lo previsto y no devengado, y la resta se acota en $0. Con devengado $120,000.00 y cuantía prevista $100,000.00 lo percibible es $100,000.00 y lo no contractual $20,000.00.",
       "adr": "003"
     },
     {
       "article": "249.4",
-      "summary": "La «retribución alguna» del párrafo primero se lee como prohibición total cuando el llamador afirma que no todos los conceptos devengados están previstos: con una entrada agregada el módulo no puede segmentar qué parte de la cuantía corresponde al concepto no previsto. Queda abierto como duda.",
-      "adr": null
+      "summary": "La prohibición de percibir retribución por funciones ejecutivas «cuyas cantidades o conceptos no estén previstos» alcanza a la parte de lo devengado que no cabe en la cuantía prevista, no a todo el devengado: un concepto ausente no anula la parte que el contrato sí prevé, y las dos salidas suman el devengado. Se prueba con devengado $120,000.00 y previsto $100,000.00 (percibible $100,000.00, no contractual $20,000.00) y con devengado $100,000.00 y previsto $120,000.00 (percibible $100,000.00, no contractual $0.00).",
+      "adr": "030"
+    },
+    {
+      "article": "249.4",
+      "summary": "Un devengo negativo conserva su signo en payable (Money.min of (-$2,000.00, $0.00) = -$2,000.00, porque es un importe devengado y no una cuota) mientras non_contractual se acota en $0.00 por ser una resta acotada; el par suma el devengado: -2,000.00 + 0.00 = -2,000.00.",
+      "adr": "023"
     },
     {
       "article": "217.4",
@@ -60,12 +65,6 @@
     {
       "article": "217.2.f)",
       "summary": "La salvedad del art. 217.2.f) —la indemnización por cese solo es concepto del sistema «siempre y cuando el cese no estuviese motivado por el incumplimiento de las funciones de administrador»— no tiene entrada ni variante en la catala-metadata congelada: la enumeración LscDirectorRemunerationConcept admite SeveranceIndemnities sin ningún hecho que acredite la causa del cese, así que una indemnización por cese motivado por incumplimiento se sumaría al total del art. 217.3 como concepto válido. No cambia ningún cálculo de este ticket porque la salvedad es un hecho del llamador que la spec no recibe; requiere una decisión del Planner (añadir el hecho al alcance o documentar la salvedad fuera del cálculo) antes de que el módulo se use para esa indemnización.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "249.4",
-      "summary": "El párrafo primero prohíbe percibir retribución por funciones ejecutivas cuyas «cantidades o conceptos» no estén previstos, pero la spec recibe un único booleano agregado (all_concepts_provided_in_contract) y una cuantía global: no hay forma de saber qué parte de lo devengado corresponde al concepto no previsto. He probado la lectura literal más estricta (nada es percibible cuando falta un concepto), que es la única que no deja la entrada del art. 249.4 sin efecto; una lectura parcial (percibir solo la cuantía prevista) daría otro resultado y la auditoría debe confirmar cuál congela el Planner.",
       "severity": "media",
       "needs_adr": false
     },
@@ -91,11 +90,6 @@
   "checks_run": [
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "cp src/lsc/tests/test_lsc_director_remuneration_oracle.catala_en.md $D/ && LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'catala typecheck -I src/core -I src/lsc/2026 $D/test_lsc_director_remuneration_oracle.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
