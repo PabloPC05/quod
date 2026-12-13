@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W6-SAN-06",
+  "role": "oracle",
+  "module": "Lgt_penalty_norm_conflict",
+  "thresholds_verified": [
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "206 bis.4.a)",
+      "summary": "«Multa pecuniaria proporcional del 50 % de la cuantía no ingresada»: la fracción se prueba como el literal exacto `0.50` y la base como la cuantía que entrega el llamador, sin prorrateo ni segunda conversión (`A_Zero`, `A_OneCent`, `A_Typical`, `A_MinusOneCent`, `A_Negative`, `A_Large`). El porcentaje es una fracción `decimal` y no un 50 en tanto por ciento, como fija el `rounding_notes` del fragmento congelado (ADR 003 §3.c.1 y §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.4.b)",
+      "summary": "«Multa pecuniaria proporcional del 50 % la cantidad devuelta indebidamente» —el BOE omite la preposición «de» y así se copia el texto en §0—: misma fracción `0.50` que la letra a), pero base distinta, la cantidad devuelta y no la no ingresada (`B_Zero`, `B_OneCent`, `B_Typical`, `B_Negative`).",
+      "adr": null
+    },
+    {
+      "article": "206 bis.4.c)",
+      "summary": "«Multa pecuniaria proporcional del 15 % de la cantidad indebidamente solicitada»: fracción exacta `0.15`, que este fichero compara con la letra b) sobre la misma cuantía de `$42.00` (`Same_Amount_Requested_Fifteen` frente a `Same_Amount_Refund_Obtained_Fifty`) para separar «solicitar» de «obtener» (cuatro casos de barrido en `C_*`).",
+      "adr": null
+    },
+    {
+      "article": "206 bis.1.d) y 4.d)",
+      "summary": "La letra d) tiene dos fracciones y el texto las separa por dónde se compensan o deducen las partidas: `0.15` «si se trata de partidas a compensar o deducir en la base imponible» y `0.50` «si se trata de partidas a deducir en la cuota o de créditos tributarios aparentes». Se prueba con la entrada `improper_items_relate_to_taxable_base` en sus dos valores y con la misma cuantía de `$8,765.43` en las dos ramas (`D_Base_*` frente a `D_Quota_*`).",
+      "adr": null
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "La bandera `improper_items_relate_to_taxable_base` solo pesa en la letra d): en las letras a), b) y c) el apartado 4 fija una fracción única y no mira el tipo de partida, así que los casos `Flag_*` la entregan en sus dos valores con la fracción inmóvil (`0.50`, `0.50`, `0.15`, `0.15`).",
+      "adr": null
+    },
+    {
+      "article": "206 bis.3",
+      "summary": "«La infracción tributaria prevista en este artículo será grave»: `infringement_class` es el constructor `Serious` de `LgtInfringementClass` en las cuatro letras del apartado 1, sin condición de cuantía ni de tipo de partida (ADR 019 §2 congela la enumeración en `Lgt_penalty_common_rules`, y el art. 206 bis la importa, no la redefine).",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.5",
+      "summary": "«serán incompatibles con las que corresponderían por las reguladas en los artículos 191, 193, 194 y 195»: salida constante `true` en todos los casos del fichero. El precepto no nombra el art. 192 y el módulo no extiende la lista (art. 14 LGT: prohibición de la analogía); el efecto de la incompatibilidad sobre la liquidación es del integrador, no de este módulo.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.6",
+      "summary": "«En los supuestos regulados en este artículo resultará de aplicación lo dispuesto en el artículo 188»: salida constante `true` en todos los casos. La reducción se calcula en `W6-SAN-07`; aquí solo se publica que procede.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "La base de la sanción conserva el signo con que llega: el art. 206 bis no acota ninguna de sus letras en `$0` y un importe negativo es un dato fuera de dominio que el módulo devuelve tal cual (ADR 023 §2; el suelo `$0` de ADR 003 §4.1 es para deducciones en cuota y sumandos de la base, que no es este caso). Los casos `*_MinusOneCent` y `*_Negative` de los §§2 a 5 fijan esa lectura, y también la cuantía negativa de `$0.00` en el §9.",
+      "adr": "023"
+    },
+    {
+      "article": "206 bis.1 y 206 bis.2",
+      "summary": "El tipo exige tres hechos conjuntos: regularización «mediante la aplicación de lo dispuesto en el artículo 15», igualdad sustancial con el criterio administrativo e publicidad de ese criterio «antes del inicio del plazo para la presentación de la correspondiente declaración o autoliquidación». El apartado 2 lo dice «exclusivamente», así que faltando cualquiera de los tres no hay infracción ni «sanción» a la que el apartado 4 señale base: los cinco casos del §9 esperan `sanction_base = $0.00` con independencia de la cuantía entregada.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "El importe de la multa no es una salida del contrato: el módulo publica la base y la fracción y el consumidor multiplica una sola vez. Las columnas «multa que resulta al consumidor» de las tablas del fichero son aritmética de contraste para el auditor, con el redondeo del céntimo documentado caso a caso, y no aserciones.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "206 bis.1, 206 bis.2 y 206 bis.3",
+      "summary": "La spec congelada no dice qué publican `penalty_percentage` e `infringement_class` cuando no se cumplen los tres hechos del tipo: el apartado 3 califica «la infracción prevista en este artículo», que en esa rama no existe, y `LgtInfringementClass` no tiene un constructor para «ninguna infracción». Los cinco casos del §9 afirman solo `sanction_base = $0.00` y las dos constantes de los apartados 5 y 6, y dejan esas dos salidas sin afirmar para no convertir una conjetura en un rojo del cruce ciego. Falta una nota en la spec que fije el valor de las dos en la rama sin tipo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "El art. 206 bis no contempla una cuantía negativa y la spec no declara precondición sobre `amount`. Este fichero la trata como dato fuera de dominio del llamador que conserva el signo, con el respaldo de ADR 023 §2 y de los casos de importe negativo del resto de la oleada LGT; si el módulo la acotara en `$0.00` sin citar precepto, el hallazgo es del módulo. Falta la nota de precondición del llamador en la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "206 bis.2, párrafo tercero",
+      "summary": "«Reglamentariamente se regulará la publicidad del criterio administrativo derivado de los informes establecidos en el apartado 2 del artículo 15» no se modela: es un mandato al ejecutivo y no una regla de cálculo, y la publicidad entra como hecho ya contrastado del llamador (`administrative_criterion_published_before_filing_deadline`). Queda anotado para que la ausencia no se lea como olvido, y para que un futuro módulo del procedimiento no duplique el booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 89
+    },
+    {
+      "command": "sonda de compilación: 'clerk typecheck' con un caso adicional al final del fichero del Oracle cuya aserción nombra un campo inexistente (`result.campo_que_no_existe`), para probar que src/lgt/tests/ se compila de verdad; sale 123 con «Variable campo_que_no_existe is not a declared output of scope Lgt_penalty_norm_conflict.LgtPenaltyNormConflict» en la línea 1115 del fichero, y el fichero se restaura (md5 7e0688132a9087a752570235ba051144)",
+      "status": "ok",
+      "duration_seconds": 93
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'catala typecheck -I src/core -I src/lgt/2026 src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 107
+    }
+  ]
+}
