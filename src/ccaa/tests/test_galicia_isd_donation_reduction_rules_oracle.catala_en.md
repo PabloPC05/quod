@@ -11,7 +11,7 @@ ninguna ejecución del módulo (`AGENTS.md` §2, regla 2, y §5.2). Texto fijado
 competencia: `sources/aux/2026/BOE-A-2009-20375.md` art. 48.1.a); texto estatal contrapuesto:
 `sources/isd_29_1987/2026/BOE-A-1987-28141.md` art. 20.6. La interfaz que se prueba es la
 `catala-metadata` congelada en `docs/wave5_backlog/isd_donaciones.json`, con huella
-`0d7f379bed754d6dc2d04b273b048a877c5acc84dc6d19a7f5a7b68dee14a971`.
+`e2ab10fc4cd444990d2b14829f6c2335f033c32b8840eba221d136103ce6fed3`.
 
 ## 1. El texto que fija el comportamiento
 
@@ -48,27 +48,36 @@ De ese texto salen las dos únicas magnitudes que el *scope* publica, con esta l
 
 | Salida | Regla deducida del texto | Artículo |
 | :--- | :--- | :--- |
-| `reduction_base` | `max($0.00, valor − cargas y gravámenes − parte proporcional de deudas deducibles)` | 8.Dos.2 (+ ADR 003 §4.1 para el suelo) |
+| `reduction_base` | `valor − cargas y gravámenes − parte proporcional de deudas deducibles`, con el signo del resultado | 8.Dos.2 (+ ADR 031 §5.1 y art. 9.1.b) del ISD para el signo) |
 | `regional_reductions_available` | `no (reducción estatal basada en la naturaleza del bien) y (solicitada por el obligado)` | 8.Uno y 8.Dos.1 (+ art. 23.Uno para la renuncia) |
 
 ## 2. Convenciones con las que se calculan los esperados
 
-- **El suelo `$0` es del ADR 003 §4.1, no del BOE.** El art. 8.Dos.2 ordena «deducir» sin decir qué
-  pasa si las cargas y las deudas superan el valor; una base liquidable negativa no existe en la
-  Ley 29/1987, y el ADR 003 §4.1 manda suelo `$0` en toda deducción. El suelo se aplica **una sola
-  vez, al final de la resta**, no a cada sumando: los tres sumandos son importes legales ya
-  cuantificados por el llamador (art. 12 y art. 17 de la Ley 29/1987) y el que puede quedar sin
-  sentido es el resultado.
-- **La base no lleva producto ni división.** Es una resta de tres `money` con un `max`; no hay
+- **La base no se acota en `$0`: se publica el resultado de la resta, con su signo.** El art. 8.Dos.2
+  ordena «deducir» y no declara en ningún momento que el resultado no pueda ser negativo; el art.
+  9.1.b) de la Ley 29/1987, que manda la misma resta sobre los mismos dos importes legales
+  (`sources/isd_29_1987/2026/BOE-A-1987-28141.md:198`), tampoco. Un resultado negativo es un dato
+  fuera de dominio del llamador y el *scope* no lo corrige ni lo esconde (ADR 031 §5.1 y §1, ADR 003
+  §4.4 y ADR 012 §5.6). La `reduction_base` no es una base liquidable del tributo sino el operando de
+  un porcentaje, así que no le alcanza ninguna cláusula de no negatividad; las que el ADR 003 §4.1
+  recoge son citas literales de preceptos que las contienen, y ni el art. 8.Dos.2 ni el art. 9.1.b)
+  del ISD tienen ninguna. El suelo `$0` de ese apartado alcanza a las deducciones **en cuota**, y
+  esta es una base de cálculo.
+- **Las dos minoraciones conservan su signo, y por separado.** Los tres operandos son importes
+  legales ya cuantificados por el llamador (art. 12 y art. 17 de la Ley 29/1987) y ninguno se acota:
+  ni el valor del bien, ni las cargas, ni las deudas. Deducir un importe negativo lo suma, y la base
+  sube (ADR 031 §5.2, que hace de esta la convención general de la tanda). Los casos de cargas y deudas
+  negativas miden exactamente eso.
+- **La base no lleva producto ni división.** Es una resta de tres `money`, sin acotar; no hay
   cadena que arrastrar en `decimal` (nota de redondeo de la especificación congelada: ADR 003
   §3.c.2). Cada resultado de este fichero es exacto al céntimo por construcción, así que el redondeo
   único del ADR 003 §3.d no interviene: un caso que difiera en un céntimo solo puede venir de una
   cadena de redondeos indebida.
-- **Punto de frontera inferior del umbral `$0`.** El punto `u − 0.01` de un umbral de `$0` sería
-  `-$0.01`, que no es una base liquidable; el umbral se prueba en `$0.00` y en `$0.01`, y el lado
-  negativo del suelo se prueba con un **resultado** negativo (`$1,000.00` de valor menos
-  `$1,000.01` de cargas), que sí es un caso real de la ley. `scripts/check_boundaries.py` documenta
-  esa misma convención.
+- **El umbral `$0` se prueba en `$0.00` y en `$0.01`, y el lado negativo con el resultado de la
+  resta.** El punto `u − 0.01` de un umbral de `$0` es `-$0.01`, que sí es un valor posible de esta
+  base: se produce con una resta real (`$1,000.00` de valor menos `$1,000.01` de cargas) y se espera
+  el importe negativo al céntimo, no `$0.00`. `scripts/check_boundaries.py` exige los dos puntos no
+  negativos y el fichero cubre además el negativo con el resultado exacto de la resta.
 - **La puerta de la incompatibilidad mira la naturaleza del bien, no la existencia de una reducción
   estatal.** El art. 8.Uno condiciona la incompatibilidad con las reducciones de la Ley 29/1987 y
   con las de leyes especiales con la oración «siempre que hubiesen sido establecidas en
@@ -95,13 +104,20 @@ De ese texto salen las dos únicas magnitudes que el *scope* publica, con esta l
   texto no fija prelación entre las reducciones gallegas. El *scope* publica una sola
   disponibilidad para todo el artículo y la elección queda en el llamador (ADR 012 §9, decisión 3).
 - Ningún caso usa listas ni fechas: las entradas del *scope* son dos booleanos y tres importes. La
-  clase de entrada declarada por el ticket es `negative_money`, y sus evidencias son los casos 12 a
-  15, con importes negativos literales en el valor del bien, en las cargas y en las deudas.
+  clase de entrada declarada por el ticket es `negative_money`, y sus evidencias son los casos 13 a
+  16, con importes negativos literales en el valor del bien, en las cargas y en las deudas.
+- **Este *scope* no tiene escala ni cadena de excepciones.** Las dos puertas del art. 8.Uno y del
+  art. 8.Dos.1 son condiciones conjuntivas que se aplican a la vez, no excepciones que se encadenen
+  ni `label` que el texto haga prevalecer sobre otro, y el art. 8 fijado no publica ningún tramo: la
+  escala de la donación gallega (art. 9 del mismo texto) es de otro *scope* y de otro ticket, y el
+  umbral de este ticket es el `$0` de la base. Por eso las comprobaciones de tramos y de excepciones
+  no tienen caso aquí; las de las fronteras del `$0` sí, y son las de §3.
 
 ## 3. Frontera del umbral `$0` de la base (art. 8.Dos.2)
 
-Aritmética: `base = max($0.00, V − C − D)` con `V` = `asset_or_right_value`, `C` =
-`charges_and_encumbrances_amount` y `D` = `proportional_deductible_debts_amount`.
+Aritmética: `base = V − C − D` con `V` = `asset_or_right_value`, `C` =
+`charges_and_encumbrances_amount` y `D` = `proportional_deductible_debts_amount`, sin `max` y sin
+recorte: los tres puntos de la frontera se calculan a mano y el que sale negativo se espera negativo.
 
 ```catala
 #[test]
@@ -109,7 +125,7 @@ declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Zero:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Zero:
   # u del umbral $0: valor, cargas y deudas todos a cero. 0.00 − 0.00 − 0.00 = 0.00.
-  # La base es exactamente $0.00 y el suelo no tiene nada que recortar.
+  # La base es exactamente $0.00 porque la resta de tres ceros no tiene signo.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals $0.00
@@ -124,8 +140,8 @@ scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Zero:
 declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Zero_Plus_One_Cent:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Zero_Plus_One_Cent:
-  # u + 0.01 del umbral $0: 0.01 − 0.00 − 0.00 = 0.01. Es el primer céntimo que el suelo deja
-  # pasar intacto; separa el suelo del valor nulo.
+  # u + 0.01 del umbral $0: 0.01 − 0.00 − 0.00 = 0.01. Primer céntimo positivo de la base; el
+  # simétrico negativo (-0.01) se prueba en el caso del valor de menos un céntimo.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals $0.01
@@ -141,13 +157,14 @@ declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Minus_One_Cent:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Minus_One_Cent:
   # u − 0.01 del umbral $0, por el lado de la resta: 1,000.00 − 1,000.01 − 0.00 = -0.01.
-  # El art. 8.Dos.2 dice «el resultado de deducir» y el ADR 003 §4.1 pone suelo $0.
+  # El art. 8.Dos.2 dice «el resultado de deducir» y no declara que el resultado no pueda ser
+  # negativo, así que la base se publica con su signo (ADR 031 §5.1): -0.01, no 0.00.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals $1,000.00
   definition result.charges_and_encumbrances_amount equals $1,000.01
   definition result.proportional_deductible_debts_amount equals $0.00
-  assertion result.reduction_base = $0.00
+  assertion result.reduction_base = -$0.01
   assertion result.regional_reductions_available = true
 ```
 
@@ -156,13 +173,14 @@ scope Test_Oracle_Galicia_Isd_Donation_Rules_Base_Minus_One_Cent:
 declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Charges_Exceed_Value:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Charges_Exceed_Value:
-  # Cargas muy por encima del valor: 1,000.00 − 2,500.00 − 0.00 = -1,500.00 → suelo $0.00.
+  # Cargas muy por encima del valor: 1,000.00 − 2,500.00 − 0.00 = -1,500.00. La base publicada es el
+  # importe negativo: el scope no acota en $0 el resultado (ADR 031 §5.1).
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals $1,000.00
   definition result.charges_and_encumbrances_amount equals $2,500.00
   definition result.proportional_deductible_debts_amount equals $0.00
-  assertion result.reduction_base = $0.00
+  assertion result.reduction_base = -$1,500.00
 ```
 
 ## 4. La resta de los dos sumandos del art. 8.Dos.2
@@ -219,7 +237,7 @@ declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Deductions_Hit_Value_Ex
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Deductions_Hit_Value_Exactly:
   # Cargas más deudas igualan el valor sin pasarse: 50,000.00 − 30,000.00 − 20,000.00 = 0.00.
-  # La base toca el suelo por aritmética, no por recorte.
+  # Cero exacto por aritmética; el caso siguiente, con un céntimo más de deudas, da negativo.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals $50,000.00
@@ -233,14 +251,14 @@ scope Test_Oracle_Galicia_Isd_Donation_Rules_Deductions_Hit_Value_Exactly:
 declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Deductions_Exceed_By_Cent:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Deductions_Exceed_By_Cent:
-  # Cargas más deudas superan el valor en un céntimo: 50,000.00 − 30,000.00 − 20,000.01
-  # = -0.01 → suelo $0.00. Es el caso que distingue redondear a cero de dejar pasar el negativo.
+  # Cargas más deudas superan el valor en un céntimo: 50,000.00 − 30,000.00 − 20,000.01 = -0.01.
+  # El céntimo negativo se publica tal cual. Es el caso que distingue restar de redondear a cero.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals $50,000.00
   definition result.charges_and_encumbrances_amount equals $30,000.00
   definition result.proportional_deductible_debts_amount equals $20,000.01
-  assertion result.reduction_base = $0.00
+  assertion result.reduction_base = -$0.01
 ```
 
 ```catala
@@ -289,23 +307,24 @@ scope Test_Oracle_Galicia_Isd_Donation_Rules_Small_Value_Small_Deductions:
 ## 5. `negative_money` — importes negativos literales
 
 La clase de entrada declarada por el ticket es `negative_money`. Los cuatro casos siguientes usan
-importes negativos literales: en el valor del bien (casos 12 y 15), en las cargas y en las deudas
-(casos 13 y 14). En los dos últimos el art. 8.Dos.2 dice «deducir el importe», y deducir un importe
-negativo es sumarlo; la aritmética se aplica literal, sin recortar el signo.
+importes negativos literales: en el valor del bien (casos 13 y 14), en las cargas y en las deudas
+(casos 15 y 16). En los dos últimos el art. 8.Dos.2 dice «deducir el importe», y deducir un importe
+negativo es sumarlo; la aritmética se aplica literal, sin recortar el signo (ADR 031 §5.2).
 
 ```catala
 #[test]
 declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Negative_Asset_Value:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Negative_Asset_Value:
-  # Valor negativo literal: -1,234.56 − 0.00 − 0.00 = -1,234.56 → suelo $0.00. Un valor
-  # negativo no puede producir una base liquidable negativa (ADR 003 §4.1).
+  # Valor negativo literal: -1,234.56 − 0.00 − 0.00 = -1,234.56. Un valor negativo es un dato fuera
+  # de dominio del llamador y el scope no lo corrige (ADR 003 §4.4, ADR 031 §5.1): la resta se
+  # publica con su signo.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals -$1,234.56
   definition result.charges_and_encumbrances_amount equals $0.00
   definition result.proportional_deductible_debts_amount equals $0.00
-  assertion result.reduction_base = $0.00
+  assertion result.reduction_base = -$1,234.56
 ```
 
 ```catala
@@ -313,14 +332,14 @@ scope Test_Oracle_Galicia_Isd_Donation_Rules_Negative_Asset_Value:
 declaration scope Test_Oracle_Galicia_Isd_Donation_Rules_Negative_Asset_One_Cent:
   output result scope Galicia_isd_donation_reduction_rules.GaliciaIsdDonationReductionRules
 scope Test_Oracle_Galicia_Isd_Donation_Rules_Negative_Asset_One_Cent:
-  # Valor de menos un céntimo: -0.01 − 0.00 − 0.00 = -0.01 → suelo $0.00. Es el simétrico
-  # exacto del caso del umbral $0 del otro lado.
+  # Valor de menos un céntimo: -0.01 − 0.00 − 0.00 = -0.01. Es el simétrico exacto del primer
+  # céntimo positivo de la frontera del umbral $0 y confirma que el scope no acota la base.
   definition result.state_reduction_based_on_asset_nature equals false
   definition result.reduction_requested_by_taxpayer equals true
   definition result.asset_or_right_value equals -$0.01
   definition result.charges_and_encumbrances_amount equals $0.00
   definition result.proportional_deductible_debts_amount equals $0.00
-  assertion result.reduction_base = $0.00
+  assertion result.reduction_base = -$0.01
 ```
 
 ```catala
@@ -448,7 +467,7 @@ scope Test_Oracle_Galicia_Isd_Donation_Rules_Available_With_State_Reduction_Not_
 
 La base del art. 8.Dos.2 es una definición geométrica (valor menos cargas y deudas) y la
 disponibilidad del art. 8.Uno y 8.Dos.1 es una puerta jurídica. Ninguna de las dos deriva de la
-otra: el caso 20 lo prueba por el lado de la base nula y el caso 21 por el lado de las dos puertas
+otra: el caso 22 lo prueba por el lado de la base nula y el caso 23 por el lado de las dos puertas
 cerradas con una base grande.
 
 ```catala

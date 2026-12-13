@@ -11,22 +11,37 @@
   "decisions": [
     {
       "article": "8.Dos.2",
-      "summary": "La base de la reducción es max($0.00, valor del bien − cargas y gravámenes del art. 12 − parte proporcional de las deudas del art. 17). No hay producto ni división, así que no hay cadena que arrastrar en decimal y cada esperado es exacto al céntimo: un caso que difiera en un céntimo solo puede venir de un redondeo intermedio indebido.",
+      "summary": "La base de la reducción es la resta directa valor del bien − cargas y gravámenes del art. 12 − parte proporcional de las deudas del art. 17, sin recorte: el precepto ordena «deducir» y no declara la no negatividad, y el art. 9.1.b) del ISD, que manda la misma resta sobre los mismos dos importes legales, tampoco. Se publica el resultado con su signo (ADR 031 §5.1; ADR 003 §4.4; ADR 012 §5.6).",
+      "adr": "031"
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "El suelo $0 de las deducciones no alcanza a esta base: la regla del ADR 003 §4.1 se limita a las deducciones en cuota y precisa que afecta a la deducción, no a la base. La reduction_base no es una base liquidable del tributo sino el operando de un porcentaje, así que ningún precepto citado le impone no negatividad (ADR 031 §1 y §5.1).",
       "adr": "003"
     },
     {
       "article": "8.Dos.2",
-      "summary": "El suelo $0 se aplica una sola vez, al resultado de la resta de los tres importes, y no a cada sumando. Los tres operandos son importes legales ya cuantificados por el llamador; el que puede quedar sin sentido es el resultado, porque una base liquidable negativa no existe en la Ley 29/1987.",
+      "summary": "Las dos minoraciones conservan su signo y no se acotan por separado: deducir un importe negativo lo suma y la base sube ($10,000.00 con cargas de -$500.00 da $10,500.00; con deudas de -$2,000.00 da $12,000.00). Ni el art. 8.Dos.2 ni los arts. 12 y 17 del ISD dicen nada del signo de los operandos (ADR 031 §5.2, que hace de esta la convención general de la tanda).",
+      "adr": "031"
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "La base no lleva producto ni división: es una resta de tres money sin acotar, así que no hay cadena que arrastrar en decimal y el redondeo único del ADR 003 §3.d no interviene. Cada esperado del fichero es exacto al céntimo, y un caso que difiera en un céntimo solo puede venir de una cadena de redondeos indebida.",
       "adr": "003"
     },
     {
+      "article": "8.Dos.2",
+      "summary": "Frontera del umbral $0: se prueba en $0.00 y en $0.01, y el punto u − 0.01 (-$0.01) sí es un valor posible de esta base, así que se prueba con el resultado exacto de la resta ($1,000.00 − $1,000.01 − $0.00 = -$0.01). Los cinco resultados negativos del fichero se esperan al céntimo: -$0.01, -$1,500.00, -$0.01, -$1,234.56 y -$0.01 (ADR 031 §5.5).",
+      "adr": "031"
+    },
+    {
       "article": "8.Uno",
-      "summary": "La incompatibilidad con las reducciones de la Ley 29/1987 y de leyes especiales se activa solo cuando están «establecidas en consideración a la naturaleza del bien objeto de aquellas»: es el caso del art. 20.6 del ISD (empresa familiar y participaciones) y no el de las reducciones estatales por parentesco del art. 20.2.a). El hecho entra como state_reduction_based_on_asset_nature, tal como lo congeló el Planner.",
+      "summary": "La incompatibilidad con las reducciones de la Ley 29/1987 y con «las consideradas en leyes especiales en relación con este impuesto» se activa solo cuando están «establecidas en consideración a la naturaleza del bien objeto de aquellas»: es el caso del art. 20.6 del ISD y no el de las reducciones estatales por parentesco del art. 20.2.a). El hecho entra como state_reduction_based_on_asset_nature y agrega las dos familias, que el precepto enuncia juntas bajo la misma condición (ADR 012 §9, decisión 3; ADR 031 §5.3).",
       "adr": "012"
     },
     {
       "article": "8.Dos.1 y 23.Uno",
-      "summary": "La solicitud del obligado y la renuncia son la misma puerta: el art. 8.Dos.1 remite al art. 23 y el art. 23.Uno dice que la ausencia de solicitud «se entenderá como una renuncia». Un solo booleano, reduction_requested_by_taxpayer, cubre las dos caras y los cuatro escenarios de las dos puertas los separan.",
+      "summary": "La solicitud del obligado y la renuncia son la misma puerta: el art. 8.Dos.1 remite al art. 23 y el art. 23.Uno dice que la ausencia de solicitud «se entenderá como una renuncia». Un solo booleano, reduction_requested_by_taxpayer, cubre las dos caras y los cuatro escenarios de las dos puertas los separan con la misma base.",
       "adr": null
     },
     {
@@ -41,24 +56,14 @@
     },
     {
       "article": "8.Dos.2",
-      "summary": "La base del art. 8.Dos.2 es una definición geométrica y se publica aunque las reducciones no estén disponibles: el apartado 2 es una norma común que fija la base de cualquier reducción del artículo y no dice que desaparezca cuando no se puede aplicar. Los casos 20 y 21 fijan esa separación entre las dos salidas.",
+      "summary": "La base del art. 8.Dos.2 es una definición geométrica y se publica aunque las reducciones no estén disponibles: el apartado 2 es una norma común que fija la base de cualquier reducción del artículo y no dice que desaparezca cuando no se puede aplicar. Los casos 22 y 23 fijan esa separación entre las dos salidas.",
       "adr": null
-    },
-    {
-      "article": "8.Dos.2",
-      "summary": "Frontera del umbral $0: el punto u − 0.01 de un umbral de cero sería -$0.01, que no es una base liquidable; el umbral se prueba en $0.00 y $0.01 y el lado negativo se prueba con un resultado negativo real ($1,000.00 de valor menos $1,000.01 de cargas), que es la convención que documenta scripts/check_boundaries.py.",
-      "adr": "003"
-    },
-    {
-      "article": "8.Dos.2",
-      "summary": "Deducir un importe negativo lo suma: con cargas de -$500.00 la base pasa de $10,000.00 a $10,500.00, y con deudas de -$2,000.00 de $10,000.00 a $12,000.00. El suelo del ADR 003 §4.1 recorta el resultado, no prohíbe que los operandos sean negativos, y el texto no autoriza recortar el signo de los sumandos.",
-      "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "8.Dos.1 y 8.Uno",
-      "summary": "La interfaz congelada no dice si regional_reductions_available debe apagarse cuando la base es $0.00. El fichero aplica la lectura literal: la disponibilidad depende solo de las dos puertas jurídicas —la incompatibilidad del art. 8.Uno y la solicitud del art. 8.Dos.1—, y ni el apartado Uno ni el Dos.1 la condicionan al importe, de modo que el caso 20 espera true con base $0.00. Si el módulo la apaga con base nula, el hallazgo es de interfaz y no del texto legal, y el escenario que hay que corregir es el 20.",
+      "summary": "La interfaz congelada no dice si regional_reductions_available debe apagarse cuando la base es $0.00. El fichero aplica la lectura literal: la disponibilidad depende solo de las dos puertas jurídicas —la incompatibilidad del art. 8.Uno y la solicitud del art. 8.Dos.1—, y ni el apartado Uno ni el Dos.1 la condicionan al importe, de modo que el caso 22 espera true con base $0.00. Si el módulo la apaga con base nula, el hallazgo es de interfaz y no del texto legal, y el escenario que hay que corregir es el 22.",
       "severity": "media",
       "needs_adr": false
     },
@@ -76,7 +81,13 @@
     },
     {
       "article": "8.Uno",
-      "summary": "El art. 8.Uno extiende la incompatibilidad a «las consideradas en leyes especiales en relación con este impuesto», y el booleano congelado no distingue la Ley 29/1987 de una ley especial: el llamador tiene que agregar las dos fuentes en un único hecho. Un caso con una reducción de ley especial basada en la naturaleza del bien y una estatal del mismo tipo se comportan igual en este módulo, lo que puede ocultar un error de la capa que las cuantifica.",
+      "summary": "El booleano state_reduction_based_on_asset_nature agrega las reducciones de la Ley 29/1987 y las de leyes especiales en un único hecho, como manda el texto («o con las consideradas en leyes especiales en relación con este impuesto»), pero el nombre del campo solo dice «state»: un llamador que rellene únicamente la reducción estatal deja fuera la de ley especial y la puerta no se cierra. Es un riesgo de contrato del campo, no del cálculo; el fichero prueba las dos familias por el valor del booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "$0",
+      "summary": "La fila threshold_articles[\"$0\"] del fragmento docs/wave5_backlog/isd_donaciones.json sigue diciendo que la base «no puede resultar negativa, porque la reducción se aplica sobre el resultado de deducir», mientras que la catala-metadata recongelada del mismo ticket (huella e2ab10fc…) y el ADR 031 §5.1 dicen lo contrario. El umbral y su valor no cambian y scripts/check_boundaries.py solo lee el importe, pero la prosa del fragmento queda obsoleta y es la que indujo el hallazgo del Auditor: el Planner debería corregirla.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -85,7 +96,7 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 205.0
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-01 --role oracle",
@@ -95,7 +106,12 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.95
+      "duration_seconds": 1.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "clerk test",
