@@ -21,8 +21,13 @@
     },
     {
       "article": "147.2.e)",
-      "summary": "Dos bases legales, no una con excepción: `rate_base` suma la base del art. 148 y las horas extraordinarias, y cada tipo declara con `applies_to_overtime_remuneration` si su base las incluye (AT y EP, y con ellas desempleo, FOGASA y formación profesional por el art. 19.4, párrafo segundo); la base común no las incluye. Sustituye un `not` sobre el total, que daría Conflict.",
+      "summary": "Dos bases legales, no una con excepción: `rate_base` suma la base del art. 148 y las horas extraordinarias, y cada tipo declara con `applies_to_overtime_remuneration` si su base las incluye —AT y EP por el art. 147.2.e), y con ellas desempleo por el art. 19.4, párrafo segundo, y FOGASA y formación profesional por el párrafo tercero—; la base común no las incluye. Sustituye un `not` sobre el total, que daría Conflict.",
       "adr": "016"
+    },
+    {
+      "article": "19.4",
+      "summary": "La base de las aportaciones al Fondo de Garantía Salarial y para formación profesional es la de accidentes de trabajo y enfermedades profesionales por el párrafo tercero del art. 19.4, que es el que las nombra: el módulo lo transcribe y son sus notas 2, 3 y el comentario de `rate_base` los que lo citan, junto con el comentario de los tests que marcan esas dos contingencias.",
+      "adr": "028"
     },
     {
       "article": "145.1",
@@ -31,8 +36,8 @@
     },
     {
       "article": "145.1",
-      "summary": "Suelo `$0` en cada sumando por separado: una base o unas horas extraordinarias negativas son un dato fuera de dominio del llamador y no pueden producir cuota negativa ni minorar la de las demás contingencias.",
-      "adr": "003"
+      "summary": "Sin suelo `$0`: ni el art. 145 ni el art. 146 contienen cláusula de no negatividad —el contraste es el art. 85.1 RIRPF, que sí la escribe— y una cotización no es una deducción en cuota sino la deuda contraria, así que la aportación empresarial y la obrera son la suma exacta de los productos con el signo que resulte. Un dato negativo del llamador recibe así el mismo trato que la hora extraordinaria negativa que resta de la base de AT y EP. Se retiraron los dos `Money.max` y los dos tests negativos esperan ahora los importes con signo.",
+      "adr": "028"
     },
     {
       "article": "146.3",
@@ -43,6 +48,11 @@
       "article": "146.3",
       "summary": "El ajuste se mide como fracción del tipo y se compone en `decimal`: `adjustment_rate` es la fracción con signo (0, -0,10, +0,10 o +0,20) y el tipo ajustado es `tariff_rate + tariff_rate * adjustment_rate`, sin redondeo, porque los topes del 10 y del 20 por ciento acotan un tipo y no un importe.",
       "adr": "003"
+    },
+    {
+      "article": "146.3",
+      "summary": "`adjusted_rate` publica el máximo que el apartado permite dadas las circunstancias y no el tipo que la empresa aplicará: «podrá reducirse» y «podrá aumentarse» acotan, no ordenan, y el ajuste concedido lo fija el desarrollo reglamentario. Un llamador que lo conozca entrega el tipo ya ajustado en `tariff_rate` con los tres booleanos en `false`, y `adjusted_rate` devuelve exactamente `tariff_rate`.",
+      "adr": "028"
     },
     {
       "article": "146.3",
@@ -78,37 +88,37 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_contribution_quota.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 19.26
+      "duration_seconds": 65.37
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgss/tests/test_ss_contribution_quota.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 195.12
+      "duration_seconds": 321.49
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_contribution_quota.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.12
+      "duration_seconds": 1.78
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 6.42
+      "duration_seconds": 5.71
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.95
+      "duration_seconds": 0.72
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.91
+      "duration_seconds": 0.93
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-02 --role coder",
       "status": "ok",
-      "duration_seconds": 0.18
+      "duration_seconds": 0.17
     }
   ]
 }

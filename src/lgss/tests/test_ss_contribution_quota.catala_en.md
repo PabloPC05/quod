@@ -60,7 +60,7 @@ scope Test_Ss_Quota_Base_One_Cent:
 declaration scope Test_Ss_Quota_Zero_Base_With_Overtime:
   output result scope Ss_contribution_quota.SsGeneralRegimeContributionQuota
 scope Test_Ss_Quota_Zero_Base_With_Overtime:
-  # Art. 147.2.e) y art. 19.4, párrafo segundo: con la base general a $0 y 100 euros de horas
+  # Art. 147.2.e): con la base general a $0 y 100 euros de horas
   # extraordinarias, la base de accidentes de trabajo y enfermedades profesionales es 100 y su cuota
   # el 1,5 por ciento: 1,50 euros. La base general no las incluye, así que la aportación obrera es $0
   # (el tipo obrero de esa contingencia es 0).
@@ -103,8 +103,9 @@ scope Test_Ss_Quota_Full_Rates_Without_Overtime:
 declaration scope Test_Ss_Quota_Full_Rates_With_Overtime:
   output result scope Ss_contribution_quota.SsGeneralRegimeContributionQuota
 scope Test_Ss_Quota_Full_Rates_With_Overtime:
-  # Base 2.000,00 más 300,00 de horas extraordinarias. La base de AT y EP (y la de desempleo,
-  # FOGASA y formación profesional, art. 19.4, párrafo segundo) pasa a 2.300,00; la común sigue en
+  # Base 2.000,00 más 300,00 de horas extraordinarias. La base de AT y EP (y la de desempleo por el
+  # art. 19.4, párrafo segundo, y la de FOGASA y formación profesional por el párrafo tercero) pasa
+  # a 2.300,00; la común sigue en
   # 2.000,00 porque el art. 147.2.e) excluye las horas extraordinarias. Aportación empresarial:
   # 472,00 + 126,50 + 4,60 + 13,80 + 34,50 = 651,40. Obrera: 94,00 + 35,65 + 0 + 2,30 + 0 = 131,95.
   # Total: 783,35. Es la comprobación de que la base se decide por contingencia (ADR 016 §5).
@@ -186,16 +187,18 @@ declaration scope Test_Ss_Quota_Negative_Inputs:
   output result scope Ss_contribution_quota.SsGeneralRegimeContributionQuota
 scope Test_Ss_Quota_Negative_Inputs:
   # Clase `negative_money`: base y horas extraordinarias negativas, dato fuera de dominio del
-  # llamador. Ni la base de una contingencia ni su cuota pueden ser negativas, así que cada sumando
-  # se acota en $0 por separado (ADR 003 §4.1) y la cuota total queda en $0.
+  # llamador. Ni el art. 145 ni el art. 146 contienen cláusula de no negatividad, y una cotización no
+  # es una deducción en cuota, así que la cuota conserva el signo del producto y no se acota en `$0`
+  # (ADR 028 §0.2 y §1.2). Base de AT y EP: -1.234,56 - 100,00 = -1.334,56. Empresarial:
+  # -291,36 + -20,02 = -311,38. Obrera: -58,02 + 0 = -58,02. Total: -369,40.
   definition result.contribution_base equals -$1,234.56
   definition result.overtime_remuneration equals -$100.00
   definition result.contingency_rates equals
     [Ss_contribution_quota.SsContingencyRate { -- contingency: CommonContingencies -- employer_rate: 0.236 -- employee_rate: 0.047 -- applies_to_overtime_remuneration: false };
      Ss_contribution_quota.SsContingencyRate { -- contingency: ProfessionalContingencies -- employer_rate: 0.015 -- employee_rate: 0.0 -- applies_to_overtime_remuneration: true }]
-  assertion result.employer_contribution = $0
-  assertion result.employee_contribution = $0
-  assertion result.total_contribution = $0
+  assertion result.employer_contribution = -$311.38
+  assertion result.employee_contribution = -$58.02
+  assertion result.total_contribution = -$369.40
 ```
 
 ```catala
@@ -204,8 +207,9 @@ declaration scope Test_Ss_Quota_Negative_Overtime_Positive_Base:
   output result scope Ss_contribution_quota.SsGeneralRegimeContributionQuota
 scope Test_Ss_Quota_Negative_Overtime_Positive_Base:
   # Clase `negative_money`: base positiva con horas extraordinarias negativas. La base de AT y EP,
-  # desempleo, FOGASA y formación profesional baja a 1.700,00 y la común se queda en 2.000,00; el
-  # suelo de cada sumando es individual, así que sólo se anulan los sumandos negativos.
+  # desempleo, FOGASA y formación profesional baja a 1.700,00 y la común se queda en 2.000,00. No hay
+  # suelo: cada producto se calcula con el signo que le sale —aquí todos positivos, porque solo la
+  # entrada es negativa— y la aportación es la suma exacta (ADR 028 §1.2).
   # Empresarial: 472,00 + 93,50 + 3,40 + 10,20 + 25,50 = 604,60. Obrera: 94,00 + 26,35 + 0 + 1,70 +
   # 0 = 122,05. Total: 726,65.
   definition result.contribution_base equals $2,000.00
