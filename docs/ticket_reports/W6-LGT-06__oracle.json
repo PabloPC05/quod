@@ -1,0 +1,119 @@
+{
+  "ticket_id": "W6-LGT-06",
+  "role": "oracle",
+  "module": "Lgt_prescription_computation",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "67.1, caso a)",
+      "summary": "«Desde el día siguiente a aquel en que finalice el plazo reglamentario para presentar la correspondiente declaración o autoliquidación» (sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1346) es plazo + 1 día. Cálculo a mano de los cinco casos: 31/03/2026 → 01/04/2026 (marzo tiene 31 días; A_Fin_De_Mes_2026_03_31); 31/12/2026 → 01/01/2027 (A_Fin_De_Anio_2026_12_31); 29/02/2024 → 01/03/2024, porque 2024 es bisiesto (A_29_Febrero_Bisiesto_2024_02_29); 28/02/2024 → 29/02/2024, la otra mitad de la frontera bisiesta (A_28_Febrero_Bisiesto_2024_02_28); 28/02/2027 → 01/03/2027, porque 2027 no es divisible por 4 (A_28_Febrero_No_Bisiesto_2027_02_28).",
+      "adr": "003"
+    },
+    {
+      "article": "67.1, párrafo segundo",
+      "summary": "«El plazo de prescripción comenzará el día de devengo del tributo» (:1348) no dice «el día siguiente al devengo»: el día inicial es la fecha de devengo, sin sumar, y es la única de las ocho reglas que no suma un día (ADR 029 §1.1). Cálculo a mano, identidad pura: 31/12/2026 → 31/12/2026 (B_Devengo_Fin_De_Anio_2026_12_31); 29/02/2024 → 29/02/2024 (B_Devengo_29_Febrero_2024_02_29); 31/01/2026 → 31/01/2026 (B_Devengo_Fin_De_Mes_2026_01_31); 30/06/2026 → 30/06/2026 (B_Devengo_Fin_De_Junio_2026_06_30); 31/12/2026 → 31/12/2026 (Par_Misma_Terna_Regla_Devengo). Un módulo que aplicara el «+ 1 día» de las otras siete devolvería 01/01/2027, 01/03/2024, 01/02/2026 y 01/07/2026 en esos casos.",
+      "adr": "029"
+    },
+    {
+      "article": "67.1, caso b)",
+      "summary": "«Desde el día siguiente a aquel en que finalice el plazo de pago en período voluntario» (:1350) es plazo + 1 día: 31/01/2026 → 01/02/2026 (C_Fin_De_Mes_2026_01_31); 30/06/2026 → 01/07/2026 (C_Fin_De_Junio_2026_06_30); 31/12/2026 → 01/01/2027 (C_Fin_De_Anio_2026_12_31); 29/02/2024 → 01/03/2024 (C_29_Febrero_2024_02_29).",
+      "adr": "003"
+    },
+    {
+      "article": "67.1, caso c)",
+      "summary": "«Desde el día siguiente a aquel en que finalice el plazo para solicitar la correspondiente devolución» (:1352) es plazo + 1 día: 30/06/2026 → 01/07/2026 (D_Fin_De_Junio_2026_06_30), 29/02/2024 → 01/03/2024 (D_29_Febrero_2024_02_29), 31/12/2026 → 01/01/2027 (D_Fin_De_Anio_2026_12_31). Las cuatro ramas alternativas del precepto (plazo para solicitar; en su defecto, cuándo pudo solicitarse; día del ingreso indebido o fin del plazo de la autoliquidación; firmeza de la sentencia) comparten cálculo y el llamador entrega la fecha de la rama aplicable por refund_deadline_date, ya calificada (ADR 029 §1.3).",
+      "adr": "029"
+    },
+    {
+      "article": "67.1, caso d)",
+      "summary": "«Desde el día siguiente a aquel en que finalicen los plazos establecidos para efectuar las devoluciones» (:1356) es plazo + 1 día: 31/12/2026 → 01/01/2027 (E_Fin_De_Anio_2026_12_31), 31/01/2026 → 01/02/2026 (E_Fin_De_Mes_2026_01_31), 29/02/2024 → 01/03/2024 (E_29_Febrero_2024_02_29). La segunda rama del precepto —notificación del acuerdo que reconoce el derecho— se resuelve con la misma suma y la entrega el llamador por el mismo campo (ADR 029 §1.4). El par Recorrido_Regla_Solicitar_Devolucion / Recorrido_Regla_Obtener_Devolucion prueba con la misma fecha (30/06/2026 → 01/07/2026) que c) y d) comparten cálculo y no regla.",
+      "adr": "029"
+    },
+    {
+      "article": "67.2, párrafo primero",
+      "summary": "«Desde el día siguiente a la finalización del plazo de pago en periodo voluntario del deudor principal» (:1358) es plazo + 1 día: 31/03/2026 → 01/04/2026 (F_Fin_De_Mes_2026_03_31), 31/12/2026 → 01/01/2027 (F_Fin_De_Anio_2026_12_31), 29/02/2024 → 01/03/2024 (F_29_Febrero_2024_02_29), 31/03/2026 → 01/04/2026 (F_Misma_Fecha_Que_Caso_b_2026_03_31).",
+      "adr": null
+    },
+    {
+      "article": "67.2, párrafo segundo",
+      "summary": "«Dicho plazo de prescripción se iniciará a partir del momento en que tales hechos hubieran tenido lugar» (:1360) no fija el día del cómputo —no dice «el día de los hechos», como el párrafo segundo del 67.1 dice «el día de devengo»—, así que rige el art. 5.1 CC y el día inicial es el siguiente (ADR 029 §1.2). Cálculo a mano: 15/05/2026 → 16/05/2026 (G_Hechos_2026_05_15); 29/02/2024 → 01/03/2024 (G_Hechos_29_Febrero_2024_02_29); 31/12/2026 → 01/01/2027 (G_Hechos_Fin_De_Anio_2026_12_31); 31/01/2026 → 01/02/2026 (G_Hechos_Fin_De_Mes_2026_01_31); 31/12/2026 → 01/01/2027 (Par_Misma_Terna_Regla_Hechos).",
+      "adr": "029"
+    },
+    {
+      "article": "67.2, párrafo segundo, contrato",
+      "summary": "La fecha del hecho entra por el campo propio responsibility_facts_date, no por accrual_date: son dos hechos jurídicos distintos —el devengo del tributo y el presupuesto de la responsabilidad— y el texto los nombra con dos nombres (ADR 029 §1.2). Los cuatro casos G_* entregan además un accrual_date deliberadamente distinto del de los hechos (20/03/2026, 30/04/2026, 01/03/2026 y el de la terna con la misma fecha) para que un módulo que siguiera leyendo el devengo devuelva una fecha falsa.",
+      "adr": "029"
+    },
+    {
+      "article": "67.2, párrafo tercero",
+      "summary": "«Comenzará a computarse desde la notificación de la última actuación recaudatoria» (:1362) señala el hecho del que se cuenta, no el día del cómputo: notificación + 1 día. Cálculo a mano: 31/07/2026 → 01/08/2026 (H_Notificacion_Fin_De_Mes_2026_07_31); 31/12/2026 → 01/01/2027 (H_Notificacion_Fin_De_Anio_2026_12_31); 29/02/2024 → 01/03/2024 (H_Notificacion_29_Febrero_2024_02_29); 31/12/2026 → 01/01/2027 (Par_Misma_Terna_Regla_Notificacion).",
+      "adr": "029"
+    },
+    {
+      "article": "67 en conjunto",
+      "summary": "Siete de las ocho reglas suman un día y solo la del devengo no. La terna idéntica (plazo de presentación = fin del período voluntario = devengo = plazo de devolución = notificación = hechos = 31/12/2026) repartida entre cinco reglas da 01/01/2027 en b), responsables del párrafo primero, notificación y hechos, y 31/12/2026 en la del devengo: esa única diferencia de un día distingue un error de cómputo de un error de fecha.",
+      "adr": "029"
+    },
+    {
+      "article": "67.1, caso b), y 67.2",
+      "summary": "No hay cadena de excepciones que probar: el «sin perjuicio de lo dispuesto en el apartado 2 de este artículo» (:1350) y el «no obstante» del párrafo segundo del apartado 2 (:1360) no se modelan con label ni con condiciones negativas, sino con constructores distintos de LgtPrescriptionStartRule. La prevalencia se comprueba con el mismo tipo de fecha en las dos reglas (C_Fin_De_Mes_2026_01_31 y F_Misma_Fecha_Que_Caso_b_2026_03_31, 31/03/2026 → 01/04/2026): el día inicial coincide y lo que cambia es el sujeto.",
+      "adr": null
+    },
+    {
+      "article": "67.2, párrafo segundo, condición temporal",
+      "summary": "La condición «en el caso de que los hechos … se produzcan con posterioridad al plazo fijado en el párrafo anterior» (:1360) no se comprueba dentro del módulo: la hace efectiva el llamador al elegir SecondaryLiabilityFromResponsibilityFacts en lugar de SecondaryLiabilityFromMainDebtorVoluntaryPeriodEnd. Es la misma precondición del llamador que el ADR 003 §4.4 fija para la rama Absent y no una omisión del cálculo; los tests no le inventan un booleano.",
+      "adr": "003"
+    },
+    {
+      "article": "67.1, párrafo de los tributos incompatibles",
+      "summary": "La devolución del ingreso indebido del tributo improcedente se cuenta «desde la resolución del órgano específicamente previsto para dirimir cuál es el tributo procedente» (:1354): es una fecha de otro procedimiento y ninguno de los ocho constructores la recoge. Queda fuera por decisión del ADR 018 §13 y los 37 casos no la aproximan a ninguna regla.",
+      "adr": "018"
+    },
+    {
+      "article": "67.1 y 67.2",
+      "summary": "El ticket no declara ningún umbral: boundary_thresholds y threshold_articles están vacíos, y el módulo no recibe importes, porcentajes, años, escalas ni tramos. Por eso thresholds_verified va vacío y no existe trío u-0.01 / u / u+0.01, ni columna «cuota íntegra» que comprobar, ni límite de tramo que asignar al inferior (ADR 003 §1.2 no se activa); los ADR 003 §3.d, §3.e.2 y §4.1 tampoco.",
+      "adr": null
+    },
+    {
+      "article": "67.1 y 67.2, clases de borde",
+      "summary": "La única clase declarada es boundary_dates y su evidencia está en los bloques catala: 29 de febrero bisiesto |2024-02-29| en las series A, B, C, D, E, F, G y H; su víspera bisiesta |2024-02-28| en A_28_Febrero_Bisiesto_2024_02_28; fines de mes |2026-01-31|, |2026-03-31|, |2026-06-30| y |2026-07-31| en diez casos; y fin de año |2026-12-31| en las ocho series y en la terna. negative_money, zero_divisor y empty_and_singleton_list no tienen entrada sobre la que probarse: la interfaz congelada no declara money, ni list, ni cociente.",
+      "adr": null
+    },
+    {
+      "article": "67 (reintento tras ADR 029)",
+      "summary": "El reintento parte de la metadata recongelada (huella c5a507895818ad9588920c190861851b3a147a1fd8cb7aa746c6c63dd3f3eba9), que ya trae la excepción del devengo en la cabecera del scope y el campo responsibility_facts_date. Los cinco casos del devengo se conservan con los mismos nombres y valores que fijaron la decisión del ADR 029 §1.1; los cinco casos que usaban accrual_date para los hechos (cuatro G_* y Par_Misma_Terna_Regla_Hechos) pasan a responsibility_facts_date con los tres pares que el ADR 029 §1.8 fija a mano (15/05/2026 → 16/05/2026, 29/02/2024 → 01/03/2024, 31/12/2026 → 01/01/2027). Ningún valor esperado cambia de cifra: son 37 escenarios, uno por bloque #[test].",
+      "adr": "029"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 6.52
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/tests/test_lgt_prescription_computation_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado como criterio: el brief del Oracle lo prohíbe y el módulo es un esqueleto sin lógica; el cruce ciego lo hace la auditoría streaming al juntar las dos ramas)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
