@@ -26,25 +26,31 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    ejercicio y lo que caduca es el llamador, no el módulo.
 2. **Dos bases legales, no una con una excepción (ADR 016 §5).** El art. 147.2.e) excluye las horas
    extraordinarias de la base de cotización «salvo para la cotización por accidentes de trabajo y
-   enfermedades profesionales», y el art. 19.4, párrafo segundo, extiende la base de esas
-   contingencias a la de desempleo, al Fondo de Garantía Salarial y a formación profesional. En vez
-   de restar las horas extraordinarias del total con una condición negativa —el atajo que
-   `AGENTS.md` §1.2 prohíbe—, cada tipo declara en `applies_to_overtime_remuneration` si su base las
-   incluye, y el módulo compone la base por contingencia a partir de las dos magnitudes separadas
-   que publica `W4-SS-01`.
+   enfermedades profesionales», y el art. 19.4 extiende la base de esas contingencias a la de las
+   demás que se recaudan con las cuotas de la Seguridad Social: a la de desempleo por el párrafo
+   segundo, y a las aportaciones al Fondo de Garantía Salarial y para formación profesional por el
+   párrafo tercero (ADR 028 §1.1). En vez de restar las horas extraordinarias del total con una
+   condición negativa —el atajo que `AGENTS.md` §1.2 prohíbe—, cada tipo declara en
+   `applies_to_overtime_remuneration` si su base las incluye, y el módulo compone la base por
+   contingencia a partir de las dos magnitudes separadas que publica `W4-SS-01`.
 3. **La base de los tipos que incluyen las horas extraordinarias es la suma de las dos entradas
-   (art. 147.2.e) y art. 19.4, párrafo segundo).** El interno `rate_base` es esa suma; los tipos que
-   no las incluyen se aplican sobre `contribution_base`. El llamador no aporta una tercera base ni
-   tiene que decidir importes: solo marca el hecho.
+   (art. 147.2.e) y art. 19.4, párrafos segundo y tercero).** El interno `rate_base` es esa suma; los
+   tipos que no las incluyen se aplican sobre `contribution_base`. El llamador no aporta una tercera
+   base ni tiene que decidir importes: solo marca el hecho.
 4. **Un solo redondeo por cuota y por contingencia (ADR 003 §3.c.2 y §3.e.2).** La cuota de cada
    contingencia es un importe legal y un producto único `money * decimal`: el tipo nunca se
    convierte a `money` ni se encadena con otro producto. La aportación empresarial y la obrera son
    la suma de céntimos exactos de esos productos (`Money.sum`, sin redondeo) y la cuota total es su
    suma, de modo que ninguna magnitud se redondea dos veces (ADR 003 §3.c.1).
-5. **Suelo `$0` en cada sumando (ADR 003 §4.1).** Una base o una remuneración por horas
-   extraordinarias negativa es un dato fuera de dominio del llamador y no puede producir una cuota
-   negativa: cada sumando se acota en `$0` por separado, así que un importe anómalo no minora la
-   cuota de las demás contingencias.
+5. **La cuota conserva su signo: no hay suelo `$0` (ADR 028 §0 y §1.2).** Ni el art. 145.1 ni el
+   art. 146.3 contienen cláusula de no negatividad —a diferencia del art. 85.1 RIRPF, que la escribe
+   y por eso el módulo de retenciones sí acota—, y una cotización no es una deducción en cuota sino
+   la deuda contraria: el tipo se aplica **sobre** la base y la cuota es el producto. La aportación
+   empresarial y la obrera son por tanto la suma exacta de los productos, con el signo que resulte,
+   y `total_contribution` su suma. Una base o una remuneración por horas extraordinarias negativa es
+   un dato fuera de dominio del llamador, que responde de él (ADR 003 §4.4), y ahora recibe el mismo
+   trato que la hora extraordinaria negativa que resta de la base de accidentes de trabajo y
+   enfermedades profesionales: el `scope` no lo corrige ni inventa un resultado.
 6. **Art. 146.3: reducción y aumento son alternativos, y se encadenan con `label` y `exception`.**
    La ley no prevé que concurran la distinción por medios eficaces de prevención y el
    incumplimiento, así que la concurrencia es un dato fuera de contrato del llamador. Cuando llega,
@@ -61,7 +67,14 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    que no redondea porque es `decimal` (ADR 003 §3.a y §3.e.2). Los dos hechos del llamador son
    binarios, así que ninguna otra cuantía puede rebasar los dos topes: las constantes 0,10 y 0,20
    son los topes legales y no hace falta acotar nada más.
-8. **Fuera de alcance, con motivo.** El apartado 4 del art. 146 (tipo más alto de la tarifa para los
+8. **`adjusted_rate` publica el máximo que el apartado permite, no el tipo que la empresa aplicará
+   (ADR 028 §1.3).** El texto dice «**podrá** reducirse» y «**podrá** aumentarse»: acota un máximo,
+   no ordena aplicarlo, y el ajuste efectivamente concedido —si se concede— lo fija el desarrollo
+   reglamentario, que no está en `sources/`. Un llamador que lo conozca entrega el tipo ya ajustado
+   en `tariff_rate` y deja los tres booleanos en `false`, con lo que `adjusted_rate` devuelve
+   exactamente `tariff_rate`. No se añade una entrada con el ajuste concedido: dejaría los tres
+   booleanos inertes y convertiría el `scope` en una multiplicación.
+9. **Fuera de alcance, con motivo.** El apartado 4 del art. 146 (tipo más alto de la tarifa para los
    coeficientes reductores de la edad de jubilación, con sus dos excepciones) se resuelve en el
    llamador, que entrega el tipo ya elegido en `contingency_rates`: ni el Real Decreto 1539/2003 ni
    la lista de coeficientes están en `sources/`. El apartado 2 del art. 145 (reducción del tipo para
@@ -84,7 +97,9 @@ declaration enumeration SsSocialSecurityContingency:
 declaration structure SsContingencyRate:
   # Art. 145.1 y 146: tipo de cotización único por contingencia, con la distribución entre la
   # aportación empresarial y la del trabajador que fija la Ley de Presupuestos Generales del
-  # Estado; `applies_to_overtime_remuneration` recoge la salvedad del art. 147.2.e) in fine.
+  # Estado; `applies_to_overtime_remuneration` recoge la salvedad del art. 147.2.e) in fine y
+  # la extensión del párrafo tercero del art. 19.4 a las aportaciones al Fondo de Garantía
+  # Salarial y a formación profesional (ADR 028 §1.1).
   data contingency content SsSocialSecurityContingency
   data employer_rate content decimal
   data employee_rate content decimal
@@ -93,6 +108,9 @@ declaration structure SsContingencyRate:
 declaration scope SsGeneralRegimeContributionQuota:
   # Art. 145.1: cuota resultante de aplicar a la base de cotización los tipos de la Ley de
   # Presupuestos Generales del Estado, separando la aportación empresarial de la del trabajador.
+  # Una cotización no es una deducción en cuota: ni el art. 145 ni el art. 146 acotan la cuota
+  # en `$0`, así que ningún sumando de las dos aportaciones se acota y el signo se conserva
+  # (ADR 003 §4.1 y ADR 023 §2; ADR 028 §0).
   input contribution_base content money
   input overtime_remuneration content money
   input contingency_rates content list of SsContingencyRate
@@ -105,7 +123,9 @@ declaration scope SsProfessionalContingenciesRateAdjustment:
   # Art. 146.3: la cuantía de los tipos de accidentes de trabajo y enfermedades profesionales puede
   # reducirse en las empresas que se distingan por el empleo de medios eficaces de prevención y
   # aumentarse en las que incumplan sus obligaciones, sin exceder del 10 por ciento, salvo el
-  # reiterado incumplimiento, que puede llegar hasta el 20 por ciento.
+  # reiterado incumplimiento, que puede llegar hasta el 20 por ciento. `adjusted_rate` publica
+  # el tipo máximo que el apartado permite: la reducción o el aumento efectivamente concedidos
+  # los fija el desarrollo reglamentario y llegan al módulo en `tariff_rate` (ADR 028 §1.3).
   input tariff_rate content decimal
   input uses_effective_prevention_means content boolean
   input breaches_occupational_safety_obligations content boolean
@@ -130,12 +150,14 @@ la única diferencia de base entre contingencias:
 
 e) Las horas extraordinarias, salvo para la cotización por accidentes de trabajo y enfermedades profesionales de la Seguridad Social.
 
-Y el art. 19.4, párrafos primero y segundo, que extiende esa misma base a las demás contingencias
+Y el art. 19.4, párrafos primero a tercero, que extiende esa misma base a las demás contingencias
 que se recaudan con las cuotas de la Seguridad Social:
 
 4\. Sin perjuicio de lo indicado en el apartado 1, la cotización correspondiente a las contingencias de accidentes de trabajo y enfermedades profesionales se realizará mediante la aplicación de los tipos de cotización establecidos para cada actividad económica, ocupación o situación en la tarifa de primas establecidas legalmente. Las primas correspondientes tendrán a todos los efectos la condición de cuotas de la Seguridad Social.
 
 La base de cotización para la contingencia de desempleo, en todos los regímenes de la Seguridad Social que tengan cubierta la misma, será la correspondiente a las contingencias de accidentes de trabajo y enfermedades profesionales.
+
+De igual modo, la base de cotización para determinar las aportaciones al Fondo de Garantía Salarial y para formación profesional, en todos los regímenes de la Seguridad Social en los que exista la obligación de efectuarlas, será la correspondiente a las contingencias de accidentes de trabajo y enfermedades profesionales.
 
 ```catala
 scope SsGeneralRegimeContributionQuota:
@@ -154,32 +176,34 @@ scope SsGeneralRegimeContributionQuota:
   #    contrato (ADR 003 §3.e.2) y no están en `sources/`: los fija la Ley de Presupuestos Generales
   #    del Estado y la tarifa de primas.
 
-  # Art. 147.2.e) y art. 19.4, párrafo segundo: la base de la cotización por accidentes de trabajo y
-  # enfermedades profesionales —y la de desempleo, Fondo de Garantía Salarial y formación
-  # profesional, que es la misma— incluye las horas extraordinarias. La base general no.
+  # Art. 147.2.e), y art. 19.4, párrafos segundo y tercero: la base de la cotización por accidentes
+  # de trabajo y enfermedades profesionales —y la de desempleo (párrafo segundo), y la de las
+  # aportaciones al Fondo de Garantía Salarial y para formación profesional (párrafo tercero), que
+  # es la misma— incluye las horas extraordinarias. La base general no.
   definition rate_base equals
     contribution_base + overtime_remuneration
 
   # Art. 145.1: la aportación del empresario es la suma, por contingencia, de su tipo sobre la base
   # que a esa contingencia corresponde. Es un producto único `money * decimal` por contingencia —un
   # solo redondeo, y la cuota de cada contingencia es un importe legal (ADR 003 §3.c.2)—, y la suma
-  # de céntimos exactos no redondea. Cada sumando lleva su suelo `$0` por separado (ADR 003 §4.1).
-  # Sin tipos, `Money.sum` de una lista vacía es `$0`.
+  # de céntimos exactos no redondea. Ningún sumando se acota en `$0`: los arts. 145 y 146 no
+  # contienen cláusula de no negatividad y la cuota conserva el signo del producto (ADR 028 §0.2 y
+  # §1.2; ADR 003 §4.1 y ADR 023 §2). Sin tipos, `Money.sum` de una lista vacía es `$0`.
   definition employer_contribution equals
     Money.sum of (map each rate among contingency_rates to
-      Money.max of $0,
-        ((if rate.applies_to_overtime_remuneration then rate_base else contribution_base)
-         * rate.employer_rate))
+      ((if rate.applies_to_overtime_remuneration then rate_base else contribution_base)
+       * rate.employer_rate))
 
   # Art. 145.1: la aportación del trabajador se obtiene con sus propios tipos, en paralelo a la del
-  # empresario y con su propio redondeo; no es el resto de la cuota total (nota 4).
+  # empresario y con su propio redondeo; no es el resto de la cuota total (nota 4). Tampoco se acota
+  # en `$0`, por la misma razón que la del empresario (ADR 028 §1.2).
   definition employee_contribution equals
     Money.sum of (map each rate among contingency_rates to
-      Money.max of $0,
-        ((if rate.applies_to_overtime_remuneration then rate_base else contribution_base)
-         * rate.employee_rate))
+      ((if rate.applies_to_overtime_remuneration then rate_base else contribution_base)
+       * rate.employee_rate))
 
-  # Art. 145.1: la cuota total es la suma de las dos aportaciones, que ya son importes al céntimo.
+  # Art. 145.1: la cuota total es la suma de las dos aportaciones, que ya son importes al céntimo y
+  # conservan el signo de cada producto.
   definition total_contribution equals
     employer_contribution + employee_contribution
 ```
@@ -201,14 +225,16 @@ Lo previsto en este apartado no será de aplicación a los empresarios que ocupe
 
 El apartado 1 es el tipo de la tarifa de primas, que entra en `contingency_rates` como el tipo de la
 contingencia de accidentes de trabajo y enfermedades profesionales (nota 1). El apartado 4 queda en
-el llamador (nota 8). El apartado 3 es el único que este módulo calcula:
+el llamador (nota 9). El apartado 3 es el único que este módulo calcula:
 
 ```catala
 scope SsProfessionalContingenciesRateAdjustment:
   # Contrato de entradas (las entrega el llamador):
   # -- tariff_rate: tipo de la tarifa de primas de la actividad, ocupación o situación de la
   #    empresa (art. 146.1 y art. 19.4, párrafo primero), como fracción en `[0, 1]`. La tarifa de
-  #    primas no está en `sources/`: la fija la norma reglamentaria.
+  #    primas no está en `sources/`: la fija la norma reglamentaria. Si el llamador conoce el ajuste
+  #    concedido, entrega aquí el tipo ya ajustado y deja los tres booleanos en `false` (ADR 028
+  #    §1.3).
   # -- uses_effective_prevention_means: la empresa «se distingue por el empleo de medios eficaces de
   #    prevención» (art. 146.3, primer supuesto).
   # -- breaches_occupational_safety_obligations: la empresa «incumple sus obligaciones en materia de
@@ -252,7 +278,10 @@ scope SsProfessionalContingenciesRateAdjustment:
   # Art. 146.3: el tipo ajustado es el de la tarifa más su propio ajuste, compuesto en `decimal`
   # porque lo que se acota es un tipo y no un importe (ADR 003 §3.a y §3.e.2). Un tipo de la tarifa
   # de 0,015 (1,50 por ciento) con la reducción máxima queda en 0,0135 (1,35 por ciento) y con el
-  # aumento por reiteración en 0,018 (1,80 por ciento).
+  # aumento por reiteración en 0,018 (1,80 por ciento). La salida es el **máximo** que el apartado
+  # permite dadas las circunstancias, no el tipo que la empresa aplicará: la reducción o el aumento
+  # efectivamente concedidos los fija el desarrollo reglamentario y llegan al módulo ya incorporados
+  # en `tariff_rate`, con los tres booleanos en `false` (ADR 028 §1.3; nota 8).
   definition adjusted_rate equals
     tariff_rate + (tariff_rate * adjustment_rate)
 ```
