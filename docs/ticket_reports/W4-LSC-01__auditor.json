@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W4-LSC-01",
+  "role": "auditor",
+  "module": "Lsc_minimum_capital",
+  "thresholds_verified": [
+    "$0",
+    "$1.00",
+    "$3,000.00",
+    "$60,000.00",
+    "20 por ciento"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.1 y 4.2",
+      "summary": "El capital mínimo es la cifra literal del precepto, sin margen: `$1.00` para la sociedad de responsabilidad limitada («no podrá ser inferior a un euro») y `$60,000.00` para la anónima («no podrá ser inferior a sesenta mil euros»), elegida por el tipo social que declara el llamador (src/lsc/2026/lsc_minimum_capital.catala_en.md:161). El tipo social no lo deduce la Ley de ningún dato económico y el art. 3.2 de la misma norma somete la comanditaria por acciones a las normas de la anónima (sources/lsc_1_2010/2026/BOE-A-2010-10544.md:161), que es lo que documenta el comentario del `scope`. Los dos importes publicados y las tres literales de sus fronteras —$0.99 / $1.00 / $1.01 y $59,999.99 / $60,000.00 / $60,000.01— están probados en los dos ficheros de test.",
+      "adr": null
+    },
+    {
+      "article": "5",
+      "summary": "Las dos ramas del precepto —«escrituras de constitución … que tengan una cifra de capital social inferior al legalmente establecido» y «escrituras de modificación del capital social que lo dejen reducido por debajo de dicha cifra»— son la misma desigualdad estricta sobre la cifra resultante, y la definición la escribe como `subscribed_capital < minimum_share_capital` (src/lsc/2026/lsc_minimum_capital.catala_en.md:179-181): el capital igual al mínimo no está «por debajo» y la escritura se autoriza. «Salvo que sea consecuencia del cumplimiento de una ley» entra como hecho del llamador y no como calificación del módulo. El `not (consequence_of_legal_compliance)` de :181 no es un hack anti-conflicto (AGENTS.md §1.2): la definición es única, no lleva `under condition`, no hay regla hermana ni `exception` encadenada, así que no existe `Conflict` que silenciar, y el «salvo que» del precepto es literalmente una condición negativa. Los dos valores del hecho están probados en las dos ramas del mínimo ($0.99 y $0.00 con la excepción a `true` dan `false`) y el capital negativo queda por debajo de cualquier mínimo sin acotarse.",
+      "adr": null
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "El chapeau «Mientras el capital de las sociedades de responsabilidad limitada no alcance la cifra de tres mil euros, se aplicarán las siguientes reglas» delimita sujeto y umbral y alcanza a las dos reglas que siguen: `rules_apply` (:210) es el tipo social de responsabilidad limitada **y** `share_capital < $3,000.00`, con el umbral exclusivo —«no alcance» excluye la cifra exacta—, y alimenta las tres salidas del `scope`. Una anónima con $2,000.00 de capital no entra en el régimen: su mínimo es el del art. 4.2 y su eventual ilegalidad la resuelve el art. 5. Los dos ficheros prueban $2,999.99, $3,000.00 y $3,000.01 sobre las tres salidas y el caso de la anónima bajo el umbral. La cita del módulo es «párrafo segundo», «párrafo tercero» y «párrafo cuarto» en todo el fichero y no queda ninguna «letra c)» que no exista contra `sources/` (ADR 030 §1.4).",
+      "adr": "030 §1.4"
+    },
+    {
+      "article": "4.1, párrafo tercero",
+      "summary": "La distancia al umbral es `Money.max of $0, ($3,000.00 - share_capital - legal_reserve_balance)` (:218-219) y el suelo envuelve el resultado entero: los dos sustraendos entran con su signo, sin acotar, y el comentario cita el precepto que manda el suelo —«hasta que dicha reserva junto con el capital social alcance el importe de tres mil euros»—, que es la condición que la red de la Oleada 2B pone a un `Money.max of $0,` (ADR 030 §1.2 y §1.3). La dotación es el `Money.min` de esa distancia y del 20 por ciento (:226-230). Con capital -$500.00 y reserva -$100.00 la distancia da $3,600.00 y la dotación $200.00 (Test_Lsc_Sub_Minimum_Capital_Rules_Reserva_Capital_Y_Reserva_Negativos); con un beneficio de $20,000.00 la distancia topa la dotación en $3,600.00 (Test_Lsc_Sub_Minimum_Capital_Rules_Reserva_Distancia_Con_Signo). Es exactamente el caso que discrimina el acotado de los sumandos, y el Oracle lo repite por otra vía con reserva de $999.99 y beneficio de $100.00 (dotación $0.01).",
+      "adr": "030 §1.3"
+    },
+    {
+      "article": "4.1, párrafo tercero (20 por ciento)",
+      "summary": "«Una cifra al menos igual al 20 por ciento del beneficio» no obliga a destinar un importe negativo: el módulo acota el beneficio en `$0` antes del único producto (:230) y la dotación con pérdida es `$0.00`, que es la lectura del ADR 030 §1.5 y equivale cifra a cifra —redondeo incluido— a acotar el resultado del porcentaje, porque el 20 por ciento es positivo. El porcentaje exacto, el tope por debajo y por encima y el céntimo de redondeo están probados en los dos ficheros: $400.00 de $2,000.00, $2,000.00 topada por la distancia, $246.91 de $1,234.57, $0.00 de $0.01 y $0.00 de -$2,000.00. Además, el 20 por ciento de un importe expresado en céntimos nunca cae en la mitad de un céntimo (céntimos × 20 mod 100 solo toma 0, 20, 40, 60 y 80), así que ninguna cifra esperada depende de la dirección del redondeo; el Oracle lo deja escrito y usa beneficios múltiplos de cinco céntimos.",
+      "adr": "030 §1.5"
+    },
+    {
+      "article": "4.1, párrafo cuarto",
+      "summary": "La responsabilidad de los socios es `Money.max of $0, ($3,000.00 - share_capital)` (:239), con la cifra del capital suscrito en su signo y el suelo sobre la diferencia, y solo si concurren `rules_apply` y el hecho de la liquidación con patrimonio insuficiente. Con capital -$1,000.00 la diferencia es $4,000.00 y con -$500.00, $3,500.00, y los dos valores están afirmados en los dos ficheros; con el hecho a `false` la salida es `$0.00`. El suelo no recorta nada mientras las reglas se aplican —con capital estrictamente menor que $3,000.00 la diferencia es siempre positiva— y solo documenta que la deuda no puede ser negativa, que es lo que el ADR 030 §1.2 admite.",
+      "adr": "030 §1.2"
+    },
+    {
+      "article": "4.1 y 5 (redondeo único y alcance de los topes)",
+      "summary": "Redondeo único y ningún acotado de sumandos (ADR 003 §3.b, §3.d y §4.1; red de la Oleada 2B, reglas 1 a 3): el único producto es `(Money.max of $0, profit_of_the_year) * 20%` sobre `money`, con un solo redondeo (:230); la distancia al umbral y la responsabilidad son restas de importes legales, exactas en céntimos, y no hay ningún `internal … content money` entre dos operaciones —`reserve_amount_missing_from_threshold` es el resultado de la resta y de su `Money.max` y solo lo consume un `Money.min`, sin producto ni división intermedios—. Los tres `Money.max of $0,` del módulo envuelven una expresión entera entre paréntesis y llevan al lado la frase del precepto que los manda; ninguno acota un sustraendo (:218-219, :230 y :239). El tope del «hasta que … alcance» alcanza exactamente a la dotación de la reserva y cuenta lo que el texto enumera —«dicha reserva junto con el capital social»—, y no toca la diferencia del párrafo cuarto, que usa los tres mil euros como minuendo y no como límite. No hay prorrateo entre contribuyentes ni límite que se reparta, así que las reglas 2 y 3 de la red no tienen aquí más aplicación que ese alcance literal.",
+      "adr": "003 §3.d y §4.1"
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata``` del módulo (src/lsc/2026/lsc_minimum_capital.catala_en.md:74-105) es idéntico byte a byte al `catala_metadata` del fragmento del Planner (docs/wave4_backlog/lsc.json) y su SHA-256 es 0b561ff218a62f263d36014743d707efedf3320561204ab8a5a7d08192565e85, la huella que fija el ADR 030 §8.1 para esta recongelación. Los cinco `produces` del ticket —minimum_share_capital, capital_below_legal_minimum, sub_minimum_capital_rules_apply, mandatory_reserve_endowment y partners_solidary_liability_amount— están declarados en el `scope` que los publica, no hay `zero_divisor_fields` ni `consumes` con `via: subscope` que comprobar, y ningún `input`, `internal`, `output` ni sub-scope cambia de nombre, tipo ni número.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los 73 casos llevan el atributo exacto `#[test]` dentro de un bloque ```catala``` (31 del Coder y 42 del Oracle, sin ningún `##[test]`, `#[Test]` ni `# [test]`) y `clerk test --backend interpret` los ejecuta todos: 73 pasados, 0 fallidos. Recalculadas a mano las 148 aserciones desde el texto fijado de los arts. 4 y 5 —sin usar la salida del módulo para obtenerlas— ninguna diverge del modelo que deduje del BOE: mínimos de $1.00 y $60,000.00, desigualdad estricta del art. 5 con la excepción, chapeau exclusivo en $3,000.00, distancia con los dos signos, `Money.min` del 20 por ciento y de la distancia y diferencia del párrafo cuarto con el sustraendo en su signo. Las fronteras del ticket ($0, $1.00, $3,000.00, $60,000.00 y 20 %) tienen sus tres literales en los dos ficheros y la clase `negative_money` se prueba en las cuatro entradas con signo (capital suscrito, capital social, saldo de la reserva y beneficio).",
+      "adr": null
+    },
+    {
+      "article": "4.1, párrafo cuarto y 5 (devengo)",
+      "summary": "No hay devengo que anclar: ni el art. 4 ni el art. 5 miden circunstancias personales o familiares ni fijan período impositivo, y el módulo no recibe ninguna fecha ni edad, así que no procede `CompletedAge`, `reference_date = TaxPeriod.accrual_date` ni la clase `boundary_dates` (ADR 001 y ADR 003 §2.4). Las dos circunstancias que el texto exige —«en caso de liquidación, voluntaria o forzosa, si el patrimonio de la sociedad fuera insuficiente para atender el pago de las obligaciones sociales» y el «salvo que sea consecuencia del cumplimiento de una ley»— entran como hechos del llamador y tienen sus dos valores probados en ambos ficheros.",
+      "adr": null
+    },
+    {
+      "article": "4 bis y 4.1, párrafo segundo",
+      "summary": "El art. 4 bis figura como «(Suprimido)» por el art. 2.2 de la Ley 18/2022 (sources/lsc_1_2010/2026/BOE-A-2010-10544.md:179-183) y el módulo no lo modela: cita la supresión y calcula las dos reglas que sobreviven del art. 4.1, que son las que el ticket congela. La copia literal del módulo coincide byte a byte con `sources/` en las 26 líneas de los `source_lines` y en las dos cabeceras que cierran el extracto, sin `>` inicial en las notas del BOE; `check_legal_text.py` revisa 13 párrafos, da 6 idénticos byte a byte y 0 avisos.",
+      "adr": "020 §4"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "integración de la tanda (art. 4 y 5)",
+      "summary": "docs/COVERAGE.md:416 sigue con el estado `pendiente` y la cabecera de esa sección (docs/COVERAGE.md:405) todavía dice «spec congelada, sin módulo» y que «Todavía no hay fichero en `src/` ni entrada en `clerk.toml`», cuando el módulo existe en src/lsc/2026/lsc_minimum_capital.catala_en.md y clerk.toml:44-48 ya lo cablea en el target `lsc_2026`. Es el paso 10 de la red de la Oleada 2B (integrar tras fusionar) y no un defecto del ticket: el fragmento del Planner (docs/wave4_backlog/lsc.json) está al día y el índice de símbolos también (generate_symbol_index.py --check en verde, con el módulo y sus tres scopes indexados), así que lo único pendiente es la fila de COVERAGE, que sigue en `pendiente` en los 52 tickets de la Oleada 4 y corresponde al Integrador. No cambia ninguna cifra.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_minimum_capital.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.8
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.35
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_minimum_capital.catala_en.md src/lsc/tests/test_lsc_minimum_capital_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.84
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-01 --role auditor --base 471f8d9fcd7be5c507d8ff7a00cb23aec5294d3f",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.6
+    }
+  ]
+}
