@@ -15,6 +15,11 @@
       "adr": "012"
     },
     {
+      "article": "5",
+      "summary": "`obligation_to_pay_tax` publica el requisito de la letra b) sobre una entrega ya calificada como donación o transmisión lucrativa «inter vivos» equiparable por el llamador (W5-ISD-01); el comentario del `definition` escribe esa precondición y el scope no reclasifica la entrega ni niega la obligación en el vértice en que una presunción del art. 4 queda rebatida.",
+      "adr": "031"
+    },
+    {
       "article": "4.1",
       "summary": "La presunción del apartado 1 exige los dos hechos a la vez —disminución del patrimonio acreditada por la Administración e incremento del cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25— y se modela como una conjunción de las dos entradas, que llegan ya valoradas del llamador.",
       "adr": null
@@ -23,6 +28,11 @@
       "article": "4",
       "summary": "La presunción es una salida propia y no una condición del hecho imponible: el art. 4 presume el título lucrativo y el sujeto pasivo sigue siendo el del art. 5.b), así que `presumption_of_lucrative_transmission` se publica aparte de `taxpayer_kind`.",
       "adr": "012"
+    },
+    {
+      "article": "4",
+      "summary": "`presumed_taxable_base` queda atado a la presunción del art. 4.2 y no al booleano de presunción: de los dos números del precepto solo el 4.2 cuantifica («por el valor de los bienes o derechos transmitidos», :138), mientras que el 4.1 presume «la existencia de una transmisión lucrativa» sin fijar importe (:136), de modo que con la presunción del 4.1 la salida es `Absent` y la base se determina por el art. 9.1.b) como en cualquier otra donación.",
+      "adr": "031"
     },
     {
       "article": "4.2",
@@ -36,7 +46,7 @@
     },
     {
       "article": "4.2",
-      "summary": "`presumed_taxable_base` es `optional of money` y devuelve `Absent` cuando no se cumple ninguna presunción, en lugar de un `$0` que afirmaría una presunción de base nula; con presunción devuelve el valor de los bienes o derechos transmitidos.",
+      "summary": "`presumed_taxable_base` es `optional of money` y devuelve `Absent` cuando no hay importe legal que publicar —sin presunción y con la presunción del art. 4.1—, en lugar de un `$0` que afirmaría una presunción de base nula; con la presunción del art. 4.2 devuelve el valor de los bienes o derechos transmitidos.",
       "adr": "012"
     },
     {
@@ -60,49 +70,37 @@
       "adr": "003"
     }
   ],
-  "open_doubts": [
-    {
-      "article": "4.1",
-      "summary": "El art. 4.1 presume la transmisión lucrativa pero no fija un importe propio («el incremento patrimonial correspondiente»), mientras que la nota del backlog ata `presumed_taxable_base` al «valor de los bienes o derechos transmitidos» del art. 4.2. Se ha resuelto publicando el valor transmitido cuando se cumple cualquiera de las dos presunciones, para no dejar sin cuantificar una presunción del apartado 1 que el llamador sí puede valorar; si el Planner quiere que el apartado 1 devuelva `Absent`, es un cambio de una línea en `presumed_taxable_base` y de sus casos, y conviene fijarlo en el ADR de la oleada.",
-      "severity": "media",
-      "needs_adr": false
-    }
-  ],
+  "open_doubts": [],
   "checks_run": [
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_taxpayer.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 20
-    },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_donation_taxpayer.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 256.02
+      "duration_seconds": 660.57
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxpayer.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.35
+      "duration_seconds": 2.86
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 8
+      "duration_seconds": 6.96
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1
+      "duration_seconds": 0.77
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 2
+      "duration_seconds": 1.08
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-02 --role coder",
       "status": "ok",
-      "duration_seconds": 0.37
+      "duration_seconds": 0.16
     }
   ]
 }

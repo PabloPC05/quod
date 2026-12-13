@@ -44,8 +44,18 @@ declaration scope IsdDonationTaxpayer:
   internal article_4_1_presumption_applies content boolean
   internal article_4_2_presumption_applies content boolean
   output taxpayer_kind content IsdDonationTaxpayerKind
+  # Art. 5.b) ISD: la obligación de pago se afirma sobre una entrega ya calificada como
+  # donación o transmisión lucrativa «inter vivos» equiparable —la calificación es del
+  # llamador (ADR 012 §1 y §4; `W5-ISD-01`)— y publica el requisito de la letra b): que el
+  # perceptor sea persona física. No reclasifica la entrega ni niega la obligación en el
+  # vértice en que una presunción del art. 4 queda rebatida (ADR 031 §2.2).
   output obligation_to_pay_tax content boolean
   output presumption_of_lucrative_transmission content boolean
+  # Art. 4 ISD: de los dos números del precepto solo el 4.2 cuantifica la adquisición —«se
+  # presumirá la existencia de una transmisión lucrativa a favor de éstos por el valor de los
+  # bienes o derechos transmitidos»—. El apartado 1 presume «la existencia de una transmisión
+  # lucrativa» y no fija importe: con esa presunción la salida es `Absent` y la base imponible
+  # se determina por el art. 9.1.b) como en cualquier otra donación (ADR 031 §2.1).
   output presumed_taxable_base content optional of money
   output presumption_duly_communicated content boolean
 ```
@@ -87,8 +97,11 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
 3. **La prueba del menor destruye la presunción, no la adquisición.** El art. 4.2 presume «a menos
    que se pruebe»; el módulo aplica esa excepción con una condición explícita sobre el hecho
    probado, sin negar la condición de la regla general (`AGENTS.md` §1.2).
-4. **El importe presumido es `optional of money`.** Sin presunción devuelve `Absent` y no `$0`,
-   porque un cero afirmaría que la presunción existe con base nula (`ADR 012` §4.2).
+4. **El importe presumido es `optional of money` y solo lo publica el art. 4.2.** Sin presunción
+   devuelve `Absent` y no `$0`, porque un cero afirmaría que la presunción existe con base nula
+   (`ADR 012` §4.2), y con la presunción del art. 4.1 también devuelve `Absent`: ese número presume
+   el título y no fija importe, de modo que su base se determina por el art. 9.1.b) como en
+   cualquier otra donación (`ADR 031` §2.1).
 5. **El signo del valor transmitido se conserva.** El art. 4.2 no acota la base a cero, así que no
    se recorta con `Money.max` (`ADR 003` §4.1). Un importe negativo es un dato fuera de dominio del
    llamador y se documenta como tal, sin enmascararlo (`ADR 003` §4.4).
@@ -174,8 +187,13 @@ scope IsdDonationTaxpayer:
   under condition article_4_2_presumption_applies
   consequence equals MinorDescendantUnderArticle4Two
 
-  # Art. 5 ISD: la obligación de pago es «a título de contribuyentes, cuando sean personas
-  # físicas». Con una persona jurídica no hay contribuyente por este impuesto (art. 3.2 ISD).
+  # Art. 5 ISD, letra b): la obligación de pagar «a título de contribuyentes» se afirma sobre una
+  # entrega **ya calificada** como donación o transmisión lucrativa «inter vivos» equiparable: la
+  # calificación es del llamador (ADR 012 §1 y §4; `W5-ISD-01`) y este *scope* solo publica el
+  # requisito de la letra —«cuando sean personas físicas»—, sin reclasificar la entrega. Por eso
+  # se invoca sobre un título lucrativo ya afirmado y no sobre el vértice en que una presunción del
+  # art. 4 queda rebatida, que no es un supuesto regulado suyo (ADR 031 §2.2). Con una persona
+  # jurídica no hay contribuyente por este impuesto (art. 3.2 ISD).
   definition obligation_to_pay_tax equals recipient_is_physical_person
 
   # Art. 4 ISD: «Se presumirá la existencia de una transmisión lucrativa» en los dos números del
@@ -183,12 +201,19 @@ scope IsdDonationTaxpayer:
   definition presumption_of_lucrative_transmission equals
     article_4_1_presumption_applies or article_4_2_presumption_applies
 
-  # Art. 4.2 ISD: la presunción cuantifica la adquisición «por el valor de los bienes o derechos
-  # transmitidos». Sin presunción devuelve `Absent`, no `$0`: un cero afirmaría una presunción de
-  # base nula (ADR 012 §4.2 y ADR 003 §4.2). El signo se conserva: el precepto no acota el valor a
-  # cero, y un importe negativo es un dato fuera de dominio del llamador (ADR 003 §4.1 y §4.4).
+  # Art. 4 ISD: de los dos números del precepto solo el 4.2 cuantifica la adquisición —«se presumirá
+  # la existencia de una transmisión lucrativa a favor de éstos **por el valor de los bienes o
+  # derechos transmitidos**» (`:138`)—. El apartado 1 presume «la existencia de una transmisión
+  # lucrativa» y no fija importe (`:136`), así que el importe del 4.2 no se traslada al 4.1: sería
+  # cuantificar la base de una transmisión presumida con la magnitud del apartado siguiente, y la
+  # base de esa presunción se determina por el art. 9.1.b) como en cualquier otra donación
+  # (`IsdDonationTaxableBase`, `W5-ISD-03`; ADR 031 §2.1). Por eso la rama `Present content …` queda
+  # reservada a la presunción del art. 4.2 y con la del 4.1 la salida es `Absent`. Sin presunción
+  # devuelve `Absent`, no `$0`: un cero afirmaría una presunción de base nula (ADR 012 §4.2 y
+  # ADR 003 §4.2). El signo del importe se conserva: el art. 4.2 no acota el valor a cero, y un
+  # importe negativo es un dato fuera de dominio del llamador (ADR 003 §4.1 y §4.4).
   definition presumed_taxable_base equals
-    if presumption_of_lucrative_transmission then
+    if article_4_2_presumption_applies then
       Present content transferred_assets_and_rights_value
     else Absent
 
