@@ -10,7 +10,8 @@ Fuente única: `sources/lsc_1_2010/2026/BOE-A-2010-10544.md` (BOE-A-2010-10544, 
 189-199.
 
 La interfaz que se prueba es la `catala-metadata` congelada por el Planner, con huella
-`06a25c1a88a3ebca39ec4f8edcca1e21ae57bcf6f42531242ded142df49c8079`. Los tres *scope* del ticket son
+`0b561ff218a62f263d36014743d707efedf3320561204ab8a5a7d08192565e85`, la de la recongelación del
+ADR 030 §8.1 —que solo enmienda comentarios y no mueve un solo campo—. Los tres *scope* del ticket son
 `LscMinimumShareCapital`, `LscCapitalBelowLegalMinimum` y `LscSubMinimumCapitalRules`, y todos los
 escenarios de este fichero se declaran con el prefijo `Test_W4LSC01_`, que es el prefijo de este
 ticket y de ningún otro.
@@ -49,11 +50,14 @@ No se autorizarán escrituras de constitución de sociedad de capital que tengan
 #### Sección 1.ª Denominación
 ```
 
-En el texto consolidado el párrafo segundo del art. 4.1 conserva sus reglas **sin numerar** (el BOE
-las publica como párrafos sueltos, no como letras a) y c): la de la reserva legal y la de la
-responsabilidad solidaria de los socios). El art. 4 bis figura como **(Suprimido)** por el art. 2.2
-de la Ley 18/2022 (líneas 179-183) y no se modela; en cambio, las dos reglas del párrafo segundo del
-art. 4.1 siguen vigentes y son las de `LscSubMinimumCapitalRules` (ADR 020 §4).
+El art. 4.1 tiene **cuatro párrafos y ningún apartado letrado**: el BOE los publica sueltos en las
+líneas 165 (el mínimo del euro), 167 (el chapeau «Mientras el capital … no alcance la cifra de tres
+mil euros»), 169 (la reserva del 20 por ciento) y 171 (la responsabilidad solidaria), y ese texto
+consolidado no numera con letras ninguno de ellos. Por eso este fichero los cita siempre como «párrafo
+primero» a «párrafo cuarto» y en ningún sitio como «letra c)»: la letra no existe contra `sources/`
+(ADR 030 §1.4). El art. 4 bis figura como **(Suprimido)** por el art. 2.2 de la Ley 18/2022 (líneas
+179-183) y no se modela; las dos reglas de los párrafos tercero y cuarto siguen vigentes y son las de
+`LscSubMinimumCapitalRules` (ADR 020 §4).
 
 ## 1. Contrato de lectura: qué dice el texto y qué se espera
 
@@ -63,7 +67,7 @@ art. 4.1 siguen vigentes y son las de `LscSubMinimumCapitalRules` (ADR 020 §4).
 | :--- | :--- | :--- |
 | `LscMinimumShareCapital` | 4.1 y 4.2 | El mínimo legal del tipo social: un euro para la sociedad de responsabilidad limitada y sesenta mil euros para la anónima |
 | `LscCapitalBelowLegalMinimum` | 5 | Si la cifra escriturada queda por debajo de ese mínimo, con la excepción del «salvo que sea consecuencia del cumplimiento de una ley» |
-| `LscSubMinimumCapitalRules` | 4.1, párrafo segundo | Mientras el capital de la limitada no alcance tres mil euros: la dotación del 20 por ciento del beneficio a la reserva legal y la responsabilidad solidaria de los socios en la liquidación |
+| `LscSubMinimumCapitalRules` | 4.1, párrafos segundo a cuarto | Mientras el capital de la limitada no alcance tres mil euros: la dotación del 20 por ciento del beneficio a la reserva legal y la responsabilidad solidaria de los socios en la liquidación |
 
 Los dos primeros se encadenan por el llamador (`minimum_share_capital` del art. 4 es la entrada del
 art. 5), como fija la spec; el tercero es independiente y recibe el capital social del balance.
@@ -112,11 +116,15 @@ hasta que dicha reserva junto con el capital social alcance el importe de tres m
    (`0.20` en `decimal` y una única conversión a `money`, ADR 003 §3.d).
 2. **El tope es lo que falta para tres mil euros contando reserva y capital**: el «hasta que» no
    habla solo del capital, habla de «dicha reserva **junto con** el capital social». La magnitud que
-   falta es `$3,000.00 - (capital + reserva legal)` y nunca es negativa: si la suma ya alcanzó los
-   tres mil euros, la obligación está agotada y no hay dotación, aunque el capital siga por debajo
-   del umbral (una limitada con dos mil euros de capital y mil de reserva ya llegó a tres mil).
-   La spec lo nombra `reserve_amount_missing_from_threshold`, y por eso el tope se aplica como
-   `Money.min of (20 por ciento del beneficio), (lo que falta)`.
+   falta es `$3,000.00 - capital - reserva legal`, con **el signo de los dos sustraendos** —el
+   capital social y el saldo de la reserva son importes que el precepto nombra y resta, y acotar
+   cualquiera de ellos antes de operar cambiaría el resultado de una resta que el texto manda hacer
+   con esa cifra (ADR 030 §1.3)—. El suelo `$0` recae sobre el **resultado**, y solo porque el
+   «hasta que … alcance» es una obligación de dar que cesa al llegar a la cifra: si la suma ya
+   alcanzó los tres mil euros, la obligación está agotada y no hay dotación, aunque el capital siga
+   por debajo del umbral (una limitada con dos mil euros de capital y mil de reserva ya llegó a tres
+   mil). La spec lo nombra `reserve_amount_missing_from_threshold`, y por eso el tope se aplica como
+   `Money.min of (20 por ciento del beneficio), (lo que falta)` con paréntesis en los dos argumentos.
 3. **Las dos lecturas de la dotación se cruzan en el beneficio de `$5,000.00`** cuando faltan
    `$1,000.00`: por debajo manda el 20 por ciento y por encima manda el tope. Ese cruce se prueba en
    §4.6.
@@ -125,35 +133,35 @@ hasta que dicha reserva junto con el capital social alcance el importe de tres m
    negativo ese mínimo es negativo y lo cumple cualquier cifra, empezando por `$0.00`; una dotación
    de `-$200.00` sería una minoración de la reserva legal, que el precepto no ordena y que contradice
    su finalidad —«hasta que dicha reserva junto con el capital social **alcance** el importe de tres
-   mil euros»— y no tiene encaje legal (ADR 003 §4.1, igual que ADR 023 §1 con el saldo de una
-   provisión). La dotación con pérdidas es `$0.00` (§4.9).
+   mil euros»— y no tiene encaje legal (ADR 030 §1.5, que decide el suelo sobre el porcentaje y no
+   sobre la resta). La dotación con pérdidas es `$0.00` (§4.9).
 
-### 1.6 La responsabilidad del párrafo segundo, párrafo cuarto
+### 1.6 La responsabilidad solidaria del párrafo cuarto
 
 «En caso de liquidación, voluntaria o forzosa, si el patrimonio de la sociedad fuera insuficiente
 para atender el pago de las obligaciones sociales, los socios responderán solidariamente de la
 **diferencia entre el importe de tres mil euros y la cifra del capital suscrito**».
 
 - La diferencia es `$3,000.00 - capital`: una resta entre dos importes legales, sin producto ni
-  división (ADR 003 §3.b), y **con suelo `$0`**, porque una diferencia negativa no es una
-  responsabilidad sino la constatación de que el capital supera los tres mil euros; es la misma
-  acotación que el texto justifica al decir «la diferencia», que presupone capital menor.
+  división (ADR 003 §3.b), y **con suelo `$0` sobre el resultado**, porque una diferencia negativa no
+  es una responsabilidad sino la constatación de que el capital supera los tres mil euros; es la
+  misma acotación que el texto justifica al decir «la diferencia», que presupone capital menor. El
+  suelo envuelve la resta entera y no toca el sustraendo.
 - El hecho de la liquidación con patrimonio insuficiente lo aporta el llamador
   (`equity_insufficient_to_meet_social_obligations`): la LSC no calcula el patrimonio y el Código de
   Comercio no está en `sources/` (ADR 003 §4.2; ADR 020 §12). Sin ese hecho, la responsabilidad es
   `$0.00` aunque el capital sea cero.
 - La regla vive dentro del chapeau, así que en una anónima la responsabilidad es `$0.00` y no la
   diferencia aritmética (§4.3).
-- **Un capital suscrito negativo no queda regulado por este párrafo.** El art. 4.1 exige que el
-  capital de la limitada «no podrá ser inferior a un euro» y el art. 5 prohíbe las escrituras que lo
-  dejen por debajo del mínimo, así que una cifra negativa es un dato fuera de dominio del llamador
-  (ADR 003 §4.1, punto 4: el *scope* no lo corrige ni inventa un resultado, pero tampoco la ley lo
-  regula). La resta literal da `$3,000.00 - (-$1,000.00) = $4,000.00`, más que los tres mil euros que
-  el párrafo cuarto existe para garantizar —un capital no negativo nunca produce una diferencia mayor
-  que `$3,000.00`—, y la lectura del hueco daría `$3,000.00`. Las dos cifras son defendibles y el
-  texto no elige, de modo que el caso del §4.9 **no afirma la responsabilidad** y la duda se abre con
-  ADR. La responsabilidad se prueba en la frontera legalmente posible más baja, el euro del art. 4.1
-  (§4.9, tercer caso) y en las del §4.8.
+- **Un capital suscrito negativo se resta con su signo.** El precepto nombra dos cifras —«el importe
+  de tres mil euros» y «la cifra del capital suscrito»— y manda una resta, sin cláusula de no
+  negatividad y sin autorizar que se acote el sustraendo: con capital suscrito de `-$1,000.00` la
+  diferencia es `$3,000.00 - (-$1,000.00) = $4,000.00` y con `-$500.00`, `$3,000.00 - (-$500.00) =
+  $3,500.00` (ADR 030 §1.2, que cierra la duda en este sentido). Que un capital negativo esté
+  prohibido por el art. 4.1 y por el art. 5 no cambia la cifra: es un dato fuera de dominio del
+  llamador y el *scope* no lo corrige ni lo enmascara (ADR 003 §4.4), de modo que quien llame con
+  una cifra que la ley prohíbe recibe la aritmética que el precepto produce. Los dos casos del §4.9
+  lo afirman.
 
 ### 1.7 Redondeo único: beneficios múltiplos de cinco céntimos
 
@@ -183,15 +191,15 @@ exclusivo por arriba (§1.4). Los cuatro importes del backlog se prueban en sus 
 | :--- | :--- | :--- |
 | `$0` | art. 4.1, párrafo cuarto: capital suscrito igual a tres mil euros, diferencia nula; y el suelo del art. 5 | `$0.00` y `$0.01` con mínimo cero en §3.1; `$0.00` de capital en §4.1, §4.3 y §4.8; suelo de la diferencia en §4.2 y §4.4 |
 | `$1.00` | art. 4.1: «no podrá ser inferior a un euro» | `$0.99`, `$1.00` y `$1.01` en §3.2; el mínimo publicado en §2 |
-| `$3,000.00` | art. 4.1, párrafo segundo: «no alcance la cifra de tres mil euros» y «la diferencia entre el importe de tres mil euros y la cifra del capital suscrito» | `$2,999.99`, `$3,000.00` y `$3,000.01` de capital en §4.2 y de diferencia en §4.8; `$0.00` de diferencia en §4.2 |
+| `$3,000.00` | art. 4.1, párrafo segundo: «no alcance la cifra de tres mil euros»; párrafo tercero: «hasta que dicha reserva junto con el capital social alcance el importe de tres mil euros»; párrafo cuarto: «la diferencia entre el importe de tres mil euros y la cifra del capital suscrito» | `$2,999.99`, `$3,000.00` y `$3,000.01` de capital en §4.2 y de reserva en §4.7, y de diferencia en §4.8; `$0.00` de diferencia en §4.2; las dos cifras negativas del párrafo cuarto en §4.9 |
 | `$60,000.00` | art. 4.2: «no podrá ser inferior a sesenta mil euros» | `$59,999.99`, `$60,000.00` y `$60,000.01` en §3.3; el mínimo publicado en §2 |
 | `20 %` | art. 4.1, párrafo tercero: «una cifra al menos igual al 20 por ciento del beneficio» | `$4,999.95`, `$5,000.00` y `$5,000.05` de beneficio en §4.6, más `$0.05` en §4.1 |
 
 La única clase de borde declarada por el ticket es `negative_money`: se prueba con un capital
-suscrito negativo (§3.5), con un capital social negativo (§4.9) y con un beneficio
-negativo (§4.9). Los tres *scope* reciben importes y un booleano; no hay listas ni divisores, así
-que las clases `empty_and_singleton_list`, `zero_divisor` y `boundary_dates` no tienen entrada donde
-aplicarse en este ticket.
+suscrito negativo (§3.5), con un capital social negativo, con un saldo de la reserva legal negativo y
+con un beneficio negativo (§4.9). Los tres *scope* reciben importes y un booleano; no hay listas ni
+divisores, así que las clases `empty_and_singleton_list`, `zero_divisor` y `boundary_dates` no tienen
+entrada donde aplicarse en este ticket.
 
 ## 2. `LscMinimumShareCapital`: los dos mínimos del art. 4
 
@@ -425,13 +433,17 @@ scope Test_W4LSC01_Below_Negative_Capital_With_Exception:
 
 ## 4. `LscSubMinimumCapitalRules`: el régimen del capital inferior a tres mil euros
 
-La aritmética que se contrasta, ya calculada a mano (§1.5 y §1.6):
+La aritmética que se contrasta, ya calculada a mano (§1.5 y §1.6). Las dos restas llevan **el signo
+de sus sustraendos** y el suelo `$0` envuelve el resultado, nunca un sumando (ADR 030 §1.2 y §1.3):
 
 - `sub_minimum_capital_rules_apply` = limitada **y** capital `< $3,000.00`.
-- `lo que falta` = `Money.max of $0.00, ($3,000.00 - (capital + reserva legal))`.
+- `lo que falta` = `Money.max of $0.00, ($3,000.00 - capital - reserva legal)`, con el capital y el
+  saldo de la reserva tal como llegan, negativos incluidos.
 - `mandatory_reserve_endowment` = reglas aplicables ? `Money.min of (20 % del beneficio), (lo que falta)` : `$0.00`.
+  El 20 por ciento se acota en `$0.00` cuando el beneficio es negativo: «una cifra al menos igual al
+  20 por ciento» no impone destinar un importe negativo (§1.5, punto 4).
 - `partners_solidary_liability_amount` = reglas aplicables **y** patrimonio insuficiente ?
-  `Money.max of $0.00, ($3,000.00 - capital)` : `$0.00`.
+  `Money.max of $0.00, ($3,000.00 - capital)` : `$0.00`, con el capital suscrito tal como llega.
 
 ### 4.1 Frontera inferior: capital de `$0.00` y `$0.01` en la limitada
 
@@ -687,6 +699,28 @@ scope Test_W4LSC01_Sub_Minimum_Reserve_Just_Below_Threshold:
   assertion result.partners_solidary_liability_amount = $0.00
 ```
 
+El mismo céntimo de distancia con un beneficio de `$100.00`, donde el 20 por ciento es `$20.00` y no
+`$200.00`: la dotación sigue siendo el céntimo que falta, así que el caso separa el tope del 20 por
+ciento (si el módulo devuelve `$20.00` ha descontado solo el capital y no el saldo de la reserva) y
+repite el mismo valor esperado por una vía distinta. Distancia a mano: `$3,000.00 - $2,000.00 -
+$999.99 = $0.01`; `Money.min of $20.00, $0.01 = $0.01`.
+
+```catala
+#[test]
+declaration scope Test_W4LSC01_Sub_Minimum_Reserve_Just_Below_Threshold_Small_Profit:
+  output result scope Lsc_minimum_capital.LscSubMinimumCapitalRules
+
+scope Test_W4LSC01_Sub_Minimum_Reserve_Just_Below_Threshold_Small_Profit:
+  definition result.is_limited_liability_company equals true
+  definition result.share_capital equals $2,000.00
+  definition result.profit_of_the_year equals $100.00
+  definition result.legal_reserve_balance equals $999.99
+  definition result.equity_insufficient_to_meet_social_obligations equals false
+  assertion result.sub_minimum_capital_rules_apply = true
+  assertion result.mandatory_reserve_endowment = $0.01
+  assertion result.partners_solidary_liability_amount = $0.00
+```
+
 ```catala
 #[test]
 declaration scope Test_W4LSC01_Sub_Minimum_Reserve_Reaches_Threshold:
@@ -806,32 +840,40 @@ scope Test_W4LSC01_Sub_Minimum_Endowment_And_Liability_Together:
   assertion result.partners_solidary_liability_amount = $2,000.00
 ```
 
-### 4.9 Importes negativos: capital social y beneficio
+### 4.9 Importes negativos: capital suscrito, capital social, reserva y beneficio
 
-La frontera `negative_money` se prueba con las tres entradas que admiten signo: el capital suscrito
-del art. 5 (§3.5), el capital social y el beneficio del art. 4.1. Ni el art. 4 ni el art. 5 tienen
-cláusula de no negatividad —no dicen «no podrá ser negativo» ni «sin que pueda resultar negativa»—,
-de modo que el módulo no acota los datos que recibe (ADR 003 §4.1). Lo que decide el texto es qué
-publica cada salida cuando el dato está fuera de dominio, y ahí las tres no responden igual:
+La frontera `negative_money` se prueba con las cuatro entradas que admiten signo: el capital suscrito
+del art. 5 (§3.5), el capital social, el saldo de la reserva legal y el beneficio del art. 4.1. Ni el
+art. 4 ni el art. 5 tienen cláusula de no negatividad —no dicen «no podrá ser negativo» ni «sin que
+pueda resultar negativa»—, de modo que el módulo no acota los datos que recibe (ADR 003 §4.1). Lo que
+decide el texto es qué publica cada salida cuando el dato está fuera de dominio, y las tres salidas
+del párrafo responden por vías distintas:
 
 - **El chapeau se resuelve sin duda.** «Mientras el capital … no alcance la cifra de tres mil euros»
   es una comparación: `-$1,000.00` no alcanza los tres mil euros, así que las reglas se aplican.
-- **La dotación también.** «Una cifra **al menos** igual al 20 por ciento del beneficio» es un suelo:
-  con beneficio de `-$1,000.00` el 20 por ciento es `-$200.00` y cualquier cifra igual o mayor lo
-  cumple, empezando por `$0.00`. Una dotación de `-$200.00` sería una minoración de la reserva legal,
-  que el precepto no ordena y que contradice su finalidad —«hasta que dicha reserva junto con el
-  capital social **alcance** el importe de tres mil euros»—, así que no tiene encaje legal y se acota
-  en `$0.00` (ADR 003 §4.1, como ADR 023 §1 con el saldo de la provisión). **La dotación con
-  pérdidas es `$0.00`**, y el tope no llega a apretar: con capital de `$2,000.00` faltan `$1,000.00`
-  para los tres mil y el mínimo que el precepto impone es cero.
-- **La responsabilidad del párrafo cuarto no se resuelve, y por eso no se afirma.** Con el capital en
-  `-$1,000.00` la diferencia literal es `$3,000.00 - (-$1,000.00) = $4,000.00`; pero el párrafo existe
-  para que los socios cubran el hueco hasta los tres mil euros, y con un capital no negativo la
-  diferencia nunca supera `$3,000.00`, de modo que `$4,000.00` tampoco tiene encaje legal y la lectura
-  del hueco daría `$3,000.00`. Un capital negativo está prohibido por el art. 4.1 y por el art. 5, así
-  que el precepto no lo regula y el Oracle no elige entre las dos cifras: queda como duda con ADR en
-  el cierre. La responsabilidad se prueba en cambio en la frontera legalmente posible más baja, el
-  euro del art. 4.1 (tercer caso), y en las del §4.8.
+- **La dotación se acota en `$0.00`.** «Una cifra **al menos** igual al 20 por ciento del beneficio»
+  es un suelo: con beneficio de `-$1,000.00` el 20 por ciento es `-$200.00` y cualquier cifra igual o
+  mayor lo cumple, empezando por `$0.00`. Una dotación de `-$200.00` sería una minoración de la
+  reserva legal, que el precepto no ordena y que contradice su finalidad —«hasta que dicha reserva
+  junto con el capital social **alcance** el importe de tres mil euros»—. **La dotación con pérdidas
+  es `$0.00`** (ADR 030 §1.5), y el tope no llega a apretar: con capital de `$2,000.00` faltan
+  `$1,000.00` para los tres mil y el mínimo que el precepto impone es cero.
+- **La responsabilidad se toma literal, con el signo del capital suscrito.** «La diferencia entre el
+  importe de tres mil euros y la cifra del capital suscrito» (`:171`) es una resta de dos importes
+  legales, sin cláusula que acote el sustraendo: con `-$1,000.00` la diferencia es
+  `$3,000.00 - (-$1,000.00) = $4,000.00` y con `-$500.00`, `$3,000.00 - (-$500.00) = $3,500.00`. El
+  suelo `$0` recae sobre el resultado y aquí no recorta nada, porque las dos diferencias son
+  positivas. Que un capital negativo esté prohibido por el art. 4.1 y por el art. 5 no cambia la
+  cifra: es un dato fuera de dominio del llamador y el *scope* no lo corrige ni lo enmascara (ADR 003
+  §4.4), así que recibe la aritmética que el precepto produce. ADR 030 §1.2 decide esta lectura y
+  descarta la que acotaba el sustraendo antes de restar, que daría `$3,000.00` en los dos casos.
+- **La distancia del párrafo tercero se calcula con los dos sumandos y con su signo.** Con capital de
+  `-$500.00` y saldo de la reserva de `-$100.00` la distancia es
+  `$3,000.00 - (-$500.00) - (-$100.00) = $3,600.00`, y no `$3,000.00` como daría el acotado de los
+  dos sustraendos; el 20 por ciento de un beneficio de `$1,000.00` son `$200.00`, por debajo de la
+  distancia, así que la dotación es `$200.00` y —con patrimonio insuficiente— la responsabilidad es
+  `$3,500.00` (ADR 030 §1.3). Es el caso que discrimina la lectura: cualquier módulo que acote la
+  reserva o el capital devuelve otra cifra.
 
 ```catala
 #[test]
@@ -846,6 +888,47 @@ scope Test_W4LSC01_Sub_Minimum_Negative_Share_Capital:
   definition result.equity_insufficient_to_meet_social_obligations equals true
   assertion result.sub_minimum_capital_rules_apply = true
   assertion result.mandatory_reserve_endowment = $0.00
+  assertion result.partners_solidary_liability_amount = $4,000.00
+```
+
+Capital suscrito de `-$500.00`, la otra magnitud negativa que el párrafo cuarto puede restar:
+`$3,000.00 - (-$500.00) = $3,500.00`. El caso cruza la cifra del §4.9 anterior con la mitad del
+capital negativo para que el valor esperado no dependa de un solo literal.
+
+```catala
+#[test]
+declaration scope Test_W4LSC01_Sub_Minimum_Negative_Share_Capital_Half:
+  output result scope Lsc_minimum_capital.LscSubMinimumCapitalRules
+
+scope Test_W4LSC01_Sub_Minimum_Negative_Share_Capital_Half:
+  definition result.is_limited_liability_company equals true
+  definition result.share_capital equals -$500.00
+  definition result.profit_of_the_year equals $0.00
+  definition result.legal_reserve_balance equals $0.00
+  definition result.equity_insufficient_to_meet_social_obligations equals true
+  assertion result.sub_minimum_capital_rules_apply = true
+  assertion result.mandatory_reserve_endowment = $0.00
+  assertion result.partners_solidary_liability_amount = $3,500.00
+```
+
+Capital de `-$500.00` y saldo de la reserva de `-$100.00` con un beneficio de `$1,000.00`: distancia
+`$3,600.00` (los dos sustraendos con su signo), 20 por ciento `$200.00`, dotación `$200.00` y
+responsabilidad `$3,500.00`.
+
+```catala
+#[test]
+declaration scope Test_W4LSC01_Sub_Minimum_Negative_Capital_And_Reserve:
+  output result scope Lsc_minimum_capital.LscSubMinimumCapitalRules
+
+scope Test_W4LSC01_Sub_Minimum_Negative_Capital_And_Reserve:
+  definition result.is_limited_liability_company equals true
+  definition result.share_capital equals -$500.00
+  definition result.profit_of_the_year equals $1,000.00
+  definition result.legal_reserve_balance equals -$100.00
+  definition result.equity_insufficient_to_meet_social_obligations equals true
+  assertion result.sub_minimum_capital_rules_apply = true
+  assertion result.mandatory_reserve_endowment = $200.00
+  assertion result.partners_solidary_liability_amount = $3,500.00
 ```
 
 ```catala
@@ -886,11 +969,11 @@ scope Test_W4LSC01_Sub_Minimum_Liability_Legal_Floor_Capital:
 | :--- | :--- |
 | `$0` | §3.1; §4.1, §4.3, §4.8; §4.9 (dotación con pérdidas) |
 | `$1.00` con `$0.99` y `$1.01` | §3.2; y como capital social en §4.9 (responsabilidad `$2,999.00`) |
-| `$3,000.00` con `$2,999.99` y `$3,000.01` | §4.2, §4.8 |
+| `$3,000.00` con `$2,999.99` y `$3,000.01` | §4.2, §4.8; y de reserva en §4.7 |
 | `$60,000.00` con `$59,999.99` y `$60,000.01` | §3.3 |
-| `20 %` en el cruce con el tope (`$4,999.95`, `$5,000.00`, `$5,000.05`) | §4.6 |
+| `20 %` en el cruce con el tope (`$4,999.95`, `$5,000.00`, `$5,000.05`) | §4.6, y `$100.00` con el tope en §4.7 |
 | El tope cuenta reserva y capital (`$999.99`, `$1,000.00`, `$1,000.01` de reserva) | §4.7 |
-| `negative_money` | §3.5 (capital suscrito `-$1,000.00` y `-$0.01`); §4.9 (capital social `-$1,000.00` y beneficio `-$1,000.00`, con dotación `$0.00`) |
+| `negative_money` | §3.5 (capital suscrito `-$1,000.00` y `-$0.01`); §4.9 (capital social `-$1,000.00` y `-$500.00`, reserva `-$100.00` y beneficio `-$1,000.00`) |
 | Excepción del art. 5 | §3.4 |
 | Chapeau del art. 4.1 (tipo social y umbral) | §4.3, §4.2 |
-| Responsabilidad solidaria con y sin insuficiencia patrimonial | §4.8; §4.9 (frontera del euro) |
+| Responsabilidad solidaria con y sin insuficiencia patrimonial | §4.8; §4.9 (frontera del euro, `-$1,000.00` → `$4,000.00` y `-$500.00` → `$3,500.00`) |
