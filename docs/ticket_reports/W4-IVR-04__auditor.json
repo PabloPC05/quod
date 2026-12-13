@@ -1,0 +1,157 @@
+{
+  "ticket_id": "W4-IVR-04",
+  "role": "auditor",
+  "module": "Iva_agriculture_compensation",
+  "thresholds_verified": [
+    "12 %",
+    "10,5 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "130",
+      "summary": "Los 32 párrafos legales del módulo son byte a byte los de `sources/liva_37_1992/2026/BOE-A-1992-28740.md` (art. 130 en 5079-5113, art. 131 en 5129-5135, art. 134 en 5147-5153) y `sources/liva_37_1992/2026/BOE-A-1992-28925.md` (art. 48 en 2050-2064, art. 49 en 2066-2080); la comparación propia, párrafo a párrafo y fuera de los bloques de código, no deja ninguna divergencia: lo único que no coincide son las notas de consolidación del BOE, que van como `- <small>…</small>` con el `>` inicial quitado, la misma forma que ya usa `src/iva/2026/iva_prorrata_general.catala_en.md` y que `check_legal_text.py` excluye del texto legal.",
+      "adr": null
+    },
+    {
+      "article": "130",
+      "summary": "El bloque ```catala-metadata del módulo es idéntico a la spec congelada del Planner (`docs/wave4_backlog/iva_regimenes.json`, huella `ebcdd6509928c9f3f37e645d616069938b66175e6eacf6486e3521be83261dac`, recomputada y coincidente): ni un `input`, `output`, `internal` o enumeración cambiado, ni un sub-scope añadido. Los cuatro `produces` y los cinco `consumes` del fragmento se cumplen y `zero_divisor_fields` está vacío, como declara el backlog.",
+      "adr": null
+    },
+    {
+      "article": "130.cinco",
+      "summary": "Redondeo único: la base se compone en `money` con dos restas de importes legales (sin redondeo), se pasa a `decimal` con `decimal of` y se multiplica por la fracción del porcentaje en `decimal`; la única conversión a `money` es `$1.00 * (…)`, al cerrar el producto. No hay ningún `internal … content money` entre dos operaciones ni producto o división encadenados sobre `money`, y el literal `$1.00` evita el literal `money` con más de dos decimales. La cadena reproduce la regla de un solo redondeo final de la AEAT.",
+      "adr": "003"
+    },
+    {
+      "article": "130.cinco.1.º y 2.º",
+      "summary": "«El 12 por 100» y «El 10,5 por 100» entran como fracción `decimal` en `[0, 1]` (`12%` y `10.5%`) sobre la enumeración cerrada de dos clases, que son los dos únicos porcentajes que el precepto enumera; el porcentaje no se convierte a `money` ni se prorratea. Contrastado por importe en los dos ficheros de tests: $100.00 dan $12.00 y $10.50, y $2,000.00 dan $240.00 y $210.00.",
+      "adr": "003"
+    },
+    {
+      "article": "130.cinco, párrafo segundo y tercero",
+      "summary": "La base es el precio de venta menos «los tributos indirectos que graven las citadas operaciones» y «los gastos accesorios o complementarios a las mismas cargados separadamente al adquirente», y en las operaciones «sin contraprestación dineraria» es el valor de mercado, que entra tal cual sin restarle nada más. Ambos caminos están cubiertos con casos y con el párrafo del BOE citado al lado.",
+      "adr": null
+    },
+    {
+      "article": "130.cinco, párrafo último",
+      "summary": "El porcentaje «vigente en el momento en que nazca el derecho» es un dato del llamador: el `scope` congelado no tiene entrada de fecha ni de tipo vigente y el 12 % y el 10,5 % transcritos son los del texto fijado de 2026 (modificados con efectos 1 de septiembre de 2012 por el RDL 20/2012, según la nota del propio BOE transcrita). No hay fecha de corte que exigiera `boundary_dates`, y el ticket no declara esa clase.",
+      "adr": "003"
+    },
+    {
+      "article": "131",
+      "summary": "El reparto del reintegro se modela con cadena `label`/`exception`: el número 2.º es la regla general (`art_131_two_acquirer_or_recipient` → `AcquirerOrRecipient`) y el número 1.º su excepción (`art_131_one_public_treasury` → `PublicTreasury` cuando la entrega se exporta o se expide a otro Estado miembro o el servicio se presta a destinatario establecido fuera del territorio). Ninguna rama lleva condición negativa y no hay excepciones hermanas.",
+      "adr": "003"
+    },
+    {
+      "article": "134.dos",
+      "summary": "La excepción del recargo de equivalencia se encadena a la regla del apartado uno (`exception art_134_uno_deduction_of_the_compensation` bajo `deduction_excluded` → $0.00) y exige los dos hechos que el precepto nombra, el régimen del recargo y las «adquisiciones de los productos naturales destinados a su comercialización al amparo de dicho régimen especial»; los cuatro cruces de los dos booleanos están probados y solo el doble positivo exceptúa.",
+      "adr": "003"
+    },
+    {
+      "article": "134.uno",
+      "summary": "La deducción es en cuota y se acota en `$0` con `Money.max of $0, (compensation_paid)` (paréntesis en el segundo argumento), sin acotar en cambio la base del art. 130.cinco, que conserva su signo porque el precepto no contiene cláusula de no negatividad: `negative_money` se prueba por partida doble ($-1,234.56 de precio y gastos accesorios que superan el precio en el fichero del Coder, y bases negativas de $-50.00 y $-150.00 en el del Oracle).",
+      "adr": "003"
+    },
+    {
+      "article": "134.uno",
+      "summary": "El suelo `$0` solo alcanza a la deducción en cuota y no a la base de un cálculo: una base o un sumando de la base negativos conservan su signo, que es la regla dura tal como quedó tras la enmienda de la chuleta (ADR 023 §7) y con el mismo respaldo que cita el módulo (ADR 023 §2).",
+      "adr": "023"
+    },
+    {
+      "article": "130.dos, 130.tres y 130.cuatro",
+      "summary": "El derecho a percibir la compensación entra como `compensation_right_has_arisen` porque las excepciones a) y b) del número 1.º y el art. 130.cuatro exigen el registro del destinatario y de sus actividades, que no está en la interfaz congelada: es un dato del llamador documentado con la cita del precepto, no una precondición enmascarada. Sin derecho, la compensación es `$0.00` con cualquier precio.",
+      "adr": "003"
+    },
+    {
+      "article": "134.tres, RIVA 48 y RIVA 49",
+      "summary": "El recibo del art. 16 del Reglamento de facturación, su anotación en el Libro Registro especial, el plazo de los veinte primeros días naturales de cada trimestre natural y los treinta días de enero, y el momento del reintegro por el adquirente («cualquiera que sea el día fijado para el pago del precio que le sirve de base») son requisitos de ejercicio y plazos, no magnitudes: el `scope` congelado no tiene entrada de fecha ni de documento y el módulo los transcribe y los deja en el llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "130, 131 y 134",
+      "summary": "Los 66 casos de los dos ficheros se recalculan aquí de cero (aritmética decimal, redondeo al céntimo mitad al alza, sin ejecutar el módulo) y las 86 aserciones coinciden todas: ninguna expectativa se apoya en la salida del módulo. Los umbrales se ven con sus tres literales en importes ($99.92/$100.00/$100.08 → $11.99/$12.00/$12.01 y $99.95/$100.00/$100.05 → $10.49/$10.50/$10.51) y `$0` en `$0.00` y `$0.01` en los dos sentidos de la compensación y de la deducción.",
+      "adr": null
+    },
+    {
+      "article": "130, 131 y 134",
+      "summary": "Los tests son ejecutables de verdad: 66 bloques ```catala con el atributo exacto `#[test]` y un `scope` de test cada uno, 66 pasados y 0 fallidos en los backends `interpret`, `ocaml`, `python` y `c`. No hay ningún `##[test]`, `#[Test]` ni aserción sobre una salida redefinida en el propio test.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "130.cinco.2.º",
+      "summary": "Ningún caso cae en el empate exacto del céntimo, que es el único punto donde el modo de redondeo se ve: con «El 10,5 por 100, en las entregas de productos naturales obtenidos en explotaciones ganaderas o pesqueras» hay empates en el dominio cuando la base es un número impar de euros ($1.00 × 0,105 = 0,105, que mitad al alza es $0.11; igual $3.00 → 0,315 → $0.32), y ni `src/iva/tests/test_iva_agriculture_compensation.catala_en.md:111` ni `src/iva/tests/test_iva_agriculture_compensation_oracle.catala_en.md:412` tienen ese caso. La cadena de redondeo de `src/iva/2026/iva_agriculture_compensation.catala_en.md:225-227` es correcta (un solo redondeo, mitad al alza, ADR 003 §3.d.1, fijado con empate en `src/lirpf/tests/test_golden_redondeo.catala_en.md`: 1.379,70 × 75 % = 1.034,775 → 1.034,78), de modo que el hallazgo es de cobertura de tests, no de importe: falta el caso $1.00 al 10,5 % para que el ticket fije por sí mismo el modo que su comentario afirma. No bloquea el cierre.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "130.cinco.1.º y 2.º",
+      "summary": "Las tres fronteras de los dos umbrales porcentuales quedan en un solo fichero: el Coder lleva los tres literales en importes (99.92/100.00/100.08 y 99.95/100.00/100.05), pero el Oracle las sustituye por la discriminación entre clases con base idéntica ($100.00 → $12.00 frente a $10.50, y $2,000.00 → $240.00 frente a $210.00) y lo razona en `src/iva/tests/test_iva_agriculture_compensation_oracle.catala_en.md:412-424`. El argumento es defendible —«El 12 por 100» y «El 10,5 por 100» son dos valores exactos de una enumeración cerrada, no un umbral abierto—, pero deja la frontera de los porcentajes apoyada en un caso por clase, y `scripts/check_boundaries.py` solo exige las tres fronteras de los umbrales en dinero, así que la cobertura no la vigila ningún script. Se anota para el Test & Oracle de la tanda, sin cambio de resultado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "130, 131 y 134",
+      "summary": "Paso 10 de la red de seguridad a medias: `docs/SYMBOLS_INDEX.md` sí está regenerado con los dos scopes y las dos enumeraciones del módulo (líneas 6038-6058 y 9206-9209), pero `docs/COVERAGE.md:448-452` sigue afirmando de la Oleada 4C que «Todavía no hay fichero en `src/` ni entrada en `clerk.toml`» y la fila del ticket (`docs/COVERAGE.md:459`) sigue en `pendiente`, cuando el módulo ya está fusionado y registrado en el target `iva_2026` de `clerk.toml:34`. Es del Integrador, no del Coder ni del Oracle, y no afecta a ningún importe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de verify-scope: 6dfd48312c0330d76fed43ac62d94f80db00cca9)",
+      "status": "ok",
+      "duration_seconds": 0.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_agriculture_compensation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.877
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.069
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.07
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-wave2-closures (con índice de símbolos)",
+      "status": "ok",
+      "duration_seconds": 5.638
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/iva/tests/test_iva_agriculture_compensation.catala_en.md src/iva/tests/test_iva_agriculture_compensation_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 15.587
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c (bucle de los tres, mismos dos ficheros): 66 pasados y 0 fallidos en cada uno",
+      "status": "ok",
+      "duration_seconds": 7.962
+    },
+    {
+      "command": "clerk test --backend all (no ejecutable en este devShell: el backend Java necesita javac y no está en el entorno; los tres backends del DoD sí se corrieron por separado)",
+      "status": "skipped",
+      "duration_seconds": 78.749
+    },
+    {
+      "command": "recálculo independiente en python3 de las 86 aserciones de los dos ficheros de tests (Decimal, mitad al alza): 0 discrepancias",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-04 --role auditor --base 6dfd48312c0330d76fed43ac62d94f80db00cca9",
+      "status": "ok",
+      "duration_seconds": 0.177
+    }
+  ]
+}
