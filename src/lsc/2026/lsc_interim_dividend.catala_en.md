@@ -17,7 +17,9 @@ declaration scope LscInterimDividendMaximum:
   # resultados obtenidos desde el fin del último ejercicio, deducidas las pérdidas procedentes de
   # ejercicios anteriores, las cantidades con las que deban dotarse las reservas obligatorias por
   # ley o por disposición estatutaria y la estimación del impuesto a pagar sobre dichos
-  # resultados.
+  # resultados. La cuantía no se acota en `$0`: se publica con su signo y el suelo recae solo
+  # sobre el exceso de la cantidad a cuenta. `mandatory_reserve_endowment` es la suma de la
+  # reserva legal del art. 274.1 y las estatutarias (ADR 030 §4.2 y §4.3).
   input results_since_last_financial_year_end content money
   input prior_years_losses content money
   input mandatory_reserve_endowment content money

@@ -18,7 +18,10 @@ declaration scope LscDividendDistributionLimit:
   # consecuencia del reparto, inferior al capital social; los beneficios imputados directamente
   # al patrimonio neto no son distribuibles y las pérdidas de ejercicios anteriores se
   # compensan con cargo al beneficio. El art. 274.1 entra en «las atenciones previstas por la
-  # ley» que hay que cubrir antes de repartir.
+  # ley» que hay que cubrir antes de repartir. Cada sumando de la base —beneficio del ejercicio y
+  # reservas de libre disposición— conserva su signo y el suelo `$0` recae sobre el total y sobre
+  # la salida; la holgura del patrimonio neto es el menor de `patrimonio neto − capital` y
+  # `patrimonio neto − beneficios imputados − capital` (ADR 030 §2.2 y §2.4).
   input profit_of_the_year content money
   input freely_disposable_reserves content money
   input legal_reserve_endowment content money
@@ -36,7 +39,8 @@ declaration scope LscDividendDistributionLimit:
 declaration scope LscResearchAndDevelopmentDistributionLimit:
   # Art. 273.3: se prohíbe toda distribución de beneficios a menos que el importe de las
   # reservas disponibles sea, como mínimo, igual al importe de los gastos de investigación y
-  # desarrollo que figuren en el activo del balance.
+  # desarrollo que figuren en el activo del balance. `available_reserves_required` es el importe
+  # que las reservas deben alcanzar —ese saldo, con su signo—, no el déficit (ADR 030 §2.3).
   input research_and_development_assets content money
   input available_reserves content money
   output available_reserves_required content money
