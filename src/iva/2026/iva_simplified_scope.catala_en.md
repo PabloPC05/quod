@@ -158,6 +158,20 @@ texto, porque el apartado dos excluye a quienes estén «en los que concurra cua
 siguientes circunstancias» y la Inspección regulariza por todas ellas (artículo 36.3 RIVA). La
 condición de la excepción de exclusión es que esa lista no esté vacía.
 
+La causa de otras actividades (artículo 122.dos.1.º y RIVA 36.1.e)) llega al `scope` ya depurada de
+las tres excepciones que el texto fija y que el contrato congelado no recibe como campo propio: la
+salvedad de los regímenes especiales de la agricultura, ganadería y pesca y del recargo de
+equivalencia, que sí tiene su entrada `other_activities_under_agriculture_or_retail_surcharge`; las
+actividades que determine el reglamento (inciso final del artículo 122.dos.1.º, cuya Orden no está en
+`sources/`); y la del párrafo segundo de RIVA 36.1.e), que declara que «la realización por el sujeto
+pasivo de otras actividades en cuyo desarrollo efectúe exclusivamente operaciones exentas del
+Impuesto por aplicación del artículo 20 de su Ley reguladora o arrendamientos de bienes inmuebles cuya
+realización no suponga el desarrollo de una actividad económica … no supondrá la exclusión del
+régimen simplificado». El llamador entrega `other_activities_outside_the_simplified_regime` en
+`false` en esos tres supuestos, igual que entrega ya depurada la entrada de RIVA 34.2.º; sin ese
+depurado el módulo publicaría `applicable = false` para un sujeto al que el Reglamento mantiene en el
+régimen.
+
 Los cuatro importes del precepto son los de la redacción de la Ley 28/2014 y entran como `internal`
 en `money`: 150.000 euros para el conjunto de las actividades no agrícolas (artículo 122.dos.2.º,
 guion primero, y 36.1.b).a' RIVA), 250.000 euros para el conjunto de las agrícolas, forestales y
@@ -228,9 +242,27 @@ scope IvaSimplifiedApplicability:
   # texto. Cada causa se publica con su importe legal ya en `money` (ADR 003
   # §3.b); el `scope` no calcula ninguna magnitud compuesta.
   definition exclusion_causes equals
-    # Art. 122.dos.1.º y RIVA 36.1.e): otras actividades económicas no comprendidas
-    # en el régimen, «salvo que por tales actividades estén acogidos a los regímenes
-    # especiales de la agricultura, ganadería y pesca o del recargo de equivalencia».
+    # Art. 122.dos.1.º y RIVA 36.1.e), párrafo primero: otras actividades económicas
+    # no comprendidas en el régimen, «salvo que por tales actividades estén acogidos a
+    # los regímenes especiales de la agricultura, ganadería y pesca o del recargo de
+    # equivalencia».
+    #
+    # Contrato del llamador de `other_activities_outside_the_simplified_regime`: es
+    # `true` solo cuando el sujeto realiza otras actividades económicas no comprendidas
+    # en el régimen que el precepto no exceptúa, y `false` en los tres supuestos
+    # siguientes, aunque el sujeto realice esas otras actividades:
+    #   - la salvedad del párrafo primero de RIVA 36.1.e) y del art. 122.dos.1.º, que
+    #     el llamador ya declara en `other_activities_under_agriculture_or_retail_surcharge`;
+    #   - las actividades que determine el reglamento (art. 122.dos.1.º, inciso final);
+    #   - las del párrafo segundo de RIVA 36.1.e): «otras actividades en cuyo desarrollo
+    #     efectúe exclusivamente operaciones exentas del Impuesto por aplicación del
+    #     artículo 20 de su Ley reguladora o arrendamientos de bienes inmuebles cuya
+    #     realización no suponga el desarrollo de una actividad económica de acuerdo con
+    #     lo dispuesto en la normativa reguladora del Impuesto sobre la Renta de las
+    #     Personas Físicas», que «no supondrá la exclusión del régimen simplificado».
+    # Sin esa depuración el módulo excluiría con `applicable = false` a un sujeto al
+    # que el Reglamento mantiene en el régimen: sus otras actividades no lo sacan del
+    # simplificado aunque consistan solo en operaciones exentas del artículo 20.
     (if other_activities_outside_the_simplified_regime
         and not (other_activities_under_agriculture_or_retail_surcharge)
      then [OtherActivitiesOutsideTheSimplifiedRegime]
@@ -305,14 +337,24 @@ scope IvaSimplifiedApplicability:
 
 ## 4. Decisiones de modelado
 
-1. **Las dos exclusiones del artículo 122.dos.1.º.** La primera, «salvo que por tales actividades
-   estén acogidos a los regímenes especiales de la agricultura, ganadería y pesca o del recargo de
-   equivalencia», es la entrada `other_activities_under_agriculture_or_retail_surcharge` y desactiva
-   la causa. La segunda, «No obstante, no supondrá la exclusión … la realización de otras actividades
-   que se determinen reglamentariamente», no se reconstruye: la Orden que determina esas actividades
-   no está en `sources/`, así que el llamador entrega
-   `other_activities_outside_the_simplified_regime` ya depurada de ellas, como ya hace con
-   `carries_out_activities_listed_by_the_ministerial_order` (RIVA 34.2.º).
+1. **Las exclusiones y excepciones del artículo 122.dos.1.º y de RIVA 36.1.e).** La causa de otras
+   actividades comprende solo las que el precepto no exceptúa, y el precepto exceptúa tres.
+   Primera, «salvo que por tales actividades estén acogidos a los regímenes especiales de la
+   agricultura, ganadería y pesca o del recargo de equivalencia»: es la entrada
+   `other_activities_under_agriculture_or_retail_surcharge`, que desactiva la causa. Segunda, «No
+   obstante, no supondrá la exclusión … la realización de otras actividades que se determinen
+   reglamentariamente», que no se reconstruye porque la Orden que determina esas actividades no está
+   en `sources/`. Tercera, el párrafo segundo de RIVA 36.1.e): «la realización por el sujeto pasivo
+   de otras actividades en cuyo desarrollo efectúe exclusivamente operaciones exentas del Impuesto
+   por aplicación del artículo 20 de su Ley reguladora o arrendamientos de bienes inmuebles cuya
+   realización no suponga el desarrollo de una actividad económica … no supondrá la exclusión del
+   régimen simplificado», que tampoco se reconstruye porque la calificación de las operaciones como
+   exentas del artículo 20 LIVA y la de los arrendamientos como actividad económica son hechos del
+   llamador. En la segunda y la tercera, el llamador entrega
+   `other_activities_outside_the_simplified_regime` en `false`, ya depurada, como ya hace con
+   `carries_out_activities_listed_by_the_ministerial_order` (RIVA 34.2.º). Entregar `true` para un
+   sujeto cuya única otra actividad sea de las exceptuadas lo publicaría como excluido con
+   `applicable = false`, en contra del Reglamento.
 
 2. **`all_members_are_individuals` en una persona física.** RIVA 34.1.º exige que todos los socios,
    herederos, comuneros o partícipes sean personas físicas «en este último caso», el de las entidades

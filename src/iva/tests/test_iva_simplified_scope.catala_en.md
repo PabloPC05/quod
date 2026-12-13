@@ -25,6 +25,13 @@ elemento de cada causa aislada.
 Los importes esperados están calculados a mano desde los arts. 122 LIVA y 34 a 36 RIVA, sin ejecutar
 el módulo.
 
+La causa de otras actividades (art. 122.dos.1.º y RIVA 36.1.e)) se prueba en sus dos lados: el sujeto
+que realiza otras actividades no comprendidas en el régimen y no acogidas a los regímenes especiales
+queda excluido, y el que solo realiza actividades exceptuadas —las acogidas al régimen agrario o al
+recargo de equivalencia y las del párrafo segundo de RIVA 36.1.e), que en su desarrollo solo efectúan
+operaciones exentas del art. 20 LIVA o arrendamientos que no son actividad económica— no lo queda,
+porque el llamador entrega esa entrada ya depurada.
+
 ## $0 y $0.01 en los tres importes
 
 ```catala
@@ -361,6 +368,35 @@ scope Test_W4IVR01_Otras_Actividades_Acogidas_Al_Regimen_Especial:
   # causa de exclusión.
   definition result.other_activities_outside_the_simplified_regime equals true
   definition result.other_activities_under_agriculture_or_retail_surcharge equals true
+  definition result.renounced_or_excluded_from_the_objective_estimate_regime equals false
+  definition result.renounced_the_simplified_regime equals false
+  definition result.objective_scope_amended_by_regulation equals false
+  assertion result.exclusion_causes = []
+  assertion result.applicable = true
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVR01_Otras_Actividades_Solo_Exentas_Del_Art_20:
+  output result scope Iva_simplified_scope.IvaSimplifiedApplicability
+
+scope Test_W4IVR01_Otras_Actividades_Solo_Exentas_Del_Art_20:
+  definition result.is_individual_or_income_attribution_entity equals true
+  definition result.all_members_are_individuals equals true
+  definition result.carries_out_activities_listed_by_the_ministerial_order equals true
+  definition result.activity_limits_fixed_by_the_minister_exceeded equals false
+  definition result.prior_year_income_from_general_activities equals $0
+  definition result.prior_year_income_from_agricultural_activities equals $0
+  definition result.prior_year_acquisitions_and_imports_excluding_fixed_assets equals $0
+  # RIVA 36.1.e), párrafo segundo: «No obstante, la realización por el sujeto pasivo de otras
+  # actividades en cuyo desarrollo efectúe exclusivamente operaciones exentas del Impuesto por
+  # aplicación del artículo 20 de su Ley reguladora o arrendamientos de bienes inmuebles cuya
+  # realización no suponga el desarrollo de una actividad económica … no supondrá la exclusión del
+  # régimen simplificado». La otra actividad del sujeto consiste solo en operaciones exentas del
+  # art. 20 LIVA, supuesto que el párrafo exceptúa, así que el llamador entrega la entrada ya
+  # depurada: no hay causa de exclusión y el régimen se aplica.
+  definition result.other_activities_outside_the_simplified_regime equals false
+  definition result.other_activities_under_agriculture_or_retail_surcharge equals false
   definition result.renounced_or_excluded_from_the_objective_estimate_regime equals false
   definition result.renounced_the_simplified_regime equals false
   definition result.objective_scope_amended_by_regulation equals false

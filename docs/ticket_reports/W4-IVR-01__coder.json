@@ -43,8 +43,8 @@
       "adr": null
     },
     {
-      "article": "122.dos.1.º",
-      "summary": "La salvedad «salvo que por tales actividades estén acogidos a los regímenes especiales de la agricultura, ganadería y pesca o del recargo de equivalencia» es la entrada `other_activities_under_agriculture_or_retail_surcharge` y desactiva la causa; la segunda excepción del mismo número («otras actividades que se determinen reglamentariamente») no se reconstruye y viaja dentro del hecho que entrega el llamador.",
+      "article": "122.dos.1.º y 36.1.e) RIVA",
+      "summary": "La causa de otras actividades llega al módulo depurada de las tres excepciones que el precepto fija y que la `catala-metadata` congelada no recibe como campo propio. La salvedad «salvo que por tales actividades estén acogidos a los regímenes especiales de la agricultura, ganadería y pesca o del recargo de equivalencia» es la entrada `other_activities_under_agriculture_or_retail_surcharge` y desactiva la causa. La excepción del inciso final del art. 122.dos.1.º («otras actividades que se determinen reglamentariamente») y la del párrafo segundo de RIVA 36.1.e) («la realización por el sujeto pasivo de otras actividades en cuyo desarrollo efectúe exclusivamente operaciones exentas del Impuesto por aplicación del artículo 20 de su Ley reguladora o arrendamientos de bienes inmuebles cuya realización no suponga el desarrollo de una actividad económica … no supondrá la exclusión del régimen simplificado») no se reconstruyen: la Orden que determina esas actividades no está en `sources/` y la calificación de las operaciones como exentas del art. 20 LIVA y de los arrendamientos como actividad económica es un hecho del llamador. El llamador entrega `other_activities_outside_the_simplified_regime` en `false` en esos dos supuestos, ya depurada, como ya hace con `carries_out_activities_listed_by_the_ministerial_order`.",
       "adr": null
     },
     {
@@ -66,6 +66,11 @@
       "article": "122",
       "summary": "Las notas de consolidación del BOE se copian como líneas `<small>…</small>`, nunca con `>` inicial: fuera de `> Module`, `> Using` e `> Include`, un `>` inicial es una directiva de módulo y rompe el `typecheck` global.",
       "adr": null
+    },
+    {
+      "article": "36.1.e) RIVA, párrafo segundo",
+      "summary": "El contrato de `other_activities_outside_the_simplified_regime` se documenta en el módulo (comentario de la causa, nota de la sección 3 y decisión 1) y en los tests: el campo es `true` solo si el sujeto realiza otras actividades económicas no comprendidas en el régimen que el precepto no exceptúa, porque entregarlo `true` para quien solo efectúa operaciones exentas del art. 20 LIVA publicaría `applicable = false` en contra del Reglamento. La `catala-metadata` no cambia: la excepción viaja dentro del hecho depurado.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -76,9 +81,9 @@
       "needs_adr": false
     },
     {
-      "article": "122.dos.1.º",
-      "summary": "La segunda excepción del número 1.º («no supondrá la exclusión … la realización de otras actividades que se determinen reglamentariamente») no tiene entrada propia en la spec congelada: se resuelve entregando `other_activities_outside_the_simplified_regime` ya depurada de esas actividades, que es una carga para el llamador documentada en la nota 1 del módulo. Si el Planner prefiere un booleano propio, hace falta cambiar la `catala-metadata`.",
-      "severity": "baja",
+      "article": "122.dos.1.º y 36.1.e) RIVA",
+      "summary": "Las dos excepciones que el contrato congelado no recibe como campo propio —las actividades «que se determinen reglamentariamente» (art. 122.dos.1.º, inciso final) y las del párrafo segundo de RIVA 36.1.e), que solo efectúan operaciones exentas del art. 20 LIVA o arrendamientos que no son actividad económica— se resuelven entregando `other_activities_outside_the_simplified_regime` ya depurada, carga del llamador que ya documentaban las notas 1 y 3 del módulo y que ahora recoge también el comentario de la causa y la nota de la sección 3. Si el Planner prefiere un booleano propio para cada una, hace falta cambiar la `catala-metadata`; mientras no lo haga, el módulo depende de que el llamador respete el contrato. Los casos del Oracle no incluyen el sujeto del párrafo segundo de RIVA 36.1.e): el escenario está en los tests del Coder, no en los ciegos.",
+      "severity": "media",
       "needs_adr": false
     }
   ],
@@ -86,32 +91,32 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_scope.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 219
+      "duration_seconds": 450
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_simplified_scope.catala_en.md",
       "status": "ok",
-      "duration_seconds": 4
+      "duration_seconds": 2.9
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 8
+      "duration_seconds": 6.7
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1
+      "duration_seconds": 0.9
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.7
+      "duration_seconds": 1.1
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-01 --role coder",
       "status": "ok",
-      "duration_seconds": 0.6
+      "duration_seconds": 0.2
     }
   ]
 }
