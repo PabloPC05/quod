@@ -35,7 +35,10 @@ declaration scope IsdStateTariff:
   # Comunidad Autónoma no hubiese aprobado la escala [...] o si aquélla no hubiese asumido
   # competencias normativas en materia de Impuesto sobre Sucesiones y Donaciones o no resultase
   # aplicable a los sujetos pasivos la normativa propia de la Comunidad, la base liquidable será
-  # gravada a los tipos que se indican en la siguiente escala».
+  # gravada a los tipos que se indican en la siguiente escala». Son tres condiciones y no dos: la
+  # de no haber asumido competencias normativas se declara con `regional_regulation_applicable`
+  # en falso, porque sin competencias no hay normativa propia de la Comunidad que resulte
+  # aplicable (ADR 031 §5.2).
   input regional_scale_approved content boolean
   input regional_regulation_applicable content boolean
   # Art. 21.3 ISD: «En el caso de obligación real de contribuir, la tarifa aplicable será la
@@ -50,6 +53,10 @@ declaration scope IsdStateTariff:
   # La tabla del art. 21.2, transcrita literalmente por el Coder en el cuerpo del módulo: es la
   # que alimenta `scale_scope`.
   output state_scale content list of Fiscal_math.ScaleBracket
+  # Art. 21.1 y 21.2 ISD: la cuota íntegra. Vale `$0.00` cuando la tarifa estatal no rige: la
+  # cuota íntegra es entonces la de la escala autonómica del art. 21.1, que publica el módulo de
+  # la Comunidad, y `$0.00` significa «la tarifa estatal no rige», no «cuota nula» (ADR 031
+  # §5.3).
   output gross_tax content money
 
 declaration scope IsdMultiplierCoefficient:
@@ -70,6 +77,10 @@ declaration scope IsdMultiplierCoefficient:
   internal multiplier_difference content money
   internal preexisting_wealth_difference content money
   internal excess_amount content money
+  # Art. 22.1 ISD: «La cuota tributaria por este impuesto se obtendrá aplicando a la cuota
+  # íntegra el coeficiente multiplicador». Las cuatro salidas son las magnitudes de la tabla
+  # estatal; cuando la Comunidad ha aprobado sus coeficientes, el aplicable lo publica su módulo
+  # autonómico y la reducción del exceso no opera (ADR 031 §5.3).
   output multiplier_coefficient content decimal
   output tax_with_multiplier content money
   output excess_reduction content money
@@ -166,11 +177,16 @@ el resto de escalas del proyecto (`src/core/fiscal_math.catala_en.md` §4).
 ## 3. Cuándo rige la tarifa estatal (art. 21.1, 21.2 y 21.3)
 
 El art. 21.1 aplica «la escala [...] aprobada por la Comunidad Autónoma». El art. 21.2 abre la tarifa
-estatal en dos supuestos y el art. 21.3 añade un tercer grupo de supuestos en que la tarifa estatal
-también rige aunque la Comunidad haya aprobado la suya. `state_tariff_applies` reúne los cinco hechos:
+estatal en **tres** condiciones y el art. 21.3 añade tres supuestos propios en que la tarifa estatal
+también rige aunque la Comunidad haya aprobado la suya. `state_tariff_applies` reúne los cinco hechos
+que el contrato declara:
 
-1. La Comunidad Autónoma no ha aprobado la escala (art. 21.2).
-2. La normativa propia de la Comunidad no resulta aplicable al sujeto pasivo (art. 21.2).
+1. La Comunidad Autónoma no ha aprobado la escala (art. 21.2, primera condición).
+2. La Comunidad no ha asumido competencias normativas en materia del impuesto, o su normativa propia no
+   resulta aplicable al sujeto pasivo (art. 21.2, segunda y tercera condiciones). Las dos se declaran
+   con un solo booleano, `regional_regulation_applicable` en falso: una Comunidad sin competencias
+   normativas no tiene normativa propia que resulte aplicable, de modo que el hecho que el llamador
+   acredita es el mismo (`ADR 031` §4.2).
 3. Obligación real de contribuir (art. 21.3, primer inciso).
 4. Donación de bienes inmuebles situados en el extranjero (art. 21.3).
 5. Sujeto pasivo o causante no residentes en territorio español (art. 21.3).
@@ -182,9 +198,11 @@ porque el resultado es el mismo (`AGENTS.md` §1.2).
 
 `state_scale` publica siempre la tabla del art. 21.2, que es la única que este módulo transcribe, y
 `gross_tax` publica la cuota de esa escala. Cuando la tarifa estatal no rige, la cuota íntegra es la
-que produzca la escala autonómica del art. 21.1, que este módulo no transcribe ni calcula: publica
-`$0.00` y el llamador toma la cuota del módulo de la tarifa autonómica. Es la misma convención que el
-resto de la capa: cada módulo publica su propio importe y el integrador elige (`ADR 012` §9).
+que produzca la escala autonómica del art. 21.1, que este módulo no transcribe ni calcula: la salida
+vale `$0.00`, que significa «la tarifa estatal no rige» y no «cuota nula» —no hay magnitud ausente,
+hay una cuota estatal que el Estado no liquida—, y el llamador toma la cuota íntegra aplicable del
+módulo de la tarifa de la Comunidad (`ADR 031` §4.3). Es la misma convención que el resto de la capa:
+cada módulo publica su propio importe y el integrador elige (`ADR 012` §9).
 
 ## 4. El coeficiente multiplicador del art. 22
 
@@ -214,8 +232,9 @@ primera sobre la segunda:
 - `excess_amount`: el exceso, con suelo en `$0` porque una diferencia negativa no es un exceso que la
   ley mande reducir (`ADR 003` §4.1).
 - `excess_reduction` y `tax_liability`: la reducción solo opera cuando rige la tabla estatal de
-  coeficientes, y la cuota tributaria es la diferencia entre la cuota con coeficiente y la reducción,
-  con suelo en `$0` porque es una minoración (`ADR 003` §4.1).
+  coeficientes —con coeficientes autonómicos vale `$0.00`, porque la regla que se aplica entonces es la
+  de la Comunidad (`ADR 031` §4.3)—, y la cuota tributaria es la diferencia entre la cuota con
+  coeficiente y la reducción, con suelo en `$0` porque es una minoración (`ADR 003` §4.1).
 
 En el primer tramo no existe coeficiente multiplicador inmediato inferior y la ley no manda reducir
 nada: `previous_coefficient` se fija igual al coeficiente aplicable, con lo que
