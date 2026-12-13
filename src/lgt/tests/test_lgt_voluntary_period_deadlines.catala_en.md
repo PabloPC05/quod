@@ -18,12 +18,16 @@ Fronteras del backlog, con sus literales de calendario:
 - **Último día del mes** — notificación el 31 de enero, el 28 de febrero, el 30 de abril y el 31 de
   diciembre de 2026, y el 29 de febrero de 2024: los cuatro finales de mes posibles y el año
   bisiesto, que es donde se rompe un cómputo de meses.
-- **Sábado** — el art. 11.2 del RGR traslada el vencimiento en sábado: `|2026-01-31|` y
-  `|2026-02-28|` vencen en sábado y se trasladan; `|2026-01-30|`, que es viernes, no se toca. El
-  traslado se prueba también sobre las dos fechas de vencimiento del art. 62.2: `|2026-06-20|` y
-  `|2026-09-05|`.
-- **Día inhábil que no es sábado** — lo declara el llamador: `|2026-01-06|` y `|2026-04-05|`, que es
-  domingo, solo se trasladan si el llamador lo dice, porque el módulo únicamente detecta el sábado.
+- **Sábado y domingo** — el art. 11.2 del RGR traslada el vencimiento que coincide con un sábado o
+  con un día inhábil, y el domingo se deduce de la fecha igual que el sábado (ADR 029 §3.1): los
+  dos detecta el scope. La semana completa queda probada con el viernes `|2026-01-30|`, que no se
+  toca, y con el sábado `|2026-01-31|` y el domingo `|2026-02-01|`, que se trasladan al **mismo**
+  `next_business_day_date` (`|2026-02-02|`). El traslado se prueba también sobre las dos fechas de
+  vencimiento del art. 62.2: `|2026-06-20|` y `|2026-09-05|`, sábados, y `|2026-04-05|`,
+  `|2026-07-05|` y `|2026-09-20|`, domingos.
+- **Festivo que no es fin de semana** — lo declara el llamador, que es el único que conoce el
+  calendario de fiestas: `|2026-01-06|` (martes) y `|2026-05-20|` (miércoles) solo se trasladan si
+  el llamador los marca inhábiles.
 
 ```catala
 #[test]
@@ -67,12 +71,27 @@ scope Test_Art62_1_Vencimiento_Sabado_Fin_De_Febrero:
 
 ```catala
 #[test]
-declaration scope Test_Art62_1_Vencimiento_Inhabil_No_Sabado:
+declaration scope Test_Art62_1_Vencimiento_Domingo_Mismo_Habil_Que_El_Sabado:
   output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
 
-scope Test_Art62_1_Vencimiento_Inhabil_No_Sabado:
-  # RGR 11.2: el 6 de enero de 2026 es martes y solo se traslada si el llamador declara que
-  # es inhábil, porque el calendario de días inhábiles no está en `sources/`.
+scope Test_Art62_1_Vencimiento_Domingo_Mismo_Habil_Que_El_Sabado:
+  # RGR 11.2 (ADR 029 §3.1): el domingo 1 de febrero de 2026 es inhábil y se deduce de la fecha,
+  # igual que el sábado anterior, sin que el llamador lo declare. Con el mismo
+  # `next_business_day_date` que el sábado 31 de enero, las dos fechas dan el mismo vencimiento.
+  definition result.tax_deadline_date equals |2026-02-01|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-02-02|
+  assertion result.voluntary_period_end_date = |2026-02-02|
+```
+
+```catala
+#[test]
+declaration scope Test_Art62_1_Festivo_Declarado_Por_El_Llamador:
+  output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
+
+scope Test_Art62_1_Festivo_Declarado_Por_El_Llamador:
+  # RGR 11.2: el 6 de enero de 2026 es martes y solo se traslada si el llamador declara que es
+  # inhábil, porque el calendario de fiestas no está en `sources/`.
   definition result.tax_deadline_date equals |2026-01-06|
   definition result.deadline_is_statutory_holiday equals true
   definition result.next_business_day_date equals |2026-01-07|
@@ -85,8 +104,8 @@ declaration scope Test_Art62_1_Viernes_Habil_Previo_Al_Sabado:
   output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
 
 scope Test_Art62_1_Viernes_Habil_Previo_Al_Sabado:
-  # RGR 11.2: el viernes 30 de enero de 2026 no coincide con sábado ni el llamador lo declara
-  # inhábil, así que la fecha no se toca.
+  # RGR 11.2: el viernes 30 de enero de 2026 no coincide con sábado ni con domingo y el llamador
+  # no lo declara inhábil, así que la fecha no se toca.
   definition result.tax_deadline_date equals |2026-01-30|
   definition result.deadline_is_statutory_holiday equals false
   definition result.next_business_day_date equals |2026-02-02|
@@ -95,16 +114,29 @@ scope Test_Art62_1_Viernes_Habil_Previo_Al_Sabado:
 
 ```catala
 #[test]
-declaration scope Test_Art62_1_Domingo_Declarado_Inhabil:
+declaration scope Test_Art62_1_Domingo_Detectado_Por_El_Scope:
   output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
 
-scope Test_Art62_1_Domingo_Declarado_Inhabil:
-  # RGR 11.2 solo deja al scope detectar el sábado: el domingo 5 de abril de 2026 se traslada
-  # únicamente por el dato del llamador.
+scope Test_Art62_1_Domingo_Detectado_Por_El_Scope:
+  # RGR 11.2 (ADR 029 §3.1): el domingo 5 de abril de 2026 no puede ser la fecha final del
+  # período voluntario y se traslada aunque el llamador no lo declare inhábil.
   definition result.tax_deadline_date equals |2026-04-05|
-  definition result.deadline_is_statutory_holiday equals true
+  definition result.deadline_is_statutory_holiday equals false
   definition result.next_business_day_date equals |2026-04-06|
   assertion result.voluntary_period_end_date = |2026-04-06|
+```
+
+```catala
+#[test]
+declaration scope Test_Art62_1_Domingo_De_Abril:
+  output result scope Lgt_voluntary_period_deadlines.LgtSelfAssessmentDeadline
+
+scope Test_Art62_1_Domingo_De_Abril:
+  # RGR 11.2: segundo domingo del art. 62.1, el 19 de abril de 2026, que se traslada al lunes 20.
+  definition result.tax_deadline_date equals |2026-04-19|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-04-20|
+  assertion result.voluntary_period_end_date = |2026-04-20|
 ```
 
 ```catala
@@ -219,28 +251,29 @@ declaration scope Test_Art62_2_Ultimo_Dia_Febrero:
 
 scope Test_Art62_2_Ultimo_Dia_Febrero:
   # Art. 62.2 b): el último día de febrero de 2026 es el 28 y no el 30; el vencimiento es el
-  # día cinco del segundo mes posterior. Es domingo, y el módulo no lo traslada porque solo
-  # detecta el sábado y el llamador no lo declara inhábil.
+  # día cinco del segundo mes posterior, el 5 de abril de 2026. Es domingo, así que se traslada
+  # al inmediato hábil siguiente aunque el llamador no lo declare inhábil (ADR 029 §3.1).
   definition result.notification_received_date equals |2026-02-28|
   definition result.deadline_is_statutory_holiday equals false
-  definition result.next_business_day_date equals |2026-03-02|
+  definition result.next_business_day_date equals |2026-04-06|
   assertion result.first_half_of_month_notification = false
-  assertion result.voluntary_period_end_date = |2026-04-05|
+  assertion result.voluntary_period_end_date = |2026-04-06|
 ```
 
 ```catala
 #[test]
-declaration scope Test_Art62_2_Ultimo_Dia_Febrero_Inhabil:
+declaration scope Test_Art62_2_Ultimo_Dia_Febrero_Domingo_Y_Festivo:
   output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
 
-scope Test_Art62_2_Ultimo_Dia_Febrero_Inhabil:
-  # Art. 62.2 b) con el traslado del art. 11.2 del RGR: el mismo vencimiento del caso
-  # anterior, declarado inhábil por el llamador, pasa al inmediato hábil siguiente.
+scope Test_Art62_2_Ultimo_Dia_Febrero_Domingo_Y_Festivo:
+  # Art. 62.2 b) con el art. 11.2 del RGR: el mismo vencimiento del domingo 5 de abril de 2026,
+  # con el lunes 6 declarado festivo por el llamador. Las dos causas de traslado llevan a la
+  # fecha que entrega el llamador, que es la única que conoce el calendario de fiestas.
   definition result.notification_received_date equals |2026-02-28|
   definition result.deadline_is_statutory_holiday equals true
-  definition result.next_business_day_date equals |2026-04-06|
+  definition result.next_business_day_date equals |2026-04-07|
   assertion result.first_half_of_month_notification = false
-  assertion result.voluntary_period_end_date = |2026-04-06|
+  assertion result.voluntary_period_end_date = |2026-04-07|
 ```
 
 ```catala
@@ -334,6 +367,22 @@ scope Test_Art62_2_Dia_Veinte_Sabado:
 
 ```catala
 #[test]
+declaration scope Test_Art62_2_Dia_Veinte_Domingo:
+  output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
+
+scope Test_Art62_2_Dia_Veinte_Domingo:
+  # Art. 62.2 a) con el art. 11.2 del RGR (ADR 029 §3.1): el día 20 del mes posterior es el
+  # domingo 20 de septiembre de 2026 y se traslada al lunes, porque el domingo también es un día
+  # inhábil que el scope deduce de la fecha compuesta.
+  definition result.notification_received_date equals |2026-08-05|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-09-21|
+  assertion result.first_half_of_month_notification = true
+  assertion result.voluntary_period_end_date = |2026-09-21|
+```
+
+```catala
+#[test]
 declaration scope Test_Art62_2_Dia_Cinco_Sabado:
   output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
 
@@ -349,31 +398,31 @@ scope Test_Art62_2_Dia_Cinco_Sabado:
 
 ```catala
 #[test]
-declaration scope Test_Art62_2_Dia_Veinte_Inhabil_No_Sabado:
+declaration scope Test_Art62_2_Dia_Cinco_Domingo:
   output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
 
-scope Test_Art62_2_Dia_Veinte_Inhabil_No_Sabado:
+scope Test_Art62_2_Dia_Cinco_Domingo:
+  # Art. 62.2 b): la notificación del día 16 de mayo de 2026 vence el cinco de julio, que es
+  # domingo, y se traslada al inmediato hábil siguiente sin que el llamador lo declare inhábil.
+  definition result.notification_received_date equals |2026-05-16|
+  definition result.deadline_is_statutory_holiday equals false
+  definition result.next_business_day_date equals |2026-07-06|
+  assertion result.first_half_of_month_notification = false
+  assertion result.voluntary_period_end_date = |2026-07-06|
+```
+
+```catala
+#[test]
+declaration scope Test_Art62_2_Dia_Veinte_Festivo_Declarado:
+  output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
+
+scope Test_Art62_2_Dia_Veinte_Festivo_Declarado:
   # Art. 62.2 a): «si éste no fuera hábil, hasta el inmediato hábil siguiente». El veinte de
-  # mayo de 2026 es miércoles y se traslada porque el llamador lo declara inhábil.
+  # mayo de 2026 es miércoles y se traslada porque el llamador lo declara inhábil: el traslado
+  # por festivo sigue siendo suyo y el módulo no lo deduce.
   definition result.notification_received_date equals |2026-04-01|
   definition result.deadline_is_statutory_holiday equals true
   definition result.next_business_day_date equals |2026-05-21|
   assertion result.first_half_of_month_notification = true
   assertion result.voluntary_period_end_date = |2026-05-21|
-```
-
-```catala
-#[test]
-declaration scope Test_Art62_2_Dia_Cinco_Inhabil_No_Sabado:
-  output result scope Lgt_voluntary_period_deadlines.LgtAssessmentLiquidationDeadline
-
-scope Test_Art62_2_Dia_Cinco_Inhabil_No_Sabado:
-  # Art. 62.2 b): la notificación del día 16 de mayo de 2026 vence el cinco de julio, que es
-  # domingo, y se traslada al inmediato hábil siguiente por el dato del llamador: el scope
-  # solo detecta el sábado.
-  definition result.notification_received_date equals |2026-05-16|
-  definition result.deadline_is_statutory_holiday equals true
-  definition result.next_business_day_date equals |2026-07-06|
-  assertion result.first_half_of_month_notification = false
-  assertion result.voluntary_period_end_date = |2026-07-06|
 ```
