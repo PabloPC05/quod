@@ -10,7 +10,7 @@ y el promedio mensual que resulta de distribuir el rendimiento neto en el perío
 
 | Scope | Pregunta que resuelve | Artículos |
 | :--- | :--- | :--- |
-| `SsRetaComputableIncome` | ¿cuál es el rendimiento computable de la actividad? | LGSS 308.1.c) regla 1.ª, párrafos segundo a cuarto; LIRPF 28.1 |
+| `SsRetaComputableIncome` | ¿cuál es el rendimiento computable de la actividad? | LGSS 308.1.c) regla 1.ª, párrafos segundo a quinto; LIRPF 28.1 |
 | `SsRetaGenericExpenseDeduction` | ¿cuánto minora la deducción por gastos genéricos y qué rendimiento neto queda? | LGSS 308.1.c) regla 2.ª |
 | `SsRetaMonthlyAverageIncome` | ¿cuál es el promedio mensual que asigna el tramo? | LGSS 308.1.a) regla 1.ª y 308.1.c) regla 3.ª |
 
@@ -20,7 +20,9 @@ minoración del método de estimación objetiva: recibe los importes ya determin
 - `-- net_income`: rendimiento neto de la actividad en estimación directa, calculado con las normas
   del IRPF (LGSS 308.1.c) regla 1.ª, párrafo segundo, que remite a los arts. 28.1 y 30.2 de la
   LIRPF). Lo entrega el módulo del IRPF ya minorado en las cuotas de la Seguridad Social, que esta
-  regla vuelve a sumar.
+  regla vuelve a sumar. El scope calcula una actividad, porque el incremento de las cuotas es por
+  titular de la actividad; las sumas de la regla 1.ª son aditivas y el llamador puede entregar el
+  agregado de `net_income` y el de las cuotas sin cambiar ningún resultado (ADR 028 §2.2).
 - `-- social_security_and_mutual_fund_contributions`: «el importe de las cuotas de la Seguridad
   Social y aportaciones a mutualidades alternativas del titular de la actividad» (LGSS 308.1.c)
   regla 1.ª, párrafo tercero). Es el importe efectivamente satisfecho, no el que resulte de este
@@ -36,6 +38,11 @@ minoración del método de estimación objetiva: recibe los importes ya determin
   cuantía está en las instrucciones del método de estimación objetiva, fuera de `sources/`.
 - `-- agricultural_forestry_or_livestock_activity`: si la actividad es agrícola, forestal o
   ganadera, que es lo que decide si la minoración anterior opera.
+- `-- income_imputed_by_entity_in_income_attribution`: si el rendimiento de la actividad lo imputa
+  al contribuyente una entidad en atribución de rentas (LGSS 308.1.c) regla 1.ª, párrafo quinto).
+  Con `true`, en estimación directa el rendimiento computable es el rendimiento neto sin el
+  incremento de las cuotas del párrafo tercero; en estimación objetiva el párrafo quinto repite la
+  regla del cuarto, así que el valor de la entrada no cambia el resultado (ADR 028 §2.1).
 - `-- autonomous_worker_under_article_305_2_b_or_e`: si el alta en el régimen especial se ampara en
   las letras b) o e) del art. 305.2, que es el supuesto del tipo reducido del 3 por ciento (LGSS
   308.1.c) regla 2.ª, párrafo primero).
@@ -45,13 +52,16 @@ minoración del método de estimación objetiva: recibe los importes ya determin
   308.1.c) regla 3.ª distribuye los rendimientos; sin alta durante todo el año el divisor no es 12.
   El módulo lo blinda con `Integer.max of (…, 1)` y nunca divide por cero.
 
-**Fuera de alcance, con motivo.** El párrafo quinto de la regla 1.ª (rendimientos del autónomo
-societario del art. 305.2.b) por su participación en la entidad) es materia de `W4-SS-07`. La regla
-6.ª de la letra c) (efectos de las modificaciones posteriores de la Administración tributaria), el
-art. 309 (cotización cuando se reconoce una prestación antes de la regularización) y la Orden anual
-del método de estimación objetiva no se modelan aquí. El límite de la deducción por aportaciones a
-mutualidades de previsión social del art. 30.2.1.ª LIRPF se transcribe para fijar el enlace con
-`W4-SS-04`, pero su cálculo pertenece al módulo del IRPF que lo consume.
+**Fuera de alcance, con motivo.** El párrafo sexto de la regla 1.ª (rendimientos del autónomo
+societario del art. 305.2.b) por su participación en la entidad) es materia de `W4-SS-07`; los
+párrafos séptimo y octavo (socios trabajadores de cooperativas de trabajo asociado y letras c), d) y
+e) del art. 305.2) no tienen una fórmula propia y entran sumados en `net_income` o en las cuotas
+según su naturaleza. La regla 6.ª de la letra c) (efectos de las modificaciones posteriores de la
+Administración tributaria), el art. 309 (cotización cuando se reconoce una prestación antes de la
+regularización) y la Orden anual del método de estimación objetiva no se modelan aquí. El límite de
+la deducción por aportaciones a mutualidades de previsión social del art. 30.2.1.ª LIRPF se
+transcribe para fijar el enlace con `W4-SS-04`, pero su cálculo pertenece al módulo del IRPF que lo
+consume.
 
 Texto literal copiado sin modificar de `sources/lgss_8_2015/2026/BOE-A-2015-11724.md` (BOE-A-2015-11724)
 y de `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` (BOE-A-2006-20764), ambos fijados en
@@ -98,14 +108,20 @@ declaration enumeration SsIncomeEstimationMethod:
 declaration scope SsRetaComputableIncome:
   # Art. 308.1.c) regla 1.ª: rendimiento computable de cada actividad, calculado con las normas del
   # IRPF para el rendimiento neto e incrementado, en estimación directa, en las cuotas de la
-  # Seguridad Social y aportaciones a mutualidades alternativas del titular; en estimación objetiva
-  # es el rendimiento neto previo, minorado en las actividades agrícolas, forestales y ganaderas.
+  # Seguridad Social y aportaciones a mutualidades alternativas del titular (párrafo tercero); en
+  # estimación objetiva es el rendimiento neto previo, minorado en las actividades agrícolas,
+  # forestales y ganaderas (párrafo cuarto). El párrafo quinto —entidades en atribución de
+  # rentas— quiere «el rendimiento neto» sin ese incremento y lo declara
+  # `income_imputed_by_entity_in_income_attribution` (ADR 028 §2.1). El scope calcula una
+  # actividad; las sumas de la regla 1.ª son aditivas y el llamador puede entregar el agregado
+  # (ADR 028 §2.2).
   input net_income content money
   input social_security_and_mutual_fund_contributions content money
   input estimation_method content SsIncomeEstimationMethod
   input objective_estimation_prior_net_income content money
   input agricultural_forestry_or_livestock_minimisation content money
   input agricultural_forestry_or_livestock_activity content boolean
+  input income_imputed_by_entity_in_income_attribution content boolean
   internal objective_estimation_computable_income content money
   output computable_income content money
 ```
@@ -127,9 +143,18 @@ scope SsRetaComputableIncome:
   # incrementado en el importe de las cuotas de la Seguridad Social y aportaciones a mutualidades
   # alternativas del titular de la actividad». Es una suma de importes que se liquidan, se hace en
   # `money` y no arrastra fracciones de céntimo (ADR 003 §3.b).
+  #
+  # Art. 308.1.c) regla 1.ª, párrafo quinto: para los rendimientos imputados al contribuyente por
+  # entidades en atribución de rentas, «el rendimiento computable imputado a la persona trabajadora
+  # por cuenta propia o autónoma será, para el método de estimación directa, el rendimiento neto»,
+  # es decir, sin el incremento del párrafo tercero: las cuotas que ese incremento suma son las del
+  # titular de la actividad y la que se ejerce a través de la entidad no lo es (ADR 028 §2.1). El
+  # párrafo quinto repite la regla del cuarto en estimación objetiva, así que la entrada no altera
+  # esa rama.
   label direct_estimation_rule_art_308_1_c_regla_1
   definition computable_income equals
-    net_income + social_security_and_mutual_fund_contributions
+    if income_imputed_by_entity_in_income_attribution then net_income
+    else net_income + social_security_and_mutual_fund_contributions
 
   # Art. 308.1.c) regla 1.ª, párrafo cuarto: la rama de la estimación objetiva sustituye el
   # incremento en las cuotas por el rendimiento neto previo (minorado o no). Las dos ramas son
@@ -276,7 +301,15 @@ pertenece al módulo del IRPF que lo consuma.
    y el módulo lo acota con `Integer.max of (…, 1)` (ADR 003 §3.e.2): con cero, el promedio es el
    rendimiento anual completo y nunca un cociente indefinido.
 6. **Las rentas del autónomo societario y de las cooperativas no se desagregan.** Los párrafos
-   quinto a séptimo de la regla 1.ª computan rendimientos íntegros de trabajo o capital mobiliario
+   sexto a octavo de la regla 1.ª computan rendimientos íntegros de trabajo o capital mobiliario
    por su regla propia: los del art. 305.2.b) viven en `W4-SS-07` y el resto entran sumados en
    `net_income` o en las cuotas según su naturaleza, porque el art. 308.1.c) no fija para ellos una
    fórmula distinta de la de la regla 1.ª.
+7. **El rendimiento imputado por una entidad en atribución de rentas no lleva el incremento de las
+   cuotas.** El párrafo quinto de la regla 1.ª dice «el rendimiento neto» donde el tercero dice «el
+   rendimiento neto, incrementado en el importe de las cuotas»: es deliberado, porque las cuotas que
+   el párrafo tercero suma son las del titular de la actividad y la que se ejerce a través de la
+   entidad no lo es. La entrada `income_imputed_by_entity_in_income_attribution` distingue el
+   supuesto y en estimación objetiva no cambia nada, porque el párrafo quinto repite la regla del
+   cuarto (ADR 028 §2.1). Sin ella, un comunero obtendría un rendimiento computable más alto que el
+   del texto y, con él, otro tramo.
