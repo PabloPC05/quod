@@ -301,7 +301,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
 | `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
 | `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
-| `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` | 2 | 0 | 1 | — |
+| `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` | 1 | 0 | 2 | — |
 | `Iva_retail_trader` | `src/iva/2026/iva_retail_trader.catala_en.md` | 1 | 0 | 1 | — |
 | `Iva_simplified_scope` | `src/iva/2026/iva_simplified_scope.catala_en.md` | 1 | 0 | 1 | — |
@@ -6647,7 +6647,7 @@ Dependencias: `Fiscal_types`
 
 ### `Iva_retail_surcharge_rate` — `src/iva/2026/iva_retail_surcharge_rate.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_types`
 
 #### Scopes
 
