@@ -227,8 +227,8 @@ scope LscPublicLimitedOwnSharesLimit:
   # Art. 146.2: la fracción informativa que representa el nominal adquirido, más el ya poseído
   # por la sociedad y su grupo, sobre el capital social. Se compone en `decimal` y se acota en
   # `[0, 1]` (ADR 003 §3.e.2). Con capital no positivo el cociente no existe y no se divide por
-  # cero: el `0.0` es la ausencia de fracción, no una fracción nula, y ninguna definición
-  # publicada decide con él (ADR 003 §3.e.4 y §4.4).
+  # cero: el `0.0` es la ausencia de fracción, no una fracción nula, y la condición del art. 146.2
+  # no lo toma por cumplimiento (ADR 003 §3.e.4 y §4.4).
   definition own_shares_percentage equals
     if share_capital <= $0 then 0.0
     else
