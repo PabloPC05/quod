@@ -44,6 +44,10 @@ b) En las donaciones y demás transmisiones lucrativas ''inter vivos'' equiparab
   `IsdDonationDeductibleAmounts`, y publica el valor neto del párrafo b).
 - La cadena de este módulo es exactamente la del precepto: valor (arts. 9.2 y 9.3) menos cargas
   (art. 16) menos deudas (art. 17).
+- Ni la base ni sus dos minoraciones se acotan en `$0`: el art. 9.1.b) ordena una minoración y no
+  declara que el resultado no pueda ser negativo, y un importe negativo es un dato fuera de
+  dominio del llamador que el *scope* no corrige ni esconde (ADR 003 §4.1 y §4.4, ADR 012 §5.6,
+  ADR 023 §2, ADR 031 §1).
 
 ## 2. Valor de mercado (art. 9.2)
 
@@ -93,6 +97,8 @@ En las donaciones y demás transmisiones lucrativas "inter vivos" equiparables, 
   requisito entra como hecho del llamador (`charges_meet_article_12_requirements`, ADR 012 §5).
 - `charges_amount` es el importe de las cargas que gravan los bienes donados, acreditado por el
   llamador.
+- El art. 16 ordena deducir «el importe» de la carga y no acota el resultado en `$0`, así que una
+  carga negativa se propaga con su signo (ADR 031 §1).
 
 ## 5. Deudas deducibles (art. 17)
 
@@ -104,9 +110,15 @@ Si no asumiese fehacientemente esta obligación no será deducible el importe de
 
 - **Modelado.** El párrafo primero exige a la vez las dos circunstancias —derechos reales sobre los
   mismos bienes transmitidos y asunción fehaciente de la deuda por el adquirente— y las dos entran
-  como hechos del llamador. El párrafo segundo no calcula la devolución que reconoce al adquirente:
-  la porción de la cuota exige la cuota, así que el módulo publica `non_deductible_debt_amount` y
-  el importe afectado lo usa el módulo que liquida el impuesto (ADR 012 §5).
+  como hechos del llamador.
+- `non_deductible_debt_amount` es el importe afectado por el derecho de devolución del párrafo
+  segundo: el de la deuda garantizada con derechos reales sobre los bienes transmitidos y no
+  asumida, y `$0` en los demás casos. Una deuda sin derecho real no se deduce nunca y el párrafo
+  segundo no le abre devolución, porque «esta obligación» es la del párrafo primero (ADR 031
+  §2.3 y §3.1). La devolución exige la cuota, así que el módulo publica el importe y no la calcula
+  (ADR 012 §5).
+- La deuda deducible conserva su signo: como el art. 16, el art. 17 ordena deducir un importe y no
+  lo acota en `$0` (ADR 031 §1).
 
 ## 6. Contrato de las entradas
 
@@ -166,12 +178,21 @@ declaration scope IsdDonationDeductibleAmounts:
   input debts_amount content money
   input debts_secured_by_real_rights_on_donated_assets content boolean
   input donee_feasibly_assumed_debt_payment content boolean
+  # Las dos minoraciones conservan su signo: los arts. 16 y 17 ordenan deducir un importe y no
+  # declaran que el resultado no pueda ser negativo; acotar en `$0` sin que el texto lo mande
+  # corrige un dato fuera de dominio del llamador y lo esconde (ADR 003 §4.1 y §4.4, ADR 023 §2
+  # y ADR 031 §1).
   output deductible_charges content money
   output deductible_debts content money
-  # Art. 17, párrafo segundo ISD: si el adquirente no asume la deuda, «no será deducible el
-  # importe de la deuda, sin perjuicio del derecho del adquirente a la devolución de la porción
-  # de la cuota tributaria correspondiente a dicho importe». La devolución exige la cuota, así
-  # que el scope publica el importe afectado y no la calcula.
+  # Art. 17, párrafo segundo ISD: «Si no asumiese fehacientemente esta obligación no será
+  # deducible el importe de la deuda, sin perjuicio del derecho del adquirente a la devolución de
+  # la porción de la cuota tributaria correspondiente a dicho importe». «Esta obligación» es la
+  # del párrafo primero —«la obligación de pagar la deuda garantizada»—, de modo que la hipótesis
+  # del párrafo segundo exige deuda garantizada con derechos reales sobre los bienes transmitidos
+  # y no asumida. La salida es el importe afectado por el derecho de devolución —el de la deuda en
+  # ese único caso y `$0` en los demás—, no «el importe no deducible»: una deuda sin derecho real
+  # no se deduce nunca y el párrafo segundo no le abre devolución (ADR 031 §3.1). La devolución
+  # exige la cuota, así que el scope publica el importe y no la calcula.
   output non_deductible_debt_amount content money
 
 declaration scope IsdDonationTaxableBase:
@@ -233,42 +254,55 @@ que las dos ramas del opcional queden explícitas y el patrón no oculte ninguna
 scope IsdDonationDeductibleAmounts:
   # Art. 16: «del valor de los bienes y derechos adquiridos se deducirán las cargas que
   # reúnan los requisitos establecidos en el artículo 12». El requisito es un hecho del
-  # llamador; la cuantía de la carga es la que acredita. El importe de la minoración nunca
-  # es negativo (ADR 003 §4.1).
+  # llamador; la cuantía de la carga es la que acredita. El precepto ordena deducir «el
+  # importe» y no acota el resultado en `$0`: una carga negativa es un dato fuera de
+  # dominio del llamador y el scope no la corrige ni la esconde (ADR 003 §4.1 y §4.4,
+  # ADR 023 §2, ADR 031 §1).
   definition deductible_charges equals
     if charges_meet_article_12_requirements
-    then Money.max of $0, charges_amount
+    then charges_amount
     else $0
 
   # Art. 17, párrafo primero: «sólo serán deducibles las deudas que estuviesen
   # garantizadas con derechos reales que recaigan sobre los mismos bienes transmitidos, en
   # el caso de que el adquirente haya asumido fehacientemente la obligación de pagar la
-  # deuda garantizada». Las dos circunstancias se exigen a la vez y ninguna se presume.
+  # deuda garantizada». Las dos circunstancias se exigen a la vez y ninguna se presume. El
+  # importe de la deuda deducible conserva su signo por la misma razón que el de la carga
+  # (ADR 031 §1).
   definition deductible_debts equals
     if debts_secured_by_real_rights_on_donated_assets and donee_feasibly_assumed_debt_payment
-    then Money.max of $0, debts_amount
+    then debts_amount
     else $0
 
-  # Art. 17, párrafo segundo: «Si no asumiese fehacientemente esta obligación no será
-  # deducible el importe de la deuda, sin perjuicio del derecho del adquirente a la
-  # devolución de la porción de la cuota tributaria correspondiente a dicho importe». El
-  # importe no deducible es el de la deuda que no se ha podido minorar, también cuando la
-  # deuda no está garantizada con derechos reales sobre los bienes transmitidos.
+  # Art. 17, párrafo primero: «sólo serán deducibles las deudas que estuviesen garantizadas
+  # con derechos reales que recaigan sobre los mismos bienes transmitidos» (`:292`), y
+  # párrafo segundo: «Si no asumiese fehacientemente esta obligación no será deducible el
+  # importe de la deuda, sin perjuicio del derecho del adquirente a la devolución de la
+  # porción de la cuota tributaria correspondiente a dicho importe» (`:294`). «Esta
+  # obligación» es la del párrafo primero —«la obligación de pagar la deuda garantizada»—,
+  # de modo que el importe afectado por el derecho de devolución es el de la deuda
+  # garantizada con derechos reales sobre los bienes transmitidos y no asumida, y `$0` en
+  # los demás casos: una deuda sin derecho real no se deduce nunca y el párrafo segundo no
+  # le abre devolución (ADR 031 §2.3 y §3.1).
   definition non_deductible_debt_amount equals
-    Money.max of $0, (debts_amount - deductible_debts)
+    if debts_secured_by_real_rights_on_donated_assets and (not (donee_feasibly_assumed_debt_payment))
+    then debts_amount
+    else $0
 ```
 
 ```catala
 scope IsdDonationTaxableBase:
   # Art. 9.1.b): «el valor neto de los bienes y derechos adquiridos, entendiéndose como
   # tal el valor de los bienes y derechos minorado por las cargas y deudas que fueren
-  # deducibles». Cada minoración se acota en `$0` por separado (ADR 003 §4.1): una carga o
-  # una deuda negativa no puede aumentar el valor neto.
+  # deducibles». Las dos minoraciones son sumandos de la base y conservan el signo que el
+  # llamador acredita: ni el art. 16 ni el art. 17 acotan su importe en `$0` (ADR 003 §4.1
+  # y §4.4, ADR 023 §2, ADR 031 §1).
   definition net_value equals
-    asset_value - (Money.max of $0, deductible_charges) - (Money.max of $0, deductible_debts)
+    asset_value - deductible_charges - deductible_debts
 
   # El art. 9.1.b) no dice que el valor neto no pueda resultar negativo: unas cargas y
   # deudas que superan el valor de lo donado son un error del llamador y el signo se
-  # conserva, sin acotar la base en `$0` donde la ley no lo manda (ADR 003 §4.1 y §4.4).
+  # conserva, sin acotar la base en `$0` donde la ley no lo manda (ADR 003 §4.1 y §4.4,
+  # ADR 012 §5.6, ADR 031 §1).
   definition taxable_base equals net_value
 ```

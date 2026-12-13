@@ -10,13 +10,13 @@ Umbrales del backlog, con sus literales:
 
 - **$0.** El art. 9.2 y el párrafo tercero del art. 9.3 toman el mayor de dos magnitudes y el
   art. 9.1.b) minora: el punto inferior se prueba en `$0.00` y en `$0.01`, porque un importe
-  negativo no es un valor de bien ni una base. El suelo de cada minoración en `$0` se prueba con
-  una carga y una deuda de `-$5,000.00`, que no pueden aumentar el valor neto.
+  negativo no es un valor de bien ni una base.
 - El importe declarado se prueba en los dos lados de cada valor de referencia: un céntimo por
   debajo, igual y un céntimo por encima (`$199,999.99`, `$200,000.00` y `$200,000.01` frente a
   `$200,000.00` de valor de referencia), porque el precepto dice «superior a».
-- La base no se acota en `$0` cuando las cargas y deudas superan el valor de lo donado: el signo
-  se conserva (ADR 003 §4.1).
+- Ni la base ni las dos minoraciones se acotan en `$0`: el art. 9.1.b) ordena minorar y los arts. 16
+  y 17 ordenan deducir un importe sin declarar que el resultado no pueda ser negativo, así que las
+  cargas y deudas negativas se propagan con su signo (ADR 003 §4.1 y §4.4, ADR 031 §1).
 
 ```catala
 #[test]
@@ -310,13 +310,13 @@ declaration scope Test_Art16_Carga_Negativa:
   output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
 
 scope Test_Art16_Carga_Negativa:
-  # El importe de una minoración nunca es negativo: una carga de -$5,000.00 se acota en $0.00 (ADR 003 §4.1).
+  # El art. 16 ordena deducir «el importe» de la carga y no lo acota en $0: una carga de -$5,000.00 es un dato del llamador fuera de dominio y se propaga con su signo (ADR 003 §4.1 y §4.4, ADR 023 §2, ADR 031 §1).
   definition result.charges_amount equals -$5,000.00
   definition result.charges_meet_article_12_requirements equals true
   definition result.debts_amount equals $0.00
   definition result.debts_secured_by_real_rights_on_donated_assets equals false
   definition result.donee_feasibly_assumed_debt_payment equals false
-  assertion result.deductible_charges = $0.00
+  assertion result.deductible_charges = -$5,000.00
 ```
 
 ```catala
@@ -341,14 +341,14 @@ declaration scope Test_Art17_Deuda_Sin_Derecho_Real:
   output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
 
 scope Test_Art17_Deuda_Sin_Derecho_Real:
-  # Art. 17, párrafo primero: asumida pero no garantizada con derechos reales sobre los bienes transmitidos, la deuda no se deduce.
+  # Art. 17, párrafo primero: asumida pero no garantizada con derechos reales sobre los bienes transmitidos, la deuda no se deduce. El párrafo segundo no le abre devolución, porque «esta obligación» es la de la deuda garantizada: nada queda afectado (ADR 031 §3.1).
   definition result.charges_amount equals $0.00
   definition result.charges_meet_article_12_requirements equals false
   definition result.debts_amount equals $2,000.00
   definition result.debts_secured_by_real_rights_on_donated_assets equals false
   definition result.donee_feasibly_assumed_debt_payment equals true
   assertion result.deductible_debts = $0.00
-  assertion result.non_deductible_debt_amount = $2,000.00
+  assertion result.non_deductible_debt_amount = $0.00
 ```
 
 ```catala
@@ -357,14 +357,14 @@ declaration scope Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion:
   output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
 
 scope Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion:
-  # Art. 17: sin ninguna de las dos circunstancias del párrafo primero tampoco hay deducción.
+  # Art. 17: sin ninguna de las dos circunstancias del párrafo primero no hay deducción ni importe afectado por la devolución del párrafo segundo (ADR 031 §3.1).
   definition result.charges_amount equals $0.00
   definition result.charges_meet_article_12_requirements equals false
   definition result.debts_amount equals $2,000.00
   definition result.debts_secured_by_real_rights_on_donated_assets equals false
   definition result.donee_feasibly_assumed_debt_payment equals false
   assertion result.deductible_debts = $0.00
-  assertion result.non_deductible_debt_amount = $2,000.00
+  assertion result.non_deductible_debt_amount = $0.00
 ```
 
 ```catala
@@ -405,13 +405,29 @@ declaration scope Test_Art17_Deuda_Negativa_No_Asumida:
   output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
 
 scope Test_Art17_Deuda_Negativa_No_Asumida:
-  # El importe no deducible es una minoración fallida y no puede ser negativo: una deuda de -$5,000.00 no asumida se acota en $0.00 (ADR 003 §4.1).
+  # Art. 17, párrafo segundo: garantizada y no asumida, el importe afectado por la devolución es el de la deuda, que conserva su signo porque el precepto no lo acota en $0 (ADR 003 §4.4, ADR 031 §1 y §2.3).
   definition result.charges_amount equals $0.00
   definition result.charges_meet_article_12_requirements equals false
   definition result.debts_amount equals -$5,000.00
   definition result.debts_secured_by_real_rights_on_donated_assets equals true
   definition result.donee_feasibly_assumed_debt_payment equals false
   assertion result.deductible_debts = $0.00
+  assertion result.non_deductible_debt_amount = -$5,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art17_Deuda_Negativa_Asumida:
+  output result scope Isd_donation_taxable_base.IsdDonationDeductibleAmounts
+
+scope Test_Art17_Deuda_Negativa_Asumida:
+  # Art. 17, párrafo primero: la deuda garantizada y asumida se deduce íntegra y con su signo; no hay importe afectado por la devolución del párrafo segundo (ADR 003 §4.4, ADR 031 §1).
+  definition result.charges_amount equals $0.00
+  definition result.charges_meet_article_12_requirements equals false
+  definition result.debts_amount equals -$5,000.00
+  definition result.debts_secured_by_real_rights_on_donated_assets equals true
+  definition result.donee_feasibly_assumed_debt_payment equals true
+  assertion result.deductible_debts = -$5,000.00
   assertion result.non_deductible_debt_amount = $0.00
 ```
 
@@ -486,7 +502,7 @@ declaration scope Test_Art9_1b_Cargas_Superiores_Al_Valor:
   output result scope Isd_donation_taxable_base.IsdDonationTaxableBase
 
 scope Test_Art9_1b_Cargas_Superiores_Al_Valor:
-  # El art. 9.1.b) no acota la base en $0: si las cargas y deudas superan el valor de lo donado el valor neto es negativo y el signo se conserva (ADR 003 §4.1).
+  # El art. 9.1.b) no acota la base en $0: si las cargas y deudas superan el valor de lo donado el valor neto es negativo y el signo se conserva (ADR 003 §4.1 y §4.4, ADR 031 §1).
   definition result.asset_value equals $100,000.00
   definition result.deductible_charges equals $60,000.00
   definition result.deductible_debts equals $60,000.00
@@ -499,11 +515,11 @@ declaration scope Test_Art9_1b_Minoraciones_Negativas:
   output result scope Isd_donation_taxable_base.IsdDonationTaxableBase
 
 scope Test_Art9_1b_Minoraciones_Negativas:
-  # Cada minoración se acota en $0 por separado: un importe negativo no puede aumentar el valor neto (ADR 003 §4.1).
+  # Las dos minoraciones conservan su signo y el art. 9.1.b) no las acota en $0: restar un importe negativo es sumarlo, y el llamador que lo produce se equivoca (ADR 003 §4.4, ADR 023 §2, ADR 031 §1).
   definition result.asset_value equals $100,000.00
   definition result.deductible_charges equals -$5,000.00
   definition result.deductible_debts equals -$5,000.00
-  assertion result.taxable_base = $100,000.00
+  assertion result.taxable_base = $110,000.00
 ```
 
 ```catala
