@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W6-SAN-04",
+  "role": "coder",
+  "module": "Lgt_penalty_assessment_and_refunds",
+  "thresholds_verified": [
+    "$0.00",
+    "$3,000.00",
+    "10 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "192.1, párrafo cuarto",
+      "summary": "La base de la sanción tiene dos ramas en el precepto —«la cuantía de la liquidación cuando no se hubiera presentado declaración» y «la diferencia entre la cuantía que resulte de la adecuada liquidación del tributo y la que hubiera procedido de acuerdo con los datos declarados»— y las elige el hecho positivo `declaration_filed`, y no el importe, de modo que se publican en una sola salida `sanction_base`. La resta es de dos importes legales en `money` y es exacta al céntimo: el `internal` no queda entre dos operaciones que redondeen (ADR 003 §3.b y §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "192.1 y 193.1",
+      "summary": "Ninguna de las dos bases se acota en `$0`. Una base de sanción no es una deducción en cuota, así que el suelo del ADR 003 §4.1 no la alcanza: la diferencia del art. 192.1 conserva su signo y la cantidad devuelta del art. 193.1 se publica sin operación alguna. Una base negativa es un dato fuera de dominio del llamador (ADR 003 §4.4 y ADR 023 §2), no un supuesto que el módulo recorte.",
+      "adr": "029"
+    },
+    {
+      "article": "192.1, párrafo primero",
+      "summary": "La salvedad «salvo que se regularice con arreglo al artículo 27 de esta ley» entra como hecho positivo del llamador (`regularisation_under_article_27`) y se publica en `infringement_exists` como `not (regularisation_under_article_27)`: un booleano sobre el propio hecho declarado, sin condición negativa sobre ningún otro hecho y sin que el llamador entregue un hecho que el texto no nombra (AGENTS.md §1.2 y ADR 029 §4.5.2). La exclusión es del tipo y no de la escala, así que la clase, la base y los porcentajes se calculan igual con la salvedad presente (ADR 029 §4.5.3). El hecho del art. 27 lo calcula `W6-LGT-02`, y así queda escrito en la nota del campo.",
+      "adr": "029"
+    },
+    {
+      "article": "192.2, 192.3 y 192.4",
+      "summary": "La escala se modela con la leve del art. 192.2 como regla general y las clases superiores encadenadas como `label`/`exception` en el orden de prelación del texto: grave (art. 192.3, párrafos primero y segundo) y muy grave (art. 192.3, párrafo segundo, y art. 192.4). Ninguna clase se excluye con una condición negativa sobre las demás, así que no hay `not cond` para silenciar un `Conflict` (AGENTS.md §1.2 y ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "192.2 y 192.3",
+      "summary": "El valor exacto de 3.000 euros pertenece a la clase leve: el art. 192.2 dice «inferior o igual a 3.000 euros» y el art. 192.3 «superior a 3.000 euros», de modo que la grave se escribe `sanction_base > $3,000.00` y el límite queda en el tramo inferior (ADR 003 §1.1 y §1.2). Los tests lo fijan en `$2,999.99`, `$3,000.00` y `$3,000.01` en los dos scopes.",
+      "adr": "003"
+    },
+    {
+      "article": "192.2.b) y 192.3.b) — y sus homólogas 193.2.b) y 193.3.b)",
+      "summary": "La incidencia de la llevanza incorrecta se recibe como fracción `decimal` ya calculada y se compara en `decimal`, nunca en `money` (ADR 003 §3.a): «superior al 10 por ciento» es `>` y «superior al 10 por ciento e inferior o igual al 50 por ciento» es `> 10% and <= 50%`, así que el 10 por ciento exacto no alcanza la grave y el 50 por ciento exacto sí. No se acota en `[0, 1]`: mide la incidencia de un importe sobre la base y no prorratea ningún importe (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "192.2.b) y 192.3.b)",
+      "summary": "Por encima del 50 por ciento con `fraudulent_means_used` en falso el texto no fija clase: la letra b) del apartado 2 saca la conducta del tramo leve «cualquiera que sea la cuantía» y la del apartado 3 alcanza hasta el 50 por ciento, así que esa combinación de entradas es incoherente. El módulo no inventa clase para esa zona y los dos casos del 50,01 por ciento aseveran solo la base; el caso coherente es el de `fraudulent_means_used = true`, muy grave por el art. 192.4 y por el art. 193.4 (ADR 029 §4.2 y §4.6.3).",
+      "adr": "029"
+    },
+    {
+      "article": "193.1, párrafo tercero",
+      "summary": "«La base de la sanción será la cantidad devuelta indebidamente como consecuencia de la comisión de la infracción»: es un importe legal que se publica sin operación alguna, sin producto ni división, y sin acotar en `$0` (ADR 029 §4.4).",
+      "adr": "029"
+    },
+    {
+      "article": "193.1",
+      "summary": "El art. 193.1 no lleva la salvedad del art. 27 que el art. 192.1 pone a su propia infracción, así que `LgtPenaltyImproperRefunds` no recibe el hecho y publica siempre su clase. El test de contraste repite la situación regularizada del art. 192 y comprueba que aquí la clase y los porcentajes siguen publicándose: la exclusión es del art. 192 y no del bloque (ADR 029 §4.1 y §4.6.2).",
+      "adr": "029"
+    },
+    {
+      "article": "184.2 y 184.3, aplicados por los arts. 192 y 193",
+      "summary": "La ocultación y los medios fraudulentos se consumen de `Lgt_penalty_common_rules` (W6-SAN-02) y el módulo no los reimplementa: cada umbral del art. 184 se calcula una sola vez y aquí solo se aplica su consecuencia sobre la clase (AGENTS.md §1.3 y ADR 019 §2).",
+      "adr": "019"
+    },
+    {
+      "article": "192.2, 192.3 y 192.4, últimos párrafos; 193.2, 193.3 y 193.4, últimos párrafos",
+      "summary": "Los porcentajes de multa se publican como fracciones `decimal` —`0.5` la leve, de `0.5` a `1` la grave y de `1` a `1.5` la muy grave— y no se convierten a `money`: el importe lo obtiene el consumidor con un único producto, que es el único redondeo (ADR 003 §3.e.2). El incremento del mínimo por los criterios del art. 187.1 lo aplica W6-SAN-07 sobre estas dos salidas.",
+      "adr": "003"
+    },
+    {
+      "article": "192.1 y 193.1",
+      "summary": "Redondeo único: el módulo no multiplica ni divide ningún `money`. La base del art. 192.1 es una resta de importes legales y la del art. 193.1 un importe que llega ya redondeado; los dos umbrales porcentuales se comparan en `decimal` sobre una fracción que también entrega el llamador, de modo que no hay segundo redondeo que evitar (ADR 003 §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "192.2 y 193.2",
+      "summary": "El módulo no divide en ningún punto, así que no hay cociente que blindar y la nota del ADR 003 §4.4 se cumple por otra vía: con base de la sanción de `$0` la incidencia de la llevanza incorrecta no tiene denominador al que referirse y el llamador no puede invocar la letra b); la base cero cae en la regla general de la leve, que es «inferior o igual a 3.000 euros». Los dos casos de `$0.00` y `$0.01` lo fijan en los dos scopes.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "192.2.b) y 192.3.b)",
+      "summary": "Con una incidencia de la llevanza incorrecta superior al 50 por ciento y `fraudulent_means_used` en falso, el texto no da clase: la letra b) del apartado 2 excluye la leve «cualquiera que sea la cuantía» y la del apartado 3 no llega más allá del 50 por ciento. El ADR 029 §4.2 y §4.6.3 piden no aseverar clase en esa zona y el caso coherente es el del medio fraudulento, pero no fijan qué publica `infringement_class` con esa combinación: el módulo devuelve `Minor` por la regla general del art. 192.2. Falta que el Planner confirme si quiere conservar esa lectura en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "192.1, párrafo primero",
+      "summary": "El precepto solo tipifica el incumplimiento para «aquellos tributos que no se exigen por el procedimiento de autoliquidación». El módulo lo trata como precondición del llamador y no la recibe como dato, así que con cualquier base publica clase y porcentajes. Si el Integrador quiere ese hecho en la interfaz, hace falta recongelar la spec con un `input` booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 167.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 294.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 3.31
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.15
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.97
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.84
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-04 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.41
+    }
+  ]
+}
