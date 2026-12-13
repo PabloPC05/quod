@@ -15,7 +15,7 @@
   "decisions": [
     {
       "article": "4.1 y 4.2",
-      "summary": "El mínimo legal se publica como importe y depende del tipo social: un euro para la sociedad de responsabilidad limitada (4.1) y sesenta mil euros para la anónima (4.2); ambos se prueban como valor exacto en LscMinimumShareCapital.",
+      "summary": "El mínimo legal se publica como importe y depende del tipo social que declara el llamador: un euro para la sociedad de responsabilidad limitada (4.1, linea 165) y sesenta mil euros para la anónima (4.2, linea 175); los dos se prueban como valor exacto en LscMinimumShareCapital.",
       "adr": null
     },
     {
@@ -30,52 +30,56 @@
     },
     {
       "article": "4.1",
-      "summary": "El chapeau del párrafo segundo delimita sujeto (solo la limitada) y umbral (solo por debajo de tres mil euros): las dos reglas que le siguen —reserva del 20 por ciento y responsabilidad solidaria— solo se aplican con is_limited_liability_company a true y capital estrictamente menor que $3,000.00. Una anónima con dos mil euros de capital no entra en el régimen.",
+      "summary": "El chapeau del párrafo segundo (linea 167) delimita sujeto (solo la limitada) y umbral (solo por debajo de tres mil euros): las dos reglas que le siguen solo se aplican con is_limited_liability_company a true y capital estrictamente menor que $3,000.00. Una anónima con dos mil euros de capital no entra en el régimen y su contingencia la resuelve el art. 5.",
       "adr": "020"
     },
     {
       "article": "4.1",
-      "summary": "La dotación del 20 por ciento tiene por tope lo que falta para que «dicha reserva junto con el capital social» alcance los tres mil euros, es decir $3,000.00 - (capital + reserva legal), nunca negativo; la dotación es el menor de ese tope y el 20 por ciento del beneficio.",
-      "adr": null
+      "summary": "La dotación del 20 por ciento tiene por tope lo que falta para que «dicha reserva junto con el capital social» alcance los tres mil euros (linea 169): $3,000.00 - capital - reserva legal, con el signo de los dos sustraendos y el suelo $0 sobre el resultado. Con capital $2,000.00, reserva $999.99 y beneficio $100.00 la distancia es $0.01 y la dotación $0.01; con reserva $1,000.00 la dotación es $0.00.",
+      "adr": "030"
     },
     {
       "article": "4.1",
-      "summary": "La responsabilidad solidaria es la diferencia entre $3,000.00 y el capital, con suelo $0 y condicionada al hecho de la liquidación con patrimonio insuficiente que aporta el llamador; sin ese hecho es $0.00.",
+      "summary": "La responsabilidad solidaria del párrafo cuarto (linea 171) es $3,000.00 - capital con el signo literal del capital suscrito y el suelo $0 sobre el resultado: con capital -$1,000.00 afirmo $4,000.00 y con -$500.00 afirmo $3,500.00, y no la lectura que acotaba el sustraendo ($3,000.00). Sin el hecho de la liquidación con patrimonio insuficiente la responsabilidad es $0.00.",
+      "adr": "030"
+    },
+    {
+      "article": "4.1",
+      "summary": "La dotación con beneficio negativo es $0.00: «una cifra al menos igual al 20 por ciento del beneficio» es una obligación negativa cuando el beneficio es negativo y una reserva no se dota con cargo a pérdidas, de modo que el suelo $0 recae sobre el porcentaje y no sobre el tope.",
+      "adr": "030"
+    },
+    {
+      "article": "4.1",
+      "summary": "La dotación del 20 por ciento se calcula en decimal y se convierte a money una sola vez; los beneficios del fichero son múltiplos de cinco céntimos para que el 20 por ciento caiga exacto y los casos prueben la regla y no la convención de redondeo.",
       "adr": "003"
     },
     {
       "article": "4.1",
-      "summary": "La dotación del 20 por ciento se calcula en decimal y se convierte a money una sola vez; los beneficios del fichero son múltiplos de cinco céntimos para que el 20 por ciento caiga exacto y el caso pruebe la regla y no la convención de redondeo.",
-      "adr": "003"
+      "summary": "Los importes negativos conservan su signo al operar en los tres scopes: ni el art. 4 ni el art. 5 tienen cláusula de no negatividad y un dato fuera de dominio no se corrige (ADR 003 §4.4). Con capital -$500.00 y reserva -$100.00 la distancia al umbral es $3,600.00 y no $3,000.00, y la dotación con beneficio $1,000.00 es $200.00.",
+      "adr": "030"
     },
     {
       "article": "4.1",
-      "summary": "Los importes negativos conservan su signo en los tres scopes: ni el art. 4 ni el art. 5 tienen cláusula de no negatividad, y ADR 003 §4.1 manda acotar a $0 solo donde la ley lo dice. Con beneficio de -$1,000.00 la dotación es -$200.00 (20 por ciento en un solo paso, tope de $1,000.00 sin apretar) y con capital social de -$1,000.00 la responsabilidad del párrafo cuarto es $3,000.00 - (-$1,000.00) = $4,000.00.",
-      "adr": "003"
+      "summary": "El art. 4.1 se cita por párrafos y no por letras: el texto consolidado publica los cuatro párrafos sin numerar (lineas 165, 167, 169 y 171), así que la cabecera de este fichero no puede hablar de «letra c)».",
+      "adr": "030"
     }
   ],
   "open_doubts": [
     {
-      "article": "4.1",
-      "summary": "Caso del §4.9 (capital social -$1,000.00, beneficio $0.00, patrimonio insuficiente): la verificación ciega marca esta aserción (línea 817, partners_solidary_liability_amount = $4,000.00) como fallida. El cálculo a mano desde el párrafo cuarto —«la diferencia entre el importe de tres mil euros y la cifra del capital suscrito»— es $3,000.00 - (-$1,000.00) = $4,000.00, y el suelo $0.00 del precepto no la toca porque la diferencia es positiva; ADR 003 §4.1 solo permite acotar donde la ley lo dice y el art. 4.1 no acota el capital suscrito. Si el módulo devuelve otra cifra, ha acotado en $0 una entrada del llamador sin precepto que lo mande y el hallazgo es del módulo, no del caso.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "4.1",
-      "summary": "El signo de la dotación con beneficio negativo no lo fija la spec congelada. Este fichero espera -$200.00 (el 20 por ciento de -$1,000.00, con el tope de $1,000.00 sin apretar) porque ADR 003 §4.1 acota a $0 solo donde la ley lo dice y el art. 4.1 no tiene cláusula de no negatividad, igual que el ADR 023 §2 resolvió con la dotación negativa de una provisión. La lectura alternativa —acotar a $0.00 porque la reserva legal solo se dota con cargo a beneficio— necesita una decisión del Planner o del Auditor antes de fusionar; el caso del §4.9 se ha corregido de $0.00 a -$200.00 en este reintento por esa razón.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "4.1",
-      "summary": "El tope de la dotación se ha deducido del texto como $3,000.00 - (capital + reserva legal), porque la ley dice «hasta que dicha reserva junto con el capital social alcance el importe de tres mil euros». La spec congela el internal reserve_amount_missing_from_threshold sin fijar si descuenta también el saldo de la reserva: si el módulo descuenta solo el capital, los tres casos de reserva de $999.99, $1,000.00 y $1,000.01 (test del §4.7) fallan y el hallazgo es del módulo, no del caso.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "5",
-      "summary": "El umbral $0 del backlog no es un mínimo legal de la LSC (son un euro y sesenta mil euros): los dos casos con minimum_share_capital a $0.00 prueban solo la desigualdad estricta en el extremo inferior y no un supuesto real de escritura.",
+      "summary": "El umbral $0 del backlog no es un mínimo legal de la LSC (los mínimos del art. 4 son un euro y sesenta mil euros): los dos casos con minimum_share_capital a $0.00 prueban la desigualdad estricta en el extremo inferior del dominio y no un supuesto real de escritura. No hay nada que corregir mientras la frontera se pruebe por lo que es.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1",
+      "summary": "La spec congela dos internal (sub_minimum_capital_threshold y rules_apply) que ningún test de este fichero afirma: se prueban a través de las tres salidas. Si el Auditor quiere una aserción directa sobre ellos, necesita que la interfaz los publique como output, porque un internal no forma parte del contrato del scope llamado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1",
+      "summary": "El redondeo del 20 por ciento cuando el beneficio no es múltiplo de cinco céntimos (por ejemplo $0.03, cuyo 20 por ciento son $0.006) no lo fija ni la spec ni el texto: este fichero no lo prueba para no fijar una convención que el Planner no ha congelado. ADR 003 §3.e da el criterio general de truncamiento hacia cero, pero nadie ha decidido si el 20 por ciento se trunca o se redondea al céntimo.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -87,12 +91,12 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-01 --role oracle",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-01 --role oracle",
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
     },
