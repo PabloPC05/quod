@@ -180,13 +180,15 @@ declaration scope Test_Late_filing_surcharge_12_month_u_minus_1:
   output result scope Lgt_late_filing_surcharge.LgtLateFilingSurcharge
 
 scope Test_Late_filing_surcharge_12_month_u_minus_1:
-  # u-1 del umbral de 12 meses: un día antes del duodécimo aniversario sigue la escala, 13 por ciento.
+  # u-1 del umbral de 12 meses: un día antes del duodécimo aniversario sigue la escala. Desde el
+  # 31-01-2026 hasta el 30-01-2027 solo han corrido 11 meses completos, así que el tipo es
+  # 1 por ciento + 11 por ciento = 12 por ciento (art. 27.2, párrafo primero).
   definition result.filing_deadline_date equals |2026-01-31|
   definition result.presentation_date equals |2027-01-30|
-  definition result.complete_months_of_delay equals 12
+  definition result.complete_months_of_delay equals 11
   definition result.amount_to_be_paid equals $1,000.00
-  assertion result.surcharge_percentage = 0.13
-  assertion result.late_filing_surcharge = $130.00
+  assertion result.surcharge_percentage = 0.12
+  assertion result.late_filing_surcharge = $120.00
   assertion result.interest_excluded_by_surcharge = true
 ```
 

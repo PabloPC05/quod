@@ -68,44 +68,44 @@
       "article": "27, notas de consolidación",
       "summary": "Las notas <small> de las Leyes 11/2021 y 36/2006 se copian sin el > inicial y no se modelan: ninguna añade cifra o plazo a la redacción fijada para 2026.",
       "adr": "018"
+    },
+    {
+      "article": "27.2, párrafo primero (frontera de los 12 meses)",
+      "summary": "El caso u-1 del umbral de 12 meses se corrige: desde el 31-01-2026 hasta el 30-01-2027 solo han corrido 11 meses completos, así que el tipo es 1 por ciento + 11 x 1 por ciento = 12 por ciento y el recargo sobre $1,000.00 es $120.00. El módulo no cambia: los meses completos son entrada del llamador y el umbral de 12 meses se resuelve sobre las fechas.",
+      "adr": "018"
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 205.0
-    },
-    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 295.7
+      "duration_seconds": 85.9
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.7
+      "duration_seconds": 1.3
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 7.4
+      "duration_seconds": 3.9
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.0
+      "duration_seconds": 0.6
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.0
+      "duration_seconds": 0.6
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-02 --role coder",
       "status": "ok",
-      "duration_seconds": 0.2
+      "duration_seconds": 0.1
     }
   ]
 }
