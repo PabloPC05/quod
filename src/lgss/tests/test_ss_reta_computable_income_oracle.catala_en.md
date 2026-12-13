@@ -11,7 +11,10 @@ no proceden de ninguna ejecución del módulo (`AGENTS.md` §5.2). Texto fijado:
 `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` (BOE-A-2006-20764, commit
 `688dc2066620c95c604b1d2673bcc8e1b8c5386b`) líneas 1134 a 1136 y 1172 a 1176. La interfaz que se
 prueba es la `catala-metadata` congelada en `docs/wave4_backlog/cotizaciones.json`, con huella
-`e62767af1f88867f35e450008606618e530f464ff6bc399b0f623100df6b328c`.
+`37a237f4fc9670c718a829831912c25f6bc517bd4e0636b23737e76d61a80555`, que es la recongelación de
+ADR 028 §2.1: añade la entrada `income_imputed_by_entity_in_income_attribution` para el párrafo
+quinto de la regla 1.ª y fija la numeración de párrafos de su §2.5 (el párrafo quinto es el de las
+entidades en atribución de rentas y el sexto el del autónomo societario del art. 305.2.b)).
 
 ## 1. El texto que fija los rendimientos computables
 
@@ -78,6 +81,21 @@ Los tres *scopes* de la `catala-metadata` congelada, con su fórmula escrita a m
    - `net_income` y sus cuotas **no intervienen** en la rama objetiva, y `P` y `M` no intervienen en
      la directa. Eso es lo que fijan los casos 7 y 13: la rama que no aplica lleva importes
      deliberadamente distintos para que un módulo que sume de más quede en evidencia.
+   - párrafo quinto (entidades en atribución de rentas), con
+     `E` = `income_imputed_by_entity_in_income_attribution` = `true`: el precepto quiere «para el
+     método de estimación directa, **el rendimiento neto**» —la misma expresión que el párrafo
+     tercero, pero **sin** la coma y el «incrementado en el importe de las cuotas»—, de modo que
+     `C = R` y `K` no se suma. En estimación objetiva el párrafo repite la regla del párrafo cuarto
+     (agrícola, forestal o ganadera: minorada; resto: el rendimiento neto previo), así que la rama
+     objetiva **no cambia** con `E`. Es la lectura de ADR 028 §2.1 y de su indicación al Oracle:
+     `R = $10,000.00` con `K = $3,000.00` da `$13,000.00` en la actividad propia y `$10,000.00` en
+     la imputada por la entidad; `P = $5,000.00` con `M = $500.00` da `$4,500.00` con las dos ramas
+     de `E`. La deducción del 7 y del 3 por ciento no depende de `E` (casos 14 a 20 y la cadena del
+     apartado 12).
+   - párrafo sexto (autónomo societario del art. 305.2.b)) y párrafos séptimo y octavo (socios
+     trabajadores de cooperativas y letras c) a e) del art. 305.2): no tienen scope propio en este
+     ticket. El sexto vive en `W4-SS-07`; los rendimientos íntegros de los párrafos séptimo y octavo
+     entran en `net_income` según su naturaleza y no se desagregan.
 2. **`SsRetaGenericExpenseDeduction`** (regla 2.ª). Primero el tipo:
    `t = 3 %` si `autonomous_worker_under_article_305_2_b_or_e` **y**
    `days_registered_in_special_regime >= 90`; `t = 7 %` en todos los demás supuestos. Después la
@@ -120,23 +138,31 @@ Los tres *scopes* de la `catala-metadata` congelada, con su fórmula escrita a m
 
 `R` = `net_income`, `K` = `social_security_and_mutual_fund_contributions`, `P` =
 `objective_estimation_prior_net_income`, `M` = `agricultural_forestry_or_livestock_minimisation`,
-`A` = `agricultural_forestry_or_livestock_activity`.
+`A` = `agricultural_forestry_or_livestock_activity`, `E` =
+`income_imputed_by_entity_in_income_attribution`.
 
-| # | Caso | Método | `R` | `K` | `P` | `M` | `A` | Cálculo a mano | Esperado |
-| :-- | :--- | :--- | ---: | ---: | ---: | ---: | :--- | :--- | ---: |
-| 1 | Estimación directa, los dos sumandos | Directa | 30.000,00 | 3.600,00 | 0,00 | 0,00 | no | 30.000,00 + 3.600,00 | 33.600,00 |
-| 2 | Estimación directa sin cuotas | Directa | 30.000,00 | 0,00 | 0,00 | 0,00 | no | 30.000,00 + 0,00 | 30.000,00 |
-| 3 | Frontera `$0` del rendimiento neto | Directa | 0,00 | 3.600,00 | 0,00 | 0,00 | no | 0,00 + 3.600,00 | 3.600,00 |
-| 4 | Frontera `$0.01` del rendimiento neto | Directa | 0,01 | 3.600,00 | 0,00 | 0,00 | no | 0,01 + 3.600,00 | 3.600,01 |
-| 5 | Rendimiento neto negativo que se enjuga | Directa | −1.000,00 | 1.500,00 | 0,00 | 0,00 | no | −1.000,00 + 1.500,00 | 500,00 |
-| 6 | Pérdida que las cuotas no enjugan | Directa | −5.000,00 | 1.500,00 | 0,00 | 0,00 | no | −5.000,00 + 1.500,00 | −3.500,00 |
-| 7 | Objetiva no agraria: la rama directa no suma | Objetiva | 99.999,00 | 5.000,00 | 12.345,67 | 1.234,56 | no | 12.345,67 (sin minorar) | 12.345,67 |
-| 8 | Objetiva agraria con minoración | Objetiva | 99.999,00 | 5.000,00 | 12.345,67 | 1.234,56 | sí | 12.345,67 − 1.234,56 | 11.111,11 |
-| 9 | Objetiva agraria con minoración cero | Objetiva | 0,00 | 0,00 | 12.345,67 | 0,00 | sí | 12.345,67 − 0,00 | 12.345,67 |
-| 10 | Frontera `$0` del rendimiento neto previo | Objetiva | 0,00 | 0,00 | 0,00 | 1.234,56 | no | 0,00 (sin minorar) | 0,00 |
-| 11 | Frontera `$0.01` del previo, agraria | Objetiva | 0,00 | 0,00 | 0,01 | 0,00 | sí | 0,01 − 0,00 | 0,01 |
-| 12 | Minoración mayor que el previo | Objetiva | 0,00 | 0,00 | 1.000,00 | 1.500,00 | sí | 1.000,00 − 1.500,00 | −500,00 |
-| 13 | Previo negativo, no agraria | Objetiva | 0,00 | 0,00 | −2.000,00 | 0,00 | no | −2.000,00 (sin minorar) | −2.000,00 |
+| # | Caso | Método | `E` | `R` | `K` | `P` | `M` | `A` | Cálculo a mano | Esperado |
+| :-- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | :--- | :--- | ---: |
+| 1 | Estimación directa, los dos sumandos | Directa | no | 30.000,00 | 3.600,00 | 0,00 | 0,00 | no | 30.000,00 + 3.600,00 | 33.600,00 |
+| 2 | Estimación directa sin cuotas | Directa | no | 30.000,00 | 0,00 | 0,00 | 0,00 | no | 30.000,00 + 0,00 | 30.000,00 |
+| 3 | Frontera `$0` del rendimiento neto | Directa | no | 0,00 | 3.600,00 | 0,00 | 0,00 | no | 0,00 + 3.600,00 | 3.600,00 |
+| 4 | Frontera `$0.01` del rendimiento neto | Directa | no | 0,01 | 3.600,00 | 0,00 | 0,00 | no | 0,01 + 3.600,00 | 3.600,01 |
+| 5 | Rendimiento neto negativo que se enjuga | Directa | no | −1.000,00 | 1.500,00 | 0,00 | 0,00 | no | −1.000,00 + 1.500,00 | 500,00 |
+| 6 | Pérdida que las cuotas no enjugan | Directa | no | −5.000,00 | 1.500,00 | 0,00 | 0,00 | no | −5.000,00 + 1.500,00 | −3.500,00 |
+| 7 | Objetiva no agraria: la rama directa no suma | Objetiva | no | 99.999,00 | 5.000,00 | 12.345,67 | 1.234,56 | no | 12.345,67 (sin minorar) | 12.345,67 |
+| 8 | Objetiva agraria con minoración | Objetiva | no | 99.999,00 | 5.000,00 | 12.345,67 | 1.234,56 | sí | 12.345,67 − 1.234,56 | 11.111,11 |
+| 9 | Objetiva agraria con minoración cero | Objetiva | no | 0,00 | 0,00 | 12.345,67 | 0,00 | sí | 12.345,67 − 0,00 | 12.345,67 |
+| 10 | Frontera `$0` del rendimiento neto previo | Objetiva | no | 0,00 | 0,00 | 0,00 | 1.234,56 | no | 0,00 (sin minorar) | 0,00 |
+| 11 | Frontera `$0.01` del previo, agraria | Objetiva | no | 0,00 | 0,00 | 0,01 | 0,00 | sí | 0,01 − 0,00 | 0,01 |
+| 12 | Minoración mayor que el previo | Objetiva | no | 0,00 | 0,00 | 1.000,00 | 1.500,00 | sí | 1.000,00 − 1.500,00 | −500,00 |
+| 13 | Previo negativo, no agraria | Objetiva | no | 0,00 | 0,00 | −2.000,00 | 0,00 | no | −2.000,00 (sin minorar) | −2.000,00 |
+| 14 | Imputada por la entidad, directa: no hay incremento | Directa | sí | 10.000,00 | 3.000,00 | 0,00 | 0,00 | no | 10.000,00 (sin sumar 3.000,00) | 10.000,00 |
+| 15 | Imputada, directa, frontera `$0` | Directa | sí | 0,00 | 3.600,00 | 0,00 | 0,00 | no | 0,00 (sin sumar 3.600,00) | 0,00 |
+| 16 | Imputada, directa, frontera `$0.01` | Directa | sí | 0,01 | 3.600,00 | 0,00 | 0,00 | no | 0,01 (sin sumar 3.600,00) | 0,01 |
+| 17 | Imputada, directa, rendimiento negativo | Directa | sí | −1.000,00 | 1.500,00 | 0,00 | 0,00 | no | −1.000,00 (sin sumar 1.500,00) | −1.000,00 |
+| 18 | Imputada, objetiva agraria: minoración sí | Objetiva | sí | 0,00 | 0,00 | 5.000,00 | 500,00 | sí | 5.000,00 − 500,00 | 4.500,00 |
+| 19 | Imputada, objetiva no agraria: sin minorar | Objetiva | sí | 0,00 | 0,00 | 5.000,00 | 500,00 | no | 5.000,00 (sin minorar) | 5.000,00 |
+| 20 | Imputada, objetiva agraria, minoración mayor | Objetiva | sí | 0,00 | 0,00 | 1.000,00 | 1.500,00 | sí | 1.000,00 − 1.500,00 | −500,00 |
 
 ## 6. Tabla de casos — `SsRetaGenericExpenseDeduction` (regla 2.ª)
 
@@ -197,6 +223,7 @@ scope Test_Ss_W4SS03_Regla1_Directa_Suma:
   definition result.net_income equals $30,000.00
   definition result.social_security_and_mutual_fund_contributions equals $3,600.00
   definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -213,6 +240,7 @@ scope Test_Ss_W4SS03_Regla1_Directa_Sin_Cuotas:
   definition result.net_income equals $30,000.00
   definition result.social_security_and_mutual_fund_contributions equals $0.00
   definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -229,6 +257,7 @@ scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Cero:
   definition result.net_income equals $0.00
   definition result.social_security_and_mutual_fund_contributions equals $3,600.00
   definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -245,6 +274,7 @@ scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Un_Centimo:
   definition result.net_income equals $0.01
   definition result.social_security_and_mutual_fund_contributions equals $3,600.00
   definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -261,6 +291,7 @@ scope Test_Ss_W4SS03_Regla1_Directa_Rendimiento_Negativo:
   definition result.net_income equals -$1,000.00
   definition result.social_security_and_mutual_fund_contributions equals $1,500.00
   definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -278,6 +309,7 @@ scope Test_Ss_W4SS03_Regla1_Directa_Perdida_No_Enjugada:
   definition result.net_income equals -$5,000.00
   definition result.social_security_and_mutual_fund_contributions equals $1,500.00
   definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -296,6 +328,7 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_No_Agraria:
   definition result.net_income equals $99,999.00
   definition result.social_security_and_mutual_fund_contributions equals $5,000.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $12,345.67
   definition result.agricultural_forestry_or_livestock_minimisation equals $1,234.56
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -313,6 +346,7 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_Agraria:
   definition result.net_income equals $99,999.00
   definition result.social_security_and_mutual_fund_contributions equals $5,000.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $12,345.67
   definition result.agricultural_forestry_or_livestock_minimisation equals $1,234.56
   definition result.agricultural_forestry_or_livestock_activity equals true
@@ -330,6 +364,7 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_Agraria_Minoracion_Cero:
   definition result.net_income equals $0.00
   definition result.social_security_and_mutual_fund_contributions equals $0.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $12,345.67
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals true
@@ -346,6 +381,7 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Cero:
   definition result.net_income equals $0.00
   definition result.social_security_and_mutual_fund_contributions equals $0.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $1,234.56
   definition result.agricultural_forestry_or_livestock_activity equals false
@@ -362,6 +398,7 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Un_Centimo:
   definition result.net_income equals $0.00
   definition result.social_security_and_mutual_fund_contributions equals $0.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $0.01
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals true
@@ -379,6 +416,7 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_Minoracion_Mayor_Que_Previo:
   definition result.net_income equals $0.00
   definition result.social_security_and_mutual_fund_contributions equals $0.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals $1,000.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $1,500.00
   definition result.agricultural_forestry_or_livestock_activity equals true
@@ -396,13 +434,145 @@ scope Test_Ss_W4SS03_Regla1_Objetiva_Previo_Negativo:
   definition result.net_income equals $99,999.00
   definition result.social_security_and_mutual_fund_contributions equals $5,000.00
   definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals false
   definition result.objective_estimation_prior_net_income equals -$2,000.00
   definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition result.agricultural_forestry_or_livestock_activity equals false
   assertion result.computable_income = -$2,000.00
 ```
 
-## 9. `SsRetaGenericExpenseDeduction`: el 7 por ciento, el 3 por ciento y los noventa días
+## 9. `SsRetaComputableIncome`: el párrafo quinto, entidades en atribución de rentas
+
+El párrafo quinto quiere, para la estimación directa, «el rendimiento neto» **sin** el incremento
+del párrafo tercero; para la estimación objetiva repite la regla del párrafo cuarto. La rama que
+cambia es la directa y los casos 14 a 17 llevan cuotas deliberadamente grandes para que un módulo
+que las sume igual quede en evidencia; los casos 18 a 20 prueban que la rama objetiva no cambia.
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Sin_Incremento:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Sin_Incremento:
+  # Regla 1.ª, párrafo quinto: «para el método de estimación directa, el rendimiento neto» — sin la
+  # coma y el «incrementado en el importe de las cuotas» del párrafo tercero. Caso del ADR 028 §2.1:
+  # 10.000,00 de rendimiento neto imputado por la entidad y 3.000,00 de cuotas que NO se suman.
+  # Esperado 10.000,00 (la actividad propia daría 13.000,00).
+  definition result.net_income equals $10,000.00
+  definition result.social_security_and_mutual_fund_contributions equals $3,000.00
+  definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $0.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
+  definition result.agricultural_forestry_or_livestock_activity equals false
+  assertion result.computable_income = $10,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Rendimiento_Cero:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Rendimiento_Cero:
+  # Frontera $0 del umbral en la rama imputada: 0,00 de rendimiento neto con 3.600,00 de cuotas da
+  # 0,00. El cero no es negativo y tampoco se incrementa.
+  definition result.net_income equals $0.00
+  definition result.social_security_and_mutual_fund_contributions equals $3,600.00
+  definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $0.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
+  definition result.agricultural_forestry_or_livestock_activity equals false
+  assertion result.computable_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Rendimiento_Un_Centimo:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Rendimiento_Un_Centimo:
+  # Frontera $0,01 del umbral en la rama imputada: 0,01 de rendimiento neto con 3.600,00 de cuotas
+  # da 0,01, no 3.600,01.
+  definition result.net_income equals $0.01
+  definition result.social_security_and_mutual_fund_contributions equals $3,600.00
+  definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $0.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
+  definition result.agricultural_forestry_or_livestock_activity equals false
+  assertion result.computable_income = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Rendimiento_Negativo:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Directa_Rendimiento_Negativo:
+  # Clase negative_money en la rama imputada: rendimiento neto imputado de −1.000,00 con 1.500,00 de
+  # cuotas. Sin incremento el resultado conserva el signo (ADR 003 §4.1: el art. 308.1.c) no acota
+  # a $0) y no se enjuga con las cuotas, que es lo que sí hace el párrafo tercero en el caso 5.
+  definition result.net_income equals -$1,000.00
+  definition result.social_security_and_mutual_fund_contributions equals $1,500.00
+  definition result.estimation_method equals DirectEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $0.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $0.00
+  definition result.agricultural_forestry_or_livestock_activity equals false
+  assertion result.computable_income = -$1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Objetiva_Agraria:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Objetiva_Agraria:
+  # Regla 1.ª, párrafo quinto, estimación objetiva: en las actividades agrícolas, forestales y
+  # ganaderas el rendimiento imputado es el minorado, exactamente como en el párrafo cuarto, de modo
+  # que la entrada E no cambia nada. Caso del ADR 028 §2.1: 5.000,00 − 500,00 = 4.500,00.
+  definition result.net_income equals $0.00
+  definition result.social_security_and_mutual_fund_contributions equals $0.00
+  definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $5,000.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $500.00
+  definition result.agricultural_forestry_or_livestock_activity equals true
+  assertion result.computable_income = $4,500.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Objetiva_No_Agraria:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Objetiva_No_Agraria:
+  # Párrafo quinto, «el rendimiento neto previo en el resto de los supuestos»: la misma entrada del
+  # caso anterior, pero sin actividad agraria, no minora. 5.000,00 tal cual; los 500,00 de
+  # agricultural_forestry_or_livestock_minimisation se cargan para descartar que se resten.
+  definition result.net_income equals $0.00
+  definition result.social_security_and_mutual_fund_contributions equals $0.00
+  definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $5,000.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $500.00
+  definition result.agricultural_forestry_or_livestock_activity equals false
+  assertion result.computable_income = $5,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Regla1_Imputada_Objetiva_Minoracion_Mayor:
+  output result scope Ss_reta_computable_income.SsRetaComputableIncome
+scope Test_Ss_W4SS03_Regla1_Imputada_Objetiva_Minoracion_Mayor:
+  # Párrafo quinto con la minoración mayor que el previo: 1.000,00 − 1.500,00 = −500,00. El signo se
+  # conserva también en la rama imputada y objetiva.
+  definition result.net_income equals $0.00
+  definition result.social_security_and_mutual_fund_contributions equals $0.00
+  definition result.estimation_method equals ObjectiveEstimation
+  definition result.income_imputed_by_entity_in_income_attribution equals true
+  definition result.objective_estimation_prior_net_income equals $1,000.00
+  definition result.agricultural_forestry_or_livestock_minimisation equals $1,500.00
+  definition result.agricultural_forestry_or_livestock_activity equals true
+  assertion result.computable_income = -$500.00
+```
+
+## 10. `SsRetaGenericExpenseDeduction`: el 7 por ciento, el 3 por ciento y los noventa días
 
 ```catala
 #[test]
@@ -634,7 +804,7 @@ scope Test_Ss_W4SS03_Regla2_Base_Negativa_Tres_Por_Ciento:
   assertion result.net_computable_income = -$1,000.00
 ```
 
-## 10. `SsRetaMonthlyAverageIncome`: el promedio mensual y el divisor blindado
+## 11. `SsRetaMonthlyAverageIncome`: el promedio mensual y el divisor blindado
 
 ```catala
 #[test]
@@ -768,7 +938,7 @@ scope Test_Ss_W4SS03_Promedio_Divisor_Negativo:
   assertion result.monthly_average_net_income = $43,200.00
 ```
 
-## 11. Cadena completa: regla 1.ª, regla 2.ª y promedio mensual
+## 12. Cadena completa: regla 1.ª, regla 2.ª y promedio mensual
 
 ```catala
 #[test]
@@ -784,6 +954,7 @@ scope Test_Ss_W4SS03_Cadena_Directa_Siete_Por_Ciento:
   definition income.net_income equals $30,000.00
   definition income.social_security_and_mutual_fund_contributions equals $3,600.00
   definition income.estimation_method equals DirectEstimation
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   definition income.objective_estimation_prior_net_income equals $0.00
   definition income.agricultural_forestry_or_livestock_minimisation equals $0.00
   definition income.agricultural_forestry_or_livestock_activity equals false
@@ -812,6 +983,7 @@ scope Test_Ss_W4SS03_Cadena_Objetiva_Agraria_Tres_Por_Ciento:
   definition income.net_income equals $0.00
   definition income.social_security_and_mutual_fund_contributions equals $7,500.00
   definition income.estimation_method equals ObjectiveEstimation
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   definition income.objective_estimation_prior_net_income equals $120,000.00
   definition income.agricultural_forestry_or_livestock_minimisation equals $8,000.00
   definition income.agricultural_forestry_or_livestock_activity equals true
@@ -826,21 +998,54 @@ scope Test_Ss_W4SS03_Cadena_Objetiva_Agraria_Tres_Por_Ciento:
   assertion average.monthly_average_net_income = $9,053.33
 ```
 
-## 12. Fronteras y clases de entrada cubiertas
+```catala
+#[test]
+declaration scope Test_Ss_W4SS03_Cadena_Imputada_Directa_Siete_Por_Ciento:
+  output income scope Ss_reta_computable_income.SsRetaComputableIncome
+  output deduction scope Ss_reta_computable_income.SsRetaGenericExpenseDeduction
+  output average scope Ss_reta_computable_income.SsRetaMonthlyAverageIncome
+scope Test_Ss_W4SS03_Cadena_Imputada_Directa_Siete_Por_Ciento:
+  # Cadena completa con un rendimiento imputado por una entidad en atribución de rentas, calculada a
+  # mano: la deducción del 7 por ciento no depende de la entrada E (ADR 028 §2.1), solo cambia la
+  # regla 1.ª.
+  # regla 1.ª (párrafo quinto): 10.000,00, sin sumar las 3.000,00 de cuotas
+  # regla 2.ª: 10.000,00 × 7 % = 700,00; neto 10.000,00 − 700,00 = 9.300,00
+  # promedio: 9.300,00 ÷ 12 = 775,00
+  definition income.net_income equals $10,000.00
+  definition income.social_security_and_mutual_fund_contributions equals $3,000.00
+  definition income.estimation_method equals DirectEstimation
+  definition income.income_imputed_by_entity_in_income_attribution equals true
+  definition income.objective_estimation_prior_net_income equals $0.00
+  definition income.agricultural_forestry_or_livestock_minimisation equals $0.00
+  definition income.agricultural_forestry_or_livestock_activity equals false
+  definition deduction.computable_income equals income.computable_income
+  definition deduction.autonomous_worker_under_article_305_2_b_or_e equals false
+  definition deduction.days_registered_in_special_regime equals 365
+  definition average.annual_net_computable_income equals deduction.net_computable_income
+  definition average.months_of_the_regularised_period equals 12
+  assertion income.computable_income = $10,000.00
+  assertion deduction.deductible_generic_expenses = $700.00
+  assertion deduction.net_computable_income = $9,300.00
+  assertion average.monthly_average_net_income = $775.00
+```
+
+## 13. Fronteras y clases de entrada cubiertas
 
 | Umbral del backlog | Casos |
 | :--- | :--- |
-| `$0` | `$0` en las tres magnitudes: rendimiento neto (caso 3), rendimiento neto previo (caso 10), base de la deducción (caso 6) y anual del promedio (caso 7). El punto inferior sería un importe negativo, que no es una base liquidable, y se cubre con los casos de signo. |
-| `$0.01` | Fronteras `$0,01`: rendimiento neto (caso 4), previo (caso 11) y base de la deducción con el 3 y el 7 por ciento (casos 7 y 8) y anual del promedio (caso 8). |
+| `$0` | `$0` en las tres magnitudes y en las dos ramas de la regla 1.ª: rendimiento neto propio (caso 3), rendimiento neto imputado por una entidad en atribución de rentas (caso 15), rendimiento neto previo (caso 10), base de la deducción (caso 6) y anual del promedio (caso 7). El punto inferior sería un importe negativo, que no es una base liquidable, y se cubre con los casos de signo. |
+| `$0.01` | Fronteras `$0,01`: rendimiento neto propio (caso 4), rendimiento neto imputado (caso 16), previo (caso 11), base de la deducción con el 3 y el 7 por ciento (casos 7 y 8) y anual del promedio (caso 8). |
 | `7 %` | Casos 1, 3, 5, 8, 10, 12, 14 y 15 del *scope* 2, más el aplicado a una base negativa (caso 15). |
 | `3 %` | Casos 2, 4, 6, 7, 9, 11, 13 y 16 del *scope* 2, con el medio céntimo exacto en dos bases distintas. |
 | `90 días` | `89` (caso 3), `90` (caso 2), `91` (caso 4) y `0` (caso 5) días de alta. |
 
 Clases de entrada declaradas por el ticket:
 
-- **`negative_money`**: `-$1,000.00` y `-$5,000.00` en el rendimiento neto (casos 5 y 6 del
-  *scope* 1), `-$2,000.00` en el previo (caso 13), `-$1,000.00` como base de la deducción (casos 15
-  y 16 del *scope* 2) y `-$12,000.00` y `-$7,200.01` en el anual del promedio (casos 9 y 10).
+- **`negative_money`**: `-$1,000.00` y `-$5,000.00` en el rendimiento neto propio (casos 5 y 6 del
+  *scope* 1), `-$1,000.00` en el rendimiento neto imputado por una entidad en atribución de rentas
+  (caso 17), `-$2,000.00` en el previo (caso 13), la minoración agraria mayor que el previo de la
+  rama imputada (caso 20, que da `-$500.00`), `-$1,000.00` como base de la deducción (casos 15 y 16 del *scope* 2) y
+  `-$12,000.00` y `-$7,200.01` en el anual del promedio (casos 9 y 10).
 - **`zero_divisor`**: `months_of_the_regularised_period` a `0` (y a `-3`) en el promedio mensual, que
   es el divisor propio del ticket (`zero_divisor_fields`), y `days_registered_in_special_regime` a
   `0` en la deducción.
@@ -848,7 +1053,7 @@ Clases de entrada declaradas por el ticket:
 No hay listas ni fechas en la interfaz congelada, así que `empty_and_singleton_list` y
 `boundary_dates` no se declaran en este ticket y no procede caso.
 
-## 13. Dudas abiertas de este Oracle
+## 14. Dudas abiertas de este Oracle
 
 1. **El divisor del promedio mensual es el de la regla 3.ª, no el 12 del año natural.** El
    art. 308.1.a) regla 1.ª habla del «promedio mensual de sus rendimientos netos anuales», que sobre
@@ -866,3 +1071,19 @@ No hay listas ni fechas en la interfaz congelada, así que `empty_and_singleton_
    por contingencias comunes que el precepto fija es consumidor de `W4-SS-04` y aquí solo se cita
    como la razón por la que las cuotas entran como `input` en lugar de recalcularse. Sin duda de
    cálculo: este fichero no prueba ningún importe del art. 30.2.1.ª.
+4. **El párrafo cuarto dice «rendimiento neto previo minorado» y el quinto dice «rendimiento neto
+   minorado».** La diferencia de redacción es real: para la actividad propia en estimación objetiva
+   el precepto parte del «rendimiento neto previo» y para el rendimiento imputado por una entidad en
+   atribución de rentas habla de «rendimiento neto minorado», y en el resto de supuestos de «el
+   rendimiento neto previo». La `catala-metadata` congelada tiene una sola entrada para la rama
+   objetiva, `objective_estimation_prior_net_income`, y una sola minoración, y este fichero la prueba
+   igual con `income_imputed_by_entity_in_income_attribution` a `true` y a `false` (casos 8, 9, 18 y
+   20). No contradice al BOE mientras el llamador entregue en ese campo el «rendimiento neto previo»
+   del art. 31 LIRPF antes de las minoraciones, que es lo que el nombre de la entrada declara; si el
+   llamador entregara el «rendimiento neto» ya minorado, la minoración del párrafo quinto se
+   aplicaría dos veces. Queda documentado para la auditoría; no cambia ninguna cifra de este fichero.
+5. **La numeración de párrafos del art. 308.1.c) regla 1.ª es la del ADR 028 §2.5.** El párrafo
+   quinto es el de las entidades en atribución de rentas y el sexto el del autónomo societario del
+   art. 305.2.b), que este ticket no modela (vive en `W4-SS-07`). Este fichero sigue esa numeración
+   en sus comentarios y en la sección 4, y la huella de la metadata que prueba
+   (`37a237f4fc9670c718a829831912c25f6bc517bd4e0636b23737e76d61a80555`) es la que la recongela.
