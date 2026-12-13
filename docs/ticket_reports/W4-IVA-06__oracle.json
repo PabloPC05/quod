@@ -1,0 +1,163 @@
+{
+  "ticket_id": "W4-IVA-06",
+  "role": "oracle",
+  "module": "Iva_deduction_limits",
+  "thresholds_verified": [
+    "0 %",
+    "50 %",
+    "100 %",
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "95.uno",
+      "summary": "«No podrán deducir las cuotas soportadas … que no se afecten, directa y exclusivamente»: la consecuencia es la privación íntegra del derecho, no un reparto, así que deductible_share vale 0 y el bien afecto devuelve 1 (§3.1).",
+      "adr": null
+    },
+    {
+      "article": "95.dos",
+      "summary": "Las cinco causas enumeradas (números 1.º a 5.º) dan fracción 0 y la causa no enumerada del «entre otros» se expresa con non_affectation_class ausente y el booleano de afectación falso, también 0; se prueban las seis en §3.2 y §3.3.",
+      "adr": "022"
+    },
+    {
+      "article": "95.dos.5.º",
+      "summary": "Las dos excepciones (alojamiento gratuito del personal de vigilancia y seguridad, y servicios económicos y socio-culturales del personal) devuelven el bien al art. 95.uno con fracción 1; son hechos independientes y concurren sin conflicto (§3.4 y §3.5).",
+      "adr": "022"
+    },
+    {
+      "article": "95.tres.5.ª",
+      "summary": "Los bienes de los números 3.º y 4.º del apartado dos no se afectan «en ninguna proporción», y la excepción del número 5.º está escrita dentro del número 5.º: un bien no contabilizado con alojamiento gratuito del personal de vigilancia, y otro no integrado en el patrimonio con servicios socio-culturales, siguen en fracción 0 (§3.6).",
+      "adr": null
+    },
+    {
+      "article": "95.tres.1.ª",
+      "summary": "Para el bien de inversión que no es vehículo la fracción aplicada es el grado previsible que acredita el llamador («vayan a utilizarse previsiblemente, de acuerdo con criterios fundados»), que entra como expected_business_use_share; se prueban 75 %, 0 %, 1 %, 49 %, 50 %, 51 %, 99 %, 100 % y 101 % (§4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "95.tres.2.ª, párrafo primero",
+      "summary": "El turismo, remolque, ciclomotor o motocicleta se presume afectado al 50 por 100 y la presunción es una regla legal, no un valor por defecto del dato: con grado previsible del 20 %, del 90 % y del propio 100 % la fracción aplicada sigue siendo 50 % (§4.2).",
+      "adr": "022"
+    },
+    {
+      "article": "95.tres.2.ª, párrafo segundo",
+      "summary": "Los vehículos de las letras a) a f) se presumen afectados al 100 por 100 y el grado previsible tampoco los rebaja (20 % y 60 % dan 100 %); la lista es cerrada, así que el 100 % de un turismo que no está en ella no lo rescata (§4.3).",
+      "adr": "022"
+    },
+    {
+      "article": "95.tres.3.ª",
+      "summary": "regularisation_required es verdadero si y solo si se acredita un grado efectivo distinto del aplicado, y la fracción aplicada no cambia al regularizar: 49 %, 51 % y 99 % frente a 50 % y 100 % dan verdadero, 50 %, 100 % y 60 % iguales dan falso, y sin grado efectivo acreditado es falso (§4.4).",
+      "adr": "022"
+    },
+    {
+      "article": "95.tres, reglas 1.ª y 2.ª",
+      "summary": "Las fracciones que prorratean se acotan en [0, 1]: un grado previsible del 101 % queda en 100 % y uno de -0,25 en 0 %, sin que el signo de un importe se altere (ADR 003 §3.e.2 y §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "95.tres, párrafo primero, frente al 95.uno",
+      "summary": "El «No obstante lo dispuesto en los apartados anteriores» abre la afectación parcial de los bienes de inversión frente a la privación íntegra del 95.uno; los dos scopes se invocan por separado y la composición es del llamador, no hay campo que los una.",
+      "adr": null
+    },
+    {
+      "article": "96.uno",
+      "summary": "La exclusión es «en ninguna proporción»: las cinco clases del apartado uno (números 1.º, 3.º, 4.º, 5.º y 6.º; el 2.º está suprimido) devuelven $0.00 de una cuota de $1,000.00 y no un porcentaje de ella (§5.1).",
+      "adr": null
+    },
+    {
+      "article": "96.uno.5.º a)",
+      "summary": "Las muestras gratuitas y los objetos publicitarios de escaso valor de los números 2.º y 4.º del art. 7 no tienen la consideración de atenciones a clientes y la cuota se deduce íntegra; el art. 7 no está en el texto fijado del ticket y el dato entra ya calificado por el llamador (§5.2).",
+      "adr": "003"
+    },
+    {
+      "article": "96.uno.5.º b)",
+      "summary": "Los bienes adquiridos para entregarse o cederse a título oneroso que después se destinan a atenciones a clientes, asalariados o terceros siguen deduciéndose: $1,000.00 íntegros (§5.2).",
+      "adr": null
+    },
+    {
+      "article": "96.uno.6.º",
+      "summary": "El «salvo que el importe de los mismos tuviera la consideración de gasto fiscalmente deducible» en el IRPF o en el Impuesto sobre Sociedades rescata la cuota de los servicios de desplazamiento, hostelería y restauración: $0.00 sin el salvo y $1,000.00 con él (§5.2).",
+      "adr": null
+    },
+    {
+      "article": "96.dos",
+      "summary": "Las tres excepciones del apartado dos alcanzan a todo el apartado uno: joyas de exclusiva aplicación industrial ($1,000.00 frente al $0.00 del 96.uno.1.º), alimentos de exclusiva aplicación clínica ($500.00 frente al 96.uno.3.º), espectáculos de exclusiva aplicación comercial ($750.00) y servicios de viaje recibidos para prestarse a título oneroso ($1,000.00 frente al 96.uno.6.º) (§5.4).",
+      "adr": null
+    },
+    {
+      "article": "96.uno.5.º, 96.uno.6.º y 96.dos: concurrencia de causas de deducibilidad",
+      "summary": "Dos causas de rescate del art. 96 concurrentes sobre la misma cuota no son un error: la Ley enuncia una disyunción y el apartado dos acumula causas sobre el apartado uno, así que la consecuencia es la cuota deducida, sin `Conflict` y sin condiciones negativas (ADR 026 §3.2, que manda aseverarlo con los dos booleanos a la vez). Se prueba con la letra a) del número 5.º junto al número 1.º del apartado dos (cuota de 2.000,00 → $2,000.00) y junto al «salvo» del número 6.º (cuota de 1.000,00 → $1,000.00), además del caso del 96.dos.3.º con el «salvo» del 6.º (§5.4).",
+      "adr": "026"
+    },
+    {
+      "article": "96.dos.2.º y 96.dos.3.º",
+      "summary": "El booleano `destined_to_be_delivered_for_consideration` cubre los dos números del apartado dos, como cierra el ADR 026 §3.3: los dos describen el mismo hecho —destinar el bien o el servicio a una entrega o prestación a título oneroso— y la interfaz tiene un solo campo. Se prueba con la letra b) del número 5.º y con los servicios de viaje del 96.dos.3.º (§5.2 y §5.4).",
+      "adr": "026"
+    },
+    {
+      "article": "96.uno.5.º a), 96.uno.6.º, frente al 96.uno.1.º y 3.º",
+      "summary": "Las excepciones locales no alcanzan a otras clases: la letra a) del número 5.º está escrita dentro del número 5.º y el salvo del 6.º dentro del 6.º, así que unas joyas con muestras gratuitas y unos alimentos con gasto fiscalmente deducible siguen en $0.00 (§5.5).",
+      "adr": null
+    },
+    {
+      "article": "96.tres",
+      "summary": "prorrata_rule_applies es la remisión general del precepto: verdadero siempre que se reconozca una deducción de los arts. 95 y 96 —incluida la cuota de $0.00, que no deja de ser una deducción reconocida— y falso cuando la cuota está excluida (§5.3). El ADR 026 §3.4.1 confirma la lectura sin cambio.",
+      "adr": "022"
+    },
+    {
+      "article": "96.uno, suelo de la deducción en cuota",
+      "summary": "Suelo $0 en toda deducción en cuota: una cuota de entrada de -$1,000.00 devuelve $0.00 con la deducción reconocida por la letra a) del 5.º, con la reconocida por el «salvo» del 6.º y con la cuota excluida, porque la deducción es una minoración y su importe nunca es negativo (ADR 003 §4.1, ratificado para este scope por el ADR 026 §3.1). Es la evidencia de la clase negative_money (§5.6).",
+      "adr": "026"
+    },
+    {
+      "article": "96.uno y 96.tres",
+      "summary": "Sin redondeo que aplicar: la cuota deducible es el importe que entra o $0.00, sin producto ni división, y las tres magnitudes fraccionarias del módulo son decimal en [0, 1] y no se convierten a money (ADR 003 §3.e.2 y rounding_notes del ticket).",
+      "adr": "003"
+    },
+    {
+      "article": "revisión del ADR 026 sobre este ticket",
+      "summary": "El ADR 026 §8.1 recalculó el cruce con el intérprete: una sola divergencia real de 94 aserciones, en la aserción de deductible_amount de §5.6, atribuida al Coder; las 54 restantes del recuento de la cola no se ejecutaron porque el backend compila los tests en un solo programa y aborta en la primera aserción fallida. Ningún valor esperado de este fichero cambia: se añaden los tres casos que el ADR manda (§5.4 de concurrencia y §5.6 del suelo con el «salvo»).",
+      "adr": "026"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "96.tres",
+      "summary": "La lectura adoptada de `prorrata_rule_applies` —«se reconoce una deducción de los arts. 95 y 96»— la mantiene el ADR 026 §3.4.1 sin cambio (ADR 022, dudas del mismo lote, punto 3), de modo que una cuota de $0.00 con la deducción reconocida lo deja en verdadero y una cuota excluida en falso (§5.3). La lectura rival, constante verdadera porque el precepto somete a prorrata «las deducciones establecidas en el presente artículo y en el anterior» sin graduarlas, discrepa justo en la clase excluida. El ADR defiere al Auditor si el módulo publicado dice otra cosa, y este cierre lo deja anotado para ese cruce: el valor aseverado sigue siendo el del ADR y no se ajusta al módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "art. 7, números 2.º y 4.º (remisión del 96.uno.5.º a) y art. 95.cuatro",
+      "summary": "El texto fijado del ticket no incluye el art. 7 —al que remite la letra a) del número 5.º para las muestras gratuitas y los objetos publicitarios de escaso valor— ni el umbral de «escaso valor», y la metadata no tiene campos para los bienes y servicios del art. 95.cuatro (accesorios y piezas de recambio, combustibles, aparcamiento y peajes, rehabilitación y reparación). El ADR 026 §3.4.3 lo deja fuera de esta tanda: los dos extremos entran ya calificados por el llamador (ADR 003 §4.2) y el módulo no puede comprobar por sí mismo ni la condición de muestra gratuita ni el escaso valor. Si el Planner quiere ese juicio dentro del impuesto, hace falta fijar el art. 7 en sources/ y abrir sus umbrales en otra tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 11.48
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
