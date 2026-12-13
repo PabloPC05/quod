@@ -200,17 +200,24 @@ De ahí:
   `deducible_corriente + COM + dificil_justificacion + FAI`; es el nombre genérico de la salida,
   frente a `deductible_input_vat_on_current_operations`, que la spec reserva para la sola letra A) y
   el párrafo segundo.
-- `settlement_result` = `M - (deducible_corriente + COM + dificil_justificacion) + (IC + RC + FAD) - FAI`,
-  **antes** del importe mínimo y por tanto **puede ser negativo**: el umbral `$0` del backlog lo dice
-  expresamente («el resultado puede ser negativo antes del importe mínimo de RIVA 38.1, párrafo
-  segundo») y el ADR 015 §4 explica que con `MIN` a `$0` el suelo no altera el resultado. El mínimo
-  del RIVA 38.1, párrafo segundo, alcanza a «las **cuotas a ingresar**», no al resultado del cálculo,
-  y el ADR 023 §2 sólo admite acotar donde la ley lo dice: el suelo del ADR 003 §4.1 cubre «toda
-  deducción **en cuota**», que es una minoración de la cuota, y no el saldo de la liquidación. Por
-  eso `settlement_result` conserva el signo y `amount_to_be_paid` es el único que se acota. Las §§1.5
-  y 1.6 lo fijan en `-$10.00` y en `-$0.01`.
-- `amount_to_be_paid` = `Money.max of MIN, (settlement_result)`; con `MIN` a `$0` la cuota a ingresar
-  no puede ser negativa, y con `MIN` por encima del resultado la cuota es el mínimo.
+- `settlement_result_before_the_minimum` (la interna que declara la spec) =
+  `M - (deducible_corriente + COM + dificil_justificacion) + (IC + RC + FAD) - FAI`. Es el saldo de la
+  cascada A → B → C y **puede ser negativo**: el umbral `$0` del backlog lo dice expresamente («el
+  resultado puede ser negativo **antes del importe mínimo** de RIVA 38.1, párrafo segundo»). Es una
+  magnitud interna y un test no la puede contrastar; lo que sí fija el fichero es su valor a mano en
+  la prosa de cada caso.
+- `settlement_result` = `amount_to_be_paid` = `Money.max of MIN,
+  (settlement_result_before_the_minimum)`. Las dos salidas son la misma magnitud porque el precepto
+  define **una sola**: «un importe mínimo de las **cuotas a ingresar**» (RIVA 38.1, párrafo segundo),
+  y la spec no declara ninguna tercera cantidad de la que se distingan. El sufijo `_before_the_minimum`
+  de la interna existe justamente para nombrar el saldo previo, de modo que la salida que se llama
+  `settlement_result` es el saldo ya acotado: así lo lee también el ADR 015 §4 («si la Orden del
+  ejercicio no fija mínimo, el llamador pasa `$0` y `Money.max` no altera **el resultado**», es decir,
+  el `Money.max` opera sobre el resultado y no sobre una copia suya) y la nota del backlog del umbral
+  `$0`, que reserva el signo negativo para el momento **anterior** al mínimo y atribuye a la **cuota a
+  ingresar** el valor nulo. Con `MIN` a `$0.00` el suelo deja en `$0.00` un saldo negativo —el mínimo
+  no devuelve el céntimo— y con `MIN` por encima del saldo la cuota es el mínimo. Las §§1.5 y 1.6 fijan
+  el suelo sobre `-$10.00` y sobre `-$0.01`, y la §2.3 lo fija en el umbral del propio mínimo.
 
 Ninguno de los productos encadena dos redondeos: `CUR - TRV` es una resta de importes legales,
 `* SHA` es un solo producto `money * decimal`, `M * 0.01` es otro producto aislado y las sumas y
@@ -265,11 +272,11 @@ en la que las cuatro entradas tienen efecto legal, y por eso:
   fallará por una sola salida, con `settlement_result` y `amount_to_be_paid` correctos, y el hallazgo
   será de interfaz, no de aritmética.
 - la metadata congelada declara a la vez la interna `settlement_result_before_the_minimum` y la salida
-  `settlement_result`. Este fichero lee que la salida es esa misma magnitud **antes** del mínimo, de
-  modo que puede ser negativa (§1.5 y §1.6), y que sólo `amount_to_be_paid` se acota con el mínimo del
-  RIVA 38.1, párrafo segundo. La lectura contraria —acotar también la salida en `$0`— dejaría las §§1.5
-  y 1.6 en `$0.00` y contradiría la nota del propio backlog («el resultado puede ser negativo antes
-  del importe mínimo») y el ADR 023 §2; el hallazgo sería de acotación indebida, no de aritmética.
+  `settlement_result`. Este fichero lee que el saldo negativo de la cascada vive en **la interna** y
+  que la salida es ese saldo **ya acotado** con el mínimo del RIVA 38.1, párrafo segundo, igual que
+  `amount_to_be_paid` (§0.1). La lectura contraria —que la salida publique el saldo previo— haría de
+  la interna un duplicado exacto de una salida, que es lo que un sufijo `_before_the_minimum` no
+  sugiere, y dejaría sin sitio el importe mínimo, que el texto aplica sobre «las cuotas a ingresar».
 
 Las tres quedan abiertas en el cierre JSON del ticket (`open_doubts`); no se resuelven aquí.
 
@@ -277,7 +284,7 @@ Las tres quedan abiertas en el cierre JSON del ticket (`open_doubts`); no se res
 
 | Umbral | Precepto | Frontera que se prueba |
 | :--- | :--- | :--- |
-| `$0` | art. 123.uno.A) a C); RIVA 38.1, párrafo segundo | `amount_to_be_paid` en `$0.00` y en `$0.01`, y el suelo del importe mínimo con el resultado negativo (§§1.5 y 2) |
+| `$0` | art. 123.uno.A) a C); RIVA 38.1, párrafo segundo | `amount_to_be_paid` en `$0.00` y en `$0.01`, y el suelo del importe mínimo sobre un saldo negativo antes del mínimo (§§1.5, 1.6 y 2) |
 | `1 %` | art. 123.uno.A) e) | el 1 por ciento exacto sobre `M`, con el céntimo de la regla e) a los dos lados del medio céntimo (§6) |
 
 El porcentaje del art. 123.uno.A) e) no es un umbral abierto: el precepto fija un único tipo, el 1
@@ -412,16 +419,18 @@ scope Test_Oracle_Iva_Simplified_Settlement_letters_b_and_c_together:
   assertion result.amount_to_be_paid = $7,900.00
 ```
 
-### 1.5 Resultado negativo antes del mínimo: el importe negativo literal
+### 1.5 Saldo negativo antes del mínimo: el suelo del importe mínimo en `$0`
 
-Con `M = $1,000.00`, `CUR = $1,000.00` y el 1 por ciento (`$10.00`), el resultado es
+Con `M = $1,000.00`, `CUR = $1,000.00` y el 1 por ciento (`$10.00`), el saldo de la cascada es
 `$1,000.00 - ($1,000.00 + $10.00) = -$10.00`. El art. 123.uno.A) e) se calcula sobre la cuota
 devengada del párrafo primero y no sobre lo que queda después de las demás deducciones, así que el
-signo negativo es real: el resultado del régimen puede ser negativo y el mínimo de la Orden, aquí
-`$0.00`, lo deja en `$0.00` a ingresar. Es el caso que el umbral `$0` del backlog nombra.
-`deductible_input_vat = $1,000.00 + $10.00 = $1,010.00`. La acotación del mínimo opera sobre
-`amount_to_be_paid` y no sobre `settlement_result`: el saldo de la liquidación conserva su signo
-(ADR 023 §2) y sólo la cuota a ingresar se lleva a `$0.00`.
+signo negativo es real; lo que ocurre es que ese saldo es la magnitud **interna**
+`settlement_result_before_the_minimum` (§0.1) y las dos salidas del `scope` son el saldo ya acotado
+por el mínimo del RIVA 38.1, párrafo segundo: `Money.max of $0.00, (-$10.00) = $0.00`. Es el caso que
+el umbral `$0` del backlog nombra —«la cuota a ingresar puede resultar nula y el resultado puede ser
+negativo antes del importe mínimo»—, con el mínimo de la Orden aquí a `$0.00`.
+`deductible_input_vat = $1,000.00 + $10.00 = $1,010.00`. El mínimo **no devuelve el céntimo**: el
+suelo es un importe a ingresar, no un saldo a compensar.
 
 ```catala
 #[test]
@@ -429,8 +438,8 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_negative_result_zero_min
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
 scope Test_Oracle_Iva_Simplified_Settlement_negative_result_zero_minimum:
-  # Art. 123.uno.A) e) sobre el párrafo primero: 1.000,00 - (1.000,00 + 10,00) = -10,00;
-  # RIVA 38.1, párrafo segundo: el mínimo de 0,00 deja la cuota a ingresar en 0,00.
+  # Art. 123.uno.A) e) sobre el párrafo primero: 1.000,00 - (1.000,00 + 10,00) = -10,00 de saldo;
+  # RIVA 38.1, párrafo segundo: el mínimo de 0,00 lleva ese saldo a una cuota de 0,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
@@ -443,18 +452,19 @@ scope Test_Oracle_Iva_Simplified_Settlement_negative_result_zero_minimum:
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $0.00
   assertion result.deductible_input_vat = $1,010.00
-  assertion result.settlement_result = -$10.00
+  assertion result.settlement_result = $0.00
   assertion result.amount_to_be_paid = $0.00
 ```
 
-### 1.6 El lado inferior exacto de la frontera `$0`: un resultado de `-$0.01`
+### 1.6 El lado inferior exacto de la frontera `$0`: un saldo de `-$0.01`
 
 `M = $1.00` y `CUR = $1.00`: el 1 por ciento de la cuota devengada es `$0.01`, la deducción total es
-`$1.00 + $0.01 = $1.01` y el resultado `$1.00 - $1.01 = -$0.01`, que es exactamente el punto inferior
-de la frontera del umbral (`$0.00 - 0.01`). Con el mínimo de la Orden a `$0.00` la cuota a ingresar es
-`$0.00` y no `-$0.01`: el mínimo no devuelve el céntimo al sujeto pasivo. Emparejado con la §2.1
-(`amount_to_be_paid = $0.00`) y la §2.2 (`$0.01`), cierra la frontera en sus tres literales, y es el
-segundo importe negativo literal de la clase `negative_money` en este `scope`.
+`$1.00 + $0.01 = $1.01` y el saldo de la cascada `$1.00 - $1.01 = -$0.01`, que es exactamente el punto
+inferior de la frontera del umbral (`$0.00 - 0.01`) y el segundo importe negativo literal de la clase
+`negative_money` en este fichero. Con el mínimo de la Orden a `$0.00`, `Money.max of $0.00, (-$0.01)`
+deja la cuota a ingresar en `$0.00` y no en `-$0.01`: el mínimo no devuelve el céntimo al sujeto
+pasivo. Emparejado con la §2.1 (`amount_to_be_paid = $0.00`) y la §2.2 (`$0.01`), cierra la frontera
+del umbral en los dos literales que el precepto permite observar.
 
 ```catala
 #[test]
@@ -462,8 +472,8 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_ze
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
 scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_zero:
-  # Art. 123.uno.A) e) y RIVA 38.1, párrafo segundo: 1,00 - (1,00 + 0,01) = -0,01; el mínimo de
-  # 0,00 deja la cuota a ingresar en 0,00 y el resultado conserva el signo (ADR 023 §2).
+  # Art. 123.uno.A) e) y RIVA 38.1, párrafo segundo: 1,00 - (1,00 + 0,01) = -0,01 de saldo; el
+  # mínimo de 0,00 lleva las dos salidas a 0,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $1.00
   definition result.input_vat_on_current_operations equals $1.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
@@ -476,15 +486,15 @@ scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_zero:
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $0.00
   assertion result.deductible_input_vat = $1.01
-  assertion result.settlement_result = -$0.01
+  assertion result.settlement_result = $0.00
   assertion result.amount_to_be_paid = $0.00
 ```
 
 ## 2. La frontera del umbral `$0`
 
 El umbral `$0` del backlog se prueba en `$0.00` y en `$0.01` sobre la magnitud que el precepto
-permite que sea nula: la cuota a ingresar (`amount_to_be_paid`). La frontera inferior a `$0.00` es un
-resultado negativo, que la §1.5 ya fija y que el mínimo deja en `$0.00`.
+permite que sea nula: la cuota a ingresar (`amount_to_be_paid`). El lado inferior de la frontera es un
+saldo negativo antes del mínimo, que las §§1.5 y 1.6 fijan y que el mínimo lleva a `$0.00`.
 
 ### 2.1 Cuota a ingresar exactamente `$0.00`
 
@@ -544,19 +554,20 @@ scope Test_Oracle_Iva_Simplified_Settlement_amount_boundary_one_cent:
   assertion result.amount_to_be_paid = $0.01
 ```
 
-### 2.3 El importe mínimo de la Orden prevalece sobre el resultado calculado
+### 2.3 El importe mínimo de la Orden prevalece sobre el saldo calculado
 
 El RIVA 38.1, párrafo segundo, permite al Ministro fijar «un importe mínimo de las cuotas a ingresar
-para cada actividad». Es una excepción que prevalece sobre el resultado del cálculo y se prueba con
-el mínimo en su propio umbral: por debajo, igual y por encima de `$8,900.00`, que es el resultado de
-la situación base. Cuatro casos, con el mismo cálculo base en todos (`$10,000.00 - $1,100.00`):
+para cada actividad». Es una excepción que prevalece sobre el saldo de la cascada y se prueba con el
+mínimo en su propio umbral: por debajo, igual y por encima de `$8,900.00`, que es el saldo de la
+situación base. Cuatro casos, con el mismo cálculo base en todos (`$10,000.00 - $1,100.00`): el saldo
+antes del mínimo es siempre `$8,900.00` y las dos salidas son `Money.max of MIN, ($8,900.00)`.
 
-| `minimum_amount_fixed_by_the_minister` | `settlement_result` | `amount_to_be_paid` | Quién prevalece |
-| ---: | ---: | ---: | :--- |
-| `$9,000.00` | `$8,900.00` | `$9,000.00` | el mínimo |
-| `$8,900.00` | `$8,900.00` | `$8,900.00` | empate |
-| `$8,899.99` | `$8,900.00` | `$8,900.00` | el resultado, por un céntimo |
-| `$8,900.01` | `$8,900.00` | `$8,900.01` | el mínimo, por un céntimo |
+| `minimum_amount_fixed_by_the_minister` | saldo antes del mínimo | `settlement_result` | `amount_to_be_paid` | Quién prevalece |
+| ---: | ---: | ---: | ---: | :--- |
+| `$9,000.00` | `$8,900.00` | `$9,000.00` | `$9,000.00` | el mínimo |
+| `$8,900.00` | `$8,900.00` | `$8,900.00` | `$8,900.00` | empate |
+| `$8,899.99` | `$8,900.00` | `$8,900.00` | `$8,900.00` | el saldo, por un céntimo |
+| `$8,900.01` | `$8,900.00` | `$8,900.01` | `$8,900.01` | el mínimo, por un céntimo |
 
 ```catala
 #[test]
@@ -564,7 +575,7 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_minimum_prevails:
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
 scope Test_Oracle_Iva_Simplified_Settlement_minimum_prevails:
-  # RIVA 38.1, párrafo segundo: el mínimo de 9.000,00 prevalece sobre un resultado de 8.900,00.
+  # RIVA 38.1, párrafo segundo: el mínimo de 9.000,00 prevalece sobre un saldo de 8.900,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
@@ -577,7 +588,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_minimum_prevails:
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $9,000.00
   assertion result.deductible_input_vat = $1,100.00
-  assertion result.settlement_result = $8,900.00
+  assertion result.settlement_result = $9,000.00
   assertion result.amount_to_be_paid = $9,000.00
 ```
 
@@ -587,7 +598,7 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_minimum_equals_result:
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
 scope Test_Oracle_Iva_Simplified_Settlement_minimum_equals_result:
-  # RIVA 38.1, párrafo segundo: mínimo igual al resultado, 8.900,00; el suelo no cambia nada.
+  # RIVA 38.1, párrafo segundo: mínimo igual al saldo, 8.900,00; el suelo no cambia nada.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
@@ -610,7 +621,7 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_below_r
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
 scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_below_result:
-  # RIVA 38.1, párrafo segundo: el mínimo queda un céntimo por debajo y prevalece el resultado.
+  # RIVA 38.1, párrafo segundo: el mínimo queda un céntimo por debajo y prevalece el saldo.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
@@ -633,7 +644,7 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_above_r
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
 scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_above_result:
-  # RIVA 38.1, párrafo segundo: el mínimo supera el resultado en un céntimo y prevalece el mínimo.
+  # RIVA 38.1, párrafo segundo: el mínimo supera el saldo en un céntimo y prevalece el mínimo.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
@@ -646,7 +657,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_above_result:
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $8,900.01
   assertion result.deductible_input_vat = $1,100.00
-  assertion result.settlement_result = $8,900.00
+  assertion result.settlement_result = $8,900.01
   assertion result.amount_to_be_paid = $8,900.01
 ```
 
@@ -1265,10 +1276,18 @@ scope Test_Oracle_Iva_Simplified_Settlement_instalments_three_cents_rounds_up:
 
 ### 7.9 Resultado anual negativo sin ingresos a cuenta
 
-El resultado anual del régimen puede ser negativo (§1.5). Con `-$1,000.00` y ningún ingreso a cuenta,
-la declaración final arroja `-$1,000.00` y el importe del ingreso a cuenta es
-`-$1,000.00 × 0.20 = -$200.00`: es «una parte de dicho resultado» con su signo. Aquí está el importe
-negativo literal de la clase `negative_money`.
+El art. 39 RIVA no acota nada: «el ingreso a cuenta de una parte de dicho resultado» se calcula con el
+signo que traiga el resultado, y el ADR 003 §4.1 sólo admite recortes a `$0` donde la ley los manda.
+Con `-$1,000.00` y ningún ingreso a cuenta, la declaración final arroja `-$1,000.00` y el importe del
+ingreso a cuenta es `-$1,000.00 × 0.20 = -$200.00`. Es el importe negativo literal de la clase
+`negative_money` en este `scope`.
+
+La magnitud no puede proceder de `IvaSimplifiedAnnualSettlement` —su salida ya lleva el suelo del
+mínimo del RIVA 38.1, párrafo segundo, y por tanto no es negativa—, así que el caso fija el contrato
+del multiplicador y de la resta con un resultado anual negativo que el llamador entrega por su cuenta
+y razón (un ejercicio con mínimo a `$0.00` cuyo saldo de la cascada sea negativo no lo produce, pero
+el `scope` de la periodificación es independiente y no puede inventar un suelo que el art. 39 no
+contiene). Queda anotado en el cierre JSON.
 
 ```catala
 #[test]

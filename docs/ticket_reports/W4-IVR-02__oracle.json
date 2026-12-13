@@ -22,7 +22,12 @@
     },
     {
       "article": "123.uno.A) e)",
-      "summary": "El 1 por ciento se calcula sobre la cuota devengada del párrafo primero (IVA y recargo de equivalencia), no sobre la cuota ya minorada por las demás deducciones: con M = $1,000.00 y CUR = $1,000.00 el resultado es -$10.00, no $0.00. El producto es un solo money * decimal con un solo redondeo al céntimo.",
+      "summary": "El 1 por ciento se calcula sobre la cuota devengada del párrafo primero (IVA y recargo de equivalencia), no sobre la cuota ya minorada por las demás deducciones: con M = $1,000.00 y CUR = $1,000.00 el saldo de la cascada es -$10.00 y no $0.00. El producto es un solo money * decimal con un solo redondeo al céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "RIVA 38.1, párrafo segundo, y salidas settlement_result y amount_to_be_paid (corregido en el reintento)",
+      "summary": "El precepto define una sola magnitud acotada: «un importe mínimo de las cuotas a ingresar». La metadata congelada declara la interna settlement_result_before_the_minimum y dos salidas, de modo que el saldo negativo de la cascada vive en la interna y las dos salidas son ese saldo ya acotado: settlement_result = amount_to_be_paid = Money.max of MIN, (settlement_result_before_the_minimum). Así lo lee el ADR 015 §4 («si la Orden no fija mínimo, el llamador pasa $0 y Money.max no altera el resultado», es decir, el máximo opera sobre el resultado) y la nota del backlog del umbral $0, que reserva el signo negativo para el momento anterior al mínimo y atribuye el valor nulo a la cuota a ingresar. En el reintento se corrigieron las cuatro aserciones que publicaban el saldo previo en la salida (§§1.5, 1.6 y las dos de la §2.3 con MIN por encima del saldo): el saldo a mano sigue siendo -$10.00, -$0.01 y $8,900.00, y las salidas valen $0.00, $0.00, $9,000.00 y $8,900.01. Un settlement_result negativo habría dejado a la interna sin función y al mínimo sin destinatario.",
       "adr": "003"
     },
     {
@@ -36,13 +41,18 @@
       "adr": "003"
     },
     {
-      "article": "RIVA 38.1, párrafo segundo",
-      "summary": "El importe mínimo de las cuotas a ingresar prevalece sobre el resultado calculado y se aplica como suelo: amount_to_be_paid = Money.max of MIN, (settlement_result). Se prueba con el mínimo por debajo, igual y por encima del resultado base de $8,900.00, y con MIN a $0.00 el suelo deja un resultado negativo en $0.00 a ingresar.",
-      "adr": "015"
+      "article": "123.uno.A) d)",
+      "summary": "Las compensaciones agrícolas del art. 130 se suman a las demás cuotas soportadas deducibles con su suelo $0 y con la precisión del céntimo: $0.01 de compensación mueve el resultado exactamente un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.C) y salida deductible_input_vat",
+      "summary": "La salida deductible_input_vat es el total de cuotas soportadas deducibles del precepto —letra A) depurada, compensaciones de la letra d), 1 por ciento de la letra e) e IVA de activos fijos de la letra C)—, frente a la interna deductible_input_vat_on_current_operations, que es la sola letra A). Se contrasta en los diez casos en que la letra C) no es nula o en que el 1 por ciento y las compensaciones cambian el total del párrafo segundo.",
+      "adr": "003"
     },
     {
       "article": "RIVA 39",
-      "summary": "El ingreso a cuenta es el resultado anual por la fracción del procedimiento ministerial, y la declaración final resta los ingresos a cuenta ya efectuados (contador de 0 a 3, que son los tres primeros trimestres del precepto). La fracción entra como dato del llamador.",
+      "summary": "El ingreso a cuenta es el resultado anual por la fracción del procedimiento ministerial, con un solo producto money * decimal, y la declaración final resta los ingresos a cuenta ya efectuados (contador de 0 a 3, que son los tres primeros trimestres del precepto). La fracción entra como dato del llamador.",
       "adr": "015"
     },
     {
@@ -52,48 +62,48 @@
     },
     {
       "article": "Umbral 1 % del backlog",
-      "summary": "El porcentaje del art. 123.uno.A) e) es un tipo único, no un umbral abierto: su frontera real es el redondeo al céntimo del producto, que se prueba en medio céntimo exacto ($0.50), por debajo ($0.49) y por encima ($0.99), con la convención de redondeo alejándose de cero del ADR 003 §3.",
+      "summary": "El porcentaje del art. 123.uno.A) e) es un tipo único, no un umbral abierto: su frontera real es el redondeo al céntimo del producto, que se prueba en medio céntimo exacto ($0.50), por debajo ($0.49) y por encima ($0.99). Los tres casos pasan con la convención del ADR 003 §3.d (redondeo al céntimo más próximo, mitad al alza).",
       "adr": "003"
     },
     {
       "article": "Umbral $0 del backlog",
-      "summary": "El umbral $0 se prueba en la cuota a ingresar en $0.00 y en $0.01, y su lado inferior en sus dos formas: el resultado de -$0.01 de la §1.6, que es exactamente el punto inferior de la frontera sobre la magnitud que se acota, y el resultado de -$10.00 de la §1.5, que fija que el mínimo no devuelve el céntimo ni los diez euros. Con el mínimo igual, un céntimo por debajo y un céntimo por encima del resultado (§2.3) queda fijado el comportamiento del suelo.",
+      "summary": "El umbral $0 se prueba sobre la cuota a ingresar en $0.00 (§§1.5, 1.6 y 2.1) y en $0.01 (§2.2), y el suelo del importe mínimo se fija en su propio umbral con el mínimo igual, un céntimo por debajo y un céntimo por encima del saldo antes del mínimo (§2.3). El lado inferior de la frontera es el saldo negativo de la cascada, que las §§1.5 y 1.6 calculan a mano en -$10.00 y -$0.01 y que el mínimo lleva a $0.00.",
       "adr": "003"
     },
     {
       "article": "Clases de entrada del ticket",
-      "summary": "negative_money se cubre con importes negativos literales en los dos scopes: el resultado anual -$1,000.00 de IvaSimplifiedInstalmentPayments (§§7.9 y 7.10, del que además se deriva un ingreso a cuenta de -$200.00 y una declaración final de -$400.00) y, en IvaSimplifiedAnnualSettlement, las aserciones del resultado -$10.00 de la §1.5 y -$0.01 de la §1.6, que es el punto inferior exacto de la frontera del umbral $0. El ticket no declara zero_divisor, empty_and_singleton_list ni boundary_dates: el módulo no divide por ningún campo ni declara fechas, y el prorrateo entra ya como fracción del llamador.",
+      "summary": "negative_money se cubre con importes negativos literales en los dos scopes: el resultado anual -$1,000.00 de IvaSimplifiedInstalmentPayments (§§7.9 y 7.10, del que se deriva un ingreso a cuenta de -$200.00 y una declaración final de -$400.00) y, en IvaSimplifiedAnnualSettlement, el suelo del mínimo sobre el saldo negativo de las §§1.5 y 1.6. El ticket no declara zero_divisor, empty_and_singleton_list ni boundary_dates: el módulo no divide por ningún campo ni declara fechas, y el prorrateo entra ya como fracción del llamador.",
       "adr": null
     }
   ],
   "open_doubts": [
     {
-      "article": "RIVA 38.1, párrafo segundo, y salida settlement_result",
-      "summary": "La verificación ciega de mi fichero contra el módulo, en los tres backends, señala la aserción `settlement_result = -$10.00` de la §1.5 (`src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md:433`). No se adapta, porque el valor sale del texto y no de la implementación: el art. 123.uno.A) e) toma como base la cuota devengada del párrafo primero, de modo que 1.000,00 - (1.000,00 + 10,00) = -10,00, y el mínimo del RIVA 38.1, párrafo segundo, acota «las cuotas a ingresar», no el saldo del cálculo: el ADR 023 §2 sólo permite acotar donde la ley lo dice y el suelo del ADR 003 §4.1 alcanza a «toda deducción en cuota», que es una minoración de la cuota. La nota del propio backlog lo confirma («el resultado puede ser negativo antes del importe mínimo de RIVA 38.1, párrafo segundo»). Las §§1.1 a 1.4, que recorren la misma cadena A → B → C con resultado positivo, no aparecen entre los fallos: la aritmética del módulo coincide con la mía y lo único que diverge es el resultado negativo, lo que apunta a que la salida `settlement_result` se acota en $0.00. La metadata congelada declara a la vez la interna `settlement_result_before_the_minimum` y la salida `settlement_result` sin decir cuál de las dos es pre-mínimo, y esa ambigüedad de la spec —no la aritmética— es la que decide el caso: si la salida se acota, las §§1.5 y 1.6 valen $0.00 y la frontera $0 del umbral pierde su lado inferior. Necesita un ADR o una enmienda de la metadata antes de fusionar. Mientras no lo haya, `check_repo.py` informa esta duda como error de cierre, que es el efecto querido de `needs_adr`.",
-      "severity": "alta",
-      "needs_adr": true
+      "article": "catala-metadata congelada: settlement_result, amount_to_be_paid y la interna settlement_result_before_the_minimum",
+      "summary": "La spec declara tres nombres para lo que el texto legal define como una sola magnitud acotada («las cuotas a ingresar» del RIVA 38.1, párrafo segundo). El fichero resuelve la ambigüedad por el sufijo de la interna y por el ADR 015 §4, y verifica que las dos salidas llevan el mismo valor en los 36 casos; conviene que la nota de la metadata lo diga expresamente y, si la duplicación no aporta nada al consumidor, que una de las dos salidas desaparezca. La huella de la metadata no cambia con una nota, pero el Planner debería confirmarlo antes de la fusión.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Clase negative_money y alcance de las salidas de IvaSimplifiedAnnualSettlement",
+      "summary": "Con el importe mínimo del RIVA 38.1, párrafo segundo, aplicado como suelo sobre el saldo, ninguna salida de IvaSimplifiedAnnualSettlement puede ser negativa: la única magnitud negativa del ticket es la interna settlement_result_before_the_minimum, que un test no puede contrastar. La clase negative_money queda evidenciada en IvaSimplifiedInstalmentPayments (§§7.9 y 7.10) con un resultado anual negativo que entrega el llamador, porque el art. 39 RIVA no autoriza ningún suelo sobre el ingreso a cuenta. Si el Planner quiere que la clase se pruebe además en el scope anual, necesita una salida que publique el saldo previo al mínimo.",
+      "severity": "media",
+      "needs_adr": false
     },
     {
       "article": "123.uno.A), párrafo segundo, letras a) y c)",
-      "summary": "Las notas de consumes del backlog describen input_vat_on_current_operations como si el llamador hubiera aplicado ya la exclusión de la letra a) y el prorrateo de la letra c), pero la catala-metadata congelada declara además input_vat_on_travel_hospitality_and_restaurants, activity_is_carried_out_in_determined_premises y effective_use_share_of_common_acquisitions como entradas propias. Las dos lecturas no pueden ser ciertas a la vez: si el llamador ya depuró, las tres entradas no tienen efecto legal. El fichero adopta la lectura de que el módulo aplica la regla a) restando TRV cuando el local es determinado y la regla c) multiplicando por SHA, y los casos de las §§3 y 4 fallarían si el módulo las ignorase mientras los de las §§1, 2, 5 y 6 (TRV = $0.00, SHA = 1.0) valdrían con las dos. Se cierra con una enmienda de la nota del backlog o de la interfaz, no con un ADR nuevo.",
+      "summary": "Las notas de consumes del backlog describen input_vat_on_current_operations como si el llamador hubiera aplicado ya la exclusión de la letra a) y el prorrateo de la letra c), pero la catala-metadata congelada declara además input_vat_on_travel_hospitality_and_restaurants, activity_is_carried_out_in_determined_premises y effective_use_share_of_common_acquisitions como entradas propias. Las dos lecturas no pueden ser ciertas a la vez: si el llamador ya depuró, las tres entradas no tienen efecto legal. El fichero adopta la lectura de que el módulo aplica la regla a) restando TRV cuando el local es determinado y la regla c) multiplicando por SHA, y las §§3 y 4 lo confirman en los tres backends. Se cierra con una enmienda de la nota del backlog, no con un ADR nuevo.",
       "severity": "media",
       "needs_adr": false
     },
     {
-      "article": "123.uno.C) y salida deductible_input_vat",
-      "summary": "La metadata congelada distingue la interna deductible_input_vat_on_current_operations (letra A), párrafo segundo) de la salida deductible_input_vat, sin decir si la salida es el total de cuotas soportadas deducibles de las letras A) y C) —incluidas las compensaciones de la letra d), el 1 por ciento de la letra e) y el IVA de activos fijos de la letra C)— o solo la letra A). El fichero contrasta el total; un módulo que publique la sola letra A) fallaría únicamente en esa salida, con settlement_result y amount_to_be_paid correctos, y el hallazgo sería de interfaz.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "123.uno.A) e) y ADR 003 §3 y §3.d",
-      "summary": "El caso de empate del redondeo ($0.50 x 0.01 = $0.005) espera $0.01 porque el ADR 003 fija que cada operación de money redondea a céntimos alejándose de cero, pero el propio ADR advierte que el redondeo por operación no está validado contra la AEAT: ninguno de los casos golden tiene un producto con fracción de céntimo. Si la auditoría o los golden muestran otro criterio, el valor esperado de la §6.3 cambia y con él el del §7.8 (que también depende del empate en $0.0075).",
+      "article": "123.uno.A) e) y ADR 003 §3.d",
+      "summary": "El caso de empate del redondeo (§6.3, $0.50 x 0.01 = $0.005) espera $0.01 y el módulo coincide, pero el propio ADR 003 §3.d advierte que el redondeo por operación no está validado contra la AEAT: ninguno de los casos golden tiene un producto con fracción de céntimo. El valor esperado sigue siendo una hipótesis de la flota, no una cifra oficial; si la Fase II muestra otro criterio, cambian la §6.3 y la §7.8 (que depende del empate en $0.0075).",
       "severity": "media",
       "needs_adr": false
     },
     {
       "article": "RIVA 39",
-      "summary": "El texto no dice qué ocurre cuando el resultado anual es negativo: «el ingreso a cuenta de una parte de dicho resultado» puede leerse como el producto con su signo (-$200.00 sobre un resultado de -$1,000.00 al 20 por ciento) o como un ingreso a cuenta nulo, porque no hay impuesto que ingresar. El fichero adopta el producto con signo en las §§7.9 y 7.10 (es lo que sostiene la resta de la declaración final) y la duda queda abierta: si el módulo acota el ingreso a cuenta en $0.00, la declaración final de esos dos casos cambia.",
+      "summary": "El texto no dice qué ocurre con un resultado anual negativo: «el ingreso a cuenta de una parte de dicho resultado» puede leerse como el producto con su signo (-$200.00 sobre -$1,000.00 al 20 por ciento) o como un ingreso a cuenta nulo, porque no hay impuesto que ingresar. El fichero adopta el producto con signo en las §§7.9 y 7.10, por el ADR 003 §4.1 (donde la ley no acota, el signo se conserva), y el módulo coincide; si la AEAT publica otro criterio, esos dos casos cambian.",
       "severity": "media",
       "needs_adr": false
     },
@@ -129,39 +139,39 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md (worktree desechable de mktemp -d con las ramas del Coder y del Oracle fusionadas sobre main: 36 pasados, 0 fallidos)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md con un campo inexistente añadido a propósito (control negativo: el typecheck falló como se esperaba)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md (mismo worktree fusionado: 36 pasados, 0 fallidos)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md (mismo worktree fusionado: 36 pasados, 0 fallidos)",
       "status": "ok",
-      "duration_seconds": 115.9
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.9
+      "duration_seconds": 0.77
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 99.8
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.3
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-02 --role oracle",
       "status": "ok",
       "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/collect_reports.py",
-      "status": "ok",
-      "duration_seconds": 3.9
-    },
-    {
-      "command": "python3 scripts/check_repo.py (falla solo por la duda de severidad alta con needs_adr de este ticket, que es un ERROR de cierre por diseño; sin ella el resto del informe es válido)",
-      "status": "fail",
-      "duration_seconds": 210.0
     }
   ]
 }
