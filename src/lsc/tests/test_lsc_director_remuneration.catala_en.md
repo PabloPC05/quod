@@ -292,19 +292,39 @@ scope Test_Art249_3_Sin_Contrato_Aprobado_Nada_Percibible:
 
 ```catala
 #[test]
-declaration scope Test_Art249_4_Conceptos_No_Detallados_Nada_Percibible:
+declaration scope Test_Art249_4_Conceptos_No_Detallados_Se_Percibe_Lo_Previsto:
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
 
-scope Test_Art249_4_Conceptos_No_Detallados_Nada_Percibible:
-  # Art. 249.4, párrafo primero: el contrato debe detallar «todos los conceptos» por los que se
-  # obtiene retribución por funciones ejecutivas. Si alguno queda fuera, la retribución devengada no
-  # está amparada por el contrato aunque la cuantía coincida.
+scope Test_Art249_4_Conceptos_No_Detallados_Se_Percibe_Lo_Previsto:
+  # Art. 249.4: el contrato está aprobado y prevé una cuantía de 100.000,00, pero no detalla todos
+  # los conceptos por los que el consejero devenga 120.000,00. La prohibición alcanza a la
+  # retribución «cuyas cantidades o conceptos no estén previstos en ese contrato», es decir a los
+  # 20.000,00 que exceden la cuantía prevista, y no a la parte que el contrato sí prevé
+  # (ADR 030 §5.2).
+  definition result.contract_approved_by_the_board equals true
+  definition result.executive_functions_remuneration equals $120,000.00
+  definition result.amount_provided_in_contract equals $100,000.00
+  definition result.all_concepts_provided_in_contract equals false
+  assertion result.payable_executive_remuneration = $100,000.00
+  assertion result.non_contractual_remuneration = $20,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art249_4_Conceptos_No_Detallados_No_Alteran_El_Importe:
+  output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
+
+scope Test_Art249_4_Conceptos_No_Detallados_No_Alteran_El_Importe:
+  # Art. 249.4: el hecho de que el contrato no detalle todos los conceptos califica el motivo de la
+  # retribución no contractual, pero no altera el importe, porque la parte del concepto ausente ya
+  # queda fuera de la cuantía prevista (ADR 030 §5.2.3). Con la misma cuantía que el devengado, el
+  # resultado es el mismo que con todos los conceptos detallados.
   definition result.contract_approved_by_the_board equals true
   definition result.executive_functions_remuneration equals $50,000.00
   definition result.amount_provided_in_contract equals $50,000.00
   definition result.all_concepts_provided_in_contract equals false
-  assertion result.payable_executive_remuneration = $0
-  assertion result.non_contractual_remuneration = $50,000.00
+  assertion result.payable_executive_remuneration = $50,000.00
+  assertion result.non_contractual_remuneration = $0
 ```
 
 ```catala
@@ -346,12 +366,13 @@ declaration scope Test_Art249_4_Devengado_Negativo_Fuera_De_Dominio:
 
 scope Test_Art249_4_Devengado_Negativo_Fuera_De_Dominio:
   # Art. 249.4: una retribución ejecutiva devengada negativa es un dato fuera de dominio del
-  # llamador. El importe percibible conserva su signo y la parte no contractual es la resta exacta,
-  # de modo que las dos salidas suman siempre lo devengado (ADR 023 §2 y ADR 003 §4.4).
+  # llamador. El importe percibible conserva su signo —no se acota en `$0`— y la parte no
+  # contractual es la resta exacta, de modo que las dos salidas suman siempre lo devengado
+  # (ADR 030 §5.2 y §5.3.3, ADR 023 §2 y ADR 003 §4.4).
   definition result.contract_approved_by_the_board equals true
-  definition result.executive_functions_remuneration equals -$1,234.56
-  definition result.amount_provided_in_contract equals $1,000.00
+  definition result.executive_functions_remuneration equals -$2,000.00
+  definition result.amount_provided_in_contract equals $0
   definition result.all_concepts_provided_in_contract equals true
-  assertion result.payable_executive_remuneration = -$1,234.56
+  assertion result.payable_executive_remuneration = -$2,000.00
   assertion result.non_contractual_remuneration = $0
 ```

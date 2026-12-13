@@ -51,7 +51,10 @@ declaration scope LscDirectorRemunerationMaximum:
 declaration scope LscExecutiveDirectorContract:
   # Art. 249.3 y 249.4: el consejero delegado o con funciones ejecutivas necesita contrato
   # aprobado por el consejo, y no puede percibir retribución alguna por funciones ejecutivas
-  # cuyas cantidades o conceptos no estén previstos en ese contrato.
+  # cuyas cantidades o conceptos no estén previstos en ese contrato. Lo percibible es lo devengado
+  # hasta la cuantía que el contrato prevé y las dos salidas suman el devengado: un concepto
+  # ausente no anula la parte que el contrato sí prevé, y sin contrato aprobado no hay previsión
+  # alguna (ADR 030 §5.2).
   input contract_approved_by_the_board content boolean
   input executive_functions_remuneration content money
   input amount_provided_in_contract content money
@@ -71,17 +74,24 @@ Contrato de las entradas, con su cita:
   modificación». Llega ya aprobado por el órgano competente.
 - `directors_remuneration`: las retribuciones devengadas por cada administrador en su condición de
   tal, cada una con el concepto del art. 217.2 al que corresponde. El llamador aporta la
-  clasificación; este módulo solo agrega importes.
+  clasificación; este módulo solo agrega importes. Una indemnización por un cese motivado por el
+  incumplimiento de las funciones de administrador no se clasifica como `SeveranceIndemnities`,
+  porque el art. 217.2.f) exige que el cese «no estuviese motivado por el incumplimiento» y la
+  enumeración congelada no tiene variante para la salvedad (ADR 030 §5.3.2).
 - `contract_approved_by_the_board`: el llamador acredita que el consejo aprobó previamente el
   contrato del art. 249.3 «con el voto favorable de las dos terceras partes de sus miembros». El
   cómputo de la mayoría es procedimiento y no se modela (ADR 020 §9).
 - `executive_functions_remuneration`: retribución devengada por el desempeño de funciones
   ejecutivas (art. 249.4).
 - `amount_provided_in_contract`: la cuantía que el contrato del art. 249.4 detalla para esas
-  funciones ejecutivas.
+  funciones ejecutivas. El llamador acredita además que el contrato «será conforme con la política
+  de retribuciones aprobada, en su caso, por la junta general» (art. 249.4, párrafo último): es una
+  precondición suya y no un importe, así que no cambia ninguna cifra del módulo (ADR 030 §5.3.1).
 - `all_concepts_provided_in_contract`: el llamador acredita que el contrato detalla «todos los
   conceptos por los que pueda obtener una retribución por el desempeño de funciones ejecutivas»
-  (art. 249.4, párrafo primero).
+  (art. 249.4, párrafo primero). Es un hecho que califica el motivo de la parte no contractual y no
+  altera el importe: la retribución del concepto ausente ya queda fuera de `amount_provided_in_contract`
+  (ADR 030 §5.2.3).
 
 ## Artículo 217. Remuneración de los administradores.
 
@@ -162,29 +172,29 @@ scope LscDirectorRemunerationMaximum:
 
 ```catala
 scope LscExecutiveDirectorContract:
-  # Art. 249.4: el contrato «detallará todos los conceptos por los que pueda obtener una
-  # retribución por el desempeño de funciones ejecutivas», y el consejero no percibe lo que no esté
-  # previsto en él. El exceso de lo devengado sobre la cuantía contractual es la parte que el
-  # contrato no ampara; se acota en `$0` porque es no negativa por construcción (ADR 003 §4.1).
-  definition non_contractual_amount equals
-    Money.max of $0, (executive_functions_remuneration - amount_provided_in_contract)
-
-  # Art. 249.3 y 249.4: la retribución ejecutiva se percibe solo con el contrato aprobado
-  # previamente por el consejo y con todos los conceptos devengados detallados en él, y aun entonces
-  # queda acotada por la cuantía que el contrato prevé. Sin uno de los dos requisitos no hay título
-  # contractual y la retribución percibible es `$0` (ADR 020 §9).
+  # Art. 249.3 y 249.4: la retribución ejecutiva se percibe con el contrato aprobado previamente por
+  # el consejo, y lo percibible es lo devengado «hasta la cuantía que el contrato prevé»: el art.
+  # 249.4 prohíbe la retribución «cuyas cantidades o conceptos no estén previstos en ese contrato»,
+  # partida por partida, y no la que el contrato sí prevé. Sin contrato aprobado no hay «ese
+  # contrato» al que el párrafo cuarto remite y no hay previsión alguna (ADR 030 §5.2 y ADR 020 §9).
   definition payable_executive_remuneration equals
-    if contract_approved_by_the_board and all_concepts_provided_in_contract then
+    if contract_approved_by_the_board then
       Money.min of executive_functions_remuneration, amount_provided_in_contract
     else $0
 
-  # Art. 249.4: lo percibido al margen del contrato es el resto de lo devengado, con el signo del
-  # devengado, de modo que las dos salidas suman siempre la retribución ejecutiva y ninguna partida
-  # se pierde ni se cuenta dos veces (ADR 023 §2).
+  # Art. 249.4: la parte no amparada por el contrato es el exceso de lo devengado sobre la cuantía
+  # que el contrato prevé. Se acota en `$0` porque un exceso negativo es una contradicción en los
+  # términos: no hay retribución devengada al margen de un contrato que prevé más (ADR 003 §4.1).
+  definition non_contractual_amount equals
+    Money.max of $0, (executive_functions_remuneration - amount_provided_in_contract)
+
+  # Art. 249.4: las dos salidas reparten el devengado y suman siempre la retribución ejecutiva. La no
+  # contractual es la resta exacta de lo percibible, con el signo del devengado, de modo que ninguna
+  # partida se pierde ni se cuenta dos veces y un devengo negativo se publica tal cual (ADR 030 §5.2
+  # y ADR 023 §2). El `internal non_contractual_amount` conserva el exceso acotado en `$0`, que
+  # coincide con esta resta cuando el contrato está aprobado.
   definition non_contractual_remuneration equals
-    if contract_approved_by_the_board and all_concepts_provided_in_contract then
-      non_contractual_amount
-    else executive_functions_remuneration
+    executive_functions_remuneration - payable_executive_remuneration
 ```
 
 ## Notas de modelado
@@ -211,17 +221,27 @@ scope LscExecutiveDirectorContract:
    de consejeros delegados, mayorías de dos tercios y eficacia registral— y no fijan importe; del
    apartado 4 se modela la regla de que no se percibe retribución por funciones ejecutivas cuyas
    cantidades o conceptos no estén en el contrato (ADR 020 §9).
-7. **Los dos requisitos del contrato son acumulativos y la cuantía contractual es un tope.** Aprobar
-   el contrato sin detallar todos los conceptos devengados deja fuera del contrato la retribución
-   correspondiente a los conceptos ausentes, y sin contrato aprobado no hay previsión alguna; en los
-   dos casos lo percibible es `$0`. Cuando se cumplen los dos, lo percibible es lo devengado hasta la
-   cuantía del contrato, porque «el consejero no podrá percibir retribución alguna [...] cuyas
-   cantidades [...] no estén previstos en ese contrato».
-8. **Las dos salidas del contrato reparten el devengado sin acotar por separado.** `payable` conserva
-   el signo del importe devengado y `non_contractual` es lo que resta de él, de modo que suman
-   siempre la retribución ejecutiva; el suelo `$0` recae solo sobre el exceso sobre la cuantía
-   contractual, que es no negativo por construcción (ADR 023 §2 y ADR 003 §4.1). Un importe devengado
-   negativo es un dato fuera de dominio del llamador y se publica con su signo (ADR 003 §4.4).
-9. **Este módulo no califica el gasto.** Publica el importe y los hechos que el art. 15.a) y el
+7. **La prohibición del art. 249.4 es por partidas, no por el total.** El precepto no dice «el
+   consejero no podrá percibir retribución alguna» a secas: dice «retribución alguna [...] cuyas
+   cantidades o conceptos no estén previstos en ese contrato», y el relativo «cuyas» limita la
+   prohibición a la retribución afectada. Con la interfaz congelada, lo percibible es lo devengado
+   hasta la cuantía que el contrato prevé y lo no contractual es el exceso: aprobar el contrato sin
+   detallar todos los conceptos no anula la parte que el contrato sí prevé, porque la cuantía
+   prevista es la que el contrato detalla para los conceptos que cubre. Solo la falta de contrato
+   aprobado deja lo percibible en `$0`, porque entonces no hay «ese contrato» al que el párrafo
+   cuarto remite (ADR 030 §5.2).
+8. **`all_concepts_provided_in_contract` califica el motivo y no altera el importe.** Es un hecho del
+   llamador —el contrato detalla «todos los conceptos» del art. 249.4, párrafo primero, o no— y con
+   este contrato de datos no hay cifra adicional que deducir de él: la parte correspondiente al
+   concepto ausente ya queda fuera de la cuantía prevista, que es la que el contrato detalla para
+   los conceptos que cubre. El *scope* no lo lee para publicar un importe distinto (ADR 030 §5.2.3).
+9. **Las dos salidas del contrato reparten el devengado sin acotar por separado.** `payable` conserva
+   el signo del importe devengado —es lo devengado hasta la cuantía prevista, sin `$0` de por
+   medio— y `non_contractual` es la resta exacta de lo percibible, de modo que suman siempre la
+   retribución ejecutiva (ADR 030 §5.2 y ADR 023 §2). El suelo `$0` recae solo sobre el exceso
+   `non_contractual_amount`, que es no negativo porque un exceso negativo es una contradicción en
+   los términos (ADR 003 §4.1). Un importe devengado negativo es un dato fuera de dominio del
+   llamador y se publica con su signo (ADR 003 §4.4).
+10. **Este módulo no califica el gasto.** Publica el importe y los hechos que el art. 15.a) y el
    art. 15.e), párrafo cuarto, de la LIS necesitan para decidir la deducibilidad y la calificación
    fiscal, que son de la Oleada 4B (ADR 020 §7).

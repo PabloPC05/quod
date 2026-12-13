@@ -21,6 +21,11 @@
       "adr": "020"
     },
     {
+      "article": "217.2.f)",
+      "summary": "Una indemnización por un cese motivado por el incumplimiento de las funciones de administrador no se clasifica como `SeveranceIndemnities`: el precepto exige que el cese «no estuviese motivado por el incumplimiento» y la enumeración congelada no tiene variante para la salvedad, así que el hecho se escribe en el contrato de la entrada `directors_remuneration` sin añadir variantes.",
+      "adr": "030"
+    },
+    {
       "article": "217.3",
       "summary": "La remuneración anual del conjunto de los administradores es la suma exacta de los importes legales en `money` que entrega el llamador: la ley no describe más operación que agregarlos, así que no hay producto ni división y el redondeo único no tiene nada que decidir.",
       "adr": "003"
@@ -32,13 +37,13 @@
     },
     {
       "article": "217.3",
-      "summary": "Se acota en `$0` el exceso sobre el máximo aprobado —magnitud no negativa por construcción— y no el total; `remuneration_within_approved_maximum` compara el total con el máximo en `money`, de modo que el importe exactamente igual al máximo sigue dentro del acuerdo.",
+      "summary": "Se acota en `$0` el exceso sobre el máximo aprobado —magnitud que publica un exceso y que, negativa, sería una contradicción en los términos— y no el total; `remuneration_within_approved_maximum` compara el total con el máximo en `money`, de modo que el importe exactamente igual al máximo sigue dentro del acuerdo.",
       "adr": "003"
     },
     {
       "article": "217.3",
-      "summary": "Una retribución devengada negativa es un dato fuera de dominio del llamador y se publica con su signo en `total_annual_remuneration`, sin recortarla a `$0`; el suelo recae solo sobre el exceso.",
-      "adr": "003"
+      "summary": "Una retribución devengada negativa es un dato fuera de dominio del llamador y se publica con su signo en `total_annual_remuneration`, sin recortarla a `$0`: es un sumando de la base y conserva su signo, y el suelo recae solo sobre el exceso.",
+      "adr": "030"
     },
     {
       "article": "217.4",
@@ -52,48 +57,56 @@
     },
     {
       "article": "249.3",
-      "summary": "Sin contrato aprobado previamente por el consejo no hay previsión contractual alguna y la retribución percibible por funciones ejecutivas es `$0`: la cuantía que el llamador declare en el contrato no se percibe porque el art. 249.3 exige la aprobación previa para su validez.",
-      "adr": "020"
+      "summary": "Sin contrato aprobado previamente por el consejo no hay «ese contrato» al que remite el art. 249.4 y no hay previsión contractual alguna, de modo que la retribución percibible por funciones ejecutivas es `$0`: la cuantía que el llamador declare en el contrato no se percibe.",
+      "adr": "030"
     },
     {
       "article": "249.4",
-      "summary": "Los dos requisitos del contrato son acumulativos: aprobación del consejo y detalle de «todos los conceptos» retributivos. Cumplidos los dos, lo percibible queda acotado por la cuantía prevista en el contrato mediante `Money.min` sobre dos importes legales, sin producto ni división.",
-      "adr": null
+      "summary": "La prohibición es por partidas, no por el total: «retribución alguna [...] cuyas cantidades o conceptos no estén previstos en ese contrato». Con contrato aprobado, lo percibible es lo devengado hasta la cuantía que el contrato prevé (`Money.min` de dos importes legales) y lo no contractual es el exceso; un concepto ausente no anula la parte que el contrato sí prevé. Corrige la lectura anterior, que publicaba `$0` con un concepto ausente.",
+      "adr": "030"
     },
     {
       "article": "249.4",
-      "summary": "`payable_executive_remuneration` y `non_contractual_remuneration` reparten la retribución devengada sin acotarlas por separado: la percibible conserva el signo del importe devengado y la no contractual es el resto, de modo que las dos salidas suman siempre lo devengado y ninguna partida se pierde ni se cuenta dos veces.",
+      "summary": "Las dos salidas reparten el devengado y suman siempre la retribución ejecutiva: `payable` conserva el signo de lo devengado y `non_contractual` es la resta exacta `executive_functions_remuneration - payable_executive_remuneration`. El suelo `$0` recae solo sobre el `internal non_contractual_amount`, que publica el mismo exceso acotado, de modo que ninguna de las dos salidas se acota por separado y un devengo negativo se publica tal cual.",
       "adr": "023"
-    }
-  ],
-  "open_doubts": [
+    },
     {
       "article": "249.4",
-      "summary": "Cuando el contrato no detalla todos los conceptos retributivos, el modelo declara no percibible la retribución ejecutiva entera, porque la interfaz congelada solo recibe un importe agregado y no permite aislar la parte que corresponde a los conceptos ausentes. La lectura alternativa —descontar solo el importe de los conceptos no previstos— exigiría una entrada más del llamador; si el Planner la quiere, es un cambio de la spec congelada, no del módulo.",
-      "severity": "media",
-      "needs_adr": false
+      "summary": "`all_concepts_provided_in_contract` es un hecho del llamador que califica el motivo de la parte no contractual y no altera el importe: la retribución del concepto ausente ya está fuera de `amount_provided_in_contract`, que es la cuantía que el contrato detalla para los conceptos que cubre. El *scope* no lo lee para publicar una cifra distinta, y el aviso de variable no usada del `typecheck` no se cablea a una salida.",
+      "adr": "030"
+    },
+    {
+      "article": "249.4",
+      "summary": "La conformidad del contrato con «la política de retribuciones aprobada, en su caso, por la junta general» es una precondición del llamador y no un importe ni un hecho que la interfaz congele: se documenta en el contrato de la entrada `amount_provided_in_contract` y no cambia ninguna cifra.",
+      "adr": "030"
     }
   ],
+  "open_doubts": [],
   "checks_run": [
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_director_remuneration.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 92
+      "duration_seconds": 89
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_director_remuneration.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 444
+      "duration_seconds": 299
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_director_remuneration.catala_en.md' (repetición sobre los bytes finales del módulo)",
+      "status": "ok",
+      "duration_seconds": 205
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_director_remuneration.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.6
+      "duration_seconds": 3
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 4
+      "duration_seconds": 6
     },
     {
       "command": "python3 scripts/check_contracts.py",
@@ -108,7 +121,7 @@
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-05 --role coder",
       "status": "ok",
-      "duration_seconds": 0.5
+      "duration_seconds": 1
     }
   ]
 }
