@@ -57,16 +57,22 @@
     },
     {
       "article": "Umbral $0 del backlog",
-      "summary": "El umbral $0 se prueba en la cuota a ingresar en $0.00 y en $0.01, y su lado inferior es el resultado negativo de la §1.5, que el mínimo deja en $0.00. Con el mínimo igual, un céntimo por debajo y un céntimo por encima del resultado (§2.3) queda fijado el comportamiento del suelo.",
+      "summary": "El umbral $0 se prueba en la cuota a ingresar en $0.00 y en $0.01, y su lado inferior en sus dos formas: el resultado de -$0.01 de la §1.6, que es exactamente el punto inferior de la frontera sobre la magnitud que se acota, y el resultado de -$10.00 de la §1.5, que fija que el mínimo no devuelve el céntimo ni los diez euros. Con el mínimo igual, un céntimo por debajo y un céntimo por encima del resultado (§2.3) queda fijado el comportamiento del suelo.",
       "adr": "003"
     },
     {
       "article": "Clases de entrada del ticket",
-      "summary": "negative_money se cubre con dos importes negativos literales: el resultado anual -$1,000.00 de IvaSimplifiedInstalmentPayments (§§7.9 y 7.10) y la aserción del resultado negativo -$10.00 de la §1.5. El ticket no declara zero_divisor, empty_and_singleton_list ni boundary_dates: el módulo no divide por ningún campo ni declara fechas, y el prorrateo entra ya como fracción del llamador.",
+      "summary": "negative_money se cubre con importes negativos literales en los dos scopes: el resultado anual -$1,000.00 de IvaSimplifiedInstalmentPayments (§§7.9 y 7.10, del que además se deriva un ingreso a cuenta de -$200.00 y una declaración final de -$400.00) y, en IvaSimplifiedAnnualSettlement, las aserciones del resultado -$10.00 de la §1.5 y -$0.01 de la §1.6, que es el punto inferior exacto de la frontera del umbral $0. El ticket no declara zero_divisor, empty_and_singleton_list ni boundary_dates: el módulo no divide por ningún campo ni declara fechas, y el prorrateo entra ya como fracción del llamador.",
       "adr": null
     }
   ],
   "open_doubts": [
+    {
+      "article": "RIVA 38.1, párrafo segundo, y salida settlement_result",
+      "summary": "La verificación ciega de mi fichero contra el módulo, en los tres backends, señala la aserción `settlement_result = -$10.00` de la §1.5 (`src/iva/tests/test_iva_simplified_settlement_oracle.catala_en.md:433`). No se adapta, porque el valor sale del texto y no de la implementación: el art. 123.uno.A) e) toma como base la cuota devengada del párrafo primero, de modo que 1.000,00 - (1.000,00 + 10,00) = -10,00, y el mínimo del RIVA 38.1, párrafo segundo, acota «las cuotas a ingresar», no el saldo del cálculo: el ADR 023 §2 sólo permite acotar donde la ley lo dice y el suelo del ADR 003 §4.1 alcanza a «toda deducción en cuota», que es una minoración de la cuota. La nota del propio backlog lo confirma («el resultado puede ser negativo antes del importe mínimo de RIVA 38.1, párrafo segundo»). Las §§1.1 a 1.4, que recorren la misma cadena A → B → C con resultado positivo, no aparecen entre los fallos: la aritmética del módulo coincide con la mía y lo único que diverge es el resultado negativo, lo que apunta a que la salida `settlement_result` se acota en $0.00. La metadata congelada declara a la vez la interna `settlement_result_before_the_minimum` y la salida `settlement_result` sin decir cuál de las dos es pre-mínimo, y esa ambigüedad de la spec —no la aritmética— es la que decide el caso: si la salida se acota, las §§1.5 y 1.6 valen $0.00 y la frontera $0 del umbral pierde su lado inferior. Necesita un ADR o una enmienda de la metadata antes de fusionar. Mientras no lo haya, `check_repo.py` informa esta duda como error de cierre, que es el efecto querido de `needs_adr`.",
+      "severity": "alta",
+      "needs_adr": true
+    },
     {
       "article": "123.uno.A), párrafo segundo, letras a) y c)",
       "summary": "Las notas de consumes del backlog describen input_vat_on_current_operations como si el llamador hubiera aplicado ya la exclusión de la letra a) y el prorrateo de la letra c), pero la catala-metadata congelada declara además input_vat_on_travel_hospitality_and_restaurants, activity_is_carried_out_in_determined_premises y effective_use_share_of_common_acquisitions como entradas propias. Las dos lecturas no pueden ser ciertas a la vez: si el llamador ya depuró, las tres entradas no tienen efecto legal. El fichero adopta la lectura de que el módulo aplica la regla a) restando TRV cuando el local es determinado y la regla c) multiplicando por SHA, y los casos de las §§3 y 4 fallarían si el módulo las ignorase mientras los de las §§1, 2, 5 y 6 (TRV = $0.00, SHA = 1.0) valdrían con las dos. Se cierra con una enmienda de la nota del backlog o de la interfaz, no con un ADR nuevo.",
@@ -133,9 +139,14 @@
       "duration_seconds": null
     },
     {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 115.9
+    },
+    {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 0.9
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-02 --role oracle",
@@ -143,14 +154,14 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py",
+      "command": "python3 scripts/collect_reports.py",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 3.9
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict",
-      "status": "ok",
-      "duration_seconds": null
+      "command": "python3 scripts/check_repo.py (falla solo por la duda de severidad alta con needs_adr de este ticket, que es un ERROR de cierre por diseño; sin ella el resto del informe es válido)",
+      "status": "fail",
+      "duration_seconds": 210.0
     }
   ]
 }

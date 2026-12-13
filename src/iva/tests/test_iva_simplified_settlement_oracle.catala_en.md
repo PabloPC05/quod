@@ -203,7 +203,12 @@ De ahí:
 - `settlement_result` = `M - (deducible_corriente + COM + dificil_justificacion) + (IC + RC + FAD) - FAI`,
   **antes** del importe mínimo y por tanto **puede ser negativo**: el umbral `$0` del backlog lo dice
   expresamente («el resultado puede ser negativo antes del importe mínimo de RIVA 38.1, párrafo
-  segundo») y el ADR 015 §4 explica que con `MIN` a `$0` el suelo no altera el resultado.
+  segundo») y el ADR 015 §4 explica que con `MIN` a `$0` el suelo no altera el resultado. El mínimo
+  del RIVA 38.1, párrafo segundo, alcanza a «las **cuotas a ingresar**», no al resultado del cálculo,
+  y el ADR 023 §2 sólo admite acotar donde la ley lo dice: el suelo del ADR 003 §4.1 cubre «toda
+  deducción **en cuota**», que es una minoración de la cuota, y no el saldo de la liquidación. Por
+  eso `settlement_result` conserva el signo y `amount_to_be_paid` es el único que se acota. Las §§1.5
+  y 1.6 lo fijan en `-$10.00` y en `-$0.01`.
 - `amount_to_be_paid` = `Money.max of MIN, (settlement_result)`; con `MIN` a `$0` la cuota a ingresar
   no puede ser negativa, y con `MIN` por encima del resultado la cuota es el mínimo.
 
@@ -242,7 +247,7 @@ neutra: multiplique el módulo por `SHA` o no lo multiplique, el resultado coinc
 las §§1, 2, 5 y 6 aíslan las letras A), B), C) y e) sin que la duda de la regla c) (§0.3) pueda
 contaminarlos, y el prorrateo se prueba aparte en la §4.
 
-## 0.3 Las dos lecturas que la spec congelada deja abiertas, y dónde pueden doler
+## 0.3 Las tres lecturas que la spec congelada deja abiertas, y dónde pueden doler
 
 Este fichero es ciego y no puede leer el módulo; lo que sí puede es dejar escrito qué lectura adopta
 para que un fallo sea atribuible. Las notas de `consumes` del backlog describen `CUR` como «las
@@ -259,8 +264,14 @@ en la que las cuatro entradas tienen efecto legal, y por eso:
   soportadas deducibles de las letras A) y C)». Un módulo que la publique como la sola letra A)
   fallará por una sola salida, con `settlement_result` y `amount_to_be_paid` correctos, y el hallazgo
   será de interfaz, no de aritmética.
+- la metadata congelada declara a la vez la interna `settlement_result_before_the_minimum` y la salida
+  `settlement_result`. Este fichero lee que la salida es esa misma magnitud **antes** del mínimo, de
+  modo que puede ser negativa (§1.5 y §1.6), y que sólo `amount_to_be_paid` se acota con el mínimo del
+  RIVA 38.1, párrafo segundo. La lectura contraria —acotar también la salida en `$0`— dejaría las §§1.5
+  y 1.6 en `$0.00` y contradiría la nota del propio backlog («el resultado puede ser negativo antes
+  del importe mínimo») y el ADR 023 §2; el hallazgo sería de acotación indebida, no de aritmética.
 
-Ambas quedan abiertas en el cierre JSON del ticket (`open_doubts`); no se resuelven aquí.
+Las tres quedan abiertas en el cierre JSON del ticket (`open_doubts`); no se resuelven aquí.
 
 ## 0.4 Los umbrales del ticket
 
@@ -408,7 +419,9 @@ Con `M = $1,000.00`, `CUR = $1,000.00` y el 1 por ciento (`$10.00`), el resultad
 devengada del párrafo primero y no sobre lo que queda después de las demás deducciones, así que el
 signo negativo es real: el resultado del régimen puede ser negativo y el mínimo de la Orden, aquí
 `$0.00`, lo deja en `$0.00` a ingresar. Es el caso que el umbral `$0` del backlog nombra.
-`deductible_input_vat = $1,000.00 + $10.00 = $1,010.00`.
+`deductible_input_vat = $1,000.00 + $10.00 = $1,010.00`. La acotación del mínimo opera sobre
+`amount_to_be_paid` y no sobre `settlement_result`: el saldo de la liquidación conserva su signo
+(ADR 023 §2) y sólo la cuota a ingresar se lleva a `$0.00`.
 
 ```catala
 #[test]
@@ -431,6 +444,39 @@ scope Test_Oracle_Iva_Simplified_Settlement_negative_result_zero_minimum:
   definition result.minimum_amount_fixed_by_the_minister equals $0.00
   assertion result.deductible_input_vat = $1,010.00
   assertion result.settlement_result = -$10.00
+  assertion result.amount_to_be_paid = $0.00
+```
+
+### 1.6 El lado inferior exacto de la frontera `$0`: un resultado de `-$0.01`
+
+`M = $1.00` y `CUR = $1.00`: el 1 por ciento de la cuota devengada es `$0.01`, la deducción total es
+`$1.00 + $0.01 = $1.01` y el resultado `$1.00 - $1.01 = -$0.01`, que es exactamente el punto inferior
+de la frontera del umbral (`$0.00 - 0.01`). Con el mínimo de la Orden a `$0.00` la cuota a ingresar es
+`$0.00` y no `-$0.01`: el mínimo no devuelve el céntimo al sujeto pasivo. Emparejado con la §2.1
+(`amount_to_be_paid = $0.00`) y la §2.2 (`$0.01`), cierra la frontera en sus tres literales, y es el
+segundo importe negativo literal de la clase `negative_money` en este `scope`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_zero:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_zero:
+  # Art. 123.uno.A) e) y RIVA 38.1, párrafo segundo: 1,00 - (1,00 + 0,01) = -0,01; el mínimo de
+  # 0,00 deja la cuota a ingresar en 0,00 y el resultado conserva el signo (ADR 023 §2).
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $1.00
+  definition result.input_vat_on_current_operations equals $1.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals 1.0
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $1.01
+  assertion result.settlement_result = -$0.01
   assertion result.amount_to_be_paid = $0.00
 ```
 
