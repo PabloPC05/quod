@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W4-LSC-02",
+  "role": "oracle",
+  "module": "Lsc_legal_reserve",
+  "thresholds_verified": [
+    "$0",
+    "10 %",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "LSC 274.1",
+      "summary": "El techo «veinte por ciento del capital social» es un importe legal y se calcula como un solo producto de money por 0.20, redondeado una vez al céntimo mitad al alza (ADR 003 §3.b y §3.d): $12,345.67 x 0,20 = 2.469,134 -> $2,469.13; $12,345.68 x 0,20 = 2.469,136 -> $2,469.14; $0.02 -> $0.00; $0.03 -> $0.01. Los cuatro redondeos se prueban en §2.1 del fichero.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 274.1",
+      "summary": "La dotación es min(0,10 x beneficio, techo - saldo) con suelo $0 (ADR 003 §4.1): el 10 % es un producto de money y «lo que falta» una resta exacta. Con capital $50,000.00 (techo $10,000.00) y saldo $4,000.00 (falta $6,000.00) los tres literales del 10 % son beneficio $59,999.90 -> dotación $5,999.99, $60,000.00 -> $6,000.00 y $60,000.10 -> $6,000.00, y con beneficio $1,000,000.00 manda el techo y dota $6,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 274.1",
+      "summary": "Un beneficio del ejercicio negativo no obliga a dotar: 10 % de -$1,000.00 = -$100.00 y la dotación se acota en $0.00, que es una minoración con suelo expreso en el propio precepto («se destinará … hasta que esta alcance»). El signo negativo del resultado se conserva en la cuenta del llamador, no en esta salida.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 274.1",
+      "summary": "Un saldo de reserva legal negativo conserva su signo (ADR 023 §2) y aumenta lo que falta para el techo: capital $50,000.00 y saldo -$500.00 dejan «lo que falta» en $10,500.00, de modo que dota el 10 % del beneficio ($10,000.00) y la reserva sigue por debajo del techo (-500,00 + 10.000,00 = 9.500,00).",
+      "adr": "023"
+    },
+    {
+      "article": "LSC 274.1 y 274.2",
+      "summary": "La frontera del 20 % se prueba con el saldo contra el techo en u-0.01, u y u+0.01 ($9,999.99, $10,000.00 y $10,000.01 sobre $10,000.00; $2,469.13 y $2,469.14 sobre el techo redondeado de $12,345.67). La igualdad entra: el art. 274.1 dice «hasta que esta alcance» y el 274.2 «mientras no supere», que la tabla del ADR 003 §1.1 modela con >= y <=.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 274.2",
+      "summary": "El déficit de otras reservas disponibles es max($0, pérdidas - disponibles): con $4,999.99 disponibles y $5,000.00 de pérdidas falta un céntimo y la reserva legal aporta exactamente $0.01; con $5,000.00 disponibles el art. 274.2 no habilita nada y el importe es $0.00. Unas reservas disponibles negativas conservan el signo (ADR 023 §2) y elevan el déficit: -$500.00 con $1,000.00 de pérdidas dejan $1,500.00.",
+      "adr": "023"
+    },
+    {
+      "article": "LSC 274.2",
+      "summary": "La cifra de reservas disponibles que la ley toma como referencia para compensar pérdidas es la propia cifra de pérdidas con su signo: available_reserves_required vale losses_to_be_offset tal cual. El art. 274.2 no contiene cláusula de no negatividad («no podrá ser negativo», «sin que pueda resultar negativa», «en todo caso será cero» no aparecen) y ADR 003 §4.1 solo manda acotar donde la ley lo dice, de modo que el signo se conserva y se ve (ADR 023 §2). Con -$1,000.00 de pérdidas la referencia es -$1,000.00, mientras que el déficit interno y el importe aplicable sí se acotan en $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 274.2",
+      "summary": "Dentro del límite, la reserva legal es el último recurso y se aplica solo al déficit que las otras reservas no cubren, sin pasar de su saldo: max($0, min(saldo, déficit)). Con saldo $2,000.00 y déficit $5,000.00 aporta $2,000.00; con déficit $3,000.00 aporta $3,000.00; con saldo $0.00 o negativo aporta $0.00.",
+      "adr": null
+    },
+    {
+      "article": "LSC 326",
+      "summary": "El importe requerido es el 10 % de la cifra ya reducida, en un solo producto de money: $100,000.00 -> $10,000.00; $12,345.67 -> 1.234,567 -> $1,234.57; $1,000,000.05 -> 100.000,005 -> $100,000.01; $0.05 -> 0,005 -> $0.01. La condición se cumple con el valor exacto («alcance» = igual o superior, ADR 003 §1.1), de modo que un saldo igual al requerido cumple y uno de un céntimo menos no.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 274 y 326",
+      "summary": "El ticket no declara zero_divisor, empty_and_singleton_list ni boundary_dates y este fichero no inventa entradas para ellas: la interfaz no divide por ninguna base, no recorre listas y no maneja fechas. Aun así queda capital social a $0.00 en §2.1, §3.2 y §4 como evidencia de campo de referencia a cero.",
+      "adr": null
+    },
+    {
+      "article": "LSC 274 y 326",
+      "summary": "La metadata congelada no declara ningún label ni ninguna excepción en los tres scopes, así que no hay cadena de excepciones que probar: las condiciones de los arts. 274.1, 274.2 y 326 se prueban por comportamiento y sin negaciones artificiales de otras entradas (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "LSC 274.1",
+      "summary": "El fichero tiene 51 escenarios #[test] repartidos en 21 del art. 274.1, 18 del art. 274.2 y 12 del art. 326, todos con la aritmética escrita al lado del valor esperado y deducidos del texto fijado. En el reintento se corrigió el único valor que el BOE no respaldaba: available_reserves_required con pérdidas de -$1,000.00, que había quedado acotado en $0.00 contra lo que manda ADR 003 §4.1.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LSC 274.1",
+      "summary": "La spec congelada publica legal_reserve_reaches_ceiling sin decir si mira el saldo de la reserva legal antes o después de la dotación del ejercicio. Las dos lecturas coinciden cuando el saldo ya está en el techo y cuando la dotación no lo cierra, pero discrepan justo en los casos del mínimo: con capital $50,000.00, saldo $0.00 y beneficio $100,000.00 la dotación es $10,000.00 y el saldo de después alcanza el techo (true) mientras el de antes no (false); lo mismo con saldo $9,999.99 y dotación $0.01, o $4,000.00 y $6,000.00. Este fichero no afirma el booleano en esos escenarios (§5.1 del fichero) y deja la tabla discriminante para que el Planner o un ADR fijen la lectura antes de fusionar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LSC 274.2",
+      "summary": "La spec congelada no dice qué importe publica legal_reserve_usable_for_losses cuando el saldo de la reserva legal ya supera el 20 % del capital, tramo en el que el precepto («mientras no supere el límite indicado») no gobierna y la reserva deja de estar atrapada. Caben al menos min(saldo, déficit), $0.00 y min(saldo, pérdidas): con capital $50,000.00, saldo $10,000.01, sin otras reservas y $5,000.00 de pérdidas darían $5,000.00, $0.00 y $5,000.00. Los escenarios de ese tramo afirman legal_reserve_within_ceiling = false y available_reserves_required, y no la salida en disputa (§5.2 del fichero).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LSC 274.2",
+      "summary": "available_reserves_required no distingue en la spec entre «las otras reservas disponibles que la ley exige» (la cifra de pérdidas con su signo, que es la lectura de este fichero) y «las que faltan» (max($0, pérdidas - disponibles), que ya tiene el interno available_reserves_shortfall). El fichero solo la afirma cuando las otras reservas son $0.00, donde la única diferencia que queda es el signo de unas pérdidas negativas, que ADR 003 §4.1 resuelve a favor de conservarlo; en el resto prueba el déficit por el importe aplicable de la reserva legal (§5.3 del fichero).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W4-LSC-02 --coder-branch wave-2c/W4-LSC-02/coder --oracle-branch wave-2c/W4-LSC-02/oracle --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
