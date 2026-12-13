@@ -8,12 +8,13 @@ texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-
 modifica sin pasar por el Planner.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `65ec7da7f855116fc9e7fb96d43a2c632dbb7488ba8c3080b2d79b9b6227541d`) al implementar el bloque `catala`.
+cambios** (huella `8b8093d0f1b3daaba81847eec5e0edeb55f20c4f7bb71b5c5fcde919599cfbb2`, recongelada
+por `docs/ADR/028-arbitraje-ss-pf-is.md` §4.1) al implementar el bloque `catala`.
 
 ## Fuentes fijadas
 
 - `sources/lirpf_35_2006/2026/BOE-A-2007-6820.md` (BOE-A-2007-6820, commit `d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d`) [RIRPF_439_2007]: artículos 75.2.a), 75.3.g) y 100.
-- `sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md` (BOE-A-2006-20764, commit `688dc2066620c95c604b1d2673bcc8e1b8c5386b`) [LIRPF_35_2006]: artículo 101.8 en su redacción vigente durante 2026.
+- `sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md` (entrada `LIRPF_35_2006_PRE2027_A` del `sources/MANIFEST.json`, `boe_id` BOE-A-2006-20764, commit `dd330ae0614f9cf0baed9f67923437b00efbd706`, SHA-256 `f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2`): artículo 101.8 en su redacción vigente durante 2026. Su texto es idéntico al del fichero principal de 2026, pero la instantánea tiene su propio id, su propio commit y su propio `boe_id` (ADR 028 §4.2).
 
 ## Real Decreto 439/2007 (RIRPF) — Artículo 75.2.a)
 
@@ -66,7 +67,10 @@ Contrato de las entradas del llamador:
 - `lease_consideration_excluding_vat`: base del art. 100, es decir la suma de **todos** los
   conceptos que se satisfagan al arrendador, excluido el Impuesto sobre el Valor Añadido. La
   depuración del IVA y la composición de la suma son del llamador; el módulo recibe la base ya
-  calculada y no reconstruye qué conceptos entran. Un importe negativo está fuera de dominio.
+  calculada y no reconstruye qué conceptos entran. Un importe negativo **conserva su signo**: el
+  art. 100 no contiene cláusula de no negatividad y el suelo `$0` de ADR 003 §4.1 solo alcanza a
+  las deducciones en cuota (ADR 028 §0.2 y §4.1). Un arrendador puede devolver conceptos
+  satisfechos de más, y la base negativa es la forma de declararlo.
 - `withholding_rate`: fracción en `[0, 1]` del art. 100 (19 por ciento = `0.19`), ya con la
   reducción del 60 por ciento de Ceuta y Melilla aplicada por W1-18 (7,6 por ciento = `0.076`).
 - `dwelling_leased_by_company_for_its_employees`: hecho del art. 75.3.g).1.º.
@@ -82,7 +86,9 @@ declaration scope PfUrbanLeaseWithholding:
   # Art. 100 RIRPF: la retención es el resultado de aplicar el porcentaje del 19 por ciento sobre
   # todos los conceptos que se satisfagan al arrendador, excluido el Impuesto sobre el Valor
   # Añadido. El porcentaje y su reducción del 60 por ciento en Ceuta y Melilla se consumen de
-  # Withholdings.FixedWithholdings (W1-18) y no se reconstruyen aquí.
+  # Withholdings.FixedWithholdings (W1-18) y no se reconstruyen aquí. El art. 100 no contiene
+  # cláusula de no negatividad: `withholding_base` es la suma de los conceptos satisfechos con
+  # su signo y no se acota en `$0` (ADR 003 §4.1 y ADR 023 §2; ADR 028 §0).
   input lease_consideration_excluding_vat content money
   input withholding_rate content decimal
   # Art. 75.3.g): supuestos en los que no existe obligación de practicar retención.
@@ -119,13 +125,13 @@ scope PfUrbanLeaseWithholding:
     or landlord_activity_under_group_861_with_non_zero_quota
 
   # Art. 100: la base es la suma de todos los conceptos que se satisfagan al arrendador, excluido
-  # el Impuesto sobre el Valor Añadido. El art. 100 no ordena acotar nada: es una excepción
-  # interpretativa, declarada como duda abierta en `docs/ticket_reports/W4-PF-02__coder.json`,
-  # porque una retención negativa no tiene encaje legal —no hay renta percibida sobre la que
-  # retener— y el signo negativo solo podría llegar de un dato fuera de dominio del llamador.
+  # el Impuesto sobre el Valor Añadido. El precepto es una sola frase y no acota nada, así que la
+  # base conserva su signo: una base negativa es un arrendador que ha devuelto conceptos
+  # satisfechos de más y el suelo `$0` de ADR 003 §4.1 no se extiende a las bases (ADR 028 §0.2 y
+  # §4.1). No es una tercera excepción interpretativa: el resultado negativo tiene encaje legal.
   label withholding_base_rule_art_100
   definition withholding_base equals
-    Money.max of (lease_consideration_excluding_vat, $0)
+    lease_consideration_excluding_vat
 
   # Art. 75.3.g): en los tres supuestos no existe obligación de practicar retención, luego tampoco
   # hay base de retención y el importe es cero. Se encadena como excepción única de la regla del

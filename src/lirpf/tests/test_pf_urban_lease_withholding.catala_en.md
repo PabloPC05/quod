@@ -208,7 +208,7 @@ scope Test_Pf_urban_lease_withholding_Three_Exclusions_At_Once:
   assertion result.withholding_amount = $0
 ```
 
-## Art. 100: base negativa fuera de dominio, acotada en `$0`
+## Art. 100: base negativa — el signo se conserva (ADR 028 §4.1)
 
 ```catala
 #[test]
@@ -221,7 +221,7 @@ scope Test_Pf_urban_lease_withholding_Negative_Consideration:
   definition result.dwelling_leased_by_company_for_its_employees equals false
   definition result.annual_rent_paid_by_tenant_to_same_landlord equals $12,000.00
   definition result.landlord_activity_under_group_861_with_non_zero_quota equals false
-  assertion result.withholding_base = $0
+  assertion result.withholding_base = -$1,234.56
   assertion result.retention_required = true
-  assertion result.withholding_amount = $0
+  assertion result.withholding_amount = -$234.57
 ```
