@@ -285,7 +285,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | 1 | 0 | 1 | — |
 | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | 2 | 0 | 1 | `Fiscal_math` |
 | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` | 2 | 0 | 1 | — |
-| `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` | 2 | 0 | 2 | — |
+| `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` | 2 | 0 | 2 | `Fiscal_types` |
 | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` | 2 | 0 | 2 | — |
 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | 6 | 0 | 2 | `Fiscal_types` |
 | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | 7 | 0 | 2 | `Fiscal_types` |
@@ -6031,7 +6031,7 @@ Dependencias: —
 
 ### `Iva_agriculture_compensation` — `src/iva/2026/iva_agriculture_compensation.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_types`
 
 #### Scopes
 
