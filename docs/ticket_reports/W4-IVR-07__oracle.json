@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W4-IVR-07",
+  "role": "oracle",
+  "module": "Iva_retail_surcharge_rate",
+  "thresholds_verified": [
+    "5,2 %",
+    "1,4 %",
+    "0,50 %",
+    "1,75 %",
+    "$0.00",
+    "$0.01",
+    "$0.09 / $0.10 / $0.11 (frontera del primer céntimo de cuota al 5,2 %)",
+    "$0.35 / $0.36 / $0.37 (frontera del primer céntimo de cuota al 1,4 %)",
+    "$0.99 / $1.00 / $1.01 (frontera del primer céntimo de cuota al 0,50 %, con el empate exacto en $1.00)",
+    "$0.28 / $0.29 / $0.30 (frontera del primer céntimo de cuota al 1,75 %)"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "161.1.º",
+      "summary": "«Con carácter general, el 5,2 por ciento»: el tipo es la fracción 0.052 y no se convierte a money (ADR 003 §3.e.2). Con base de $1,000.00 la cuota es 1.000,00 × 0,052 = 52,00 exactos; con $123.45, 123,45 × 0,052 = 6,4194 → $6.42. La frontera del primer céntimo de cuota está en la base de $0.10 (0,0052 → $0.01), con $0.09 por debajo (0,00468 → $0.00) y $0.11 por encima (0,00572 → $0.01).",
+      "adr": "003"
+    },
+    {
+      "article": "161.2.º",
+      "summary": "«… apartado uno de esta Ley, el 1,4 por ciento»: fracción 0.014. Con base de $1,000.00, 14,00 exactos; con $123.45, 123,45 × 0,014 = 1,7283 → $1.73. La frontera del primer céntimo está en $0.36 (0,00504 → $0.01), con $0.35 (0,0049 → $0.00) y $0.37 (0,00518 → $0.01). La clase nombra el apartado del art. 91, no el porcentaje del art. 91, y la decide el llamador (ADR 015 §6).",
+      "adr": "003"
+    },
+    {
+      "article": "161.3.º",
+      "summary": "«… apartado dos de esta Ley, el 0,50 por ciento»: fracción 0.005, exacta y sin redondeo previo. Con base de $1,000.00, 5,00 exactos; con $123.45, 123,45 × 0,005 = 0,61725 → $0.62. Es el único de los cuatro tipos cuyo primer céntimo de cuota cae en un empate exacto: $1.00 × 0,005 = 0,005, que la convención de la casa cierra alejándose de cero, mitad al alza (ADR 003 §3.d.1 y src/core/fiscal_types.catala_en.md §4.2) → $0.01, con $0.99 (0,00495 → $0.00) y $1.01 (0,00505 → $0.01) a los lados.",
+      "adr": "003"
+    },
+    {
+      "article": "161.4.º",
+      "summary": "«Labores del Tabaco, el 1,75 por ciento»: fracción 0.0175. Con base de $1,000.00, 17,50 exactos; con $123.45, 123,45 × 0,0175 = 2,160375 → $2.16. La frontera del primer céntimo está en $0.29 (0,005075 → $0.01), con $0.28 (0,0049 → $0.00) y $0.30 (0,00525 → $0.01).",
+      "adr": "003"
+    },
+    {
+      "article": "160 y 162",
+      "summary": "La cuota del recargo es un solo producto sobre la base del art. 160 —«la misma que resulte para el Impuesto sobre el Valor Añadido»— con un único redondeo al céntimo (ADR 003 §3.c.1 y §3.d.1); la base entra del llamador y el módulo no la reconstruye (ADR 015 §6). El art. 162 solo ordena liquidar e ingresar «conjuntamente con el Impuesto» y con «la mismas normas»: la cuota del IVA no se suma a la del recargo ni se recalcula aquí, y el calendario, el modelo y el plazo son del llamador, de modo que este fichero no aporta la evidencia boundary_dates porque ningún scope recibe una fecha.",
+      "adr": "003"
+    },
+    {
+      "article": "161 (fronteras de los cuatro tipos)",
+      "summary": "Los umbrales del ticket son los valores exactos que el art. 161 asigna a cada clase y la enumeración congelada es cerrada: no existe una clase «5,1 por ciento» ni «5,3 por ciento», así que el tipo no tiene frontera continua que probar en u-0.01 y u+0.01 y se aserta en su valor exacto (0.052, 0.014, 0.005 y 0.0175). La frontera continua de este ticket está en el céntimo de cuota que cada tipo produce sobre la base y se prueba con los tres literales de base por tipo, más $0.00 y $0.01 de base.",
+      "adr": null
+    },
+    {
+      "article": "160, 161 y 162 (signo de la cuota)",
+      "summary": "Ninguno de los tres preceptos contiene cláusula de no negatividad, y el suelo $0 del ADR 003 §4.1 está limitado por su propio texto a las deducciones en cuota, que minoran una cuota ya devengada; la cuota del recargo es una cuota repercutida al adquirente y no una deducción. Por tanto la base negativa de una rectificación conserva su signo (ADR 023 §2) y la cuota sale con el mismo signo: −$1,000.00 × 0,052 = −$52.00; −$123.45 × 0,014 = −1,7283 → −$1.73; −$1.00 × 0,005 = −0,005 → −$0.01 (mitad al alza en valor absoluto); −$0.10 × 0,052 = −0,0052 → −$0.01.",
+      "adr": "023"
+    },
+    {
+      "article": "161 (internal applicable_surcharge_rate)",
+      "summary": "El `internal` de la spec congelada no se puede asertar desde un test —Catala no lo expone fuera del scope—, así que su valor se comprueba de forma indirecta por el tipo publicado en `IvaRetailSurchargeRate` y por la cuota de `IvaRetailSurchargeAmount`: los treinta y tres casos de la tabla de tipos y de la tabla de cuotas solo cuadran con la fracción correcta en cada clase.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "161.4.º frente a 161.2.º y 161.3.º",
+      "summary": "El art. 161.4.º da el 1,75 por ciento a «las entregas de bienes objeto del Impuesto Especial sobre las Labores del Tabaco» sin decir que prevalezca sobre los apartados 2.º y 3.º, y el precepto no contiene ningún `label`/`exception`: una entrega de labores del tabaco que además cayera en el apartado uno o en el dos del art. 91 podría reclamar dos tipos. El módulo no lo resuelve porque la clase entra del llamador (ADR 015 §6), y este fichero no prueba esa concurrencia. Falta que el Planner fije, en la nota del `consumes`, que el 4.º es lex specialis sobre los dos anteriores o que el llamador debe declararlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "161.3.º (empate de medio céntimo)",
+      "summary": "El 0,50 por ciento es el único tipo con un empate exacto en el primer céntimo de cuota ($1.00 × 0,005 = 0,005) y el BOE no dice cómo se resuelve: lo cierra la convención del ADR 003 §3.d.1 con el redondeo nativo de money (mitad al alza, src/core/fiscal_types.catala_en.md §4.2), que es la lectura que aserta este fichero ($0.01). Si el módulo calcula la cadena en decimal y convierte, la aserción solo pasa si la conversión redondea mitad al alza; la auditoría streaming debe cruzarlo con el caso `Test_IvaRetailSurchargeAmount_Article_91_Two_Threshold_Tie` antes de fusionar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "161.1.º (entregas del art. 91.cuatro)",
+      "summary": "El art. 161 solo tiene apartado propio para los apartados uno y dos del art. 91, de modo que una entrega de bienes a la que resulte aplicable el tipo del 0 por ciento del art. 91.cuatro (donativos) solo puede recibir el 5,2 por ciento «con carácter general». La enumeración congelada no distingue esa clase y tampoco la excluye: la lectura de este fichero es que el llamador pasa `General` y el módulo devuelve 0.052, sin excepción. Queda como duda documental para el cierre: si el Planner quiere una clase propia para el art. 91.cuatro, hay que recongelar la metadata.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "91, apartados uno y dos (texto fijado del ticket)",
+      "summary": "El extracto fijado del art. 91 son solo el encabezamiento y una nota de consolidación (:3721-3723): no incluyen el cuerpo de los apartados uno y dos con sus porcentajes y sus listas de bienes. Este fichero no necesita esos porcentajes —al recargo le basta la fracción del art. 161—, pero el módulo tampoco puede verificar qué bienes están en cada apartado, cosa que el ADR 015 §6 atribuye al núcleo del Impuesto con `from: null` y `status: \"pending\"`. Mientras ese módulo no exista, la clase entra como dato del llamador y la frontera «qué bienes» queda sin probar en este ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "sonda de compilación: el mismo typecheck con un aserto imposible inyectado al final del fichero (result.campo_que_no_existe), que falló en la línea inyectada y confirmó que clerk compila este fichero y resuelve los dos scopes del módulo; el aserto se retiró y el typecheck volvió a verde",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-07 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
