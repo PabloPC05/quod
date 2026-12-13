@@ -1,0 +1,151 @@
+{
+  "ticket_id": "W4-IS-04",
+  "role": "auditor",
+  "module": "Lis_related_party_transactions",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "$250,000.00",
+    "$45,000,000.00",
+    "30 por ciento",
+    "75 por ciento",
+    "1,5 veces",
+    "5 veces"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "16.1",
+      "summary": "El límite aplicable es el mayor del 30 por ciento del beneficio operativo y del millón de euros, no su suma («En todo caso, serán deducibles gastos financieros netos del período impositivo por importe de 1 millón de euros»). El módulo lo resuelve con `Money.max of thirty_percent_limit, million_euro_limit` y ambos ficheros de test prueban las tres literales de cada techo ($2,999,999.99 / $3,000,000.00 / $3,000,000.01 frente al 30 por ciento de $10,000,000.00, y $999,999.99 / $1,000,000.00 / $1,000,000.01 frente al millón).",
+      "adr": "011 §4"
+    },
+    {
+      "article": "16.2",
+      "summary": "El remanente que se adiciona al límite de los cinco años siguientes es `Money.max of $0, (applicable_financial_expense_limit - net_financial_expenses)`: cero cuando los gastos alcanzan el límite, como exige «En el caso de que los gastos financieros netos del período impositivo no alcanzaran el límite establecido en el apartado 1».",
+      "adr": null
+    },
+    {
+      "article": "16.4",
+      "summary": "El prorrateo del millón por la duración del período usa 365 días como denominador y solo cuando el período es inferior a ese año; se prueba en 1, 100, 182, 364, 365 y 366 días, con el corte exacto en 365 ($997,260.27 para 364 y el millón íntegro para 365 y 366).",
+      "adr": "011 §7"
+    },
+    {
+      "article": "16.5",
+      "summary": "El límite adicional del 30 por ciento sobre el beneficio operativo de la entidad adquirente no se reconstruye, así que el booleano `acquisition_debt_at_most_70_percent_of_price` no altera ningún importe; el módulo lo declara como hecho del llamador y los dos valores del hecho están probados. Catala emite por ello el aviso «Unused variable: acquisition_debt_at_most_70_percent_of_price does not contribute to computing any of scope LisNetFinancialExpensesDeduction outputs» (src/lis/2026/lis_related_party_transactions.catala_en.md:442), que es la consecuencia prevista de esa congelación y no un defecto del Coder.",
+      "adr": "011 §10"
+    },
+    {
+      "article": "16.6",
+      "summary": "Las dos excepciones a la limitación —«entidades de crédito y aseguradoras» y «el período impositivo en que se produzca la extinción de la entidad»— se modelan con `label`/`exception` encadenando la segunda sobre la primera, y el remanente del art. 16.2 se anula con la misma estructura; no hay ninguna condición negativa que silencie un `Conflict` (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "16.1, párrafo segundo",
+      "summary": "`net_financial_expenses` entra ya depurada de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis: el módulo no los vuelve a restar y el contrato está escrito junto al campo, de modo que no hay doble minoración del mismo importe.",
+      "adr": "025 §1.7"
+    },
+    {
+      "article": "17.5",
+      "summary": "«la entidad transmitente integrará en su base imponible la diferencia entre el valor de mercado de los elementos transmitidos y su valor fiscal»: la salida conserva el signo y no lleva suelo `$0`, frente al art. 17.6, que integra «el exceso». Los dos ficheros prueban $-0.01 y -$20,000.00 y el contraste con el 17.6.",
+      "adr": "025 §1.6"
+    },
+    {
+      "article": "17.6 y 17.10",
+      "summary": "El `scope` integra «el exceso del valor de mercado de los elementos recibidos sobre el valor fiscal de la participación» con suelo `$0` y aplica el art. 17.10 como excepción encadenada con `label`/`exception`, devolviendo `$0.00`. La condición negativa de src/lis/2026/lis_related_party_transactions.catala_en.md:629 es literal del precepto —«La reducción de capital cuya finalidad sea diferente a la devolución de aportaciones no determinará para los socios rentas, positivas o negativas»— y no un atajo: la definición base no lleva condición, así que no hay `Conflict` que silenciar.",
+      "adr": "025 §1.4"
+    },
+    {
+      "article": "18.3",
+      "summary": "Las dos salidas recogen las dos preguntas del precepto y sus tres estados: `specific_documentation_required` es la exigibilidad de «la documentación específica» del párrafo primero y vale verdadero también con el contenido simplificado; solo el párrafo cuarto («La documentación específica no será exigible») la declara falsa. El corte de los 45 millones es estricto («sea inferior a 45 millones de euros») y el de los 250.000 no lo es («no supere los 250.000 euros»): los dos tienen sus tres literales en ambos ficheros ($44,999,999.99 / $45,000,000.00 / $45,000,000.01 y $249,999.99 / $250,000.00 / $250,000.01).",
+      "adr": "025 §1.1"
+    },
+    {
+      "article": "18.6",
+      "summary": "Los tres requisitos cuantitativos se publican con la estrictez del texto: «más del 75 por ciento» (> 75 %), «no sea inferior al 75 por ciento» (>= 75 %) y «no sea inferior a 1,5 veces el salario medio» / «no podrá ser inferior a 5 veces el Indicador Público de Renta de Efectos Múltiples» (>= del mínimo, con el mínimo por un solo producto sobre `money`). El 75 % exacto da falso por la letra a) y verdadero por la letra b), y 1,5 × $30,000.01 = $45,000.02 prueba el redondeo mitad al alza. Los dos requisitos cualitativos entran como precondiciones del llamador y el `scope` se invoca socio a socio.",
+      "adr": "025 §1.3"
+    },
+    {
+      "article": "18.11",
+      "summary": "El convenio de signo es `agreed_value - market_value`, positiva «a favor del socio o partícipe» y negativa «a favor de la entidad»; el porcentaje de participación se acota en `[0, 1]` con `Decimal.min`/`Decimal.max` y se prueba en 0 %, 25 %, 50 %, 100 %, 150 % y -10 %. `own_funds_remuneration_amount` es la diferencia a favor del socio entera, porque la letra a) califica los dos incisos como «retribución de fondos propios» para la entidad.",
+      "adr": "025 §1.5"
+    },
+    {
+      "article": "41 LIRPF",
+      "summary": "La remisión se lee por su contenido y no por su número, y el párrafo es literal: el del módulo (src/lis/2026/lis_related_party_transactions.catala_en.md:414) es idéntico byte a byte al de sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1692.",
+      "adr": "011 §6"
+    },
+    {
+      "article": "16.1 a 18.11",
+      "summary": "Redondeo único (ADR 003 §3.d): los `internal` del módulo son un producto legal único (`thirty_percent_limit`, `minimum_remuneration_per_partner`) o una sola conversión a `money` de una cadena en `decimal` (`million_euro_limit`, `$1.00 * (1000000.0 * dias / 365.0)`), y no hay ningún `internal … content money` entre dos operaciones. Los cuatro suelos `$0` que el texto pide están puestos (arts. 16.1, 16.2, 17.6 y 18.11) y no se pone el que el texto no pide (art. 17.5).",
+      "adr": "003 §3.d y §4.1"
+    },
+    {
+      "article": "18.2, 18.3.1.º y 16.1 (25 % y 5 %)",
+      "summary": "Los umbrales del 25 por ciento («la participación deberá ser igual o superior al 25 por ciento», art. 18.2, y el del art. 18.3, párrafo tercero, 1.º) y del 5 por ciento («el porcentaje de participación, directo o indirecto, sea al menos el 5 por ciento», art. 16.1) son hechos del llamador que la interfaz congelada no recibe —el 25 por ciento entra ya calificado en `objective_estimation_related_party_transaction` y el 5 por ciento dentro de `operating_profit`—, así que no tienen las tres literales y no pueden tenerlas sin una recongelación del Planner; el mismo motivo vale para el 70 por ciento del art. 16.5, que entra como booleano y cuyos dos valores sí están probados.",
+      "adr": "011 §9 y §10"
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata``` del módulo es idéntico al `catala_metadata` de docs/wave4_backlog/sociedades.json (huella 206f9c2e7775b169aa21dc5a3f3f6f6ef26867c5d875da6c1deabf669ac43324) salvo el salto de línea con que cierra la valla; ningún `input`, `internal`, `output` ni sub-scope cambia de nombre, tipo o número, y los doce `produces` del ticket están declarados.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los 127 casos de los dos ficheros llevan el atributo exacto `#[test]` (62 del Coder y 65 del Oracle) y `clerk test --backend interpret` los ejecuta todos: 127 pasados, 0 fallidos. Las más de cien aserciones coinciden con el modelo que deduje del BOE y de ADR 003 (máximo de los dos límites, 365 días, mitad al alza al céntimo, tres estados del art. 18.3, cortes estrictos y no estrictos del 18.6, convenio de signo del 18.11), sin ejecutar el módulo para calcularlas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.11.a) y b)",
+      "summary": "El reparto de la diferencia se calcula con dos productos independientes sobre `money` (src/lis/2026/lis_related_party_transactions.catala_en.md:725-727, 732-734 y 741-743), de modo que «la parte de la misma que se corresponda con el porcentaje de participación en la entidad» y «la parte de la diferencia que no se corresponda con aquel porcentaje» pueden sumar un céntimo más que la diferencia cuando los dos tramos llevan fracción de céntimo: con una diferencia de $0.03 y un 25 por ciento, `partner_profit_distribution_amount` da $0.01 y `partner_income_amount` da $0.03*0.75 = $0.02, y los dos tramos suman $0.03; pero con $0.03 al 50 por ciento los dos valen $0.015, se redondean a $0.02 y suman $0.04. Ningún caso de los dos ficheros lo distingue (con $0.01 al 25 por ciento el producto y la resta coinciden en $0.01), y el comentario de src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md:1418 afirma que «el resto se obtiene por sustracción, no por un segundo producto», que no es lo que hace el módulo. La corrección es mecánica —obtener el resto como la diferencia menos el tramo proporcional ya redondeado, como hace `Lis_non_deductible_expenses` (W4-IS-03) con su parte no deducible— y no cambia ninguna cifra que el BOE fije, porque el precepto parte «la diferencia» en dos partes complementarias sin decir cuál absorbe el redondeo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "17.6 y 17.7 (comentario congelado)",
+      "summary": "La recongelación que manda docs/ADR/025 §Consecuencias 1 no está aplicada: docs/wave4_backlog/sociedades.json:760 sigue con la huella 206f9c2e7775b169aa21dc5a3f3f6f6ef26867c5d875da6c1deabf669ac43324 y la unión de `planner_freeze` con 64dcccf7…, mientras que src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md:9 cita la huella nueva 637171cfdf9377887f937089e8e6e33fcf9c1218c124d8112bcfe3ef5b60a0d4, que no aparece en ningún fichero congelado del repositorio. Por eso el comentario congelado del `scope` en src/lis/2026/lis_related_party_transactions.catala_en.md:457 sigue prometiendo «Art. 17.6, 17.7 y 17.10: reducción de capital, prima de emisión y distribución de beneficios» aunque ni el art. 17.7 («En la distribución de beneficios se integrará en la base imponible de los socios el valor de mercado de los elementos recibidos») ni la prima de emisión del párrafo segundo se calculan, contra lo que pide ADR 025 §1.4 («El comentario de la `catala-metadata` se corrige para no prometer lo que el `scope` no calcula»). No cambia ninguna cifra y el Coder no podía corregirla —el bloque debe seguir igual al fragmento del Planner mientras la recongelación no llegue—, así que es la integración del ADR 025 la que falta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_related_party_transactions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.87
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.94
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.75
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 388.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role auditor --base 82a3ce7b8ad071159ef9045424573f36f41f5442",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.51
+    }
+  ]
+}
