@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W6-SAN-06",
+  "role": "coder",
+  "module": "Lgt_penalty_norm_conflict",
+  "thresholds_verified": [
+    "$0.00",
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "206 bis.1 y 206 bis.2",
+      "summary": "El tipo se publica como la conjunción de las tres piezas —la regularización por la vía del art. 15 y los dos requisitos del apartado 2, que el precepto impone «exclusivamente»— en el `internal regularisation_requirements_met`; los dos hechos del apartado 2 entran del llamador por separado y con su cita, sin que el módulo los deduzca.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.3",
+      "summary": "`infringement_class` se publica con el constructor `Serious` de `Lgt_penalty_common_rules.LgtInfringementClass`, la enumeración única de la oleada: el precepto califica la infracción como grave sin excepciones ni umbrales y el módulo no la reescribe.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.1 y 206 bis.4",
+      "summary": "La base de la sanción es la cuantía que nombra la letra concurrente del apartado 1 —«la cuantía no ingresada», «la cantidad devuelta indebidamente», «la cantidad indebidamente solicitada» o «el importe de las cantidades improcedentemente determinadas o acreditadas»—, sin prorrateo ni suma: llega ya cuantificada en `money` y el módulo no la vuelve a redondear (ADR 003 §3.d y notas de redondeo del ticket).",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.1 y 206 bis.2",
+      "summary": "Sin la conjunción del tipo no hay infracción ni cuantía que sancionar, y `sanction_base` vale `$0`. La regla general vale `$0` y la excepción entra con el hecho positivo `regularisation_requirements_met`, nunca con una condición negativa que silencie un `Conflict` (AGENTS.md §1.2): así el módulo no publica una sanción cuando el texto no la tipifica.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "Los cuatro porcentajes se publican como fracciones `decimal` —50 por ciento en las letras a) y b), 15 por ciento en la c) y, en la d), 15 por ciento si las partidas son de base imponible y 50 por ciento si son de cuota o créditos tributarios aparentes— y el importe de la multa lo obtiene el consumidor con un único producto `money * decimal`. El módulo no multiplica: dos operaciones encadenadas sobre `money` redondearían dos veces (ADR 003 §3.c.1, §3.d y §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.4.d)",
+      "summary": "La distinción entre las dos ramas de la letra d) entra por el booleano `improper_items_relate_to_taxable_base` y no por la enumeración de partidas del art. 195: importar un módulo de la propia tanda está prohibido (`docs/CATALA_1X_SPEC.md` §7) y duplicar la enumeración rompería AGENTS.md §1.3.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.4",
+      "summary": "`penalty_percentage` no se sustituye por `0.0` cuando el tipo no concurre: la fracción es un dato de la letra y no del caso, y publicar `0.0` afirmaría un porcentaje que el precepto no fija. La no existencia de la infracción la publica `sanction_base`, que vale `$0`, y el importe de la multa sale `$0` con el producto del consumidor. La frontera de los dos umbrales del ticket (15 % y 50 %) se prueba, en consecuencia, en la magnitud en la que el texto la fija: la fracción exacta y el importe de la multa en `$14.99`, `$15.00` y `$15.01`.",
+      "adr": "003"
+    },
+    {
+      "article": "206 bis.5",
+      "summary": "La incompatibilidad con las sanciones de los arts. 191, 193, 194 y 195 se publica como booleano constante: el precepto no admite acumulación. El art. 192 no se nombra y el módulo no lo añade, porque el art. 14 prohíbe la analogía para extender el ámbito de los preceptos.",
+      "adr": null
+    },
+    {
+      "article": "206 bis.6",
+      "summary": "`article_188_reductions_apply` publica que la reducción del art. 188 procede y no la cuantifica: el cálculo es de `W6-SAN-07` y el módulo no duplica un porcentaje ajeno.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.1 y 206 bis.4",
+      "summary": "Un `amount` negativo se conserva con su signo en `sanction_base`: no es una deducción en cuota ni un sumando de una base, y el precepto no fija suelo para la cuantía que nombra, así que ADR 003 §4.1 no manda recortarla y ADR 023 §2 manda conservar el signo de una base negativa. El dato fuera de dominio queda a la vista en lugar de desaparecer.",
+      "adr": "023"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "206 bis.3 y 206 bis.2",
+      "summary": "La `catala-metadata` congelada publica `infringement_class` con la enumeración `LgtInfringementClass`, que solo tiene los constructores `Minor`, `Serious` y `VerySerious`: no hay valor que publicar cuando la conjunción del tipo del apartado 2 no concurre. El módulo publica `Serious` constante —el apartado 3 no admite otra clase— y deja que la no existencia de la infracción la publiquen `sanction_base` (`$0`) y el producto del consumidor. Si el Integrador necesita una salida booleana de existencia, hace falta recongelar la spec con un `output infringement_exists content boolean`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "206 bis.2",
+      "summary": "La nota del Planner dice que `regularisation_requirements_met` es `internal` para que «la salida publicada sea una sola», y este módulo la usa como condición de la excepción de `sanction_base`: es la lectura que impide publicar una sanción sin tipo. La lectura alternativa —conjunción meramente informativa, con la base siempre igual a `amount`— daría el mismo resultado en todo caso en que el tipo concurra y solo difiere cuando no concurre, que es justo el supuesto que el texto excluye («exclusivamente cuando»).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 102.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.28
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.73
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
