@@ -48,9 +48,17 @@ def build_command() -> str:
 
 
 def bootstrap() -> None:
-    """Deja `lirpf_2026`, `ccaa_2026` y el runtime importables. Idempotente."""
+    """Deja importables el runtime y todos los paquetes de `clerk build`. Idempotente.
+
+    Además de `lirpf_2026` y `ccaa_2026`, cada `[[target]]` estatal de `clerk.toml`
+    (`lis_2026`, `iva_2026`, `isd_2026`…) genera su propio paquete con el mismo
+    `from . import Stdlib_en`; sin registrarlos, su fuzzing no llega ni a importar.
+    """
     _register(PACKAGE)
     _register(CCAA_PACKAGE)
+    for path in sorted(TARGET_DIR.iterdir()) if TARGET_DIR.is_dir() else ():
+        if path.name != "libcatala" and (path / "__init__.py").is_file():
+            _register(path.name)
 
 
 def _register(package: str) -> None:
