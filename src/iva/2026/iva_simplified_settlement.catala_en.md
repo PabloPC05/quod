@@ -54,9 +54,12 @@ puede reordenar en una suma de deducciones.
   llamador: este `scope` liquida el año natural, no el trimestre.
 - **c) Prorrateo de las adquisiciones comunes.** Cuando los bienes o servicios se utilizan en común en
   varias actividades del régimen, la cuota a deducir se prorratea «en función de su utilización efectiva»;
-  si el prorrateo no es posible, se imputan por partes iguales. La fracción llega como `decimal` y se acota
-  en `[0, 1]` antes de multiplicar (ADR 003 §3.e.2), porque una fracción de utilización fuera de ese
-  intervalo no es una fracción legal.
+  si el prorrateo no es posible, se imputan por partes iguales. El objeto del prorrateo es la adquisición
+  común, no el total de las cuotas corrientes, así que la fracción multiplica solo a
+  `input_vat_on_common_acquisitions`, mientras que `input_vat_on_current_operations` son las operaciones
+  corrientes afectadas únicamente a esta actividad y no se prorratean: las dos bolsas son disjuntas (ADR 027
+  §4.2). La fracción llega como `decimal` y se acota en `[0, 1]` antes de multiplicar (ADR 003 §3.e.2),
+  porque una fracción de utilización fuera de ese intervalo no es una fracción legal.
 - **d) Compensaciones agrícolas.** Las del art. 130 satisfechas a empresarios acogidos al régimen especial
   de la agricultura, ganadería y pesca se deducen con su propio sumando.
 - **e) Cuotas de difícil justificación.** El 1 por ciento de la cuota devengada del párrafo primero —IVA y
@@ -76,11 +79,12 @@ porque es la única magnitud del módulo que combina una resta con un producto (
 
 ## Suelos
 
-El suelo de `$0` se aplica a cada sumando de la deducción por separado y al total (ADR 003 §4.1), a la
-cuota a ingresar —que «puede resultar nula» cuando el resultado es negativo y la Orden no fija mínimo— y
-no al resultado antes del mínimo, que conserva su signo para que el llamador vea la magnitud real. El
-resultado de la declaración final del art. 39 RIVA y el ingreso a cuenta conservan su signo: la ley no los
-acota y un resultado negativo no es un error de cálculo (ADR 003 §4.1).
+El suelo de `$0` se aplica a cada sumando de la deducción por separado y al total (ADR 003 §4.1), también
+al sumando de la letra C), que es una deducción en cuota (ADR 023 §2 y ADR 027 §4.2), a la cuota a ingresar
+—que «puede resultar nula» cuando el resultado es negativo y la Orden no fija mínimo— y no al resultado
+antes del mínimo, que conserva su signo para que el llamador vea la magnitud real. El resultado de la
+declaración final del art. 39 RIVA y el ingreso a cuenta conservan su signo: la ley no los acota y un
+resultado negativo no es un error de cálculo (ADR 003 §4.1).
 
 ## Ley 37/1992, artículo 123 (régimen simplificado)
 
@@ -210,8 +214,13 @@ La Orden ministerial de la RIVA 42 no está en `sources/`: el módulo recibe sus
 ```catala-metadata
 declaration scope IvaSimplifiedAnnualSettlement:
   # Art. 123.uno y RIVA 38: cuota anual del régimen simplificado por índices y módulos.
+  # Art. 123.uno.A) c): el prorrateo alcanza solo a las adquisiciones comunes
+  # (`input_vat_on_common_acquisitions`); `input_vat_on_current_operations` son las
+  # operaciones corrientes no comunes, afectadas solo a esta actividad. Letra C): el sumando
+  # de activos fijos es una deducción en cuota y lleva su propio suelo `$0` (ADR 027 §4).
   input accrued_vat_and_retail_surcharge_from_modules content money
   input input_vat_on_current_operations content money
+  input input_vat_on_common_acquisitions content money
   input input_vat_on_travel_hospitality_and_restaurants content money
   input activity_is_carried_out_in_determined_premises content boolean
   input input_vat_on_agricultural_compensations_paid content money
@@ -246,11 +255,18 @@ scope IvaSimplifiedAnnualSettlement:
   #    ejercicio (art. 123.uno.A), párrafo primero, y RIVA 38.1 y 42), ya calculado por el
   #    llamador y redondeado al céntimo.
   # -- input_vat_on_current_operations: cuotas soportadas o satisfechas por operaciones
-  #    corrientes afectadas a la actividad (párrafo segundo), con las cuotas de la letra a)
-  #    incluidas cuando las haya.
-  # -- input_vat_on_travel_hospitality_and_restaurants: parte de ese importe que son cuotas por
-  #    servicios de desplazamiento o viajes, hostelería y restauración (letra a)); $0 si no las
-  #    hay o la actividad no se desarrolla en local determinado.
+  #    corrientes afectadas a esta actividad y no utilizadas en común en otras actividades del
+  #    régimen (párrafo segundo), con las cuotas de la letra a) incluidas cuando las haya. No
+  #    trae el prorrateo de la letra c): ese lo calcula el módulo sobre la otra bolsa (ADR 027
+  #    §4.2).
+  # -- input_vat_on_common_acquisitions: cuotas soportadas o satisfechas por las adquisiciones o
+  #    importaciones de bienes y servicios utilizadas en común en varias actividades por las que
+  #    el sujeto está acogido al régimen (letra c)); es la magnitud que la letra c) prorratea y
+  #    es disjunta de `input_vat_on_current_operations`, así que una cuota no va en las dos
+  #    bolsas. El llamador no incluye aquí las cuotas de la letra a) (ADR 027 §4.2).
+  # -- input_vat_on_travel_hospitality_and_restaurants: parte de `input_vat_on_current_operations`
+  #    que son cuotas por servicios de desplazamiento o viajes, hostelería y restauración (letra
+  #    a)); $0 si no las hay o la actividad no se desarrolla en local determinado.
   # -- activity_is_carried_out_in_determined_premises: el supuesto de hecho de la letra a), que
   #    la actividad se desarrolle en local determinado.
   # -- input_vat_on_agricultural_compensations_paid: compensaciones agrícolas del art. 130
@@ -266,7 +282,9 @@ scope IvaSimplifiedAnnualSettlement:
   # -- vat_on_fixed_asset_disposals: cuotas devengadas por entregas de activos fijos materiales y
   #    transmisiones de activos fijos inmateriales (letra B) 3.º).
   # -- input_vat_on_fixed_assets: cuotas soportadas o satisfechas por adquisición o importación
-  #    de activos fijos deducibles en el año (letra C) y RIVA 38.2).
+  #    de activos fijos deducibles en el año (letra C) y RIVA 38.2). Es una deducción en cuota:
+  #    su sumando se acota en $0 y un importe negativo no puede aumentar la cuota a ingresar
+  #    (ADR 003 §4.1, ADR 023 §2 y ADR 027 §4.2).
   # -- minimum_amount_fixed_by_the_minister: importe mínimo de las cuotas a ingresar de la
   #    actividad (RIVA 38.1, párrafo segundo); $0 si la Orden del ejercicio no fija mínimo.
 
@@ -285,16 +303,23 @@ scope IvaSimplifiedAnnualSettlement:
   # efectiva —la fracción se acota en [0, 1] antes de multiplicar, ADR 003 §3.e.2—, la
   # letra d) añade las compensaciones agrícolas satisfechas y la letra e) el 1 por
   # ciento de difícil justificación. Cada sumando y el total llevan su suelo de $0
-  # (ADR 003 §4.1); el prorrateo es un solo producto `money * decimal`.
+  # (ADR 003 §4.1); el prorrateo es un solo producto `money * decimal` y alcanza solo a
+  # `input_vat_on_common_acquisitions`, no al total de las cuotas corrientes (ADR 027
+  # §4.2).
   label deductible_input_vat_on_current_operations_rule_art_123_1_a
   definition deductible_input_vat_on_current_operations equals
     let effective_use_share equals
       Decimal.max of 0.0, (Decimal.min of effective_use_share_of_common_acquisitions, 1.0) in
-    let prorated_current_operations equals
-      Money.max of $0, (input_vat_on_current_operations * effective_use_share) in
+    let non_common_input_vat equals
+      Money.max of $0, input_vat_on_current_operations in
+    let prorated_common_input_vat equals
+      Money.max of $0, (input_vat_on_common_acquisitions * effective_use_share) in
+    let agricultural_compensations_input_vat equals
+      Money.max of $0, input_vat_on_agricultural_compensations_paid in
     Money.max of $0,
-      (prorated_current_operations
-        + Money.max of $0, input_vat_on_agricultural_compensations_paid
+      (non_common_input_vat
+        + prorated_common_input_vat
+        + agricultural_compensations_input_vat
         + hard_to_justify_input_vat)
 
   # Art. 123.uno.A), letra a): «No serán deducibles las cuotas soportadas por los
@@ -302,9 +327,11 @@ scope IvaSimplifiedAnnualSettlement:
   # empresarios o profesionales que desarrollen su actividad en local determinado». El
   # supuesto de hecho es que la actividad se desarrolle en local determinado —cualquier
   # edificación, excluidos almacenes, aparcamientos o depósitos cerrados al público—, y
-  # entonces esas cuotas salen de la base de la deducción; las demás reglas de la letra
-  # A) siguen aplicándose igual. Es una excepción legal con `label` y `exception`, sin
-  # condiciones negativas en la regla general (AGENTS.md §1.2).
+  # entonces esas cuotas salen de la deducción; las demás reglas de la letra A) siguen
+  # aplicándose igual, y el prorrateo de la letra c) sigue alcanzando solo a las
+  # adquisiciones comunes, en las que el llamador no incluye esas cuotas (ADR 027 §4.2).
+  # Es una excepción legal con `label` y `exception`, sin condiciones negativas en la
+  # regla general (AGENTS.md §1.2).
   label travel_and_hospitality_input_vat_not_deductible_art_123_1_a
   exception deductible_input_vat_on_current_operations_rule_art_123_1_a
   definition deductible_input_vat_on_current_operations
@@ -312,14 +339,18 @@ scope IvaSimplifiedAnnualSettlement:
   consequence equals
     let effective_use_share equals
       Decimal.max of 0.0, (Decimal.min of effective_use_share_of_common_acquisitions, 1.0) in
-    let prorated_current_operations equals
+    let non_common_input_vat equals
       Money.max of $0,
-        ((input_vat_on_current_operations
-          - input_vat_on_travel_hospitality_and_restaurants)
-          * effective_use_share) in
+        (input_vat_on_current_operations
+          - input_vat_on_travel_hospitality_and_restaurants) in
+    let prorated_common_input_vat equals
+      Money.max of $0, (input_vat_on_common_acquisitions * effective_use_share) in
+    let agricultural_compensations_input_vat equals
+      Money.max of $0, input_vat_on_agricultural_compensations_paid in
     Money.max of $0,
-      (prorated_current_operations
-        + Money.max of $0, input_vat_on_agricultural_compensations_paid
+      (non_common_input_vat
+        + prorated_common_input_vat
+        + agricultural_compensations_input_vat
         + hard_to_justify_input_vat)
 
   # Art. 123.uno.B): «Al importe resultante de lo dispuesto en la letra anterior se
@@ -337,18 +368,23 @@ scope IvaSimplifiedAnnualSettlement:
 
   # Art. 123.uno.C): «Del resultado de las dos letras anteriores se deducirá el importe
   # de las cuotas soportadas o satisfechas por la adquisición o importación de activos
-  # fijos». Opera sobre el resultado ya formado de las letras A) y B). El resultado no
-  # se acota: puede ser negativo y el signo es información de la liquidación (ADR 003
-  # §4.1); el suelo llega en la cuota a ingresar.
+  # fijos». Opera sobre el resultado ya formado de las letras A) y B). El sumando de la
+  # letra C) es una deducción en cuota y lleva su propio suelo de $0, de modo que unas
+  # cuotas de activos fijos negativas no aumentan la cuota a ingresar (ADR 003 §4.1,
+  # ADR 023 §2 y ADR 027 §4.2). El resultado no se acota: puede ser negativo y el signo
+  # es información de la liquidación (ADR 003 §4.1); el suelo llega en la cuota a
+  # ingresar.
   definition settlement_result_before_the_minimum equals
-    accrued_vat_from_article_123_operations - input_vat_on_fixed_assets
+    accrued_vat_from_article_123_operations - Money.max of $0, input_vat_on_fixed_assets
 
   # Art. 123.uno.A) a C): cuotas soportadas deducibles del año, corrientes y de activos
   # fijos. Es un dato de la liquidación para el llamador: no entra en la cascada, que
   # deduce los activos fijos en la letra C) y ya los ha restado en
-  # `settlement_result_before_the_minimum`.
+  # `settlement_result_before_the_minimum`. El sumando de activos fijos se acota en $0
+  # igual que en la letra C) (ADR 027 §4.2), así que las dos publicaciones del mismo
+  # sumando coinciden.
   definition deductible_input_vat equals
-    deductible_input_vat_on_current_operations + input_vat_on_fixed_assets
+    deductible_input_vat_on_current_operations + Money.max of $0, input_vat_on_fixed_assets
 
   # RIVA 38.1, párrafo segundo: el Ministro «podrá establecer [...] un importe mínimo de
   # las cuotas a ingresar para cada actividad». Es el suelo del importe mínimo que la

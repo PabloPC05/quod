@@ -12,14 +12,14 @@ redondeo alejándose de cero en cada operación) y con una sola conversión por 
 
 | Umbral | Precepto | Casos |
 | --- | --- | --- |
-| `$0` | art. 123.uno.A) a C): «la cuota a ingresar puede resultar nula y el resultado puede ser negativo antes del importe mínimo de RIVA 38.1, párrafo segundo» | cuota devengada y deducciones a `$0` con el resultado en `$0`; cuota devengada de `$0.01`; cuota devengada de `$0` con cuotas soportadas positivas y cuota a ingresar nula |
+| `$0` | art. 123.uno.A) a C): «la cuota a ingresar puede resultar nula y el resultado puede ser negativo antes del importe mínimo de RIVA 38.1, párrafo segundo» | cuota devengada y deducciones a `$0` con el resultado en `$0`; cuota devengada de `$0.01`; cuota devengada de `$0` con cuotas soportadas positivas y cuota a ingresar nula; cuotas de activos fijos de `-$400.00` con deducción y cuota a ingresar en `$0` (letra C), ADR 027 §4.2) |
 | `1 %` | art. 123.uno.A), letra e): el 1 por ciento de la cuota devengada del párrafo primero en concepto de cuotas soportadas de difícil justificación | cuota devengada de `$0` y de `$0.01` (producto nulo al céntimo), de `$99.99` (0,9999 → `$1.00`), de `$100.00` (`$1.00`) y de `$100.01` (1,0001 → `$1.00`) |
 
 ## Clases de entrada del ticket
 
 | Clase | Caso |
 | --- | --- |
-| `negative_money` | cuotas soportadas negativas (`input_vat_on_current_operations` en `-$1,000.00` y cuotas de desplazamiento y hostelería en `-$800.00` sobre una base de `$500.00`), y un resultado anual negativo en el ingreso a cuenta (`annual_settlement_result` en `-$1,000.00`): los suelos y el signo se comprueban en los dos sentidos (ADR 003 §4.1) |
+| `negative_money` | cuotas soportadas negativas (`input_vat_on_current_operations` en `-$1,000.00`, la bolsa común en `-$200.00` y cuotas de desplazamiento y hostelería en `-$800.00` sobre una base de `$500.00`), activos fijos negativos (`input_vat_on_fixed_assets` en `-$400.00`) y un resultado anual negativo en el ingreso a cuenta (`annual_settlement_result` en `-$1,000.00`): los suelos y el signo se comprueban en los dos sentidos (ADR 003 §4.1) |
 
 ## 1. Cuota anual del régimen simplificado (`IvaSimplifiedAnnualSettlement`)
 
@@ -111,6 +111,18 @@ declaration scope Test_W4IVR02_Negative_Input_Current_Operations:
 #[test]
 declaration scope Test_W4IVR02_Travel_Above_Current_Operations:
   output settlement scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+#[test]
+declaration scope Test_W4IVR02_Negative_Common_Acquisitions_Floor:
+  output settlement scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+#[test]
+declaration scope Test_W4IVR02_Travel_Excluded_With_Common_Acquisitions:
+  output settlement scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+#[test]
+declaration scope Test_W4IVR02_Negative_Fixed_Assets_Floor:
+  output settlement scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 ```
 
 ```catala
@@ -128,6 +140,7 @@ scope Test_W4IVR02_All_Zero:
   # -- minimum_amount_fixed_by_the_minister: $0.00 (RIVA 38.1, párrafo segundo: sin mínimo)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -146,6 +159,7 @@ scope Test_W4IVR02_One_Cent_Accrued:
   # -- effective_use_share_of_common_acquisitions: 1.0 (letra c): sin adquisiciones comunes)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.01
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -164,6 +178,7 @@ scope Test_W4IVR02_Hard_To_Justify_One_Percent:
   # -- accrued_vat_and_retail_surcharge_from_modules: $10,000.00 (art. 123.uno.A), párrafo primero)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -182,6 +197,7 @@ scope Test_W4IVR02_Hard_To_Justify_Ninety_Nine_Cents:
   # -- accrued_vat_and_retail_surcharge_from_modules: $99.99 (art. 123.uno.A), letra e))
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $99.99
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -199,6 +215,7 @@ scope Test_W4IVR02_Hard_To_Justify_One_Hundred:
   # -- accrued_vat_and_retail_surcharge_from_modules: $100.00 (art. 123.uno.A), letra e))
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $100.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -215,6 +232,7 @@ scope Test_W4IVR02_Hard_To_Justify_One_Hundred_And_One_Cent:
   # -- accrued_vat_and_retail_surcharge_from_modules: $100.01 (art. 123.uno.A), letra e))
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $100.01
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -235,6 +253,7 @@ scope Test_W4IVR02_Travel_Excluded_In_Determined_Premises:
   # -- activity_is_carried_out_in_determined_premises: true (letra a))
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $200.00
   definition settlement.activity_is_carried_out_in_determined_premises equals true
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -254,6 +273,7 @@ scope Test_W4IVR02_Travel_Deductible_Outside_Determined_Premises:
   #    determinado (art. 123.uno.A), letra a), a contrario)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $200.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -267,10 +287,13 @@ scope Test_W4IVR02_Travel_Deductible_Outside_Determined_Premises:
   assertion settlement.settlement_result = $8,900.00
 
 scope Test_W4IVR02_Common_Acquisitions_Half_Effective_Use:
-  # -- input_vat_on_current_operations: $1,000.00 (adquisiciones comunes a dos actividades)
+  # -- input_vat_on_current_operations: $800.00 (operaciones corrientes afectadas solo a esta
+  #    actividad, párrafo segundo)
+  # -- input_vat_on_common_acquisitions: $200.00 (adquisiciones comunes a dos actividades, letra c))
   # -- effective_use_share_of_common_acquisitions: 0.5 (art. 123.uno.A), letra c))
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
-  definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_current_operations equals $800.00
+  definition settlement.input_vat_on_common_acquisitions equals $200.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -280,16 +303,21 @@ scope Test_W4IVR02_Common_Acquisitions_Half_Effective_Use:
   definition settlement.vat_on_fixed_asset_disposals equals $0.00
   definition settlement.input_vat_on_fixed_assets equals $0.00
   definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
-  # El resultado antes del mínimo conserva su signo: 0,00 − 500,00.
+  # Art. 123.uno.A), letra c): el prorrateo alcanza solo a la bolsa común; la fracción no
+  # toca las operaciones corrientes afectadas solo a esta actividad: 800,00 + 200,00 × 0,5.
+  # El resultado antes del mínimo conserva su signo: 0,00 − 900,00.
   # Sin mínimo en la Orden, la cuota a ingresar es nula y no negativa.
-  assertion settlement.deductible_input_vat = $500.00
+  assertion settlement.deductible_input_vat = $900.00
   assertion settlement.settlement_result = $0.00
   assertion settlement.amount_to_be_paid = $0.00
 
 scope Test_W4IVR02_Common_Acquisitions_Full_Effective_Use:
+  # -- input_vat_on_current_operations: $800.00 (operaciones corrientes no comunes)
+  # -- input_vat_on_common_acquisitions: $200.00 (adquisiciones comunes)
   # -- effective_use_share_of_common_acquisitions: 1.0 (letra c): el prorrateo no minora)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
-  definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_current_operations equals $800.00
+  definition settlement.input_vat_on_common_acquisitions equals $200.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -299,15 +327,20 @@ scope Test_W4IVR02_Common_Acquisitions_Full_Effective_Use:
   definition settlement.vat_on_fixed_asset_disposals equals $0.00
   definition settlement.input_vat_on_fixed_assets equals $0.00
   definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
+  # 800,00 + 200,00 × 1,0 = 1.000,00.
   assertion settlement.deductible_input_vat = $1,000.00
   assertion settlement.settlement_result = $0.00
   assertion settlement.amount_to_be_paid = $0.00
 
 scope Test_W4IVR02_Common_Acquisitions_Zero_Effective_Use:
+  # -- input_vat_on_current_operations: $800.00 (operaciones corrientes no comunes: no se
+  #    prorratean)
+  # -- input_vat_on_common_acquisitions: $200.00 (adquisiciones comunes)
   # -- effective_use_share_of_common_acquisitions: 0.0 (letra c): ninguna utilización en
-  #    la actividad, así que la cuota a deducir es nula
+  #    la actividad, así que la cuota a deducir de la bolsa común es nula
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
-  definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_current_operations equals $800.00
+  definition settlement.input_vat_on_common_acquisitions equals $200.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -317,15 +350,18 @@ scope Test_W4IVR02_Common_Acquisitions_Zero_Effective_Use:
   definition settlement.vat_on_fixed_asset_disposals equals $0.00
   definition settlement.input_vat_on_fixed_assets equals $0.00
   definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
-  # Deducible: 0,00 de operaciones corrientes + 1 por ciento de 1.000,00.
-  assertion settlement.deductible_input_vat = $10.00
-  assertion settlement.settlement_result = $990.00
+  # Deducible: 800,00 de operaciones corrientes no comunes + 0,00 de la bolsa común (200,00 ×
+  # 0,0) + 1 por ciento de 1.000,00 de difícil justificación.
+  assertion settlement.deductible_input_vat = $810.00
+  assertion settlement.settlement_result = $190.00
+  assertion settlement.amount_to_be_paid = $190.00
 
 scope Test_W4IVR02_Common_Acquisitions_Share_Capped_Above:
   # -- effective_use_share_of_common_acquisitions: 1.5 (entrada fuera de dominio: una
   #    fracción de utilización se acota en 1, ADR 003 §3.e.2)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
-  definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_current_operations equals $800.00
+  definition settlement.input_vat_on_common_acquisitions equals $200.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -335,13 +371,16 @@ scope Test_W4IVR02_Common_Acquisitions_Share_Capped_Above:
   definition settlement.vat_on_fixed_asset_disposals equals $0.00
   definition settlement.input_vat_on_fixed_assets equals $0.00
   definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
+  # La fracción acotada en 1,0: 800,00 + 200,00 × 1,0 = 1.000,00.
   assertion settlement.deductible_input_vat = $1,000.00
+  assertion settlement.amount_to_be_paid = $0.00
 
 scope Test_W4IVR02_Common_Acquisitions_Share_Capped_Below:
   # -- effective_use_share_of_common_acquisitions: -0.5 (entrada fuera de dominio: se
   #    acota en 0, ADR 003 §3.e.2)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
-  definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_current_operations equals $800.00
+  definition settlement.input_vat_on_common_acquisitions equals $200.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -351,12 +390,83 @@ scope Test_W4IVR02_Common_Acquisitions_Share_Capped_Below:
   definition settlement.vat_on_fixed_asset_disposals equals $0.00
   definition settlement.input_vat_on_fixed_assets equals $0.00
   definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
+  # La fracción acotada en 0,0: 800,00 + 200,00 × 0,0 = 800,00.
+  assertion settlement.deductible_input_vat = $800.00
+  assertion settlement.amount_to_be_paid = $0.00
+
+scope Test_W4IVR02_Negative_Common_Acquisitions_Floor:
+  # -- input_vat_on_current_operations: $800.00 (operaciones corrientes no comunes)
+  # -- input_vat_on_common_acquisitions: -$200.00 (entrada fuera de dominio: unas cuotas
+  #    soportadas no pueden ser negativas); el suelo por sumando del ADR 003 §4.1 la deja en $0
+  # -- effective_use_share_of_common_acquisitions: 0.5 (letra c))
+  definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
+  definition settlement.input_vat_on_current_operations equals $800.00
+  definition settlement.input_vat_on_common_acquisitions equals -$200.00
+  definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition settlement.activity_is_carried_out_in_determined_premises equals false
+  definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition settlement.effective_use_share_of_common_acquisitions equals 0.5
+  definition settlement.vat_on_intra_community_acquisitions equals $0.00
+  definition settlement.vat_on_reverse_charge_operations equals $0.00
+  definition settlement.vat_on_fixed_asset_disposals equals $0.00
+  definition settlement.input_vat_on_fixed_assets equals $0.00
+  definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
+  # El sumando común prorrateado (−100,00) no resta de la deducción: 800,00.
+  assertion settlement.deductible_input_vat = $800.00
+  assertion settlement.amount_to_be_paid = $0.00
+
+scope Test_W4IVR02_Travel_Excluded_With_Common_Acquisitions:
+  # -- input_vat_on_current_operations: $1,000.00, con $200.00 de viajes, hostelería y
+  #    restauración (letra a))
+  # -- input_vat_on_common_acquisitions: $400.00 (adquisiciones comunes, sin cuotas de la
+  #    letra a): el llamador no las incluye en esta bolsa, ADR 027 §4.2)
+  # -- effective_use_share_of_common_acquisitions: 0.5 (letra c))
+  # -- activity_is_carried_out_in_determined_premises: true (letra a))
+  definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
+  definition settlement.input_vat_on_current_operations equals $1,000.00
+  definition settlement.input_vat_on_common_acquisitions equals $400.00
+  definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $200.00
+  definition settlement.activity_is_carried_out_in_determined_premises equals true
+  definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition settlement.effective_use_share_of_common_acquisitions equals 0.5
+  definition settlement.vat_on_intra_community_acquisitions equals $0.00
+  definition settlement.vat_on_reverse_charge_operations equals $0.00
+  definition settlement.vat_on_fixed_asset_disposals equals $0.00
+  definition settlement.input_vat_on_fixed_assets equals $0.00
+  definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
+  # La letra a) resta los viajes de la bolsa no común y no alcanza a la común, que se
+  # prorratea: (1.000,00 − 200,00) + 400,00 × 0,5 = 800,00 + 200,00.
+  assertion settlement.deductible_input_vat = $1,000.00
+  assertion settlement.amount_to_be_paid = $0.00
+
+scope Test_W4IVR02_Negative_Fixed_Assets_Floor:
+  # -- input_vat_on_fixed_assets: -$400.00 (entrada fuera de dominio: unas cuotas soportadas
+  #    de activos fijos no pueden ser negativas); la letra C) es una deducción en cuota y su
+  #    sumando se acota en $0 (ADR 023 §2 y ADR 027 §4.2)
+  # -- el resto de las entradas, en $0.00
+  definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
+  definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
+  definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition settlement.activity_is_carried_out_in_determined_premises equals false
+  definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition settlement.effective_use_share_of_common_acquisitions equals 1.0
+  definition settlement.vat_on_intra_community_acquisitions equals $0.00
+  definition settlement.vat_on_reverse_charge_operations equals $0.00
+  definition settlement.vat_on_fixed_asset_disposals equals $0.00
+  definition settlement.input_vat_on_fixed_assets equals -$400.00
+  definition settlement.minimum_amount_fixed_by_the_minister equals $0.00
+  # Unas cuotas de activos fijos negativas no son una deducción negativa ni aumentan la
+  # cuota a ingresar: la deducción total queda en 0,00 y la cuota a ingresar también.
   assertion settlement.deductible_input_vat = $0.00
+  assertion settlement.settlement_result = $0.00
+  assertion settlement.amount_to_be_paid = $0.00
 
 scope Test_W4IVR02_Agricultural_Compensations_Added:
   # -- input_vat_on_agricultural_compensations_paid: $300.00 (art. 123.uno.A), letra d))
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $300.00
@@ -374,6 +484,7 @@ scope Test_W4IVR02_Negative_Agricultural_Compensations_Floor:
   # -- input_vat_on_agricultural_compensations_paid: -$50.00 (entrada fuera de dominio)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals -$50.00
@@ -393,6 +504,7 @@ scope Test_W4IVR02_Letter_B_Operations_Added:
   # -- vat_on_fixed_asset_disposals: $900.00 (letra B) 3.º)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -410,6 +522,7 @@ scope Test_W4IVR02_Letter_C_Fixed_Assets:
   # -- input_vat_on_fixed_assets: $400.00 (art. 123.uno.C); RIVA 38.2)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -427,6 +540,7 @@ scope Test_W4IVR02_Minimum_Amount_Lifts_The_Result:
   # -- minimum_amount_fixed_by_the_minister: $1,000.00 (RIVA 38.1, párrafo segundo)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -444,6 +558,7 @@ scope Test_W4IVR02_Minimum_Amount_Does_Not_Lower_The_Result:
   # -- minimum_amount_fixed_by_the_minister: $500.00 (por debajo del resultado: no lo minora)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals $0.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -462,6 +577,7 @@ scope Test_W4IVR02_Negative_Result_And_Zero_Minimum:
   #    negativo y la Orden no fije mínimo: la cuota a ingresar es nula, no negativa
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
   definition settlement.input_vat_on_current_operations equals $0.01
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -480,6 +596,7 @@ scope Test_W4IVR02_Negative_Input_Current_Operations:
   #    soportadas no pueden ser negativas); el suelo del ADR 003 §4.1 la deja en $0
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition settlement.input_vat_on_current_operations equals -$1,000.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition settlement.activity_is_carried_out_in_determined_premises equals false
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -498,6 +615,7 @@ scope Test_W4IVR02_Travel_Above_Current_Operations:
   #    deducción negativa, así que el suelo de $0 la deja en $0 (ADR 003 §4.1)
   definition settlement.accrued_vat_and_retail_surcharge_from_modules equals $0.00
   definition settlement.input_vat_on_current_operations equals $500.00
+  definition settlement.input_vat_on_common_acquisitions equals $0.00
   definition settlement.input_vat_on_travel_hospitality_and_restaurants equals $800.00
   definition settlement.activity_is_carried_out_in_determined_premises equals true
   definition settlement.input_vat_on_agricultural_compensations_paid equals $0.00
