@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W4-IVR-04",
+  "role": "oracle",
+  "module": "Iva_agriculture_compensation",
+  "thresholds_verified": [
+    "12 %",
+    "10,5 %",
+    "$0",
+    "$0.00",
+    "$0.01",
+    "$2.00",
+    "$100.00",
+    "$1,000.00",
+    "$1,234.56",
+    "$2,000.00",
+    "-$0.01",
+    "-$6.00",
+    "-$15.75",
+    "-$100.00"
+  ],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "130.cinco",
+      "summary": "El porcentaje se aplica una sola vez sobre la base de la compensación y es una fracción decimal en [0, 1]: 0.12 para la clase agrícola o forestal y sus servicios accesorios y 0.105 para la ganadera o pesquera y los suyos. Cálculo a mano: 1.000,00 × 0,12 = 120,00; 1.000,00 × 0,105 = 105,00; 100,00 × 0,12 = 12,00 frente a 100,00 × 0,105 = 10,50, que es el par que discrimina las dos clases; 2.000,00 → 240,00 y 210,00. El porcentaje se contrasta por el importe, no por el `internal compensation_percentage`, porque un `internal` no se puede definir ni aseverar desde un scope de test.",
+      "adr": "003"
+    },
+    {
+      "article": "130.cinco, párrafo segundo",
+      "summary": "La base es el precio de venta menos los tributos indirectos y menos los gastos accesorios o complementarios cargados separadamente al adquirente, y nada más: el precepto excluye dos partidas y no autoriza otras. Cálculo a mano: (1.000,00 − 210,00) = 790,00 y 790,00 × 0,12 = 94,80; (1.000,00 − 50,00) = 950,00 y 950,00 × 0,105 = 99,75; (500,00 − 100,00 − 25,00) = 375,00 y 375,00 × 0,12 = 45,00.",
+      "adr": null
+    },
+    {
+      "article": "130.cinco, párrafo segundo y tercero",
+      "summary": "Un solo redondeo al céntimo más próximo, mitad al alza, en el producto final: 1.234,56 × 0,12 = 148,1472 → 148,15; 1.234,56 × 0,105 = 129,6288 → 129,63; 100,01 × 0,12 = 12,0012 → 12,00. Los tres componentes de la base son importes legales ya redondeados que entrega el llamador, así que la composición en money no añade redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "130.cinco, párrafo tercero",
+      "summary": "En las operaciones sin contraprestación dineraria la base es el valor de mercado: 1.000,00 × 0,12 = 120,00 y 2.000,00 × 0,105 = 210,00 con el precio de venta a $0.00. Los casos dejan los tributos indirectos y los gastos accesorios a $0.00 para que el valor esperado no dependa de la lectura del párrafo segundo (duda abierta).",
+      "adr": null
+    },
+    {
+      "article": "130.dos, tres y cuatro",
+      "summary": "El derecho a la compensación nace cuando se realizan las operaciones del apartado tres, con sus excepciones a) y b), y el apartado cuatro lo excluye cuando las entregas o exportaciones se hacen en actividades a las que no se aplica el régimen. Es un hecho del llamador: con compensation_right_has_arisen a false la compensación es 0,00 aunque el precio sea 1.000,00, 500,00 o 10.000,00.",
+      "adr": null
+    },
+    {
+      "article": "130.cinco",
+      "summary": "La base negativa conserva su signo: el precepto manda restar y no acota el resultado a cero, y ADR 003 §4.1 pone suelo solo en las deducciones en cuota y en cada sumando de una deducción (ADR 023 §2). Casos: (100,00 − 150,00) = −50,00 y −50,00 × 0,12 = −6,00; (100,00 − 250,00) = −150,00 y −150,00 × 0,105 = −15,75; (0,00 − 0,01) × 0,12 = −0,0012 → 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "131",
+      "summary": "El número 1.º tiene dos miembros unidos por «y» —entregas exportadas o expedidas a otro Estado miembro y servicios prestados a destinatarios establecidos fuera del territorio de aplicación— y los dos obligan a la Hacienda Pública; el número 2.º se queda con el resto. Tabla de verdad completa en las cuatro combinaciones de las dos entradas booleanas del scope, con las dos combinaciones mixtas dando PublicTreasury.",
+      "adr": null
+    },
+    {
+      "article": "134.dos",
+      "summary": "La excepción exige las dos condiciones a la vez: sujeto en el recargo de equivalencia y adquisición de productos naturales destinados a su comercialización al amparo de ese régimen. Los casos cubren los cuatro vértices: solo la primera → no se exceptúa (deduce 100,00); solo la segunda → no se exceptúa (deduce 100,00); las dos → deduction_excluded true y deductible_compensation 0,00; ninguna → deduce 100,00.",
+      "adr": null
+    },
+    {
+      "article": "134.uno",
+      "summary": "Fuera de la excepción, deductible_compensation es la compensación satisfecha entera y al céntimo: 100,00, 1.234,56 y 0,01; con la excepción operando es 0,00 con cualquier importe (100,00, 1.234,56, 0,01 y −100,00). El umbral $0 se prueba en 0,00 y en 0,01, y el punto inferior a $0 como compensación de signo negativo.",
+      "adr": null
+    },
+    {
+      "article": "131 y 134",
+      "summary": "El art. 131 decide quién reintegra y el art. 134 cuánto se deduce; el texto no condiciona uno al otro. Un caso mezcla a propósito el obligado del número 1.º con la excepción del art. 134.dos: refund_obligor PublicTreasury, deduction_excluded true y deductible_compensation 0,00 en el mismo escenario.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "130.cinco, párrafo tercero",
+      "summary": "En las operaciones sin contraprestación dineraria el precepto dice que los porcentajes «se aplicarán sobre el valor de mercado», pero no aclara si del valor de mercado se restan también los tributos indirectos y los gastos accesorios del párrafo segundo, que se refiere literalmente a «la determinación de los referidos precios» (precio de venta). La spec congelada ofrece las dos partidas y el valor de mercado a la vez, de modo que una implementación puede restar o no. Mis casos dejan las dos partidas a $0.00 para que el valor esperado no dependa de la lectura; falta que el Planner fije cuál es la base cuando coinciden.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "RIVA 48",
+      "summary": "Los plazos del reintegro —los veinte primeros días naturales posteriores a cada trimestre natural y los treinta primeros días naturales de enero para el último trimestre— no son representables en la spec congelada: IvaAgricultureCompensationRefund no recibe ninguna fecha ni período. No hay discrepancia con el BOE, pero el módulo no puede decidir si una solicitud está en plazo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "130.cinco",
+      "summary": "El internal compensation_percentage no se puede definir ni aseverar desde un scope de test, así que los umbrales 12 % y 10,5 % solo se contrastan por el importe de la compensación sobre bases conocidas (12,00 frente a 10,50 sobre 100,00). Si el Auditor quiere aseverar el porcentaje como tal, la spec tendría que publicarlo como output.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "130.cuatro",
+      "summary": "El apartado cuatro conserva «su derecho a las deducciones establecidas en el Título VIII» cuando la entrega o exportación se hace en una actividad no cubierta por el régimen. La spec congelada solo expone compensation_right_has_arisen: la restitución de las deducciones del título VIII no es una magnitud del scope y mis casos no la aseveran (queda del lado de los scopes de deducción).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 194.83
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.91
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/tests/test_iva_agriculture_compensation_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
