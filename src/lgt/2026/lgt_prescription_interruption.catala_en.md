@@ -37,12 +37,16 @@ declaration structure LgtInterruptiveAct:
 
 declaration scope LgtPrescriptionInterruption:
   # Arts. 68.1 a 68.9: qué actos interrumpen cada derecho, cuándo se reinicia el cómputo y a qué
-  # obligados y obligaciones alcanza la interrupción.
+  # obligados y obligaciones alcanza la interrupción. El reinicio de los supuestos del art. 68.7
+  # empieza el día siguiente a la resolución firme o a la firmeza de la conclusión del concurso, y
+  # el apartado 7 no se aplica al plazo de la Administración para exigir el pago si no se acordó la
+  # suspensión en vía contencioso-administrativa.
   input prescribed_right content Lgt_prescription_periods.LgtPrescribedRight
   input interruptive_acts content list of LgtInterruptiveAct
   input initial_prescription_start_date content date
   input firm_resolution_notice_date content optional of date
   input insolvency_conclusion_firm_date content optional of date
+  input administrative_court_suspension_agreed content boolean
   input obligation_is_joint_shared content boolean
   input claim_limited_to_one_obligor content boolean
   input connected_obligations_with_different_taxation content boolean

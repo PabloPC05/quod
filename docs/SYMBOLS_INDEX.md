@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 396 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7258 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7262 |
 
 ## 1. Resumen por módulo
 
@@ -7162,10 +7162,10 @@ Dependencias: `Fiscal_types`, `Lgt_penalty_common_rules`
 
 **`LgtPenaltyIncompleteDeclaration`**
 
-- entradas: `amount_resulting_from_declared_data` (money), `assessment_amount` (money), `declaration_filed` (boolean), `false_or_falsified_documents_used` (boolean), `fraudulent_means_used` (boolean), `incorrect_bookkeeping_incidence_share` (decimal), `ocultation_exists` (boolean)
+- entradas: `amount_resulting_from_declared_data` (money), `assessment_amount` (money), `declaration_filed` (boolean), `false_or_falsified_documents_used` (boolean), `fraudulent_means_used` (boolean), `incorrect_bookkeeping_incidence_share` (decimal), `ocultation_exists` (boolean), `regularisation_under_article_27` (boolean)
 - internos: `sanction_base_amount` (money)
 - sub-scopes: —
-- salidas: `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `maximum_penalty_percentage` (decimal), `minimum_penalty_percentage` (decimal), `sanction_base` (money)
+- salidas: `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `infringement_exists` (boolean), `maximum_penalty_percentage` (decimal), `minimum_penalty_percentage` (decimal), `sanction_base` (money)
 
 ### `Lgt_penalty_common_rules` — `src/lgt/2026/lgt_penalty_common_rules.catala_en.md`
 
@@ -7293,7 +7293,7 @@ Dependencias: —
 
 **`LgtPrescriptionStartDate`**
 
-- entradas: `accrual_date` (optional of date), `filing_deadline_date` (date), `latest_collection_action_notice_date` (optional of date), `refund_deadline_date` (optional of date), `start_rule` (LgtPrescriptionStartRule), `voluntary_period_end_date` (date)
+- entradas: `accrual_date` (optional of date), `filing_deadline_date` (date), `latest_collection_action_notice_date` (optional of date), `refund_deadline_date` (optional of date), `responsibility_facts_date` (optional of date), `start_rule` (LgtPrescriptionStartRule), `voluntary_period_end_date` (date)
 - internos: —
 - sub-scopes: —
 - salidas: `prescription_start_date` (date)
@@ -7312,7 +7312,7 @@ Dependencias: `Lgt_prescription_periods`
 
 **`LgtPrescriptionInterruption`**
 
-- entradas: `claim_limited_to_one_obligor` (boolean), `connected_obligations_with_different_taxation` (boolean), `firm_resolution_notice_date` (optional of date), `initial_prescription_start_date` (date), `insolvency_conclusion_firm_date` (optional of date), `interruptive_acts` (list of LgtInterruptiveAct), `obligation_is_joint_shared` (boolean), `prescribed_right` (Lgt_prescription_periods.LgtPrescribedRight)
+- entradas: `administrative_court_suspension_agreed` (boolean), `claim_limited_to_one_obligor` (boolean), `connected_obligations_with_different_taxation` (boolean), `firm_resolution_notice_date` (optional of date), `initial_prescription_start_date` (date), `insolvency_conclusion_firm_date` (optional of date), `interruptive_acts` (list of LgtInterruptiveAct), `obligation_is_joint_shared` (boolean), `prescribed_right` (Lgt_prescription_periods.LgtPrescribedRight)
 - internos: `applicable_acts` (list of LgtInterruptiveAct)
 - sub-scopes: —
 - salidas: `interruption_extends_to_connected_obligations` (boolean), `interruption_extends_to_other_obligors` (boolean), `interruption_occurred` (boolean), `interruptive_acts_count` (integer), `prescription_restart_date` (date), `restart_waits_for_firm_resolution` (boolean)
@@ -8005,7 +8005,7 @@ Dependencias: —
 **`PfMovableCapitalPaymentInKindOnAccount`**
 
 - entradas: `acquisition_value_or_cost_for_payer` (money), `agreed_value` (money), `market_value` (money), `movable_capital_withholding_rate` (decimal), `secondary_adjustment_under_article_18_11_lis` (boolean)
-- internos: `payment_on_account_base` (money)
+- internos: `payment_on_account_base` (decimal)
 - sub-scopes: —
 - salidas: `payment_on_account_amount` (money)
 

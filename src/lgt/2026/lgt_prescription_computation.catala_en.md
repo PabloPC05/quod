@@ -24,13 +24,16 @@ declaration enumeration LgtPrescriptionStartRule:
 
 declaration scope LgtPrescriptionStartDate:
   # Arts. 67.1 y 67.2: el plazo empieza a contarse el día siguiente al hecho que el precepto señala
-  # para cada derecho. De las fechas de entrada, cada regla usa la suya y las demás son irrelevantes;
-  # las tres que solo existen en algunos supuestos son opcionales y su rama `Absent` no se usa.
+  # para cada derecho, salvo en los tributos de cobro periódico por recibo, que empieza «el día de
+  # devengo del tributo» (art. 67.1, párrafo segundo). De las fechas de entrada, cada regla usa la
+  # suya y las demás son irrelevantes; las cuatro que solo existen en algunos supuestos son
+  # opcionales y su rama `Absent` no se usa.
   input start_rule content LgtPrescriptionStartRule
   input filing_deadline_date content date
   input voluntary_period_end_date content date
   input accrual_date content optional of date
   input refund_deadline_date content optional of date
   input latest_collection_action_notice_date content optional of date
+  input responsibility_facts_date content optional of date
   output prescription_start_date content date
 ```

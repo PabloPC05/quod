@@ -13,8 +13,12 @@ cambios** (huella `f5fed69e1d08c84bd781ba5a99bc530e33d362f05ce9f22f112a14f8d396a
 ```catala-metadata
 declaration scope PfProfessionalActivityWithholding:
   # Art. 95.1, párrafo primero RIRPF: 15 por ciento sobre los ingresos íntegros satisfechos. El
-  # tipo llega como entrada de Withholdings.FixedWithholdings (W1-18), que ya aplica el 7 por
-  # ciento del párrafo cuarto y la reducción del 60 por ciento del párrafo final.
+  # tipo llega como entrada de Withholdings.FixedWithholdings (W1-18), que ya aplica la
+  # reducción del 60 por ciento del párrafo final al tipo que entrega. Este scope aplica esa
+  # misma reducción al 7 por ciento de inicio (0,028), porque «estos porcentajes» alcanza a
+  # todos los del artículo (ADR 028 §5.3), y el párrafo primero no contiene cláusula de no
+  # negatividad: `withholding_base` es `gross_income_paid` con su signo (ADR 003 §4.1;
+  # ADR 028 §0).
   input gross_income_paid content money
   input withholding_rate content decimal
   # Art. 95.1, párrafo segundo: 7 por ciento en el período impositivo de inicio de la actividad y

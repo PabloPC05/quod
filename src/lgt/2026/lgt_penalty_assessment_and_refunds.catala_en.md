@@ -16,6 +16,9 @@ cambios** (huella `02bc355b62ae52b54d127320a60745d8f373b54aec2291b61e1bde2272b9a
 ```catala-metadata
 declaration scope LgtPenaltyIncompleteDeclaration:
   # Art. 192 LGT: declaraciones o documentos incompletos o incorrectos para practicar liquidaciones.
+  # Art. 192.1: la infracción no se comete «salvo que se regularice con arreglo al artículo 27 de
+  # esta ley», así que el hecho entra como booleano del llamador y `infringement_exists` publica la
+  # exclusión; la clase, la base y los porcentajes describen la infracción cuando se comete.
   input declaration_filed content boolean
   input assessment_amount content money
   input amount_resulting_from_declared_data content money
@@ -23,7 +26,9 @@ declaration scope LgtPenaltyIncompleteDeclaration:
   input fraudulent_means_used content boolean
   input false_or_falsified_documents_used content boolean
   input incorrect_bookkeeping_incidence_share content decimal
+  input regularisation_under_article_27 content boolean
   internal sanction_base_amount content money
+  output infringement_exists content boolean
   output infringement_class content Lgt_penalty_common_rules.LgtInfringementClass
   output sanction_base content money
   output minimum_penalty_percentage content decimal

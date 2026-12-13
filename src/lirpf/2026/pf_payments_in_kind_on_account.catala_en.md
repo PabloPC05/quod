@@ -16,6 +16,8 @@ declaration scope PfEmploymentPaymentInKindOnAccount:
   # retribución en especie, determinado conforme al art. 43.1 LIRPF, el tipo que corresponda de los
   # previstos en el art. 80 RIRPF. El tipo llega como entrada de
   # Withholdings.EmploymentWithholdingRate o de Withholdings.FixedWithholdings (W1-18).
+  # `payment_on_account_required` no depende del importe: la única exclusión es la del art.
+  # 102.2 y una cuantía que redondea a cero no extingue la obligación (ADR 028 §6.2).
   input payment_in_kind_value content money
   input employment_withholding_rate content decimal
   # Art. 102.2: no existe obligación de ingresar a cuenta por las contribuciones satisfechas por
@@ -36,6 +38,10 @@ declaration scope PfMovableCapitalPaymentInKindOnAccount:
   input secondary_adjustment_under_article_18_11_lis content boolean
   input agreed_value content money
   input market_value content money
-  internal payment_on_account_base content money
+  # La base del art. 103.1 es el resultado de incrementar el valor en un 20 por ciento: un
+  # intermedio de una sola cadena, que se arrastra en `decimal` para no redondear dos veces
+  # (ADR 003 §3.c.1 y §3.d.1; ADR 023 §1.2; ADR 028 §6.1). La conversión a `money` es única, en
+  # el importe.
+  internal payment_on_account_base content decimal
   output payment_on_account_amount content money
 ```

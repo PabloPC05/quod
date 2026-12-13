@@ -44,6 +44,17 @@ declaration scope IvaDeductionFormalRequirements:
   # rectificativo, y la caducidad del art. 100 en los demás supuestos es del
   # ticket W4-IVA-08 (ADR 022 §3).
   input deduction_period_is_open content boolean
+  # Art. 97.dos: el derecho se ejerce si el documento cumple «todos y cada uno de los
+  # requisitos establecidos legal y reglamentariamente» o si, siendo defectuoso, se rectifica
+  # y el período está abierto:
+  #   deduction_exercisable = document_meets_legal_and_regulatory_requirements
+  #                           or (document_is_rectified and deduction_period_is_open)
+  # El plazo del segundo inciso solo alcanza a la cuota «cuyo ejercicio se justifique
+  # mediante un documento rectificativo»: un documento conforme no necesita rectificación y
+  # deduce sin leer `deduction_period_is_open` (ADR 022 §3.3 y ADR 026 §4.1).
+  # `deductible_amount` es el techo del art. 97.tres sobre lo reclamado y no se condiciona al
+  # derecho: el precepto limita la cuantía, y el llamador que compone las dos salidas no
+  # deduce nada cuando el derecho no se ejerce (ADR 022 §3.1 y ADR 026 §4.2).
   internal limit_of_the_deductible_quota content money
   output deduction_exercisable content boolean
   output deductible_amount content money

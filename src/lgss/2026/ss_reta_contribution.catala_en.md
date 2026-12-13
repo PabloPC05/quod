@@ -25,7 +25,9 @@ declaration structure SsRetaBracket:
 declaration scope SsRetaContributionBracket:
   # Art. 308.1, párrafo tercero, y 308.1.a) reglas 1.ª y 2.ª: las dos tablas se dividen en tramos
   # consecutivos de rendimientos netos mensuales y el tramo 1 de la tabla general arranca en la base
-  # mínima de cotización del Régimen General.
+  # mínima de cotización del Régimen General. Un promedio mensual negativo sigue siendo un
+  # rendimiento computable (regla 2.ª) y cae en el primer tramo de la tabla reducida
+  # (ADR 028 §3.2).
   input monthly_average_net_income content money
   input general_table_brackets content list of SsRetaBracket
   input reduced_table_brackets content list of SsRetaBracket
@@ -36,7 +38,11 @@ declaration scope SsRetaContributionBracket:
 declaration scope SsRetaContributionBase:
   # Art. 308.1.a) reglas 1.ª a 5.ª: base de cotización mensual elegida dentro de la base mínima y la
   # base máxima de su tramo, con la base mínima del grupo 7 del Régimen General para las letras b),
-  # e) y k) del art. 305.2 y la base mínima del tramo 1 en las altas de oficio.
+  # e) y k) del art. 305.2 y la base mínima del tramo 1 en las altas de oficio. En los períodos
+  # de la regla 5.ª la base elegida no opera —la regla 3.ª excluye la opción—:
+  # `chosen_contribution_base` lleva ahí la base que la Inspección de Trabajo y Seguridad Social
+  # haya fijado expresamente, que el precepto exige superior, y sin ella la base es la mínima
+  # del tramo 1 (ADR 028 §3.1).
   input chosen_contribution_base content money
   input applicable_bracket content SsRetaBracket
   input general_regime_group_7_minimum_base content money

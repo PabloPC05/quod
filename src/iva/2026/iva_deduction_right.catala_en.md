@@ -36,17 +36,41 @@ declaration scope IvaDeductionRight:
   output deductible_quota_amount content money
 
 declaration scope IvaDeductionTaxpayerRequirement:
-  # Art. 93.uno y 93.dos: requisitos subjetivos del derecho a deducir.
+  # Art. 93.uno y 93.dos: requisitos subjetivos del derecho a deducir. Son tres vías
+  # autónomas y concurrentes, no una sola con matices (ADR 026 §2.1):
+  #   93.uno, párrafo primero: ser empresario o profesional del art. 5 y haber iniciado la
+  #     realización habitual de la actividad;
+  #   93.uno, párrafo segundo: cuotas soportadas antes de ese inicio, por los arts. 111 a
+  #     113;
+  #   93.dos: «También podrán hacer uso del derecho a deducir los sujetos pasivos del
+  #     Impuesto que realicen con carácter ocasional las entregas de los medios de
+  #     transporte nuevos a que se refiere el artículo 25, apartados uno y dos». Basta por
+  #     sí sola: no exige el inicio de la actividad habitual.
   input is_business_or_professional content boolean
   input has_started_habitual_activity content boolean
   input quotas_supported_before_start_of_activity content boolean
+  # Si concurre la entrega ocasional, este booleano vale verdadero aunque el entregante no
+  # actúe en el ejercicio de una actividad habitual: el art. 5.uno.e) reputa empresarios o
+  # profesionales a «quienes realicen a título ocasional las entregas de medios de
+  # transporte nuevos exentas [...] en virtud del artículo 25, apartados uno y dos», «sólo
+  # [...] a los efectos de las entregas de los medios de transporte que en ella se
+  # comprenden» (ADR 026 §2.1). La combinación contraria no es un supuesto de la Ley.
   input delivers_new_transport_means_occasionally content boolean
   output may_exercise_deduction_right content boolean
+  # Art. 93.uno, párrafo segundo: la vía de los arts. 111 a 113 rige desde que existen
+  # cuotas anteriores al inicio y no deja de regir cuando la actividad se inicia: el art.
+  # 112 regulariza precisamente esas deducciones provisionales (ADR 026 §2.2).
   output deduction_under_articles_111_to_113_applies content boolean
 
 declaration scope IvaActivityAllocationDeduction:
-  # Art. 93.cuatro y 93.cinco: bienes sin intención de afectación y criterio
-  # razonable y homogéneo de imputación entre operaciones sujetas y no sujetas.
+  # Art. 93.cuatro y 93.cinco: la exclusión absoluta de las cuotas soportadas sin intención
+  # de afectación y la proporción del criterio razonable y homogéneo.
+  # `quotas_without_intention_of_business_use` es la cuota a la que se aplica la proporción
+  # del 93.cinco —la de los bienes y servicios utilizados conjuntamente en operaciones
+  # sujetas y no sujetas—, no la del 93.cuatro: las cuotas de las adquisiciones efectuadas
+  # «sin la intención de utilizarlos en la realización de actividades empresariales o
+  # profesionales» no son deducibles en ninguna medida ni cuantía y el llamador no las
+  # entrega en este scope (ADR 026 §2.3).
   input quotas_without_intention_of_business_use content money
   input subject_operations_amount content money
   input total_income_amount content money

@@ -71,10 +71,22 @@ declaration scope IvaNonDeductibleExpenses:
   input expense_class content IvaNonDeductibleExpenseClass
   input quota_amount content money
   input free_samples_or_low_value_advertising content boolean
+  # Cubre las dos excepciones que el art. 96.dos enuncia por separado —número 2.º, bienes
+  # destinados exclusivamente a ser objeto de entrega o cesión de uso a título oneroso, y
+  # número 3.º, servicios recibidos para ser prestados como tales a título oneroso—, porque
+  # el hecho que las activa es el mismo y la interfaz tiene un solo booleano (ADR 026 §3.2).
   input destined_to_be_delivered_for_consideration content boolean
   input exclusively_industrial_commercial_agrarian_clinical_or_scientific content boolean
   input fiscally_deductible_for_irpf_or_corporate_income_tax content boolean
   internal deduction_allowed content boolean
+  # Las excepciones de los números 5.º a) y b) y 6.º del apartado uno y de los números 1.º a
+  # 3.º del apartado dos son hechos independientes que pueden concurrir sobre la misma
+  # cuota: la regla que las exprese no puede levantar `Conflict` ni usar condiciones
+  # negativas, y una cadena de `exception` de la misma consecuencia las resuelve como la
+  # disyunción que la Ley enuncia (ADR 003 §4.3 y ADR 026 §3.2).
+  # `deductible_amount` es una deducción en cuota y se acota en $0: una cuota soportada
+  # negativa no minora la liquidación por debajo de cero (ADR 003 §4.1, ADR 023 §2 y
+  # ADR 026 §3.1).
   output deductible_amount content money
   output prorrata_rule_applies content boolean
 ```
