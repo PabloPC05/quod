@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W5-ISD-03",
+  "role": "auditor",
+  "module": "Isd_donation_taxable_base",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.2 y 9.3",
+      "summary": "La `catala-metadata` del módulo es la spec congelada y no se ha tocado: los tres *scopes*, sus `input`, `internal` y `output` coinciden con la declaración de `docs/wave5_backlog/isd_donaciones.json` y la huella sha256 del bloque es 027afff18bdef58a8b6c9d77e03068f8fd1268cb3156b1cbf9fff4cc76f318be (idéntica a la congelada; sólo difiere el salto de línea final que cierra el bloque Markdown). No hay declaración añadida, retirada ni renombrada.",
+      "adr": null
+    },
+    {
+      "article": "9.2",
+      "summary": "El valor de los bienes y derechos es el de mercado y, si el declarado es superior, se toma este: `Money.max of market_value, declared` reproduce las dos frases del párrafo primero sin añadir regla de valoración propia, porque el texto define el valor de mercado por su resultado («el precio más probable por el cual podría venderse, entre partes independientes, un bien libre de cargas»). La misma expresión sirve para el párrafo tercero del art. 9.3, que ordena «la mayor de las siguientes magnitudes: el valor declarado por los interesados o el valor de mercado»; `declared_value` entrada como `optional of money` deja las dos ramas explícitas.",
+      "adr": "012 §5"
+    },
+    {
+      "article": "9.3",
+      "summary": "La cláusula de desplazamiento del art. 9.2 —«salvo que resulte de aplicación alguna de las reglas contenidas en los siguientes apartados de este artículo»— se modela con `label art_9_2_valor_de_mercado` y `exception art_9_3_valor_de_referencia` bajo `reference_value_certifiable`, que exige a la vez el inmueble y el valor de referencia presente. No es un hack anti-conflicto: es la prelación que el propio párrafo primero declara, el ámbito del art. 9.3 es literal («En el caso de los bienes inmuebles»), y el caso de inmueble con valor de mercado superior al de referencia se prueba expresamente en `Test_W5ISD03_Real_Estate_Reference_200000_Absent` (la base es la referencia y no el máximo de los dos, que es la regla del párrafo tercero).",
+      "adr": null
+    },
+    {
+      "article": "9.3",
+      "summary": "La rama `Absent` del segundo `match` de la excepción es inalcanzable y el módulo lo declara en prosa y lo justifica: la condición ya exige `Present`. No inventa ningún importe —el párrafo tercero no se resuelve con una cifra fabricada sino con el mismo máximo del art. 9.2—, así que las dos ramas del opcional quedan explícitas sin modelar un dato que el texto no dé.",
+      "adr": "003 §4.2"
+    },
+    {
+      "article": "16",
+      "summary": "La carga se deduce íntegra si reúne los requisitos del art. 12, que entran como hecho del llamador (`charges_meet_article_12_requirements`); el art. 16 no prorratea ni acota el resultado, así que una carga negativa se propaga con su signo y una carga que no cumple los requisitos no se deduce en ninguna cuantía. Cubierto por `Test_Art16_Carga_Sin_Los_Requisitos_Del_Art12`, `Test_Art16_Carga_Negativa` y `Test_W5ISD03_Negative_Charges_With_Requirements`.",
+      "adr": "031 §1"
+    },
+    {
+      "article": "17",
+      "summary": "El párrafo primero exige las dos circunstancias a la vez —«garantizadas con derechos reales que recaigan sobre los mismos bienes transmitidos» y «en el caso de que el adquirente haya asumido fehacientemente la obligación de pagar la deuda garantizada»— y `deductible_debts` las conjunta sin presumir ninguna: la deuda sin derecho real no se deduce aunque se haya asumido y la garantizada y no asumida tampoco. `Test_Art17_Deuda_Sin_Derecho_Real`, `Test_Art17_Deuda_Sin_Garantia_Ni_Asuncion` y `Test_W5ISD03_Debts_Not_Secured_Not_Deductible` lo fijan.",
+      "adr": null
+    },
+    {
+      "article": "17",
+      "summary": "`non_deductible_debt_amount` es el importe afectado por el derecho de devolución del párrafo segundo: el de la deuda sólo cuando está garantizada con derechos reales sobre los bienes transmitidos y no asumida, y `$0.00` en los demás casos, incluidos los dos de deuda sin derecho real, porque «esta obligación» es la del párrafo primero —«la obligación de pagar la deuda garantizada»—. Es la resolución del ADR 031 §2.1 y la implementación la cumple (`:285-290`): ningún test del fichero del Oracle espera el importe de la deuda en los casos de deuda sin garantía real.",
+      "adr": "031 §2.1, §2.3 y §3.1"
+    },
+    {
+      "article": "17",
+      "summary": "Los tres puntos del ADR 031 §2.6 están cumplidos: el comentario del campo dice «importe afectado» y nombra las dos condiciones del párrafo primero (`:192-195` y `:283-286`, este último con las citas `:292` y `:294`), no queda ningún `Money.max of $0` en las minoraciones ni en `net_value`, y ningún esperado del Oracle se deduce de una suma de salidas. La condición negativa `not (donee_feasibly_assumed_debt_payment)` es literal del BOE —«Si no asumiese fehacientemente esta obligación»— y no silencia ningún `Conflict`: es una rama de un condicional dentro de una `definition`, no un `under condition … not (…)`, y el scope no declara ningún `Conflict`.",
+      "adr": "031 §2.1"
+    },
+    {
+      "article": "9.1.b)",
+      "summary": "La base es «el valor de los bienes y derechos minorado por las cargas y deudas que fueren deducibles», sin suelo `$0` en ninguna de las tres magnitudes: en el módulo los dos únicos `Money.max` son los dos máximos legales de los arts. 9.2 y 9.3 (`:230` y `:246`) y no hay ningún `Money.max of $0`; la base negativa y la minoración negativa que sube la base se prueban en los dos ficheros (`Test_Art9_1b_Cargas_Superiores_Al_Valor`, `Test_W5ISD03_Base_Charges_Exceed_Asset_By_001`, `Test_W5ISD03_Base_Negative_Charges_Raise_Base`). Un importe negativo es un dato fuera de dominio del llamador que el scope no corrige ni esconde.",
+      "adr": "031 §1"
+    },
+    {
+      "article": "9.1.b)",
+      "summary": "No hay producto ni división sobre `money`: la única operación encadenada es la resta de dos pasos del art. 9.1.b), que no redondea, así que no hay redondeo que trasladar a `decimal`, ni truncamiento a céntimos que aplicar, ni fracción que acotar en [0, 1]. `net_value` es un importe legal —el «valor neto» que el propio precepto nombra— y viene congelado en la spec como `internal … content money`, de modo que no es el intermedio que la regla 1 de la red de seguridad prohíbe.",
+      "adr": "003 §3.d"
+    },
+    {
+      "article": "9.3",
+      "summary": "El valor de referencia se toma «a la fecha de devengo del impuesto», pero el módulo no calcula ninguna fecha: lo recibe como dato del llamador (`cadastral_reference_value`) y no hay en este ticket ninguna circunstancia personal o familiar ni edad que medir, así que `CompletedAge` con `reference_date = TaxPeriod.accrual_date` no tiene aquí aplicación ni procede ningún `boundary_dates`.",
+      "adr": "001"
+    },
+    {
+      "article": "17",
+      "summary": "Ningún esperado del fichero del Oracle se deduce de una suma de salidas: recomputé los 104 tests de los dos ficheros con un script propio que aplica sólo el BOE —máximo de los arts. 9.2 y 9.3, condicionales de los arts. 16 y 17 y resta del 9.1.b)— y no hay ni una discrepancia. La identidad `deductible_debts + non_deductible_debt_amount = debts_amount` ya no aparece en el fichero.",
+      "adr": "031 §2.2"
+    },
+    {
+      "article": null,
+      "summary": "El texto legal citado en el fichero del Oracle es idéntico byte a byte a `sources/isd_29_1987/2026/BOE-A-1987-28141.md`: sus quince líneas de los dos bloques ```text existen verbatim en las líneas 192-198, 202-204, 206-210, 256-258, 284-286 y 290-294 del extracto fijado. El bloque del art. 9 transcribe sólo la letra b), que es la que aplica a la donación.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Hay 36 marcadores `#[test]` exactos en el fichero del Coder y 68 en el del Oracle, cada uno dentro de un bloque ```catala, y `clerk test --backend interpret` ejecuta los 104 con 0 fallos: los marcadores son reales y ejecutan de verdad, no hay `##[test]`, `#[Test]` ni `# [test]`. El umbral `$0` se prueba en `$0.00` y en `$0.01` en los tres scopes de los dos ficheros y la clase `negative_money` en los tres ámbitos de entrada.",
+      "adr": "007 §17"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.3",
+      "summary": "La tabla de §1.6 del fichero del Oracle (`src/isd/tests/test_isd_donation_taxable_base_oracle.catala_en.md:521`) pone «— (no inmueble)» en la columna del valor de mercado de la fila que documenta un inmueble: el test que tiene justo debajo, `Test_W5ISD03_Negative_Declared_Reference_Rule`, declara `assets_are_real_estate equals true` y `market_value equals $0.00`. Leída la fila como está escrita, la base sería `$0.00` y no los `$150,000.00` que fija; con los datos del test la base es correcta por la primera frase del precepto —«En el caso de los bienes inmuebles, su valor será el valor de referencia previsto en la normativa reguladora del catastro inmobiliario, a la fecha de devengo del impuesto», y el declarado de `-$0.01` no es «superior a su valor de referencia»—. Es un defecto de documentación que no altera ningún esperado ejecutable: el test pasa y coincide con la lectura del BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "17",
+      "summary": "El resumen del alcance del módulo (`src/isd/2026/isd_donation_taxable_base.catala_en.md:16-18`) describe la salida como «el importe de la deuda no deducible del párrafo segundo del art. 17», que es la denominación que el ADR 031 §2.1 descartó en favor de «el importe afectado por el derecho de devolución»; el comentario del campo sí usa la denominación correcta y nombra las dos condiciones (`:192-195`). El precepto sólo abre la devolución «Si no asumiese fehacientemente esta obligación», es decir en la deuda garantizada y no asumida, y así lo implementa el scope, así que no cambia ningún resultado, pero la frase del alcance puede volver a leerse como «importe no deducible» en cualquier caso.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 14.5
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 15.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 53.1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_taxable_base.catala_en.md src/isd/tests/test_isd_donation_taxable_base_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 150.3
+    },
+    {
+      "command": "python3 (script ad hoc de auditoría): recomputación independiente de los 104 esperados de los dos ficheros de tests desde el texto fijado, sin ejecutar el módulo",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-03 --role auditor --base 6ba7cef603658ff557e936c8e4f95fd08a4f1493",
+      "status": "ok",
+      "duration_seconds": 1.7
+    }
+  ]
+}
