@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W4-IVR-02",
+  "role": "coder",
+  "module": "Iva_simplified_settlement",
+  "thresholds_verified": [
+    "$0",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "123.uno.A) a C)",
+      "summary": "El módulo reproduce el orden literal A → B → C con los campos internos `accrued_vat_from_article_123_operations` y `settlement_result_before_the_minimum`: la letra B) se suma al resultado de la letra A) y la letra C) resta los activos fijos del resultado de las dos letras anteriores, así que la cascada no se reordena como una suma conmutativa de deducciones.",
+      "adr": null
+    },
+    {
+      "article": "123.uno.A), letra a)",
+      "summary": "La no deducibilidad de las cuotas de desplazamiento o viajes, hostelería y restauración cuando la actividad se desarrolla en local determinado se modela con `label` y `exception`, sin condiciones negativas en la regla general. `input_vat_on_current_operations` llega bruto, con esas cuotas incluidas, y `input_vat_on_travel_hospitality_and_restaurants` dice cuánto de ese importe son.",
+      "adr": null
+    },
+    {
+      "article": "123.uno.A), letra c)",
+      "summary": "El prorrateo por utilización efectiva es un solo producto `money * decimal` y la fracción se acota en `[0, 1]` antes de multiplicar, porque una fracción de utilización fuera de ese intervalo no es una fracción legal.",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A), letra e)",
+      "summary": "El 1 por ciento de cuotas soportadas de difícil justificación se calcula con un solo producto sobre el importe legal de la cuota devengada del párrafo primero, con un único redondeo al céntimo y suelo de `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "123.uno.A) a C)",
+      "summary": "Cada sumando de la deducción y el total llevan suelo de `$0` por separado; el resultado antes del mínimo conserva su signo para que se vea la magnitud real y solo la cuota a ingresar se acota en `$0`, porque una cuota a ingresar no puede ser negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "38.1 RIVA, párrafo segundo",
+      "summary": "El importe mínimo de las cuotas a ingresar entra como `money` y no como `optional of money` y se aplica con `Money.max` sobre el resultado de la liquidación; si la Orden del ejercicio no fija mínimo el llamador pasa `$0` y el suelo no altera el resultado.",
+      "adr": "015"
+    },
+    {
+      "article": "39 RIVA",
+      "summary": "El ingreso a cuenta es el resultado anual por la fracción del Ministro —acotada en `[0, 1]` y con un solo redondeo— y la declaración final es la resta de los ingresos a cuenta ya realizados; los dos conservan su signo porque el precepto no los acota y un resultado negativo es un saldo a devolver o compensar.",
+      "adr": "015"
+    },
+    {
+      "article": "42 RIVA; 38.2 a 38.4 RIVA",
+      "summary": "Las cuantías de la Orden ministerial que aprueba los índices y módulos, la prohibición de adelantar la deducción de activos fijos a una declaración anterior a la que liquida las adquisiciones intracomunitarias y las reducciones de módulos por incendios o grandes averías no se modelan: entran ya resueltas por el llamador.",
+      "adr": "015"
+    },
+    {
+      "article": "123.uno.C)",
+      "summary": "La salida `deductible_input_vat` publica el total de cuotas soportadas deducibles del año —operaciones corrientes y activos fijos— y no alimenta la cascada, que ya ha restado los activos fijos en la letra C) a través del campo interno.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "123.uno.A), párrafo segundo",
+      "summary": "El fragmento del Planner describe `input_vat_on_current_operations` como cuotas corrientes «con las exclusiones de la letra a) y el prorrateo de la letra c) ya aplicados», pero la spec congelada declara las dos entradas que solo sirven para aplicar esas reglas. El módulo lo interpreta como importe bruto con las cuotas de la letra a) incluidas (el llamador pasa `$0` si no las hay) y deja el contrato escrito junto al campo. Falta que el Planner fije la lectura en el fragmento para que el llamador no tenga dos contratos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "123.uno.A), letra c)",
+      "summary": "La spec congelada no da el importe de las adquisiciones comunes como campo propio, así que el prorrateo de la letra c) se aplica sobre el total de cuotas soportadas por operaciones corrientes. Si un llamador tuviera que prorratear solo una parte de ellas, haría falta un campo nuevo en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "39 RIVA",
+      "summary": "El precepto no acota el ingreso a cuenta a cero cuando el resultado anual es negativo. El módulo conserva el signo (ADR 003 §4.1) mientras la cuota a ingresar del año sí se acota; si la práctica administrativa exige un ingreso a cuenta no negativo, hay que fijarlo con una fuente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_settlement.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 271.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_simplified_settlement.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.8
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 2.4
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.8
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}
