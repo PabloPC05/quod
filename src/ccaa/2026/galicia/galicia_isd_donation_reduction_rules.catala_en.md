@@ -30,10 +30,13 @@ Decisiones de modelado que la letra de los artículos no cierra y que se aplican
    párrafo tercero, que el art. 8.Uno recoge: son incompatibles con las reducciones estatales
    establecidas en consideración a la naturaleza del bien.
 2. **La incompatibilidad con las reducciones estatales es un hecho del llamador y solo alcanza a
-   las que atienden a la naturaleza del bien (ADR 012 §9).** El art. 8.Uno no hace incompatibles
-   la reducción gallega y cualquier reducción de la Ley 29/1987, sino las que «hubiesen sido
-   establecidas en consideración a la naturaleza del bien objeto de aquellas»: el caso del art. 20.6
-   del ISD, transcrito más abajo, que reduce el 95 por 100 del valor de adquisición de una empresa
+   las que atienden a la naturaleza del bien (ADR 012 §9 y ADR 031 §5.3).** El art. 8.Uno no hace
+   incompatibles la reducción gallega y cualquier reducción de la Ley 29/1987, sino las que
+   «hubiesen sido establecidas en consideración a la naturaleza del bien objeto de aquellas»: el
+   precepto alcanza a «las reducciones reguladas en la Ley 29/1987» y también a «las consideradas
+   en leyes especiales en relación con este impuesto», y en los dos casos solo cuando atienden a
+   esa naturaleza. El caso del art. 20.6 del ISD, transcrito más abajo, que reduce el 95 por 100
+   del valor de adquisición de una empresa
    individual, un negocio profesional o participaciones en entidades. Determinar si la reducción
    estatal concurrente es de esa clase exige leer el precepto estatal y el bien concreto, así que
    entra como booleano (`state_reduction_based_on_asset_nature`) y el módulo no inventa la
@@ -62,26 +65,34 @@ Decisiones de modelado que la letra de los artículos no cierra y que se aplican
    individual del causahabiente»: la comprobación exige comparar con una base ya liquidada, que el
    *scope* no recibe. El importe entra por tanto ya prorrateado y ya comprobado por el llamador,
    sin que el módulo invente una regla de reparto (ADR 003 §4.2).
-7. **Suelo de la base en `$0`.** La reducción se aplica «sobre el resultado de deducir»: un
-   resultado negativo no es base de reducción alguna, y por eso la base se acota con
-   `Money.max of $0, (…)` (ADR 003 §4.1). La resta se hace en `money` sobre importes legales y sin
-   ningún producto ni división, así que no hay cadena que arrastrar en `decimal` ni redondeo que
-   vigilar (ADR 003 §3.c.2 y §3.d): el suelo es la única operación.
-8. **La base se publica con independencia de que las reducciones estén disponibles.** El
+7. **La base del apartado Dos.2 no se acota en `$0`.** El precepto ordena deducir del valor del
+   bien las cargas y la parte proporcional de las deudas y no declara que el resultado no pueda ser
+   negativo; la misma resta del art. 9.1.b) de la Ley 29/1987 tampoco lo declara, y allí el
+   proyecto ya decidió publicarla con su signo (ADR 012 §5.6, ADR 031 §1 y §5.1). Acotarla en `$0`
+   donde la ley no lo manda ocultaría que las cargas y las deudas superan el valor del bien: el
+   suelo de ADR 003 §4.1 alcanza a toda deducción en cuota, no a una base de cálculo (ADR 031 §1,
+   punto 3). La resta se hace en `money` sobre importes legales y sin ningún producto ni división,
+   así que no hay cadena que arrastrar en `decimal` ni redondeo que vigilar (ADR 003 §3.c.2 y §3.d).
+8. **Las dos minoraciones de la base conservan su signo.** Las cargas y gravámenes del art. 12 y la
+   parte proporcional de las deudas del art. 17 son sumandos de la base: entran con el signo que el
+   llamador acredita y el módulo no las acota una a una ni las corrige. Un importe negativo es un
+   dato fuera de dominio del llamador que se propaga como tal (ADR 023 §2, ADR 003 §4.4 y ADR 031
+   §5.2).
+9. **La base se publica con independencia de que las reducciones estén disponibles.** El
    apartado Dos.2 define una magnitud —el valor del bien menos cargas y deudas— y el apartado Uno
    y el Dos.1 dicen cuándo puede aplicarse una reducción sobre ella. Son dos salidas distintas y
    cada una responde de su propio precepto: `reduction_base` no se anula cuando
    `regional_reductions_available` es falso, porque el texto no convierte la base en cero, y el
    llamador decide con el booleano si aplica el porcentaje. Anularla aquí escondería un dato que
    el contribuyente necesita para la autoliquidación.
-9. **Lo que el módulo no modela porque no tiene efecto en un importe.** El apartado Dos.3, que
+10. **Lo que el módulo no modela porque no tiene efecto en un importe.** El apartado Dos.3, que
    prohíbe al causahabiente «actos de disposición u operaciones societarias que [...] puedan dar
    lugar a una aminoración sustancial del valor de adquisición», y el art. 23.Dos, que obliga a
    ingresar la cantidad derivada del beneficio con intereses de demora si se incumplen requisitos
    posteriores al devengo, son obligaciones cuyo incumplimiento se regulariza fuera del cálculo
    (en la reducción ya practicada), no reglas de este *scope*: no se inventa una salida para ellas
    (ADR 003 §4.2).
-10. **El límite de 60.000 euros y el plazo de seis meses del apartado Tres no son de este
+11. **El límite de 60.000 euros y el plazo de seis meses del apartado Tres no son de este
     ticket.** Son requisitos de la reducción por dinero destinado a la primera vivienda habitual y
     su cómputo se resuelve en `W5-ISD-GA-02` (ADR 012 §9). Este módulo no los recibe ni los
     comprueba.
@@ -181,8 +192,11 @@ declaration scope GaliciaIsdDonationReductionRules:
   input asset_or_right_value content money
   input charges_and_encumbrances_amount content money
   input proportional_deductible_debts_amount content money
-  internal reduction_base_before_floor content money
   output regional_reductions_available content boolean
+  # Art. 8.Dos.2: la base es «el resultado de deducir del valor del bien o derecho» las cargas y
+  # gravámenes del art. 12 y la parte proporcional de las deudas del art. 17. El precepto no
+  # declara que el resultado no pueda ser negativo, así que se publica con su signo, como la
+  # misma resta del art. 9.1.b) estatal (ADR 003 §4.1 y §4.4, ADR 012 §5.6 y ADR 031 §1 y §6.1).
   output reduction_base content money
 ```
 
@@ -191,9 +205,14 @@ declaration scope GaliciaIsdDonationReductionRules:
 El apartado Dos.2 fija una sola magnitud: el valor del bien o derecho menos las cargas y
 gravámenes del art. 12 de la Ley 29/1987 y la parte proporcional de las deudas deducibles del
 art. 17. La resta se hace en `money` sobre importes legales ya determinados y sin producto ni
-división, de modo que no hay cadena que arrastrar en `decimal` (ADR 003 §3.c.2); el suelo de la
-base en `$0` es la única operación añadida y la manda la propia expresión «sobre el resultado de
-deducir» (ADR 003 §4.1).
+división, de modo que no hay cadena que arrastrar en `decimal` (ADR 003 §3.c.2).
+
+El precepto no declara que el resultado no pueda ser negativo, y el art. 9.1.b) de la Ley 29/1987,
+que ordena la misma resta, tampoco lo declara: por eso la base se publica con su signo (ADR 012
+§5.6 y ADR 031 §1). Acotarla en `$0` donde la ley no lo manda ocultaría que las cargas y las deudas
+superan el valor del bien; el suelo de ADR 003 §4.1 alcanza a las deducciones en cuota, no a una
+base de cálculo (ADR 031 §1, punto 3). Las dos minoraciones tampoco se acotan una a una: son
+sumandos de la base y conservan el signo que el llamador acredita (ADR 023 §2 y ADR 031 §5.2).
 
 ```catala
 scope GaliciaIsdDonationReductionRules:
@@ -201,16 +220,10 @@ scope GaliciaIsdDonationReductionRules:
   # y gravámenes que contempla el artículo 12 [...] así como la parte proporcional del importe de
   # las deudas que sean deducibles de acuerdo con el artículo 17». Los tres importes llegan
   # determinados por el llamador (notas 5 y 6): la resta no reclasifica nada.
-  definition reduction_base_before_floor equals
+  definition reduction_base equals
     asset_or_right_value
     - charges_and_encumbrances_amount
     - proportional_deductible_debts_amount
-
-  # Art. 8.Dos.2: la reducción se aplica «sobre el resultado de deducir», y un resultado negativo
-  # no es base de reducción alguna. Se acota en `$0` con `Money.max`, que es el suelo de toda
-  # minoración (ADR 003 §4.1), y se publica la base ya acotada.
-  definition reduction_base equals
-    Money.max of $0, (reduction_base_before_floor)
 ```
 
 ## Artículos 8.Uno y 8.Dos.1. Disponibilidad de las reducciones autonómicas
