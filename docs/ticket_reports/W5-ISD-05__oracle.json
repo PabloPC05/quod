@@ -56,13 +56,28 @@
     },
     {
       "article": "21.2, fila 7",
-      "summary": "La tabla del BOE tiene una incoherencia de un céntimo: 39.943,26 + 7.987,45 = 47.930,71 frente al límite publicado 47.930,72. Se transcribe tal cual (AGENTS.md §1.1) y los tres casos de frontera de 47.930,72 fijan la cuota de la fila 7, $4,685.10, en 47.930,71, 47.930,72 y 47.930,73.",
+      "summary": "La tabla del BOE tiene una incoherencia de un céntimo: 39.943,26 + 7.987,45 = 47.930,71 frente al límite publicado 47.930,72. Se transcribe tal cual (AGENTS.md §1.1) y los tres casos de frontera de 47.930,72 fijan la cuota de la fila 7, $4,685.10, en 47.930,71, 47.930,72 y 47.930,73. Comprobado: la fila 7 es 3.734,59 + 7.987,45 x 11,90 % = 4.685,10 y el céntimo que el tramo 8 grava a 12,75 % aporta $0.00.",
       "adr": null
     },
     {
+      "article": "21.2",
+      "summary": "El art. 21.2 abre la tarifa estatal con tres condiciones alternativas —escala no aprobada, competencias normativas no asumidas y normativa propia no aplicable—, y la segunda se declara con el booleano de la tercera (`regional_regulation_applicable` en falso), porque una Comunidad sin competencias sobre el ISD no tiene normativa propia que resulte aplicable. ADR 031 §4.2. Los casos 3.2 y 3.3 cubren la primera y las dos restantes por separado.",
+      "adr": "031"
+    },
+    {
+      "article": "21.1 y 21.2",
+      "summary": "`IsdStateTariff.gross_tax` vale $0.00 cuando la tarifa estatal no rige (escala autonómica aprobada y su normativa aplicable, sin ninguno de los tres supuestos del art. 21.3): es una cuota estatal nula, no un centinela de «no aplicable», y el llamador toma la cuota íntegra aplicable del módulo de tarifa de la Comunidad. ADR 031 §4.3, decisión 1. Se asevera en `Test_Isd_State_Tariff_Regional_Scale_Applies` y el contrato está escrito en §0 del fichero.",
+      "adr": "031"
+    },
+    {
       "article": "22.2",
-      "summary": "El art. 22.2 redacta los tramos con «De 0 a …» y «De más de …», así que el importe exacto del límite sigue en el tramo inferior: en 402.678,11, 2.007.380,43 y 4.020.770,98 el coeficiente es el del tramo que termina en ese importe y un céntimo por encima ya cambia de coeficiente. Estas fronteras sí discriminan, a diferencia de las del art. 21.2.",
+      "summary": "El art. 22.2 redacta los tramos con «De 0 a …» y «De más de …», así que el importe exacto del límite sigue en el tramo inferior: en 402.678,11, 2.007.380,43 y 4.020.770,98 el coeficiente es el del tramo que termina en ese importe y un céntimo por encima ya cambia de coeficiente. Estas fronteras sí discriminan, a diferencia de las del art. 21.2, porque el céntimo de exceso multiplica una cuota íntegra entera y la reducción del exceso lo devuelve.",
       "adr": "003"
+    },
+    {
+      "article": "22.1 y 22.2",
+      "summary": "Con coeficientes autonómicos aprobados y su normativa aplicable, el scope sigue publicando las magnitudes de la tabla estatal —coeficiente, cuota con coeficiente y cuota tributaria— y `excess_reduction` vale $0.00, porque la regla del párrafo final vive dentro del apartado 2 y solo opera con la tabla estatal viva. ADR 031 §4.3, decisión 3, y §4.5, punto 4, aseverado en `Test_Isd_Multiplier_Regional_Coefficients_Approved` con el patrimonio un céntimo por encima del techo 402.678,11 para que la reducción discrimine (sería $79.39 con la tabla viva).",
+      "adr": "031"
     },
     {
       "article": "22.2, párrafo final",
@@ -81,13 +96,8 @@
     },
     {
       "article": "21.3",
-      "summary": "La cadena de excepciones del art. 21.3 se prueba con la escala autonómica aprobada y aplicable a la vez que cada supuesto (obligación real de contribuir, donación de bienes inmuebles en el extranjero, sujeto pasivo o causante no residentes): cada uno por separado hace prevalecer la tarifa estatal, nunca anidado en una negación de la regla general.",
-      "adr": null
-    },
-    {
-      "article": "21.2 y 22.2",
-      "summary": "Las dos condiciones de entrada de cada apartado («no hubiese aprobado» / «no resultase aplicable») se prueban de forma independiente: basta una sola de las dos para que rija la tabla estatal.",
-      "adr": null
+      "summary": "La cadena de excepciones del art. 21.3 se prueba con la escala autonómica aprobada y aplicable a la vez que cada supuesto (obligación real de contribuir, donación de bienes inmuebles en el extranjero, sujeto pasivo o causante no residentes), de modo que cada uno basta por sí solo para hacer prevalecer la tarifa estatal, nunca anidado en una negación de la regla general. El caso `Test_Isd_State_Tariff_Art_21_2_And_21_3_Both_Active` activa a la vez las tres condiciones del art. 21.2 y los tres supuestos del art. 21.3 para comprobar que la cadena de excepciones no entra en conflicto (AGENTS.md §1.2).",
+      "adr": "031"
     },
     {
       "article": "22.3",
@@ -95,27 +105,31 @@
       "adr": "012"
     },
     {
+      "article": "22.3.c) y transcripciones del fichero",
+      "summary": "Literalidad corregida: el art. 22.3.c) dice «el cónyuge que hereda perciba» (ADR 031 §4.1). El bloque del art. 22 cubre ahora el rango :488-513 completo, con los dos párrafos de cierre del apartado 2 (seguros sobre la vida y causahabientes desconocidos) que antes se omitían pese a citarse el rango entero, y se añade el apartado 4 (:515) con su propia cita. Los cuatro bloques `text` del fichero se han comparado línea a línea contra sources/ y coinciden sin diferencias.",
+      "adr": "031"
+    },
+    {
       "article": "clases de borde del ticket",
       "summary": "negative_money se acredita con taxable_base = -$100.00 (gross_tax $0.00, porque la base liquidable no puede ser negativa) y con preexisting_wealth = -$0.01 (cae en la fila «De 0 a 402.678,11», única abierta por abajo). empty_and_singleton_list se acredita sobre Fiscal_math.ProgressiveScale, el scale_scope que declara el módulo: lista vacía → $0.00 y lista de un solo tramo sin amplitud → 1.000,00 x 7,65 % = $76.50. El ticket no declara divisores y ninguno de los dos scopes divide.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Método: los 102 escenarios y sus 222 aserciones numéricas se han recalculado con un modelo independiente escrito desde la tabla del BOE (aportación por tramo redondeada al céntimo, límite en el tramo inferior, regla del exceso y las dos puertas de ADR 031) sin ejecutar el módulo: cero discrepancias. La comprobación es de la aritmética del fichero, no de la implementación, que se cruza en la auditoría streaming.",
       "adr": null
     }
   ],
   "open_doubts": [
     {
-      "article": "21.1 y 21.2",
-      "summary": "La spec congelada expone gross_tax como única salida de importe de IsdStateTariff y state_tariff_applies como internal, sin tabla autonómica de entrada: cuando la Comunidad ha aprobado la escala y su normativa resulta aplicable, el texto legal no permite obtener la cuota íntegra con este scope (sería la de la escala autonómica). El módulo solo puede aplicar la tabla del art. 21.2, pero la spec no dice si gross_tax debe publicarse igualmente o quedar a $0. Ningún caso del fichero afirma gross_tax en ese supuesto: solo se prueban los tres supuestos del art. 21.3 y las dos condiciones del art. 21.2, donde la tarifa estatal rige sin discusión. Falta que la spec fije el valor (o que se declare explícitamente que gross_tax es siempre la aplicación de la tabla estatal y state_tariff_applies la señal para el integrador).",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "22.1 y 22.2",
-      "summary": "Mismo problema en IsdMultiplierCoefficient: con regional_coefficients_approved y regional_regulation_applicable a true, el coeficiente aplicable es el autonómico y la spec no tiene entrada para su tabla, así que multiplier_coefficient, tax_with_multiplier, excess_reduction y tax_liability quedan indeterminados. Los casos del fichero solo fijan la tabla estatal (una o ninguna de las dos condiciones activa).",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "22.4",
-      "summary": "El art. 22.4 manda aplicar el coeficiente del apartado 2 en la obligación real de contribuir y en los casos de inmueble en el extranjero o de sujeto pasivo o causante no residentes, igual que el art. 21.3 con la tarifa. IsdStateTariff recibió las tres entradas del art. 21.3, pero IsdMultiplierCoefficient no tiene ninguna equivalente: el llamador solo puede reproducir el art. 22.4 pasando regional_coefficients_approved = false, lo que mezcla un hecho del sujeto pasivo con una condición de competencia normativa. Si se quiere modelar el art. 22.4 de forma explícita hay que ampliar la interfaz congelada.",
+      "summary": "El art. 22.4 manda aplicar el coeficiente del apartado 2 en la obligación real de contribuir y en los casos de inmueble en el extranjero o de sujeto pasivo o causante no residentes, igual que el art. 21.3 con la tarifa. IsdStateTariff recibió las tres entradas del art. 21.3, pero IsdMultiplierCoefficient no tiene ninguna equivalente: el llamador solo puede reproducir el art. 22.4 pasando regional_coefficients_approved = false, lo que mezcla un hecho del sujeto pasivo con una condición de competencia normativa. No hay cifra en disputa —la tabla estatal rige en ambos caminos—, pero el contrato queda implícito; si se quiere modelar el art. 22.4 de forma explícita hay que ampliar la interfaz congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22.2, párrafos de cierre",
+      "summary": "Los dos párrafos de cierre del apartado 2 no tienen entrada en la interfaz congelada: el de seguros sobre la vida manda mirar el patrimonio y el grupo del beneficiario y no los del contratante, y el de causahabientes desconocidos manda aplicar el coeficiente de colaterales de cuarto grado y extraños cuando el patrimonio exceda de 4.020.770,98. El segundo es una regla de coeficiente, no una valoración del patrimonio, y hoy solo se satisface si el llamador reescribe a mano el grupo y la cuota. No se prueba ningún caso porque ninguna combinación de las entradas declaradas lo distingue.",
       "severity": "media",
       "needs_adr": false
     }
@@ -134,7 +148,7 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.61
+      "duration_seconds": 0.75
     }
   ]
 }
