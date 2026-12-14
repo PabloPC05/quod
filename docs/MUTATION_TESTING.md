@@ -39,6 +39,18 @@ Los identificadores de mutante son un hash del operador, el reemplazo y la líne
 número de línea: **sobreviven a un `rebase`**, de modo que una excepción sigue apuntando al mismo
 mutante aunque el fichero se mueva.
 
+## 1 bis. La línea base se mide antes y tiene que estar verde
+
+Antes del primer mutante, el piloto ejecuta la suite **sin mutar** en la misma copia temporal (un
+`clerk test` más, unos segundos) y guarda el resultado en `baseline` del informe. Si esa ejecución
+no sale en verde, la tanda **no se puntúa**: no se lanza ningún mutante, `summary.killed` y
+`summary.survived` quedan a cero, `summary.score` a `null` y la puerta se cierra con el motivo.
+
+La razón es que sin línea base la puntuación no mide nada: con los tests ya en rojo, cualquier
+mutante —incluso uno que no cambia el comportamiento— sale «detectado» y el piloto informaría de
+una cobertura del 100 % que no existe. Un `error` de la línea base (`clerk` caído, tiempo agotado,
+salida ilegible) tampoco se cuenta como mutante detectado: es un fallo del arnés y cierra la puerta.
+
 ## 2. Los cuatro estados, y por qué la diferencia importa
 
 | Estado | Qué significa | Cuenta en la puntuación |

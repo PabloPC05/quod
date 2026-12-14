@@ -665,6 +665,32 @@ class RunMutationTest(unittest.TestCase):
         self.assertEqual(report["summary"]["score"], 1 / 3)
         self.assertEqual(report["gate"]["orphan_exceptions"], [])
 
+    def test_una_linea_base_en_rojo_no_se_puntua(self) -> None:
+        """Sin línea base verde todos los mutantes parecen detectados: no se mide nada."""
+        self.exceptions.write_text(json.dumps({"modules": {MODULE: {"min_score": 0.0}}}), encoding="utf-8")
+
+        def red(sandbox: Path, test_files):
+            return failed_run(("Test_umbral",))
+
+        report = mutation_test.run_mutation(
+            self.root, MODULE, operators=("umbral",), exceptions_file=self.exceptions, executor=red
+        )
+        self.assertEqual(report["baseline"]["status"], mutation_test.STATUS_KILLED)
+        self.assertTrue(report["baseline"]["failed_tests"])
+        self.assertIn("Test_umbral", report["baseline"]["detail"])
+        self.assertEqual(report["mutants"], [])
+        self.assertEqual(report["summary"]["killed"], 0)
+        self.assertEqual(report["summary"]["survived"], 0)
+        self.assertIsNone(report["summary"]["score"])
+        self.assertFalse(report["gate"]["ok"])
+        self.assertTrue(any("línea base" in reason for reason in report["gate"]["reasons"]))
+
+    def test_la_linea_base_verde_aparece_en_el_informe(self) -> None:
+        report = self.run_mutation()
+        self.assertEqual(report["baseline"]["status"], mutation_test.STATUS_SURVIVED)
+        self.assertEqual(report["baseline"]["exit_code"], 0)
+        self.assertTrue(report["mutants"], "con la línea base verde sí se ejecutan los mutantes")
+
     def test_un_fallo_del_ejecutor_es_un_error_y_no_tumba_la_tanda(self) -> None:
         def broken(sandbox: Path, test_files):
             raise RuntimeError("clerk desapareció")
@@ -672,9 +698,14 @@ class RunMutationTest(unittest.TestCase):
         report = mutation_test.run_mutation(
             self.root, MODULE, operators=("umbral",), exceptions_file=self.exceptions, executor=broken
         )
-        self.assertTrue(all(mutant["status"] == mutation_test.STATUS_ERROR for mutant in report["mutants"]))
-        self.assertIn("clerk desapareció", report["mutants"][0]["detail"])
+        # El fallo cae en la línea base: la tanda no se puntúa y nada se cuenta como detectado.
+        self.assertEqual(report["baseline"]["status"], mutation_test.STATUS_ERROR)
+        self.assertIn("clerk desapareció", report["baseline"]["detail"])
+        self.assertEqual(report["mutants"], [])
+        self.assertEqual(report["summary"]["killed"], 0)
+        self.assertIsNone(report["summary"]["score"])
         self.assertFalse(report["gate"]["ok"])
+        self.assertTrue(any("línea base" in reason for reason in report["gate"]["reasons"]))
 
     def test_excepcion_de_otro_operador_no_estorba_en_una_tanda_parcial(self) -> None:
         self.exceptions.write_text(

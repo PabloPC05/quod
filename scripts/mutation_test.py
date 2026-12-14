@@ -83,7 +83,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -713,6 +713,7 @@ def evaluate(
     *,
     operators: Sequence[str] | None = None,
     known_ids: Iterable[str] | None = None,
+    baseline: Mapping[str, Any] | None = None,
 ) -> dict:
     """Resumen, puntuaciones y veredicto de la puerta a partir de los mutantes ejecutados.
 
@@ -738,9 +739,17 @@ def evaluate(
         denominator = counters[STATUS_KILLED] + counters[STATUS_SURVIVED]
         operator_scores[operator] = (counters[STATUS_KILLED] / denominator) if denominator else None
     reasons: list[str] = []
-    if not total:
+    baseline_failed = baseline is not None and baseline.get("status") != STATUS_SURVIVED
+    if baseline_failed:
+        reasons.append(
+            f"la línea base no pasa ({baseline['status']}): {baseline.get('detail') or 'sin detalle'}; "
+            "la puntuación no se mide y ningún mutante se cuenta como detectado"
+        )
+    elif not total:
         reasons.append("no se generó ningún mutante: revisa el módulo y los operadores")
-    if score is None:
+    if baseline_failed:
+        pass  # la razón de la línea base ya explica por qué no hay puntuación
+    elif score is None:
         reasons.append("ningún mutante válido llegó a ejecutar los tests: la puntuación no es medible")
     elif score < thresholds.min_score:
         reasons.append(
@@ -872,6 +881,11 @@ def run_mutation(
     started = time.monotonic()
     results: list[dict] = []
     sandboxes: list[Path] = []
+    baseline: dict = {
+        "status": STATUS_ERROR,
+        "detail": "no se llegó a ejecutar: falló la preparación del sandbox",
+        "failed_tests": [],
+    }
     try:
         workers = max(1, jobs)
         for _ in range(workers):
@@ -889,11 +903,13 @@ def run_mutation(
             finally:
                 free.put(sandbox)
 
-        if workers == 1:
-            results = [work(mutant) for mutant in mutants]
-        else:
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                results = list(pool.map(work, mutants))
+        baseline = run_baseline(sandboxes[0], test_relatives, executor)
+        if baseline["status"] == STATUS_SURVIVED:
+            if workers == 1:
+                results = [work(mutant) for mutant in mutants]
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    results = list(pool.map(work, mutants))
     finally:
         if not keep_sandbox:
             for sandbox in sandboxes:
@@ -905,6 +921,7 @@ def run_mutation(
         thresholds,
         operators=operators,
         known_ids=[mutant.id for mutant in every_mutant],
+        baseline=baseline,
     )
     summary = verdict["summary"]
     summary["seconds"] = round(time.monotonic() - started, 2)
@@ -920,9 +937,32 @@ def run_mutation(
         "commit": _git_head(root),
         "dirty": _git_dirty(root),
         "summary": summary,
+        "baseline": baseline,
         "gate": verdict["gate"],
         "warnings": warnings,
         "mutants": results,
+    }
+
+
+def run_baseline(sandbox: Path, test_relatives: Sequence[str], executor: Executor) -> dict:
+    """Ejecuta la suite **sin mutar** y exige que esté en verde.
+
+    Sin esta medida la puntuación no significa nada: si el fichero de tests ya fallaba, cualquier
+    mutante —incluido uno que no cambia el comportamiento— sale «detectado» y el piloto informaría
+    de una cobertura que no existe. Un fallo de la línea base no se cuenta como mutante detectado:
+    la tanda se declara no puntuable y la puerta se cierra.
+    """
+    try:
+        run = executor(sandbox, test_relatives)
+    except Exception as failure:  # noqa: BLE001 - el arnés informa, no tumba la tanda
+        run = Ejecucion(code=-1, stderr=f"el ejecutor falló: {failure!r}")
+    status, detail, failed = classify(run)
+    return {
+        "status": status,
+        "detail": detail,
+        "failed_tests": failed,
+        "seconds": round(run.seconds, 3),
+        "exit_code": run.code,
     }
 
 
@@ -1006,10 +1046,13 @@ def render_report(report: dict) -> str:
     gate = report["gate"]
     score = summary["score"]
     score_text = "no medible" if score is None else f"{score:.0%}"
+    baseline = report.get("baseline") or {}
     lines = [
         f"Mutation testing · {report['module']} ({report['module_file']})",
         f"Tests: {', '.join(report['test_files'])} · backend {report['backend']} · "
         f"{summary['mutants']} mutantes en {summary['seconds']}s",
+        f"Línea base (sin mutar): {baseline.get('status', 'sin medir')}"
+        + (f" — {baseline['detail']}" if baseline.get("detail") else ""),
         "",
         f"{'OPERADOR':<14}{'DETECTADOS':>12}{'SOBREVIVEN':>12}{'INVÁLIDOS':>11}{'EXCEPCIONES':>13}{'PUNTUACIÓN':>12}",
     ]
