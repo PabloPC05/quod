@@ -69,6 +69,16 @@
       "article": "escala y cuota íntegra",
       "summary": "Este módulo no tiene escala de impuesto: no hay tramos ni columna «cuota íntegra» del BOE que cerrar. Los únicos límites son los topes del art. 148 y la frontera del sexto del art. 19.2, y los tres se prueban en u - $0.01, u y u + $0.01.",
       "adr": null
+    },
+    {
+      "article": "19.2",
+      "summary": "Corrección del texto fijado tras el hallazgo alto del Auditor: el párrafo que este fichero reproducía como art. 19.2 bajo la cita `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375` era una paráfrasis («El tope mínimo de cotización de los distintos regímenes de la Seguridad Social se fijará en relación con las cuantías del salario mínimo interprofesional vigente en cada momento, incrementadas en un sexto, salvo disposición expresa en contrario»), no el BOE. Se sustituye por la línea 375 literal —«Las bases de cotización a la Seguridad Social, en cada uno de sus regímenes, tendrán como tope máximo las cuantías fijadas para cada año por la correspondiente Ley de Presupuestos Generales del Estado y como tope mínimo las cuantías del salario mínimo interprofesional vigente en cada momento, incrementadas en un sexto, salvo disposición expresa en contrario»—, igual byte a byte al fichero fijado (SHA-256 c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04, el del `sources/MANIFEST.json`). El cambio es editorial: no se toca ningún valor esperado, caso ni aserción, y la aritmética que el fichero deduce del precepto (salario x 7 / 6) ya era la de esa línea, así que los 50 tests siguen dando lo mismo.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Comprobación literal del fichero entero contra el texto fijado, hecha con una comparación línea a línea y no a ojo: los tres bloques de texto fijado son idénticos al BOE —art. 147 = `sources/…BOE-A-2015-11724.md:2531-2565`, aunque el epígrafe cite `2531-2566` (un salto de línea de separación de más, sin texto divergente), art. 148 = `2569-2577` y art. 19.2 = `375`— y las 8 citas cortas entre «» del cuerpo del fichero aparecen tal cual en el fichero fijado (8/8). `check_legal_text.py` no cubre este fichero: rechaza cualquier ruta bajo `src/**/tests/` con exit 2, de modo que la comprobación de literalidad de los ficheros de test se hace con la comparación byte a byte registrada en `checks_run`, no con el script de módulos.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -93,34 +103,49 @@
   ],
   "checks_run": [
     {
-      "command": "catala typecheck -I src/core -I src/lgss/2026 src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md",
+      "command": "python3 -c \"import hashlib,json;r='sources/lgss_8_2015/2026/BOE-A-2015-11724.md';b=open(r,'rb').read();m=[x for x in json.load(open('sources/MANIFEST.json'))['norms'] if x['id']=='LGSS_8_2015'][0];s=b.decode().splitlines();t=open('src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md',encoding='utf-8').read().splitlines();print('sha256 ==MANIFEST:',hashlib.sha256(b).hexdigest()==m['sha256']);print('art.147 ==',t[42:77]==s[2530:2565]);print('art.148 ==',t[82:91]==s[2568:2577]);print('art.19.2 ==',t[96:97]==s[374:375])\"",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": 0.27
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 582.84
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.57
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.62
+      "duration_seconds": 2.39
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-01 --role oracle",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/check_repo.py",
-      "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 0.88
     },
     {
       "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 2.22
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": 718.53
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text",
+      "status": "ok",
+      "duration_seconds": 40.17
     }
   ]
 }

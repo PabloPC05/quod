@@ -94,7 +94,7 @@ Las contribuciones empresariales satisfechas a los planes de pensiones, en su mo
 ### Artículo 19.2 LGSS (por remisión del art. 148.3) — `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375`
 
 ```text
-2\. El tope mínimo de cotización de los distintos regímenes de la Seguridad Social se fijará en relación con las cuantías del salario mínimo interprofesional vigente en cada momento, incrementadas en un sexto, salvo disposición expresa en contrario.
+2\. Las bases de cotización a la Seguridad Social, en cada uno de sus regímenes, tendrán como tope máximo las cuantías fijadas para cada año por la correspondiente Ley de Presupuestos Generales del Estado y como tope mínimo las cuantías del salario mínimo interprofesional vigente en cada momento, incrementadas en un sexto, salvo disposición expresa en contrario.
 ```
 
 ## 2. `SsGeneralRegimeComputableRemuneration` — art. 147.1 y 147.2
