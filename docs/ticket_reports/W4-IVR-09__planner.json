@@ -39,7 +39,7 @@
     },
     {
       "article": "163 quinquiesdecies.uno y 163 terdecies.tres.a)",
-      "adr": "032",
+      "adr": "034",
       "summary": "El ramo del destinatario acogido devuelve la misma fecha y la misma cuota que el del no acogido: el art. 163 quinquiesdecies.uno delimita a quién se aplica y el acogido deduce por el art. 163 terdecies.tres.a), con palabras idénticas, de modo que `recipient_is_under_the_cash_basis_regime` identifica el precepto y no anula ninguna salida. Un tercer estado «no aplica» es un valor que la ley no tiene, así que el contrato congelado no cambia y el ticket no se recongela: sigue declarando la huella `c96acfa829f37b5f20a3eb4f82e2b5137eb6883df59817100f45acbcb2bf487d`."
     }
   ],

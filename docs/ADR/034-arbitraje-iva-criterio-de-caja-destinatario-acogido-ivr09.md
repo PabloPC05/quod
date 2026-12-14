@@ -1,4 +1,4 @@
-# ADR-032: El ramo del destinatario acogido al criterio de caja devuelve la misma fecha y la misma cuota que el no acogido (W4-IVR-09, `recipient_is_under_the_cash_basis_regime`)
+# ADR-034: El ramo del destinatario acogido al criterio de caja devuelve la misma fecha y la misma cuota que el no acogido (W4-IVR-09, `recipient_is_under_the_cash_basis_regime`)
 
 - **Fecha:** 2026-12-14
 - **Estado:** Aceptado (el Planner de la Oleada 4C actúa como árbitro y cierra la escalada `needs_adr`
@@ -106,8 +106,9 @@ tres variantes, ni como par de entradas, y no se introduce ninguna condición ne
 (`AGENTS.md` §1.2).
 
 **Fundamento.** Un tercer estado —«no aplica»— es un valor que la ley no tiene: los dos supuestos que la
-entrada distingue son dos supuestos **con** derecho a deducir, cada uno con su precepto, y el ordenamiento no
-contempla un destinatario de una operación del régimen que no pueda deducir la cuota soportada. Añadirlo
+entrada distingue son dos supuestos **con** derecho a deducir, cada uno con su precepto, y esta entrada no
+representa los restantes requisitos de deducibilidad del Título VIII: el llamador debe verificarlos. La
+identidad de estas dos reglas temporales no concede derecho a deducción por cualquier operación. Añadirlo
 sería inventar un hecho (ADR 003 §4.2 prohíbe inventar y manda que un dato opcional lleve sus dos ramas
 explícitas, no una tercera), y el precio sería alto: `deduction_right_date` tendría que devolver una fecha
 que no existe para un supuesto que no existe.
@@ -171,7 +172,8 @@ Reglas de lectura de la tabla, todas del texto y de los ADR ya fijados:
 3. **La cuota de la rama sin pago es la soportada entera**, `$210.00` y no `$0.00`: si fuera nula, la letra
    b) no tendría objeto (ADR 027 §5.2). En la rama con pago, el importe deducible es la cuota soportada de
    la operación, con el suelo `$0` de toda deducción en cuota (ADR 003 §4.1): `$210.00`.
-4. **Ninguna aserción del ramo puede esperar `$0.00`**, ni una fecha diferida en el caso con pago, ni una
+4. **En los cuatro escenarios de la tabla, con cuota deducible positiva, no corresponde `$0.00`**; esto no
+   impide esperar cero con cuota nula, negativa o no deducible según las precondiciones del contrato, ni una fecha diferida en el caso con pago, ni una
    fecha de pago en el caso sin pago. Un `$0.00` en el ramo del acogido no es una lectura defendible del
    texto: es la ausencia de la regla.
 5. **La cabecera del fichero de tests cita la huella anterior** (`8eb549ba…`). Se actualiza a
