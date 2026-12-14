@@ -112,5 +112,20 @@ en `9acb1ab6`: es del contrato congelado, no de esta corrección.
    Planner o el Integrador.
 3. **Art. 13.2.b) 2.ª.** La duda del Coder figura abierta en su cierre y cerrada en el del Oracle; el código
    sigue la letra del BOE y no hay divergencia de resultado. Es un estado dispar entre cierres.
-4. **W4-IS-07** (`Lis_taxable_base`) puede apoyarse ya en este módulo; sigue sin depender de él en el
-   backlog (`depends_on: []`).
+4. **W4-IS-07** (`Lis_taxable_base`) **sí depende formalmente de este ticket**: su `depends_on` en
+   `docs/wave4_backlog/sociedades.json` es `["W4-IS-01", "W4-IS-02", "W4-IS-03", "W4-IS-05"]`, y
+   `W4-IS-08` depende a su vez de `W4-IS-07`. La entrega de `W4-IS-07` no puede cerrarse como
+   independiente de esta: el módulo consume las correcciones de los arts. 12 y 13 como entradas
+   agregadas del llamador (`tax_adjustments`), y el backlog ya había fijado esa dependencia antes de
+   esta recuperación. `W4-IS-01` no depende de ningún otro ticket (`depends_on: []`), pero eso no
+   convierte a `W4-IS-07` en independiente de él: la dirección de la dependencia es la contraria.
+
+## 8. Independencia de la auditoría
+
+El cierre `docs/ticket_reports/W4-IS-01__auditor.json` se ha redactado en la **misma rama y por el
+mismo agente** que ejecutó la recuperación y la corrección del operador del art. 13.1.a). Verifica
+texto, operador, redondeo y contratos, y sus tres dudas de severidad baja son hallazgos reales, pero
+**no es una auditoría ciega independiente**: el Auditor del flujo de cuatro roles no ha visto esta
+entrega por separado y el cierre no puede presentarse como tal. Para que `W4-IS-01` pase a
+`auditado` hace falta una pasada nueva de un auditor que no haya escrito ni corregido el módulo, con
+los criterios del repositorio. Mientras tanto el ticket sigue en `pendiente` en `docs/COVERAGE.md`.
