@@ -75,7 +75,7 @@ generated_at            marca temporal ISO 8601 (fijable con --timestamp o SOURC
 position_convention     líneas y columnas en base 1, rutas relativas a la raíz del repo
 engine                  versión de catala y de clerk, sha256 del binario, pin de la fuente
 repository              commit, fecha, rama, dirty, sha256 de flake.lock
-case                    fichero y su sha256, scope, modo, comando, código de salida, entradas
+case                    fichero y su sha256, scope, modo, comando redactado, código de salida, entradas
 module                  módulo Catala al que pertenece el cálculo, si se puede deducir
 legal_backlog           ticket del backlog que declara ese módulo (artículos, oleada)
 legal_references        encabezados legales agrupados por artículo, con su evidencia
@@ -145,10 +145,30 @@ El enmascarado es por nombre de campo (`PII_FIELD_PATTERNS`: `nif`, `nie`, `dni`
 por `{"masked": "sha256:<16 hex>", "type": "str"}`, sin sal ni reverso, y su ruta aparece en
 `case.inputs.pii_fields`.
 
+### 5.1 La línea de órdenes y el stderr tampoco llevan entradas
+
+`catala interpret` recibe las entradas con `--input '<json>'`, así que el payload viaja en la línea
+de órdenes. `case.command` se publica **siempre redactado**: el argumento del `--input` se
+sustituye por `<redacted:inputs sha256:…>`, se marca `case.command_inputs_redacted: true` y la
+huella del payload queda en `case.command_inputs_sha256`. Las entradas, cuando se piden, salen por
+`case.inputs` con su política (enmascaradas o en claro), nunca por el comando.
+
+La huella SHA-256 **no anonimiza**: sirve para emparejar dos ejecuciones con la misma entrada. El
+espacio de entradas de un caso es pequeño (una fecha, una base, un número de hijos), así que
+cualquiera lo enumera; por eso el registro no la presenta como protección.
+
+El mensaje de error del intérprete también puede repetir valores («invalid value …»), así que
+`case.stderr` se publica como `{"lines": n, "sha256": …}` y solo incluye el final del texto con
+`--include-stderr`. Esa bandera **no** aplica nunca en modo estricto (el de por defecto) ni sobre
+un caso fallido: si el caso terminó con error, el registro da huella, número de líneas y el motivo,
+y deja el texto para una depuración manual. El contrato lo verifica: `validate_record` rechaza un
+registro estricto que publique `stderr.tail`.
+
 La traza cruda del compilador (`_target/trace/<scope>.<aleatorio>.trace.json`, un fichero por
 ejecución para que dos trazas no se pisen) sí lleva valores sin redactar. Por eso el script **la
-borra** al terminar, salvo `--keep-raw-trace`. `_target/` está en `.gitignore`, así que no se
-versiona en ningún caso.
+borra** en un `finally`, así que desaparece también si el intérprete agota el tiempo (`código 4`),
+si lanza una excepción o si se interrumpe; solo se conserva con `--keep-raw-trace` explícito.
+`_target/` está en `.gitignore`, así que no se versiona en ningún caso.
 
 ## 6. Reproducibilidad
 

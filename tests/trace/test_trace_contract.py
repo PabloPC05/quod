@@ -353,3 +353,176 @@ class TestHelpers:
         monkeypatch.setenv("SOURCE_DATE_EPOCH", "1797206400")
         assert tc.now_timestamp(None) == "2026-12-14T00:00:00Z"
         assert tc.now_timestamp("2026-01-01T00:00:00Z") == "2026-01-01T00:00:00Z"
+
+
+# --------------------------------------------------------------------------------------------
+# Privacidad de la línea de órdenes, del stderr y del fichero temporal de traza.
+# --------------------------------------------------------------------------------------------
+
+# Entrada sintética: no es un contribuyente, es el patrón de un NIF con letra de control.
+SYNTHETIC_INPUTS = {
+    "taxpayer_nif": "00000000T",
+    "taxpayer_birth_date": "1956-06-01",
+    "general_taxable_base": "20000.00",
+}
+
+
+def synthetic_case(*, exit_code: int = 0, stderr: str = "") -> tc.Case:
+    payload = json.dumps(SYNTHETIC_INPUTS, sort_keys=True)
+    case = tc.Case(file=TEST_FILE, scope="Minimo_personal", mode="with_inputs")
+    case.command, case.inputs_sha256_command = tc.redact_command(
+        ["catala", "interpret", "-s", "Minimo_personal", "--input", payload, TEST_FILE], payload
+    )
+    case.exit_code = exit_code
+    case.stderr = stderr
+    case.inputs = SYNTHETIC_INPUTS
+    case.inputs_sha256 = tc.digest(payload)
+    return case
+
+
+class TestCommandRedaction:
+    def test_el_payload_no_aparece_en_el_comando(self) -> None:
+        case = synthetic_case()
+        rendered = " ".join(case.command)
+        assert "00000000T" not in rendered
+        assert "1956-06-01" not in rendered
+        assert "<redacted:inputs sha256:" in rendered
+        # El payload sigue siendo sustituible por su huella, que sirve para emparejar.
+        assert case.inputs_sha256_command == tc.digest(json.dumps(SYNTHETIC_INPUTS, sort_keys=True))
+
+    def test_el_registro_declara_la_redaccion(self) -> None:
+        record = tc.build_case(synthetic_case(), tc.Options(include_inputs=True))
+        assert record["command_inputs_redacted"] is True
+        assert "00000000T" not in json.dumps(record["command"])
+        assert record["inputs"]["pii_fields"] == ["taxpayer_nif", "taxpayer_birth_date"]
+        assert record["inputs"]["value"]["taxpayer_nif"]["masked"].startswith("sha256:")
+
+    def test_sin_entradas_no_hay_nada_que_redactar(self) -> None:
+        command, fingerprint = tc.redact_command(["catala", "interpret", TEST_FILE], None)
+        assert command == ["catala", "interpret", TEST_FILE]
+        assert fingerprint is None
+
+    def test_el_contrato_rechaza_un_comando_con_payload(self) -> None:
+        case = synthetic_case()
+        record = tc.build_record(
+            "catala", case, [], None, static_rules=[], options=tc.Options(), warnings=[], timestamp="2026-12-14T00:00:00Z"
+        )
+        del record["case"]["command_inputs_redacted"]
+        errors = tc.validate_record(record)
+        assert any("command_inputs_redacted" in error for error in errors)
+
+
+class TestStderrPolicy:
+    def test_por_defecto_solo_huella_y_lineas(self) -> None:
+        record = tc.build_case(
+            synthetic_case(stderr="invalid value 00000000T for taxpayer_nif"), tc.Options()
+        )
+        assert "tail" not in record["stderr"]
+        assert record["stderr"]["withheld"] is True
+        assert record["stderr"]["lines"] == 1
+        assert "00000000T" not in json.dumps(record)
+
+    def test_include_stderr_en_modo_estricto_sigue_redactando(self) -> None:
+        options = tc.Options(include_stderr=True)
+        record = tc.build_case(
+            synthetic_case(stderr="invalid value 00000000T for taxpayer_nif"), options
+        )
+        assert tc.privacy_mode(options) == "strict"
+        assert "tail" not in record["stderr"]
+        assert "00000000T" not in json.dumps(record)
+
+    def test_include_stderr_publica_el_final_solo_fuera_de_estricto(self) -> None:
+        options = tc.Options(include_inputs=True, include_stderr=True)
+        case = synthetic_case(stderr="[WARNING] constructor None never used")
+        record = tc.build_case(case, options)
+        assert record["stderr"]["policy"] == "raw_explicit"
+        assert record["stderr"]["tail"] == ["[WARNING] constructor None never used"]
+
+    def test_un_caso_fallido_no_publica_el_texto_ni_con_la_bandera(self) -> None:
+        options = tc.Options(include_inputs=True, include_stderr=True)
+        case = synthetic_case(exit_code=123, stderr="invalid value 00000000T")
+        record = tc.build_case(case, options)
+        assert "tail" not in record["stderr"]
+        assert "el caso falló" in record["stderr"]["reason"]
+        assert "00000000T" not in json.dumps(record)
+
+
+class TestTempTraceCleanup:
+    """La traza cruda no sobrevive a un fallo: se borra en un `finally`."""
+
+    ARGS = [
+        "--root",
+        str(REPO_ROOT),
+        "--file",
+        TEST_FILE,
+        "--scope",
+        "Minimo_personal",
+        "--input-json",
+        json.dumps(SYNTHETIC_INPUTS, sort_keys=True),
+    ]
+
+    def _prepare(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+        trace_dir = tmp_path / "_target" / "trace"
+        monkeypatch.setattr(tc, "find_catala", lambda explicit: "/usr/bin/true")
+        monkeypatch.setattr(tc, "stdlib_dir", lambda root, explicit: tmp_path)
+        monkeypatch.setattr(tc, "ROOT", tmp_path)
+        return trace_dir
+
+    def test_timeout_borra_la_traza_y_no_es_un_exito(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        trace_dir = self._prepare(monkeypatch, tmp_path)
+        case_file = tmp_path / TEST_FILE
+        case_file.parent.mkdir(parents=True)
+        case_file.write_text("```catala\nscope Minimo_personal:\n```\n", encoding="utf-8")
+
+        def explode(*args: object, **kwargs: object) -> object:
+            raise tc.subprocess.TimeoutExpired("catala interpret", 300)
+
+        monkeypatch.setattr(tc.subprocess, "run", explode)
+        code = tc.main([*self.ARGS, "--root", str(tmp_path)])
+
+        assert code == tc.EXIT_TIMEOUT
+        assert list(trace_dir.glob("*.trace.json")) == []
+
+    def test_una_excepcion_del_ejecutor_tambien_limpia(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        trace_dir = self._prepare(monkeypatch, tmp_path)
+        case_file = tmp_path / TEST_FILE
+        case_file.parent.mkdir(parents=True)
+        case_file.write_text("```catala\nscope Minimo_personal:\n```\n", encoding="utf-8")
+
+        def interrupted(*args: object, **kwargs: object) -> object:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(tc.subprocess, "run", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            tc.main([*self.ARGS, "--root", str(tmp_path)])
+
+        assert list(trace_dir.glob("*.trace.json")) == []
+
+    def test_keep_raw_trace_conserva_el_fichero(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        trace_dir = self._prepare(monkeypatch, tmp_path)
+        case_file = tmp_path / TEST_FILE
+        case_file.parent.mkdir(parents=True)
+        case_file.write_text("```catala\nscope Minimo_personal:\n```\n", encoding="utf-8")
+
+        def fake_interpret(catala, case_file, scope, *, trace_file, **kwargs):
+            trace_file.write_text("[]", encoding="utf-8")
+            case = tc.Case(file=TEST_FILE, scope=scope, mode="with_inputs")
+            case.command, case.inputs_sha256_command = tc.redact_command(
+                ["catala", "interpret", "--input", kwargs["input_json"]], kwargs["input_json"]
+            )
+            return [], None, case
+
+        monkeypatch.setattr(tc, "interpret", fake_interpret)
+        monkeypatch.setattr(tc, "collect_static_rules", lambda *a, **k: [])
+        code = tc.main([*self.ARGS, "--root", str(tmp_path), "--keep-raw-trace"])
+
+        # El directorio temporal no es un repositorio git, así que el registro no puede declarar
+        # el commit y el contrato lo rechaza; lo que se prueba aquí es que el fichero se conserva.
+        assert code == 3
+        assert len(list(trace_dir.glob("*.trace.json"))) == 1

@@ -55,6 +55,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Código de salida propio: el intérprete agotó el tiempo y no hay traza que atribuir.
+EXIT_TIMEOUT = 4
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
@@ -160,6 +163,7 @@ class Options:
     include_inputs: bool = False
     include_pii: bool = False
     include_stdlib: bool = False
+    include_stderr: bool = False
     max_static_queries: int = 12
 
 
@@ -173,6 +177,7 @@ class Case:
     inputs: dict | None = None
     inputs_sha256: str | None = None
     command: list[str] = field(default_factory=list)
+    inputs_sha256_command: str | None = None
     exit_code: int = 0
     stderr: str = ""
     raw_trace: str = "deleted"
@@ -281,6 +286,31 @@ def stdlib_dir(root: Path, explicit: str | None) -> Path | None:
 # --------------------------------------------------------------------------------------------
 
 
+def redact_command(cmd: list[str], input_json: str | None) -> tuple[list[str], str | None]:
+    """Comando sin el JSON de entradas y huella del JSON retirado.
+
+    `--input` lleva las entradas del contribuyente en la línea de órdenes, así que el registro no
+    la publica nunca: se sustituye por una marca y se guarda solo el SHA-256 del payload, que sirve
+    para emparejar ejecuciones, **no** para anonimizar nada (un espacio de entradas pequeño se
+    enumera por fuerza bruta). El valor de las entradas se publica únicamente con
+    `--include-inputs`/`--include-pii`, y por los campos de `case.inputs`, no por el comando.
+    """
+    if input_json is None:
+        return list(cmd), None
+    redacted: list[str] = []
+    fingerprint: str | None = None
+    for part in cmd:
+        if part == "--input":
+            redacted.append(part)
+            continue
+        if fingerprint is None and part == input_json:
+            redacted.append(f"<redacted:inputs sha256:{digest(part)[:16]}>")
+            fingerprint = digest(part)
+            continue
+        redacted.append(part)
+    return redacted, fingerprint
+
+
 def interpret(
     catala: str,
     case_file: str,
@@ -309,7 +339,7 @@ def interpret(
     trace_data: list | None = None
     outputs: dict | None = None
     case = Case(file=case_file, scope=scope, mode="with_inputs" if input_json else "test_scope")
-    case.command = [str(part) for part in cmd]
+    case.command, case.inputs_sha256_command = redact_command(cmd, input_json)
 
     result = run(cmd, cwd=root)
     case.exit_code = result.returncode
@@ -551,6 +581,33 @@ def build_repository(root: Path) -> dict:
     }
 
 
+def describe_stderr(case: Case, options: Options) -> dict:
+    """Error del intérprete sin volcar su texto salvo petición explícita.
+
+    El mensaje de `catala` en formato gnu cita la regla, pero otras rutas de error repiten valores
+    de la entrada («invalid value …»), así que el registro publica **huella y número de líneas** y
+    solo incluye el final del texto cuando se pide con `--include-stderr`, nunca en modo estricto y
+    nunca sobre un caso fallido: un error con la entrada incrustada no puede salir por defecto.
+    La huella identifica el mensaje, no lo anonimiza.
+    """
+    lines = case.stderr.splitlines() if case.stderr else []
+    entry: dict = {"lines": len(lines)}
+    if case.stderr:
+        entry["sha256"] = digest(case.stderr)
+    if options.include_stderr and privacy_mode(options) != "strict" and case.exit_code == 0:
+        entry["tail"] = lines[-6:]
+        entry["policy"] = "raw_explicit"
+    else:
+        entry["withheld"] = True
+        if options.include_stderr and case.exit_code != 0:
+            entry["reason"] = "el caso falló: el mensaje del intérprete no se publica sin depurar a mano"
+        elif options.include_stderr:
+            entry["reason"] = "modo estricto: el stderr del intérprete no se publica"
+        else:
+            entry["reason"] = "usa `--include-stderr` para ver el final del mensaje"
+    return entry
+
+
 def build_case(case: Case, options: Options) -> dict:
     """El caso: fichero, *scope*, entradas (según la política de privacidad) y estado."""
     record = {
@@ -564,8 +621,11 @@ def build_case(case: Case, options: Options) -> dict:
         "outputs_parsed": case.has_outputs,
         "raw_trace": case.raw_trace,
     }
+    if case.inputs_sha256_command:
+        record["command_inputs_redacted"] = True
+        record["command_inputs_sha256"] = case.inputs_sha256_command
     if case.stderr:
-        record["stderr_tail"] = case.stderr.splitlines()[-6:]
+        record["stderr"] = describe_stderr(case, options)
     if case.inputs is None:
         record["inputs"] = {
             "withheld": True,
@@ -1178,6 +1238,14 @@ def validate_record(record: dict) -> list[str]:
         errors.append("el modo `raw_explicit` exige `privacy.pii_masking: false`")
     if inputs.get("withheld") is False and inputs.get("policy") is None:
         errors.append("unas entradas incluidas tienen que declarar su `policy`")
+    case_record = record.get("case") or {}
+    if case_record.get("mode") == "with_inputs" and not case_record.get("command_inputs_redacted"):
+        errors.append(
+            "un caso con `--input` tiene que declarar `case.command_inputs_redacted`: el payload "
+            "no puede viajar en `case.command`"
+        )
+    if privacy.get("mode") == "strict" and (case_record.get("stderr") or {}).get("tail"):
+        errors.append("el modo estricto no puede publicar el texto del stderr del intérprete")
     return errors
 
 
@@ -1227,6 +1295,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--include-inputs", action="store_true", help="incluye las entradas del caso")
     parser.add_argument("--include-pii", action="store_true", help="incluye datos personales sin enmascarar")
     parser.add_argument("--include-stdlib", action="store_true", help="incluye nodos de la biblioteca estándar")
+    parser.add_argument(
+        "--include-stderr",
+        action="store_true",
+        help=(
+            "incluye el final del stderr del intérprete; el mensaje puede repetir entradas, así que "
+            "se omite siempre en modo estricto (el de por defecto) y en los casos fallidos"
+        ),
+    )
     parser.add_argument(
         "--keep-raw-trace",
         action="store_true",
@@ -1281,6 +1357,7 @@ def main(argv: list[str] | None = None) -> int:
         include_inputs=args.include_inputs,
         include_pii=args.include_pii,
         include_stdlib=args.include_stdlib,
+        include_stderr=args.include_stderr,
         max_static_queries=args.max_static_queries,
     )
     warnings: list[str] = []
@@ -1297,82 +1374,91 @@ def main(argv: list[str] | None = None) -> int:
     os.close(handle)
     trace_file = Path(trace_name)
 
-    trace, outputs, case = interpret(
-        catala,
-        args.file,
-        args.scope,
-        includes=includes,
-        stdlib=stdlib,
-        trace_file=trace_file,
-        root=root,
-        input_json=input_json,
-    )
-    # La traza cruda del compilador lleva los importes intermedios sin redactar: el artefacto que
-    # se entrega es el registro, así que se borra salvo que se pida conservarla.
-    if not args.keep_raw_trace:
-        case.raw_trace = "deleted"
-        trace_file.unlink(missing_ok=True)
-    else:
-        case.raw_trace = relative(trace_file, root)
-    case.inputs = inputs
-    case.inputs_sha256 = digest(json.dumps(inputs, sort_keys=True, ensure_ascii=False)) if inputs else None
-    if case.exit_code != 0:
-        warnings.append(
-            f"el intérprete terminó con código {case.exit_code}: no hay traza ni salidas que "
-            "atribuir a este caso"
-        )
-        if not case.stderr:
-            case.stderr = "el intérprete falló sin mensaje en stderr"
-
-    nodes = flatten_trace(trace or [])
-    static_rules: list[dict] = []
-    if not args.no_static_rules and trace is not None:
-        static_rules = collect_static_rules(
+    try:
+        trace, outputs, case = interpret(
             catala,
-            nodes,
+            args.file,
+            args.scope,
             includes=includes,
             stdlib=stdlib,
+            trace_file=trace_file,
             root=root,
+            input_json=input_json,
+        )
+        # La traza cruda se borra en el `finally`; aquí solo se anota qué queda en el registro.
+        case.raw_trace = relative(trace_file, root) if args.keep_raw_trace else "deleted" 
+        case.inputs = inputs
+        case.inputs_sha256 = digest(json.dumps(inputs, sort_keys=True, ensure_ascii=False)) if inputs else None
+        if case.exit_code != 0:
+            warnings.append(
+                f"el intérprete terminó con código {case.exit_code}: no hay traza ni salidas que "
+                "atribuir a este caso"
+            )
+            if not case.stderr:
+                case.stderr = "el intérprete falló sin mensaje en stderr"
+
+        nodes = flatten_trace(trace or [])
+        static_rules: list[dict] = []
+        if not args.no_static_rules and trace is not None:
+            static_rules = collect_static_rules(
+                catala,
+                nodes,
+                includes=includes,
+                stdlib=stdlib,
+                root=root,
+                options=options,
+                warnings=warnings,
+            )
+        elif args.no_static_rules:
+            warnings.append("`--no-static-rules`: sin árbol estático, solo hay nodos de la traza")
+
+        record = build_record(
+            catala,
+            case,
+            trace,
+            outputs,
+            static_rules=static_rules,
             options=options,
             warnings=warnings,
+            timestamp=now_timestamp(args.timestamp),
         )
-    elif args.no_static_rules:
-        warnings.append("`--no-static-rules`: sin árbol estático, solo hay nodos de la traza")
 
-    record = build_record(
-        catala,
-        case,
-        trace,
-        outputs,
-        static_rules=static_rules,
-        options=options,
-        warnings=warnings,
-        timestamp=now_timestamp(args.timestamp),
-    )
+        errors = validate_record(record)
+        payload = json.dumps(record, ensure_ascii=False, indent=2)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(payload + "\n", encoding="utf-8")
+        else:
+            print(payload)
 
-    errors = validate_record(record)
-    payload = json.dumps(record, ensure_ascii=False, indent=2)
-    if args.out is not None:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(payload + "\n", encoding="utf-8")
-    else:
-        print(payload)
+        for error in errors:
+            print(f"ERROR - contrato del registro: {error}", file=sys.stderr)
+        if errors:
+            return 3
+        if case.exit_code != 0:
+            print(f"ERROR - el intérprete falló (código {case.exit_code})", file=sys.stderr)
+            return 2
+        outputs_count = len(record["outputs"])
+        print(
+            f"trace_calculation.py OK: {args.scope} con {record['stats']['nodes']} nodos, "
+            f"{record['stats']['activated']} reglas activadas, {outputs_count} salidas "
+            f"(catala {record['engine']['version']}, commit {record['repository']['commit']}).",
+            file=sys.stderr,
+        )
+        return 0
 
-    for error in errors:
-        print(f"ERROR - contrato del registro: {error}", file=sys.stderr)
-    if errors:
-        return 3
-    if case.exit_code != 0:
-        print(f"ERROR - el intérprete falló (código {case.exit_code})", file=sys.stderr)
-        return 2
-    outputs_count = len(record["outputs"])
-    print(
-        f"trace_calculation.py OK: {args.scope} con {record['stats']['nodes']} nodos, "
-        f"{record['stats']['activated']} reglas activadas, {outputs_count} salidas "
-        f"(catala {record['engine']['version']}, commit {record['repository']['commit']}).",
-        file=sys.stderr,
-    )
-    return 0
+    except (subprocess.TimeoutExpired, TimeoutError) as expired:
+        print(
+            f"ERROR - el intérprete agotó el tiempo ({expired}): no hay traza que atribuir a este caso",
+            file=sys.stderr,
+        )
+        return EXIT_TIMEOUT
+    finally:
+        # La traza cruda del compilador lleva los importes intermedios sin redactar: el
+        # artefacto que se entrega es el registro, así que se borra siempre —también con
+        # timeout, excepción o interrupción— salvo con `--keep-raw-trace` explícito.
+        if not args.keep_raw_trace:
+            trace_file.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
