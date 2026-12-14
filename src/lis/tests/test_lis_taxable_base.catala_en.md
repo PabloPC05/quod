@@ -247,6 +247,37 @@ scope Test_Lis_Precio_Aplazado_Dos_Cobros_Con_Fraccion_De_Centimo:
   assertion result.deferral_applies = true
   assertion result.imputable_income = $2,222.21
 
+#[test]
+declaration scope Test_Lis_Precio_Aplazado_Proporcion_De_Un_Tercio:
+  output result scope Lis_taxable_base.LisDeferredPriceOperation
+
+scope Test_Lis_Precio_Aplazado_Proporcion_De_Un_Tercio:
+  # Discriminador del redondeo único: la proporción 1/3 se compone en `decimal` y se aplica una sola
+  # vez a la renta. Redondear la proporción a céntimos antes de multiplicar daría $990.00, que es el
+  # error que prohíbe ADR 003 §3.c.3 (nota 10).
+  definition result.total_consideration equals $3,000.00
+  definition result.collected_instalments equals [$1,000.00]
+  definition result.accrual_date equals |2026-01-31|
+  definition result.last_or_only_instalment_due_date equals |2027-02-01|
+  definition result.entity_applies_accrual_criterion equals false
+  assertion result.deferral_applies = true
+  assertion result.imputable_income = $1,000.00
+
+#[test]
+declaration scope Test_Lis_Precio_Aplazado_Proporcion_De_Dos_Tercios:
+  output result scope Lis_taxable_base.LisDeferredPriceOperation
+
+scope Test_Lis_Precio_Aplazado_Proporcion_De_Dos_Tercios:
+  # El mismo discriminador con 2/3: la lectura que redondea la proporción antes de multiplicar daría
+  # $2,010.00 en lugar de $2,000.00 (nota 10 y ADR 003 §3.c.1).
+  definition result.total_consideration equals $3,000.00
+  definition result.collected_instalments equals [$1,000.00; $1,000.00]
+  definition result.accrual_date equals |2026-01-31|
+  definition result.last_or_only_instalment_due_date equals |2027-02-01|
+  definition result.entity_applies_accrual_criterion equals false
+  assertion result.deferral_applies = true
+  assertion result.imputable_income = $2,000.00
+
 ```
 
 ## 3. Art. 11.4, párrafo cuarto — deterioro de los créditos aplazados

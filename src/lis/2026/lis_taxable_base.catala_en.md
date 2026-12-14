@@ -84,7 +84,12 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
     `total_consideration` de `$0.00` la proporción es `0.0` y no se divide, porque una operación
     sin contraprestación no tiene renta que imputar y el resultado (`$0.00`) es el mismo sin
     inventar una proporción. Un importe negativo o unos cobros que superen la contraprestación son
-    datos fuera de dominio del llamador (ADR 003 §4.4) y no se corrigen.
+    datos fuera de dominio del llamador (ADR 003 §4.4) y no se corrigen. La lectura del ADR 003
+    §3.e.4 —devolver `optional of …` con `Absent` en lugar de un cero— no está disponible aquí: la
+    `catala-metadata` congelada tipa `collected_share` como `decimal` e `imputable_income` como
+    `money`, ninguno opcional, y con contraprestación cero la renta imputable es `$0.00` en las dos
+    ramas del criterio, de modo que el `0.0` no afirma ningún gravamen. Adoptarla exige recongelar
+    el tipo, y eso es del Planner.
 13. **El deterioro de los créditos aplazados se recorta, no se reparte.** El párrafo cuarto del
     art. 11.4 dice que «No resultará fiscalmente deducible el deterioro de valor de los créditos
     respecto de aquel importe que no haya sido objeto de integración en la base imponible … hasta
@@ -126,6 +131,14 @@ ADR, sin cambio unilateral de la `catala-metadata`):
   de importes sin fecha y no distingue el cobro anticipado del exigible. Propuesta para el ADR:
   una entrada `early_collection_date` opcional (o un *scope* propio de la operación) que fuerce la
   imputación del saldo pendiente en esa fecha.
+- **La renta no es la contraprestación.** El párrafo primero habla de «las rentas» de la operación y
+  el contrato no recibe esa renta: el *scope* usa `total_consideration` como renta, de modo que
+  cuando la contraprestación incluye partidas que no son renta del período —el componente financiero
+  del apartado anterior es el caso más claro— la igualdad falla. Sobre deuda remuneratoria, además,
+  el nombre `collected_instalments` describe cobros cuando el precepto dice «exigibles»: el contrato
+  del campo declara que el llamador solo entrega importes ya exigibles, y esa precondición hay que
+  respetarla porque la lista no lleva fechas de vencimiento. Expresarlo con una renta propia y con
+  cobros fechados exige recongelar el contrato; aquí solo queda escrito.
 - **Gastos e ingresos imputados contablemente en un período posterior (art. 11.3.1.º, párrafo
   segundo).** El precepto reenvía al período de la imputación contable «siempre que de ello no se
   derive una tributación inferior»; el contrato solo distingue «imputado» de «no imputado» y no
