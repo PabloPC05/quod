@@ -1,5 +1,7 @@
 # PLAN.md — Hoja de ruta, orden de conversión y protocolo de agentes de Quod
 
+> **Actualización 2026-12-14:** [refuerzo transversal de verificación](AUDIT_2026-12-14.md). No altera el orden de oleadas. Lean deja de ser requisito de validación; las referencias históricas conservan su contexto. Los pilotos encargados aún no se consideran entregados.
+
 ## 1. Principio de alcance: qué entra en Quod (Catala) y qué NO
 
 Catala es un motor de reglas computacionales con *default logic*, no un formalizador de principios constitucionales ni derecho orgánico.
@@ -86,7 +88,7 @@ Si los 20 agentes escriben a la vez sin tener compiladas las estructuras de sali
   - `W1-19`: Régimen especial de impatriados — Ley Beckham (art. 93 + RIRPF arts. 113–120).
   - `W1-20`: Obligación de declarar (art. 96) + `scope Modelo100` integrando casillas oficiales AEAT.
 - **✅ Batch 3 integrado (2026-12-10):** W1-19 y W1-20 fusionados tras la Fase I; 1214/1214 tests; `check_repo.py`, `check_contracts.py` (20 huecos documentados, 0 errores) y tests de los comprobadores en verde. Correcciones del Integrador: `Tax_base_reductions` publica `total_prevision_social_reduction` (las reducciones del cónyuge y de primas colectivas no llegaban a la base); `Exemptions_and_accrual` usa `Date.add_round_down` en el art. 14.2.d) (divergencia D-2 del ADR 003). Pendiente: divergencias D-1, D-3, D-4, D-5 del ADR 003 y puntos de frontera que faltan (avisos de `check_boundaries.py`).
-- **Wave Gate 3 (Cierre Oleada 1):** ≥15 *golden tests* en `tests/golden_aeat/` (Manual Práctico AEAT / Renta WEB Open con casillas intermedias), fuzzing `Hypothesis` (≥10.000 perfiles sin `ConflictError`) y testing diferencial contra `PabloPC05/lean-ley-espanola`.
+- **Wave Gate 3 (Cierre Oleada 1):** ≥15 *golden tests* en `tests/golden_aeat/` (Manual Práctico AEAT / Renta WEB Open con casillas intermedias), fuzzing `Hypothesis` (≥10.000 perfiles sin `ConflictError`) y contraste independiente con resultados oficiales y comprobaciones de Catala (sin Lean; véase [refuerzo de verificación](AUDIT_2026-12-14.md)).
 
 #### Cómo lanzar cada subagente sin colisiones
 ```bash
@@ -204,7 +206,7 @@ Cada ticket de agente cubre **1 a 3 artículos relacionados** (o 1 CCAA en un bl
 1. **Legal Planner:** Lee el archivo de `sources/` + `docs/GLOSSARY.md`. Emite una spec cerrada: nombres de `scopes`, `inputs/outputs`, cadena de `label`/`exception`, umbrales de frontera y si falta alguna entrada en `GLOSSARY.md`. Si detecta ambigüedad legal, bloquea la tarea y abre un borrador en `docs/ADR/`.
 2. **Catala Coder (modelo rápido en worktree aislado):** Copia el texto literal de `sources/`, escribe el `.catala_en.md` respetando `GLOSSARY.md` y añade tests nativos de frontera (`0`, `u-0.01`, `u`, `u+0.01`). No puede entregar si falla `clerk typecheck`, `clerk test` o `python3 scripts/check_repo.py`.
 3. **Blind Auditor (modelo distinto al Coder, SIN ver su historial):** Recibe únicamente `sources/` + el `git diff` del `.catala_en.md`. Revisa 4 puntos: (1) texto BOE 100 % literal, (2) cero hacks anti-conflicto (`not cond_B` en vez de `exception`), (3) devengo y redondeos exactos, (4) coherencia con `GLOSSARY.md`. Si rechaza, devuelve al Coder (máximo 2 intentos antes de escalar a Pablo/ADR).
-4. **Test & Oracle + Integrador:** Añade ≥2 casos en `tests/golden_aeat/` con **casillas intermedias** (Manual Práctico AEAT / Renta WEB Open), ejecuta `Hypothesis` (≥5.000 perfiles sin `ConflictError`), corre testing diferencial contra `lean-ley-espanola` si el artículo existía en v1, registra el módulo en `clerk.toml` y `docs/COVERAGE.md` bajo candado `flock`, y fusiona a `main`.
+4. **Test & Oracle + Integrador:** Añade ≥2 casos en `tests/golden_aeat/` con **casillas intermedias** (Manual Práctico AEAT / Renta WEB Open), ejecuta `Hypothesis` (≥5.000 perfiles sin `ConflictError`), contrasta con evidencia oficial y los backends Catala cuando corresponda, registra el módulo en `clerk.toml` y `docs/COVERAGE.md` bajo candado `flock`, y fusiona a `main`.
 
 ### E. Mejoras del pipeline (retrospectiva de la Oleada 1, decididas por Pablo el 2026-12-10)
 
@@ -221,7 +223,7 @@ Cada ticket de agente cubre **1 a 3 artículos relacionados** (o 1 CCAA en un bl
 **Pendientes del cierre de la Oleada 1, por prioridad (decidido el 2026-12-10):**
 - [x] **Antes de la Oleada 2 (bloqueante):** golden test oficial con productos que dejen fracción de céntimo para validar o refutar el redondeo por operación de `money` (ADR 003 §3.d). Si Renta WEB redondea distinto y se descubre con 15 CCAA hechas, el coste se multiplica por 15. **Resuelto:** 6 contrastes oficiales del Manual 2025; la AEAT redondea una sola vez al final (ADR 003 §3.d), regla obligatoria para la Oleada 2.
 - [ ] **Oleada 3 (puente de evaluación):** los tres huecos reales de contratos: reducción del art. 18 (W1-02 → W1-03), tipo `DirectEstimationModality` frente a `boolean` (W1-06 → W1-07) y scope agregador de ganancias depuradas (W1-08/W1-09 → W1-13).
-- [ ] **Pueden esperar:** runner que lea `tests/golden_aeat/*.json` y testing diferencial contra `lean-ley-espanola`.
+- [ ] **Pueden esperar:** runner que lea `tests/golden_aeat/*.json` (QuodBench, en desarrollo; sin Lean).
 
 **Fase III — antes de lanzar la Oleada 2 (plan ejecutable en `docs/PHASE3_BACKLOG.json` + `scripts/orchestrate_phase3.py`):**
 
@@ -252,6 +254,6 @@ Ejecución en 2 tandas (`python3 scripts/orchestrate_phase3.py list` / `prompt F
 ### D. Compuerta de cierre de tanda (*Wave Gate*)
 Al terminar cada tanda de 5–10 PRs (o antes de saltar de oleada):
 1. Congelar nuevos worktrees.
-2. Ejecutar suite completa en `main`: `python3 scripts/check_repo.py` + `clerk test --backend all` + `pytest tests/golden_aeat tests/fuzzing tests/differential`.
+2. Ejecutar suite completa en `main`: `python3 scripts/check_repo.py` + `clerk test --backend all` + `pytest tests/fuzzing` y ejecución de los golden tests Catala; añadir QuodBench tras su integración.
 3. Limpiar worktrees, ramas fusionadas y stashes pendientes (cero deuda acumulada).
 4. Solo con todo en verde se abre la siguiente tanda u oleada.
