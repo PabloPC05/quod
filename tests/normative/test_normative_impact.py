@@ -685,5 +685,64 @@ class IncrementalAndCliTests(RegistryTestCase):
         self.assertEqual(normative_impact.main(args), 0)
 
 
+class SnapshotIntegrityTests(RegistryTestCase):
+    """Etiqueta sin traversal, escritura atómica y huella del propio contenido."""
+
+    def test_una_etiqueta_con_ruta_se_rechaza(self) -> None:
+        for label in ("../fuera", "/tmp/fuera", "a/b", "..", "", ".oculto"):
+            with self.subTest(label=label):
+                with self.assertRaises(SystemExit):
+                    normative_impact.validate_label(label)
+
+    def test_la_etiqueta_valida_no_sale_del_registro(self) -> None:
+        registry = normative_impact.Registry(self.root / "_reg")
+        path = registry.snapshot_path("2026-12-14")
+        self.assertEqual(path.parent, self.root / "_reg" / "snapshots")
+        with self.assertRaises(SystemExit):
+            registry.snapshot_path("../../escritura")
+
+    def test_cli_build_rechaza_la_etiqueta_con_traversal(self) -> None:
+        args = ["--root", str(self.root), "--registry-dir", str(self.root / "_reg"), "build",
+                "--label", "../fuera"]
+        with self.assertRaises(SystemExit) as caught:
+            normative_impact.main(args)
+        self.assertNotEqual(caught.exception.code, 0)
+        self.assertFalse((self.root / "fuera.json").exists())
+
+    def test_la_instantanea_lleva_su_huella_y_se_verifica(self) -> None:
+        snapshot = self.fixture.build("base")
+        self.assertEqual(snapshot["content_sha256"], normative_impact.snapshot_digest(snapshot))
+        path = self.root / "_reg" / "snapshots" / "base.json"
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(stored["content_sha256"], snapshot["content_sha256"])
+
+    def test_un_fichero_editado_no_carga(self) -> None:
+        snapshot = self.fixture.build("base")
+        path = self.root / "_reg" / "snapshots" / "base.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["sources"] = {}
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        registry = normative_impact.Registry(self.root / "_reg")
+        with self.assertRaises(SystemExit) as caught:
+            registry.load("base")
+        self.assertIn("huella", str(caught.exception))
+
+    def test_la_escritura_es_atomica(self) -> None:
+        target = self.root / "atomico.json"
+        normative_impact.write_json(target, {"a": 1})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"a": 1})
+        # No queda ningún temporal al lado del fichero.
+        leftovers = [p.name for p in target.parent.iterdir() if p.name.endswith(".tmp")]
+        self.assertEqual(leftovers, [])
+
+    def test_una_escritura_fallida_no_deja_temporal(self) -> None:
+        target = self.root / "fallo.json"
+        with self.assertRaises(TypeError):
+            normative_impact.write_json(target, {"a": {1, 2}})  # un `set` no es serializable
+        leftovers = [p.name for p in target.parent.iterdir() if p.name.endswith(".tmp")]
+        self.assertEqual(leftovers, [])
+        self.assertFalse(target.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

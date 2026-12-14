@@ -58,6 +58,18 @@ excluido por `clerk.toml` y por `check_repo.py`), con `cache.json` (extracciones
 `snapshots/<etiqueta>.json`. Nada de esto se commitea; la versión de verdad sigue siendo el commit
 de legalize-es y el SHA-256 que fija el `MANIFEST`.
 
+Tres garantías de escritura, porque una instantánea es la evidencia de una comparación:
+
+- **La etiqueta es un nombre, no una ruta.** `--label` acepta letras, dígitos, `.`, `-` y `_`
+  (máximo 64 caracteres) y empieza por letra o dígito: `../fuera`, `/tmp/x` o `a/b` se rechazan con
+  error, así que `build` no puede escribir fuera de `snapshots/`.
+- **Escritura atómica.** El JSON se escribe en un temporal del mismo directorio con `fsync` y se
+  publica con `os.replace`; si el proceso muere a mitad no queda un fichero truncado, y el temporal
+  se borra también cuando la serialización falla.
+- **Huella del propio contenido.** Cada instantánea lleva `content_sha256` (SHA-256 del JSON
+  canónico sin ese campo) y `load` la verifica al leer: un fichero editado o cortado no se carga.
+  Es integridad, no firma: cualquiera puede recalcularla, así que no acredita autoría.
+
 Incremental de verdad: un segundo `build` sin tocar nada reutiliza las 41 fuentes y los 1071
 ficheros (≈7 s frente a ≈13 s en frío, en este repo).
 
@@ -157,11 +169,20 @@ NORMA#art-24]` (grafo de un precepto, con dirección y evidencia) y `verify --sn
 - Ni el registro ni el informe están enganchados a `check_repo.py`: son una herramienta de auditoría,
   no una puerta de CI. Engancharlos exige decidir antes si el número de vínculos no resueltos es
   aceptable como umbral.
+- **Los vínculos no resueltos no son huecos tapados, pero tampoco están cerrados.** El informe los
+  lista con su motivo y su `confianza`, y una cita puede no resolverse por una norma que no está en
+  `sources/`, por un encabezado con otra forma o por una mención ambigua. Que aparezcan no significa
+  que el módulo no implemente el precepto, ni que lo implemente: significa que el prototipo no lo
+  puede atribuir. Son 5 841 en la instantánea de referencia y no hay umbral fijado.
+- **La etiqueta no infiere vigencia.** `label` es el nombre que pone quien construye la instantánea;
+  el prototipo no compara la etiqueta con ninguna fecha, así que una etiqueta `2026` no acredita que
+  el contenido sea de 2026. La vigencia sale siempre del `MANIFEST` y del frontmatter, y si falta
+  queda `null`.
 
 ## Tests
 
 ```bash
-python3 tests/normative/test_normative_impact.py       # 39 tests, sin red y sin Catala
+python3 tests/normative/test_normative_impact.py       # 46 tests, sin red y sin Catala
 pytest tests/normative/                                # también con pytest
 ```
 

@@ -101,8 +101,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -144,8 +146,30 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def write_json(path: Path, payload: Any) -> None:
+    """Escribe el JSON de forma atómica: fichero temporal en el mismo directorio y `os.replace`.
+
+    Un `write_text` directo deja una instantánea truncada si el proceso muere a mitad, y ahí el
+    registro deja de ser un artefacto fiable. El temporal se crea en el mismo directorio para que
+    `os.replace` sea un renombrado real (mismo sistema de ficheros) y se borra si la escritura falla.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    data = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    handle, temporary = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
+def snapshot_digest(snapshot: dict[str, Any]) -> str:
+    """Huella del contenido de una instantánea, sin su propio campo `content_sha256`."""
+    payload = {key: value for key, value in snapshot.items() if key != "content_sha256"}
+    return sha256_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
 
 
 def rel(path: Path, root: Path) -> str:
@@ -927,6 +951,24 @@ def index_repo_file(path: Path, relpath: str, kind: str) -> FileIndex:
 # --------------------------------------------------------------- registro
 
 
+LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+def validate_label(label: str) -> str:
+    """Etiqueta de instantánea válida: nombre simple, sin rutas ni `..`.
+
+    La etiqueta acaba siendo el nombre del fichero (`snapshots/<etiqueta>.json`), así que un valor
+    como `../../x` escribiría fuera del registro. Se acepta letras, dígitos, punto, guion y guion
+    bajo, empezando por letra o dígito.
+    """
+    if not LABEL_RE.fullmatch(label or ""):
+        raise SystemExit(
+            f"normative_impact: etiqueta de instantánea no válida: {label!r}; "
+            "usa letras, dígitos, '.', '-' o '_' (máximo 64 caracteres)"
+        )
+    return label
+
+
 class Registry:
     """Estado derivado: caché de extracciones + instantáneas versionadas."""
 
@@ -944,16 +986,32 @@ class Registry:
         write_json(self.cache_path, self.cache)
 
     def snapshot_path(self, label: str) -> Path:
-        return self.snapshots_dir / f"{label}.json"
+        return self.snapshots_dir / f"{validate_label(label)}.json"
 
     def load(self, label_or_path: str) -> dict[str, Any]:
+        """Carga una instantánea por etiqueta o por ruta y comprueba su huella.
+
+        La ruta explícita es una comodidad para revisar un fichero suelto (`--base /tmp/x.json`) y
+        por eso no se restringe al directorio del registro; la **etiqueta** sí pasa por
+        `validate_label`, que impide que un `--base ../../x` escriba o lea fuera del registro.
+        """
         candidate = Path(label_or_path)
         if candidate.is_file():
-            return read_json(candidate)
-        path = self.snapshot_path(label_or_path)
-        if not path.exists():
-            raise SystemExit(f"normative_impact: no existe la instantánea `{label_or_path}` en {self.snapshots_dir}")
-        return read_json(path)
+            snapshot = read_json(candidate)
+        else:
+            path = self.snapshot_path(label_or_path)
+            if not path.exists():
+                raise SystemExit(
+                    f"normative_impact: no existe la instantánea `{label_or_path}` en {self.snapshots_dir}"
+                )
+            snapshot = read_json(path)
+        stored = snapshot.get("content_sha256")
+        if stored is not None and stored != snapshot_digest(snapshot):
+            raise SystemExit(
+                f"normative_impact: la instantánea `{label_or_path}` no coincide con su huella "
+                f"`content_sha256`: el fichero se editó o quedó truncado"
+            )
+        return snapshot
 
     def labels(self) -> list[str]:
         if not self.snapshots_dir.exists():
@@ -1005,7 +1063,7 @@ def build_snapshot(
         digest: payload for digest, payload in registry.cache["sources"].items() if digest in keep
     }
 
-    return {
+    snapshot = {
         "schema": SCHEMA,
         "label": label,
         "created_at": now_iso(),
@@ -1025,6 +1083,10 @@ def build_snapshot(
         "graph": graph,
         "missing": missing,
     }
+    # Huella del propio contenido: no se recalcula al leer una instantánea, así que verifica que el
+    # fichero no se ha editado ni truncado. Es integridad, no firma: cualquiera puede recalcularla.
+    snapshot["content_sha256"] = snapshot_digest(snapshot)
+    return snapshot
 
 
 def describe_source(
