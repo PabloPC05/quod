@@ -2,23 +2,31 @@
 
 # W4-SS-07 — Autónomo societario: control efectivo, rendimientos computables y base mínima del grupo 7
 
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave4_backlog/cotizaciones.json`, ticket `W4-SS-07`; artículos: LGSS 305.2.b), LGSS 308.1.c), regla 1.ª, párrafo quinto). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
+_Texto legal copiado literalmente de `sources/lgss_8_2015/2026/BOE-A-2015-11724.md` (BOE-A-2015-11724, commit 0ad8e3af910bb20bcf78c74380661288b1ebd12b) [LGSS_8_2015]. Los párrafos legales se transcriben sin retoque; las notas de modelado van en cursiva y no forman parte del texto del BOE._
 
-La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `2cdb405dc982c6127a6dfc87ac2a4ddd39b6c07062bd52a3586eff678c2a646d`) al implementar el bloque `catala`.
+_Alcance: el encuadramiento del socio de sociedad de capital en el Régimen Especial de los Trabajadores por Cuenta Propia o Autónomos (art. 305.2.b), el cómputo de sus rendimientos (art. 308.1.c) regla 1.ª, párrafo quinto) y la base mínima del grupo 7 que le cierra la base de cotización (art. 308.1.a) regla 4.ª, que nombra las letras b) y e) del art. 305.2). El art. 305.2.e) se transcribe y no genera scope propio: su control es la misma comparación del art. 305.2.b) (ADR 016 §8)._
+
+## Interfaz congelada por el Planner
+
+_La `catala-metadata` congelada del ticket (`docs/wave4_backlog/cotizaciones.json`, huella `530b299f80e342ec6d7c3ed605d011693e350b6b810ec433b535d0b7473beb0d`), completa y sin cambios._
 
 ```catala-metadata
 declaration scope SsCorporateAutonomoControlTest:
   # Art. 305.2.b): inclusión en el régimen especial de quien ejerce funciones de dirección y
   # gerencia o presta otros servicios a una sociedad de capital con control efectivo, directo o
-  # indirecto, con la presunción de la mitad del capital, de la tercera parte o de la cuarta parte
-  # cuando desempeña funciones de dirección y gerencia.
+  # indirecto. La mitad del capital opera «en todo caso» y no es presunción; las presunciones
+  # 1.º a 3.º (la mitad distribuida entre convivientes y parientes, la tercera parte y la cuarta
+  # parte con funciones de dirección y gerencia) son «salvo prueba en contrario», de modo que su
+  # hecho negativo entra como `presumptions_rebutted`. Fuera de ellas la Administración puede
+  # demostrar el control por cualquier medio de prueba.
+  # Premisa del llamador: socio que presta servicios o ejerce dirección/gerencia a título
+  # lucrativo, habitual, personal y directo conforme al art. 305.2.b). Este scope no
+  # clasifica sujetos fuera de ese supuesto (ADR 036).
+  # La tercera parte se compara exactamente: capital_share * 3.0 >= 100%, sin truncar.
   input capital_share content decimal
   input performs_direction_and_management_functions content boolean
   input family_holds_at_least_half_of_the_capital content boolean
+  input presumptions_rebutted content boolean
   input administration_proves_effective_control content boolean
   output compulsorily_included_in_reta content boolean
 
@@ -26,7 +34,8 @@ declaration scope SsCorporateAutonomoComputableIncome:
   # Art. 308.1.c) regla 1.ª, párrafo quinto: rendimientos íntegros derivados de la participación en
   # los fondos propios de la entidad (participación igual o superior al 33 por ciento del capital
   # social o, con la condición de administrador, igual o superior al 25 por ciento) y rendimientos
-  # de trabajo derivados de su actividad en la entidad.
+  # de trabajo derivados de su actividad en la entidad. Los dos sumandos se acumulan en `money`
+  # con su signo: el precepto computa «rendimientos íntegros» y no acota el resultado en `$0`.
   input capital_share content decimal
   input is_director content boolean
   input equity_profit_distributions content money
@@ -37,10 +46,179 @@ declaration scope SsCorporateAutonomoComputableIncome:
 declaration scope SsCorporateAutonomoContributionFloor:
   # Art. 308.1.a) regla 4.ª: base mínima de cotización del grupo 7 del Régimen General para los
   # autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en alta en el
-  # período a regularizar.
+  # período a regularizar. `minimum_contribution_base` es la cota aplicable: `$0` cuando no se
+  # alcanzan los noventa días, porque entonces no hay cota que aplicar.
   input general_regime_group_7_minimum_base content money
   input days_registered_in_special_regime content integer
   input chosen_contribution_base content money
   output minimum_contribution_base content money
   output definitive_base_floored_at_group_7 content money
+```
+
+## 1. Control efectivo del socio de sociedad de capital (`SsCorporateAutonomoControlTest`)
+
+###### Artículo 305. Extensión.
+
+1\. Estarán obligatoriamente incluidas en el campo de aplicación del Régimen Especial de la Seguridad Social de los Trabajadores por Cuenta Propia o Autónomos las personas físicas mayores de dieciocho años que realicen de forma habitual, personal, directa, por cuenta propia y fuera del ámbito de dirección y organización de otra persona, una actividad económica o profesional a título lucrativo, den o no ocupación a trabajadores por cuenta ajena, en los términos y condiciones que se determinen en esta ley y en sus normas de aplicación y desarrollo.
+
+2\. A los efectos de esta ley se declaran expresamente comprendidos en este régimen especial:
+
+a) Los trabajadores incluidos en el Sistema Especial para Trabajadores por Cuenta Propia Agrarios*.*
+
+b) Quienes ejerzan las funciones de dirección y gerencia que conlleva el desempeño del cargo de consejero o administrador, o presten otros servicios para una sociedad de capital, a título lucrativo y de forma habitual, personal y directa, siempre que posean el control efectivo, directo o indirecto, de aquella. Se entenderá, en todo caso, que se produce tal circunstancia, cuando las acciones o participaciones del trabajador supongan, al menos, la mitad del capital social.
+
+Se presumirá, salvo prueba en contrario, que el trabajador posee el control efectivo de la sociedad cuando concurra alguna de las siguientes circunstancias:
+
+1.º Que, al menos, la mitad del capital de la sociedad para la que preste sus servicios esté distribuido entre socios con los que conviva y a quienes se encuentre unido por vínculo conyugal o de parentesco por consanguinidad, afinidad o adopción, hasta el segundo grado.
+
+2.º Que su participación en el capital social sea igual o superior a la tercera parte del mismo.
+
+3.º Que su participación en el capital social sea igual o superior a la cuarta parte del mismo, si tiene atribuidas funciones de dirección y gerencia de la sociedad.
+
+En los supuestos en que no concurran las circunstancias anteriores, la Administración podrá demostrar, por cualquier medio de prueba, que el trabajador dispone del control efectivo de la sociedad.
+
+c) Los socios industriales de sociedades regulares colectivas y de sociedades comanditarias a los que se refiere el artículo 1.2.a) de la Ley 20/2007, de 11 de julio, del Estatuto del trabajo autónomo.
+
+d) Los comuneros de las comunidades de bienes y los socios de sociedades civiles irregulares, salvo que su actividad se limite a la mera administración de los bienes puestos en común, a los que se refiere el artículo 1.2.b) de la Ley 20/2007, de 11 de julio.
+
+e) Los socios trabajadores de las sociedades laborales cuando su participación en el capital social junto con la de su cónyuge y parientes por consanguinidad, afinidad o adopción hasta el segundo grado con los que convivan alcance, al menos, el 50 por ciento, salvo que acrediten que el ejercicio del control efectivo de la sociedad requiere el concurso de personas ajenas a las relaciones familiares.
+
+f) Los trabajadores autónomos económicamente dependientes a los que se refiere la Ley 20/2007, de 11 de julio.
+
+_El art. 305.2.b) declara comprendidos en el régimen especial a quienes prestan servicios a una sociedad de capital «siempre que posean el control efectivo, directo o indirecto, de aquella», y resuelve el control con cuatro reglas encadenadas por el texto: el párrafo segundo lo entiende producido «en todo caso» con al menos la mitad del capital; el párrafo tercero lo presume «salvo prueba en contrario» con la mitad del capital distribuido entre socios convivientes unidos por vínculo conyugal o de parentesco hasta el segundo grado (1.º), con la tercera parte (2.º) o con la cuarta parte cuando se tienen atribuidas funciones de dirección y gerencia (3.º); y el párrafo final deja a la Administración la prueba por cualquier medio._
+
+_Cada regla es una causa distinta del mismo resultado —estar comprendido en el régimen—, de modo que se transcriben como una disyunción y no como excepciones encadenadas: `label` y `exception` están para los supuestos con consecuencias distintas (AGENTS.md §1.2), y aquí no las hay. La tercera parte se compara con la fracción exacta: el precepto no escribe ningún porcentaje («su participación en el capital social sea igual o superior a la tercera parte del mismo», `:5571`) y una fracción de tres no tiene expansión decimal finita, así que se multiplica por 3 en `decimal` —`capital_share * 3.0 >= 100%`— y el umbral no se desplaza ni un dígito; un literal `33.33%` sería una truncación del umbral hacia abajo y el 33 por ciento del art. 308.1.c) es otro número, que se modela en la sección 2 (ADR 036 §1.1)._
+
+_La mitad del capital (50 %) opera «en todo caso» y **no** es una presunción: no la alcanza la prueba en contrario. Las presunciones 1.º a 3.º son *iuris tantum* —«se presumirá, salvo prueba en contrario» (`:5567`)—, de modo que su hecho negativo entra como `presumptions_rebutted` y las deja sin efecto; y el párrafo final permite a la Administración probar el control «en los supuestos en que no concurran las circunstancias anteriores», que es lo que publica `administration_proves_effective_control` (ADR 036 §1.3). Un socio con la mitad del capital sigue comprendido aunque la presunción esté destruida; uno con la tercera parte o con la cuarta parte y funciones, no._
+
+_El párrafo primero no comprende a cualquier socio: exige «quienes ejerzan las funciones de dirección y gerencia [...] o presten otros servicios para una sociedad de capital, a título lucrativo y de forma habitual, personal y directa» (`:5565`). Ese hecho es **precondición del llamador** (ADR 003 §4.4), como la mayoría de edad del art. 305.1: el `scope` publica la conclusión supuesta esa premisa y no clasifica sujetos fuera de ella (ADR 036 §1.4)._
+
+```catala
+scope SsCorporateAutonomoControlTest:
+  # Contrato del llamador (ADR 003 §4.2 y §4.4):
+  # -- capital_share: fracción en [0, 1] del capital social que el trabajador posee a la
+  #    fecha de devengo del Impuesto sobre Sociedades (art. 305.2.b), párrafo segundo y
+  #    presunciones 1.º a 3.º). Un porcentaje en escala 0-100 es un dato fuera de dominio:
+  #    el contrato se documenta y no se corrige.
+  # -- performs_direction_and_management_functions: hecho de que el trabajador tenga
+  #    atribuidas funciones de dirección y gerencia de la sociedad (presunción 3.º).
+  # -- family_holds_at_least_half_of_the_capital: hecho de la presunción 1.º, «al menos, la
+  #    mitad del capital de la sociedad [...] esté distribuido entre socios con los que
+  #    conviva y a quienes se encuentre unido por vínculo conyugal o de parentesco por
+  #    consanguinidad, afinidad o adopción, hasta el segundo grado».
+  # -- presumptions_rebutted: hecho negativo de las presunciones 1.º a 3.º, «salvo prueba en
+  #    contrario» (art. 305.2.b), párrafo tercero). Destruye esas tres presunciones y no la
+  #    mitad del capital, que el párrafo segundo declara «en todo caso»; con la Administración
+  #    probando el control —párrafo final— el socio vuelve a estar comprendido.
+  # -- administration_proves_effective_control: hecho del párrafo final, «la Administración
+  #    podrá demostrar, por cualquier medio de prueba»; la prueba no es calculable.
+  #
+  # Precondición del llamador (ADR 003 §4.4 y ADR 036 §1.4): el socio ejerce funciones de
+  # dirección y gerencia o presta otros servicios a la sociedad «a título lucrativo y de forma
+  # habitual, personal y directa» (art. 305.2.b), párrafo primero). Este scope publica la
+  # conclusión supuesta esa premisa y no clasifica a quien queda fuera de ella.
+
+  # Art. 305.2.b): el párrafo segundo entiende producido el control «en todo caso» con al
+  # menos la mitad del capital; el párrafo tercero presume las presunciones 1.º a 3.º «salvo
+  # prueba en contrario», que es `presumptions_rebutted`; el párrafo final deja a la
+  # Administración la prueba por cualquier medio. La tercera parte de la presunción 2.º
+  # —«igual o superior a la tercera parte del mismo» (:5571)— se compara sin truncar:
+  # capital_share * 3.0 >= 100% (ADR 036 §1.1).
+  label half_of_capital_art_305_2_b
+  definition compulsorily_included_in_reta equals
+    capital_share >= 50%
+    or (not presumptions_rebutted
+      and (family_holds_at_least_half_of_the_capital
+        or capital_share * 3.0 >= 100%
+        or (capital_share >= 25% and performs_direction_and_management_functions)))
+    or administration_proves_effective_control
+```
+
+## 2. Rendimientos computables del socio (`SsCorporateAutonomoComputableIncome`)
+
+### Artículo 308.1.c) regla 1.ª, párrafo quinto.
+
+En el caso de los trabajadores por cuenta propia o autónomos a los que se refiere el artículo 305.2.b), se computarán en los términos que se determinen reglamentariamente, la totalidad de los rendimientos íntegros, dinerarios o en especie, derivados de la participación en los fondos propios de aquellas entidades en las que reúna, en la fecha de devengo del Impuesto sobre Sociedades, una participación igual o superior al 33 % del capital social o teniendo la condición de administrador, una participación igual o superior al 25%, así como la totalidad de los rendimientos de trabajo derivados de su actividad en dichas entidades.
+
+_El párrafo quinto tiene dos umbrales propios, el 33 por ciento del capital social y el 25 por ciento con la condición de administrador, y los dos son distintos de los del art. 305.2.b) (la mitad, la tercera parte y la cuarta parte): el ADR 016 §8 prohíbe unificarlos, y el 33 por ciento no es la tercera parte. La condición de administrador es un hecho del llamador (`is_director`) que el precepto nombra como alternativa del umbral, no una excepción._
+
+_La participación se compara en `decimal` sobre la fracción del capital (ADR 003 §3.a): un producto por un porcentaje en `money` desplazaría el umbral un céntimo. El precepto computa «la totalidad de los rendimientos íntegros» y no contiene cláusula de no negatividad: los dos sumandos se acumulan **con su signo** y el suelo `$0` no recae sobre ninguno de ellos (ADR 003 §4.1 y ADR 036 §1.5). Un rendimiento negativo de la participación existe —la entidad puede repartir con cargo a reservas o devolver aportaciones— y acotarlo no sería acotar el resultado, sino cambiar la operación que el texto manda hacer con esa cifra._
+
+_La cláusula «en dichas entidades» alcanza a los dos sumandos: los rendimientos de trabajo que el precepto computa son los derivados de la actividad en las entidades en las que se reúne el umbral de participación, de modo que `participation_threshold_met` cierra el cómputo entero. La duda 1 del cierre deja constancia de la lectura alternativa._
+
+```catala
+scope SsCorporateAutonomoComputableIncome:
+  # Contrato del llamador (ADR 003 §4.2 y §4.4):
+  # -- capital_share: fracción en [0, 1] del capital social en la fecha de devengo del
+  #    Impuesto sobre Sociedades (art. 308.1.c) regla 1.ª, párrafo quinto).
+  # -- is_director: hecho de tener la condición de administrador de la entidad.
+  # -- equity_profit_distributions: rendimientos íntegros derivados de la participación en
+  #    los fondos propios de la entidad, que el llamador entrega ya determinados por las
+  #    normas del IRPF (art. 308.1.c) regla 1.ª, párrafo primero).
+  # -- work_income_from_the_entity: rendimientos de trabajo derivados de su actividad en la
+  #    entidad (art. 308.1.c) regla 1.ª, párrafo quinto).
+
+  # Art. 308.1.c) regla 1.ª, párrafo quinto: «aquellas entidades en las que reúna, en la
+  # fecha de devengo del Impuesto sobre Sociedades, una participación igual o superior al
+  # 33 % del capital social o teniendo la condición de administrador, una participación
+  # igual o superior al 25%».
+  label participation_threshold_art_308_1_c
+  definition participation_threshold_met equals
+    capital_share >= 33%
+    or (is_director and capital_share >= 25%)
+
+  # Art. 308.1.c) regla 1.ª, párrafo quinto (:5663): «se computarán [...] la totalidad de
+  # los rendimientos íntegros [...] derivados de la participación en los fondos propios de
+  # aquellas entidades [...] así como la totalidad de los rendimientos de trabajo derivados
+  # de su actividad en dichas entidades». Es una suma algebraica: cada sumando conserva su
+  # signo y no hay suelo `$0` por sumando (ADR 036 §1.5).
+  label computable_income_art_308_1_c
+  definition computable_income equals
+    if participation_threshold_met then
+      equity_profit_distributions + work_income_from_the_entity
+    else $0
+```
+
+## 3. Base mínima de cotización del grupo 7 (`SsCorporateAutonomoContributionFloor`)
+
+### Artículo 308.1.a) regla 4.ª.
+
+4.ª Los familiares de las personas trabajadoras por cuenta propia o autónomas incluidas en este régimen especial al amparo de lo establecido en el artículo 305.2.k), así como las personas trabajadoras por cuenta propia o autónomas incluidas en este régimen especial al amparo de lo establecido en las letras b) y e) del artículo 305.2 de esta ley no podrán elegir una base de cotización mensual inferior a aquella que determine la correspondiente Ley de Presupuestos Generales del Estado como base de cotización mínima para contingencias comunes para los trabajadores incluidos en el Régimen General de la Seguridad Social del grupo de cotización 7. A tal efecto, en el procedimiento de regularización a que se refiere el apartado c) del presente artículo, la base de cotización definitiva no podrá ser inferior a dicha base mínima.
+
+Para la aplicación de esta base de cotización mínima bastará con haber figurado noventa días en alta en este régimen especial, en cualquiera de los supuestos contemplados en las referidas letras, durante el período a regularizar al que se refiere la letra c).
+
+_La regla 4.ª nombra las letras b) y e) del art. 305.2 y remite la base mínima a la Ley de Presupuestos Generales del Estado: es un dato que el llamador entrega ya resuelto y el módulo no lo deriva del salario mínimo interprofesional (ADR 016 §9)._
+
+_El requisito de los noventa días es de aplicación, no de cómputo: sin los noventa días en alta en el período a regularizar no hay base mínima del grupo 7 que aplicar, de modo que `minimum_contribution_base` vale `$0` —ninguna cota, no una «base mínima de cero euros»— y la base definitiva se queda en la elegida (ADR 036 §1.6). La base que se publica ya elevada evita que el llamador de `W4-SS-04` repita el umbral._
+
+_El `Money.max of $0` sobre `general_regime_group_7_minimum_base` se queda: la base mínima del grupo 7 la fija la Ley de Presupuestos y nunca es negativa, así que el blindaje solo actúa sobre un dato fuera de dominio del llamador y es inerte en todo el dominio legal. No es un suelo de sumando como el que el art. 308.1.c) no manda (ADR 036 §1.5 y §1.6)._
+
+```catala
+scope SsCorporateAutonomoContributionFloor:
+  # Contrato del llamador (ADR 003 §4.2 y §4.4):
+  # -- general_regime_group_7_minimum_base: base de cotización mínima para contingencias
+  #    comunes del grupo de cotización 7 del Régimen General, la que determine la Ley de
+  #    Presupuestos Generales del Estado (art. 308.1.a) regla 4.ª).
+  # -- days_registered_in_special_regime: días en alta en el régimen especial durante el
+  #    período a regularizar del art. 308.1.c), «en cualquiera de los supuestos contemplados
+  #    en las referidas letras» b) y e) del art. 305.2.
+  # -- chosen_contribution_base: base de cotización mensual elegida dentro del tramo, antes
+  #    de la cota del grupo 7 (art. 308.1.a) reglas 1.ª y 2.ª).
+
+  # Art. 308.1.a) regla 4.ª: «Para la aplicación de esta base de cotización mínima bastará
+  # con haber figurado noventa días en alta en este régimen especial [...] durante el
+  # período a regularizar».
+  label ninety_days_requirement_art_308_1_a_4
+  definition minimum_contribution_base equals
+    if days_registered_in_special_regime >= 90 then
+      Money.max of $0, general_regime_group_7_minimum_base
+    else $0
+
+  # Art. 308.1.a) regla 4.ª: «no podrán elegir una base de cotización mensual inferior a
+  # aquella que determine la correspondiente Ley de Presupuestos Generales del Estado como
+  # base de cotización mínima [...] del grupo de cotización 7. A tal efecto [...] la base de
+  # cotización definitiva no podrá ser inferior a dicha base mínima».
+  label definitive_base_art_308_1_a_4
+  definition definitive_base_floored_at_group_7 equals
+    Money.max of chosen_contribution_base, minimum_contribution_base
 ```
