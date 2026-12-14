@@ -79,6 +79,11 @@
       "article": null,
       "summary": "Comprobación literal del fichero entero contra el texto fijado, hecha con una comparación línea a línea y no a ojo: los tres bloques de texto fijado son idénticos al BOE —art. 147 = `sources/…BOE-A-2015-11724.md:2531-2565`, aunque el epígrafe cite `2531-2566` (un salto de línea de separación de más, sin texto divergente), art. 148 = `2569-2577` y art. 19.2 = `375`— y las 8 citas cortas entre «» del cuerpo del fichero aparecen tal cual en el fichero fijado (8/8). `check_legal_text.py` no cubre este fichero: rechaza cualquier ruta bajo `src/**/tests/` con exit 2, de modo que la comprobación de literalidad de los ficheros de test se hace con la comparación byte a byte registrada en `checks_run`, no con el script de módulos.",
       "adr": null
+    },
+    {
+      "article": "147.1, párrafo tercero",
+      "adr": null,
+      "summary": "Se corrige la afirmación de que el céntimo no es alcanzable: con un día, retribución diaria4909.49/4909.50/4909.51 y tope mensual4909.50, las bases esperadas son4909.49/4909.50/4909.50. Los casos existentes Below y Above prueban ahora u-0.01 y u+0.01; At_Boundary y Zero_Days completan u y0. Cálculo desde el texto fijado, sin leer implementación Coder."
     }
   ],
   "open_doubts": [
@@ -146,6 +151,11 @@
       "command": "python3 scripts/check_repo.py --skip-legal-text",
       "status": "ok",
       "duration_seconds": 40.17
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH timeout 600 nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c \"clerk test --backend interpret src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md\" (50/50 tras corregir fronteras; 140s de espera de plaza)",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

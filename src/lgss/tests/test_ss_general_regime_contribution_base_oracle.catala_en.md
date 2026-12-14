@@ -695,23 +695,21 @@ declaration scope Test_Oracle_Ss_General_Regime_Contribution_Base_Vacation_Cap_B
   output result scope Ss_general_regime_contribution_base.SsGeneralRegimeVacationSettlement
 
 scope Test_Oracle_Ss_General_Regime_Contribution_Base_Vacation_Cap_Boundary_Below:
-  # Diez céntimos por debajo del tope: 10 días x 490,94 = 4.909,40; la liquidación pasa entera.
-  # (Con días enteros y dos decimales de retribución diaria, diez céntimos es la malla más fina
-  # por debajo del tope; el céntimo exacto no es alcanzable con estas dos entradas.)
-  definition result.vacation_days equals 10
-  definition result.daily_vacation_remuneration equals $490.94
+  # Art. 147.1: un día x 4.909,49 = u - 0,01; la liquidación pasa entera.
+  definition result.vacation_days equals 1
+  definition result.daily_vacation_remuneration equals $4,909.49
   definition result.affected_months equals 1
   definition result.maximum_contribution_base equals $4,909.50
-  assertion result.complementary_settlement_base = $4,909.40
+  assertion result.complementary_settlement_base = $4,909.49
 
 #[test]
 declaration scope Test_Oracle_Ss_General_Regime_Contribution_Base_Vacation_Cap_Boundary_Above:
   output result scope Ss_general_regime_contribution_base.SsGeneralRegimeVacationSettlement
 
 scope Test_Oracle_Ss_General_Regime_Contribution_Base_Vacation_Cap_Boundary_Above:
-  # Diez céntimos por encima del tope: 10 días x 490,96 = 4.909,60, recortados a 4.909,50.
-  definition result.vacation_days equals 10
-  definition result.daily_vacation_remuneration equals $490.96
+  # Art. 147.1: un día x 4.909,51 = u + 0,01; el tope recorta la base a 4.909,50.
+  definition result.vacation_days equals 1
+  definition result.daily_vacation_remuneration equals $4,909.51
   definition result.affected_months equals 1
   definition result.maximum_contribution_base equals $4,909.50
   assertion result.complementary_settlement_base = $4,909.50
