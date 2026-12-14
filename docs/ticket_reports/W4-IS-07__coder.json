@@ -1,0 +1,167 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "coder",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "-$0.01",
+    "1 año",
+    "$0.00 (contraprestación total, divisor cero del ticket)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "10.1 y 10.3",
+      "summary": "La base imponible es el resultado contable más las correcciones de la lista `LisTaxAdjustment`, con el signo que les da el precepto que las produce, menos la compensación de bases negativas. Las tres operaciones son sumas de `money`, que son exactas y no redondean, así que no hay ningún producto ni división que redondear (ADR 003 §3.c.3).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1 y 26.1",
+      "summary": "La base imponible se conserva negativa y no se acota en `$0`: el art. 10.1 no autoriza a acotarla y el art. 26.1 habla de «bases imponibles negativas» de períodos anteriores, que solo existen si la base del período puede serlo. Se prueba con `-$82,000.00` y con `-$0.01` (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "La compensación entra como `prior_period_loss_offset`, que es `LisLossOffset.applied_loss_offset` (W4-IS-05): el límite del 70 por ciento, el del millón, el prorrateo del art. 26.2 y el suelo de `$0` se aplican una sola vez, en el módulo del art. 26. Recalcularlos aquí los aplicaría dos veces.",
+      "adr": null
+    },
+    {
+      "article": "10.1",
+      "summary": "`prior_period_loss_offset` es una precondición del llamador (ADR 003 §4.4): un importe negativo de entrada es un dato fuera de dominio y el scope no lo acota, porque restar un importe negativo sumaría una compensación que ningún precepto autoriza y escondería el error de quien llama.",
+      "adr": "003"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "El gasto no imputado contablemente no es deducible, con la excepción de los elementos amortizables libremente o de forma acelerada y la regla del gasto sí imputado. Las tres reglas se encadenan como regla general y excepciones en el orden del precepto (ADR 003 §4.3) para que dos supuestos concurrentes no levanten `Conflict` (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafo segundo",
+      "summary": "El corte del año se computa con `Date.add_round_down` sobre la fecha de devengo y con comparación estricta: el año exacto no es «superior al año» (ADR 003 §2.1), y el devengo del 29-02-2024 vence el 28-02-2025, sin `ambiguous date computation` (ADR 003 §2.2). Se prueba en el año exacto, a un día de cada lado y en el 29 de febrero.",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "«excepto que la entidad decida aplicar el criterio del devengo» se modela como excepción de la regla general del criterio de cobro, con su `label` y su `exception`, y no como una condición negativa de la regla general (ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "La renta imputable bajo el criterio de cobro es la contraprestación total por la proporción de cobros exigibles, compuesta en `decimal` y aplicada una sola vez a la renta, con un único redondeo al céntimo (ADR 003 §3.c.1 y §3.d). Los cobros son los exigibles, no los percibidos, como exige la letra y como recuerda el art. 11.1 («con independencia de la fecha de su pago o de su cobro»).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4 con 11.1",
+      "summary": "Cuando la entidad opta por el devengo, o cuando la operación no es a plazos porque el período no supera el año, la renta imputable al período es la contraprestación íntegra: fuera del criterio de cobro rige el devengo del art. 11.1. `imputable_income` publica la renta imputable al período, no la parte aplazada ni el saldo pendiente.",
+      "adr": null
+    },
+    {
+      "article": "11.4, párrafo primero (divisor cero)",
+      "summary": "`total_consideration` es el divisor cero del ticket: la definición de `collected_share` lo blinda con `0.0` cuando vale `$0.00`, porque una operación sin contraprestación no tiene renta que imputar y la renta resultante es la misma `$0.00` sin inventar una proporción. Un importe negativo o unos cobros que superen la contraprestación son datos fuera de dominio del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafo cuarto",
+      "summary": "El deterioro de los créditos aplazados no es deducible en la parte que corresponde a la renta no integrada: la salida es el exceso del deterioro sobre esa renta, con suelo de `$0` para que el supuesto no se convierta en una deducción negativa (ADR 003 §4.1). Se prueba por encima, en el límite exacto y por debajo del importe no integrado.",
+      "adr": "003"
+    },
+    {
+      "article": "11.5 y 11.6",
+      "summary": "La reversión de un deterioro o corrección de valor fiscalmente deducible se imputa al período de la reversión (11.6) y la reversión de gastos que no fueron deducibles no se integra (11.5). El scope publica un solo importe, el integrable, y deja en `$0` la reversión no deducible, sin netear las dos.",
+      "adr": null
+    },
+    {
+      "article": "28",
+      "summary": "El devengo se cita y no se recalcula: el art. 28 tiene un solo párrafo, no existe un art. 28.2 y el texto fijado no impone ninguna regla general de justificación del gasto (ADR 011 §3). La fecha entra como `accrual_date` del llamador, que es la que usa el cómputo del art. 11.4 (ADR 003 §2.4).",
+      "adr": "011"
+    },
+    {
+      "article": "11.2, 11.3.2.º, 11.7 a 11.13",
+      "summary": "Se transcriben los dos apartados que se citan en la cabecera del art. 11 y no se modelan: los criterios excepcionales sujetos a aprobación administrativa (11.2), los cambios de criterio contable (11.3.2.º, que pertenecen al módulo del art. 13), la eliminación de provisiones (11.7), los seguros de vida con riesgo de inversión (11.8), las rentas negativas intragrupo (11.9 y 11.10), el límite del 70 por ciento de las dotaciones con activos por impuesto diferido (11.12) y las quitas y esperas concursales (11.13).",
+      "adr": "011"
+    },
+    {
+      "article": "10.2 y 10.4",
+      "summary": "Los métodos de estimación objetiva e indirecta quedan fuera: el módulo modela la estimación directa del art. 10.3, que es el método general, y ni los signos, índices o módulos del art. 10.4 ni el desarrollo reglamentario de la estimación indirecta están fijados en `sources/`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.4 (precio aplazado sobre deuda remuneratoria)",
+      "summary": "Gap de contrato documentado en el módulo y propuesto al Planner/ADR: el art. 11.4 imputa «las rentas» proporcionalmente a los cobros exigibles, pero el contrato congelado solo trae `total_consideration` (nominal) y `collected_instalments`, sin campo para el componente financiero o de intereses implícitos de los plazos. Con una deuda remuneratoria la proporción se aplica al nominal íntegro y la renta imputable queda sobrestimada en ese componente, que además se devenga por el paso del tiempo (art. 11.1). Expresarlo exige una entrada nueva —el componente financiero implícito, o el valor actual de la contraprestación— y una decisión de Planner sobre si la renta se entrega ya neta o se reparte en el módulo; este Coder no altera la `catala-metadata` congelada (huella 470699b8…) ni inventa el reparto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.4, párrafo tercero",
+      "summary": "El endoso, descuento o cobro anticipado de los importes aplazados fuerza la imputación de «la renta pendiente de imputación» en ese momento, y el contrato no tiene el hecho: `collected_instalments` es una lista de importes sin fecha y no distingue el cobro anticipado del exigible. Propuesta para el Planner/ADR: una entrada `early_collection_date` opcional, o un scope propio de la operación, que impute el saldo pendiente en esa fecha.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "El precepto reenvía los gastos e ingresos imputados contablemente en un período posterior al período de la imputación contable «siempre que de ello no se derive una tributación inferior»; el contrato solo distingue «imputado» de «no imputado» y no lleva ni el período de la imputación contable ni la comparación entre dos liquidaciones que exige la segunda frase. Se cita y no se modela.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role coder --base origin/main",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck src/lis/2026/lis_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 115.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lis/tests/test_lis_taxable_base.catala_en.md (24/24, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": 40.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lis/tests/test_lis_taxable_base.catala_en.md (24/24, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": 95.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lis/tests/test_lis_taxable_base.catala_en.md (24/24, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": 70.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md (29 párrafos, 16 idénticos byte a byte, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 6.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 12.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (W4-IS-07 sin avisos: fronteras y las 4 clases de entrada cubiertas)",
+      "status": "ok",
+      "duration_seconds": 1.1
+    },
+    {
+      "command": "python3 scripts/check_repo.py (47 avisos, ninguno de W4-IS-07)",
+      "status": "ok",
+      "duration_seconds": 320.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck (typecheck global del proyecto: OK, avisos de otros módulos y ninguno de Lis_taxable_base)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
