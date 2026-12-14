@@ -144,6 +144,15 @@ class SchedulerTestCase(unittest.TestCase):
 
 
 class SlotsTest(SchedulerTestCase):
+    def test_no_launch_keeps_ready_tasks_without_starting_agents(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(launch_enabled=False)
+        snapshot = self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY")
+        self.assertEqual(self.runner.started, [])
+        self.assertFalse(scheduler.status_payload(snapshot)["launch_enabled"])
+        self.assertTrue(scheduler.idle(snapshot))
+
     def test_nueve_slots_son_nueve_agentes(self) -> None:
         self.add(*(self.coder(f"W2-NA-{index:02d}") for index in range(1, 13)))
         scheduler = self.make(max_workers=9)
@@ -499,6 +508,15 @@ class LateDeliveryTest(SchedulerTestCase):
         if task.thread_id:
             self.runner.script[task.thread_id] = [ws.ThreadStatus(state="done")]
 
+    def test_no_launch_still_recovers_a_late_delivery(self) -> None:
+        self.add(self.escalated(), self.coder("W2-NA-02"))
+        self.late(self.task("W2-NA-01:coder"))
+        scheduler = self.make(launch_enabled=False)
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+        self.assertEqual(self.task("W2-NA-02:coder").state, "READY")
+        self.assertEqual(self.runner.started, [])
+
     def test_timeout_con_entrega_tardia_pasa_a_verifying_sin_relanzar(self) -> None:
         self.add(self.coder("W2-NA-01"))
         scheduler = self.make(max_workers=1, task_timeout=30.0, idle_timeout=10_000.0)
@@ -801,6 +819,16 @@ class TerritoryTest(SchedulerTestCase):
 
 
 class CliTest(SchedulerTestCase):
+    def test_no_launch_option(self) -> None:
+        args = rq.build_parser().parse_args(["tasks", "run", "--confirm", "--no-launch"])
+        self.assertFalse(args.launch_enabled)
+        args = rq.build_parser().parse_args(["tasks", "run", "--confirm"])
+        self.assertTrue(args.launch_enabled)
+
+    def test_high_severity_blocks_late_delivery_without_needs_adr(self) -> None:
+        report = {"open_doubts": [{"severity": "alta", "needs_adr": False, "summary": "ambigüedad"}]}
+        self.assertTrue(ws.report_blockers(report))
+
     def test_max_workers_detras_de_tasks_run(self) -> None:
         args = rq.build_parser().parse_args(["tasks", "run", "--confirm", "--watch", "--max-workers", "9"])
         self.assertEqual((args.max_workers, args.watch, args.tasks_cmd), (9, True, "run"))
@@ -847,7 +875,7 @@ class StatusTest(SchedulerTestCase):
         data = json.loads((self.root / ws.STATUS_FILE).read_text(encoding="utf-8"))
         self.assertEqual(
             set(data),
-            {"updated_at", "slots", "pool", "active", "ready", "blocked", "verifying",
+            {"updated_at", "launch_enabled", "slots", "pool", "active", "ready", "blocked", "verifying",
              "review_opus", "merged", "escalated", "post_merge_errors"},
         )
         self.assertEqual(data["slots"], {"max": 9, "busy": 1})

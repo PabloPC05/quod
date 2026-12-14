@@ -340,9 +340,10 @@ def report_blockers(report: object) -> list[str]:
     blockers: list[str] = []
     doubts = report.get("open_doubts")
     for doubt in doubts if isinstance(doubts, list) else []:
-        if isinstance(doubt, dict) and doubt.get("needs_adr"):
+        if isinstance(doubt, dict) and (doubt.get("needs_adr") or doubt.get("severity") == "alta"):
             summary = one_line(str(doubt.get("summary") or ""), 120)
-            blockers.append(f"duda con `needs_adr` en el art. {doubt.get('article') or '—'}: {summary}")
+            kind = "`needs_adr`" if doubt.get("needs_adr") else "severidad alta"
+            blockers.append(f"duda con {kind} en el art. {doubt.get('article') or '—'}: {summary}")
     checks = report.get("checks_run")
     for check in checks if isinstance(checks, list) else []:
         if isinstance(check, dict) and str(check.get("status") or "") == "fail":
@@ -1627,6 +1628,7 @@ class Scheduler:
         runner: object,
         merger: object | None = None,
         max_workers: int = 9,
+        launch_enabled: bool = True,
         base: str = rq.BASE_BRANCH,
         stagger: float = STAGGER_SEC,
         task_timeout: float = TASK_TIMEOUT_SEC,
@@ -1664,6 +1666,7 @@ class Scheduler:
         self.runner = runner
         self.merger = merger
         self.max_workers = max_workers
+        self.launch_enabled = launch_enabled
         self.base = base
         self.stagger = stagger
         self.task_timeout = task_timeout
@@ -2124,6 +2127,8 @@ class Scheduler:
             task.pool_slot = ""
 
     def launchable(self, tasks: Sequence[Task]) -> list[Task]:
+        if not self.launch_enabled:
+            return []
         now = self.clock()
         ready = [
             task
@@ -2430,9 +2435,9 @@ class Scheduler:
     def idle(self, tasks: Sequence[Task]) -> bool:
         if any(task.state in ("RUNNING", "MERGING") for task in tasks):
             return False
-        if self.launchable(tasks) or any(
+        if self.launch_enabled and (self.launchable(tasks) or any(
             task.is_agent and task.state == "READY" for task in tasks
-        ):
+        )):
             return False
         return not mergeable_units(tasks, self.clock()) and self.merge_active == 0
 
@@ -2477,6 +2482,7 @@ class Scheduler:
             free = max(0, self.pool.size - len(running) - len(quarantined))
         return {
             "updated_at": now_iso(self.clock),
+            "launch_enabled": self.launch_enabled,
             "slots": {"max": self.max_workers, "busy": len(running)},
             "pool": {"free": free, "busy": len(busy) if self.pool_mode == "project" else len(running), "quarantined": len(quarantined)},
             "active": [
@@ -2839,6 +2845,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             base=args.base, stagger=args.stagger, task_timeout=args.task_timeout,
             idle_timeout=args.idle_timeout, max_retries=args.task_max_retries,
             max_late_recoveries=args.task_max_late_recoveries,
+            launch_enabled=args.launch_enabled,
             thinking_policy=args.thinking_policy, pool_mode=args.pool_mode,
             status_path=status_path_of(args), escalation_dir=args.root / ESCALATION_DIR,
             priorities=options["priorities"], targets=options["targets"],
@@ -2902,6 +2909,10 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     common(p_run)
     p_run.add_argument("--confirm", action="store_true")
     p_run.add_argument("--watch", action="store_true", help="no termina al vaciarse la cola")
+    p_run.add_argument(
+        "--no-launch", dest="launch_enabled", action="store_false", default=True,
+        help="recupera y fusiona entregas sin lanzar agentes (delegación externa)",
+    )
     p_run.add_argument("--auto-push", action="store_true", help="`git push origin <target>` tras cada fusión")
     p_run.add_argument("--runner", choices=("t3", "mock"), default="t3")
     p_run.add_argument("--provider", default=rq.T3_PROVIDER)
