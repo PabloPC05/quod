@@ -98,3 +98,8 @@ leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no 
     se propone en `docs/glossary_proposals/<ticket>.md`.
 12. **Cableado automático en cuanto el Planner congela.** `python3 scripts/wire_wave2.py <ccaa>` (idempotente; `--check` no escribe y falla si falta algo) crea los esqueletos de los tickets del fragmento con la `catala-metadata` congelada y los sub-scopes comentados, comprueba que el nombre de fichero casa con su módulo y que los tests no chocan con los de otra comunidad, registra los módulos en el target `ccaa_2026` de `clerk.toml`, añade las filas `pendiente` a `docs/COVERAGE.md` y regenera `docs/SYMBOLS_INDEX.md`; nunca toca `docs/WAVE2_BACKLOG.json`.
 13. **Cruce ciego antes de la auditoría.** `python3 scripts/cross_check_wave2.py <ticket> --coder-branch <b1> --oracle-branch <b2> [--json]` fusiona las dos ramas en un worktree de `mktemp -d`, comprueba el `> Using` del Oracle y la marca propia de sus scopes, corre `clerk typecheck` y `clerk test --backend ocaml|python|c` de los dos ficheros, resume pasados/fallidos y aserciones fallidas, y borra siempre el worktree; nunca abre el código del Coder al Oracle (solo ejecuta y reporta).
+
+
+## Política de verificación vigente (2026-12-14)
+
+Catala es la única formalización de Quod; no usar Lean como oráculo ni requisito. Consultar [refuerzo de verificación](docs/AUDIT_2026-12-14.md). Los seis pilotos se desarrollan en ramas aisladas con DeepSeek V4.1 Flash mediante Mistral Vibe. No declarar un piloto disponible hasta que se revise e integre. Mantener separación coder/oracle, pruebas locales reproducibles, evidencia oficial para discrepancias y archivo de hilos solo tras integración o descarte confirmado.
