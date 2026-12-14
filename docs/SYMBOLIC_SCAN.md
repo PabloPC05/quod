@@ -202,73 +202,75 @@ reproduce la interfaz de `verify_symbolic.py` y repositorios sintéticos con blo
   reanudación completa la cobertura en tandas, el testigo sobrevive, la cola truncada se
   descarta y una línea corrupta o una versión distinta son error 2.
 
-## 10. Resultados de la ejecución del 2026-12-14
+## 10. Barrido final del 2026-12-14 (tras corregir `W1-07`)
 
-Ejecución del **2026-12-14** sobre `origin/main`, árbol limpio:
+Ejecución sobre `origin/main` `969dcfdb`, árbol limpio, con el verificador de `main` y Catala 1.3.2
+del `flake.nix`:
 
 | Dato | Valor |
 | :--- | :--- |
-| Commit | `d1a8107d2191bfbb53115bcb6bfb43a1ddab79f6` (`main`) |
-| Toolchain | Catala 1.3.2, Python 3.14.10 (`nix develop`) |
-| Cobertura | 776/776 *scopes* elegibles analizados; 0 no analizados; 0 omitidos |
+| Commit | `969dcfdb786b0007b53a6a8da6ad45f479144d93` (`main`), `dirty: false` |
+| Toolchain | Catala 1.3.2 (binario `50a0844b…d8`), Python 3.14.10 (`nix develop`) |
+| Verificador | `scripts/verify_symbolic.py`, SHA-256 `a6130213…9d57` |
+| Cobertura | 776/776 *scopes* elegibles analizados; 0 no analizados; 0 omitidos; 0 registros descartados |
 | Módulos | 350 registrados, 0 huérfanos, 0 sin fichero, 0 desfases de índice |
 | Errores / timeouts / mismatch | 0 / 0 / 0 |
-| Tiempo de análisis sumado | 830,5 s (1 worker, 300 s por *scope*, `clerk_slot.sh`) |
+| Tiempo | 274,0 s de pared con 2 workers; 546,8 s de análisis sumado (600 s por *scope*, `clerk_slot.sh`) |
 
-| Grupo | *Scopes* | `clean` | `reproduced` | `symbolic` | `unknown` |
+| Grupo | *Scopes* | `clean` | `diagnosed` | `unsupported` | `unknown` |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `01_w1_core_lirpf` | 83 | 75 | 2 | 2 | 4 |
-| `02_w4c_iva` | 71 | 23 | 41 | 0 | 7 |
+| `01_w1_core_lirpf` | 83 | 78 | 1 | 3 | 1 |
+| `02_w4c_iva` | 71 | 24 | 41 | 6 | 0 |
 | `03_w4b_lis` | 26 | 12 | 14 | 0 | 0 |
-| `04_w6a_lgt` | 33 | 27 | 6 | 0 | 0 |
+| `04_w6a_lgt` | 33 | 26 | 6 | 1 | 0 |
 | `05_w4a_lgss` | 19 | 9 | 10 | 0 | 0 |
 | `06_w5b_isd` | 11 | 11 | 0 | 0 | 0 |
 | `07_w4d_lsc` | 24 | 24 | 0 | 0 | 0 |
-| `08_w2_ccaa_1` | 162 | 159 | 0 | 1 | 2 |
-| `08_w2_ccaa_2` | 155 | 146 | 1 | 3 | 5 |
-| `08_w2_ccaa_3` | 192 | 171 | 8 | 3 | 10 |
-| **Total** | **776** | **657** | **82** | **9** | **28** |
+| `08_w2_ccaa_1` | 162 | 160 | 0 | 2 | 0 |
+| `08_w2_ccaa_2` | 155 | 150 | 1 | 4 | 0 |
+| `08_w2_ccaa_3` | 192 | 174 | 8 | 10 | 0 |
+| **Total** | **776** | **668** | **81** | **26** | **1** |
 
-No es un verde global: 119 *scopes* (15,3 %) no están `clean`. Los 1.377 hallazgos se reparten
-así (el verificador repite en cada *scope* los avisos del compilador, que son del módulo):
+No es un verde global: 108 *scopes* (13,9 %) no están `clean`, y **0** son `reproduced`: ningún
+conflicto ni hueco se reprodujo contra el runtime en todo el motor. Los 575 hallazgos, agrupados por
+causa:
 
-| Tipo | Hallazgos | Elementos distintos | Módulos |
-| :--- | ---: | :--- | ---: |
-| `undefined_variable` (`reproduced`) | 1.019 | 260 variables declaradas y nunca definidas | 27 |
-| `unsupported` (`unknown`) | 299 | 257 variables sin ninguna regla + 28 reglas fuera del fragmento | 51 |
-| `conflict` (`reproduced`) | 36 | `Business_objective_and_reductions:objective_estimation_applies` | 1 |
-| `conflict` (`symbolic`) | 1 | `Joint_filing:family_unit_modality` | 1 |
-| `dead_level` (`unsat`) | 11 | 8 *scopes* con un nivel que nunca aplica | 7 |
-| `unreachable` (`unsat`) | 11 | 8 *scopes* con una regla inalcanzable | 7 |
+| Tipo | Estado | Hallazgos | Elementos distintos | Módulos |
+| :--- | :--- | ---: | :--- | ---: |
+| `undefined_variable` | `diagnosed` | 274 | variables declaradas y nunca definidas, atribuidas a su `scope` | 27 |
+| `unsupported` | `unknown` | 274 | «el compilador devolvió un árbol de excepciones vacío» | 50 |
+| `unsupported` | `unknown` | 26 | 25 reglas con una condición fuera del fragmento y 1 con dos | 7 |
+| `conflict` | `hypothesis` | 1 | `Joint_filing:FamilyUnitEligibility.family_unit_modality` | 1 |
 
-Hallazgos que hay que mirar (no se corrige ninguno en esta rama):
+Cambios respecto del barrido de la entrega anterior (misma fecha, base `d1a8107d`, §10 de la PR #10):
 
-- **`Business_objective_and_reductions:ObjectiveEstimationLimits`**: 36 conflictos
-  **reproducidos** sobre `objective_estimation_applies`. El decisor encuentra pares de reglas que
-  se solapan —la pertenencia a una entidad de atribución con miembros no individuales frente a
-  cada umbral del art. 31— y el runtime los levanta con el testigo.
-- **`Joint_filing:FamilyUnitEligibility`**: 1 conflicto `symbolic` sobre `family_unit_modality`
-  (sin entradas realizables, así que no se publica como reproducido).
-- **`Real_estate_income:ResidentialLeaseReduction`**: cuatro niveles muertos y sus cuatro reglas
-  inalcanzables en la escala de actualización del art. 23.2.a.3.ª (10 %, 15 %, 20 % y la
-  referencia por encima del 20 %). Son pruebas dentro del fragmento, sin reproducción.
-- **Regla no negativa del art. 77.2** (Asturias y La Rioja), **Castilla-La Mancha** (vivienda
-  rural), **Castilla y León** (familia numerosa y parto múltiple) y **Murcia** (vehículo
-  eléctrico y renovables): un nivel muerto y su regla inalcanzable en cada *scope*.
-- **260 variables sin definir** en 27 módulos (IVA 11, ISD-Madrid 5, LGSS 4, LIS 3, LGT 2,
-  Valencia 1, PF 1): es el aviso de `catala typecheck`, que el piloto recoge como hallazgo. Por
-  eso 81 de los 82 *scopes* `reproduced` no tienen conflicto: el aviso del compilador manda en
-  la precedencia. `root_cause_groups` los agrupa por módulo para que no ahoguen el resto.
-- **109 *scopes* (51 módulos) con al menos un elemento no decidido**: 257 variables que no
-  tienen ninguna regla (el piloto no las presume seguras) y 28 reglas con condiciones fuera del
-  fragmento decidible. De los 109, 28 terminan en `unknown`; en el resto convive con un
-  `reproduced` del aviso del compilador, que manda en la precedencia.
+1. **0 `conflict [reproduced]` en lugar de 36.** Los 36 eran el defecto de
+   `Business_objective_and_reductions:ObjectiveEstimationLimits`, corregido en el ticket `W1-07`
+   (causas como disyunción y límites transitorios de 2026). El piloto ya no tiene nada que
+   reproducir.
+2. **Los avisos del compilador dejan de contarse como `reproduced`.** Van a `counts.diagnostics`
+   (274) y su *scope* queda `diagnosed`. El informe anterior llamaba `reproduced` a 82 *scopes*
+   cuando 81 solo tenían un aviso de tipo.
+3. **274 avisos en lugar de 1.019 filas.** El verificador atribuye cada aviso a su `scope` en vez
+   de heredarlo en todos los *scopes* del módulo: 274 variables distintas, no 1.019 repeticiones.
+4. **`unsupported` tiene su cajón** (26 *scopes*), separado de `unknown` (1 *scope*), que ahora es
+   solo el solape simbólico de variables internas de `FamilyUnitEligibility`.
 
-El estado completo (`state.jsonl`, 776 registros con testigos) y el resumen detallado
-(`summary.json`) quedan en `_target/symbolic_scan/`, que git ignora: son artefactos de la
-ejecución, no parte del repositorio. Se regeneran con `--resume` sin volver a llamar al
-verificador (`reused_from_state: 776`).
+Lo que hay que mirar, en orden de trabajo y **sin corregir en esta rama**:
 
+- **`Iva_base_modification` (25 avisos), `Iva_period_settlement` (19), `Lis_value_corrections`
+  (19), `Iva_investment_goods_regularisation` (17), `Lgt_late_payment_interest` (15)** y 22
+  módulos más: variables declaradas y nunca definidas. Es deuda del modelo, no un fallo del
+  barrido, y no se toca fuera del encargo.
+- **50 módulos con al menos un elemento no decidido**: 274 árboles de excepciones vacíos y 26
+  reglas con condiciones fuera del fragmento (sumas, agregados, `match` sobre `optional`). El
+  piloto no las presume seguras y no publica conflicto por ellas.
+- **`Joint_filing:FamilyUnitEligibility`**: 1 conflicto `symbolic` sobre variables internas
+  mutuamente excluyentes por construcción. Sin entrada realizable, se publica como `hypothesis` y
+  no bloquea; con `--strict` sí.
+
+Ninguna de estas cifras acredita corrección fiscal: mide qué se decidió, con qué evidencia y qué
+quedó fuera.
 
 ## 11. Límites
 

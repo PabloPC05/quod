@@ -20,6 +20,15 @@ no acreditan exactitud fiscal. Estado, límites, comandos reproducibles y defect
 no constituye un fallo de las pruebas: las puertas se ejecutan localmente con Nix, sin desactivar
 ningún check obligatorio, mientras siga así.
 
+La segunda pasada de la misma fecha revisó y corrigió las cuatro entregas de seguimiento (código y
+Oracle de `W1-07`, barrido reanudable y orden parcial del verificador simbólico). El resultado que
+conviene retener: el defecto de `W1-07` que abortaba la estimación objetiva con dos motivos de
+exclusión está corregido, sus límites son los transitorios de 2026 (250.000, 125.000 y 250.000
+euros) y el barrido completo del motor —776 `scope`, árbol limpio, `main` `969dcfdb`— no publica
+**ningún** conflicto reproducido; lo que queda son diagnósticos del compilador, condiciones fuera del
+fragmento decidible y un solape de variables internas. Nada de eso es una validación AEAT: la Wave
+Gate 3 sigue pendiente. Detalle en [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md) §7.
+
 ## Comandos rápidos
 
 ```bash

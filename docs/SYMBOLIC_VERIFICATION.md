@@ -12,7 +12,7 @@ Resumen de la entrega:
 | Pieza | Ruta |
 | :--- | :--- |
 | Piloto | `scripts/verify_symbolic.py` |
-| Tests (143: 95 sin Catala, 48 de integración) | `tests/symbolic/test_conditions.py`, `tests/symbolic/test_analysis.py`, `tests/symbolic/test_pilot_catala.py` |
+| Tests (151: 103 sin Catala, 48 de integración) | `tests/symbolic/test_conditions.py`, `tests/symbolic/test_analysis.py`, `tests/symbolic/test_pilot_catala.py` |
 | Fixtures con defectos inyectados y controles negativos | `tests/symbolic/fixtures/*.catala_en.md` |
 | Este documento | `docs/SYMBOLIC_VERIFICATION.md` |
 
@@ -322,7 +322,7 @@ Barrido sobre los módulos de `src/` con el modelo de orden parcial y `--max-rep
 | :--- | :--- | :--- | ---: |
 | `unsupported` | `unknown` | `limit` | 300 |
 | `undefined_variable` | `reproduced` | `compiler_warning` | 274 |
-| `conflict` | `reproduced` | `runtime_fact` | 36 |
+| `conflict` | `reproduced` | `runtime_fact` | 36 (hoy 0: §6.3) |
 | `conflict` | `hypothesis` | `hypothesis` | 1 |
 
 Los 36 conflictos reproducidos son los de `ObjectiveEstimationLimits` de la entrega anterior (§10):
@@ -379,7 +379,7 @@ CLI y de JSON, no la API importable.
 | :--- | :--- |
 | 6 `scope` con `--limit 6` | 6 `clean`, informe con `sha256` del verificador y código de salida **3** (cobertura incompleta, nunca verde) |
 | `FamilyUnitEligibility` (`conflict [hypothesis]`) | el runner lo clasifica `unknown`; `hypothesis` no está en sus `SYMBOLIC_STATUSES` |
-| `ObjectiveEstimationLimits` (36 `conflict [reproduced]`) | clasificado `reproduced` |
+| `ObjectiveEstimationLimits` (36 `conflict [reproduced]`, antes de corregir `W1-07`) | clasificado `reproduced` |
 | `unsupported_condition` (`unsupported [unknown]`) | clasificado `unknown` |
 
 Es decir: el barrido del otro agente sigue funcionando sin cambios y **no** puede leer como verde
@@ -392,7 +392,7 @@ misma máquina y el mismo compilador:
 | :--- | :--- | :--- |
 | `lirpf/2026/joint_filing::FamilyUnitEligibility` | `conflict [symbolic]` | `conflict [hypothesis]` con las internas nombradas en la nota |
 | `lirpf/2026/differential_deductions::LargeFamilyDeduction` | `unsupported [unknown]` en `special_category_increment` | sin hallazgo: `situation.special_category` ya entra en el fragmento |
-| `lirpf/2026/business_objective_and_reductions::ObjectiveEstimationLimits` | 36 `conflict [reproduced]` | 36 `conflict [reproduced]` (idénticos: las nueve hermanas siguen chocando) |
+| `lirpf/2026/business_objective_and_reductions::ObjectiveEstimationLimits` | 36 `conflict [reproduced]` | 36 `conflict [reproduced]` en la medición; hoy **0** tras corregir `W1-07` (§6.3) |
 | `ccaa/2026/madrid/madrid_regional_gross_tax::MadridGeneralScale` | sin hallazgos | sin hallazgos, y una nota que dice que sus 4 entradas y sus 5 llamadas a sub-scopes no tienen árbol por diseño |
 
 El caso del ticket —`FamilyUnitEligibility.family_unit_modality`— es el ejemplo canónico de la
@@ -408,6 +408,27 @@ dice qué variables lo hacen inviable y `--strict` lo trata como no resuelto.
 Ninguno de estos hallazgos se corrige desde una rama de auditoría: los conflictos de
 `ObjectiveEstimationLimits` y el solape simbólico de `FamilyUnitEligibility` son defectos o
 límites del modelo de `src/`, y se publican para que la Oleada 1 los decida.
+
+### 6.3 Barrido final del motor (después de corregir `W1-07`)
+
+La tabla de §6.2 es la del momento de esta revisión. Después de fusionar el ticket `W1-07` —causas
+como disyunción y límites transitorios de 2026— y esta rama en `main` `969dcfdb`, el barrido completo
+de los 776 `scope`, con el verificador de `main` y árbol limpio, da:
+
+| Métrica | Valor |
+| :--- | ---: |
+| `declaration scope` recorridos | 776 (0 no analizados, 0 errores) |
+| `scope` `clean` | 668 |
+| `scope` `diagnosed` (solo avisos del compilador) | 81 |
+| `scope` `unsupported` | 26 |
+| `scope` `unknown` | 1 |
+| `scope` `reproduced` | **0** |
+| Hallazgos | 575: 274 `undefined_variable [diagnosed]`, 300 `unsupported [unknown]`, 1 `conflict [hypothesis]` |
+| Tiempo | 274,0 s de pared con 2 workers |
+
+El `conflict [hypothesis]` es el de `FamilyUnitEligibility.family_unit_modality` (§6.2): variables
+internas sin entrada realizable, no un hecho. **No queda ningún conflicto reproducido en el motor.**
+Las cifras del barrido, grupo a grupo y con su SHA, están en `docs/SYMBOLIC_SCAN.md` §10.
 
 ## 7. Garantías explícitas (y lo que no se promete)
 
@@ -479,7 +500,7 @@ LD_LIBRARY_PATH= nix develop --command python3 scripts/verify_symbolic.py \
 … python3 scripts/verify_symbolic.py --scope Flored --invariant 'Flored: total >= $0' \
     tests/symbolic/fixtures/invariants.catala_en.md
 
-# tests del piloto (143: 95 sin Catala, 48 de integración con el runtime)
+# tests del piloto (151: 103 sin Catala, 48 de integración con el runtime)
 # los de integración necesitan el `devShell` y `clerk start` hecho en el checkout (_build/libcatala)
 LD_LIBRARY_PATH= nix develop --command python3 -m unittest discover -s tests/symbolic -p 'test_*.py'
 python3 -m unittest discover -s tests/symbolic -p 'test_*.py'   # sin Catala: los de integración se saltan
