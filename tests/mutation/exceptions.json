@@ -1,0 +1,30 @@
+{
+  "schema": "quod.mutation.exceptions.v1",
+  "comment": "Umbrales y excepciones del piloto de mutation testing. La forma la valida scripts/mutation_test.py y la explica docs/MUTATION_TESTING.md.",
+  "global": {
+    "min_score": 0.8,
+    "max_invalid_ratio": 0.25
+  },
+  "modules": {
+    "Lsc_legal_reserve": {
+      "min_score": 0.95,
+      "min_score_by_operator": {
+        "tasa": 0.9
+      },
+      "exceptions": [
+        {
+          "mutant": "tasa-18f8cc48",
+          "reason": "`LscLegalReserveAvailability.reserve_ceiling` es un `internal` que ninguna salida consume: el aviso «Unused variable» de `clerk typecheck` y la nota 8 del módulo lo documentan (ADR 030 §3.3). Un `#[test]` solo lee las salidas del scope, así que el mutante es inobservable por construcción y no un hueco de cobertura: mover el veinte por ciento al veintiuno no cambia ningún caso que la ley permita escribir.",
+          "reference": "ADR 030 §3.3 · nota 8 de src/lsc/2026/lsc_legal_reserve.catala_en.md",
+          "until": "2027-06-30"
+        },
+        {
+          "mutant": "tasa-fdd85c73",
+          "reason": "Misma celda que `tasa-18f8cc48`, por la otra orilla: el veinte por ciento al diecinueve en el `internal reserve_ceiling` de `LscLegalReserveAvailability` sigue sin ser observable. Si el Planner recongela la `catala-metadata` para retirar el campo, la excepción queda huérfana y el arnés lo avisa.",
+          "reference": "ADR 030 §3.3 · nota 8 de src/lsc/2026/lsc_legal_reserve.catala_en.md",
+          "until": "2027-06-30"
+        }
+      ]
+    }
+  }
+}
