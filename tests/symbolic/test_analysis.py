@@ -491,5 +491,184 @@ class UndefinedVariablesTest(unittest.TestCase):
         self.assertEqual(vs._ERROR_RE.findall(text), [])
 
 
+class EffectiveConditionTest(unittest.TestCase):
+    """El par que se publica como conflicto debe ser el que el runtime **elige**.
+
+    La condición de una regla sombreada por un descendiente no es su condición escrita, sino la
+    escrita menos lo que tapa el descendiente. Con la conjunción cruda, el choque de la regla
+    tapada con una hermana se publicaba como conflicto de una regla que nunca se selecciona.
+    """
+
+    def test_la_regla_tapada_por_su_descendiente_no_protagoniza_el_conflicto(self) -> None:
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node(
+                    "adult",
+                    [rule(20, "completed_age >= 65")],
+                    [node("senior", [rule(30, "completed_age >= 65")])],
+                ),
+                node("other", [rule(40, "disability_level = AtLeast65")]),
+            ],
+        )
+        findings = vs.analyze_levels("S", "x", levels_of(tree), DOMAINS)
+        conflicts = [finding for finding in findings if finding.kind == "conflict"]
+        self.assertEqual([set(finding.labels) for finding in conflicts], [{"senior", "other"}])
+        # La regla tapada no desaparece del informe: se publica como inalcanzable, y el mismo run
+        # no puede afirmar a la vez que nunca se elige y que protagoniza un conflicto.
+        unreachable = [finding for finding in findings if finding.kind == "unreachable"]
+        self.assertEqual([finding.labels for finding in unreachable], [("adult",)])
+
+    def test_el_tapado_parcial_conserva_las_dos_regiones(self) -> None:
+        """Si el descendiente tapa solo una parte, la parte viva sigue siendo un conflicto."""
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node(
+                    "adult",
+                    [rule(20, "completed_age >= 65")],
+                    [node("senior", [rule(30, "completed_age >= 70")])],
+                ),
+                node("other", [rule(40, "disability_level = AtLeast65")]),
+            ],
+        )
+        findings = vs.analyze_levels("S", "x", levels_of(tree), DOMAINS)
+        couples = sorted(
+            tuple(sorted(finding.labels))
+            for finding in findings
+            if finding.kind == "conflict"
+        )
+        self.assertEqual(couples, [("adult", "other"), ("other", "senior")])
+        witnesses = [
+            finding.witness["completed_age"]
+            for finding in findings
+            if finding.kind == "conflict"
+        ]
+        self.assertEqual(sorted(witnesses), [65, 70])
+
+
+class ReplayAttributionTest(unittest.TestCase):
+    """Un `conflict` del runtime solo demuestra el par si nombra una de sus dos reglas."""
+
+    RUNTIME_CONFLICT = (
+        "src/test.catala_en.md:{line}.3-14: [ERROR] conflict between multiple valid "
+        "consequences\n"
+    )
+
+    def _interface(self):
+        text = "\n".join(
+            [
+                "let scope S (i: S_in) : S =",
+                "  let get completed_age : integer = i.completed_age_in",
+                "  let set result : boolean = true",
+            ]
+        )
+        return vs.parse_scope_interface(text, "S")
+
+    def _finding(self, positions):
+        return vs.Finding(
+            kind="conflict",
+            scope="S",
+            variable="x",
+            condition=None,
+            status="sat",
+            witness={"completed_age": 65},
+            positions=positions,
+        )
+
+    def _reproduce(self, finding, runtime_line):
+        class FakeToolchain:
+            def interpret(self, path, scope, payload):
+                import subprocess
+
+                return subprocess.CompletedProcess(
+                    args=["catala"],
+                    returncode=123,
+                    stdout="",
+                    stderr=self_template.format(line=runtime_line),
+                )
+
+        class FakeBuilder:
+            def available(self) -> bool:
+                return True
+
+            def build(self, assignment):
+                return {"completed_age": assignment["completed_age"]}
+
+        self_template = self.RUNTIME_CONFLICT
+        vs.reproduce(
+            FakeToolchain(),
+            Path("src/test.catala_en.md"),
+            "S",
+            finding,
+            self._interface(),
+            DOMAINS,
+            FakeBuilder(),
+        )
+        return finding
+
+    def test_la_atribucion_exige_una_posicion_del_par(self) -> None:
+        finding = self._finding((("src/test.catala_en.md", 20), ("src/test.catala_en.md", 30)))
+        observed = {"positions": [("src/test.catala_en.md", 20)]}
+        self.assertTrue(vs.runtime_attribution_matches(finding, observed))
+        self.assertFalse(
+            vs.runtime_attribution_matches(finding, {"positions": [("src/test.catala_en.md", 99)]})
+        )
+        self.assertIsNone(vs.runtime_attribution_matches(finding, {"positions": []}))
+        self.assertIsNone(vs.runtime_attribution_matches(self._finding(()), observed))
+
+    def test_la_linea_de_la_condicion_cae_dentro_del_tramo_de_la_regla(self) -> None:
+        """Catala señala la condición (línea 24), no el `label` (línea 22): es el mismo par."""
+        finding = self._finding((("src/test.catala_en.md", 22), ("src/test.catala_en.md", 18)))
+        finding.spans = (
+            ("src/test.catala_en.md", 22, 24),
+            ("src/test.catala_en.md", 18, 20),
+        )
+        self.assertTrue(
+            vs.runtime_attribution_matches(finding, {"positions": [("src/test.catala_en.md", 24)]})
+        )
+        self.assertTrue(
+            vs.runtime_attribution_matches(finding, {"positions": [("src/test.catala_en.md", 20)]})
+        )
+        self.assertFalse(
+            vs.runtime_attribution_matches(finding, {"positions": [("src/test.catala_en.md", 99)]})
+        )
+
+    def test_un_conflicto_en_la_misma_posicion_es_prueba(self) -> None:
+        finding = self._reproduce(
+            self._finding((("src/test.catala_en.md", 20), ("src/test.catala_en.md", 30))), 20
+        )
+        self.assertEqual(finding.status, "reproduced")
+        self.assertEqual(vs.guarantee_of(finding), "runtime_fact")
+
+    def test_un_conflicto_en_otras_reglas_no_es_prueba_del_par(self) -> None:
+        finding = self._reproduce(
+            self._finding((("src/test.catala_en.md", 20), ("src/test.catala_en.md", 30))), 99
+        )
+        self.assertEqual(finding.status, "mismatch")
+        self.assertIn("otras reglas", finding.note)
+        self.assertNotEqual(vs.guarantee_of(finding), "runtime_fact")
+
+    def test_un_estado_no_resuelto_no_bloquea_pero_strict_lo_marca(self) -> None:
+        unknown = vs.Finding(
+            kind="conflict", scope="S", variable="x", condition=vs.C_TRUE, status="unknown"
+        )
+        self.assertEqual(vs.blocking_findings([unknown]), [])
+        self.assertEqual(vs.unresolved_findings([unknown]), [unknown])
+
+
+class DiscreteDomainTest(unittest.TestCase):
+    def test_un_literal_fraccionario_no_prueba_inalcanzabilidad(self) -> None:
+        """`x > -1.5` sobre un entero lo cumple -1: truncar producía un `unsat` falso."""
+        result = vs.solve(
+            vs.parse_condition("completed_age > -1.5 and completed_age < 0", VARIABLES),
+            DOMAINS,
+        )
+        self.assertEqual(result.status, "unknown")
+        self.assertIn("fraccionario", result.note)
+
+
 if __name__ == "__main__":
     unittest.main()

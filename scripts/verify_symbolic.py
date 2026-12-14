@@ -43,7 +43,7 @@ regla ``r`` se aplica si su condición ``c_r`` se cumple, sin mirar la condició
   profundidad 2 de una rama y otra de profundidad 1 de otra.
 - **hueco**: ninguna regla de ningún nodo se cumple: ``⋀_r ¬c_r``.
 - **regla inalcanzable** (nunca puede ser la consecuencia elegida):
-  ``c_r ∧ ⋀_{q ≁ r ó q descendiente de r} ¬c_q`` insatisfacible. Las hermanas *no* tapan: si
+  ``c_r ∧ ⋀_{q descendiente de r} ¬c_q`` insatisfacible. Las hermanas *no* tapan: si
   chocan es conflicto, y por eso no se cuentan como tapadera sino como conflicto aparte.
 - **nodo muerto**: todas las reglas de un mismo nodo del árbol tienen condición insatisfacible.
 - **invariante**: una condición sobre las salidas (``--invariant``) se comprueba recorriendo los
@@ -1424,6 +1424,11 @@ def solve_clause(atoms: Sequence[Atom], domains: dict[str, Domain]) -> ClauseRes
             unknown_atoms[atom.var] = f"{atom.render()} (constante no numérica)"
             continue
         if domain.discrete and isinstance(value, Fraction):
+            if value.denominator != 1:
+                # `x > -1.5` sobre un entero no se puede evaluar truncando: -1 lo cumple. Truncar
+                # producía `unsat` y con él una prueba falsa de inalcanzabilidad.
+                unknown_atoms[atom.var] = f"{atom.render()} (literal fraccionario en dominio discreto)"
+                continue
             value = int(value)
         states.setdefault(atom.var, VarState(domain)).apply(atom.op, value, domain)
 
@@ -1606,6 +1611,7 @@ class Finding:
     note: str = ""
     labels: tuple[str, ...] = ()
     positions: tuple[tuple[str, int], ...] = ()
+    spans: tuple[tuple[str, int, int], ...] = ()
     witness: dict | None = None
     runtime: dict | None = None
     detail: str = ""
@@ -1641,6 +1647,56 @@ def rule_blockers(rule: Rule, rules: Sequence[Rule]) -> list[Rule]:
     a una regla viva de otra rama y escondía el conflicto entre las dos.
     """
     return [other for other in rules if other is not rule and rule_is_ancestor(rule, other)]
+
+
+def effective_condition(rule: Rule, rules: Sequence[Rule]) -> Cond:
+    """Condición **efectiva** de una regla: la suya y que no aplique ningún descendiente.
+
+    Una regla sombreada por un descendiente no es la consecuencia que el runtime elige, así que
+    tampoco puede ser una de las dos que protagonizan un `conflict`. Atribuir el choque a la regla
+    tapada nombra una regla que nunca se selecciona y duplica el hallazgo que sí produce el
+    descendiente contra la hermana. Los ancestros no entran: si la regla se aplica, la cadena
+    hasta ella devuelve su valor.
+    """
+    blockers = rule_blockers(rule, rules)
+    if not blockers:
+        return rule.condition
+    return cond_and(rule.condition, cond_all(cond_not(other.condition) for other in blockers))
+
+
+def extend_rule_spans(rules: Sequence[Rule]) -> None:
+    """Extiende el tramo de cada regla hasta donde empieza la siguiente regla del fichero.
+
+    `catala exceptions` publica la posición de la cláusula `definition`, pero el error del
+    runtime señala la **consecuencia** (`… consequence equals $3,000.00`), que puede caer una o
+    dos líneas más abajo. Comparar con el tramo de la cláusula daba `mismatch` en conflictos
+    verdaderos; el bloque de texto de la regla los contiene a todos.
+    """
+    by_file: dict[str, list[Rule]] = {}
+    for rule in rules:
+        if rule.filename and rule.start_line:
+            by_file.setdefault(rule.filename, []).append(rule)
+    for filename, group in by_file.items():
+        group.sort(key=lambda item: item.start_line)
+        try:
+            lines = Path(filename).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            lines = []
+        for index, rule in enumerate(group):
+            next_start = group[index + 1].start_line if index + 1 < len(group) else None
+            if next_start is not None:
+                rule.end_line = max(rule.end_line, next_start - 1)
+                continue
+            # Última regla del árbol: el bloque termina donde empieza la siguiente regla del
+            # fichero (`label`), otro `scope` o el cierre del bloque de código.
+            end = rule.end_line
+            for number in range(rule.start_line + 1, len(lines) + 1):
+                stripped = lines[number - 1].strip()
+                if stripped.startswith(("label ", "scope ", "```")):
+                    break
+                if stripped:
+                    end = number
+            rule.end_line = max(rule.end_line, end)
 
 
 def flatten_levels(trees: Sequence[dict], variable: str) -> list[Level]:
@@ -1794,7 +1850,13 @@ def analyze_levels(
     for first, second in itertools.combinations(rules, 2):
         if not rules_incomparable(first, second):
             continue
-        conflict = cond_and(first.condition, second.condition)
+        # Condición efectiva de cada regla: la suya y la ausencia de sus descendientes. Con la
+        # conjunción cruda, un par cuya primera regla está tapada por un descendiente se informaba
+        # como conflicto de una regla que el runtime no elige (y el mismo choque salía otra vez,
+        # bien atribuido, contra el descendiente).
+        conflict = cond_and(
+            effective_condition(first, rules), effective_condition(second, rules)
+        )
         resolved = solve(conflict, domains)
         if resolved.status == "sat":
             findings.append(
@@ -1807,8 +1869,13 @@ def analyze_levels(
                     witness=resolved.assignment or {},
                     labels=(first.label, second.label),
                     positions=(first.position(), second.position()),
+                    spans=(
+                        (first.filename, first.start_line, first.end_line),
+                        (second.filename, second.start_line, second.end_line),
+                    ),
                     detail=(
                         f"{first.condition_text or 'true'}  vs  {second.condition_text or 'true'}"
+                        " (condición efectiva: se descuenta lo que tapa cada descendiente)"
                     ),
                 )
             )
@@ -1823,6 +1890,10 @@ def analyze_levels(
                     note=resolved.note,
                     labels=(first.label, second.label),
                     positions=(first.position(), second.position()),
+                    spans=(
+                        (first.filename, first.start_line, first.end_line),
+                        (second.filename, second.start_line, second.end_line),
+                    ),
                 )
             )
 
@@ -2254,6 +2325,34 @@ def runtime_positions(stderr: str) -> list[tuple[str, int]]:
     ]
 
 
+def runtime_attribution_matches(finding: Finding, observed: dict) -> bool | None:
+    """¿El error del runtime señala las **mismas** reglas que el hallazgo simbólico?
+
+    Un `conflict between multiple valid consequences` demuestra el par solo si el runtime nombra
+    alguna de las dos reglas del par. Cualquier otro par del mismo `scope` produce el mismo texto,
+    así que aceptar la salida sin mirar las posiciones convierte «hay algún conflicto en este
+    scope» en «este par conflicta». Devuelve `None` cuando no hay posiciones comparables (el
+    runtime no las publica): entonces la causa está confirmada pero la atribución no se demuestra.
+    """
+    reported = {(Path(name).name, line) for name, line in observed.get("positions") or []}
+    if not reported:
+        return None
+    # Catala 1.3.2 señala la **condición** de la regla culpable, no su `label`: la línea cae dentro
+    # del tramo de la regla (`start_line`-`end_line`). Comparar solo la línea del `label` daba
+    # `mismatch` con conflictos verdaderos.
+    if finding.spans:
+        spans = {(Path(name).name, start, end) for name, start, end in finding.spans}
+        return any(
+            name == span_name and start <= line <= end
+            for name, line in reported
+            for span_name, start, end in spans
+        )
+    if not finding.positions:
+        return None
+    expected = {(Path(name).name, line) for name, line in finding.positions}
+    return bool(expected & reported)
+
+
 def reproduce(
     toolchain: CatalaToolchain,
     path: Path,
@@ -2299,21 +2398,61 @@ def reproduce(
         return
     expected = {"conflict": "conflict", "gap": "gap"}.get(finding.kind)
     first: tuple[dict, dict] | None = None
+    unattributed: tuple[dict, dict] | None = None
     for payload in candidates[: max(1, max_replays)]:
         observed = classify_runtime(toolchain.interpret(path, scope, payload))
         if first is None:
             first = (payload, observed)
-        if expected is not None and observed["outcome"] == expected:
-            finding.witness = payload
-            finding.runtime = observed
-            finding.status = "reproduced"
-            if dependent and not exact_witness:
-                finding.note = _join_notes(
-                    finding.note,
-                    "reproducido por muestreo de entradas, no por el testigo simbólico "
-                    f"(variables internas: {', '.join(dependent)})",
-                )
-            return
+        if expected is None or observed["outcome"] != expected:
+            continue
+        attribution = runtime_attribution_matches(finding, observed)
+        if attribution is False:
+            # El runtime levanta conflicto, pero en otras reglas: eso no demuestra este par.
+            if unattributed is None:
+                unattributed = (payload, observed)
+            continue
+        if attribution is None and finding.kind == "conflict":
+            # Causa confirmada, atribución no demostrable: no se publica como hecho probado.
+            if unattributed is None:
+                unattributed = (payload, observed)
+            continue
+        finding.witness = payload
+        finding.runtime = observed
+        finding.status = "reproduced"
+        if dependent and not exact_witness:
+            finding.note = _join_notes(
+                finding.note,
+                "reproducido por muestreo de entradas, no por el testigo simbólico "
+                f"(variables internas: {', '.join(dependent)})",
+            )
+        return
+    if unattributed is not None:
+        payload, observed = unattributed
+        finding.witness = payload
+        finding.runtime = observed
+        if dependent:
+            finding.status = "hypothesis"
+            finding.note = _join_notes(
+                finding.note,
+                "testigo simbólico sobre variables internas dependientes "
+                f"({', '.join(dependent)}): no es un conflicto probado (runtime: {observed['outcome']})",
+            )
+        elif runtime_attribution_matches(finding, observed) is False:
+            finding.status = "mismatch"
+            finding.note = _join_notes(
+                finding.note,
+                "el runtime atribuye el conflicto a otras reglas ("
+                + ", ".join(f"{name}:{line}" for name, line in observed.get("positions") or [])
+                + "): la causa existe pero no demuestra este par",
+            )
+        else:
+            finding.status = "unknown"
+            finding.note = _join_notes(
+                finding.note,
+                "el runtime no publica posiciones: la causa está confirmada y la atribución al par "
+                "no se puede demostrar",
+            )
+        return
     payload, observed = first  # type: ignore[misc]
     finding.witness = payload
     finding.runtime = observed
@@ -2746,9 +2885,14 @@ def analyze_scope(
                 scope=scope,
                 variable=variable,
                 condition=None,
-                status="reproduced",
+                # Diagnóstico del compilador, no un error del runtime reproducido: `status` lo
+                # declara como tal para que ningún consumidor lo cuente como conflicto fiscal.
+                status="diagnosed",
                 positions=((str(path), line),),
-                note="`catala typecheck` avisa de que está declarada y nunca definida",
+                note=(
+                    "`catala typecheck` avisa de que está declarada y nunca definida "
+                    "(diagnóstico del compilador, sin ejecución del runtime)"
+                ),
             )
         )
 
@@ -2799,6 +2943,7 @@ def analyze_scope(
             continue
         try:
             levels = flatten_levels(trees, variable)
+            extend_rule_spans([rule for level in levels for rule in level.rules])
         except UnsupportedTree as unsupported:
             findings.append(
                 Finding(
@@ -3016,15 +3161,27 @@ BLOCKING_KINDS = {
 }
 
 # Estados que no son ni un hecho ni una prueba: con `--strict` hacen fallar la ejecución.
-UNRESOLVED_STATUSES = {"unknown", "mismatch", "symbolic", "hypothesis", "error"}
+UNRESOLVED_STATUSES = {"unknown", "mismatch", "symbolic", "hypothesis", "error", "diagnosed"}
+
+
+# Garantías que bastan para bloquear: hechos ejecutados, pruebas del fragmento o del compilador
+# y diagnósticos del compilador. Ni `limit` ni `hypothesis` bloquean (tabla de garantías del
+# documento §7); los recoge `unresolved_findings`, que es lo que `--strict` convierte en fallo.
+BLOCKING_GUARANTEES = {
+    "runtime_fact",
+    "fragment_proof",
+    "compiler_proof",
+    "compiler_error",
+    "compiler_warning",
+}
 
 
 def blocking_findings(findings: Sequence[Finding]) -> list[Finding]:
-    """Hallazgos que bloquean: los probados o reproducidos, nunca una hipótesis."""
+    """Hallazgos que bloquean: los probados o reproducidos, nunca una hipótesis ni un límite."""
     return [
         finding
         for finding in findings
-        if finding.kind in BLOCKING_KINDS and finding.status != "hypothesis"
+        if finding.kind in BLOCKING_KINDS and guarantee_of(finding) in BLOCKING_GUARANTEES
     ]
 
 

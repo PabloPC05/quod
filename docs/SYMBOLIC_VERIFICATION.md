@@ -166,8 +166,13 @@ De ahí sale el modelo —y el motivo de que el agrupado por profundidad fuera *
 Con eso, para una variable con reglas `r` y condiciones `c_r`, «`r ≁ s`» = ni `r` es ancestro de
 `s` ni al revés (las reglas del mismo nodo también son incomparables):
 
-- **conflicto**: existe un par incomparable con `c_r ∧ c_s` satisfacible. No hace falta ningún
-  «nivel superior que no aplique»: los ancestros nunca tapan.
+- **conflicto**: existe un par incomparable cuyas **condiciones efectivas** son satisfacibles a la
+  vez, donde la efectiva de una regla es su condición y la ausencia de sus descendientes
+  (`c_r ∧ ⋀_{q descendiente de r} ¬c_q`). No hace falta ningún «nivel superior que no aplique»: los
+  ancestros nunca tapan. La condición efectiva importa para la **atribución**: con la conjunción
+  cruda, una regla tapada por un descendiente protagonizaba un conflicto que el runtime nunca le
+  atribuye (la consecuencia elegida es la del descendiente) y el mismo choque salía dos veces. La
+  parte tapada no se pierde: la cubre el par del descendiente con la hermana.
 - **hueco**: `⋀_r ¬c_r` satisfacible (ninguna regla de ningún nodo se cumple).
 - **regla inalcanzable**: `c_r ∧ ⋀_{q descendiente de r} ¬c_q` insatisfacible: `r` nunca puede ser
   la consecuencia elegida porque su descendencia siempre la tapa (o su condición es imposible).
@@ -414,11 +419,12 @@ Cada hallazgo lleva un campo `guarantee` en el informe JSON y una línea `garant
 | `COMPILER_CONFLICT [proved_by_compiler]` | `compiler_proof` | **Prueba del compilador**: dos definiciones con las mismas condiciones conflictúan siempre. |
 | `CONFLICT [reproduced]` | `runtime_fact` | **Hecho**: el runtime levanta el conflicto con la entrada publicada. |
 | `GAP [reproduced]` | `runtime_fact` | **Hecho**: el runtime contesta «no applicable rule…» con la entrada publicada. |
-| `UNDEFINED_VARIABLE [reproduced]` | `compiler_warning` | **Hecho**: `catala typecheck` avisa de que la variable está declarada y nunca definida en **ese** `scope`. |
+| `UNDEFINED_VARIABLE [diagnosed]` | `compiler_warning` | **Diagnóstico**, no hecho del runtime: `catala typecheck` avisa de que la variable está declarada y nunca definida en **ese** `scope`. No se contó como conflicto fiscal ni como `reproduced`; el runtime no se ejecuta para este hallazgo. |
 | `UNREACHABLE [unsat]` / `DEAD_LEVEL [unsat]` | `fragment_proof` | **Prueba dentro del fragmento**: ninguna entrada del fragmento alcanza la regla. Fuera del fragmento sería `unknown`. |
 | `INVARIANT_VIOLATION [reproduced]` | `runtime_fact` | **Hecho**: la salida real incumple el invariante con la entrada publicada. |
 | `INVARIANT_OK [no_violation_found]` | `not_a_proof` | **No es una demostración**: no se encontró violación en los caminos cubiertos. |
 | `CONFLICT [hypothesis]` / `GAP [hypothesis]` | `hypothesis` | **Hipótesis**: el testigo habla de variables internas **dependientes**, no es una entrada y el runtime no lo reprodujo. No bloquea; con `--strict` hace fallar la ejecución. |
+| `CONFLICT [unknown]` / `GAP [unknown]` | `limit` | Fuera del fragmento decidible, o el runtime no permite atribuir el error al par. No bloquea; con `--strict` hace fallar. |
 | `UNSUPPORTED [unknown]` | `limit` | Límite declarado (condición fuera del fragmento, árbol ausente o inesperado). No bloquea; con `--strict` hace fallar. |
 | `mismatch` | `limit` | La predicción simbólica **no** la reprodujo el runtime y no había variables internas que lo explicaran: es un fallo del piloto o de su lectura del árbol, y se publica con la respuesta literal. |
 
@@ -437,6 +443,25 @@ Lo que el piloto **no** hace ni promete:
 - no es exhaustivo: analiza los `scope` que se le piden, no el repositorio entero, y no sustituye a
   `tests/fuzzing/` (10.000 ejemplos por test) ni a `clerk test`;
 - no genera código ni toca `src/`, `clerk.toml` ni la configuración de Nix.
+
+## 7 bis. Cómo se decide que el runtime **demuestra ese par**
+
+Un `conflict between multiple valid consequences` dice que hay un conflicto en el `scope`, no cuál.
+El pie del piloto es la atribución, y el `reproduced` de un par exige las tres cosas:
+
+1. **La entrada del testigo** se construye desde los valores concretos del decisor; si habla de
+   variables internas dependientes, es una hipótesis hasta que el runtime la reproduce.
+2. **La causa**: el runtime tiene que levantar el mismo tipo de error (`conflict` para un conflicto,
+   `no applicable rule…` para un hueco). Cualquier otro error deja el hallazgo en `unknown` con la
+   salida literal.
+3. **Las reglas**: `catala interpret` señala la línea de la **consecuencia** de una de las reglas que
+   chocan, así que el informe publica el tramo de cada regla (desde su `label` hasta donde empieza la
+   siguiente) y exige que la posición del runtime caiga dentro de uno de los dos tramos. Antes se
+   aceptaba cualquier conflicto del `scope`: un error en otras reglas —o en otra variable— «probaba»
+   el par. Hoy eso es `mismatch`, con la posición que el runtime publicó en la nota.
+
+Cuando el runtime no publica posiciones, la causa está confirmada pero la atribución no se
+demuestra: el hallazgo queda en `unknown`, no en `reproduced`.
 
 ## 8. Uso
 
@@ -461,7 +486,10 @@ python3 -m unittest discover -s tests/symbolic -p 'test_*.py'   # sin Catala: lo
 ```
 
 Códigos de salida: `0` sin hallazgos, `1` con hallazgos bloqueantes (o, con `--strict`, con
-cualquier `unknown`, `mismatch`, `hypothesis` o `error`), `2` error de herramienta o de uso.
+cualquier `unknown`, `mismatch`, `hypothesis`, `diagnosed` o `error`), `2` error de herramienta o
+de uso. «Bloqueante» son solo las garantías `runtime_fact`, `fragment_proof`, `compiler_proof`,
+`compiler_error` y `compiler_warning`: un `limit` o una `hypothesis` no bloquean, que es lo que dice
+la tabla del §7 y lo que el código hacía mal.
 Medidos en esta máquina, uno por caso:
 
 | Caso | Sin `--strict` | Con `--strict` |
