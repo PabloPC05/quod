@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7262 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7263 |
 
 ## 1. Resumen por módulo
 
@@ -6740,7 +6740,7 @@ Dependencias: —
 
 **`IvaSimplifiedAnnualSettlement`**
 
-- entradas: `accrued_vat_and_retail_surcharge_from_modules` (money), `activity_is_carried_out_in_determined_premises` (boolean), `effective_use_share_of_common_acquisitions` (decimal), `input_vat_on_agricultural_compensations_paid` (money), `input_vat_on_current_operations` (money), `input_vat_on_fixed_assets` (money), `input_vat_on_travel_hospitality_and_restaurants` (money), `minimum_amount_fixed_by_the_minister` (money), `vat_on_fixed_asset_disposals` (money), `vat_on_intra_community_acquisitions` (money), `vat_on_reverse_charge_operations` (money)
+- entradas: `accrued_vat_and_retail_surcharge_from_modules` (money), `activity_is_carried_out_in_determined_premises` (boolean), `effective_use_share_of_common_acquisitions` (decimal), `input_vat_on_agricultural_compensations_paid` (money), `input_vat_on_common_acquisitions` (money), `input_vat_on_current_operations` (money), `input_vat_on_fixed_assets` (money), `input_vat_on_travel_hospitality_and_restaurants` (money), `minimum_amount_fixed_by_the_minister` (money), `vat_on_fixed_asset_disposals` (money), `vat_on_intra_community_acquisitions` (money), `vat_on_reverse_charge_operations` (money)
 - internos: `accrued_vat_from_article_123_operations` (money), `deductible_input_vat_on_current_operations` (money), `hard_to_justify_input_vat` (money), `settlement_result_before_the_minimum` (money)
 - sub-scopes: —
 - salidas: `amount_to_be_paid` (money), `deductible_input_vat` (money), `settlement_result` (money)
