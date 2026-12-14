@@ -10693,9 +10693,24 @@ acomodado aquí:
    patrón —`$150,000.00` aplica, `$150,000.01` no; `$249,999.99` no aplica— es el de las cuantías
    del cuerpo del artículo, y es lo que el ADR 037 somete al Planner.
 
-El cierre `docs/ticket_reports/W1-07__oracle.json` **no** se deposita en esta rama:
-`collect_reports.py --strict` rechaza un cierre con comprobaciones en rojo o con una duda de
-severidad alta, y las comprobaciones de este fichero están en rojo por las dos causas anteriores. Su
-contenido está preparado en el cuerpo de la PR para que lo deposite quien cierre el ticket con la
-base corregida.
+El cierre `docs/ticket_reports/W1-07__oracle.json` se deposita con la ejecución del §9.2, no con
+esta: `collect_reports.py --strict` rechaza un cierre con comprobaciones en rojo, y las de este
+fichero estaban en rojo por las dos causas anteriores.
+
+### 9.2 Ejecución tras la corrección del módulo
+
+El ADR 037 se resolvió aceptando la lectura de este fichero y el Coder aplicó las cuatro cuantías en
+`audit/objective-fix-20261214` (`32f6c14b`). Cruce ciego de esa rama con esta en un worktree temporal
+sobre `main` `d1a8107d`, con Catala 1.3.2 del `flake.nix` y `scripts/clerk_slot.sh`:
+
+| Backend | Pasan | Fallan | Total |
+| :--- | ---: | ---: | ---: |
+| interpret | 578 | 0 | 578 |
+| ocaml | 578 | 0 | 578 |
+| python | 578 | 0 | 578 |
+| c | 578 | 0 | 578 |
+
+Ningún esperado de este fichero cambió: los 578 escenarios son los del §3 a §8 tal como se
+escribieron sin leer el módulo. La ejecución ciega del §9.1 queda como antecedente de los dos
+defectos que el cruce destapó.
 

@@ -1,10 +1,10 @@
 # ADR-037: Duda del Oracle de `W1-07` — en 2026 los límites del art. 31.1.3.ª son los de la disposición transitoria trigésimo segunda, no los del cuerpo del artículo
 
 - **Fecha:** 2026-12-14
-- **Estado:** Propuesto — duda del Oracle de `W1-07` con `needs_adr: true` y severidad `alta`. La
-  resuelve el Planner congelando la cuantía en el ticket, o el Integrador si decide que el módulo
-  no está atado al período impositivo 2026. Mientras siga abierta,
-  `python3 scripts/collect_reports.py --strict` no cierra el ticket (`AGENTS.md` §3 y §5.6).
+- **Estado:** **Aceptado** (2026-12-14). El Integrador resuelve la duda en el sentido de la única
+  lectura que sostiene el texto fijado —las cuantías de la disposición transitoria 32.ª rigen en
+  2026— y el Coder aplica los cuatro umbrales en la rama del ticket. La resolución y su evidencia
+  están en el §9; el cierre del Oracle se deposita con la ejecución verde del §9.1.
 - **Ámbito:** LIRPF art. 31.1.3.ª, letra b) —párrafo primero, letra a’), y párrafo segundo— y letra
   c), y disposición transitoria trigésimo segunda; RIRPF art. 32.2.a) y b). Solo las **cuantías** de
   los cuatro límites de volumen. No se reabre la enumeración de causas, ni la interfaz, ni la salida
@@ -176,7 +176,7 @@ transitoria de la ley y este ADR se enmendaría con la Orden delante; `AGENTS.md
 Órdenes de módulos entre las fuentes fijadas, así que hoy no se han consultado y el ADR no las
 invoca.
 
-### 8. Artefactos de esta rama y por qué el cierre del Oracle no se deposita
+### 8. Artefactos de esta rama y cierre del Oracle
 
 La rama `audit/objective-oracle-20261214` lleva dos artefactos y ningún cambio de implementación ni
 de configuración compartida:
@@ -185,16 +185,73 @@ de configuración compartida:
    deducidos del texto fijado sin leer el módulo ni los tests del Coder.
 2. Este ADR.
 
-El cierre `docs/ticket_reports/W1-07__oracle.json` se ha preparado y **no** se ha dejado en la rama:
-`collect_reports.py --strict` —y `check_repo.py`, que lo ejecuta— rechaza un cierre con
-comprobaciones en estado `fail` o con una duda de severidad `alta`, y la ejecución ciega de esta
-base tiene 551 escenarios en rojo sobre 578 por las dos causas que detalla el propio test en su
-§9.1 —una de ellas, la de los límites de este ADR, y la otra el conflicto de consecuencias cuando
-concurren dos o más causas—. El contenido
-del cierre va en el cuerpo de la PR y lo deposita quien lo cierre con la base corregida; depositar
-un cierre en rojo habría puesto la puerta del repo en rojo para todas las ramas a cambio de nada.
+El cierre `docs/ticket_reports/W1-07__oracle.json` **se deposita** en esta rama con la ejecución
+verde del §9.1 (578/578 en `interpret`, `ocaml`, `python` y `c`) y sin dudas abiertas: la del §1
+queda cerrada por este ADR. La ejecución ciega original (§9.1, 551 fallos) queda documentada en el
+propio test como antecedente; no se ha depositado ningún cierre en rojo.
 
 No hace falta tocar `clerk.toml`: el target `lirpf_2026` declara `tests = ["src/core/tests/",
 "src/lirpf/tests/"]`, así que el fichero nuevo entra por directorio. No se ha tocado `main`,
 `docs/PLAN.md`, `docs/WAVE1_BACKLOG.json`, `docs/COVERAGE.md` ni la programación de la flota, y no
 se ha abierto el módulo, sus tests ni la rama del Coder.
+
+### 9. Resolución del Integrador y evidencia
+
+**Decisión (2026-12-14):** se acepta la lectura del Oracle. El `scope` `ObjectiveEstimationLimits`
+modela el ejercicio 2026 (`src/lirpf/2026/`), y para 2026 el texto fijado no deja elegir:
+
+1. La disposición transitoria trigésimo segunda nombra el intervalo «2016 a 2027, ambos inclusive»
+   y la nota de `:5954` atribuye su última modificación al art. 2.3 del Real Decreto-ley 43/2026
+   **con efectos desde el 1 de enero de 2026**. El 2026 está dentro del intervalo y la redacción
+   fijada es la que incorpora esa modificación.
+2. La instantánea `pre2027` reproduce el art. 31 y la disposición transitoria 32.ª **idénticos**
+   (`diff` vacío): la cuantía no depende de qué instantánea se use.
+3. El cuerpo del art. 31.1.3.ª b) a´), párrafo segundo, y c) conserva sus 150.000 / 75.000 /
+   150.000 como texto de la ley, pero no como magnitud operativa de un ejercicio del intervalo:
+   la disposición transitoria es precisamente la norma que las desplaza.
+4. La letra b´) (agrícolas, ganaderas y forestales) **no** figura en la disposición transitoria y
+   conserva sus 250.000 euros; coincide en valor con las otras dos y sigue siendo un motivo
+   distinto, con su `label` y su símbolo interno propio.
+
+**Qué cambia en cada rol:**
+
+- **Coder.** Los cuatro umbrales del módulo pasan a 250.000, 125.000, 250.000 y 250.000 (commit
+  `32f6c14b` de `audit/objective-fix-20261214`), con los comentarios de contrato y las fronteras
+  del test del Coder en `u - 0.01`, `u` y `u + 0.01`. El contrato del año de efectos del art. 34.1
+  RIRPF queda explícito: los volúmenes de entrada son los del año anterior y la salida responde
+  por el ejercicio modelado, que es lo que ya decía el art. 31.1.3.ª b); el `scope` no guarda
+  memoria de ejercicios y la renuncia entra como hecho, no como causa de exclusión. Modelar esa
+  memoria exige una interfaz nueva (entrada de ejercicio y estado del año anterior) y su ADR: no
+  se improvisa.
+- **Planner.** `docs/WAVE1_BACKLOG.json` deja las cuantías de 2026 en `boundary_thresholds` de
+  `W1-07`, con nota del precepto que las desplaza. Solo ese ticket.
+- **Oracle.** No rehace ningún caso: los 578 escenarios ya aplicaban esta lectura y los seis de su
+  §8 son los que la vigilan. Deposita su cierre con la ejecución del §9.1.
+- **Auditor.** No queda ninguna constante 150.000 o 75.000 en el módulo salvo la cita del cuerpo
+  del artículo como magnitud desplazada; el comentario de contrato nombra la transitoria y el
+  ejercicio.
+- **Integrador.** Cruce ciego de las dos ramas antes de fusionar, y las dos a la vez: el módulo sin
+  el Oracle dejaría el punto ciego y el Oracle sin el módulo seguiría en rojo.
+
+**Lo que esta resolución no hace.** No convierte la lectura en validación AEAT: el ticket sigue
+`auditado` en `docs/COVERAGE.md`. No usa la Orden ministerial de desarrollo del método, que no está
+en `sources/` (`AGENTS.md` §4): el ámbito por actividad y el límite que el art. 34.1 RIRPF remite a
+esa Orden no se modelan ni se inventan. Y no adelanta el efecto del art. 34.1, párrafo segundo,
+RIRPF más allá del contrato descrito.
+
+### 9.1 Ejecución tras el cierre
+
+Cruce ciego de `audit/objective-fix-20261214` (`32f6c14b`) y esta rama en un worktree temporal sobre
+`main` `d1a8107d`, con Catala 1.3.2 del `flake.nix` y `scripts/clerk_slot.sh`:
+
+| Backend | Pasan | Fallan | Total |
+| :--- | ---: | ---: | ---: |
+| interpret | 578 | 0 | 578 |
+| ocaml | 578 | 0 | 578 |
+| python | 578 | 0 | 578 |
+| c | 578 | 0 | 578 |
+
+Los 551 fallos de la ejecución ciega del §9.1 desaparecen por las dos causas que allí se
+documentaron: la disyunción de las nueve causas (36 parejas y las máscaras con dos o más causas
+activas) y las cuantías de la transitoria (fronteras y los seis casos del §8). Ningún caso se
+ajustó para llegar aquí: el esperado de cada escenario es el que se escribió sin ver el módulo.
