@@ -408,6 +408,30 @@ class DuplicateKeyTest(unittest.TestCase):
         self.assertIn("repetida", str(caught.exception))
 
 
+class StaleTargetTest(unittest.TestCase):
+    def test_un_backend_obsoleto_se_publica_y_no_se_lee_como_pass(self) -> None:
+        result = ReportTest().make_result(status="pass", executed=1, skipped=0)
+        report = runner.build_report(
+            [result], target_available=True, require_all=False, stale_target=["Minimo_personal"]
+        )
+        self.assertEqual(report["target"]["stale"], ["Minimo_personal"])
+        self.assertEqual(report["status"], "partial")
+        self.assertIn("backend Python más viejo", runner.render_summary(report))
+
+    def test_require_all_falla_con_backend_obsoleto(self) -> None:
+        result = ReportTest().make_result(status="pass", executed=1, skipped=0)
+        report = runner.build_report(
+            [result], target_available=True, require_all=True, stale_target=["Minimo_personal"]
+        )
+        self.assertEqual(report["exit_code"], runner.EXIT_FAIL)
+
+    def test_sin_artefactos_no_hay_obsoletos(self) -> None:
+        result = ReportTest().make_result(status="pass", executed=1, skipped=0)
+        report = runner.build_report([result], target_available=True, require_all=False)
+        self.assertEqual(report["target"]["stale"], [])
+        self.assertEqual(report["status"], "pass")
+
+
 class ReportTest(unittest.TestCase):
     def make_result(self, *, status: str, executed: int, skipped: int) -> runner.CaseResult:
         case = runner.load_case(GOLDEN_DIR / "art57_minimo_personal.json", index())

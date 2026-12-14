@@ -45,6 +45,10 @@ Qué comprueba, y con qué rigor:
    **La Wave Gate 3 no está superada**: hoy la tanda da `partial` (32 aserciones ejecutadas, 44
    casillas sin ejecutar y 27 documentales en los 8 casos), y la integración del piloto no es
    validación fiscal. Los números concretos se miden con el comando de abajo.
+8. **Backend obsoleto.** El runner compara la fecha del `.py` generado por `clerk build` con la del
+   `.catala_en.md`: si el artefacto es más viejo, los módulos afectados salen en `target.stale`, el
+   informe deja de ser `pass` y `--require-all` falla. Un backend compilado de otra versión daría
+   cifras que no corresponden al modelo y no hay nada más que lo delate.
 
 Gramática de claves (`inputs` y `expected_boxes`):
 
@@ -1098,6 +1102,10 @@ class Catala:
             f"el módulo {module} no está en {_rel(target)}; ejecuta `{self.build_command()}`"
         )
 
+    def generated_path(self, module: str) -> Path:
+        """Ruta del `.py` que `clerk build` generó para el módulo."""
+        return self._bridge.TARGET_DIR / self.package_of(module) / f"{module}.py"
+
     def module(self, module: str) -> Any:
         package = self.package_of(module)
         return self._module(package, module)
@@ -1574,7 +1582,13 @@ def expected_value(raw: Any, type_: Type, key: str, path: Path) -> Any:
 # --------------------------------------------------------------------------- #
 
 
-def build_report(results: Sequence[CaseResult], *, target_available: bool, require_all: bool) -> dict[str, Any]:
+def build_report(
+    results: Sequence[CaseResult],
+    *,
+    target_available: bool,
+    require_all: bool,
+    stale_target: Sequence[str] = (),
+) -> dict[str, Any]:
     """Informe canónico: ordenado, sin reloj y con los importes como cadenas exactas.
 
     El estado del informe distingue **ejecución parcial** de **ejecución completa**:
@@ -1606,7 +1620,9 @@ def build_report(results: Sequence[CaseResult], *, target_available: bool, requi
             exit_code = EXIT_FAIL
     if require_all and (skipped or documented or not_executed_cases):
         exit_code = EXIT_FAIL
-    if exit_code == EXIT_OK and (skipped or documented or not_executed_cases):
+    if require_all and stale_target:
+        exit_code = EXIT_FAIL
+    if exit_code == EXIT_OK and (skipped or documented or not_executed_cases or stale_target):
         status = "partial"
     else:
         status = "pass" if exit_code == EXIT_OK else "fail"
@@ -1614,7 +1630,10 @@ def build_report(results: Sequence[CaseResult], *, target_available: bool, requi
         "schema_version": REPORT_SCHEMA_VERSION,
         "runner": REPORT_RUNNER,
         "golden_dir": _rel(GOLDEN_DIR),
-        "target": {"available": target_available},
+        "target": {
+            "available": target_available,
+            "stale": list(stale_target),
+        },
         "require_all": require_all,
         "cases": [result.as_json() for result in ordered],
         "totals": {
@@ -1666,6 +1685,12 @@ def render_summary(report: Mapping[str, Any]) -> str:
                 f"       no ejecutadas {len(boxes)} de {instance}: {reasons[instance]}"
             )
     totals = report["totals"]
+    stale = report["target"].get("stale") or []
+    if stale:
+        lines.append(
+            "AVISO - backend Python más viejo que su fuente (vuelve a ejecutar `clerk build`): "
+            + ", ".join(stale)
+        )
     if report["status"] == "partial":
         lines.append(
             f"resultado: partial (código {report['exit_code']}) — "
@@ -1691,6 +1716,36 @@ def golden_files(golden_dir: Path = GOLDEN_DIR) -> list[Path]:
     if not files:
         raise GoldenError(f"{_rel(golden_dir)} no tiene ningún caso `*.json`")
     return files
+
+
+def stale_modules(cases: Sequence[Case], index: Index, catala: "Catala") -> list[str]:
+    """Módulos cuyo Python compilado es más viejo que su `.catala_en.md`.
+
+    `clerk build` no deja constancia de a qué commit corresponde `_target/python`, así que la única
+    medida disponible es la de tiempos: si el artefacto se generó antes que la fuente, el runner
+    estaría comparando el caso contra una versión anterior del modelo y las cifras no valdrían. Se
+    informa por nombre en vez de suponer que el backend está al día.
+    """
+    stale: list[str] = []
+    seen: set[str] = set()
+    for case in cases:
+        for scope_name in sorted({box.ref.scope for box in case.boxes}):
+            scope = index.scopes[scope_name]
+            module = scope.module
+            if module in seen:
+                continue
+            seen.add(module)
+            try:
+                generated = catala.generated_path(module)
+            except GoldenError:
+                stale.append(f"{module} (sin artefacto)")
+                continue
+            source = Path(scope.path)
+            if not source.is_file():
+                continue
+            if generated.stat().st_mtime + 1 < source.stat().st_mtime:
+                stale.append(module)
+    return sorted(stale)
 
 
 def select_cases(paths: Iterable[Path], wanted: Sequence[str], index: Index) -> list[Case]:
@@ -1751,11 +1806,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             catala = candidate
 
+        stale: list[str] = []
+        if catala is not None:
+            stale = stale_modules(cases, index, catala)
         results = [run_case(case, index, catala) for case in cases]
         report = build_report(
             results,
             target_available=catala is not None,
             require_all=args.require_all,
+            stale_target=stale,
         )
     except GoldenError as error:
         print(f"run_golden_aeat: {error}", file=sys.stderr)
