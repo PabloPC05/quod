@@ -1,13 +1,156 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/quod/quod/tests/golden_aeat/schema.json",
   "title": "Quod Golden AEAT Test Case",
+  "description": "Contrato canónico de un caso golden AEAT. Lo ejecuta scripts/run_golden_aeat.py: las claves de `inputs` y `expected_boxes` se resuelven contra las declaraciones `catala-metadata` de src/ con la gramática `[Módulo.]Scope[_alias][.variante].campo`, y los importes se comparan al céntimo sin pasar por coma flotante. El esquema es cerrado (`additionalProperties: false`): lo que no está aquí no se ignora, se rechaza. Las reglas de cruce (céntimos exactos, `source_exercise` frente a `tax_year`, procedencia verificable, ejecutabilidad) las comprueba el runner porque JSON Schema no las puede expresar.",
   "type": "object",
-  "required": ["id", "tax_year", "source", "inputs", "expected_boxes"],
+  "additionalProperties": false,
+  "required": ["id", "tax_year", "source_exercise", "source", "inputs", "expected_boxes"],
   "properties": {
-    "id": { "type": "string" },
-    "tax_year": { "type": "integer" },
-    "source": { "type": "string" },
-    "inputs": { "type": "object" },
-    "expected_boxes": { "type": "object" }
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identificador único del caso, el que aparece en el informe."
+    },
+    "tax_year": {
+      "type": "integer",
+      "minimum": 1978,
+      "maximum": 2100,
+      "description": "Año evaluado: el ejercicio que modela src/. No es el ejercicio del ejemplo publicado."
+    },
+    "source_exercise": {
+      "type": "integer",
+      "minimum": 1978,
+      "maximum": 2100,
+      "description": "Año de la fuente: el ejercicio del ejemplo o del texto que se transcribe. Si difiere de `tax_year`, el caso tiene que documentar `source_parameters_checked_against_2026_text`."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Procedencia literal de las cifras: capítulo, apartado y contribuyente del Manual, o precepto y norma."
+    },
+    "source_norm": {
+      "type": "string",
+      "minLength": 1,
+      "description": "`id` de sources/MANIFEST.json de la norma fijada de la que salen las cifras; su `tax_year` tiene que ser el `tax_year` del caso."
+    },
+    "source_url": { "$ref": "#/$defs/urlOrUrls" },
+    "secondary_source_url": { "$ref": "#/$defs/urlOrUrls" },
+    "source_pdf": { "$ref": "#/$defs/urlOrUrls" },
+    "source_section": { "type": "string", "minLength": 1 },
+    "source_sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source_parameters_checked_against_2026_text": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 },
+      "description": "Qué se comprobó contra el texto vigente del año evaluado cuando el ejemplo es de otro ejercicio. Obligatorio si `source_exercise` != `tax_year`."
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/value" },
+      "description": "Entradas de cada invocación de *scope*, con la gramática `[Módulo.]Scope[_alias][.variante].campo`. Tienen que estar todas las entradas del *scope*: el runner no rellena huecos."
+    },
+    "expected_boxes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/value" },
+      "description": "Casillas que se ejecutan y se comparan al céntimo: la final y las intermedias, cada una con la línea de la AEAT que la publica o su derivación."
+    },
+    "derived_boxes": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/value" },
+      "description": "Cifras que calcula el llamador y no una salida del modelo (la suma de dos invocaciones, un prorrateo por meses). Si la clave no resuelve a una salida, la entrada tiene que explicar el cálculo en `operation`."
+    },
+    "unasserted_boxes": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 },
+      "description": "Qué no publica la AEAT y por tanto no se compara. Texto libre, no casillas."
+    },
+    "aeat_intermediate_values_not_bound_to_a_scope_output": {
+      "type": "object",
+      "description": "Magnitudes `internal` de un *scope* o pasos del llamador, transcritas para documentar la cadena."
+    },
+    "aeat_printed_components_of_the_minimum": { "type": "object" },
+    "consistency_checks": { "type": "object" },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "enum": ["documented"] },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "description": "Declara que el caso es documental porque ninguna de sus invocaciones se puede completar con lo que declara. El runner lo verifica: si el caso ejecuta aserciones, la declaración es un error."
+    },
+    "chain": { "type": "string", "minLength": 1 },
+    "case_status": { "type": "string", "minLength": 1 },
+    "golden_test_file": { "type": "string", "minLength": 1 },
+    "purpose": { "type": "string", "minLength": 1 },
+    "method": { "type": "string", "minLength": 1 },
+    "note": { "type": "string", "minLength": 1 },
+    "conclusion": { "type": "object" },
+    "assumptions": { "type": "object" },
+    "open_questions": { "type": "object" },
+    "cases": { "type": "array" },
+    "reviewed_not_promoted": { "type": "array" }
+  },
+  "$defs": {
+    "urlOrUrls": {
+      "oneOf": [
+        { "type": "string", "pattern": "^https?://" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^https?://" }
+        }
+      ]
+    },
+    "value": {
+      "description": "Un importe, un entero, un booleano, una fecha `YYYY-MM-DD`, una etiqueta de enumeración, una lista, o cualquiera de ellos envuelto en un objeto documentado. Los importes van como número JSON sin comillas y tienen que ser exactos en céntimos.",
+      "oneOf": [
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "string" },
+        { "type": "array" },
+        { "$ref": "#/$defs/wrapped" }
+      ]
+    },
+    "wrapped": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["value"] }, { "required": ["optional"] }],
+      "properties": {
+        "value": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "boolean" },
+            { "type": "string" },
+            { "type": "array" },
+            { "type": "null" }
+          ]
+        },
+        "optional": {
+          "enum": ["Absent", "Some"],
+          "description": "`Absent` para un `optional` vacío; `Some` con `value` para el valor presente."
+        },
+        "aeat_line": {
+          "type": "string",
+          "minLength": 1,
+          "description": "La línea del Manual que publica la cifra."
+        },
+        "derivation": { "type": "string", "minLength": 1 },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Cómo se calcula una cifra derivada que no es salida de un *scope*."
+        },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    }
   }
 }

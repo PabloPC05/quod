@@ -5,6 +5,10 @@
   "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
   "source_section": "«Solución», apartados 1 a 5 (aplicación de la escala a la base liquidable general, aplicación a la parte correspondiente al mínimo, cuota íntegra general estatal, gravamen de la base del ahorro y determinación de las cuotas íntegras). Página actualizada: 17/marzo/2026.",
   "source_exercise": 2025,
+  "execution": {
+    "status": "documented",
+    "reason": "Ninguna de las invocaciones necesarias se puede completar con lo que declara el caso: las casillas de Modelo100StateReturn, StateGeneralScale, StateGrossTax, StateSavingsScale y StateNetTaxLiability dependen de entradas que el ejemplo no da —el informe del runner enumera cuáles faltan en cada una—, y rellenarlas sería inventar datos del capítulo 15. El caso queda como transcripción documentada de la cadena del ejemplo hasta que exista un caso que alimente el Modelo 100 completo."
+  },
   "source_parameters_checked_against_2026_text": {
     "art_63_1_escala_general": "Tramos 0 / 12.450 / 20.200 / 35.200 / 60.000 / 300.000 y tipos 9,50 / 12 / 15 / 18,50 / 22,50 / 24,50 por 100: tabla del art. 63.1 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`, idéntica a la que aplica el ejemplo (2.112,75 hasta 20.200 y 15 por 100 del resto).",
     "art_66_1_escala_ahorro": "Primer tramo 6.000 euros al 9,50 por 100: tabla del art. 66.1 del mismo fichero.",
@@ -24,9 +28,13 @@
     "Modelo100StateReturn.state_personal_and_family_allowance": 5550.0,
     "Modelo100StateReturn.filing_mode": "Individual",
     "Modelo100StateReturn.family_unit_modality": "NotInFamilyUnit",
-    "Modelo100StateReturn.regional_gross_tax": {
-      "value": 2360.64,
-      "note": "Cuota íntegra autonómica que publica el mismo ejemplo para Aragón («Cuota íntegra autonómica (2.094,64 + 266) = 2.360,64»). Es el segundo sumando de la cuota íntegra total con la que el art. 80.2 reparte la cuota líquida; la parte autonómica es materia de la Oleada 2 y entra como input."
+    "Modelo100StateReturn.regional_general_gross_tax": {
+      "value": 2094.64,
+      "note": "Primer sumando de la cuota íntegra autonómica que publica el mismo ejemplo para Aragón («Cuota íntegra autonómica (2.094,64 + 266) = 2.360,64»). El *scope* recibe las dos partes por separado —`regional_general_gross_tax` y `regional_savings_gross_tax`— y no el total; la parte autonómica es materia de la Oleada 2 y entra como input."
+    },
+    "Modelo100StateReturn.regional_savings_gross_tax": {
+      "value": 266.0,
+      "note": "Segundo sumando de la misma línea del ejemplo: 2.800 euros de base del ahorro al 9,50 por 100 del art. 76 LIRPF."
     },
     "Modelo100StateReturn.regional_net_tax_liability": {
       "value": 2360.64,
