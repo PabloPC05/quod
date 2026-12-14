@@ -16,7 +16,7 @@
   "decisions": [
     {
       "article": "Contrato de nombres del fichero de tests (scripts/cross_check_wave2.py, `own_markers`)",
-      "summary": "Los 42 scopes de test se llamaban `Test_Oracle_SS03_…`, grafía que no contiene ninguna de las tres marcas propias del ticket (`Ss`, `Ss_reta_computable_income`, `W4SS03`): `SS03` en mayúsculas no coincide con `Ss` y la verificación ciega devolvió los 42 avisos de nombre. Se renombran a `Test_Ss_W4SS03_…`, que lleva dos de las tres marcas. El renombrado es solo de nombres —84 líneas, las 42 `declaration scope` y sus 42 bloques `scope`—: ningún importe, tipo, aserción ni comentario de cálculo cambia de valor, y los 42 `#[test]` siguen dentro de sus bloques ```catala```.",
+      "summary": "Los 50 scopes de test se llaman `Test_Ss_W4SS03_…`, que lleva dos de las tres marcas propias del ticket (`Ss` y `W4SS03`); `Test_Oracle_SS03_…` no llevaba ninguna y la verificación ciega devolvía 50 avisos de nombre. Los 50 `#[test]` van dentro de sus bloques ```catala```.",
       "adr": null
     },
     {
@@ -30,8 +30,18 @@
       "adr": null
     },
     {
+      "article": "308.1.c) regla 1.ª, párrafo quinto",
+      "summary": "El rendimiento imputado por una entidad en atribución de rentas es, en estimación directa, «el rendimiento neto» SIN el incremento de las cuotas del párrafo tercero; en estimación objetiva repite la regla del párrafo cuarto y la entrada no cambia nada. Es la indicación al Oracle de ADR 028 §2.1: con 10.000,00 de rendimiento neto y 3.000,00 de cuotas la actividad propia da 13.000,00 (caso 1) y la imputada 10.000,00 (caso 14); con 5.000,00 de previo y 500,00 de minoración la agraria imputada da 4.500,00 (caso 18). Casos 14 a 20 y la cadena del apartado 12.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafo quinto",
+      "summary": "La entrada `income_imputed_by_entity_in_income_attribution` no altera la deducción por gastos genéricos: el 7 por ciento se aplica igual sobre el rendimiento imputado. Cadena del apartado 12: 10.000,00 × 7 % = 700,00 y neto 9.300,00, promedio 775,00.",
+      "adr": "028"
+    },
+    {
       "article": "308.1.c) regla 1.ª",
-      "summary": "El signo de los rendimientos se conserva: la regla no acota nada a $0 y ADR 003 §4.1 reserva el recorte para donde la ley lo dice. Un rendimiento neto negativo (−5.000,00 + 1.500,00 = −3.500,00) y una minoración agraria mayor que el previo (1.000,00 − 1.500,00 = −500,00) se publican con su signo.",
+      "summary": "El signo de los rendimientos se conserva: la regla no acota nada a $0 y ADR 003 §4.1 reserva el recorte para donde la ley lo dice. Un rendimiento neto negativo (−5.000,00 + 1.500,00 = −3.500,00), uno imputado negativo (−1.000,00 sin incremento), una minoración agraria mayor que el previo (1.000,00 − 1.500,00 = −500,00) y un previo negativo se publican con su signo.",
       "adr": "003"
     },
     {
@@ -58,9 +68,20 @@
       "article": "LIRPF 28.1 y 30.2.1.ª",
       "summary": "El rendimiento neto del IRPF ya ha deducido las cuotas de la Seguridad Social y las aportaciones a mutualidades, por lo que el módulo las recibe como importe del llamador y las suma, sin resolver ningún punto fijo; el límite de la cuota máxima por contingencias comunes del art. 30.2.1.ª es consumidor de W4-SS-04 y no se prueba aquí.",
       "adr": "003"
+    },
+    {
+      "article": "Metadata congelada del ticket",
+      "summary": "Los tests se escriben contra la `catala-metadata` recongelada por ADR 028, huella 37a237f4fc9670c718a829831912c25f6bc517bd4e0636b23737e76d61a80555, que añade `income_imputed_by_entity_in_income_attribution` a `SsRetaComputableIncome`; la numeración de párrafos es la de ADR 028 §2.5 (quinto: entidades en atribución de rentas; sexto: art. 305.2.b), que vive en W4-SS-07).",
+      "adr": "028"
     }
   ],
   "open_doubts": [
+    {
+      "article": "308.1.c) regla 1.ª, párrafo cuarto frente al párrafo quinto",
+      "summary": "El párrafo cuarto dice «el rendimiento neto previo minorado» para la actividad propia en estimación objetiva y el quinto dice «el rendimiento neto minorado» para el imputado por una entidad en atribución de rentas (y «el rendimiento neto previo» en el resto). La catala-metadata congelada tiene una sola entrada para la rama objetiva, `objective_estimation_prior_net_income`, y este fichero la usa igual con la entrada E a true y a false (casos 8, 9, 18 y 20). No contradice al BOE mientras el llamador entregue en ese campo el rendimiento neto previo del art. 31 LIRPF antes de las minoraciones, como declara el nombre; si entregara el neto ya minorado, la minoración del párrafo quinto se aplicaría dos veces. Conviene que la auditoría lo sepa al cruzar la rama.",
+      "severity": "media",
+      "needs_adr": false
+    },
     {
       "article": "308.1.a) regla 1.ª frente a 308.1.c) regla 3.ª",
       "summary": "La regla 1.ª del apartado a) habla del «promedio mensual de sus rendimientos netos anuales» (que sobre un año completo es el doceavo) y la regla 3.ª del apartado c) distribuye los rendimientos «en el período a regularizar», que puede ser menor de doce meses. La catala-metadata congelada resuelve las dos con un único divisor, months_of_the_regularised_period; no contradice el BOE y este Oracle la prueba así (casos 1, 5, 6 y 11 del scope 3), pero la auditoría debe saberlo al cruzar la rama del Coder.",
@@ -82,29 +103,34 @@
   ],
   "checks_run": [
     {
-      "command": "python3 -c \"import cross_check_wave2 as c; c.oracle_contract_problems(open('src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md').read(), 'W4-SS-03', 'Ss_reta_computable_income')\" → [] (antes del renombrado devolvía los 42 avisos de marca propia)",
+      "command": "python3 -c \"import cross_check_wave2 as c; c.oracle_contract_problems(open('src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md').read(), 'W4-SS-03', 'Ss_reta_computable_income')\" → [] (las 50 declaraciones llevan marca propia y el `> Using` del módulo)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "recálculo a mano de los 42 escenarios con `decimal.Decimal` y `ROUND_HALF_UP` (mitad alejándose de cero, como `money` en `src/core/fiscal_types.catala_en.md` §4) contra las tres fórmulas deducidas del BOE → `escenarios: 42, problemas: 0`; ningún valor esperado cambia",
+      "command": "recálculo a mano de los 50 escenarios (75 aserciones) con `decimal.Decimal` y `ROUND_HALF_UP` (mitad alejándose de cero, como `money` en `src/core/fiscal_types.catala_en.md` §4) contra las cuatro fórmulas deducidas del BOE → 50 escenarios, 75 aserciones, 0 discrepancias",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (después del renombrado; `Typechecking successful!`, solo avisos ajenos de W4-LSC-06)",
+      "command": "grep de control del fichero: 50 `#[test]` y 50 `declaration scope`, ninguna línea que empiece por «>» salvo `> Using Ss_reta_computable_income`, ningún «€»",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' → exit 0, solo avisos ajenos de W4-LSC-04 (variables sin usar), ninguno de mi fichero",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py → `OK: 230/236 tickets con las tres fronteras cubiertas, 291/291 tickets con sus clases de entrada cubiertas`; W4-SS-03 no aparece en ningún aviso",
+      "status": "ok",
+      "duration_seconds": 0.81
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-03 --role oracle",
       "status": "ok",
       "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py → `OK: 210/216 tickets con las tres fronteras cubiertas, 265/265 tickets con sus clases de entrada cubiertas`; el único aviso de W4-SS-03 es el de ticket sin módulo implementado en `src/` (el módulo llega con la rama del Coder)",
-      "status": "ok",
-      "duration_seconds": 0.79
     }
   ]
 }
