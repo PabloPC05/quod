@@ -183,13 +183,26 @@ Reglamento del Impuesto (RIRPF), art. 39.1 (entidades en régimen de atribución
 
 El *scope* `ObjectiveEstimationLimits` responde, para cada actividad, a una sola pregunta:
 si el método de estimación objetiva puede aplicarse. La regla general es que sí (art.
-31.1.1.ª LIRPF) y cada circunstancia que lo impide se declara como `exception` de esa regla,
-sin condiciones negativas en la regla base: la renuncia y la exclusión del régimen especial
-del IVA o del IGIC (arts. 33 y 36 RIRPF), la incompatibilidad con la estimación directa
-(art. 31.1.3.ª a) LIRPF y art. 35 RIRPF), los tres límites de volumen de rendimientos
-íntegros (150.000, 75.000 y 250.000 euros), el límite de compras (150.000 euros), las
-actividades desarrolladas fuera del ámbito del Impuesto y la entidad en régimen de
-atribución con algún socio que no sea persona física (art. 39.1 RIRPF).
+31.1.1.ª LIRPF). Nueve circunstancias lo impiden: la renuncia (art. 33 RIRPF), la renuncia o
+exclusión del régimen especial del IVA o del IGIC (art. 36 RIRPF), la incompatibilidad con la
+estimación directa (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF), los tres límites de volumen de
+rendimientos íntegros (250.000, 125.000 y 250.000 euros en el ejercicio 2026, disposición
+transitoria trigésimo segunda), el límite de compras (250.000 euros en el mismo ejercicio),
+las actividades desarrolladas fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y
+art. 32.2.c) RIRPF) y la entidad en régimen de atribución con algún socio que no sea persona
+física (art. 39.1 RIRPF).
+
+El art. 31.1.3.ª LIRPF y el art. 32.2 RIRPF enuncian esas causas con la fórmula «cuando
+concurra cualquiera de las siguientes circunstancias»: son alternativas y pueden darse varias
+a la vez en el mismo contribuyente y ejercicio. Por eso cada causa se declara en un booleano
+interno propio, con su `label` y la referencia del precepto, y una única `exception` agregada
+aplica la disyunción. Encadenarlas como excepciones sucesivas impondría una prelación que el
+texto no fija —las nueve consecuencias son idénticas, así que la ley no dice que la renuncia
+prevalezca sobre el límite de compras— y declararlas hermanas abortaba con `ConflictError` en
+cuanto concurrían dos motivos, que es el defecto que se corrige aquí y que el test fija en los
+36 pares. La agregación no silencia ninguna causa ni introduce condiciones negativas en la
+regla base: cada motivo sigue siendo un símbolo con nombre propio, visible en la traza, y la
+regla general (art. 31.1.1.ª) no menciona las exclusiones.
 
 La ley dice «supere», así que los cuatro límites de importe se comparan con `>` estricto:
 en el umbral exacto el método sigue siendo aplicable. El art. 34.1 RIRPF se modela sólo en
@@ -197,6 +210,53 @@ su primera parte (las circunstancias del art. 32.2): el límite que remite a la 
 ministerial no tiene importe en `sources/` y no se inventa. Por la misma razón no se modela
 el plazo de renuncia del art. 33.1 RIRPF, que además depende de normas con efectos
 anuales distintas de la redacción fijada.
+
+**Los importes de los cuatro límites no son los del cuerpo del art. 31.** El cuerpo de la
+letra b) a´) fija 150.000 euros, el párrafo segundo de la letra b) fija 75.000 y la letra c)
+fija 150.000, pero la disposición transitoria trigésimo segunda de la misma Ley, en la
+redacción fijada en `sources/MANIFEST.json`, desplaza esas tres magnitudes para el intervalo
+de ejercicios que incluye el que modela este módulo (`src/lirpf/2026/`, ejercicio 2026), con
+la última modificación introducida con efectos desde el 1 de enero de 2026 por el art. 2.3
+del Real Decreto-ley 43/2026. El texto literal de la disposición, que es el que aplica:
+
+###### Disposición transitoria trigésimo segunda. Límites para la aplicación del método de estimación objetiva en los ejercicios 2016 a 2027.
+
+Para los ejercicios 2016 a 2027, ambos inclusive, las magnitudes de 150.000 y 75.000 euros a que se refiere el apartado a’) de la letra b) de la norma 3.ª del apartado 1 del artículo 31 de esta Ley, quedan fijadas en 250.000 y 125.000 euros, respectivamente.
+
+Asimismo, para dichos ejercicios, la magnitud de 150.000 euros a que se refiere la letra c) de la norma 3.ª del apartado 1 del artículo 31 de esta Ley, queda fijada en 250.000 euros.
+
+De ahí salen los cuatro umbrales que aplica el *scope* para el ejercicio 2026: 250.000 euros
+de rendimientos íntegros no agrícolas, 125.000 euros de operaciones con factura a empresarios
+o profesionales, 250.000 euros de rendimientos agrícolas, ganaderos y forestales y 250.000
+euros de compras. La letra b´) no está desplazada por la disposición transitoria y conserva
+su cifra de 250.000 euros; coincide en valor con las otras dos, pero es un motivo distinto y
+tiene su propio `label` y su propio símbolo interno. La lectura está decidida en
+`docs/ADR/037-duda-oracle-limites-transitorios-w1-07.md`, que también deja constancia de que
+ni el art. 31 ni esta disposición cambian con efectos 1 de enero de 2027: la instantánea
+`pre2027` del `MANIFEST` los reproduce igual, así que la cuantía no depende de la instantánea.
+
+La Orden ministerial de desarrollo del método no se usa: el art. 32.1 RIRPF y la primera parte
+del art. 34.1 RIRPF remiten el ámbito de aplicación y el límite de exclusión a la Orden
+ministerial que desarrolle el método, y esa Orden no está entre las fuentes fijadas de
+`sources/` (`AGENTS.md` §4). Por eso el *scope* no decide qué actividades están incluidas ni
+inventa el importe que la Orden pudiera fijar: recibe los hechos y aplica las magnitudes de la
+ley. Tampoco se modela el plazo de renuncia del art. 33.1 RIRPF, que depende de normas con
+efectos anuales distintas de la redacción fijada.
+
+**Contrato del año de efectos (art. 34.1, párrafo segundo, RIRPF).** La exclusión «producirá
+efectos desde el inicio del año inmediato posterior a aquel en que se produzca dicha
+circunstancia», y el art. 31.1.3.ª b) ya mide los límites sobre «el volumen de rendimientos
+íntegros en el año inmediato anterior». El contrato del *scope* es coherente con las dos
+frases y no las duplica: el llamador aporta los volúmenes del **año anterior** y los hechos
+del año anterior, y la salida responde por el **ejercicio modelado**. El diferimiento no es
+una segunda prórroga que haya que añadir aquí, y el *scope* no guarda memoria de ejercicios:
+para el año siguiente el llamador vuelve a aportar los volúmenes del año anterior, que son
+los del ejercicio que acaba de cerrar. La renuncia (`waives_objective_estimation`) entra como
+hecho declarado por el contribuyente, no se confunde con una causa de exclusión y el *scope*
+no decide su validez ni su efecto mínimo de tres años (art. 33.3 RIRPF, art. 31.1.5.ª LIRPF).
+Modelar esa memoria, o elegir el año de efectos desde dentro del módulo, exigiría una entrada
+de ejercicio y un estado del ejercicio anterior —una interfaz nueva— y su ADR; no se
+improvisa aquí un cambio de año, y la duda queda escalada con esa condición.
 
 ```catala-metadata
 declaration scope ObjectiveEstimationLimits:
@@ -209,6 +269,16 @@ declaration scope ObjectiveEstimationLimits:
   input waives_objective_estimation content boolean
   input waives_or_is_excluded_from_vat_special_regime content boolean
   input attribution_entity_has_non_individual_member content boolean
+  internal art_33_rirpf_waiver_exclusion content boolean
+  internal art_36_rirpf_vat_special_regime_exclusion content boolean
+  internal art_31_1_3_a_direct_estimation_exclusion content boolean
+  internal art_31_1_3_b_non_agricultural_income_limit_exclusion content boolean
+  internal art_31_1_3_b_invoiced_to_business_customers_limit_exclusion content boolean
+  internal art_31_1_3_b_agricultural_income_limit_exclusion content boolean
+  internal art_31_1_3_c_purchases_limit_exclusion content boolean
+  internal art_31_1_3_d_activities_outside_tax_scope_exclusion content boolean
+  internal art_39_1_rirpf_attribution_entity_exclusion content boolean
+  internal objective_estimation_exclusion_grounds_met content boolean
   output objective_estimation_applies content boolean
 ```
 
@@ -219,58 +289,71 @@ scope ObjectiveEstimationLimits:
   label art_31_1_1_general_application
   definition objective_estimation_applies equals true
 
+  # Art. 31.1.3.ª LIRPF y art. 32.2 RIRPF: el método no se aplica «cuando concurra cualquiera
+  # de las siguientes circunstancias». Cada causa tiene su propio booleano interno, con su
+  # `label` y la referencia del precepto, para que ninguna quede oculta dentro de una expresión
+  # anónima y para que la traza permita atribuir la exclusión a un motivo concreto.
   label art_33_rirpf_waiver
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition waives_objective_estimation
-  consequence equals false
+  definition art_33_rirpf_waiver_exclusion equals
+    waives_objective_estimation
 
   label art_36_rirpf_vat_special_regime_coordination
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition waives_or_is_excluded_from_vat_special_regime
-  consequence equals false
+  definition art_36_rirpf_vat_special_regime_exclusion equals
+    waives_or_is_excluded_from_vat_special_regime
 
-  label art_31_1_3_a_rirpf_35_direct_estimation_incompatibility
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition determines_any_activity_under_direct_estimation
-  consequence equals false
+  label art_31_1_3_a_direct_estimation_incompatibility
+  definition art_31_1_3_a_direct_estimation_exclusion equals
+    determines_any_activity_under_direct_estimation
 
+  # «supere»: la comparación de los cuatro límites de importe es estricta, así que en el umbral
+  # exacto el motivo no concurre. Las cuantías son las de la disposición transitoria trigésimo
+  # segunda de la LIRPF para el ejercicio 2026 (250.000, 125.000 y 250.000 euros), no las del
+  # cuerpo del art. 31.1.3.ª; ver el contrato de arriba y el ADR 037.
   label art_31_1_3_b_non_agricultural_income_limit
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition prior_year_non_agricultural_gross_income > $150,000.00
-  consequence equals false
+  definition art_31_1_3_b_non_agricultural_income_limit_exclusion equals
+    prior_year_non_agricultural_gross_income > $250,000.00
 
   label art_31_1_3_b_invoiced_to_business_customers_limit
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition prior_year_invoiced_to_business_customers_income > $75,000.00
-  consequence equals false
+  definition art_31_1_3_b_invoiced_to_business_customers_limit_exclusion equals
+    prior_year_invoiced_to_business_customers_income > $125,000.00
 
   label art_31_1_3_b_agricultural_income_limit
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition prior_year_agricultural_gross_income > $250,000.00
-  consequence equals false
+  definition art_31_1_3_b_agricultural_income_limit_exclusion equals
+    prior_year_agricultural_gross_income > $250,000.00
 
+  # Disposición transitoria 32.ª: la letra c) del cuerpo dice 150.000 euros y queda fijada en
+  # 250.000 para el ejercicio 2026.
   label art_31_1_3_c_purchases_limit
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition prior_year_purchases_volume > $150,000.00
-  consequence equals false
+  definition art_31_1_3_c_purchases_limit_exclusion equals
+    prior_year_purchases_volume > $250,000.00
 
   label art_31_1_3_d_activities_outside_tax_scope
-  exception art_31_1_1_general_application
-  definition objective_estimation_applies
-  under condition activities_performed_outside_tax_scope
-  consequence equals false
+  definition art_31_1_3_d_activities_outside_tax_scope_exclusion equals
+    activities_performed_outside_tax_scope
 
   label art_39_1_rirpf_attribution_entity_requirement
+  definition art_39_1_rirpf_attribution_entity_exclusion equals
+    attribution_entity_has_non_individual_member
+
+  # Art. 31.1.3.ª LIRPF y art. 34.1 RIRPF: «cuando concurra cualquiera» es una disyunción, no
+  # una prelación entre causas. La agregación no elige una causa dominante ni descarta ninguna:
+  # la exclusión se declara una sola vez para que dos motivos simultáneos no levanten
+  # `ConflictError` sobre `objective_estimation_applies`.
+  definition objective_estimation_exclusion_grounds_met equals
+    art_33_rirpf_waiver_exclusion
+    or art_36_rirpf_vat_special_regime_exclusion
+    or art_31_1_3_a_direct_estimation_exclusion
+    or art_31_1_3_b_non_agricultural_income_limit_exclusion
+    or art_31_1_3_b_invoiced_to_business_customers_limit_exclusion
+    or art_31_1_3_b_agricultural_income_limit_exclusion
+    or art_31_1_3_c_purchases_limit_exclusion
+    or art_31_1_3_d_activities_outside_tax_scope_exclusion
+    or art_39_1_rirpf_attribution_entity_exclusion
+
+  label art_31_1_3_any_exclusion_circumstance
   exception art_31_1_1_general_application
   definition objective_estimation_applies
-  under condition attribution_entity_has_non_individual_member
+  under condition objective_estimation_exclusion_grounds_met
   consequence equals false
 ```
 

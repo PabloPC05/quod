@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7267 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7277 |
 
 ## 1. Resumen por módulo
 
@@ -7508,7 +7508,7 @@ Dependencias: `Fiscal_types`
 **`ObjectiveEstimationLimits`**
 
 - entradas: `activities_performed_outside_tax_scope` (boolean), `attribution_entity_has_non_individual_member` (boolean), `determines_any_activity_under_direct_estimation` (boolean), `prior_year_agricultural_gross_income` (money), `prior_year_invoiced_to_business_customers_income` (money), `prior_year_non_agricultural_gross_income` (money), `prior_year_purchases_volume` (money), `waives_objective_estimation` (boolean), `waives_or_is_excluded_from_vat_special_regime` (boolean)
-- internos: —
+- internos: `art_31_1_3_a_direct_estimation_exclusion` (boolean), `art_31_1_3_b_agricultural_income_limit_exclusion` (boolean), `art_31_1_3_b_invoiced_to_business_customers_limit_exclusion` (boolean), `art_31_1_3_b_non_agricultural_income_limit_exclusion` (boolean), `art_31_1_3_c_purchases_limit_exclusion` (boolean), `art_31_1_3_d_activities_outside_tax_scope_exclusion` (boolean), `art_33_rirpf_waiver_exclusion` (boolean), `art_36_rirpf_vat_special_regime_exclusion` (boolean), `art_39_1_rirpf_attribution_entity_exclusion` (boolean), `objective_estimation_exclusion_grounds_met` (boolean)
 - sub-scopes: —
 - salidas: `objective_estimation_applies` (boolean)
 
