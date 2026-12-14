@@ -2,7 +2,10 @@
 
 # Tests de frontera — `Fiscal_types` (Oleada 0, congelado)
 
-Cubre las fronteras de devengo (arts. 12 y 13 LIRPF), la edad cumplida el día del devengo y los días contiguos (umbrales 65 y 75 del art. 57.2), el 29 de febrero y el comportamiento documentado del redondeo de `money`.
+Cubre las fronteras de devengo (arts. 12 y 13 LIRPF), la frontera del contrato de `deceased_on`
+(ADR 001 §6) en los cuatro días que rodean el ejercicio, la edad cumplida el día del devengo y los
+días contiguos (umbrales 65 y 75 del art. 57.2), el 29 de febrero y el comportamiento documentado
+del redondeo de `money`.
 
 ## 1. Período impositivo y devengo (arts. 12 y 13 LIRPF)
 
@@ -53,6 +56,80 @@ scope Test_TaxPeriod_Death_January_1:
   assertion period.period_start = |2026-01-01|
   assertion period.accrual_date = |2026-01-01|
   assertion period.period_end = |2026-01-01|
+```
+
+## 1 bis. Frontera del contrato de `deceased_on` (ADR 001 §6)
+
+La precondición se prueba en los cuatro puntos de la frontera del ejercicio, dos aceptados y dos
+rechazados, más el ejercicio sin fallecimiento:
+
+| Caso | `tax_year` | `deceased_on` | `deceased_on_within_tax_year` |
+| :--- | :--- | :--- | :--- |
+| Víspera del ejercicio | 2026 | `2025-12-31` | `false` (rechazado) |
+| Primer día | 2026 | `2026-01-01` | `true` (aceptado) |
+| Último día | 2026 | `2026-12-31` | `true` (aceptado) |
+| Día siguiente al ejercicio | 2026 | `2027-01-01` | `false` (rechazado) |
+| Sin fallecimiento | 2026 | `Absent` | `true` (aceptado) |
+
+`TaxPeriod` exige esa misma precondición con un `assertion`, así que los dos casos rechazados
+abortan la evaluación (`AssertionFailed`, código de salida 123) en lugar de devolver un período
+impositivo: por eso su frontera se fija consultando `TaxPeriodPrecondition`, que es la única
+salida legible cuando el contrato no se cumple. Esa es también la razón de que un caso negativo no
+pueda escribirse contra `TaxPeriod`: un `assertion` que falla no publica ninguna salida.
+
+```catala
+#[test]
+declaration scope Test_TaxPeriod_Precondition_Day_Before_Year:
+  output precondition scope Fiscal_types.TaxPeriodPrecondition
+
+#[test]
+declaration scope Test_TaxPeriod_Precondition_First_Day:
+  output precondition scope Fiscal_types.TaxPeriodPrecondition
+
+#[test]
+declaration scope Test_TaxPeriod_Precondition_Last_Day:
+  output precondition scope Fiscal_types.TaxPeriodPrecondition
+
+#[test]
+declaration scope Test_TaxPeriod_Precondition_Day_After_Year:
+  output precondition scope Fiscal_types.TaxPeriodPrecondition
+
+#[test]
+declaration scope Test_TaxPeriod_Precondition_No_Death:
+  output precondition scope Fiscal_types.TaxPeriodPrecondition
+```
+
+```catala
+scope Test_TaxPeriod_Precondition_Day_Before_Year:
+  # Frontera negativa: el 31 de diciembre del año anterior al ejercicio.
+  definition precondition.tax_year equals 2026
+  definition precondition.deceased_on equals Present content |2025-12-31|
+  assertion precondition.deceased_on_within_tax_year = false
+
+scope Test_TaxPeriod_Precondition_First_Day:
+  # Frontera positiva: el 1 de enero pertenece al ejercicio (art. 13.1).
+  definition precondition.tax_year equals 2026
+  definition precondition.deceased_on equals Present content |2026-01-01|
+  assertion precondition.deceased_on_within_tax_year = true
+
+scope Test_TaxPeriod_Precondition_Last_Day:
+  # Frontera positiva: el 31 de diciembre pertenece al ejercicio, y además es
+  # el día en que el art. 13.1 no acorta el período.
+  definition precondition.tax_year equals 2026
+  definition precondition.deceased_on equals Present content |2026-12-31|
+  assertion precondition.deceased_on_within_tax_year = true
+
+scope Test_TaxPeriod_Precondition_Day_After_Year:
+  # Frontera negativa: el 1 de enero del año siguiente al ejercicio.
+  definition precondition.tax_year equals 2026
+  definition precondition.deceased_on equals Present content |2027-01-01|
+  assertion precondition.deceased_on_within_tax_year = false
+
+scope Test_TaxPeriod_Precondition_No_Death:
+  # Sin fallecimiento el contrato se cumple: `Absent` no es una fecha inválida.
+  definition precondition.tax_year equals 2026
+  definition precondition.deceased_on equals Absent
+  assertion precondition.deceased_on_within_tax_year = true
 ```
 
 ## 2. Edad cumplida (umbrales 65 y 75)

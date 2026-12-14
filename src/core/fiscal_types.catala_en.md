@@ -32,12 +32,20 @@ Texto literal de la Ley 35/2006 (LIRPF) tal como figura en `sources/lirpf_35_200
 
 El art. 14 (imputación temporal) **no** se modela aquí: no altera ni la fecha de devengo ni la duración del período impositivo, solo la asignación de rentas a un período, que corresponde a los módulos de cada fuente de renta.
 
-`TaxPeriod` fija la fecha de devengo y el período de cualquier liquidación. `deceased_on` es opcional porque el fallecimiento es eventual; el período se abre siempre el 1 de enero del ejercicio y solo puede **acortarse** por fallecimiento (art. 13.1), nunca alargarse. Contrato de uso: si `deceased_on` está presente, la fecha debe caer dentro de `tax_year`; una fecha fuera del ejercicio es un error de quien llama al *scope*, no un supuesto regulado por los arts. 12 y 13 (ver ADR 001).
+`TaxPeriod` fija la fecha de devengo y el período de cualquier liquidación. `deceased_on` es opcional porque el fallecimiento es eventual; el período se abre siempre el 1 de enero del ejercicio y solo puede **acortarse** por fallecimiento (art. 13.1), nunca alargarse. Contrato de uso: si `deceased_on` está presente, la fecha debe caer dentro de `tax_year`; una fecha fuera del ejercicio es un error de quien llama al *scope*, no un supuesto regulado por los arts. 12 y 13 (ver ADR 001 §6).
+
+Esa precondición es **ejecutable**, no solo documental. `TaxPeriodPrecondition` la calcula sobre las entradas y `TaxPeriod` la exige con un `assertion`, que es el mecanismo que Catala 1.3.2 tiene para rechazar una entrada: un `assertion` que no se cumple es un error fatal (`AssertionFailed`) y aborta la evaluación en el intérprete y en los tres backends, con el texto de `#[error.message]`. Así, una fecha de fallecimiento fuera del ejercicio no devuelve un período impositivo imposible (devengo anterior al 1 de enero o posterior al 31 de diciembre) sino que se rechaza en el acto. El contrato se publica en un *scope* propio porque un `assertion` que falla no deja leer ninguna salida del *scope*: la única forma de fijar por pruebas las dos ramas de la frontera es consultar la precondición directamente.
 
 ```catala-metadata
+declaration scope TaxPeriodPrecondition:
+  input tax_year content integer
+  input deceased_on content optional of date
+  output deceased_on_within_tax_year content boolean
+
 declaration scope TaxPeriod:
   input tax_year content integer
   input deceased_on content optional of date
+  precondition scope TaxPeriodPrecondition
   internal year_end content date
   internal death_shortens_period content boolean
   output period_start content date
@@ -46,7 +54,26 @@ declaration scope TaxPeriod:
 ```
 
 ```catala
+scope TaxPeriodPrecondition:
+  # Arts. 12 y 13: el fallecimiento solo acorta el período impositivo si ocurre
+  # dentro del año natural. `Absent` es un ejercicio sin fallecimiento y cumple
+  # el contrato. No se compara con `period_start` ni con `year_end` porque lo
+  # que el art. 13.1 presupone es el año del ejercicio, no un día concreto.
+  definition deceased_on_within_tax_year equals
+    match deceased_on with pattern
+    -- Absent: true
+    -- Present content death_date: (Date.get_year of death_date) = tax_year
+
 scope TaxPeriod:
+  definition precondition.tax_year equals tax_year
+  definition precondition.deceased_on equals deceased_on
+
+  # Precondición del *scope*, no regla de derecho: los arts. 12 y 13 no regulan
+  # un fallecimiento fuera del ejercicio (ADR 001 §6), así que la entrada se
+  # rechaza en lugar de producir un período que la ley no prevé.
+  #[error.message = "TaxPeriod: deceased_on cae fuera de tax_year; los arts. 12 y 13 LIRPF no regulan ese supuesto (ADR 001 §6)"]
+  assertion precondition.deceased_on_within_tax_year
+
   definition year_end equals Date.of_year_month_day of (tax_year, 12, 31)
 
   definition death_shortens_period equals

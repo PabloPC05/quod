@@ -54,3 +54,35 @@ El comportamiento del art. 57 (`Minimo_personal`) no se modifica en esta tarea. 
 - `src/core/tests/test_fiscal_types.catala_en.md` (29 tests, verdes en `ocaml`, `python` y `c`): devengo 31-12 sin fallecimiento, fallecimiento el 30-12 (período acortado), el 31-12 (regla general, art. 13.1 no se activa) y el 01-01 (período de un día); edad 65 y 75 justo el día del devengo, el día anterior, el día siguiente y el aniversario siguiente; 29 de febrero en año no bisiesto (28 y 27 de febrero) y en el año siguiente; encadenado devengo → edad con y sin fallecimiento; redondeo de `money` en sus cuatro fronteras documentadas; discriminación de los tres regímenes territoriales.
 - `tests/golden_aeat/`: no aplica todavía. Este módulo no produce importes que comparar con Renta WEB; el anclaje contra el Manual Práctico se hará en 1A con el art. 57 completo, usando `accrual_date` como fecha de referencia.
 - Riesgo asumido: si el BOE o una consulta DGT fijan otra regla para los nacidos el 29 de febrero, habrá que cambiar `CompletedAge.anniversary_day`; el test del 29 de febrero fallará y obligará a revisar este ADR.
+
+## 6. Precondiciones del llamador
+
+Esta es la sección que varias fichas de ticket citan como «ADR 001 §6» (por ejemplo
+`docs/ticket_reports/W2-CV-09__oracle.json` y el contrato de `TaxPeriod`). El número es estable: no
+se renumera.
+
+Una **precondición del llamador** es una condición sobre las *entradas* de un `scope` que la ley
+presupone pero no regula: el modelo no puede devolver un resultado legal para una entrada que la
+norma no contempla, así que la rechaza en vez de inventar un valor. Se distinguen tres cosas:
+
+| Caso | Ejemplo | Qué hace Quod |
+| :--- | :--- | :--- |
+| Supuesto **no regulado** por la ley | `deceased_on` fuera de `tax_year` en `TaxPeriod` | `scope` de precondición + `assertion`: la evaluación aborta |
+| Supuesto **regulado** con otra regla | fallecimiento el 31-12 (art. 13.1 no se activa) | regla normal con `label`/`exception` |
+| Dato que el llamador debe aportar ya resuelto | `reference_date` de `CompletedAge` | entrada documentada, sin regla |
+
+Cómo se implementa, con lo que Catala 1.3.2 ofrece:
+
+1. La condición se calcula en un `scope` propio (`TaxPeriodPrecondition`) que **publica un
+   booleano**; no se esconde en un `internal`.
+2. El `scope` que la exige la declara con `precondition scope` y la comprueba con un `assertion`
+   con `#[error.message]`. Un `assertion` que falla es un error fatal (`AssertionFailed`, código de
+   salida 123 en `catala interpret`), tanto en el intérprete como en los backends `ocaml`, `python`
+   y `c`.
+3. La rama negativa **no se puede probar con un `#[test]` de Catala** contra el `scope` que la
+   exige, porque un `assertion` fallido no publica ninguna salida: se prueba contra el `scope` de la
+   precondición (`src/core/tests/test_fiscal_types.catala_en.md`) **y** con el proceso real y su
+   código de salida (`tests/contracts/test_tax_period_contract.py`).
+
+Una precondición no es una regla de derecho y no se cita como tal: no introduce un supuesto en el
+modelo, solo impide alimentarlo con uno que la norma no prevé.
