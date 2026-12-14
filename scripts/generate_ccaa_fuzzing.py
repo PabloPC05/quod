@@ -46,10 +46,18 @@ porque su backend solo lanza `NoValue` —no hay ley que comprobar— y se infor
 Desde el ADR 013 las specs estatales se implementan con la misma cola, así que `--ccaa` acepta
 también el nombre de un fragmento estatal (`docs/wave4_backlog/sociedades.json` → `sociedades`,
 `docs/wave5_backlog/isd_donaciones.json` → `isd_donaciones`). Ahí el módulo se localiza por el
-`target_file` de su ticket y el fichero generado importa el paquete del área (`lis_2026`,
-`isd_2026`, …) en vez de `ccaa_2026`. Lo que es intrínsecamente autonómico —la escala regional y
-las fronteras del ticket— se salta con un mensaje y, para un fragmento estatal, solo se generan los
-invariantes genéricos.
+`target_file` de su ticket y el fichero generado importa el paquete del área de cada módulo
+(`src/lis/2026/…` → `lis_2026`, `src/ccaa/…` → `ccaa_2026`) en vez de `ccaa_2026` por defecto.
+
+El paquete y el perfil —estatal o autonómico— los decide el **área del módulo**, nunca el
+fragmento del que cuelga su ticket: un fragmento estatal lleva a veces tickets de la capa
+territorial (`isd_donaciones` mezcla los `W5-ISD-*` de `src/isd/` con los `W5-ISD-GA-*` de
+`src/ccaa/2026/galicia/`), y esos módulos son autonómicos, con sus fronteras y su invariante de
+`Conflict`. En los módulos estatales, lo que es intrínsecamente autonómico —la escala regional y
+las fronteras del ticket— se salta con un mensaje y solo se generan los invariantes genéricos.
+Un fichero va a un solo paquete de `clerk` (cada `[[target]]` compila sus propias copias de los
+módulos compartidos y son clases distintas), así que un fragmento que mezcla áreas se genera
+módulo a módulo con `--module`.
 
 Uso:
 
@@ -343,13 +351,36 @@ def state_fragment(root: Path, slug: str) -> dict | None:
     return {"path": path, "data": data, "slug": slug}
 
 
-def state_package(fragment: dict) -> str:
-    """Paquete de `clerk` del fragmento estatal (`src/lis/2026/…` → `lis_2026`)."""
-    for ticket in fragment["data"].get("tickets") or []:
-        target = str(ticket.get("target_file") or "")
-        if target:
-            return backlog_fragments.clerk_target_for(target)
-    raise ValueError(f"el fragmento '{fragment['slug']}' no declara ningún `target_file`")
+def module_package(module) -> str:
+    """Paquete de `clerk` del que sale un módulo, por el área de su `target_file`.
+
+    No lo dicta el fragmento, sino el módulo: un fragmento estatal puede llevar tickets de la
+    capa autonómica (W5-ISD-GA-01..06 viven en `src/ccaa/2026/galicia/` aunque su fragmento sea
+    el del ISD estatal) y esos módulos se importan de `ccaa_2026`, con sus propias copias de los
+    módulos compartidos. `src/lis/2026/…` → `lis_2026`, `src/ccaa/…` → `ccaa_2026`.
+    """
+    return backlog_fragments.clerk_target_for(module.path)
+
+
+def file_package(modules: list, slug: str = "") -> str:
+    """Paquete único de un fichero generado: el de sus módulos, o `ValueError` si se mezclan.
+
+    Un fichero importa con un solo paquete porque cada `[[target]]` de `clerk.toml` compila sus
+    propias copias de los módulos compartidos (`Fiscal_types`, `Isd_state_tariff_and_tax`…), y
+    son clases distintas: cruzar el `IsdRelationshipGroup` de `isd_2026` con un *scope* de
+    `ccaa_2026` revienta. Si el fragmento mezcla áreas, se genera por módulo (`--module`).
+    Sin módulos que generar devuelve el paquete autonómico y el llamador decide qué hacer.
+    """
+    packages = sorted({module_package(module) for module in modules})
+    if not packages:
+        return CCAA_PACKAGE
+    if len(packages) > 1:
+        origin = f"el fragmento '{slug}'" if slug else "la selección"
+        raise ValueError(
+            f"{origin} mezcla módulos de {', '.join(packages)} y un fichero generado va a un solo "
+            "paquete de `clerk`; pide cada área con `--module`"
+        )
+    return packages[0]
 
 
 def state_modules(registry: Registry, fragment: dict) -> list:
@@ -427,16 +458,17 @@ class Generator:
         accrual_year: int = 2026,
         include_skeletons: bool = False,
         package: str = CCAA_PACKAGE,
-        state: bool = False,
     ):
         self.registry = registry
         self.boundaries = boundaries
         self.accrual_year = accrual_year
         self.include_skeletons = include_skeletons
         # Paquete de `clerk` del que salen los módulos del fichero (`ccaa_2026` o el del área) y
-        # perfil estatal: sin fronteras del ticket ni piezas autonómicas.
+        # perfil estatal: sin fronteras del ticket ni piezas autonómicas. Lo decide el área del
+        # módulo, no el fragmento del que cuelga su ticket: los `Galicia_isd_*` del fragmento
+        # estatal `isd_donaciones` son módulos autonómicos y se fuzzean como tales.
         self.package = package
-        self.state = state
+        self.state = package != CCAA_PACKAGE
         self.helpers: dict[str, str] = {}
         self.imported: set[str] = set()
         self.skipped: list[str] = []
@@ -992,8 +1024,7 @@ def generate(
         registry,
         boundaries,
         include_skeletons=include_skeletons,
-        package=state_package(fragments[0]) if fragments else CCAA_PACKAGE,
-        state=bool(fragments),
+        package=file_package(selected, fragments[0]["slug"] if fragments else ""),
     )
     implemented = {module.name: implemented_scopes(root, module) for module in selected}
     source = generator.render(selected, implemented)

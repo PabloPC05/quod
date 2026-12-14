@@ -187,6 +187,88 @@ def build_state_repo(root: Path) -> None:
     (directory / "sociedades.json").write_text(json.dumps(STATE_BACKLOG), encoding="utf-8")
 
 
+# Fragmento estatal mixto (`isd_donaciones`, Oleada 5): el impuesto es estatal, pero los tickets
+# `W5-ISD-GA-*` son módulos autonómicos que viven en `src/ccaa/2026/galicia/`. El primer ticket del
+# fragmento es el estatal, que es el orden que hacía que todo el fichero se importara de `isd_2026`.
+ISD_STATE_TEST = """> Module Isd_state_tariff_and_tax
+
+# Módulo de prueba
+
+```catala-metadata
+declaration scope IsdStateTariff:
+  input taxable_base content money
+  output tariff_deduction content money
+```
+
+## Implementación
+
+```catala
+scope IsdStateTariff:
+  definition tariff_deduction equals
+    taxable_base * 0.20
+```
+"""
+
+GALICIA_ISD_TEST = """> Module Galicia_isd_tariff
+
+# Módulo de prueba
+
+```catala-metadata
+declaration scope GaliciaIsdTariff:
+  input taxable_base content money
+  output galicia_isd_tariff_deduction content money
+```
+
+## Implementación
+
+```catala
+scope GaliciaIsdTariff:
+  definition galicia_isd_tariff_deduction equals
+    taxable_base * 0.05
+```
+"""
+
+MIXED_STATE_BACKLOG = {
+    "wave": "5",
+    "tax": "ISD",
+    "identifier": "isd_donaciones",
+    "source_norm": "ISD_29_1987",
+    "norm_ids": ["ISD_29_1987"],
+    "tickets": [
+        {
+            "id": "W5-ISD-05",
+            "module_name": "Isd_state_tariff_and_tax",
+            "target_file": "src/isd/2026/isd_state_tariff_and_tax.catala_en.md",
+            "boundary_thresholds": ["$0", "$402,678.11"],
+            "edge_classes": ["negative_money"],
+        },
+        {
+            "id": "W5-ISD-GA-05",
+            "module_name": "Galicia_isd_tariff",
+            "target_file": "src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md",
+            "boundary_thresholds": ["$0", "$300,000.00", "7,65 %"],
+            "edge_classes": ["negative_money", "empty_and_singleton_list"],
+        },
+    ],
+}
+
+
+def build_mixed_state_repo(root: Path) -> None:
+    """Repo con el fragmento `isd_donaciones`: un ticket estatal y otro autonómico."""
+    build_repo(root)
+    state = root / "src" / "isd" / "2026" / "isd_state_tariff_and_tax.catala_en.md"
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(ISD_STATE_TEST, encoding="utf-8")
+    galicia = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_isd_tariff.catala_en.md"
+    galicia.parent.mkdir(parents=True, exist_ok=True)
+    galicia.write_text(GALICIA_ISD_TEST, encoding="utf-8")
+    directory = root / "docs" / "wave5_backlog"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "isd_donaciones.json").write_text(
+        json.dumps(MIXED_STATE_BACKLOG), encoding="utf-8"
+    )
+
+
 class ThresholdParsingTest(unittest.TestCase):
     """Los umbrales del Planner vienen en los dos formatos: importes ingleses y tipos españoles."""
 
@@ -428,7 +510,10 @@ class FragmentoEstatalTest(unittest.TestCase):
         fragment = generate_ccaa_fuzzing.state_fragment(self.root, "sociedades")
         assert fragment is not None
         self.assertEqual(fragment["slug"], "sociedades")
-        self.assertEqual(generate_ccaa_fuzzing.state_package(fragment), "lis_2026")
+        modules = generate_ccaa_fuzzing.state_modules(
+            generate_ccaa_fuzzing.Registry.build(self.root), fragment
+        )
+        self.assertEqual(generate_ccaa_fuzzing.file_package(modules, "sociedades"), "lis_2026")
         # Una comunidad de la Oleada 2 no es un fragmento estatal, y un nombre suelto tampoco.
         self.assertIsNone(generate_ccaa_fuzzing.state_fragment(self.root, "galicia"))
         self.assertIsNone(generate_ccaa_fuzzing.state_fragment(self.root, "narnia"))
@@ -520,6 +605,70 @@ class FragmentoEstatalTest(unittest.TestCase):
                 ["--root", str(self.root), "--ccaa", "sociedades", "--out", str(self.root / "x.py")]
             )
         self.assertEqual(code, 1)
+
+
+class FragmentoEstatalMixtoTest(unittest.TestCase):
+    """Un fragmento estatal con tickets autonómicos: cada módulo va a su paquete.
+
+    `docs/wave5_backlog/isd_donaciones.json` mezcla los tickets estatales del ISD (`src/isd/2026/`)
+    con los autonómicos de Galicia (`src/ccaa/2026/galicia/`). Deducir el paquete del primer ticket
+    del fragmento generaba `import isd_2026.Galicia_isd_tariff`, que no existe: el módulo está en el
+    target `ccaa_2026` y el pytest del ticket moría con `ModuleNotFoundError` (W5-ISD-GA-01..06).
+    """
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_mixed_state_repo(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_el_modulo_autonomico_se_importa_de_su_paquete(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(
+            self.root, ccaa=["isd_donaciones"], modules=["Galicia_isd_tariff"]
+        )
+        self.assertEqual(summary["modulos"], ["Galicia_isd_tariff"])
+        self.assertIn(
+            "Galicia_isd_tariff = _bridge.ccaa_module('Galicia_isd_tariff')", source
+        )
+        self.assertNotIn("isd_2026", source)
+        compile(source, "<generado>", "exec")
+
+    def test_el_modulo_autonomico_conserva_las_fronteras_del_ticket(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(
+            self.root, ccaa=["isd_donaciones"], modules=["Galicia_isd_tariff"]
+        )
+        # `$300,000.00` y `7,65 %` son las fronteras del ticket y son suyas: no se omiten.
+        self.assertIn("GALICIA_ISD_TARIFF_MONEY = (0, 30000000)", source)
+        self.assertIn("GALICIA_ISD_TARIFF_RATES = (Decimal(765, 10000), )", source)
+        self.assertNotIn("fronteras del ticket omitidas", "\n".join(summary["omitidos"]))
+        # Perfil autonómico: conserva la invariante de conflicto del ticket.
+        self.assertIn("`ConflictError`» del ticket", source)
+        self.assertNotIn("invariantes genéricos del ticket estatal", source)
+
+    def test_el_modulo_estatal_del_mismo_fragmento_sigue_con_su_perfil(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(
+            self.root, ccaa=["isd_donaciones"], modules=["Isd_state_tariff_and_tax"]
+        )
+        self.assertIn(
+            "Isd_state_tariff_and_tax = _state_module('isd_2026', 'Isd_state_tariff_and_tax')",
+            source,
+        )
+        self.assertIn("ISD_STATE_TARIFF_AND_TAX_MONEY = ()", source)
+        self.assertTrue(
+            any("fronteras del ticket omitidas" in skip for skip in summary["omitidos"]),
+            summary["omitidos"],
+        )
+        self.assertIn("invariantes genéricos del ticket estatal", source)
+
+    def test_un_fragmento_que_mezcla_paquetes_se_genera_por_modulo(self) -> None:
+        # Un fichero importa con un solo paquete de `clerk` (cada target compila sus propias copias
+        # de los módulos compartidos): mezclar áreas pide el `--module` en vez de inventar uno.
+        with self.assertRaises(ValueError) as error:
+            generate_ccaa_fuzzing.generate(self.root, ccaa=["isd_donaciones"])
+        self.assertIn("ccaa_2026, isd_2026", str(error.exception))
+        self.assertIn("--module", str(error.exception))
 
 
 if __name__ == "__main__":
