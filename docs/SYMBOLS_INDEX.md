@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 350 |
-| Scopes | 775 |
+| Scopes | 776 |
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7263 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7267 |
 
 ## 1. Resumen por módulo
 
@@ -279,7 +279,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
-| `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 2 | 0 | 7 | — |
+| `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | 3 | 1 | 1 | — |
 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | 3 | 0 | 0 | — |
 | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | 1 | 0 | 1 | — |
@@ -5859,8 +5859,15 @@ Dependencias: —
 
 - entradas: `deceased_on` (optional of date), `tax_year` (integer)
 - internos: `death_shortens_period` (boolean), `year_end` (date)
-- sub-scopes: —
+- sub-scopes: `precondition` (scope `TaxPeriodPrecondition`)
 - salidas: `accrual_date` (date), `period_end` (date), `period_start` (date)
+
+**`TaxPeriodPrecondition`**
+
+- entradas: `deceased_on` (optional of date), `tax_year` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `deceased_on_within_tax_year` (boolean)
 
 #### Enumeraciones
 
@@ -9601,6 +9608,7 @@ Dependencias: `Fiscal_types`
 | `StateNetTaxLiability` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `StateSavingsScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
 | `TaxPeriod` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
+| `TaxPeriodPrecondition` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `TaxableBases` | scope | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` |
 | `TaxpayerPersonalAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `TemporalImputation` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
