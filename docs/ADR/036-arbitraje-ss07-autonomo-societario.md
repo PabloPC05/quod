@@ -1,4 +1,4 @@
-# ADR-032: Arbitraje de la Oleada 4 (`W4-SS-07`) — la tercera parte no se trunca, los sumandos del art. 308.1.c) conservan su signo y la presunción *iuris tantum* entra en el contrato
+# ADR-036: Arbitraje de la Oleada 4 (`W4-SS-07`) — la tercera parte no se trunca, los sumandos del art. 308.1.c) conservan su signo y la presunción *iuris tantum* entra en el contrato
 
 - **Fecha:** 2026-12-14
 - **Estado:** Aceptado. El Planner de la Oleada 4 actúa como árbitro de la escalada de `W4-SS-07:oracle`
@@ -286,7 +286,7 @@ convención que ADR 028 §2.3 mantuvo para el divisor de la regla 3.ª. Ningún 
    como si fuera el umbral.
 2. **Los dos sumandos del art. 308.1.c) pierden su suelo** (§1.5): `computable_income` es
    `equity_profit_distributions + work_income_from_the_entity`, sin `Money.max` por sumando, y el comentario de la
-   salida cita `:5663` y ADR 032 §1.5.
+   salida cita `:5663` y ADR 036 §1.5.
 3. **Entra la entrada nueva** `presumptions_rebutted content boolean` (§1.3) con la fórmula de §1.3, y el
    comentario del `scope` explica la diferencia entre la mitad «en todo caso», las presunciones *iuris tantum* y la
    prueba de la Administración.
@@ -297,7 +297,7 @@ convención que ADR 028 §2.3 mantuvo para el divisor de la regla 3.ª. Ningún 
    caso**: `definition control.presumptions_rebutted equals false` en los escenarios del control (Catala exige
    definir toda entrada del `subscope`; sin ella el fichero no compila).
 6. La `catala-metadata` se pega **completa y sin cambios** desde el fragmento, con su huella nueva
-   `4d1f302d3e7f038179cb51e3a81a17a97a1e890a01c8824ed18e74f3a12edf6d`.
+   `530b299f80e342ec6d7c3ed605d011693e350b6b810ec433b535d0b7473beb0d`.
 
 ### 2.2. Indicaciones al Oracle
 
@@ -331,13 +331,13 @@ contrario» del propio precepto (§1.3).
 ## 3. Consecuencias
 
 1. **Recongelación de un solo ticket.** `docs/wave4_backlog/cotizaciones.json` actualiza la `catala_metadata` de
-   `W4-SS-07`, su huella y la unión de `planner_freeze` de los siete módulos del fragmento. `frozen_at` sigue en
-   `2026-12-12`, la fecha de la congelación original del fragmento (ADR 025 §1).
+   `W4-SS-07`, su huella y la unión de `planner_freeze` de los siete módulos del fragmento. `frozen_at` se actualiza a
+   `2026-12-14` para registrar la enmienda; no cambia el ejercicio fiscal.
 
    | Objeto | Huella anterior | Huella nueva |
    | :--- | :--- | :--- |
-   | `W4-SS-07` (`Ss_autonomo_societario`) | `2cdb405dc982c6127a6dfc87ac2a4ddd39b6c07062bd52a3586eff678c2a646d` | `4d1f302d3e7f038179cb51e3a81a17a97a1e890a01c8824ed18e74f3a12edf6d` |
-   | `planner_freeze` de `cotizaciones` | `5a7365f6660307617486669c6644d82d0b79c4922913cbe2611b37d2b7fde7a8` | `f5c87084296151a90bf1d22ca597691f1c6f304c24834695743edc3b9964fc76` |
+   | `W4-SS-07` (`Ss_autonomo_societario`) | `2cdb405dc982c6127a6dfc87ac2a4ddd39b6c07062bd52a3586eff678c2a646d` | `530b299f80e342ec6d7c3ed605d011693e350b6b810ec433b535d0b7473beb0d` |
+   | `planner_freeze` de `cotizaciones` | `5a7365f6660307617486669c6644d82d0b79c4922913cbe2611b37d2b7fde7a8` | `e92fab89489371c188b41620ce88479cd78879af2d5d219bfe77ab5f7a85483a` |
 
 2. **Un cambio de interfaz, y solo uno:** `SsCorporateAutonomoControlTest` gana
    `input presumptions_rebutted content boolean` (§1.3). No cambia ningún nombre, tipo ni orden de las salidas, y
@@ -345,7 +345,7 @@ contrario» del propio precepto (§1.3).
    comprueba los `produces` contra el código, que no cambia en `src/` desde el Planner (AGENTS.md §5.8).
 3. **Se relanzan los dos roles.** El Coder, por los tres esperados, la entrada nueva y los dos suelos; el Oracle,
    por el esperado de `Share_Just_Below_Half`, por la definición de la entrada nueva en sus 23 escenarios del
-   control y por los tres casos de §2.2.3. El Auditor no reabre nada: sus cero hallazgos del cierre siguen valiendo.
+   control y por los tres casos de §2.2.3. El Auditor revisará las nuevas ramas y la nueva entrada: un informe anterior no acredita código modificado.
 4. **Verificación ejecutada por el árbitro, en un worktree desechable con las dos ramas fusionadas y
    `scripts/clerk_slot.sh` delante de `clerk`:**
 
@@ -368,12 +368,10 @@ contrario» del propio precepto (§1.3).
 6. **La chuleta de reglas duras no cambia.** La regla del signo de un sumando y la del suelo `$0` ya están escritas
    desde ADR 030 §0.2, y el umbral de una fracción no es una regla nueva: es ADR 003 §3.a aplicada. Lo que faltaba
    era la spec del ticket, y eso es lo que este ADR escribe.
-7. **Hallazgo colateral, fuera del alcance de este ADR.** La unión de `planner_freeze` de `cotizaciones` no es la
-   concatenación de los bloques actuales de **`W4-SS-04`** y **`W4-SS-05`**: el texto congelado de esos dos tickets
-   cambió en un recongelado anterior (ADR 028 §8) y la unión no se regeneró, de modo que la huella declarada sí es
-   la del texto de la unión y `check_repo.py` está en verde, pero el prompt de esos dos tickets viaja con el texto
-   viejo. La unión la mantiene el Integrador y este encargo no reabre esos tickets: se registra para que la Wave
-   Gate lo arregle antes de cerrar la oleada.
+7. **Unión del fragmento regenerada por el Integrador.** Se ha reconstruido la unión de los siete bloques
+   actuales en module_order. Esto incorpora también los bloques vigentes de W4-SS-04 y W4-SS-05, que la unión
+   anterior conservaba desfasados. Los tickets de esos módulos y sus huellas no cambian: se corrige la copia
+   agregada. La nueva huella de la tabla incluye esta reparación.
 8. **Riesgo asumido.** §1.1, §1.3 y §1.4 son lecturas y no texto literal: la tercera parte como fracción exacta
    (la alternativa sería sostener que el legislador quiso un tercio comercial del 33,33 %, que no está escrito en
    ninguna parte), la prueba en contrario como entrada (la alternativa sería dejar la presunción *iuris et de

@@ -61,8 +61,8 @@ cuenta:
    superior a la cuarta parte» con funciones de dirección y gerencia (`:5571`); el art. 308.1.c)
    regla 1.ª, párrafo quinto, computa los rendimientos del socio cuando reúne «una participación
    igual o superior al 33 % del capital social o teniendo la condición de administrador, una
-   participación igual o superior al 25 %» (`:5663`). La tercera parte es el 33,33 por ciento y no
-   el 33 por ciento, y la diferencia decide casos reales.
+   participación igual o superior al 25 %» (`:5663`). La tercera parte es exactamente 1/3, mayor que
+   el 33 por ciento y que el 33,33 por ciento truncado (enmienda ADR 036).
 
 Las diez dudas del fragmento (`D-1` a `D-10`) se cierran en los apartados de este ADR; ninguna
 queda con `needs_adr` y ninguna con severidad `alta` en los cierres de los tickets.
@@ -237,12 +237,10 @@ usa **el 33 % y el 25 %**, que son las del art. 308.1.c) regla 1.ª, párrafo qu
 propia función: el primero decide el **encuadramiento** en el RETA, el segundo el **cómputo de los
 rendimientos** del ya encuadrado.
 
-**Fundamento.** La tercera parte (33,33 %) y el 33 % no son el mismo número, y entre el 33,00 % y el
-33,33 % hay un tramo de participaciones en el que el socio está comprendido en el RETA por la
-presunción 2.ª del art. 305.2.b) pero **no** reúne el umbral del art. 308.1.c) regla 1.ª por sí solo
-(solo lo alcanza si es administrador y llega al 25 %). Unificar los dos umbrales en una sola
-constante borraría ese caso. Los cuatro puntos de frontera de la tercera parte se prueban por tanto
-en `1/3 - 0,01`, `1/3` y `1/3 + 0,01` **en `decimal`**, no en `money` (ADR 003 §3.a).
+**Fundamento (enmendado por ADR 036 §1.1).** La tercera parte exacta, 1/3, es mayor que el 33 %.
+En [33,00 %, 1/3) se alcanza el umbral de cómputo del art. 308.1.c), pero no la presunción 2.ª
+del art. 305.2.b). El encuadramiento en RETA requiere otra circunstancia que lo funde. No se unifican
+los umbrales ni se trunca la fracción: se compara participación × 3 con 1, en decimal.
 
 **Lo que se cita y no se modela.** El art. 305.2.e) (socios trabajadores de sociedades laborales y
 el 50 por ciento junto con cónyuge y parientes hasta el segundo grado) no genera scope propio: es la
