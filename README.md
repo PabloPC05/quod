@@ -9,6 +9,10 @@ Motor fiscal determinista para la legislación española escrito en **Catala 1.x
 3. **Cero módulos huérfanos:** todo archivo `.catala_en.md` en `src/` debe estar registrado en `clerk.toml` y cubierto en `docs/COVERAGE.md`.
 4. **Verificación en 4 capas:** tests unitarios de frontera en Catala (`clerk test`), *golden tests* con casillas intermedias de la AEAT (`tests/golden_aeat/`), *fuzzing* de conflictos e invariantes (`tests/fuzzing/`) y auditoría ciega independiente.
 
+## Refuerzo de verificación (14-12-2026)
+
+Catala es la única formalización ejecutable del proyecto. No se requiere Lean. La ampliación de verificación (QuodBench, mutaciones, verificación simbólica, contratos, impacto normativo y trazabilidad) está **en desarrollo**, no validada todavía. Véase [estado y criterios de aceptación](docs/AUDIT_2026-12-14.md). El bloqueo de facturación de GitHub Actions no constituye un fallo de las pruebas; ejecutar las puertas localmente con Nix mientras se resuelve.
+
 ## Comandos rápidos
 
 ```bash
