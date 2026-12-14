@@ -14,7 +14,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 775 |
 | Estructuras | 70 |
 | Enumeraciones | 80 |
-| Variantes de enumeración | 396 |
+| Variantes de enumeración | 395 |
 | Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7261 |
 
 ## 1. Resumen por módulo
@@ -8307,7 +8307,7 @@ Dependencias: `Fiscal_types`
 
 **`LisNonDeductibleExpenseClass`**
 
-- variantes: `OwnFundsRemuneration`, `CorporateIncomeTaxAccounting`, `FinesAndPenalties`, `GamblingLosses`, `GiftsAndLiberalities`, `ActsContraryToLegalOrder`, `TaxHavenServices`, `IntragroupAcquisitionFinancingExpenses`, `SeverancePayments`, `EquityImpairmentLosses`, `FairValueDecreases`, `DocumentedLegalActsDuty`, `Article38BisDeductedExpenses`
+- variantes: `OwnFundsRemuneration`, `CorporateIncomeTaxAccounting`, `FinesAndPenalties`, `GamblingLosses`, `GiftsAndLiberalities`, `ActsContraryToLegalOrder`, `TaxHavenServices`, `IntragroupAcquisitionFinancingExpenses`, `EquityImpairmentLosses`, `FairValueDecreases`, `DocumentedLegalActsDuty`, `Article38BisDeductedExpenses`
 
 ### `Lis_provisions` — `src/lis/2026/lis_provisions.catala_en.md`
 
