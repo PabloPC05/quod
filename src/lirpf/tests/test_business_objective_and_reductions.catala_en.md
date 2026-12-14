@@ -353,6 +353,873 @@ scope Test_Objective_Entity_Excludes:
   definition result.attribution_entity_has_non_individual_member equals true
   assertion result.objective_estimation_applies = false
 ```
+# Las circunstancias de exclusión del art. 31.1.3.ª LIRPF concurren entre sí
+
+El precepto dice «cuando concurra cualquiera de las siguientes circunstancias», así que las
+nueve causas son alternativas y pueden darse a la vez. Los 36 pares se prueban aquí uno a uno:
+antes del arreglo de `ObjectiveEstimationLimits` cada pareja abortaba con `ConflictError`
+(`conflict between multiple valid consequences`, código 123).
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_Vat:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_Vat:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_Direct:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_Direct:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_NonAgricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_NonAgricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_InvoicedBusiness:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_InvoicedBusiness:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_Agricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_Agricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_Purchases:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_Purchases:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia al método (art. 31.1.1.ª LIRPF y art. 33 RIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Waiver_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Waiver_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_Direct:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_Direct:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_NonAgricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_NonAgricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_InvoicedBusiness:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_InvoicedBusiness:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_Agricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_Agricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_Purchases:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_Purchases:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: renuncia o exclusión del régimen especial de IVA o IGIC (art. 36 RIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Vat_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Vat_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF) y límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Direct_NonAgricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Direct_NonAgricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF) y límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Direct_InvoicedBusiness:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Direct_InvoicedBusiness:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF) y límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Direct_Agricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Direct_Agricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF) y límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Direct_Purchases:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Direct_Purchases:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Direct_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Direct_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: estimación directa en alguna actividad (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Direct_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Direct_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF) y límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_NonAgricultural_InvoicedBusiness:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_NonAgricultural_InvoicedBusiness:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF) y límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_NonAgricultural_Agricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_NonAgricultural_Agricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF) y límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_NonAgricultural_Purchases:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_NonAgricultural_Purchases:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_NonAgricultural_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_NonAgricultural_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de rendimientos íntegros no agrícolas (art. 31.1.3.ª b) a´) LIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_NonAgricultural_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_NonAgricultural_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF) y límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_InvoicedBusiness_Agricultural:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_InvoicedBusiness_Agricultural:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF) y límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_InvoicedBusiness_Purchases:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_InvoicedBusiness_Purchases:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_InvoicedBusiness_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_InvoicedBusiness_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 75.000 euros facturados a empresarios (art. 31.1.3.ª b) LIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_InvoicedBusiness_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_InvoicedBusiness_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF) y límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Agricultural_Purchases:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Agricultural_Purchases:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Agricultural_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Agricultural_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 250.000 euros de rendimientos agrícolas, ganaderos y forestales (art. 31.1.3.ª b) b´) LIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Agricultural_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Agricultural_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF) y actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Purchases_Outside:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Purchases_Outside:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: límite de 150.000 euros de compras (art. 31.1.3.ª c) LIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Purchases_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Purchases_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Pareja de exclusiones: actividades fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y art. 32.2.c) RIRPF) y entidad en régimen de atribución con socio no persona física (art. 39.1 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_Objective_Pair_Outside_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Pair_Outside_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Las nueve circunstancias de exclusión concurren a la vez
+
+```catala
+#[test]
+declaration scope Test_Objective_All_Exclusions_Concur:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_All_Exclusions_Concur:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals true
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals true
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Los cuatro umbrales de importe en su valor exacto no excluyen el método
+
+```catala
+#[test]
+declaration scope Test_Objective_Boundary_All_Money_Limits_Exact:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Boundary_All_Money_Limits_Exact:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.00
+  definition result.prior_year_purchases_volume equals $150,000.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = true
+```
+
+# Los cuatro umbrales de importe un céntimo por encima excluyen a la vez
+
+```catala
+#[test]
+declaration scope Test_Objective_Boundary_All_Money_Limits_Above:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Boundary_All_Money_Limits_Above:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.01
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.01
+  definition result.prior_year_agricultural_gross_income equals $250,000.01
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Frontera exacta de 150.000 euros de rendimientos con el límite de compras superado
+
+```catala
+#[test]
+declaration scope Test_Objective_Boundary_NonAgricultural_Exact_With_Purchases_Above:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Boundary_NonAgricultural_Exact_With_Purchases_Above:
+  definition result.prior_year_non_agricultural_gross_income equals $150,000.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $150,000.01
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Frontera exacta de 250.000 euros agrícolas con la actividad fuera del ámbito del Impuesto
+
+```catala
+#[test]
+declaration scope Test_Objective_Boundary_Agricultural_Exact_With_Outside_Scope:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Boundary_Agricultural_Exact_With_Outside_Scope:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $250,000.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals true
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
+# Frontera exacta de 75.000 euros con factura a empresarios y entidad en atribución excluida
+
+```catala
+#[test]
+declaration scope Test_Objective_Boundary_Invoiced_Exact_With_Entity:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Boundary_Invoiced_Exact_With_Entity:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $75,000.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $0.00
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals false
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals true
+  assertion result.objective_estimation_applies = false
+```
+
+# Compras un céntimo por debajo del límite y renuncia expresa al método
+
+```catala
+#[test]
+declaration scope Test_Objective_Boundary_Purchases_Below_With_Waiver:
+  output result scope Business_objective_and_reductions.ObjectiveEstimationLimits
+
+scope Test_Objective_Boundary_Purchases_Below_With_Waiver:
+  definition result.prior_year_non_agricultural_gross_income equals $0.00
+  definition result.prior_year_invoiced_to_business_customers_income equals $0.00
+  definition result.prior_year_agricultural_gross_income equals $0.00
+  definition result.prior_year_purchases_volume equals $149,999.99
+  definition result.determines_any_activity_under_direct_estimation equals false
+  definition result.activities_performed_outside_tax_scope equals false
+  definition result.waives_objective_estimation equals true
+  definition result.waives_or_is_excluded_from_vat_special_regime equals false
+  definition result.attribution_entity_has_non_individual_member equals false
+  assertion result.objective_estimation_applies = false
+```
+
 # Art. 32.1, base de la reducción del 30 % con 300.000 euros de límite: $0.00
 
 ```catala
