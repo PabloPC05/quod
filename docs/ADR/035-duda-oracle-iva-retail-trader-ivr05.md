@@ -1,12 +1,12 @@
-# ADR-032: Duda del Oracle de `W4-IVR-05` — la causa `NotAllMembersAreIndividuals` solo se predica de las entidades en régimen de atribución de rentas
+# ADR-035: Duda del Oracle de `W4-IVR-05` — la causa `NotAllMembersAreIndividuals` solo se predica de las entidades en régimen de atribución de rentas
 
 - **Fecha:** 2026-12-14
 - **Estado:** Aceptado (Planner de la Oleada 4C de IVA regímenes especiales; cierra la duda con `needs_adr` de
   severidad `media` que el Oracle de `W4-IVR-05` escaló en su recongelación posterior al ADR 027)
 - **Ámbito:** LIVA 37/1992 art. 148.uno y art. 149.uno.1.º; RIVA 1624/1992 art. 59.1, párrafos primero y segundo.
   Solo la **semántica** de `IvaRetailTraderExclusionCause` y la precondición del llamador sobre
-  `all_members_are_individuals`: la enumeración, las entradas, las salidas y la huella congeladas de
-  `IvaRetailTraderCondition` quedan como están.
+  `all_members_are_individuals`: la enumeración, las entradas y las salidas de
+  `IvaRetailTraderCondition` se mantienen; se recongelan los comentarios de contrato y sus huellas.
 - **Fuentes:**
   - LIVA (`legalize-es`) fijada en `sources/MANIFEST.json` como `LIVA_37_1992`: `BOE-A-1992-28740`, commit
     `0867881142a53c353d9a33b19995bfa3eec1d349`, SHA-256
@@ -72,9 +72,9 @@ párrafo segundo del RIVA 59.1 y **solo** ese defecto.
    independencia de quiénes sean los socios. El nombre es el congelado y no se renombra; su contrato dice «persona
    no física», no «sociedad anónima».
 2. `all_members_are_individuals` vale `true` cuando el sujeto es una persona física —no tiene socios, de modo que
-   «todos sus socios, herederos, comuneros o partícipes sean personas físicas» se cumple por vacío— y cuando el
-   sujeto está excluido por el párrafo primero, donde el requisito no se predica de nadie y el valor no nombra
-   causa. Solo una entidad en régimen de atribución de rentas puede alimentarlo con `false` (ADR 003 §4.4).
+   «todos sus socios, herederos, comuneros o partícipes sean personas físicas» se cumple por vacío—. Para el
+   sujeto excluido por el párrafo primero, el dato no se exige verdadero ni falso: no interviene al nombrar
+   la causa, porque el requisito no se predica de ese sujeto (ADR 003 §4.4).
 
 ### 5. Decisión: la conjunción de `retail_trader` no se toca y la concurrencia máxima es de cinco (`W4-IVR-05`)
 
@@ -117,7 +117,7 @@ esperado ni la interfaz.
 | `true` | `true` | Persona física, o entidad en atribución con todos sus socios personas físicas | `[]` | `true` |
 | `true` | `false` | Entidad en atribución de rentas con un socio, heredero, comunero o partícipe que no es persona física | `[NotAllMembersAreIndividuals]` | `false` |
 | `false` | `true` | Sociedad mercantil u otro sujeto que no es persona física ni entidad en atribución | `[MerchantCompany]` | `false` |
-| `false` | `false` | Fuera del contrato (solo alcanzable con un llamador que incumple la precondición de §4.2) | `[MerchantCompany]` | `false` |
+| `false` | `false` | Sujeto fuera del párrafo primero: la composición de sus socios no añade causa | `[MerchantCompany]` | `false` |
 
 La cuarta fila es la que distingue las dos lecturas y la que el módulo debe resolver sin depender del valor: por
 eso la causa se publica con la conjunción de §3 y no con el booleano solo.
@@ -162,8 +162,8 @@ que no se deduce del texto no se escribe para que el módulo lo cumpla.
 4. Añade el caso que hoy falta y que el texto sí permite deducir: sociedad mercantil con socios que no son personas
    físicas (`is_individual_or_income_attribution_entity = false`, `all_members_are_individuals = false`, importes a
    $100,000.00) espera `exclusion_causes = [MerchantCompany]` y `retail_trader = false`.
-5. No toques la `catala-metadata`: ni la enumeración ni las entradas cambian, y la huella congelada sigue siendo la
-   del ADR 027 (§14).
+5. Pega la metadata recongelada (§14): solo cambian comentarios de contrato; la enumeración y las entradas
+   mantienen sus declaraciones.
 
 ### 12. Indicaciones al Oracle de `W4-IVR-05`
 
@@ -183,37 +183,34 @@ que no se deduce del texto no se escribe para que el módulo lo cumpla.
 1. Que `exclusion_causes` publica `NotAllMembersAreIndividuals` con la conjunción de §3 y que ninguna lista que
    devuelva el módulo acumula las dos variantes subjetivas.
 2. Que el contrato de `all_members_are_individuals` declara la precondición de §4.2 y que ningún caso del Coder ni
-   del Oracle alimenta `false` con un sujeto que no sea entidad en régimen de atribución de rentas.
+   del Oracle alimenta `false` para una persona física. En sujetos fuera del párrafo primero el valor se ignora.
 3. Que `retail_trader` conserva los seis términos y que la frontera del 80 por ciento —`decimal`, 80 por ciento
    exacto excluido— no se ha movido al tocar la lista.
 
 ### 14. Qué cambia en el fragmento de `W4-IVR-05` y qué no
 
-`docs/wave4_backlog/iva_regimenes.json` recibe **dos `notes`** de `W4-IVR-05` (la de §3 y §4, y la de §6) y no toca
-la `catala_metadata` de ningún ticket:
+Se precisan los comentarios del scope y de all_members_are_individuals, además de las notas del ticket.
+Se conservan todas las declaraciones y se actualiza la unión sobre el fragmento vigente, que ya incluye ADR 033.
 
 | Objeto | Antes | Después |
 | :--- | :--- | :--- |
-| `W4-IVR-05.catala_metadata` | sin cambios | sin cambios |
-| `W4-IVR-05.catala_metadata_sha256` | `ae636c077807d70ecb76117259ca964e2260075e7f7249e287e255c9076687a3` | `ae636c077807d70ecb76117259ca964e2260075e7f7249e287e255c9076687a3` |
-| `planner_freeze.catala_metadata_sha256` (unión de los nueve) | `77ad48ffa26cbe21a63c3a7b2de72801a4945d16a7bd77b0839fa1a024de80b6` | `77ad48ffa26cbe21a63c3a7b2de72801a4945d16a7bd77b0839fa1a024de80b6` |
+| W4-IVR-05 | `ae636c077807d70ecb76117259ca964e2260075e7f7249e287e255c9076687a3` | `e2104d3f6bfbec2f291eb4bd05b089287b40502129573ac3ca60d8d95d9a501b` |
+| Unión de los nueve | `5b4f061f392c8e4580180c2bbc2437a0092acf5a39629351f3a0f8fab36d0679` | `329b09a7f1187fd41023ff3954c29df0cf347490fb5d28fa1d9efed0852881c3` |
 
-**No hay recongelación:** la interfaz congelada no cambia, así que el bloque `catala-metadata` que el Coder ya pegó
-en su módulo sigue siendo válido y los 26 escenarios del Oracle siguen siendo los mismos. Los otros ocho tickets de
-la oleada no se tocan, y `docs/WAVE2_BACKLOG.json` tampoco (se regenera al fusionar, no aquí).
+Los otros ocho tickets mantienen sus datos y sus huellas. No se toca Catala desde el Planner.
 
 ### 15. Consecuencias y riesgo asumido (`W4-IVR-05`)
 
 1. **La duda queda cerrada por el texto**, en la lectura que el Oracle proponía: `NotAllMembersAreIndividuals` es
    una causa de la entidad en régimen de atribución de rentas y no de cualquier sujeto con socios.
 2. **Qué tiene que hacer cada rol:** el Coder tiene un cambio de una línea —la conjunción de §11.1— y un caso nuevo
-   (§11.4), sin metadata nueva ni rehacer sus tests. El Oracle no rehace sus casos y solo cita este ADR al cerrar su
-   duda (§12.3). El Auditor revisa la conjunción y la precondición (§13); no hay diff de contrato que auditar.
+   (§11.4), con metadata actualizada solo en comentarios y sin rehacer sus tests. El Oracle no rehace sus casos y solo cita este ADR al cerrar su
+   duda (§12.3). El Auditor revisa la conjunción y la precondición (§13); se audita la precisión semántica y las nuevas huellas.
 3. **Riesgo asumido.** La exactitud de la causa depende de que el llamador cumpla §4.2: si alimenta `false` para
    una persona física, el módulo publicará una causa que el RIVA no predica de ella. Se prefirió la precondición
    del llamador documentada a partir el booleano `is_individual_or_income_attribution_entity` en dos entradas
-   (ADR 003 §4.4) porque la segunda opción obligaría a rehacer los dos ficheros de tests y la huella congelada de un
-   ticket cuyo resultado legal no cambia. Si una consulta vinculante de la DGT o el Auditor de la tanda muestran que
+   (ADR 003 §4.4) porque para una persona física la condición universal sobre sus socios se cumple por vacío; los dos
+   booleanos existentes expresan el contrato si el llamador respeta esa precondición. Si una consulta vinculante de la DGT o el Auditor de la tanda muestran que
    el booleano mezclado produce ese error en un caso real, se enmienda este ADR y se recongela el ticket.
 
 ### 16. El filtro de apartados de ADR: por qué este ADR cita el `id` del ticket en cada apartado

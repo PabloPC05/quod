@@ -37,23 +37,28 @@
     },
     {
       "article": "RIVA 59.1, párrafo segundo, y LIVA 148.uno",
-      "adr": "032",
+      "adr": "035",
       "summary": "`NotAllMembersAreIndividuals` se publica solo cuando el sujeto es una entidad en régimen de atribución de rentas con algún socio, heredero, comunero o partícipe que no sea persona física: la causa se escribe como conjunción de `is_individual_or_income_attribution_entity` con la falta de miembros personas físicas, porque el párrafo segundo del RIVA 59.1 predica el requisito de «las entidades en régimen de atribución de rentas a que se refiere el párrafo anterior» y no de cualquier sujeto con socios. `MerchantCompany` cubre la exclusión del párrafo primero con independencia de quiénes sean los socios, y en ese sujeto el valor de `all_members_are_individuals` no nombra causa. El caso que acumulaba las dos causas subjetivas se queda retirado: la concurrencia máxima es de cinco."
     },
     {
       "article": "RIVA 59.1, párrafo segundo",
-      "adr": "032",
-      "summary": "Precondición del llamador sobre `all_members_are_individuals`: vale `true` para una persona física —no tiene socios, de modo que «todos sus socios, herederos, comuneros o partícipes sean personas físicas» se cumple por vacío— y para todo sujeto excluido por el párrafo primero; solo una entidad en régimen de atribución de rentas puede traer `false` (ADR 003 §4.4). No se parte el booleano en dos entradas porque el resultado legal no cambia y habría que rehacer los dos ficheros de tests."
+      "adr": "035",
+      "summary": "Para una persona física, all_members_are_individuals debe ser true por ausencia de socios. En sujetos fuera del párrafo primero el valor no interviene en la causa; con la conjunción de los dos hechos no se acumulan las dos causas subjetivas (ADR 035)."
     },
     {
       "article": "149.uno.1.º, párrafo segundo",
-      "adr": "032",
+      "adr": "035",
       "summary": "El corte por producto es contrato del `scope` y no solo de la entrada: el `scope` describe un conjunto homogéneo de productos, el llamador responde `goods_have_been_manufactured_elaborated_or_transformed` por ese conjunto y un comerciante mixto se modela con dos invocaciones. Queda escrito en las `notes` del ticket."
     },
     {
       "article": "RIVA 59.1, párrafo segundo",
-      "adr": "032",
-      "summary": "La interfaz congelada no cambia: `W4-IVR-05.catala_metadata` y su huella siguen siendo las del ADR 027 (`ae636c07…`) y la unión de los nueve tampoco se mueve (`77ad48ff…`), de modo que no hay recongelación y el Coder solo ajusta la conjunción de la causa y añade el caso de la sociedad mercantil con socios no personas físicas."
+      "adr": "035",
+      "summary": "Las declaraciones se conservan; se recongelan los comentarios de contrato del ticket con la conjunción y las precondiciones explícitas. Se recalculan su huella y la unión de los nueve sobre el fragmento vigente; ADR 035 §14 registra ambas."
+    },
+    {
+      "article": "RIVA 59.1, párrafo segundo",
+      "adr": "035",
+      "summary": "Recongelación de comentarios con la conjunción que limita la causa a la entidad en atribución. all_members_are_individuals debe ser true para personas físicas; fuera del ámbito subjetivo se ignora al determinar la causa."
     }
   ],
   "open_doubts": [],
