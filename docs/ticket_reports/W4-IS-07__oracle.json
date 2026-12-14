@@ -1,0 +1,166 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "oracle",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "10.1",
+      "summary": "La base imponible es la renta del período menos la compensación de bases negativas: accounting_result + Σ adjustment_amount − prior_period_loss_offset, y se conserva negativa sin acotar en $0, porque el suelo del ADR 003 §4.1 alcanza a las deducciones en cuota y no a una base (el art. 26.1 habla de «bases imponibles negativas»).",
+      "adr": "003"
+    },
+    {
+      "article": "10.3",
+      "summary": "Cada corrección entra como una entrada de tax_adjustments con el signo del precepto que la produce (positiva si aumenta la base, negativa si la disminuye) y el módulo solo las suma; se prueban las tres formas de la lista (vacía, de un elemento, de varios con los dos signos).",
+      "adr": null
+    },
+    {
+      "article": "10.1 y 26.1",
+      "summary": "La compensación entra ya calculada por LisLossOffset (W4-IS-05) y aquí solo se resta; la frontera aseverada es compensación igual a la renta previa (base $0.00) y un céntimo por debajo ($0.01), porque un importe mayor es dato fuera de dominio del llamador (la compensación se hace «con las rentas positivas»).",
+      "adr": "025"
+    },
+    {
+      "article": "11.4",
+      "summary": "«Superior al año» se modela como last_or_only_instalment_due_date > Date.add_round_down of accrual_date, 1 year: el vencimiento en el aniversario exacto no abre el criterio de cobro y un día más sí; el aniversario de |2024-02-29| es |2025-02-28| y el de |2026-01-31| es |2027-01-31|.",
+      "adr": "003"
+    },
+    {
+      "article": "11.4",
+      "summary": "La parte imputable se compone en decimal (cobros exigibles ÷ contraprestación total) y se aplica una sola vez a la renta, de modo que con la contraprestación como única magnitud de renta coincide con la suma de los cobros exigibles; con criterio de devengo o sin operación a plazos, imputable_income es la contraprestación entera.",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafo cuarto",
+      "summary": "El deterioro de los créditos no es deducible en la parte no integrada: deductible_impairment_loss es el deterioro menos income_not_yet_integrated, con la frontera en $0.00 (todo no integrado) y $0.01 (un céntimo deducible).",
+      "adr": null
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Sin imputación contable no hay gasto deducible, salvo la excepción de los elementos patrimoniales amortizables libremente o de forma acelerada: deductible_expense es el gasto entero con su signo si se cumple cualquiera de los dos hechos y $0.00 si no se cumple ninguno; las cuatro combinaciones de los dos booleanos quedan probadas.",
+      "adr": null
+    },
+    {
+      "article": "11.5 y 11.6",
+      "summary": "La reversión de un gasto no deducible no se integra ($0.00) y la de un deterioro deducible se integra por su importe en el período en que se produce; el hecho lo califica el llamador en reversal_of_non_deductible_expense.",
+      "adr": null
+    },
+    {
+      "article": "11.1",
+      "summary": "Los ingresos y gastos se imputan al devengo con independencia de la fecha de pago o cobro: una remuneración atrasada contabilizada es deducible y una no contabilizada no lo es, que es lo único que la interfaz puede expresar del art. 11.3.1.º para las remuneraciones atrasadas.",
+      "adr": null
+    },
+    {
+      "article": "28",
+      "summary": "El devengo entra por accrual_date ya determinado por el llamador: el art. 28 tiene un solo párrafo («El impuesto se devengará el último día del período impositivo»), no existe un art. 28.2 y la LIS fijada no contiene regla general de justificación del gasto (ADR 011 §3).",
+      "adr": "011"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.4",
+      "summary": "La única magnitud de renta de la interfaz congelada es total_consideration, de modo que el reparto por cobros se aplica a la contraprestación; si la renta fiscal de la operación fuese un margen y no el precio, haría falta una entrada de renta propia. Las aserciones de la sección 7 valen para el contrato congelado y no para una renta distinta del precio.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.4, párrafo tercero",
+      "summary": "El endoso, descuento o cobro anticipado de los importes aplazados no es expresable: la interfaz recibe una lista de importes cobrados sin fecha por cobro ni hecho de endoso o descuento, así que la aceleración de la renta pendiente de imputación no se puede aseverar. Casos afectados: ninguno de los aseverados, que usan solo cobros exigibles del período.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.4 y 3.e.4 del ADR 003",
+      "summary": "collected_share está congelado como decimal y el ADR 003 §3.e.4 pide optional con Absent cuando el denominador puede ser cero. La duda no necesita ADR nuevo: el ADR 023 §6 ya fijó, para el art. 14.9, que esa regla protege el tipo que el scope publica como afirmación sobre el gravamen, que aquí la proporción es internal y que la salida es un importe —que sin denominador vale $0.00— y no un tipo; con total_consideration en $0.00 converge además la aritmética, porque la renta entera es cero. Al módulo solo se le exige blindar el divisor y no abortar (caso Deferred_Zero_Consideration).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "El supuesto del gasto contabilizado en un período posterior al del devengo, con la condición «siempre que de ello no se derive una tributación inferior», no es expresable: la interfaz recibe un booleano del registro en el período y no el desfase entre devengo y registro, y la comparación de tributaciones exige la cuota de dos escenarios. Es el límite de las remuneraciones atrasadas: se prueban las dos polaridades del párrafo primero y no se asevera este supuesto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "28",
+      "summary": "La fecha del devengo y la prueba del gasto son hechos del llamador: el art. 28 no tiene apartados ni contiene regla de justificación (ADR 011 §3) y el art. 106.4 LGT no está fijado en sources/. No se prueba ninguna regla de justificación y no se declara validado nada por esta vía.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.6",
+      "summary": "La segunda regla del art. 11.6 —pérdidas derivadas de la transmisión de elementos patrimoniales que hubieren sido nuevamente adquiridos— no tiene entrada en imputable_reversal_income, que modela la reversión de un deterioro o corrección de valor. Queda fuera del alcance de la interfaz congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "El signo de un gasto negativo en deductible_expense se asevera por el ADR 003 §4.1 y el ADR 023 §2 (un gasto y un componente de la base conservan su signo), no por una cláusula del art. 11.3.1.º, que no contiene ninguna de no negatividad. Si el módulo acota en $0.00, el hallazgo se escala: la lectura del oracle es la conservación del signo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "source_lines del ticket",
+      "summary": "Los rangos source_lines del ticket para el art. 11.4 y para los apartados 11.5 y 11.6 van dos líneas por delante del fichero fijado (el art. 11.4 empieza en la línea 414, no en la 418, y el 11.5 y el 11.6 están en la 422 y la 424). Las citas del test se han comprobado con grep -n sobre sources/lis_27_2014/2026/BOE-A-2014-12328.md; no cambia ningún caso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "deferral_applies se publica como «procede el criterio de cobro del art. 11.4», de modo que es false cuando la entidad decide aplicar el criterio del devengo aunque la operación cumpla el plazo del párrafo segundo. La lectura alternativa —publicar la calificación de la operación y dejar el cambio solo en imputable_income— daría true en ese caso: el texto no nombra la salida y la interfaz congelada no la define. Se asevera la lectura que da sentido al nombre y al párrafo primero, que exceptúa el criterio de cobro. Con collected_instalments vacía o la contraprestación en $0.00 el párrafo segundo tampoco decide la calificación —la exigibilidad se mide sobre el calendario contractual, que sí llega por last_or_only_instalment_due_date, y el apartado no la condiciona al importe ni a que ya haya vencido algo—, y el fichero asevera true en esos dos supuestos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "El campo se llama collected_instalments y el art. 11.4 imputa la renta «a medida que sean exigibles los correspondientes cobros»: si el módulo lo leyese como caja efectivamente recibida, un plazo vencido e impagado al cierre no se integraría, contra el texto. La interfaz no distingue «exigible e impagado» de «aún no vencido», de modo que los casos de operación a plazos solo son válidos bajo la lectura «exigible» —la del precepto— y el supuesto del plazo vencido e impagado no se asevera.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.9
+    },
+    {
+      "command": "catala typecheck -I <core> -I <lis/2026> del test del oracle contra un esqueleto propio en un directorio temporal (mktemp -d) con la catala-metadata congelada del ticket: valida la sintaxis, los literales y las listas, no los esperados",
+      "status": "ok",
+      "duration_seconds": 26.0
+    },
+    {
+      "command": "clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/lis/tests/test_lis_taxable_base_oracle.catala_en.md (no computa: el módulo es el esqueleto sin reglas. Ejecutado una vez: 41 de 41 escenarios abortan con «no applicable rule to define this variable in this situation» en src/lis/2026/lis_taxable_base.catala_en.md:56 y salida 1, sin llegar a comparar ningún esperado. Se repetirá en el cruce ciego con la rama del Coder)",
+      "status": "skipped",
+      "duration_seconds": 41.0
+    },
+    {
+      "command": "clerk test --backend ocaml, python y c del fichero del oracle (no ejecutados: el módulo es un esqueleto y los tres backends abortan en la primera aserción; la puerta del fichero es la del cruce ciego)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": 150.0
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 1.5
+    }
+  ]
+}
