@@ -15,7 +15,7 @@
   "decisions": [
     {
       "article": "15, letras a), b), c), d), e) sin excepciones, f), k), m) y n)",
-      "summary": "Doce escenarios, uno por constructor de la enumeración congelada que no abre excepción (la letra j) está derogada), con un único gasto y todos los hechos a false: deducible $0.00 y no deducible el importe íntegro. Cálculo a mano: 10.000,00 (a), 25.000,00 (b), 1.500,00 (c), 750,00 (d), 2.000,00 (e sin hechos), 3.300,00 (f), 4.400,00 (g sin prueba), 5.500,00 (h sin acreditación), 6.600,00 (k), 7.700,00 (l sin incremento previo), 8.800,00 (m) y 9.900,00 (n). El deducible se queda en el suelo $0.00 de cada sumando.",
+      "summary": "Doce escenarios, uno por constructor de la enumeración congelada que no abre excepción (la letra j) está derogada y la letra i) no está en la enumeración: se modela en `LisSeverancePaymentDeduction`, ADR 028 §7.1), con un único gasto y todos los hechos a false: deducible $0.00 y no deducible el importe íntegro. Cálculo a mano: 10.000,00 (a), 25.000,00 (b), 1.500,00 (c), 750,00 (d), 2.000,00 (e sin hechos), 3.300,00 (f), 4.400,00 (g sin prueba), 5.500,00 (h sin acreditación), 6.600,00 (k), 7.700,00 (l sin incremento previo), 8.800,00 (m) y 9.900,00 (n). El deducible se queda en el suelo $0.00 de cada sumando.",
       "adr": "003"
     },
     {
@@ -55,13 +55,13 @@
     },
     {
       "article": "15.l)",
-      "summary": "La disminución de valor razonable es no deducible salvo incremento previo integrado en la base: con `prior_increase_in_taxable_base` a $0.00, una disminución de $5.000,00 deja $0.00 y $5,000.00; con incremento previo de $5.000,00 (mismo importe) deja $5,000.00 y $0.00; con $7.500,00 (superior) deja $5,000.00 y $0.00.",
-      "adr": null
+      "summary": "La disminución de valor razonable es no deducible salvo incremento previo integrado en la base, y con la lectura del arbitraje (ADR 028 §7.2) la disminución es deducible **hasta** el importe integrado: con `prior_increase_in_taxable_base` a $0.00, una disminución de $5.000,00 deja $0.00 y $5,000.00; con incremento previo de $5.000,00 (mismo importe) deja $5,000.00 y $0.00; con $7.500,00 (superior) deja $5,000.00 y $0.00; con $0,01 (frontera de $0) sobre $5.000,00 deja $0.01 y 5.000,00 - 0,01 = $4,999.99; y con $200,00 integrados sobre $500,00 de disminución deja $200.00 y 500,00 - 200,00 = $300.00, que es la frontera del importe integrado. Cinco escenarios, todos asertados.",
+      "adr": "028"
     },
     {
       "article": "15.i), en LisSeverancePaymentDeduction",
-      "summary": "El umbral es «para cada perceptor» el mayor de 1 millón de euros y del importe obligatorio del Estatuto. Con importe del Estatuto de $500,000.00 (umbral $1,000,000.00): indemnización $999,999.99 -> deducible $999,999.99 y $0.00; $1,000,000.00 -> $1,000,000.00 y $0.00; $1,000,000.01 -> $1,000,000.00 y $0.01; $2,500,000.00 -> $1,000,000.00 y $1,500,000.00. Con importe del Estatuto de $999,999.99 (no supera el millón, umbral $1,000,000.00) y $2,000,000.00 -> $1,000,000.00 y $1,000,000.00. Con Estatuto de $1,000,000.00 y pago de $1,500,000.00 -> $1,000,000.00 y $500,000.00. Con Estatuto de $1,000,000.01 (umbral del Estatuto) y pago de $1,500,000.00 -> $1,000,000.01 y $499,999.99. Con Estatuto de $1,500,000.00 y pago de $1,200,000.00 -> $1,200,000.00 y $0.00; y con $1,500,000.01 -> $1,500,000.00 y $0.01. Con Estatuto de $0,00 el umbral es el millón y un pago de $500,000.00 deja $500,000.00 y $0.00. Ocho escenarios, con la frontera del millón probada por los dos lados del máximo.",
-      "adr": "003"
+      "summary": "El umbral es «para cada perceptor» el mayor de 1 millón de euros y del importe obligatorio del Estatuto. Con importe del Estatuto de $500,000.00 (umbral $1,000,000.00): indemnización $999,999.99 -> deducible $999,999.99 y $0.00; $1,000,000.00 -> $1,000,000.00 y $0.00; $1,000,000.01 -> $1,000,000.00 y $0.01; $2,500,000.00 -> $1,000,000.00 y $1,500,000.00. Con importe del Estatuto de $999,999.99 (no supera el millón, umbral $1,000,000.00) y $2,000,000.00 -> $1,000,000.00 y $1,000,000.00. Con Estatuto de $1,000,000.00 y pago de $1,500,000.00 -> $1,000,000.00 y $500,000.00. Con Estatuto de $1,000,000.01 (umbral del Estatuto) y pago de $1,500,000.00 -> $1,000,000.01 y $499,999.99. Con Estatuto de $1,500,000.00 y pago de $1,200,000.00 -> $1,200,000.00 y $0.00; y con $1,500,000.01 -> $1,500,000.00 y $0.01. Con Estatuto de $0,00 el umbral es el millón y un pago de $500,000.00 deja $500,000.00 y $0.00. Los dos cálculos a mano del arbitraje se prueban literalmente (ADR 028 §7.1): indemnización de $250,00 con el Estatuto en $33.000,00 -> umbral $1,000,000.00, deducible $250.00 y no deducible $0.00; indemnización de $1.400.000,00 con el Estatuto en $33.000,00 -> deducible $1,000,000.00 y no deducible 1.400.000,00 - 1.000.000,00 = $400,000.00. Diez escenarios, con la frontera del millón probada por los dos lados del máximo.",
+      "adr": "028"
     },
     {
       "article": "15.i), límite por perceptor",
@@ -87,24 +87,17 @@
       "article": "15 (intermedios no asertables)",
       "summary": "Los cuatro `internal` de la spec congelada (`customer_entertainment_limit`, `customer_entertainment_deductible_amount`, `deductible_amount_by_item` y `deductible_threshold_per_recipient`) no son salidas declaradas y un test de Catala no puede asertarlos ni definirlos: el límite del 1 por ciento, el del millón y el del Estatuto se prueban por la salida, con el producto o el máximo escrito al lado de cada aserción.",
       "adr": "003"
+    },
+    {
+      "article": "15.i) y 15.l), arbitraje ADR 028",
+      "summary": "La spec congelada pasa a la huella f936598d7af2e7cf15611dca89021ebcf9b2f98f1c73c232b9e8759b2ab36968: (i) `SeverancePayments` sale del enumerado y la letra i) queda solo en `LisSeverancePaymentDeduction`, de modo que `LisNonDeductibleExpenses` no la recibe y el importe no se resta dos veces al encadenar los dos scopes; (ii) `prior_increase_in_taxable_base` se documenta como deducción hasta el importe integrado. La enumeración queda en doce constructores (letras a) a n) sin la j), derogada, y sin la i)) y el límite del 1 por ciento no se toca (ADR 028 §7.3). Las dos dudas abiertas de la entrega anterior quedan cerradas.",
+      "adr": "028"
     }
   ],
   "open_doubts": [
     {
-      "article": "15.i) dentro de LisNonDeductibleExpenses",
-      "summary": "La spec congelada incluye `SeverancePayments` en la enumeración de gastos no deducibles, pero el límite «para cada perceptor» de la letra i) necesita el importe obligatorio del Estatuto, que no es entrada de `LisNonDeductibleExpenses`, y la spec no dice si la clase llega ya deducible (el límite se aplicaría solo en `LisSeverancePaymentDeduction`) o ya no deducible (y entonces el importe se restaría dos veces al cruzar los dos scopes). El Oracle deja el ítem montado sin aserción y aserta el resto de clases. Falta que el Planner fije la lectura.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "15.e), párrafos 2 y 3",
       "summary": "Cuando `is_customer_or_supplier_entertainment` y `is_correlated_with_income` son true a la vez, el párrafo 2 saca la atención de la letra e) (deducible entera) y el párrafo 3 se la devuelve con el límite del 1 por ciento: el texto legal no fija precedencia y la spec congelada tampoco. El Oracle deja el caso montado sin aserción; la diferencia entre las dos lecturas es el importe que excede el límite.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "15.l)",
-      "summary": "«un incremento de valor correspondiente a valores homogéneos del mismo importe» admite dos lecturas: la excepción exige que el incremento previo sea exactamente igual a la disminución, o bien cubre la disminución hasta el importe integrado. La spec congela un único `prior_increase_in_taxable_base content money` por ítem y no fija la regla. El Oracle aserta el incremento nulo ($0,00 de $5.000,00: no deducible) y el incremento igual o superior ($5.000,00 y $7.500,00: deducible entero, que es la lectura «hasta lo integrado») y deja sin aserción el caso en que el incremento previo es menor que la disminución (incremento de $0,01 sobre una disminución de $5.000,00), que es donde las dos lecturas dan resultados distintos y donde la exacta aun sería defendible.",
       "severity": "media",
       "needs_adr": false
     },
@@ -122,12 +115,12 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role oracle",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role oracle",
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
     }
