@@ -186,7 +186,8 @@ si el método de estimación objetiva puede aplicarse. La regla general es que s
 31.1.1.ª LIRPF). Nueve circunstancias lo impiden: la renuncia (art. 33 RIRPF), la renuncia o
 exclusión del régimen especial del IVA o del IGIC (art. 36 RIRPF), la incompatibilidad con la
 estimación directa (art. 31.1.3.ª a) LIRPF y art. 35 RIRPF), los tres límites de volumen de
-rendimientos íntegros (150.000, 75.000 y 250.000 euros), el límite de compras (150.000 euros),
+rendimientos íntegros (250.000, 125.000 y 250.000 euros en el ejercicio 2026, disposición
+transitoria trigésimo segunda), el límite de compras (250.000 euros en el mismo ejercicio),
 las actividades desarrolladas fuera del ámbito del Impuesto (art. 31.1.3.ª d) LIRPF y
 art. 32.2.c) RIRPF) y la entidad en régimen de atribución con algún socio que no sea persona
 física (art. 39.1 RIRPF).
@@ -210,15 +211,13 @@ ministerial no tiene importe en `sources/` y no se inventa. Por la misma razón 
 el plazo de renuncia del art. 33.1 RIRPF, que además depende de normas con efectos
 anuales distintas de la redacción fijada.
 
-Discrepancia legal detectada y **no** corregida en este módulo, porque cambia importes y
-exige ADR propio: el cuerpo del art. 31.1.3.ª b) a´) y c) LIRPF fija 150.000, 75.000 y
-150.000 euros, pero la disposición transitoria trigésima segunda de la misma Ley, en la
-redacción fijada, mantiene para los ejercicios 2016 a 2027 —modificada con efectos 1 de
-enero de 2026 por el art. 2.3 del Real Decreto-ley 43/2026— las tres magnitudes en 250.000,
-125.000 y 250.000 euros. Los cuatro límites de importe que aplica este *scope* son, por
-tanto, los del cuerpo del artículo y no los de la disposición transitoria vigente en el
-ejercicio modelado. No se tocan los umbrales ni las fronteras del ticket sin esa decisión;
-la comprobación queda aquí con el texto fijado:
+**Los importes de los cuatro límites no son los del cuerpo del art. 31.** El cuerpo de la
+letra b) a´) fija 150.000 euros, el párrafo segundo de la letra b) fija 75.000 y la letra c)
+fija 150.000, pero la disposición transitoria trigésimo segunda de la misma Ley, en la
+redacción fijada en `sources/MANIFEST.json`, desplaza esas tres magnitudes para el intervalo
+de ejercicios que incluye el que modela este módulo (`src/lirpf/2026/`, ejercicio 2026), con
+la última modificación introducida con efectos desde el 1 de enero de 2026 por el art. 2.3
+del Real Decreto-ley 43/2026. El texto literal de la disposición, que es el que aplica:
 
 ###### Disposición transitoria trigésimo segunda. Límites para la aplicación del método de estimación objetiva en los ejercicios 2016 a 2027.
 
@@ -226,12 +225,38 @@ Para los ejercicios 2016 a 2027, ambos inclusive, las magnitudes de 150.000 y 75
 
 Asimismo, para dichos ejercicios, la magnitud de 150.000 euros a que se refiere la letra c) de la norma 3.ª del apartado 1 del artículo 31 de esta Ley, queda fijada en 250.000 euros.
 
-La segunda discrepancia detectada tampoco se corrige aquí: el art. 34.1, párrafo segundo,
-RIRPF dice que la exclusión «producirá efectos desde el inicio del año inmediato posterior a
-aquel en que se produzca dicha circunstancia», mientras que el *scope* responde con las
-circunstancias concurrentes en el propio ejercicio. Modelar el diferimiento exige que el
-llamador aporte la causa del año anterior y una decisión de ADR sobre el año de efectos; hoy
-el *scope* contesta a «¿puede aplicarse el método con estos hechos?», no a «¿desde cuándo?».
+De ahí salen los cuatro umbrales que aplica el *scope* para el ejercicio 2026: 250.000 euros
+de rendimientos íntegros no agrícolas, 125.000 euros de operaciones con factura a empresarios
+o profesionales, 250.000 euros de rendimientos agrícolas, ganaderos y forestales y 250.000
+euros de compras. La letra b´) no está desplazada por la disposición transitoria y conserva
+su cifra de 250.000 euros; coincide en valor con las otras dos, pero es un motivo distinto y
+tiene su propio `label` y su propio símbolo interno. La lectura está decidida en
+`docs/ADR/037-duda-oracle-limites-transitorios-w1-07.md`, que también deja constancia de que
+ni el art. 31 ni esta disposición cambian con efectos 1 de enero de 2027: la instantánea
+`pre2027` del `MANIFEST` los reproduce igual, así que la cuantía no depende de la instantánea.
+
+La Orden ministerial de desarrollo del método no se usa: el art. 32.1 RIRPF y la primera parte
+del art. 34.1 RIRPF remiten el ámbito de aplicación y el límite de exclusión a la Orden
+ministerial que desarrolle el método, y esa Orden no está entre las fuentes fijadas de
+`sources/` (`AGENTS.md` §4). Por eso el *scope* no decide qué actividades están incluidas ni
+inventa el importe que la Orden pudiera fijar: recibe los hechos y aplica las magnitudes de la
+ley. Tampoco se modela el plazo de renuncia del art. 33.1 RIRPF, que depende de normas con
+efectos anuales distintas de la redacción fijada.
+
+**Contrato del año de efectos (art. 34.1, párrafo segundo, RIRPF).** La exclusión «producirá
+efectos desde el inicio del año inmediato posterior a aquel en que se produzca dicha
+circunstancia», y el art. 31.1.3.ª b) ya mide los límites sobre «el volumen de rendimientos
+íntegros en el año inmediato anterior». El contrato del *scope* es coherente con las dos
+frases y no las duplica: el llamador aporta los volúmenes del **año anterior** y los hechos
+del año anterior, y la salida responde por el **ejercicio modelado**. El diferimiento no es
+una segunda prórroga que haya que añadir aquí, y el *scope* no guarda memoria de ejercicios:
+para el año siguiente el llamador vuelve a aportar los volúmenes del año anterior, que son
+los del ejercicio que acaba de cerrar. La renuncia (`waives_objective_estimation`) entra como
+hecho declarado por el contribuyente, no se confunde con una causa de exclusión y el *scope*
+no decide su validez ni su efecto mínimo de tres años (art. 33.3 RIRPF, art. 31.1.5.ª LIRPF).
+Modelar esa memoria, o elegir el año de efectos desde dentro del módulo, exigiría una entrada
+de ejercicio y un estado del ejercicio anterior —una interfaz nueva— y su ADR; no se
+improvisa aquí un cambio de año, y la duda queda escalada con esa condición.
 
 ```catala-metadata
 declaration scope ObjectiveEstimationLimits:
@@ -281,22 +306,26 @@ scope ObjectiveEstimationLimits:
     determines_any_activity_under_direct_estimation
 
   # «supere»: la comparación de los cuatro límites de importe es estricta, así que en el umbral
-  # exacto el motivo no concurre.
+  # exacto el motivo no concurre. Las cuantías son las de la disposición transitoria trigésimo
+  # segunda de la LIRPF para el ejercicio 2026 (250.000, 125.000 y 250.000 euros), no las del
+  # cuerpo del art. 31.1.3.ª; ver el contrato de arriba y el ADR 037.
   label art_31_1_3_b_non_agricultural_income_limit
   definition art_31_1_3_b_non_agricultural_income_limit_exclusion equals
-    prior_year_non_agricultural_gross_income > $150,000.00
+    prior_year_non_agricultural_gross_income > $250,000.00
 
   label art_31_1_3_b_invoiced_to_business_customers_limit
   definition art_31_1_3_b_invoiced_to_business_customers_limit_exclusion equals
-    prior_year_invoiced_to_business_customers_income > $75,000.00
+    prior_year_invoiced_to_business_customers_income > $125,000.00
 
   label art_31_1_3_b_agricultural_income_limit
   definition art_31_1_3_b_agricultural_income_limit_exclusion equals
     prior_year_agricultural_gross_income > $250,000.00
 
+  # Disposición transitoria 32.ª: la letra c) del cuerpo dice 150.000 euros y queda fijada en
+  # 250.000 para el ejercicio 2026.
   label art_31_1_3_c_purchases_limit
   definition art_31_1_3_c_purchases_limit_exclusion equals
-    prior_year_purchases_volume > $150,000.00
+    prior_year_purchases_volume > $250,000.00
 
   label art_31_1_3_d_activities_outside_tax_scope
   definition art_31_1_3_d_activities_outside_tax_scope_exclusion equals
