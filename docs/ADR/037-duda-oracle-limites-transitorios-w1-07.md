@@ -188,7 +188,9 @@ de configuración compartida:
 El cierre `docs/ticket_reports/W1-07__oracle.json` se ha preparado y **no** se ha dejado en la rama:
 `collect_reports.py --strict` —y `check_repo.py`, que lo ejecuta— rechaza un cierre con
 comprobaciones en estado `fail` o con una duda de severidad `alta`, y la ejecución ciega de esta
-base tiene 551 escenarios en rojo sobre 578 por las dos causas de §6 y del test §9.1. El contenido
+base tiene 551 escenarios en rojo sobre 578 por las dos causas que detalla el propio test en su
+§9.1 —una de ellas, la de los límites de este ADR, y la otra el conflicto de consecuencias cuando
+concurren dos o más causas—. El contenido
 del cierre va en el cuerpo de la PR y lo deposita quien lo cierre con la base corregida; depositar
 un cierre en rojo habría puesto la puerta del repo en rojo para todas las ramas a cambio de nada.
 
