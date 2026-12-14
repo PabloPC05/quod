@@ -527,12 +527,18 @@ c) Las pérdidas por deterioro de los valores representativos de deuda.
    sea deducible: el transcurso de los seis meses, el concurso del deudor, el procesamiento por
    alzamiento de bienes y la reclamación judicial o el litigio.
 2. **Los seis meses se cuentan desde el vencimiento con el criterio del art. 5.1 del Código Civil.**
-   «Que haya transcurrido el plazo de 6 meses desde el vencimiento de la obligación» se resuelve con
-   `Date.add_round_down of due_date, 6 month`, que lleva el vencimiento al último día del mes cuando
-   el día equivalente no existe (31 de agosto más seis meses), y la fecha de devengo que entrega el
-   llamador es la que decide si el plazo ha transcurrido (ADR 001 y ADR 003 divergencia D-2).
-   Transcurrido es `accrual_date >= vencimiento + 6 meses`: el día del vencimiento del plazo ya está
-   dentro del supuesto.
+   «Que haya transcurrido el plazo de 6 meses desde el vencimiento de la obligación»
+   (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:580`) es un plazo de meses, así que se computa «de
+   fecha a fecha» y vence el día del sexto mes equivalente o, si no existe, el último del mes
+   (`sources/aux/2026/BOE-A-1889-4763.md:128`, art. 5.1 CC): `Date.add_round_down of due_date, 6
+   month`, que lleva el vencimiento al último día del mes cuando el día equivalente no existe (31 de
+   agosto más seis meses). «Haya transcurrido» exige que el día de vencimiento haya quedado atrás, de
+   modo que la condición es `accrual_date > vencimiento + 6 meses` (ADR 011 §11, con el mismo
+   operador estricto que ADR 003 §2.1 fija para «el período transcurrido entre F y G sea superior al
+   año»): el día del aniversario es el último día del plazo y se cuenta entero, no transcurrido. Es
+   el criterio ya fusionado para el plazo de seis meses del art. 27.2.a) LGT
+   (`src/lgt/2026/lgt_late_filing_surcharge.catala_en.md:269`, ADR 018 §9). La fecha de devengo la
+   entrega el llamador y es la que decide si el plazo ha transcurrido (ADR 003 §2.4).
 3. **Las tres exclusiones del art. 13.1 son las de los ordinales 1.º a 3.º del párrafo final.** La
    pérdida no es deducible si el crédito lo adeuda una entidad de derecho público —«excepto que sean
    objeto de un procedimiento arbitral o judicial que verse sobre su existencia o cuantía»—, si lo
@@ -579,9 +585,11 @@ c) Las pérdidas por deterioro de los valores representativos de deuda.
 scope LisCreditImpairmentDeduction:
   # Art. 13.1.a): «Que haya transcurrido el plazo de 6 meses desde el vencimiento de la obligación».
   # El vencimiento se lleva seis meses con `Date.add_round_down`, que recorta al último día del mes
-  # cuando el día equivalente no existe (notas 1 y 2 y ADR 001).
+  # cuando el día equivalente no existe, y «haya transcurrido» es el operador estricto: el día del
+  # aniversario es el último día del plazo y se cuenta entero (nota 2, ADR 003 §2.1 y §2.2 y ADR 011
+  # §11).
   definition six_month_period_elapsed equals
-    accrual_date >= (Date.add_round_down of due_date, 6 month)
+    accrual_date > (Date.add_round_down of due_date, 6 month)
 
   # Art. 13.1: «cuando en el momento del devengo del Impuesto concurra alguna de las siguientes
   # circunstancias», letras a) a d) (notas 1 y 2).

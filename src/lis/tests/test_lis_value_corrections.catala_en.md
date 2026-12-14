@@ -504,9 +504,11 @@ scope Test_LisValueCorrections_FreeDepreciation_NegativeInvestment:
 ## 6. `LisCreditImpairmentDeduction` — art. 13.1
 
 Frontera de los seis meses del art. 13.1.a) con un vencimiento de fin de mes (`|2026-01-31|`): el
-plazo vence el `|2026-07-31|`, de modo que el devengo del día anterior no abre la deducción y el del
-día del vencimiento sí. El vencimiento del `|2026-08-31|` no tiene día equivalente en febrero y el
-plazo se recorta al `|2027-02-28|`.
+plazo vence el `|2026-07-31|` y ese día se cuenta entero, así que ni el devengo del día anterior ni el
+del propio día del vencimiento abren la deducción: «haya transcurrido» exige el día siguiente
+(`|2026-08-01|`), con el operador estricto de ADR 011 §11 y ADR 003 §2.1. El vencimiento del
+`|2026-08-31|` no tiene día equivalente en febrero y el plazo se recorta al `|2027-02-28|` (ADR 003
+§2.2), que tampoco ha transcurrido ese mismo día.
 
 ```catala
 #[test]
@@ -546,8 +548,10 @@ scope Test_LisValueCorrections_CreditImpairment_SixMonthsExact:
   definition result.credit_owed_by_related_party equals false
   definition result.related_party_liquidation_phase_opened equals false
   definition result.global_estimate_of_insolvency_risk equals false
-  assertion result.deductible_impairment_loss = $1,000.00
-  assertion result.non_deductible_impairment_loss = $0.00
+  # El día del aniversario es el último día del plazo de seis meses y se cuenta entero: la
+  # deducción no nace hasta el día siguiente (ADR 011 §11).
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $1,000.00
 ```
 
 ```catala
@@ -588,8 +592,10 @@ scope Test_LisValueCorrections_CreditImpairment_MonthEndClamp:
   definition result.credit_owed_by_related_party equals false
   definition result.related_party_liquidation_phase_opened equals false
   definition result.global_estimate_of_insolvency_risk equals false
-  assertion result.deductible_impairment_loss = $1,000.00
-  assertion result.non_deductible_impairment_loss = $0.00
+  # El plazo recortado al último día de febrero vence ese día y no ha transcurrido hasta el
+  # siguiente (art. 5.1 CC, último inciso; ADR 003 §2.2 y ADR 011 §11).
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $1,000.00
 ```
 
 ```catala
@@ -689,7 +695,7 @@ declaration scope Test_LisValueCorrections_CreditImpairment_PublicLawEntity:
 scope Test_LisValueCorrections_CreditImpairment_PublicLawEntity:
   definition result.impairment_loss_amount equals $1,000.00
   definition result.due_date equals |2026-01-31|
-  definition result.accrual_date equals |2026-07-31|
+  definition result.accrual_date equals |2026-08-01|
   definition result.debtor_declared_in_insolvency_proceedings equals false
   definition result.debtor_prosecuted_for_asset_concealment equals false
   definition result.obligations_claimed_judicially_or_in_litigation equals false
@@ -710,7 +716,7 @@ declaration scope Test_LisValueCorrections_CreditImpairment_PublicLawEntityInPro
 scope Test_LisValueCorrections_CreditImpairment_PublicLawEntityInProceedings:
   definition result.impairment_loss_amount equals $1,000.00
   definition result.due_date equals |2026-01-31|
-  definition result.accrual_date equals |2026-07-31|
+  definition result.accrual_date equals |2026-08-01|
   definition result.debtor_declared_in_insolvency_proceedings equals false
   definition result.debtor_prosecuted_for_asset_concealment equals false
   definition result.obligations_claimed_judicially_or_in_litigation equals false
@@ -773,7 +779,7 @@ declaration scope Test_LisValueCorrections_CreditImpairment_GlobalEstimate:
 scope Test_LisValueCorrections_CreditImpairment_GlobalEstimate:
   definition result.impairment_loss_amount equals $1,000.00
   definition result.due_date equals |2026-01-31|
-  definition result.accrual_date equals |2026-07-31|
+  definition result.accrual_date equals |2026-08-01|
   definition result.debtor_declared_in_insolvency_proceedings equals false
   definition result.debtor_prosecuted_for_asset_concealment equals false
   definition result.obligations_claimed_judicially_or_in_litigation equals false
@@ -815,7 +821,7 @@ declaration scope Test_LisValueCorrections_CreditImpairment_OneCentLoss:
 scope Test_LisValueCorrections_CreditImpairment_OneCentLoss:
   definition result.impairment_loss_amount equals $0.01
   definition result.due_date equals |2026-01-31|
-  definition result.accrual_date equals |2026-07-31|
+  definition result.accrual_date equals |2026-08-01|
   definition result.debtor_declared_in_insolvency_proceedings equals false
   definition result.debtor_prosecuted_for_asset_concealment equals false
   definition result.obligations_claimed_judicially_or_in_litigation equals false
