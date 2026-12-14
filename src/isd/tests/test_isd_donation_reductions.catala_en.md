@@ -4,10 +4,13 @@
 
 ## 0. Cobertura
 
-`IsdFamilyBusinessDonationReduction` (art. 20.6): las cuatro condiciones del apartado, la disyunción
-interna de la letra a) —edad o incapacidad permanente absoluta o de gran invalidez—, la frontera de los
-65 años en `64`, `65` y `66`, el 95 por 100 del valor de adquisición, el suelo de `$0` con un valor de
-adquisición negativo y el redondeo único del producto en el céntimo que lo hace cambiar de lado.
+`IsdFamilyBusinessDonationReduction` (art. 20.6): el parentesco del donatario, que forma parte del
+supuesto («en favor del cónyuge, descendientes o adoptados») y se prueba por sus dos lados; las
+condiciones de las letras a) a c) más la exención del apartado octavo del art. 4 de la Ley 19/1991;
+la disyunción interna de la letra a) —edad o incapacidad permanente absoluta o de gran invalidez—; la
+frontera de los 65 años en `64`, `65` y `66`; el 95 por 100 del valor de adquisición; el suelo de `$0`
+con un valor de adquisición negativo; y el redondeo único del producto en el céntimo que lo hace
+cambiar de lado.
 
 `IsdHistoricalHeritageDonationReduction` (art. 20.7): la remisión a las letras a) y c) del apartado 6
 —sin la letra b), que el texto no nombra—, los dos requisitos propios del apartado 7 (parentesco y
@@ -33,6 +36,7 @@ declaration scope Test_Empresa_Familiar_Todos_Los_Requisitos:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Todos_Los_Requisitos:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -48,6 +52,7 @@ declaration scope Test_Empresa_Familiar_Edad_66:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Edad_66:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 66
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -63,6 +68,7 @@ declaration scope Test_Empresa_Familiar_Edad_64:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Edad_64:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 64
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -78,6 +84,7 @@ declaration scope Test_Empresa_Familiar_Incapacidad_Con_Edad_Menor:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Incapacidad_Con_Edad_Menor:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $10,000.00
   definition result.donor_completed_age equals 40
   definition result.donor_permanent_absolute_or_greater_disability equals true
@@ -93,6 +100,7 @@ declaration scope Test_Empresa_Familiar_Sin_Cese_De_Funciones:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Sin_Cese_De_Funciones:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals true
@@ -108,6 +116,7 @@ declaration scope Test_Empresa_Familiar_Sin_Mantenimiento_Del_Donatario:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Sin_Mantenimiento_Del_Donatario:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -123,6 +132,7 @@ declaration scope Test_Empresa_Familiar_Sin_Exencion_Del_Patrimonio:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Sin_Exencion_Del_Patrimonio:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -138,6 +148,7 @@ declaration scope Test_Empresa_Familiar_Valor_Cero:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Valor_Cero:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $0.00
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -153,6 +164,7 @@ declaration scope Test_Empresa_Familiar_Valor_Un_Centimo:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Valor_Un_Centimo:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $0.01
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -168,6 +180,7 @@ declaration scope Test_Empresa_Familiar_Redondeo_950_01:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Redondeo_950_01:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $1,000.01
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -182,6 +195,7 @@ declaration scope Test_Empresa_Familiar_Redondeo_950_02:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Redondeo_950_02:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $1,000.02
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -196,6 +210,7 @@ declaration scope Test_Empresa_Familiar_Valor_Negativo:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Valor_Negativo:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals -$1,234.56
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -211,6 +226,7 @@ declaration scope Test_Empresa_Familiar_Reduccion_Menor_Que_Un_Centimo:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Empresa_Familiar_Reduccion_Menor_Que_Un_Centimo:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $0.01
   definition result.donor_completed_age equals 100
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -219,6 +235,22 @@ scope Test_Empresa_Familiar_Reduccion_Menor_Que_Un_Centimo:
   definition result.assets_covered_by_wealth_tax_business_exemption equals true
   assertion result.family_business_reduction_applies = true
   assertion result.family_business_reduction = $0.01
+```
+```catala
+#[test]
+declaration scope Test_Empresa_Familiar_Sin_Parentesco:
+  output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
+
+scope Test_Empresa_Familiar_Sin_Parentesco:
+  definition result.donee_relationship_within_allowed_degrees equals false
+  definition result.donated_business_acquisition_value equals $200,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_and_remuneration equals true
+  definition result.donee_keeps_assets_and_wealth_tax_exemption equals true
+  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  assertion result.family_business_reduction_applies = false
+  assertion result.family_business_reduction = $0.00
 ```
 
 ## 2. Art. 20.7 — reducción del 95 por 100 del Patrimonio Histórico

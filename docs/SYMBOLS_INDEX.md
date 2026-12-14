@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7277 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7278 |
 
 ## 1. Resumen por módulo
 
@@ -5914,7 +5914,7 @@ Dependencias: —
 
 **`IsdFamilyBusinessDonationReduction`**
 
-- entradas: `assets_covered_by_wealth_tax_business_exemption` (boolean), `donated_business_acquisition_value` (money), `donee_keeps_assets_and_wealth_tax_exemption` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean)
+- entradas: `assets_covered_by_wealth_tax_business_exemption` (boolean), `donated_business_acquisition_value` (money), `donee_keeps_assets_and_wealth_tax_exemption` (boolean), `donee_relationship_within_allowed_degrees` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean)
 - internos: `conditions_met` (boolean)
 - sub-scopes: —
 - salidas: `family_business_reduction` (money), `family_business_reduction_applies` (boolean)
