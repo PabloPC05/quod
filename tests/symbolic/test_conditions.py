@@ -23,6 +23,8 @@ VARIABLES = {
     "exemption_applies",
     "accrual_date",
     "rate",
+    "situation.special_category",
+    "situation.months_meeting_requirements",
 }
 
 
@@ -192,6 +194,45 @@ class SolverTest(unittest.TestCase):
         self.assertEqual(vs.solve(cond("exemption_applies"), {}).status, "unknown")
 
 
+class DenseDomainTest(unittest.TestCase):
+    """Extremos estrictos en `decimal`: un testigo que no cumple sus átomos no es un testigo."""
+
+    def table(self) -> dict[str, vs.Domain]:
+        return {"rate": vs.domain_of("decimal")}
+
+    def test_banda_entre_dos_umbrales(self) -> None:
+        result = vs.solve(cond("rate <= 0.2 and not (rate <= 0.15)"), self.table())
+        self.assertEqual(result.status, "sat")
+        self.assertGreater(result.assignment["rate"], Fraction(3, 20))
+        self.assertLessEqual(result.assignment["rate"], Fraction(1, 5))
+
+    def test_intervalo_de_un_punto_con_extremo_estricto_es_vacio(self) -> None:
+        self.assertEqual(vs.solve(cond("rate > 0.15 and rate <= 0.15"), self.table()).status, "unsat")
+
+    def test_intervalo_de_un_punto_cerrado_no_es_vacio(self) -> None:
+        result = vs.solve(cond("rate >= 0.15 and rate <= 0.15"), self.table())
+        self.assertEqual(result.status, "sat")
+        self.assertEqual(result.assignment["rate"], Fraction(3, 20))
+
+    def test_cota_inferior_estricta_sin_superior(self) -> None:
+        result = vs.solve(cond("rate > 0.15"), self.table())
+        self.assertEqual(result.status, "sat")
+        self.assertGreater(result.assignment["rate"], Fraction(3, 20))
+
+    def test_cota_superior_estricta_sin_inferior(self) -> None:
+        """`x < 0` es satisfacible: el error contrario publicaba pruebas de inalcanzabilidad falsas."""
+        for kind in ("decimal", "money"):
+            with self.subTest(kind=kind):
+                result = vs.solve(cond("rate < 0"), {"rate": vs.domain_of(kind)})
+                self.assertEqual(result.status, "sat")
+                self.assertLess(result.assignment["rate"], 0)
+
+    def test_sin_extremos_no_es_cero_por_accidente(self) -> None:
+        result = vs.solve(cond("rate != 0 and rate != -1 and rate >= -1"), self.table())
+        self.assertEqual(result.status, "sat")
+        self.assertNotIn(result.assignment["rate"], {0, -1})
+
+
 class DomainTest(unittest.TestCase):
     def test_tipos_primitivos(self) -> None:
         self.assertEqual(vs.domain_of("bool").kind, "bool")
@@ -217,6 +258,183 @@ class DomainTest(unittest.TestCase):
         """`dcalc` envuelve algunos tipos en `⟪…⟫`: el dominio es el de dentro."""
         self.assertEqual(vs.domain_of("\u27ea bool\u27eb").kind, "bool")
         self.assertEqual(vs.domain_of("\u27ea money\u27eb").detail, "money")
+
+
+class MatchTest(unittest.TestCase):
+    """`match` sobre una enumeración cerrada: traducción exacta, sin adivinar constructores."""
+
+    def test_match_exhaustivo_con_cuerpo_condicional(self) -> None:
+        parsed = cond(
+            "match disability_level with\n| None \u2192 false\n| AtLeast65 \u2192 true"
+        )
+        self.assertNotEqual(parsed.kind, "unknown")
+        clauses = vs.to_dnf(parsed)
+        self.assertIsNotNone(clauses)
+        self.assertEqual(parsed.render(), "disability_level = AtLeast65")
+
+    def test_match_con_rama_por_defecto(self) -> None:
+        parsed = cond("match disability_level with | None \u2192 true | _ \u2192 false")
+        self.assertEqual(parsed.render(), "disability_level = None")
+
+    def test_match_sobre_booleanos(self) -> None:
+        parsed = cond("match exemption_applies with | true \u2192 true | false \u2192 false")
+        self.assertEqual(parsed.kind, "atom")
+        self.assertEqual(parsed.atom.var, "exemption_applies")
+        self.assertEqual(parsed.atom.rhs, vs.Const("bool", True))
+
+    def test_match_sobre_optional_queda_fuera(self) -> None:
+        for text in (
+            "match taxable_base with | Absent \u2192 false | Present amount \u2192 amount > $0.00",
+            "match taxable_base with | Present amount \u2192 true | _ \u2192 false",
+        ):
+            with self.subTest(text=text):
+                parsed = cond(text)
+                self.assertEqual(parsed.kind, "unknown")
+                self.assertIn("optional", parsed.note)
+
+    def test_match_con_constructor_repetido_es_unknown(self) -> None:
+        parsed = cond("match disability_level with | None \u2192 true | None \u2192 false")
+        self.assertEqual(parsed.kind, "unknown")
+
+    def test_match_sobre_una_expresion_es_unknown(self) -> None:
+        self.assertEqual(cond("match (completed_age + 1) with | None \u2192 true").kind, "unknown")
+
+
+class ArithmeticTest(unittest.TestCase):
+    """Aritmética conservadora: constantes y diferencias de dos variables, nada más."""
+
+    def test_constante_a_la_derecha(self) -> None:
+        parsed = cond("completed_age - 1 >= 64")
+        self.assertEqual(parsed.atom, vs.Atom("completed_age", ">=", vs.Const("int", 65)))
+
+    def test_constante_a_la_izquierda(self) -> None:
+        self.assertEqual(
+            cond("65 <= completed_age").atom, vs.Atom("completed_age", ">=", vs.Const("int", 65))
+        )
+        self.assertEqual(
+            cond("$5.00 > taxable_base").atom,
+            vs.Atom("taxable_base", "<", vs.Const("money", 500)),
+        )
+
+    def test_negacion_de_una_variable(self) -> None:
+        self.assertEqual(
+            cond("-completed_age >= 5").atom, vs.Atom("completed_age", "<=", vs.Const("int", -5))
+        )
+
+    def test_diferencia_de_dos_variables(self) -> None:
+        parsed = cond("taxable_base - $100.00 > completed_age")
+        self.assertEqual(parsed.atom.var, "taxable_base")
+        self.assertEqual(parsed.atom.op, ">")
+        self.assertEqual(parsed.atom.rhs, vs.VarRef("completed_age"))
+        self.assertEqual(parsed.atom.shift, 10000)
+        self.assertEqual(parsed.atom.render(), "taxable_base > (completed_age + 10000)")
+
+    def test_suma_de_dos_variables_queda_fuera(self) -> None:
+        parsed = cond("completed_age + taxable_base <= $1,000.00")
+        self.assertEqual(parsed.kind, "unknown")
+        self.assertIn("suma de dos variables", parsed.note)
+
+    def test_signo_negativo_sobre_un_booleano_queda_fuera(self) -> None:
+        parsed = cond("-true")
+        self.assertEqual(parsed.kind, "unknown")
+        self.assertIn("no es numérico", parsed.note)
+        self.assertEqual(cond("-exemption_applies").kind, "unknown")
+
+    def test_relacion_de_tres_terminos_queda_fuera(self) -> None:
+        self.assertEqual(
+            cond("completed_age - taxable_base < rate").kind,
+            "unknown",
+        )
+
+    def test_constantes_de_tipos_distintos_no_se_combinan(self) -> None:
+        self.assertEqual(cond("|2026-01-01| + completed_age > 5").kind, "unknown")
+
+
+class ShiftSolverTest(unittest.TestCase):
+    """Un testigo de comparación con desplazamiento solo se acepta si cumple todos los átomos."""
+
+    def test_comparacion_con_desplazamiento_tiene_testigo_verificado(self) -> None:
+        table = {"completed_age": vs.domain_of("integer"), "taxable_base": vs.domain_of("integer")}
+        result = vs.solve(cond("taxable_base > completed_age + 100"), table)
+        self.assertEqual(result.status, "sat")
+        self.assertGreater(
+            result.assignment["taxable_base"], result.assignment["completed_age"] + 100
+        )
+
+    def test_no_demuestra_insatisfacibilidad_entre_variables(self) -> None:
+        """Límite declarado: sin testigo no se publica `unsat`, se publica `unknown`.
+
+        El decisor resuelve por intervalos una sola variable; para dos variables busca un testigo
+        y lo verifica. Si no lo encuentra, no puede afirmar que no exista.
+        """
+        table = {"completed_age": vs.domain_of("integer"), "taxable_base": vs.domain_of("integer")}
+        result = vs.solve(
+            cond("taxable_base > completed_age + 100 and taxable_base < completed_age + 100"), table
+        )
+        self.assertEqual(result.status, "unknown")
+
+    def test_negacion_conserva_el_desplazamiento(self) -> None:
+        atom = vs.Atom("a", ">=", vs.VarRef("b"), 5)
+        flipped = vs.negate_atom(atom)
+        self.assertEqual(flipped, vs.Atom("a", "<", vs.VarRef("b"), 5))
+
+
+class FieldAccessTest(unittest.TestCase):
+    """Campos de estructura: el dominio del campo lo publica `catala json-schema`."""
+
+    SCHEMA = [
+        {
+            "$ref": "#/definitions/Scope_in",
+            "definitions": {
+                "Situation": {
+                    "type": "object",
+                    "properties": {
+                        "special_category": {"type": "boolean"},
+                        "months_meeting_requirements": {"$ref": "#/definitions/integer"},
+                        "notes": {"type": "array"},
+                    },
+                    "required": ["special_category", "months_meeting_requirements"],
+                },
+                "Scope_in": {
+                    "type": "object",
+                    "properties": {"situation": {"$ref": "#/definitions/Situation"}},
+                    "required": ["situation"],
+                },
+                "integer": {"oneOf": [{"type": "integer"}, {"type": "string"}]},
+            },
+        }
+    ]
+
+    def test_dominios_de_los_campos(self) -> None:
+        builder = vs.InputBuilder(self.SCHEMA)
+        found = dict(builder.field_domains("situation", "Situation"))
+        self.assertEqual(found["situation.special_category"].kind, "bool")
+        self.assertEqual(found["situation.months_meeting_requirements"].kind, "numeric")
+        self.assertTrue(found["situation.months_meeting_requirements"].discrete)
+        self.assertEqual(found["situation.notes"].kind, "complex")
+
+    def test_el_testigo_se_anida_en_el_json(self) -> None:
+        builder = vs.InputBuilder(self.SCHEMA)
+        payload = builder.build(
+            {"situation.special_category": True, "situation.months_meeting_requirements": 12}
+        )
+        self.assertEqual(
+            payload,
+            {"situation": {"special_category": True, "months_meeting_requirements": 12}},
+        )
+
+    def test_condicion_sobre_un_campo_es_decidible(self) -> None:
+        table = {
+            "situation.special_category": vs.domain_of("bool"),
+            "situation.months_meeting_requirements": vs.domain_of("integer"),
+        }
+        result = vs.solve(cond("situation.special_category and situation.months_meeting_requirements >= 6"), table)
+        self.assertEqual(result.status, "sat")
+        self.assertEqual(result.assignment["situation.months_meeting_requirements"], 6)
+
+    def test_un_tipo_que_el_esquema_no_publica_no_tiene_campos(self) -> None:
+        builder = vs.InputBuilder(self.SCHEMA)
+        self.assertEqual(builder.field_domains("situation", "Desconocido"), [])
 
 
 if __name__ == "__main__":
