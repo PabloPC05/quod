@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7261 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7262 |
 
 ## 1. Resumen por módulo
 
@@ -6935,7 +6935,7 @@ Dependencias: —
 
 **`SsRetaComputableIncome`**
 
-- entradas: `agricultural_forestry_or_livestock_activity` (boolean), `agricultural_forestry_or_livestock_minimisation` (money), `estimation_method` (SsIncomeEstimationMethod), `net_income` (money), `objective_estimation_prior_net_income` (money), `social_security_and_mutual_fund_contributions` (money)
+- entradas: `agricultural_forestry_or_livestock_activity` (boolean), `agricultural_forestry_or_livestock_minimisation` (money), `estimation_method` (SsIncomeEstimationMethod), `income_imputed_by_entity_in_income_attribution` (boolean), `net_income` (money), `objective_estimation_prior_net_income` (money), `social_security_and_mutual_fund_contributions` (money)
 - internos: `objective_estimation_computable_income` (money)
 - sub-scopes: —
 - salidas: `computable_income` (money)
