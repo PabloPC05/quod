@@ -1,6 +1,6 @@
 # PLAN.md — Hoja de ruta, orden de conversión y protocolo de agentes de Quod
 
-> **Actualización 2026-12-14:** [refuerzo transversal de verificación](AUDIT_2026-12-14.md). No altera el orden de oleadas. Lean deja de ser requisito de validación; las referencias históricas conservan su contexto. Los pilotos encargados aún no se consideran entregados.
+> **Actualización 2026-12-14:** [refuerzo transversal de verificación](AUDIT_2026-12-14.md). No altera el orden de oleadas. Lean deja de ser requisito de validación; las referencias históricas conservan su contexto. Los seis pilotos están integrados y **no validados**: la Wave Gate 3 sigue pendiente y el estado medido, con sus límites, vive en ese documento.
 
 ## 1. Principio de alcance: qué entra en Quod (Catala) y qué NO
 
