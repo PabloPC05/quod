@@ -70,15 +70,15 @@
       "value": 6000.0,
       "aeat_line": "límite del primer tramo de la escala del ahorro de los arts. 66.1 y 76 (pág. 1131)"
     },
-    "State_gross_tax.general_base_gross_tax": {
+    "State_gross_tax.StateGrossTax.general_base_gross_tax": {
       "value": 3835.5,
       "derivation": "4.362,75 (celda de la tabla del art. 63.1 hasta 35.200,00) − 527,25 (5.550 × 9,50 %)"
     },
-    "State_gross_tax.savings_base_gross_tax": {
+    "State_gross_tax.StateGrossTax.savings_base_gross_tax": {
       "value": 570.0,
       "aeat_line": "«Incremento en cuota íntegra estatal» del primer tramo de la escala del ahorro hasta 6.000,00"
     },
-    "State_gross_tax.state_gross_tax": {
+    "State_gross_tax.StateGrossTax.state_gross_tax": {
       "value": 4405.5,
       "derivation": "3.835,50 + 570,00"
     },

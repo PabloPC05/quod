@@ -1,13 +1,15 @@
 {
   "id": "aeat_2026_art57_contribuyente_76",
   "tax_year": 2026,
+  "source_exercise": 2026,
   "source": "LIRPF art. 57 (texto fijado en sources/); importes 5.550 + 1.150 + 1.400 del art. 57.2",
+  "source_norm": "LIRPF_35_2006",
   "inputs": {
-    "taxpayer_birth_date": "1950-06-15",
-    "accrual_date": "2026-12-31"
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_birth_date": "1950-06-15",
+    "Minimo_personal.TaxpayerPersonalAllowance.accrual_date": "2026-12-31"
   },
   "expected_boxes": {
-    "taxpayer_personal_allowance": 8100.0
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_personal_allowance": 8100.0
   },
-  "note": "Caso de frontera propio (no es un ejemplo numérico de la AEAT): contribuyente de 76 años cumplidos a la fecha de devengo. Esquema actualizado a la interfaz de Minimo_personal (fecha de nacimiento en lugar de edad)."
+  "note": "Caso de frontera propio (no es un ejemplo numérico de la AEAT): contribuyente de 76 años cumplidos a la fecha de devengo. Esquema actualizado a la interfaz de Minimo_personal (fecha de nacimiento en lugar de edad). Las claves llevan el módulo y el *scope* porque una casilla suelta no se puede ejecutar contra ningún contrato."
 }
