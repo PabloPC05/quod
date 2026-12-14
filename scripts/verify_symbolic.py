@@ -31,17 +31,21 @@ ya calcula y razona sobre ello. Las órdenes que se usan son las del binario `ca
 
 Qué se comprueba
 ----------------
-Para cada variable de un `scope`, el árbol de prioridades se aplana en **niveles** (una etiqueta
-= una prioridad; dos reglas de la misma etiqueta se excluyen por conflicto, no por orden). Con
-``F_i`` = «alguna regla del nivel *i* se cumple»:
+El árbol de `catala exceptions` **no** es una cadena de prioridades: es un **orden parcial**. La
+regla ``r`` se aplica si su condición ``c_r`` se cumple, sin mirar la condición de sus ancestros
+(comprobado con el runtime, §3 del documento), y una regla solo cede ante sus **descendientes**
+(nunca ante sus hermanas ni ante nodos de otra rama). Con eso, para cada variable:
 
-- **conflicto**: en el nivel *i*, dos reglas se cumplen a la vez y ningún nivel superior aplica:
-  ``⋀_{j>i} ¬F_j ∧ ⋁_{r<s} (c_r ∧ c_s)``. Si es satisfacible hay conflicto real y se publica
-  con su testigo.
-- **hueco**: ninguna regla de ningún nivel se cumple: ``⋀_i ¬F_i``.
-- **regla inalcanzable**: la regla nunca puede ser la elegida:
-  ``⋀_{j>i} ¬F_j ∧ c_r ∧ ⋀_{o≠r} ¬c_o`` insatisfacible.
-- **nivel muerto**: la etiqueta entera no puede aplicarse nunca.
+- **conflicto**: dos reglas aplicables que **no** son comparables (hermanas, nodos de ramas
+  distintas a cualquier profundidad, o reglas del mismo nodo) hacen que el runtime levante
+  ``conflict between multiple valid consequences``: ``c_r ∧ c_s`` satisfacible con
+  ``r ≁ s``. Es la condición que el agrupado por profundidad **ocultaba** entre una regla de
+  profundidad 2 de una rama y otra de profundidad 1 de otra.
+- **hueco**: ninguna regla de ningún nodo se cumple: ``⋀_r ¬c_r``.
+- **regla inalcanzable** (nunca puede ser la consecuencia elegida):
+  ``c_r ∧ ⋀_{q ≁ r ó q descendiente de r} ¬c_q`` insatisfacible. Las hermanas *no* tapan: si
+  chocan es conflicto, y por eso no se cuentan como tapadera sino como conflicto aparte.
+- **nodo muerto**: todas las reglas de un mismo nodo del árbol tienen condición insatisfacible.
 - **invariante**: una condición sobre las salidas (``--invariant``) se comprueba recorriendo los
   caminos simbólicos del árbol y ejecutando el runtime con un testigo de cada camino.
 
@@ -49,33 +53,57 @@ El decisor
 ----------
 Se implementa un procedimiento de decisión **exacto para un fragmento declarado** de las
 condiciones: combinaciones booleanas (``and``, ``or``, ``not``) de átomos de una sola variable
-contra una constante (``=``, ``!=``, ``<``, ``<=``, ``>``, ``>=``) sobre dominios `boolean`,
-entero, `money` (céntimos), `decimal`, `date` (ordinal) y enumeraciones por nombre. Cualquier
-otra construcción (``match``, ``exists … among``, campos de una estructura, aritmética de dos
-variables, tipos `list`/`optional` con contenido, llamadas a funciones) se marca `unknown`: **no
-se inventa un resultado**. `unknown` nunca se cuenta como verde; con ``--strict`` hace fallar la
-ejecución.
+contra una constante o contra otra variable, sobre dominios `boolean`, entero, `money`
+(céntimos), `decimal`, `date` (ordinal) y enumeraciones por nombre de constructor. Dentro del
+fragmento entran también, traducidos sin aproximación:
+
+- ``match x with | C1 → cond1 | C2 → cond2`` sobre una **enumeración cerrada** (con o sin rama
+  ``_``): el compilador ya comprobó que el match es exhaustivo, así que la disyunción de
+  ``x = Ci ∧ condi`` es exactamente la condición. Un ``match`` sobre `optional`
+  (``Present content x``), con ligaduras o con cuerpos fuera del fragmento sigue fuera.
+- **acceso a campos** de una estructura de una sola variable (``situation.special_category``),
+  con el tipo del campo resuelto por `catala json-schema`; la entrada se construye anidando el
+  testigo en el JSON.
+- **aritmética con constantes y diferencias de dos variables** (``x - 1 >= 65``,
+  ``x + $100 > y`` → ``x > y - $100``). Una **suma de dos variables** (``a + b <= $24,744.00``)
+  o una relación de tres términos siguen fuera: exigirían un decisor lineal (LP) que este fichero
+  no implementa.
+
+Cualquier otra construcción (``exists … among``, ``number of``, ``Decimal.sum of``, tipos
+`list`/`optional` con contenido, llamadas a funciones, `optional` en un `match`) se marca
+`unknown` con su motivo: **no se inventa un resultado**. `unknown` nunca se cuenta como verde;
+con ``--strict`` hace fallar la ejecución.
 
 Garantías y límites (leer antes de confiar)
 -------------------------------------------
 - Un `conflict`/`gap` **reproducido** está ejecutado contra el runtime: es un hecho.
+- Un `conflict`/`gap` **`hypothesis`** es un testigo simbólico que habla de variables internas
+  **dependientes** (definidas por otras reglas del `scope`): el valor del testigo no es un JSON de
+  entrada y el runtime no lo reprodujo. Se publica como hipótesis, **no** como conflicto real, y
+  no bloquea salvo con ``--strict``.
 - Un `unreachable`/`dead_level` es una **prueba dentro del fragmento**: si la condición es
   insatisfacible con el decisor exacto, ninguna entrada del fragmento alcanza la regla. Fuera
   del fragmento el resultado es `unknown`, no una prueba.
 - Un **invariante** solo se declara violado cuando el runtime lo incumple con un testigo; el
   recorrido de caminos **no demuestra** que se cumpla siempre. El piloto no promete demostrar
   invariantes: informa de «sin violación en los caminos cubiertos».
+- Los **errores** de `catala typecheck`, el **árbol ausente** y las **condiciones desconocidas**
+  son hallazgos visibles (`compiler_error`, `unsupported`), no silencios.
 - No hay SMT en Catala 1.3.2 (ni `z3`, ni `cvc5`, ni plugin de prueba en el cierre del
   `devShell`); el decisor de este fichero es la alternativa que sí se puede ejecutar aquí.
+- La cobertura **no es exhaustiva**: el piloto analiza las variables de los `scope` que se le
+  piden, no demuestra nada sobre el repositorio entero ni sustituye a `tests/fuzzing/`.
 
 Uso
 ---
     LD_LIBRARY_PATH= nix develop --command python3 scripts/verify_symbolic.py \\
         --scope MadridGrossTax src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md
 
-    python3 -m pytest tests/symbolic -q
+    LD_LIBRARY_PATH= nix develop --command python3 -m unittest discover -s tests/symbolic \\
+        -p 'test_*.py'
 
-Códigos de salida: 0 sin hallazgos, 1 con hallazgos, 2 error de herramienta o de uso.
+Códigos de salida: 0 sin hallazgos, 1 con hallazgos (o con `unknown`/`hypothesis` si se pasa
+`--strict`), 2 error de herramienta o de uso.
 """
 
 from __future__ import annotations
@@ -101,6 +129,7 @@ MAX_DNF_CLAUSES = 512
 MAX_CLAUSE_ATOMS = 64
 MAX_REPLAYS = 4
 MAX_GRID_INPUTS = 64
+MAX_RULES_PER_VARIABLE = 64
 CATALA_TIMEOUT = 300
 
 EXIT_OK = 0
@@ -115,6 +144,12 @@ OTHER_VALUE = "\x00other"
 
 class ToolError(RuntimeError):
     """El toolchain de Catala no está disponible o contestó algo inesperado."""
+
+
+def _first_lines(text: str, count: int) -> str:
+    """Primeras líneas no vacías de una salida del compilador, en una sola línea."""
+    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
+    return " / ".join(lines[:count])
 
 
 # --------------------------------------------------------------------------------------------
@@ -165,6 +200,7 @@ class CatalaToolchain:
         )
         self._dcalc: dict[tuple[str, str], str] = {}
         self._exceptions: dict[tuple[str, str, str], dict | None] = {}
+        self._exceptions_error: dict[tuple[str, str, str], str] = {}
         self._schema: dict[tuple[str, str], list | None] = {}
         self._typecheck: dict[str, str] = {}
         self._interface: dict[tuple[str, str], ScopeInterface] = {}
@@ -246,7 +282,17 @@ class CatalaToolchain:
             )
             payload = (result.stdout or "").strip()
             self._exceptions[key] = json.loads(payload) if payload.startswith("{") else None
+            self._exceptions_error[key] = _first_lines(result.stderr or "", 4)
         return self._exceptions[key]
+
+    def exceptions_error(self, path: Path, scope: str, variable: str) -> str:
+        """Texto literal del compilador cuando no hubo árbol de prioridades.
+
+        Un árbol ausente es información, no un silencio: para una entrada significa «no tiene
+        definición», y para cualquier otra variable es un límite que el informe debe mostrar.
+        """
+        self.exceptions(path, scope, variable)
+        return self._exceptions_error.get((str(path), scope, variable), "")
 
     def json_schema(self, path: Path, scope: str) -> list | None:
         key = (str(path), scope)
@@ -313,6 +359,33 @@ _LET_GET = re.compile(r"^  let get ([A-Za-z_]\w*) : (.+?) =\s*(.*)$")
 _LET_SET = re.compile(r"^  let set ([A-Za-z_]\w*) : (.+?) =\s*(.*)$")
 
 
+def join_wrapped_bindings(text: str) -> str:
+    """Une los `let get`/`let set` cuyo tipo `dcalc` parte en varias líneas.
+
+    `catala dcalc` ajusta el volcado a un ancho fijo y parte la ligadura en dos sitios: con un
+    nombre largo deja el tipo en la línea siguiente (`let get nombre_largo :` / `bool =`), y con un
+    tipo corto deja el `=` en la siguiente (`let get nombre_largo : bool` / `=`). Al leer línea a
+    línea esas entradas se perdían, así que el piloto no sabía ni que existían ni su tipo, y una
+    condición que las usara salía como «condición no booleana».
+    """
+    joined: list[str] = []
+    pending: str | None = None
+    for line in text.splitlines():
+        if pending is not None:
+            pending = f"{pending} {line.strip()}"
+            if "=" in pending:
+                joined.append(pending)
+                pending = None
+            continue
+        if re.match(r"^  let (?:get|set) [A-Za-z_]\w* :", line) and "=" not in line:
+            pending = line.rstrip()
+            continue
+        joined.append(line)
+    if pending is not None:
+        joined.append(pending)
+    return "\n".join(joined)
+
+
 def parse_scope_interface(dcalc_text: str, scope: str) -> ScopeInterface:
     """Extrae las variables del scope del volcado de `dcalc`.
 
@@ -327,7 +400,7 @@ def parse_scope_interface(dcalc_text: str, scope: str) -> ScopeInterface:
     if block:
         for match in re.finditer(r"^\s*([A-Za-z_]\w*): (.+?);", block.group(1), re.M):
             outputs.add(match.group(1))
-    for line in dcalc_text.splitlines():
+    for line in join_wrapped_bindings(dcalc_text).splitlines():
         get = _LET_GET.match(line)
         if get:
             interface.inputs[get.group(1)] = get.group(2).strip()
@@ -375,11 +448,17 @@ class VarRef:
 
 @dataclass(frozen=True)
 class Atom:
-    """Átomo de una condición: `var op rhs`, o `var` a secas, que es `var = true`."""
+    """Átomo de una condición: `var op rhs`, o `var` a secas, que es `var = true`.
+
+    `shift` solo se usa en las comparaciones entre dos variables: se lee
+    ``var op rhs + shift`` (es la forma normal de ``x - y + k op 0``), que es lo que el decisor
+    sabe decidir sin aproximar.
+    """
 
     var: str
     op: str
     rhs: Const | VarRef | None
+    shift: int | Fraction = 0
 
     def render(self) -> str:
         if self.op == "bool":
@@ -387,7 +466,31 @@ class Atom:
         if self.op == "not_bool":
             return f"not ({self.var})"
         right = self.rhs.render() if isinstance(self.rhs, Const) else self.rhs.name  # type: ignore[union-attr]
+        if self.shift:
+            sign = "+" if self.shift > 0 else "-"
+            right = f"({right} {sign} {abs(self.shift)})"
         return f"{self.var} {self.op} {right}"
+
+
+@dataclass
+class Term:
+    """Forma lineal de un término: ``Σ coef·variable + constante``.
+
+    Solo se construye para los términos que el tokenizador entiende; los coeficientes admitidos
+    son ±1. Cualquier otra cosa termina en `unknown` antes de llegar al decisor.
+    """
+
+    constant: Const | None = None
+    terms: dict[str, int] = field(default_factory=dict)
+
+    def plain_variable(self) -> str | None:
+        if self.constant is not None or len(self.terms) != 1:
+            return None
+        (name, coefficient), = self.terms.items()
+        return name if coefficient == 1 else None
+
+    def is_constant(self) -> bool:
+        return not self.terms and self.constant is not None
 
 
 @dataclass(frozen=True)
@@ -478,8 +581,11 @@ _TOKEN_RE = re.compile(
   | (?P<rel><=|>=|!=|==|≤|≥|≠|=|<|>)
   | (?P<andop>&&)
   | (?P<orop>\|\|)
+  | (?P<arrow>→)
+  | (?P<pipe>\|)
   | (?P<notop>!)
   | (?P<punct>[()])
+  | (?P<plus>\+)
   | (?P<minus>-)
   | (?P<space>\s+)
     """,
@@ -494,6 +600,69 @@ class Token:
 
 
 CATALA_LITERALS = {"true": True, "false": False}
+
+_FLIPPED_OPERATOR = {"=": "=", "!=": "!=", "<": ">", "<=": ">=", ">": "<", ">=": "<="}
+
+# Tipos con orden y aritmética exacta en el decisor; `bool` y las enumeraciones solo admiten
+# igualdad y desigualdad, así que no se combinan linealmente.
+_NUMERIC_KINDS = frozenset({"int", "money", "decimal", "date"})
+
+
+def flip_operator(op: str) -> str:
+    """Operador equivalente al multiplicar por -1 los dos lados de la comparación."""
+    return _FLIPPED_OPERATOR.get(op, op)
+
+
+def _normalize_shift(value: object) -> int | Fraction:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, Fraction) and value.denominator == 1:
+        return int(value)
+    return value  # type: ignore[return-value]
+
+
+def _negated_constant(constant: Const | None) -> Const | None:
+    if constant is None:
+        return None
+    if constant.kind not in _NUMERIC_KINDS:
+        return None  # `-true` o `-Constructor` no existen: fuera del fragmento
+    return Const(constant.kind, -constant.value)  # type: ignore[operator]
+
+
+def combine_terms(left: Term, right: Term, sign: int) -> Term | None:
+    """Suma (o resta con ``sign = -1``) dos formas lineales; `None` si los tipos no casan."""
+    constant = left.constant
+    other = right.constant
+    if other is not None:
+        if other.kind not in _NUMERIC_KINDS:
+            return None
+        if sign < 0:
+            other = Const(other.kind, -other.value)  # type: ignore[operator]
+        if constant is None:
+            constant = other
+        elif constant.kind not in _NUMERIC_KINDS or constant.kind != other.kind:
+            return None
+        else:
+            constant = Const(constant.kind, constant.value + other.value)  # type: ignore[operator]
+    terms = dict(left.terms)
+    for name, coefficient in right.terms.items():
+        updated = terms.get(name, 0) + sign * coefficient
+        if updated:
+            terms[name] = updated
+        else:
+            terms.pop(name, None)
+    return Term(constant=constant, terms=terms)
+
+
+def negate_term(term: Term) -> Term | None:
+    """Cambia de signo una forma lineal; `None` si no es numérica (un booleano, p. ej.)."""
+    constant = _negated_constant(term.constant)
+    if term.constant is not None and constant is None:
+        return None
+    return Term(
+        constant=constant,
+        terms={name: -coefficient for name, coefficient in term.terms.items()},
+    )
 
 
 def tokenize_condition(text: str) -> list[Token]:
@@ -548,6 +717,10 @@ class _CondParser:
     def parse(self) -> Cond:
         cond = self.parse_or()
         if self.index != len(self.tokens):
+            if cond.kind == "unknown":
+                # El motivo concreto (un `match` con ligadura, p. ej.) es más útil que «sobran
+                # tokens»: se conserva.
+                return cond
             return _unknown(f"tokens sobrantes: {self.remaining_text()}")
         return cond
 
@@ -579,12 +752,84 @@ class _CondParser:
         return self.parse_primary()
 
     def parse_primary(self) -> Cond:
+        token = self.peek()
+        if token and token.kind == "ident" and token.text == "match":
+            return self.parse_match()
         if self.accept_punct("("):
             inner = self.parse_or()
             if not self.accept_punct(")"):
                 return _unknown("paréntesis sin cerrar")
             return inner
         return self.parse_comparison()
+
+    def parse_match(self) -> Cond:
+        """`match x with | C1 → cond1 | C2 → cond2` sobre una **enumeración cerrada**.
+
+        El compilador ya comprobó que el match es exhaustivo, así que la disyunción
+        ``⋁ (x = Ci ∧ condi)`` es exactamente la condición, sin necesidad de conocer la lista de
+        constructores. La rama ``_`` se traduce a ``x ≠ Ci ∧ cond_default``, que también es exacta
+        por la misma razón. Un `match` con ligadura (`Present content x`) sobre `optional` queda
+        fuera del fragmento: se marca `unknown` en vez de adivinar su semántica.
+        """
+        self.take()  # `match`
+        subject = self.parse_term()
+        if isinstance(subject, Cond) or subject.plain_variable() is None:
+            return _unknown("match sobre algo que no es una variable")
+        name = subject.plain_variable()
+        assert name is not None
+        if not self.accept_word("with"):
+            return _unknown("match sin `with`")
+        branches: list[tuple[object | None, Cond]] = []
+        seen: set[str] = set()
+        while self.accept_kind("pipe"):
+            pattern = self.peek()
+            if pattern is None:
+                return _unknown("rama de match incompleta")
+            self.take()
+            if pattern.kind == "ident" and pattern.text == "_":
+                branches.append((None, C_TRUE))
+            elif pattern.kind == "ident" and pattern.text in {"Absent", "Present"}:
+                # `match` sobre `optional`: sus constructores no son de una enumeración cerrada y
+                # la rama `Present x → …` liga una variable. Fuera del fragmento, y se dice.
+                return _unknown("match sobre optional (Absent/Present): fuera del fragmento")
+            elif pattern.kind == "ident" and pattern.text in CATALA_LITERALS:
+                branches.append((Const("bool", CATALA_LITERALS[pattern.text]), C_TRUE))
+            elif pattern.kind == "ident" and pattern.text not in self.variables:
+                branches.append((Const("named", pattern.text), C_TRUE))
+            else:
+                return _unknown(f"patrón de match no soportado: {pattern.text}")
+            following = self.peek()
+            if following is not None and following.kind == "ident":
+                # `| Present amount → …`: el patrón liga una variable (o es `content`).
+                return _unknown("match con ligadura de variable: fuera del fragmento")
+            if not self.accept_kind("arrow"):
+                return _unknown("rama de match sin «→»")
+            body = self.parse_or()
+            branches[-1] = (branches[-1][0], body)
+        if not branches:
+            return _unknown("match sin ramas")
+
+        result = C_FALSE
+        listed: list[object] = []
+        wildcard: Cond | None = None
+        for pattern_value, body in branches:
+            if pattern_value is None:
+                wildcard = body
+                continue
+            key = pattern_value.render()  # type: ignore[union-attr]
+            if key in seen:
+                return _unknown(f"constructor repetido en el match: {key}")
+            seen.add(key)
+            listed.append(pattern_value)
+            atom = Cond("atom", atom=Atom(name, "=", pattern_value))  # type: ignore[arg-type]
+            result = cond_or(result, cond_and(atom, body))
+        if wildcard is not None:
+            guards = cond_all(
+                cond_not(Cond("atom", atom=Atom(name, "=", value)))  # type: ignore[arg-type]
+                for value in listed
+            )
+            result = cond_or(result, cond_and(guards, wildcard))
+        return result
 
     def parse_comparison(self) -> Cond:
         start = self.index
@@ -596,71 +841,142 @@ class _CondParser:
             op = "!=" if raw_op == "!=" else ("=" if raw_op in {"=", "=="} else raw_op)
             right = self.parse_term()
             return self.make_atom(left, op, right)
-        if isinstance(left, VarRef):
-            self.index = start + 1
-            return Cond("atom", atom=Atom(left.name, "bool", None))
+        if isinstance(left, Term):
+            plain = left.plain_variable()
+            if plain is not None:
+                self.index = start + 1
+                return Cond("atom", atom=Atom(plain, "bool", None))
+            if left.is_constant():
+                constant = left.constant
+                assert constant is not None
+                if constant.kind == "bool":
+                    return C_TRUE if constant.value else C_FALSE
         return _unknown(f"condición no booleana: {self.render_term(left)}")
 
-    def parse_term(self) -> object:
+    def parse_term(self) -> Term | Cond:
+        """Término como forma lineal. Lo que no es lineal con coeficientes ±1 sale `unknown`."""
+        term = self.parse_atom_term()
+        while True:
+            token = self.peek()
+            if token is None or token.kind not in {"plus", "minus"}:
+                return term
+            self.take()
+            right = self.parse_atom_term()
+            if isinstance(term, Cond):
+                return term
+            if isinstance(right, Cond):
+                return right
+            combined = combine_terms(term, right, 1 if token.kind == "plus" else -1)
+            if combined is None:
+                return _unknown("aritmética entre constantes de tipos distintos")
+            term = combined
+
+    def parse_atom_term(self) -> Term | Cond:
         token = self.peek()
         if token is None:
             raise CondError("condición vacía")
         if token.kind == "minus":
             self.take()
-            inner = self.parse_term()
-            if isinstance(inner, Const) and isinstance(inner.value, (int, Fraction)):
-                return Const(inner.kind, -inner.value)
-            return _unknown("signo negativo sobre algo que no es una constante")
+            inner = self.parse_atom_term()
+            if isinstance(inner, Cond):
+                return inner
+            negated = negate_term(inner)
+            if negated is None:
+                return _unknown("signo negativo sobre un valor que no es numérico")
+            return negated
         if token.kind == "date":
             self.take()
-            return Const("date", _datetime.date.fromisoformat(token.text.strip("|")).toordinal())
+            return Term(
+                constant=Const("date", _datetime.date.fromisoformat(token.text.strip("|")).toordinal())
+            )
         if token.kind == "money":
             self.take()
-            return Const("money", parse_money_literal(token.text))
+            return Term(constant=Const("money", parse_money_literal(token.text)))
         if token.kind == "decimal":
             self.take()
             text = token.text.rstrip("%")
             value = Fraction(text)
-            return Const("decimal", value / 100 if token.text.endswith("%") else value)
+            return Term(
+                constant=Const("decimal", value / 100 if token.text.endswith("%") else value)
+            )
         if token.kind == "percent":
             self.take()
-            return Const("decimal", Fraction(int(token.text.rstrip("%")), 100))
+            return Term(constant=Const("decimal", Fraction(int(token.text.rstrip("%")), 100)))
         if token.kind == "integer":
             self.take()
-            return Const("int", int(token.text))
+            return Term(constant=Const("int", int(token.text)))
         if token.kind == "ident":
             self.take()
             if token.text in CATALA_LITERALS:
-                return Const("bool", CATALA_LITERALS[token.text])
+                return Term(constant=Const("bool", CATALA_LITERALS[token.text]))
             if token.text in self.variables:
-                return VarRef(token.text)
-            return Const("named", token.text)
+                return Term(terms={token.text: 1})
+            return Term(constant=Const("named", token.text))
         self.take()
         return _unknown(f"término no soportado: {token.text}")
 
     @staticmethod
     def render_term(term: object) -> str:
-        if isinstance(term, Const):
+        if isinstance(term, Cond):
             return term.render()
-        if isinstance(term, VarRef):
-            return term.name
+        if isinstance(term, Term):
+            if term.constant is not None:
+                return term.constant.render()
+            return " + ".join(name for name in term.terms)
         return "<expr>"
 
     def make_atom(self, left: object, op: str, right: object) -> Cond:
-        if isinstance(left, VarRef):
-            if isinstance(right, VarRef):
-                return Cond("atom", atom=Atom(left.name, op, right))
-            if isinstance(right, Const):
-                return Cond("atom", atom=Atom(left.name, op, right))
-            return _unknown("comparación con una expresión")
-        if isinstance(left, Const) and isinstance(right, Const):
+        """Normaliza `left op right` a un átomo de una o dos variables, o `unknown`."""
+        if not isinstance(left, Term) or not isinstance(right, Term):
+            return _unknown("comparación con una expresión fuera del fragmento")
+        # Sin aritmética: variable contra constante, variable contra variable o constantes.
+        left_name = left.plain_variable()
+        right_name = right.plain_variable()
+        if left_name is not None and right.is_constant() and right.constant is not None:
+            return Cond("atom", atom=Atom(left_name, op, right.constant))
+        if left_name is not None and right_name is not None:
+            return Cond("atom", atom=Atom(left_name, op, VarRef(right_name)))
+        if left.is_constant() and right_name is not None and left.constant is not None:
+            return Cond("atom", atom=Atom(right_name, flip_operator(op), left.constant))
+        if left.is_constant() and right.is_constant():
             try:
-                return C_TRUE if compare_consts(left, op, right) else C_FALSE
+                folded = compare_consts(left.constant, op, right.constant)  # type: ignore[arg-type]
             except (CondError, TypeError):
-                # Constantes de tipos distintos (un campo de estructura frente a una fecha, p. ej.):
-                # no se pliegan, salen del fragmento.
+                # Constantes de tipos distintos (un campo de estructura frente a una fecha, p. ej.).
                 return _unknown(f"comparación entre constantes de tipos distintos: {op}")
-        return _unknown("comparación sin una variable a la izquierda")
+            return C_TRUE if folded else C_FALSE
+        # Aritmética: forma lineal `Σ coef·variable + k op 0`.
+        difference = combine_terms(left, right, -1)
+        if difference is None:
+            return _unknown("comparación aritmética entre constantes de tipos distintos")
+        constant = difference.constant
+        offset = constant.value if constant is not None else 0
+        kind = constant.kind if constant is not None else "int"
+        if not difference.terms:
+            try:
+                return C_TRUE if compare_consts(Const(kind, offset), op, Const(kind, 0)) else C_FALSE
+            except (CondError, TypeError):
+                return _unknown(f"comparación no plegable: {op}")
+        if len(difference.terms) == 1:
+            (name, coefficient), = difference.terms.items()
+            if coefficient not in {1, -1}:
+                return _unknown("coeficiente distinto de ±1 en una comparación")
+            # `x + k op 0` → `x op -k`;  `-x + k op 0` → `x flip(op) k`.
+            if coefficient == 1:
+                return Cond("atom", atom=Atom(name, op, Const(kind, -offset)))  # type: ignore[operator]
+            return Cond("atom", atom=Atom(name, flip_operator(op), Const(kind, offset)))
+        if len(difference.terms) == 2:
+            (first, first_coefficient), (second, second_coefficient) = difference.terms.items()
+            if {first_coefficient, second_coefficient} != {1, -1}:
+                return _unknown("suma de dos variables: fuera del fragmento")
+            positive = first if first_coefficient == 1 else second
+            negative = second if first_coefficient == 1 else first
+            # `p - n + k op 0` → `p op n - k`.
+            return Cond(
+                "atom",
+                atom=Atom(positive, op, VarRef(negative), shift=_normalize_shift(-offset)),  # type: ignore[operator]
+            )
+        return _unknown("relación de más de dos variables: fuera del fragmento")
 
 
 def parse_condition(text: str | None, variables: Iterable[str]) -> Cond:
@@ -681,6 +997,21 @@ def parse_condition(text: str | None, variables: Iterable[str]) -> Cond:
         return _unknown(f"condición no analizable: {exc}")
     except RecursionError:  # pragma: no cover - condiciones patológicas
         return _unknown("condición demasiado anidada")
+
+
+def unknown_conditions(cond: Cond) -> list[str]:
+    """Motivos de las condiciones `unknown` **anidadas** en una fórmula.
+
+    Una condición como `a && (cota fuera del fragmento)` tiene la raíz `and`, así que mirar solo el
+    nodo de arriba daba por traducida una regla que no lo estaba y el límite se perdía en silencio.
+    """
+    reasons: list[str] = []
+    if cond.kind == "unknown":
+        reasons.append(cond.note)
+    for child in (cond.left, cond.right):
+        if child is not None:
+            reasons.extend(unknown_conditions(child))
+    return reasons
 
 
 MONEY_RE = re.compile(r"^\$([0-9][0-9,]*)(?:\.([0-9]+))?$")
@@ -863,6 +1194,10 @@ class VarState:
             if self.lo > self.hi:  # type: ignore[operator]
                 return False
             if self.lo == self.hi:  # type: ignore[operator]
+                # Un intervalo de un solo punto con un extremo **estricto** está vacío: `x > 0.15
+                # and x <= 0.15` no tiene solución.
+                if self.lo_strict or self.hi_strict:
+                    return False
                 return self.lo not in self.excluded
         return True
 
@@ -876,6 +1211,11 @@ class VarState:
         return False
 
     def representative(self) -> object:
+        """Punto concreto del conjunto factible, respetando los extremos **estrictos**.
+
+        En un dominio denso (`decimal`) el punto medio del intervalo siempre vale; devolver el
+        extremo sin mirar si era estricto fabricaba un testigo que no cumplía sus propios átomos.
+        """
         if self.has_pinned:
             return self.pinned
         if self.domain.kind == "named":
@@ -889,9 +1229,31 @@ class VarState:
                 if value not in self.excluded:
                     return value
             return True
-        candidate = self.lo if self.lo is not None else (self.hi if self.hi is not None else 0)
         if not self.domain.discrete:
+            if self.lo is not None and self.hi is not None:
+                candidate = self.lo if self.lo == self.hi else (self.lo + self.hi) / 2  # type: ignore[operator]
+            elif self.lo is not None:
+                candidate = self.lo + 1  # type: ignore[operator]
+            elif self.hi is not None:
+                candidate = self.hi - 1  # type: ignore[operator]
+            else:
+                candidate = Fraction(0)
+            guard = 0
+            while candidate in self.excluded and guard < 1024:
+                # Se aleja del punto excluido hacia dentro del intervalo (dominio denso).
+                if self.hi is not None and candidate < self.hi:  # type: ignore[operator]
+                    candidate = (candidate + self.hi) / 2  # type: ignore[operator]
+                elif self.lo is not None and candidate > self.lo:  # type: ignore[operator]
+                    candidate = (candidate + self.lo) / 2  # type: ignore[operator]
+                else:
+                    candidate = candidate + 1
+                guard += 1
             return candidate
+        candidate = self.lo if self.lo is not None else (self.hi if self.hi is not None else 0)
+        if self.lo is not None and self.lo_strict:
+            candidate = self.lo + 1  # type: ignore[operator]
+        elif self.lo is None and self.hi is not None and self.hi_strict:
+            candidate = self.hi - 1  # type: ignore[operator]
         guard = 0
         while candidate in self.excluded and guard < 1024:
             candidate = candidate + 1  # type: ignore[operator]
@@ -993,7 +1355,7 @@ def negate_atom(atom: Atom) -> Atom | None:
     if atom.op == "not_bool":
         return Atom(atom.var, "bool", None)
     flipped = NEGATED_OP.get(atom.op)
-    return Atom(atom.var, flipped, atom.rhs) if flipped else None
+    return Atom(atom.var, flipped, atom.rhs, atom.shift) if flipped else None
 
 
 def solve(cond: Cond, domains: dict[str, Domain]) -> SolveResult:
@@ -1035,6 +1397,12 @@ def solve_clause(atoms: Sequence[Atom], domains: dict[str, Domain]) -> ClauseRes
             continue
         if isinstance(atom.rhs, VarRef):
             cross.append(atom)
+            # Una comparación entre variables no fija ninguna de las dos: se les da su dominio
+            # (sin restricciones) para que la búsqueda de testigo tenga sobre qué enumerar.
+            states.setdefault(atom.var, VarState(domain))
+            other_domain = domains.get(atom.rhs.name)
+            if other_domain is not None and other_domain.kind != "complex":
+                states.setdefault(atom.rhs.name, VarState(other_domain))
             continue
         if not isinstance(atom.rhs, Const):
             unknown_atoms[atom.var] = atom.render()
@@ -1084,7 +1452,11 @@ def solve_clause(atoms: Sequence[Atom], domains: dict[str, Domain]) -> ClauseRes
     probe = {name: (OTHER_VALUE if value is None else value) for name, value in assignment.items()}
     if evaluate_atoms(atoms, probe):
         return ClauseResult("sat", assignment)
-    return ClauseResult("unsat")
+    # El conjunto no era vacío por cotas, pero el representante no satisface los átomos: no hay
+    # testigo verificado, así que **no** se publica `unsat` (sería una prueba falsa).
+    return ClauseResult(
+        "unknown", note="el representante no satisface los átomos (límite del decisor)"
+    )
 
 
 def find_cross_witness(
@@ -1098,6 +1470,7 @@ def find_cross_witness(
     numeric = [name for name, state in states.items() if state.domain.kind == "numeric"]
     if not numeric:
         return None
+    shifts = {atom.shift for atom in atoms if isinstance(atom.rhs, VarRef) and atom.shift}
     candidates: dict[str, list[object]] = {}
     for name in numeric:
         state = states[name]
@@ -1109,7 +1482,10 @@ def find_cross_witness(
         if state.hi is not None:
             values.extend([state.hi, state.hi - 1])  # type: ignore[operator]
         values.extend([0, 1, -1])
-        candidates[name] = list(dict.fromkeys(values))[:6]
+        for shift in shifts:
+            values.extend([value + shift for value in list(values)[:4]])  # type: ignore[operator]
+            values.extend([value - shift for value in list(values)[:4]])  # type: ignore[operator]
+        candidates[name] = list(dict.fromkeys(values))[:8]
     for combination in itertools.islice(
         itertools.product(*(candidates[name] for name in numeric)), 4096
     ):
@@ -1133,6 +1509,10 @@ def evaluate_atoms(atoms: Sequence[Atom], assignment: dict[str, object]) -> bool
             continue
         if isinstance(atom.rhs, VarRef):
             right = assignment.get(atom.rhs.name)
+            if atom.shift:
+                if not isinstance(right, (int, Fraction)):
+                    return False
+                right = right + atom.shift
         elif isinstance(atom.rhs, Const):
             right = atom.rhs.value
         else:
@@ -1171,6 +1551,13 @@ def _compare(left: object, op: str, right: object) -> bool:
 
 @dataclass
 class Rule:
+    """Una regla del árbol, con su posición en el **orden parcial** que publica el compilador.
+
+    `path` son los identificadores de nodo desde la raíz hasta el nodo de la regla. Dos reglas
+    son comparables solo si una es prefijo estricto de la otra (ancestro/descendiente); las
+    hermanas y las que están en ramas distintas **no** lo son, y por eso no se ordenan: chocan.
+    """
+
     variable: str
     label: str
     level: int
@@ -1179,10 +1566,22 @@ class Rule:
     filename: str = ""
     start_line: int = 0
     end_line: int = 0
+    node: int = 0
+    path: tuple[int, ...] = ()
+
+    def position(self) -> tuple[str, int]:
+        return (self.filename, self.start_line)
 
 
 @dataclass
 class Level:
+    """Grupo de nodos a la misma **profundidad**.
+
+    Se conserva porque es la forma natural de leer el árbol, pero la profundidad **no** es la
+    prioridad: dentro del nivel las reglas son incomparables entre sí, y una regla de un nivel
+    profundo no tapa a las de otro nivel si están en ramas distintas.
+    """
+
     index: int
     labels: tuple[str, ...] = ()
     rules: list[Rule] = field(default_factory=list)
@@ -1216,93 +1615,156 @@ class Finding:
 
 
 class UnsupportedTree(Exception):
-    """Árbol de excepciones cuya semántica de prioridades el piloto no puede afirmar."""
+    """Árbol de excepciones cuya forma el piloto no entiende: se informa `unknown`."""
+
+
+def rule_is_ancestor(first: Rule, second: Rule) -> bool:
+    """`first` es un ancestro estricto de `second` (su regla tapa la de `first`)."""
+    return len(first.path) < len(second.path) and second.path[: len(first.path)] == first.path
+
+
+def rules_incomparable(first: Rule, second: Rule) -> bool:
+    """Ni ancestros ni descendientes: si las dos se aplican, el runtime levanta conflicto.
+
+    Incluye las reglas del **mismo nodo** (misma etiqueta, misma prioridad: dos consecuencias
+    válidas a la vez son un conflicto, no un orden).
+    """
+    return not rule_is_ancestor(first, second) and not rule_is_ancestor(second, first)
+
+
+def rule_blockers(rule: Rule, rules: Sequence[Rule]) -> list[Rule]:
+    """Reglas que **tapan** a `rule`: solo sus descendientes.
+
+    Una regla incomparable no la tapa: **choca** con ella, y eso se informa como `conflict`. Las
+    ancestras tampoco: si `rule` se aplica, la cadena hasta ella devuelve su valor. Mezclar
+    «tapar» con «chocar» es justo lo que hacía el agrupado por profundidad: llamaba inalcanzable
+    a una regla viva de otra rama y escondía el conflicto entre las dos.
+    """
+    return [other for other in rules if other is not rule and rule_is_ancestor(rule, other)]
 
 
 def flatten_levels(trees: Sequence[dict], variable: str) -> list[Level]:
-    """Agrupa el árbol de `catala exceptions` por profundidad, que es su prioridad real.
+    """Aplana el árbol de `catala exceptions` conservando la estructura de nodos.
 
-    Tres hechos del compilador 1.3.2, comprobados ejecutándolo (`branch_with_descendant`,
-    `labeled_siblings_*` y el propio árbol de `src/`):
+    Hechos del compilador 1.3.2 comprobados ejecutándolo (documento §3):
 
-    1. La prioridad de una regla es la **profundidad** de su nodo, no su posición en un recorrido.
-    2. Las excepciones de un nodo se evalúan por su cuenta: la condición del padre no hace falta
-       para que la hija se aplique (`base` con `age >= 100` y `exception` con `age < 18` devuelve
-       la excepción con `age = 10`). Por eso la profundidad sola basta.
-    3. **Todos los hermanos comparten prioridad**, sea cual sea su `label`: dos hermanas de
-       etiquetas distintas con las dos condiciones ciertas hacen que `catala interpret` levante
-       `conflict between multiple valid consequences`.
+    1. Una regla se aplica por su **propia** condición: la condición del padre no hace falta
+       (`base` con `age >= 100`, excepción con `age < 18` y `age = 10` devuelve la excepción).
+    2. Una regla solo cede ante sus **descendientes**. Con el padre y el descendiente ciertos
+       gana el descendiente, sin conflicto; con el descendiente y la hermana de su padre (u otra
+       regla de otra rama) ciertos, el runtime levanta
+       `conflict between multiple valid consequences` (código 123), aunque estén a distinta
+       profundidad.
+    3. Los **hermanos** comparten prioridad, sea cual sea su `label`: dos hermanas con las dos
+       condiciones ciertas conflictúan.
 
-    Un recorrido en post-orden devuelve una cadena total y, por el punto 3, mentía: metía una
-    hermana por encima de otra, se comía el conflicto real entre ellas y podía llamar
-    `unreachable` a una regla viva. Aquí los nodos se agrupan por profundidad, así que cada nivel
-    es el conjunto de alternativas que compiten de verdad.
-
-    Lo único que el piloto no representa es un árbol con **varias raíces** independientes: ahí no
-    hay una prioridad común que ordenar, así que se informa `unknown` en vez de inventarla.
+    Por eso el resultado es un orden parcial (`path`), no una cadena: agrupar por profundidad
+    escondía el conflicto entre ramas de profundidad distinta y llamaba muerto a un nivel que sí
+    se aplica. Varias raíces no son un caso raro: son raíces **incomparables** entre sí (con dos
+    raíces ciertas el runtime conflictúa y con una sola devuelve su valor; comprobado).
     """
-    if len(trees) != 1:
-        raise UnsupportedTree(f"{len(trees)} raíces independientes en el árbol de excepciones")
+    levels: dict[int, Level] = {}
+    counter = itertools.count()
 
-    nodes_by_depth: dict[int, list[dict]] = {}
-
-    def walk(node: dict, depth: int) -> None:
-        nodes_by_depth.setdefault(depth, []).append(node)
-        for child in node.get("exceptions") or []:
-            walk(child, depth + 1)
-
-    walk(trees[0], 0)
-
-    levels: list[Level] = []
-    for depth in sorted(nodes_by_depth):
-        nodes = nodes_by_depth[depth]
-        level = Level(
-            index=depth,
-            labels=tuple(node.get("label") or "" for node in nodes),
-        )
-        for node in nodes:
-            label = node.get("label") or ""
-            for raw in node.get("rules") or []:
-                position = raw.get("pos") or {}
-                level.rules.append(
-                    Rule(
-                        variable=variable,
-                        label=label,
-                        level=depth,
-                        condition_text=raw.get("condition_text"),
-                        condition=C_TRUE,
-                        filename=position.get("filename") or "",
-                        start_line=int(position.get("start_line") or 0),
-                        end_line=int(position.get("end_line") or 0),
-                    )
+    def walk(node: object, depth: int, prefix: tuple[int, ...]) -> None:
+        if not isinstance(node, dict):
+            raise UnsupportedTree("nodo del árbol de excepciones con forma inesperada")
+        node_id = next(counter)
+        path = (*prefix, node_id)
+        label = node.get("label") or ""
+        level = levels.setdefault(depth, Level(index=depth))
+        level.labels = (*level.labels, label)
+        for raw in node.get("rules") or []:
+            position = raw.get("pos") or {}
+            level.rules.append(
+                Rule(
+                    variable=variable,
+                    label=label,
+                    level=depth,
+                    condition_text=raw.get("condition_text"),
+                    condition=C_TRUE,
+                    filename=position.get("filename") or "",
+                    start_line=int(position.get("start_line") or 0),
+                    end_line=int(position.get("end_line") or 0),
+                    node=node_id,
+                    path=path,
                 )
-        levels.append(level)
-    return levels
+            )
+        children = node.get("exceptions") or []
+        if not isinstance(children, list):
+            raise UnsupportedTree("las excepciones de un nodo no son una lista")
+        for child in children:
+            walk(child, depth + 1, path)
+
+    for root in trees:
+        walk(root, 0, ())
+    return [levels[depth] for depth in sorted(levels)]
 
 
-def attach_conditions(levels: Sequence[Level], variables: Iterable[str]) -> int:
-    """Traduce cada `condition_text` a `Cond`. Devuelve cuántas quedaron fuera del fragmento."""
+def attach_conditions(
+    levels: Sequence[Level],
+    variables: Iterable[str],
+    details: list[tuple[Rule, str]] | None = None,
+) -> int:
+    """Traduce cada `condition_text` a `Cond`. Devuelve cuántas quedaron fuera del fragmento.
+
+    Con `details` se recogen la regla y el motivo de cada una, para que el informe diga **qué**
+    condición no se pudo traducir y por qué, en vez de solo cuántas.
+    """
     outside = 0
     known = set(variables)
     for level in levels:
         for rule in level.rules:
             rule.condition = parse_condition(rule.condition_text, known)
-            if rule.condition.kind == "unknown":
+            reasons = unknown_conditions(rule.condition)
+            if reasons:
                 outside += 1
+                if details is not None:
+                    details.append((rule, "; ".join(dict.fromkeys(reasons))))
     return outside
+
+
+def _blockers_detail(blockers: Sequence[Rule]) -> str:
+    if not blockers:
+        return "condición insatisfacible en el fragmento decidible"
+    shown = [
+        f"{other.label} ({relative(other.filename)}:{other.start_line})" for other in blockers[:6]
+    ]
+    extra = len(blockers) - len(shown)
+    suffix = f" y {extra} más" if extra > 0 else ""
+    return "tapada por su descendencia: " + ", ".join(shown) + suffix
 
 
 def analyze_levels(
     scope: str, variable: str, levels: Sequence[Level], domains: dict[str, Domain]
 ) -> list[Finding]:
-    """Conflictos, huecos, reglas inalcanzables y niveles muertos de una variable."""
+    """Conflictos, huecos, reglas inalcanzables y nodos muertos de una variable.
+
+    Todo se decide sobre el orden parcial de `flatten_levels`: un conflicto es un par de reglas
+    **incomparables** que pueden aplicarse a la vez (no hace falta ningún «nivel superior» que no
+    aplique, porque los ancestros nunca tapan), y una regla es inalcanzable cuando su condición no
+    puede cumplirse sin que lo haga también la de algún descendiente suyo, que es lo único que la
+    tapa. Un solape permanente con una hermana **no** se cuenta como inalcanzabilidad: se informa
+    como conflicto, que es lo que el runtime levanta.
+    """
     findings: list[Finding] = []
-    not_fires = [cond_not(level.fires) for level in levels]
+    rules = [rule for level in levels for rule in level.rules]
+    if len(rules) > MAX_RULES_PER_VARIABLE:
+        return [
+            Finding(
+                kind="unsupported",
+                scope=scope,
+                variable=variable,
+                condition=None,
+                status="unknown",
+                note=(
+                    f"{len(rules)} reglas en el árbol: por encima del tope del piloto "
+                    f"({MAX_RULES_PER_VARIABLE}); el par a par no se analiza"
+                ),
+            )
+        ]
 
-    def higher_than(index: int) -> Cond:
-        return cond_all(not_fires[index + 1 :])
-
-    gap_condition = cond_all(not_fires)
+    gap_condition = cond_all(cond_not(rule.condition) for rule in rules)
     gap = solve(gap_condition, domains)
     if gap.status == "sat":
         findings.append(
@@ -1314,7 +1776,7 @@ def analyze_levels(
                 status="sat",
                 witness=gap.assignment or {},
                 note=gap.note,
-                labels=tuple(name for level in levels for name in level.labels),
+                labels=tuple(label for level in levels for label in level.labels),
             )
         )
     elif gap.status == "unknown":
@@ -1329,83 +1791,85 @@ def analyze_levels(
             )
         )
 
-    for level in levels:
-        prefix = higher_than(level.index)
-        for first, second in itertools.combinations(level.rules, 2):
-            conflict = cond_and(prefix, cond_and(first.condition, second.condition))
-            resolved = solve(conflict, domains)
-            if resolved.status == "sat":
-                findings.append(
-                    Finding(
-                        kind="conflict",
-                        scope=scope,
-                        variable=variable,
-                        condition=conflict,
-                        status="sat",
-                        witness=resolved.assignment or {},
-                        labels=(first.label, second.label),
-                        positions=tuple(
-                            (rule.filename, rule.start_line) for rule in (first, second)
-                        ),
-                        detail=f"{first.condition_text or 'true'}  vs  {second.condition_text or 'true'}",
-                    )
+    for first, second in itertools.combinations(rules, 2):
+        if not rules_incomparable(first, second):
+            continue
+        conflict = cond_and(first.condition, second.condition)
+        resolved = solve(conflict, domains)
+        if resolved.status == "sat":
+            findings.append(
+                Finding(
+                    kind="conflict",
+                    scope=scope,
+                    variable=variable,
+                    condition=conflict,
+                    status="sat",
+                    witness=resolved.assignment or {},
+                    labels=(first.label, second.label),
+                    positions=(first.position(), second.position()),
+                    detail=(
+                        f"{first.condition_text or 'true'}  vs  {second.condition_text or 'true'}"
+                    ),
                 )
-            elif resolved.status == "unknown":
-                findings.append(
-                    Finding(
-                        kind="conflict",
-                        scope=scope,
-                        variable=variable,
-                        condition=conflict,
-                        status="unknown",
-                        note=resolved.note,
-                        labels=(first.label, second.label),
-                    )
-                )
-        if level.rules:
-            alive = cond_and(prefix, level.fires)
-            resolved_alive = solve(alive, domains)
-            if resolved_alive.status == "unsat":
-                findings.append(
-                    Finding(
-                        kind="dead_level",
-                        scope=scope,
-                        variable=variable,
-                        condition=alive,
-                        status="unsat",
-                        labels=level.labels,
-                        positions=tuple((rule.filename, rule.start_line) for rule in level.rules),
-                    )
-                )
-        for rule in level.rules:
-            others = cond_all(
-                cond_not(other.condition) for other in level.rules if other is not rule
             )
-            # Una regla es inalcanzable cuando no puede llegar a aplicarse: o su condición es
-            # imposible, o un nivel superior la tapa siempre. Que no pueda ser la *única* que se
-            # cumpla es otra cosa —un conflicto con su hermana—, y ya se informa arriba.
-            possible = cond_and(prefix, rule.condition)
-            resolved_possible = solve(possible, domains)
-            if resolved_possible.status != "unsat":
-                continue
-            reachable = cond_and(possible, others)
-            resolved_rule = solve(reachable, domains)
-            if resolved_rule.status == "unsat":
-                findings.append(
-                    Finding(
-                        kind="unreachable",
-                        scope=scope,
-                        variable=variable,
-                        condition=reachable,
-                        status="unsat",
-                        labels=(rule.label,),
-                        positions=((rule.filename, rule.start_line),),
-                        detail=rule.condition_text or "true",
-                    )
+        elif resolved.status == "unknown":
+            findings.append(
+                Finding(
+                    kind="conflict",
+                    scope=scope,
+                    variable=variable,
+                    condition=conflict,
+                    status="unknown",
+                    note=resolved.note,
+                    labels=(first.label, second.label),
+                    positions=(first.position(), second.position()),
                 )
+            )
+
+    for rule in rules:
+        blockers = rule_blockers(rule, rules)
+        reachable = cond_and(
+            rule.condition, cond_all(cond_not(other.condition) for other in blockers)
+        )
+        resolved_rule = solve(reachable, domains)
+        if resolved_rule.status != "unsat":
+            continue
+        findings.append(
+            Finding(
+                kind="unreachable",
+                scope=scope,
+                variable=variable,
+                condition=reachable,
+                status="unsat",
+                labels=(rule.label,),
+                positions=(rule.position(),),
+                detail=_blockers_detail(blockers)
+                if rule.condition.kind != "false"
+                else "condición insatisfacible en el fragmento decidible",
+            )
+        )
+
+    nodes: dict[int, list[Rule]] = {}
+    for rule in rules:
+        nodes.setdefault(rule.node, []).append(rule)
+    for node_id in sorted(nodes):
+        node_rules = nodes[node_id]
+        fires = cond_any(rule.condition for rule in node_rules)
+        if solve(fires, domains).status != "unsat":
+            continue
+        findings.append(
+            Finding(
+                kind="dead_level",
+                scope=scope,
+                variable=variable,
+                condition=fires,
+                status="unsat",
+                labels=(node_rules[0].label,),
+                positions=tuple(rule.position() for rule in node_rules),
+                detail="ninguna regla del nodo puede aplicarse nunca",
+            )
+        )
     return findings
-
-
 # --------------------------------------------------------------------------------------------
 # 6. Testigos: de la asignación simbólica al JSON del runtime
 # --------------------------------------------------------------------------------------------
@@ -1413,9 +1877,43 @@ def analyze_levels(
 
 _UNSUPPORTED = object()
 
+# Tipos primitivos de Catala tal y como los publica `catala json-schema` en `definitions`.
+_PRIMITIVE_TYPE_KINDS = {
+    "integer": "integer",
+    "money": "money",
+    "decimal": "decimal",
+    "date": "date",
+}
+
+
+def root_variable(name: str) -> str:
+    """`situation.special_category` → `situation`: la entrada de la que cuelga el campo."""
+    return name.split(".", 1)[0]
+
+
+def _nest_assignment(assignment: dict[str, object]) -> dict[str, object]:
+    """`{"situation.x": 1}` → `{"situation": {"x": 1}}`, para anidar el testigo en el JSON."""
+    nested: dict[str, object] = {}
+    for path, value in assignment.items():
+        cursor = nested
+        parts = path.split(".")
+        for part in parts[:-1]:
+            child = cursor.get(part)
+            if not isinstance(child, dict):
+                child = {}
+                cursor[part] = child
+            cursor = child
+        cursor[parts[-1]] = value
+    return nested
+
 
 class InputBuilder:
-    """Fabrica el JSON de entrada de un scope a partir de `catala json-schema`."""
+    """Fabrica el JSON de entrada de un scope a partir de `catala json-schema`.
+
+    También resuelve, con el mismo esquema, el **tipo de cada campo** de una estructura: es la
+    única fuente que publica los campos de los tipos importados (`LargeFamilySituation`), que
+    `catala dcalc` no imprime.
+    """
 
     def __init__(self, schema: list | None) -> None:
         self.input_schema = schema[0] if schema else None
@@ -1424,26 +1922,136 @@ class InputBuilder:
     def available(self) -> bool:
         return bool(self.input_schema)
 
-    def enum_members(self) -> dict[str, frozenset[str]]:
-        """Constructores de cada enumeración que publica `catala json-schema`.
-
-        Las claves son los nombres de tipo tal y como los imprime `dcalc` (`Level`,
-        `Fiscal_types.DisabilityLevel`…), que es lo que permite cerrar el dominio de una variable
-        de enumeración en lugar de tratarla como abierta.
-        """
+    def definitions(self) -> dict:
         definitions: dict = {}
         if self.input_schema:
             definitions.update(self.input_schema.get("definitions") or {})
         if self.output_schema:
             definitions.update(self.output_schema.get("definitions") or {})
+        return definitions
+
+    def enum_members(self) -> dict[str, frozenset[str]]:
+        """Constructores de cada enumeración que publica `catala json-schema`.
+
+        Las claves son los nombres de tipo tal y como los publica el esquema; pueden venir
+        cualificados (`Fiscal_types.FilingMode`). Eso es lo que permite cerrar el dominio de una
+        variable de enumeración en lugar de tratarla como abierta.
+        """
         members: dict[str, frozenset[str]] = {}
-        for name, schema in definitions.items():
+        for name, schema in self.definitions().items():
             values = schema.get("enum") if isinstance(schema, dict) else None
             if isinstance(values, list) and all(isinstance(item, str) for item in values):
                 members[name] = frozenset(values)
         return members
 
+    def enum_members_for(self, typ: str) -> frozenset[str] | None:
+        """Constructores de una enumeración por su tipo de `dcalc`, cualificado o no.
+
+        `dcalc` imprime `Fiscal_types.FilingMode` y el esquema lo publica con la misma clave; en
+        otros módulos la clave va sin el prefijo. Se prueban las dos formas, nunca se adivina.
+        """
+        text = typ.strip().translate(_TYPE_DECORATION).strip()
+        members = self.enum_members()
+        return members.get(text) or members.get(self.type_name(text))
+
+    # -- tipos de los campos de una estructura ------------------------------------------------
+
+    def type_name(self, typ: str) -> str:
+        """`Fiscal_types.Level` → `Level`: el nombre con el que el esquema publica el tipo."""
+        text = typ.strip().translate(_TYPE_DECORATION).strip()
+        for prefix in ("list of ", "optional of "):
+            if text.startswith(prefix):
+                text = text[len(prefix) :]
+        return text.split(".")[-1]
+
+    def struct_fields(self, typ: str) -> dict[str, dict] | None:
+        """Campos declarados de una estructura, o `None` si el esquema no la publica como tal."""
+        definition = self.definitions().get(self.type_name(typ)) or {}
+        properties = definition.get("properties")
+        if definition.get("type") == "object" and isinstance(properties, dict):
+            return properties
+        return None
+
+    def domain_of_schema(self, schema: object) -> Domain | None:
+        """Dominio de un esquema JSON, o `None` si el piloto no sabe decidir ese tipo."""
+        if not isinstance(schema, dict):
+            return None
+        reference = schema.get("$ref")
+        if isinstance(reference, str) and reference.startswith("#/definitions/"):
+            return self.domain_of_type(reference[len("#/definitions/") :])
+        values = schema.get("enum")
+        if isinstance(values, list) and values and all(isinstance(item, str) for item in values):
+            return Domain("named", detail="enum", members=frozenset(values))
+        kind = schema.get("type")
+        if kind == "boolean":
+            return Domain("bool", detail="bool")
+        if kind in {"object", "array"}:
+            return Domain("complex", detail=kind)
+        options = schema.get("oneOf")
+        if isinstance(options, list) and options:
+            return self._domain_of_options(options)
+        return None
+
+    def domain_of_type(self, typ: str) -> Domain | None:
+        """Dominio de un tipo por su nombre (`money`, `integer`, `Level`, `Situation`)."""
+        raw = typ.strip().translate(_TYPE_DECORATION).strip()
+        name = self.type_name(raw)
+        if name in _PRIMITIVE_TYPE_KINDS:
+            kind = _PRIMITIVE_TYPE_KINDS[name]
+            return Domain("numeric", kind != "decimal", kind)
+        definitions = self.definitions()
+        definition = definitions.get(raw) or definitions.get(name)
+        if not isinstance(definition, dict):
+            return None
+        values = definition.get("enum")
+        if isinstance(values, list) and values and all(isinstance(item, str) for item in values):
+            return Domain("named", detail=name, members=frozenset(values))
+        if definition.get("type") in {"object", "array"}:
+            return Domain("complex", detail=name)
+        return self.domain_of_schema(definition)
+
+    @staticmethod
+    def _domain_of_options(options: Sequence[object]) -> Domain | None:
+        kinds = {option.get("type") for option in options if isinstance(option, dict)}
+        if "integer" in kinds:
+            return Domain("numeric", True, "integer")
+        if "number" in kinds:
+            return Domain("numeric", False, "decimal")
+        if kinds == {"boolean"}:
+            return Domain("bool", detail="bool")
+        return None
+
+    def field_domains(self, variable: str, typ: str, max_depth: int = 2) -> list[tuple[str, Domain]]:
+        """Pares ``(variable.campo, dominio)`` de los campos decidibles de una estructura.
+
+        El límite de profundidad es deliberado: dos niveles cubren las condiciones de Quod y
+        mantienen el tamaño del dominio bajo control. Un campo de tipo `list`/`optional` sale
+        como `complex`, que el decisor ya marca `unknown` si se usa en un átomo.
+        """
+        found: list[tuple[str, Domain]] = []
+
+        def walk(prefix: str, type_text: str, depth: int) -> None:
+            if depth > max_depth:
+                return
+            fields = self.struct_fields(type_text)
+            if not fields:
+                return
+            for name, prop in fields.items():
+                path = f"{prefix}.{name}"
+                domain = self.domain_of_schema(prop)
+                if domain is not None:
+                    found.append((path, domain))
+                reference = prop.get("$ref") if isinstance(prop, dict) else None
+                if isinstance(reference, str) and reference.startswith("#/definitions/"):
+                    walk(path, reference[len("#/definitions/") :], depth + 1)
+
+        walk(variable, typ, 1)
+        return found
+
+    # -- JSON de entrada ----------------------------------------------------------------------
+
     def build(self, assignment: dict[str, object]) -> dict | None:
+        """JSON de entrada a partir de una asignación (admite rutas con puntos)."""
         if not self.input_schema:
             return None
         definitions = self.input_schema.get("definitions") or {}
@@ -1453,10 +2061,13 @@ class InputBuilder:
         struct = definitions.get(root[len("#/definitions/") :])
         if not struct:
             return None
+        return self.struct_payload(struct, definitions, _nest_assignment(assignment))
+
+    def struct_payload(self, struct: dict, definitions: dict, values: dict):
         payload: dict[str, object] = {}
         for name in struct.get("required") or []:
             prop = (struct.get("properties") or {}).get(name) or {}
-            value = self.value_for(prop, definitions, assignment.get(name))
+            value = self.value_for(prop, definitions, values.get(name))
             if value is _UNSUPPORTED:
                 return None
             payload[name] = value
@@ -1472,13 +2083,18 @@ class InputBuilder:
     def value_for_schema(self, schema: dict, definitions: dict, symbolic: object):
         if isinstance(schema.get("enum"), list):
             values = schema["enum"]
-            return symbolic if symbolic in values else values[0]
+            if symbolic is None or symbolic == OTHER_VALUE:
+                return values[0]
+            # Un valor simbólico que no es un constructor no se sustituye por el primero: eso
+            # fabricaría una entrada que contradice el testigo (y un `mismatch` falso).
+            return symbolic if symbolic in values else _UNSUPPORTED
         if schema.get("type") == "boolean":
             return symbolic if isinstance(symbolic, bool) else False
         if "oneOf" in schema:
             return self.value_for_oneof(schema, definitions, symbolic)
         if schema.get("type") == "object" and "properties" in schema:
-            return self.value_for_struct(schema, definitions)
+            nested = symbolic if isinstance(symbolic, dict) else {}
+            return self.struct_payload(schema, definitions, nested)
         if schema.get("type") == "array":
             return []
         if schema.get("type") == "string":
@@ -1544,7 +2160,7 @@ class InputBuilder:
                 return symbolic if symbolic in option["enum"] else option["enum"][0]
         for option in options:
             if option.get("type") == "object" and "properties" in option:
-                return self.value_for_struct(option, definitions)
+                return self.struct_payload(option, definitions, {})
         for option in options:
             if option.get("type") == "array":
                 return []
@@ -1555,17 +2171,6 @@ class InputBuilder:
             if option.get("type") == "string":
                 return "" if symbolic is None else str(symbolic)
         return "Absent"
-
-    def value_for_struct(self, schema: dict, definitions: dict):
-        payload: dict[str, object] = {}
-        for name in schema.get("required") or []:
-            prop = (schema.get("properties") or {}).get(name) or {}
-            value = self.value_for(prop, definitions, None)
-            if value is _UNSUPPORTED:
-                return _UNSUPPORTED
-            payload[name] = value
-        return payload
-
 
 def concretize(value: object, domain: Domain) -> object:
     if value is None:
@@ -1593,11 +2198,27 @@ def assignment_to_inputs(
         return None
     concrete: dict[str, object] = {}
     for name, value in assignment.items():
-        if not interface.is_input(name):
+        root = root_variable(name)
+        if not interface.is_input(root):
             return None
-        domain = domains.get(name) or domain_of(interface.variables.get(name, ""))
+        if value is None or value == OTHER_VALUE:
+            # El decisor no fijó un valor concreto (enumeración sin constructores conocidos):
+            # inventarlo produciría una entrada que no es la del testigo.
+            return None
+        domain = domains.get(name) or domain_of(interface.variables.get(root, ""))
         concrete[name] = concretize(value, domain)
     return builder.build(concrete)
+
+
+def dependent_variables(finding: Finding, interface: ScopeInterface) -> list[str]:
+    """Variables de la condición que **no** son entradas libres.
+
+    Son las internas: el `scope` las define con otras reglas, así que un valor asignado a mano no
+    es necesariamente alcanzable. Un testigo simbólico que habla de ellas es una **hipótesis**
+    hasta que el runtime lo reproduce; nunca un conflicto probado.
+    """
+    names = collect_variables(finding.condition) if finding.condition else set()
+    return sorted(name for name in names if not interface.is_input(root_variable(name)))
 
 
 def classify_runtime(result: subprocess.CompletedProcess) -> dict:
@@ -1646,21 +2267,35 @@ def reproduce(
     """Intenta reproducir un hallazgo con el runtime y lo anota en el propio hallazgo.
 
     Primero con el testigo exacto que salió del decisor. Si la condición habla de variables
-    internas no hay testigo realizable, así que se prueban candidatos del muestreo dirigido hasta
-    `max_replays` ejecuciones: se queda el primero que reproduce el hallazgo y, si ninguno lo hace,
-    se publica el primero observado con su resultado literal.
+    internas **dependientes** no hay testigo realizable, así que se prueban candidatos del muestreo
+    dirigido hasta `max_replays` ejecuciones. Tres desenlaces posibles:
+
+    - el runtime hace lo que la condición predecía → `reproduced` (hecho, con la entrada exacta);
+    - hay variables internas y el runtime no lo reproduce → `hypothesis`: el testigo es inviable
+      por construcción (nadie fija esas internas) y **no** se eleva a conflicto real;
+    - no hay variables internas y el runtime lo contradice → `mismatch`: es un fallo del piloto,
+      y se publica con la respuesta literal en vez de silenciarse.
     """
+    dependent = dependent_variables(finding, interface)
     candidates: list[dict] = []
+    exact_witness = False
     if finding.witness:
         payload = assignment_to_inputs(finding.witness, domains, interface, builder)
         if payload is not None:
             candidates.append(payload)
+            exact_witness = True
     if not candidates:
         candidates = sample_payloads(interface, domains, builder, finding.condition)
     if not candidates:
         finding.runtime = {"outcome": "not_reproduced", "raw": ["sin entradas realizables"]}
         if finding.status == "sat":
-            finding.status = "symbolic"
+            finding.status = "hypothesis" if dependent else "unknown"
+            finding.note = _join_notes(
+                finding.note,
+                "el testigo simbólico no es una entrada"
+                + (f" (variables internas: {', '.join(dependent)})" if dependent else "")
+                + "; el runtime no se ejecutó",
+            )
         return
     expected = {"conflict": "conflict", "gap": "gap"}.get(finding.kind)
     first: tuple[dict, dict] | None = None
@@ -1672,6 +2307,12 @@ def reproduce(
             finding.witness = payload
             finding.runtime = observed
             finding.status = "reproduced"
+            if dependent and not exact_witness:
+                finding.note = _join_notes(
+                    finding.note,
+                    "reproducido por muestreo de entradas, no por el testigo simbólico "
+                    f"(variables internas: {', '.join(dependent)})",
+                )
             return
     payload, observed = first  # type: ignore[misc]
     finding.witness = payload
@@ -1683,11 +2324,19 @@ def reproduce(
         finding.note = _join_notes(
             finding.note, "runtime con otra causa: " + " ".join(observed.get("raw") or [])
         )
-    else:
-        finding.status = "mismatch"
+        return
+    if dependent:
+        finding.status = "hypothesis"
         finding.note = _join_notes(
-            finding.note, f"predicción {expected} no reproducida (runtime: {observed['outcome']})"
+            finding.note,
+            "testigo simbólico sobre variables internas dependientes "
+            f"({', '.join(dependent)}): no es un conflicto probado (runtime: {observed['outcome']})",
         )
+        return
+    finding.status = "mismatch"
+    finding.note = _join_notes(
+        finding.note, f"predicción {expected} no reproducida (runtime: {observed['outcome']})"
+    )
 
 
 def _join_notes(current: str, extra: str) -> str:
@@ -1740,8 +2389,12 @@ def sample_payloads(
 
 
 def candidate_values(domain: Domain, constants: set) -> list[object]:
-    if domain.kind == "complex" or domain.kind == "named":
+    if domain.kind == "complex":
         return []
+    if domain.kind == "named":
+        if domain.members is None:
+            return []
+        return sorted(domain.members)[:8]
     if domain.kind == "bool":
         return [True, False]
     values: list[object] = []
@@ -1950,19 +2603,34 @@ def collect_variables(cond: Cond) -> set[str]:
 # 8. Orquestación e informe
 # --------------------------------------------------------------------------------------------
 
+# El compilador ajusta el aviso al ancho de la terminal, así que el texto se corta en varias
+# líneas: el cuerpo del aviso se toma hasta la siguiente marca `[WARNING]`/`[ERROR]`/`[RESULT]`
+# en vez de hasta el fin de línea. El `scope` dueño de la variable va **antes** de ella.
 _UNDEFINED_RE = re.compile(
-    r"(?P<file>[^\s:]+\.catala_en\.md):(?P<line>\d+)\.\d+(?:-\d+)?: \[WARNING\][^\n]*?"
-    r"the variable\s+\"(?P<var>[\w.]+)\"\s+is declared but never defined",
-    re.S,
+    r"(?P<file>[^\s:]+\.catala_en\.md):(?P<line>\d+)\.\d+(?:-\d+)?: \[WARNING\]"
+    r"(?P<body>(?:(?!\[(?:WARNING|ERROR|RESULT)\])[\s\S])*?)"
+    r'the variable\s+"(?P<var>[\w.]+)"\s+is declared but never defined'
 )
 
+_SCOPE_IN_MESSAGE_RE = re.compile(r'In scope "(?P<scope_warning>[\w.]+)"')
 
-def undefined_variables(toolchain: CatalaToolchain, path: Path) -> list[tuple[str, int]]:
-    """Variables declaradas y nunca definidas según el propio `catala typecheck`."""
-    text = toolchain.typecheck(path)
-    return [
-        (match.group("var"), int(match.group("line"))) for match in _UNDEFINED_RE.finditer(text)
-    ]
+
+def undefined_variables(
+    toolchain: CatalaToolchain, path: Path, scope: str | None = None
+) -> list[tuple[str, int]]:
+    """Variables declaradas y nunca definidas según el propio `catala typecheck`.
+
+    El aviso nombra el `scope` al que pertenece la variable; con `scope` se filtra, para no
+    publicar en cada `scope` del módulo los avisos de los demás (el barrido los contaba una vez
+    por scope).
+    """
+    found: list[tuple[str, int]] = []
+    for match in _UNDEFINED_RE.finditer(toolchain.typecheck(path)):
+        owner = _SCOPE_IN_MESSAGE_RE.search(match.group("body"))
+        if scope is not None and owner is not None and owner.group("scope_warning") != scope:
+            continue
+        found.append((match.group("var"), int(match.group("line"))))
+    return found
 
 
 _CONFLICTING_DEFINITIONS_RE = re.compile(
@@ -1982,6 +2650,29 @@ def compiler_conflicts(toolchain: CatalaToolchain, path: Path) -> list[int]:
     return [int(match.group("line")) for match in _CONFLICTING_DEFINITIONS_RE.finditer(text)]
 
 
+_ERROR_RE = re.compile(r"(?P<file>[^\s:]+\.catala_en\.md):(?P<line>\d+)\.\d+(?:-\d+)?: \[ERROR\]")
+
+# `catala exceptions` contesta esto para una entrada o una llamada a otro `scope`: no hay
+# definición que ordenar. Es información, no un límite del piloto.
+_HAS_NO_DEFINITION = re.compile(r"not found in map")
+
+
+def compiler_errors(toolchain: CatalaToolchain, path: Path) -> list[tuple[str, int]]:
+    """Errores de `catala typecheck`, con fichero y línea.
+
+    Un ERROR no es un aviso: el módulo no compila y el IR que se analizaría sería el de otro
+    programa. El piloto los publica como hallazgo bloqueante; antes se ignoraban porque solo se
+    leían los dos WARNING de interés.
+    """
+    text = toolchain.typecheck(path)
+    seen: list[tuple[str, int]] = []
+    for match in _ERROR_RE.finditer(text):
+        position = (match.group("file"), int(match.group("line")))
+        if position not in seen:
+            seen.append(position)
+    return seen
+
+
 def analyze_scope(
     toolchain: CatalaToolchain,
     path: Path,
@@ -1989,17 +2680,50 @@ def analyze_scope(
     variables: Sequence[str] | None,
     invariants: Sequence[str],
     max_replays: int,
+    notes: list[str] | None = None,
 ) -> list[Finding]:
-    interface = toolchain.interface(path, scope)
+    """Analiza un `scope` entero. Devuelve hallazgos, incluidos los límites y los errores.
+
+    `notes` recoge observaciones que **no** son hallazgos (por ejemplo, cuántas entradas no
+    tienen árbol de prioridades por diseño), para que queden visibles sin ensuciar la lista de
+    hallazgos que otros consumidores comparan con la lista vacía.
+    """
+    findings: list[Finding] = []
+    for filename, line in compiler_errors(toolchain, path):
+        findings.append(
+            Finding(
+                kind="compiler_error",
+                scope=scope,
+                variable="",
+                condition=None,
+                status="error",
+                positions=((filename, line),),
+                note=(
+                    "`catala typecheck` da ERROR: el módulo no compila, así que cualquier "
+                    "conclusión sobre su IR sería sobre otro programa"
+                ),
+            )
+        )
+    try:
+        interface = toolchain.interface(path, scope)
+    except ToolError:
+        if findings:
+            # Con errores de compilación delante, el fallo del IR ya está explicado.
+            return findings
+        raise
     if not interface.variables:
         raise ToolError(f"`catala dcalc -s {scope}` no devolvió ninguna variable en {path}")
-    builder = InputBuilder(toolchain.json_schema(path, scope))
-    enums = builder.enum_members()
-    domains: dict[str, Domain] = {
-        name: domain_of(typ, enums.get(typ.strip())) for name, typ in interface.variables.items()
-    }
 
-    findings: list[Finding] = []
+    builder = InputBuilder(toolchain.json_schema(path, scope))
+    domains: dict[str, Domain] = {
+        name: domain_of(typ, builder.enum_members_for(typ))
+        for name, typ in interface.variables.items()
+    }
+    # Campos de estructuras: el tipo de cada campo lo publica el esquema, no `dcalc`.
+    for name, typ in interface.variables.items():
+        for field_name, domain in builder.field_domains(name, typ):
+            domains.setdefault(field_name, domain)
+
     for line in compiler_conflicts(toolchain, path):
         findings.append(
             Finding(
@@ -2015,7 +2739,7 @@ def analyze_scope(
                 ),
             )
         )
-    for variable, line in undefined_variables(toolchain, path):
+    for variable, line in undefined_variables(toolchain, path, scope):
         findings.append(
             Finding(
                 kind="undefined_variable",
@@ -2030,11 +2754,49 @@ def analyze_scope(
 
     targets = list(variables) if variables else sorted(interface.variables)
     levels_by_variable: dict[str, list[Level]] = {}
+    inputs: list[str] = []
+    undefined: list[str] = []
     for variable in targets:
+        if interface.is_input(variable):
+            # Una entrada no tiene árbol de prioridades: no hay nada que ordenar y no es un límite.
+            inputs.append(variable)
+            continue
         tree = toolchain.exceptions(path, scope, variable)
         if tree is None:
+            reason = toolchain.exceptions_error(path, scope, variable)
+            if _HAS_NO_DEFINITION.search(reason):
+                # Entradas y llamadas a otro `scope` (`x scope Foo`) no son definiciones: el
+                # compilador no tiene prioridades que dar y el piloto lo dice, sin inventarse un
+                # hallazgo. Antes esto se descartaba en silencio.
+                undefined.append(variable)
+                continue
+            findings.append(
+                Finding(
+                    kind="unsupported",
+                    scope=scope,
+                    variable=variable,
+                    condition=None,
+                    status="unknown",
+                    note=(
+                        "sin árbol de prioridades del compilador"
+                        + (f": {reason}" if reason else " (no devolvió JSON)")
+                    ),
+                )
+            )
             continue
         trees = tree.get("trees") or []
+        if not trees:
+            findings.append(
+                Finding(
+                    kind="unsupported",
+                    scope=scope,
+                    variable=variable,
+                    condition=None,
+                    status="unknown",
+                    note="el compilador devolvió un árbol de excepciones vacío",
+                )
+            )
+            continue
         try:
             levels = flatten_levels(trees, variable)
         except UnsupportedTree as unsupported:
@@ -2050,8 +2812,10 @@ def analyze_scope(
             )
             continue
         levels_by_variable[variable] = levels
-        outside = attach_conditions(levels, interface.variables)
+        unknown_rules: list[tuple[Rule, str]] = []
+        outside = attach_conditions(levels, domains.keys(), unknown_rules)
         if outside:
+            reasons = "; ".join(sorted({note for _, note in unknown_rules}))
             findings.append(
                 Finding(
                     kind="unsupported",
@@ -2059,6 +2823,8 @@ def analyze_scope(
                     variable=variable,
                     condition=None,
                     status="unknown",
+                    positions=tuple(rule.position() for rule, _ in unknown_rules),
+                    detail=f"{outside} condición(es) fuera del fragmento: {reasons}",
                     note=(
                         f"{outside} regla(s) con condición fuera del fragmento decidible; "
                         "sus hallazgos no se pueden afirmar"
@@ -2067,6 +2833,22 @@ def analyze_scope(
             )
         findings.extend(analyze_levels(scope, variable, levels, domains))
 
+    if (inputs or undefined) and notes is not None:
+        reasons = []
+        if inputs:
+            reasons.append(
+                f"{len(inputs)} entrada(s): {', '.join(inputs)}"
+            )
+        if undefined:
+            reasons.append(
+                f"{len(undefined)} variable(s) sin definición propia (llamadas a otro scope): "
+                f"{', '.join(undefined)}"
+            )
+        notes.append(
+            "sin árbol de prioridades por diseño — " + "; ".join(reasons)
+            + " (datos libres o llamadas, no definiciones que ordenar)"
+        )
+
     for finding in findings:
         if finding.status == "sat" and finding.kind in {"conflict", "gap"}:
             reproduce(
@@ -2074,7 +2856,7 @@ def analyze_scope(
             )
 
     if invariants:
-        parsed = [parse_invariant_spec(spec, interface.variables) for spec in invariants]
+        parsed = [parse_invariant_spec(spec, domains.keys()) for spec in invariants]
         findings.extend(
             check_invariants(
                 toolchain,
@@ -2089,8 +2871,6 @@ def analyze_scope(
             )
         )
     return findings
-
-
 def relative(path_text: str) -> str:
     try:
         return str(Path(path_text).resolve().relative_to(REPO_ROOT))
@@ -2099,6 +2879,7 @@ def relative(path_text: str) -> str:
 
 
 FINDING_ORDER = {
+    "compiler_error": -2,
     "compiler_conflict": -1,
     "conflict": 0,
     "gap": 1,
@@ -2111,6 +2892,34 @@ FINDING_ORDER = {
 }
 
 
+def guarantee_of(finding: Finding) -> str:
+    """Qué respalda cada hallazgo: hecho, prueba, hipótesis o límite.
+
+    La distinción es el contrato del piloto: `runtime_fact` se ejecutó, `fragment_proof` es una
+    prueba dentro del fragmento decidible, `hypothesis` es un testigo que **no** se pudo realizar
+    como entrada y `limit` es «no lo sé».
+    """
+    if finding.kind == "compiler_error":
+        return "compiler_error"
+    if finding.kind == "compiler_conflict":
+        return "compiler_proof"
+    if finding.kind == "undefined_variable":
+        return "compiler_warning"
+    if finding.kind == "invariant_violation":
+        return "runtime_fact"
+    if finding.kind == "invariant_ok":
+        return "not_a_proof" if finding.status == "no_violation_found" else "limit"
+    if finding.kind in {"unreachable", "dead_level"}:
+        return "fragment_proof" if finding.status == "unsat" else "limit"
+    if finding.status == "reproduced":
+        return "runtime_fact"
+    if finding.status == "hypothesis":
+        return "hypothesis"
+    if finding.status == "sat":
+        return "fragment_witness"
+    return "limit"
+
+
 def render_human(findings: Sequence[Finding], stream=None) -> None:
     stream = stream or sys.stdout
     if not findings:
@@ -2121,6 +2930,7 @@ def render_human(findings: Sequence[Finding], stream=None) -> None:
     ):
         status = f"[{finding.status}]" if finding.status else ""
         print(f"{finding.kind.upper()} {status} {finding.scope}.{finding.variable}", file=stream)
+        print(f"  garantía: {guarantee_of(finding)}", file=stream)
         if finding.condition is not None:
             print(f"  condición: {finding.condition.render()}", file=stream)
         if finding.labels:
@@ -2151,14 +2961,34 @@ def render_human(findings: Sequence[Finding], stream=None) -> None:
         print("", file=stream)
 
 
+def findings_summary(findings: Sequence[Finding]) -> dict:
+    """Recuento por tipo, estado y respaldo. No promete exhaustividad: es lo que se analizó."""
+    by_kind: dict[str, int] = {}
+    by_status: dict[str, int] = {}
+    by_guarantee: dict[str, int] = {}
+    for finding in findings:
+        by_kind[finding.kind] = by_kind.get(finding.kind, 0) + 1
+        by_status[finding.status] = by_status.get(finding.status, 0) + 1
+        guarantee = guarantee_of(finding)
+        by_guarantee[guarantee] = by_guarantee.get(guarantee, 0) + 1
+    return {
+        "findings": len(findings),
+        "by_kind": dict(sorted(by_kind.items())),
+        "by_status": dict(sorted(by_status.items())),
+        "by_guarantee": dict(sorted(by_guarantee.items())),
+    }
+
+
 def findings_to_json(findings: Sequence[Finding]) -> dict:
     return {
+        "summary": findings_summary(findings),
         "findings": [
             {
                 "kind": finding.kind,
                 "scope": finding.scope,
                 "variable": finding.variable,
                 "status": finding.status,
+                "guarantee": guarantee_of(finding),
                 "condition": finding.condition.render() if finding.condition else None,
                 "labels": list(finding.labels),
                 "positions": [
@@ -2170,11 +3000,12 @@ def findings_to_json(findings: Sequence[Finding]) -> dict:
                 "note": finding.note,
             }
             for finding in findings
-        ]
+        ],
     }
 
 
 BLOCKING_KINDS = {
+    "compiler_error",
     "compiler_conflict",
     "conflict",
     "gap",
@@ -2183,6 +3014,26 @@ BLOCKING_KINDS = {
     "dead_level",
     "invariant_violation",
 }
+
+# Estados que no son ni un hecho ni una prueba: con `--strict` hacen fallar la ejecución.
+UNRESOLVED_STATUSES = {"unknown", "mismatch", "symbolic", "hypothesis", "error"}
+
+
+def blocking_findings(findings: Sequence[Finding]) -> list[Finding]:
+    """Hallazgos que bloquean: los probados o reproducidos, nunca una hipótesis."""
+    return [
+        finding
+        for finding in findings
+        if finding.kind in BLOCKING_KINDS and finding.status != "hypothesis"
+    ]
+
+
+def unresolved_findings(findings: Sequence[Finding]) -> list[Finding]:
+    return [
+        finding
+        for finding in findings
+        if finding.status in UNRESOLVED_STATUSES or finding.kind == "unsupported"
+    ]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -2211,7 +3062,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="trata los resultados desconocidos y las no reproducciones como fallo",
+        help=(
+            "trata como fallo los resultados desconocidos, los no reproducidos y las hipótesis "
+            "(un testigo simbólico sobre variables internas no es un hecho)"
+        ),
     )
     parser.add_argument("--catala", help="ruta al binario `catala` (por defecto, PATH)")
     parser.add_argument(
@@ -2229,32 +3083,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(f"no existe el fichero {args.file}")
 
     include_dirs = [Path(item) for item in args.include_dir] or default_include_dirs(REPO_ROOT)
+    notes: list[str] = []
     try:
         toolchain = CatalaToolchain(binary=args.catala, include_dirs=include_dirs)
         variables = (
             [item.strip() for item in args.variables.split(",")] if args.variables else None
         )
         findings = analyze_scope(
-            toolchain, path, args.scope, variables, args.invariant, args.max_replays
+            toolchain, path, args.scope, variables, args.invariant, args.max_replays, notes
         )
     except ToolError as exc:
         print(f"verify_symbolic: {exc}", file=sys.stderr)
         return EXIT_TOOL_ERROR
 
     if args.json:
-        print(json.dumps(findings_to_json(findings), ensure_ascii=False, indent=2, sort_keys=True))
+        payload = findings_to_json(findings)
+        payload["notes"] = notes
+        print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         render_human(findings)
+        for note in notes:
+            print(f"nota: {note}")
 
-    blocking = [finding for finding in findings if finding.kind in BLOCKING_KINDS]
-    unresolved = [
-        finding
-        for finding in findings
-        if finding.status in {"unknown", "mismatch", "symbolic"} or finding.kind == "unsupported"
-    ]
-    if blocking:
+    if blocking_findings(findings):
         return EXIT_FINDINGS
-    if args.strict and unresolved:
+    if args.strict and unresolved_findings(findings):
         return EXIT_FINDINGS
     return EXIT_OK
 
