@@ -81,15 +81,14 @@
       "article": "12.1.b) y 12.1.c) (dudas cerradas)",
       "adr": "003",
       "summary": "Las dos dudas documentales de la entrega anterior quedan cerradas: el módulo devuelve la fracción del art. 12.1.b) (los 16 casos del scope, incluidos 0,375, 0,3125 y el suelo de 0,11, pasan) y blinda el divisor de 0 años como piden los casos (aplicable con 1,5 en el porcentaje constante y cuota 0,0 del primer año en números dígitos). No hace falta ADR ni recongelación para ninguna de las dos."
+    },
+    {
+      "article": "13.1.a) (quinta entrega: cruce ciego y cierre de la duda)",
+      "adr": "011",
+      "summary": "Cruce del 2026-12-15 con la entrega del Coder tal como llegó: 115 en verde y 4 en rojo de 119 en el backend interpret, y en los backends compilados el programa se detiene en la primera aserción del día del aniversario, de modo que ejecuta 88 casos y deja 31 sin ejecutar de los 119 (el «29 de 117» de la cuarta entrega es el mismo artefacto sobre los 117 casos que había entonces). Los cuatro en rojo eran los del aniversario exacto: `Credit_Six_Months_Exact_Day`, `Credit_Leap_Day_Exact_Month`, `Credit_Month_End_Expiry_Day` y `Credit_Month_End_Clipped_Expiry_Day`. La duda se resuelve en el sentido del texto fijado y de los ADR ya vigentes, sin ADR nuevo y sin enmendar ninguno: el art. 5.1 del Código Civil computa el plazo de meses «de fecha a fecha» y lo hace vencer el día del aniversario —o el último del mes si no hay día equivalente—, que es el último día del plazo y se cuenta entero, así que «haya transcurrido» solo se cumple al día siguiente; lo fija ADR 011 §11 con el operador estricto, ADR 003 §2.1 da ese mismo operador a la fórmula análoga y el módulo ya fusionado del art. 27.2.a) LGT lo aplica citando el ADR 011 §11 (ADR 018 §9). El Coder pasa a `accrual_date > Date.add_round_down of due_date, 6 month` en b080d7a5 y ajusta sus propios casos. Este fichero no cambia: ninguna expectativa se ha tocado y los 119 casos pasan enteros en interpret, ocaml, python y c. Las dos comprobaciones en rojo de la cuarta entrega quedan como historia en este resumen y en el commit 91c1ca98, que conserva el informe anterior sin retocar. Los cuatro escenarios son los de siempre, sin cambios: vencimiento |2025-01-15| con devengo |2025-07-15|, |2025-01-31| con |2025-07-31|, |2024-02-29| con |2024-08-29| y el recorte |2025-08-31| → |2026-02-28|; en los cuatro la expectativa es 10.000,00 no deducible y 0,00 deducible, que es lo que el módulo devuelve ahora."
     }
   ],
   "open_doubts": [
-    {
-      "article": "13.1.a)",
-      "summary": "El módulo cuenta como transcurrido el plazo de seis meses el propio día del aniversario del vencimiento: con vencimiento el 2025-01-15 devuelve deducible 10.000,00 (y no deducible 0,00) en el devengo del 2025-07-15; lo mismo con |2025-01-31| y devengo |2025-07-31|, con |2024-02-29| y devengo |2024-08-29| y con el vencimiento recortado |2025-08-31| → devengo |2026-02-28|. El art. 5.1 CC computa los plazos de meses «de fecha a fecha» y hace expirar el plazo el día del aniversario (o el último del mes si el día equivalente no existe), que es el último día del plazo y se cuenta entero; «haya transcurrido» solo se cumple, por tanto, al día siguiente, y así lo fija ADR 011 §11 con accrual_date > Date.add_round_down of due_date, 6 month (mismo operador estricto que ADR 003 §2.1 y mismo recorte de ADR 003 §2.2). Mis cuatro casos esperan no deducible en el día del aniversario y son los únicos que divergen del módulo: si la lectura correcta fuese la del módulo (>=), habría que enmendar ADR 011 §11 y ADR 003 §2.1 y reescribir los cuatro casos, no al contrario. El módulo debe pasar a `accrual_date > Date.add_round_down of due_date, 6 month`. Ojo al diagnosticar el cruce: en los backends compilados esta única divergencia aparece como 29 fallidos de 117 porque el programa de pruebas se detiene en la primera aserción fallida y los casos posteriores nunca se ejecutan.",
-      "severity": "alta",
-      "needs_adr": true
-    },
     {
       "article": "12.3.e)",
       "summary": "El prorrateo del límite de 25.000 euros usa 365 días como denominador (ADR 011 §7), pero el texto solo manda prorratear «si el período impositivo tuviera una duración inferior a un año». Con un período de 366 días (año bisiesto) el prorrateo uniforme daría 25.068,49 y la lectura literal del precepto 25.000,00. Los tests no fijan ese punto: lo resuelve el módulo al documentar el contrato y la auditoría debe comprobar que el comentario lo dice.",
@@ -114,13 +113,23 @@
       "duration_seconds": 0.5
     },
     {
-      "command": "clerk test --backend ocaml --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (en un worktree desechable con la rama del Coder fusionada: 88 casos ejecutados en verde y aborto en la primera aserción fallida del día del aniversario, con 31 casos sin ejecutar)",
-      "status": "fail",
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (cruce con la entrega corregida del Coder en b080d7a5: 119 de 119)",
+      "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend ocaml --color=never src/lis/tests/zzprobe (los 31 casos posteriores al aborto, uno por fichero, en el mismo worktree desechable: 27 en verde y 4 en rojo, los cuatro del día del aniversario del plazo de seis meses)",
-      "status": "fail",
+      "command": "clerk test --backend ocaml --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (cruce con b080d7a5: 119 de 119)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (cruce con b080d7a5: 119 de 119)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (cruce con b080d7a5: 119 de 119)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

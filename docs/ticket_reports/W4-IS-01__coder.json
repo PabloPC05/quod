@@ -64,8 +64,8 @@
     },
     {
       "article": "13.1.a)",
-      "summary": "«Haya transcurrido el plazo de 6 meses desde el vencimiento» se computa con `Date.add_round_down of due_date, 6 month`, que recorta al último día del mes cuando el día equivalente no existe, y el plazo se entiende transcurrido cuando la fecha de devengo es igual o posterior al vencimiento del plazo.",
-      "adr": "001"
+      "summary": "«Haya transcurrido el plazo de 6 meses desde el vencimiento» es un plazo de meses: el art. 5.1 del Código Civil lo computa «de fecha a fecha» y lo hace vencer el día del aniversario o, si en ese mes no hay día equivalente, el último del mes, que es lo que hace `Date.add_round_down of due_date, 6 month`. Ese día es el último del plazo y se cuenta entero, así que «haya transcurrido» exige el día siguiente: `accrual_date > vencimiento + 6 meses` (ADR 011 §11 y ADR 003 §2.1 y §2.2), el mismo operador con que el módulo ya fusionado del art. 27.2.a) LGT aplica el criterio (ADR 018 §9).",
+      "adr": "011"
     },
     {
       "article": "13.1",
@@ -91,6 +91,11 @@
       "article": "13.2.b)",
       "summary": "La letra b) se modela literalmente: exige el incumplimiento del requisito del art. 21.1.a) (1.ª) y, cuando la participación es en una entidad no residente, el cumplimiento del requisito del art. 21.1.b) (2.ª, que el texto enuncia en positivo: «se cumpla»).",
       "adr": null
+    },
+    {
+      "article": "13.1.a)",
+      "summary": "Corrección del 2026-12-15 en la recuperación del ticket (b080d7a5): la primera entrega contaba como transcurrido el propio día del aniversario (`accrual_date >= vencimiento + 6 meses`) y el cruce ciego con el Oracle lo desmintió con cuatro casos en ese día. El módulo pasa al operador estricto y el test propio se ajusta en seis puntos sin cambiar ninguna expectativa del Oracle: `SixMonthsExact` y `MonthEndClamp` esperan no deducible el día del vencimiento del plazo (aniversario y recorte al último día de febrero) y `PublicLawEntity`, `PublicLawEntityInProceedings`, `GlobalEstimate` y `OneCentLoss` se devengan el día siguiente (`|2026-08-01|`) para seguir probando la exclusión del ordinal 1.º, la del ordinal 3.º y el céntimo con el plazo ya cumplido. Tras la corrección el fichero pasa 64 de 64.",
+      "adr": "011"
     }
   ],
   "open_doubts": [
@@ -149,6 +154,16 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-01 --role coder",
       "status": "ok",
       "duration_seconds": 0.4
+    },
+    {
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md (tras la corrección de b080d7a5)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c --color=never src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (183 de 183 en cada backend)",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

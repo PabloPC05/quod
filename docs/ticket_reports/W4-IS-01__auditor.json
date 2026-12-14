@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W4-IS-01",
+  "role": "auditor",
+  "module": "Lis_value_corrections",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$300.00",
+    "$300.01",
+    "$25,000.00",
+    "5 años",
+    "8 años",
+    "11 %",
+    "5 %",
+    "6 meses"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "13.1.a)",
+      "adr": "011",
+      "summary": "«Que haya transcurrido el plazo de 6 meses desde el vencimiento de la obligación» es un plazo de meses: el art. 5.1 del Código Civil lo computa «de fecha a fecha» y lo hace vencer el día del aniversario o, si en ese mes no hay día equivalente, el último del mes. Ese día es el último del plazo y se cuenta entero, así que «haya transcurrido» exige el día siguiente: `accrual_date > Date.add_round_down of due_date, 6 month`, que es literalmente lo que fija ADR 011 §11 y el mismo operador estricto que ADR 003 §2.1 da a «el período transcurrido entre F y G sea superior al año». Lo confirma el módulo ya fusionado del art. 27.2.a) LGT, que aplica el criterio citando el ADR 011 §11 (ADR 018 §9), y no hay en el repositorio ningún módulo que compare con `>=` un plazo de meses. La entrega recuperada del Coder usaba `>=` y se corrige en b080d7a5; el test del Oracle no se toca y sus 119 casos pasan sin cambiar una expectativa."
+    },
+    {
+      "article": "12.1.a), 12.2 y 12.3.e)",
+      "adr": "003",
+      "summary": "Redondeo único verificada en el código: la amortización lineal es un solo producto `$1.00 * (decimal of asset_value * coeficiente)` (`:392`), la veinteava parte del art. 12.2 se compone en `decimal` con el 5 % y se convierte una vez (`:453`) y el tope del art. 12.3.e) prorratea en `decimal` y convierte al final (`:467` y `:483`), sin encadenar productos ni divisiones sobre `money` (ADR 003 §3.c.1 y §3.d). Los cocientes del porcentaje constante y de la suma de dígitos se calculan en `decimal` (`:411`, `:427-444`). Los suelos `$0` de los arts. 13.1 y 13.2 son los que el propio precepto justifica (ADR 003 §4.1), con `Money.max of $0` sobre cada sumando (`:613`, `:633`, `:642`, `:667`)."
+    },
+    {
+      "article": "13.1",
+      "adr": null,
+      "summary": "Las tres exclusiones del párrafo final del art. 13.1 se modelan encadenadas y no hermanas, con los dos «excepto» y «salvo» del texto escritos como `and not (…)` sobre el hecho que los salva (`:623`): no son atajos para silenciar un `Conflict`, son la negación literal del ordinal. `check_legal_text.py` avisa de las dos condiciones negativas del módulo (`:623` y `:653`) y el aviso es esperado: las dos reproducen el BOE. El reparto entre deducible y no deducible no se solapa y el importe no deducible es el resto con suelo en cada sumando."
+    },
+    {
+      "article": "12 y 13",
+      "adr": "011",
+      "summary": "La metadata congelada del Planner no se ha tocado: el bloque `catala-metadata` del módulo es byte a byte el del ticket `W4-IS-01` de `docs/wave4_backlog/sociedades.json` (4.524 caracteres, sha256 `a153e481fe5d4cd2e4eb6af151b5eb2fb2aa3e36e907d06bc2850a384fa62c0d`, recalculado aquí) y los `produces` y `consumes` del contrato siguen siendo los `output` e `input` de los siete scopes. El módulo está registrado en `clerk.toml` (target `lis_2026`) y en `docs/COVERAGE.md:378`; la fila se deja en `pendiente` porque el estado de la cola lo mueve el Integrador y nada de este cierre es validación AEAT."
+    },
+    {
+      "article": "12 y 13 (procedencia de la recuperación)",
+      "adr": null,
+      "summary": "Las dos entregas se recuperan de las ramas locales `wave-2c/W4-IS-01/coder` (`4b8b67ac`, `9acb1ab6`) y `wave-2c/W4-IS-01/oracle` (`1ccb078d`, `7e878677`, `ad84ace9`, `507caef5`), que comparten el commit de origen `a045ab91` (ancestro de `origin/main`), traídas con `git cherry-pick -x` sin conflictos. Cada entrega respeta su contrato de archivos por separado: el Coder toca el módulo, su test y su cierre; el Oracle, su test y su cierre. El diff de la rama cruzada muestra los cinco ficheros y por eso `verify-scope --role coder|oracle --base origin/main` señala los del otro rol, que es el comportamiento previsto del cruce (AGENTS.md §5.13)."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12.1.b)",
+      "summary": "Con `amortisation_years = 0` el divisor se blinda a 1 y el porcentaje constante sale 1,5, fuera del rango `[0, 1]` que ADR 003 §3.e.2 reserva a un tipo; el caso del Oracle `Constant_Years_0_Divisor_Safe` lo asevera así, después de que el mismo informe retirase el caso de 1 año por ese motivo. Un período de cero años no es un supuesto regulado (el mínimo de la tabla del art. 12.1.a) es 4 años) y el llamador no lo entrega; queda anotada la tensión para que la cierre el Integrador o el Planner. No se toca ninguna expectativa del Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ADR 003 (cierre)",
+      "summary": "El cierre de ADR 003 dice que el Código Civil no está fijado en `sources/MANIFEST.json` y que las citas al CC deben apoyarse en el ADR 001; ya no es cierto (`CODIGO_CIVIL` está en el MANIFEST con su sha256 y este módulo lo cita directamente). Corregir la frase es una enmienda documental de un ADR aceptado y la decide el Planner; no se hace en esta recuperación.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "13.2.b) 2.ª",
+      "summary": "La duda del Coder sobre la letra 2.ª del art. 13.2.b) —leída literalmente, el cumplimiento del art. 21.1.b) es condición de la exclusión— figura abierta en el cierre del Coder y cerrada en el del Oracle. El código sigue la letra del BOE y no hay divergencia de resultado; queda como estado dispar entre los dos cierres para que el Integrador los alinee.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119 tras la corrección b080d7a5; antes de ella, 115 de 119 con los cuatro casos del aniversario en rojo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md (64 de 64 tras ajustar los seis casos del art. 13.1.a); antes de la corrección, 60 de 64)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119) y con el fichero del Coder en el mismo cruce (183 de 183)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119) y con el fichero del Coder en el mismo cruce (183 de 183)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119) y con el fichero del Coder en el mismo cruce (183 de 183)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md (89 párrafos, 83 idénticos byte a byte, 2 avisos)",
+      "status": "ok",
+      "duration_seconds": 5.45
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py (9230 párrafos, 6296 idénticos byte a byte, 28 avisos en 350 módulos y 41 fuentes)",
+      "status": "ok",
+      "duration_seconds": 202.51
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (238/244 tickets con las tres fronteras, 301/301 con sus clases de entrada, 26 sin módulo todavía)",
+      "status": "ok",
+      "duration_seconds": 1.3
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (contratos coherentes: 105 mismatch, 709 pending, 28 avisos registrados)",
+      "status": "ok",
+      "duration_seconds": 1.48
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (784 informes, 0 errores, 0 avisos, 0 dudas de severidad alta y 0 que exijan ADR)",
+      "status": "ok",
+      "duration_seconds": 0.31
+    },
+    {
+      "command": "python3 scripts/check_repo.py (estructura, marcadores, backlogs, cierres, índice de símbolos, texto legal y fronteras: OK con 49 avisos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git diff --name-only origin/main...9acb1ab6 y origin/main...507caef5 frente a los ficheros que orchestrate_wave2.allowed_files declara para cada rol (el Coder toca sus 3 y el Oracle sus 2, coincidencia exacta); en la rama cruzada verify-scope --base origin/main señala los ficheros del otro rol, que es el comportamiento previsto del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
