@@ -1,0 +1,84 @@
+{
+  "scope": "TaxpayerPersonalAllowance",
+  "variable": "taxpayer_personal_allowance",
+  "is_condition": false,
+  "trees": [
+    {
+      "label": "general_allowance_art_57_1",
+      "rules": [
+        {
+          "pos": {
+            "filename": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+            "start_line": 121,
+            "start_column": 3,
+            "end_line": 122,
+            "end_column": 41,
+            "law_headings": [
+              "Ley 35/2006 (LIRPF) — Arts. 56 a 61. Mínimo personal y familiar",
+              "Artículo 57. Mínimo del contribuyente."
+            ]
+          }
+        }
+      ],
+      "exceptions": [
+        {
+          "label": "over_65_increase_art_57_2",
+          "rules": [
+            {
+              "pos": {
+                "filename": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                "start_line": 124,
+                "start_column": 3,
+                "end_line": 126,
+                "end_column": 41,
+                "law_headings": [
+                  "Ley 35/2006 (LIRPF) — Arts. 56 a 61. Mínimo personal y familiar",
+                  "Artículo 57. Mínimo del contribuyente."
+                ]
+              },
+              "condition_pos": {
+                "filename": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                "start_line": 127,
+                "start_column": 19,
+                "end_line": 127,
+                "end_column": 37,
+                "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+              },
+              "condition_text": "taxpayer_age ≥ 65"
+            }
+          ],
+          "exceptions": [
+            {
+              "label": "over_75_additional_increase_art_57_2",
+              "rules": [
+                {
+                  "pos": {
+                    "filename": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start_line": 130,
+                    "start_column": 3,
+                    "end_line": 132,
+                    "end_column": 41,
+                    "law_headings": [
+                      "Ley 35/2006 (LIRPF) — Arts. 56 a 61. Mínimo personal y familiar",
+                      "Artículo 57. Mínimo del contribuyente."
+                    ]
+                  },
+                  "condition_pos": {
+                    "filename": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start_line": 133,
+                    "start_column": 19,
+                    "end_line": 133,
+                    "end_column": 37,
+                    "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                  },
+                  "condition_text": "taxpayer_age ≥ 75"
+                }
+              ],
+              "exceptions": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

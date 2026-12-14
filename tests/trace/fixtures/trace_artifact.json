@@ -1,0 +1,300 @@
+[
+  {
+    "element": {
+      "kind": "scope_call",
+      "name": "Test_Art57_Age_66",
+      "decl_pos": {
+        "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+        "start": { "line": 44, "character": 19 },
+        "end": { "line": 44, "character": 35 },
+        "law_headings": [
+          "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)",
+          "Tests de frontera — mínimos personales y familiares (arts. 56 a 61 LIRPF)"
+        ]
+      }
+    },
+    "pos": {
+      "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+      "start": { "line": 44, "character": 19 },
+      "end": { "line": 44, "character": 35 },
+      "law_headings": [
+        "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)",
+        "Tests de frontera — mínimos personales y familiares (arts. 56 a 61 LIRPF)"
+      ]
+    },
+    "value": { "result": { "taxpayer_personal_allowance": "6700.00" } },
+    "trace": [
+      {
+        "element": {
+          "kind": "scope_var",
+          "name": "result",
+          "decl_pos": {
+            "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+            "start": { "line": 45, "character": 10 },
+            "end": { "line": 45, "character": 16 },
+            "law_headings": [
+              "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)"
+            ]
+          },
+          "input": "no_input",
+          "output": true
+        },
+        "pos": {
+          "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+          "start": { "line": 45, "character": 10 },
+          "end": { "line": 45, "character": 16 },
+          "law_headings": [
+            "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)"
+          ]
+        },
+        "value": { "taxpayer_personal_allowance": "6700.00" },
+        "trace": [
+          {
+            "element": {
+              "kind": "scope_call",
+              "name": "TaxpayerPersonalAllowance",
+              "decl_pos": {
+                "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                "start": { "line": 104, "character": 19 },
+                "end": { "line": 104, "character": 44 },
+                "law_headings": [
+                  "Artículo 57. Mínimo del contribuyente.",
+                  "Ley 35/2006 (LIRPF) — Arts. 56 a 61. Mínimo personal y familiar"
+                ]
+              }
+            },
+            "pos": {
+              "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+              "start": { "line": 45, "character": 10 },
+              "end": { "line": 45, "character": 16 },
+              "law_headings": [
+                "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)"
+              ]
+            },
+            "value": { "taxpayer_personal_allowance": "6700.00" },
+            "trace": [
+              {
+                "element": {
+                  "kind": "scope_var",
+                  "name": "taxpayer_birth_date",
+                  "decl_pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 106, "character": 9 },
+                    "end": { "line": 106, "character": 28 }
+                  },
+                  "input": "only_input",
+                  "output": false
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+                  "start": { "line": 46, "character": 3 },
+                  "end": { "line": 46, "character": 40 },
+                  "law_headings": [
+                    "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)"
+                  ]
+                },
+                "value": { "taxpayer_personal_allowance": "6700.00" }
+              },
+              {
+                "element": {
+                  "kind": "scope_var",
+                  "name": "taxpayer_age",
+                  "decl_pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 108, "character": 9 },
+                    "end": { "line": 108, "character": 21 }
+                  },
+                  "input": "no_input",
+                  "output": false
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                  "start": { "line": 114, "character": 3 },
+                  "end": { "line": 114, "character": 20 }
+                },
+                "value": "66"
+              },
+              {
+                "element": {
+                  "kind": "local_var",
+                  "name": "birth_month",
+                  "decl_pos": {
+                    "file": "__ROOT__/src/core/fiscal_types.catala_en.md",
+                    "start": { "line": 104, "character": 9 },
+                    "end": { "line": 104, "character": 20 }
+                  }
+                },
+                "pos": {
+                  "file": "__ROOT__/src/core/fiscal_types.catala_en.md",
+                  "start": { "line": 104, "character": 28 },
+                  "end": { "line": 104, "character": 56 }
+                },
+                "value": "6"
+              },
+              {
+                "element": {
+                  "kind": "function_call",
+                  "name": "get_year",
+                  "decl_pos": {
+                    "file": "__ROOT__/src/core/fiscal_types.catala_en.md",
+                    "start": { "line": 101, "character": 41 },
+                    "end": { "line": 101, "character": 49 }
+                  }
+                },
+                "pos": {
+                  "file": "__ROOT__/src/core/fiscal_types.catala_en.md",
+                  "start": { "line": 101, "character": 36 },
+                  "end": { "line": 101, "character": 67 }
+                },
+                "value": "2026"
+              },
+              {
+                "element": {
+                  "kind": "branch_condition"
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                  "start": { "line": 126, "character": 18 },
+                  "end": { "line": 126, "character": 38 },
+                  "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                },
+                "value": true
+              },
+              {
+                "element": {
+                  "kind": "branch_condition"
+                },
+                "pos": {
+                  "file": "__ROOT__/_build/libcatala/integer_en.catala_en",
+                  "start": { "line": 14, "character": 8 },
+                  "end": { "line": 14, "character": 16 },
+                  "law_headings": ["Helper functions", "Integers"]
+                },
+                "value": true
+              },
+              {
+                "element": {
+                  "kind": "if_branching"
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                  "start": { "line": 131, "character": 9 },
+                  "end": { "line": 131, "character": 25 },
+                  "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                },
+                "value": "6700.00"
+              },
+              {
+                "element": {
+                  "kind": "exception",
+                  "label": "over_75_additional_increase_art_57_2",
+                  "pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 129, "character": 9 },
+                    "end": { "line": 129, "character": 45 },
+                    "law_headings": [
+                      "Artículo 57. Mínimo del contribuyente.",
+                      "Ley 35/2006 (LIRPF) — Arts. 56 a 61. Mínimo personal y familiar"
+                    ]
+                  },
+                  "cons_pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 133, "character": 22 },
+                    "end": { "line": 133, "character": 48 },
+                    "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                  }
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                  "start": { "line": 132, "character": 19 },
+                  "end": { "line": 132, "character": 37 },
+                  "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                },
+                "value": false
+              },
+              {
+                "element": {
+                  "kind": "exception",
+                  "label": "over_65_increase_art_57_2",
+                  "pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 123, "character": 9 },
+                    "end": { "line": 123, "character": 34 },
+                    "law_headings": [
+                      "Artículo 57. Mínimo del contribuyente.",
+                      "Ley 35/2006 (LIRPF) — Arts. 56 a 61. Mínimo personal y familiar"
+                    ]
+                  },
+                  "cons_pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 127, "character": 22 },
+                    "end": { "line": 127, "character": 51 },
+                    "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                  }
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                  "start": { "line": 126, "character": 19 },
+                  "end": { "line": 126, "character": 37 },
+                  "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                },
+                "value": true
+              },
+              {
+                "element": {
+                  "kind": "exception",
+                  "cons_pos": {
+                    "file": "__ROOT__/_build/libcatala/integer_en.catala_en",
+                    "start": { "line": 14, "character": 5 },
+                    "end": { "line": 14, "character": 21 },
+                    "law_headings": ["Helper functions", "Integers"]
+                  }
+                },
+                "pos": {
+                  "file": "__ROOT__/_build/libcatala/integer_en.catala_en",
+                  "start": { "line": 13, "character": 14 },
+                  "end": { "line": 13, "character": 26 },
+                  "law_headings": ["Helper functions", "Integers"]
+                },
+                "value": true
+              },
+              {
+                "element": {
+                  "kind": "scope_var",
+                  "name": "taxpayer_personal_allowance",
+                  "decl_pos": {
+                    "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                    "start": { "line": 109, "character": 9 },
+                    "end": { "line": 109, "character": 36 }
+                  },
+                  "input": "no_input",
+                  "output": true
+                },
+                "pos": {
+                  "file": "__ROOT__/src/lirpf/2026/minimo_personal.catala_en.md",
+                  "start": { "line": 121, "character": 3 },
+                  "end": { "line": 121, "character": 55 },
+                  "law_headings": ["Artículo 57. Mínimo del contribuyente."]
+                },
+                "value": "6700.00"
+              }
+            ]
+          },
+          {
+            "element": {
+              "kind": "assertion"
+            },
+            "pos": {
+              "file": "__ROOT__/src/lirpf/tests/test_minimo_personal.catala_en.md",
+              "start": { "line": 48, "character": 3 },
+              "end": { "line": 48, "character": 56 },
+              "law_headings": [
+                "Artículo 57. Mínimo del contribuyente (umbrales de edad 65 y 75)"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
