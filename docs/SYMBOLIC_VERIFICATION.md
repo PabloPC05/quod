@@ -11,7 +11,7 @@ Resumen de la entrega:
 | Pieza | Ruta |
 | :--- | :--- |
 | Piloto | `scripts/verify_symbolic.py` |
-| Tests (68: 54 sin Catala, 14 de integración) | `tests/symbolic/test_conditions.py`, `tests/symbolic/test_analysis.py`, `tests/symbolic/test_pilot_catala.py` |
+| Tests (78: 59 sin Catala, 19 de integración) | `tests/symbolic/test_conditions.py`, `tests/symbolic/test_analysis.py`, `tests/symbolic/test_pilot_catala.py` |
 | Fixtures con defectos inyectados | `tests/symbolic/fixtures/*.catala_en.md` |
 | Este documento | `docs/SYMBOLIC_VERIFICATION.md` |
 
@@ -119,10 +119,23 @@ frente a `disability_level = AtLeast65`), que es el hueco que cubre el decisor d
 
 ## 3. Modelo de análisis
 
-Para una variable, el árbol de prioridades se aplana en **niveles**: una etiqueta = una
-prioridad; dos reglas de la misma etiqueta son hermanas y **se excluyen por conflicto, no por
-orden** (es la regla que fija `docs/CATALA_1X_SPEC.md` §6 y confirma el runtime). Con
-`F_i = ⋁_r c_r` («alguna regla del nivel *i* se cumple»):
+Para una variable, los nodos del árbol de prioridades se agrupan en **niveles por profundidad**:
+un nodo de profundidad *i* tiene más prioridad que uno de profundidad *i-1* y **todos los nodos
+de la misma profundidad comparten prioridad**, sean del `label` que sean. El modelo sale de tres
+comprobaciones hechas con el binario, no de la documentación:
+
+| Comprobación | Entrada | Resultado del runtime |
+| :--- | :--- | :--- |
+| dos hermanas de **etiquetas distintas** con las dos condiciones ciertas | `labeled_siblings_conflict.catala_en.md`, `completed_age = 60` | `conflict between multiple valid consequences` (código 123) |
+| la condición del padre **no** hace falta para que la hija se aplique | base `age >= 100`, excepción `age < 18`, `age = 10` | devuelve la excepción (`2000.00`) |
+| ninguna regla se cumple | base `age >= 100`, excepción `age < 18`, `age = 50` | `no applicable rule to define this variable` |
+
+La primera fila es la que obliga a agrupar por profundidad: un recorrido en post-orden devuelve
+una **cadena total**, coloca una hermana por encima de la otra y, con ello, se come el conflicto
+real entre ellas y puede llamar inalcanzable a una regla viva. La rama
+`audit/integration-review-20261214` corrigió ese aplanado.
+
+Con `F_i = ⋁_{r ∈ nivel i} c_r` («alguna regla del nivel *i* se cumple»):
 
 - **conflicto** en el nivel *i*: `⋀_{j>i} ¬F_j ∧ ⋁_{r<s} (c_r ∧ c_s)`.
 - **hueco**: `⋀_i ¬F_i`.
@@ -188,31 +201,54 @@ Todos los fixtures están en `tests/symbolic/fixtures/` y los cubre
 | `unsupported_condition.catala_en.md` | `exists … among …` sobre `list of money` | `UNSUPPORTED [unknown]`; `--strict` devuelve 1 |
 | `invariants.catala_en.md` (`Flored`) | ninguno: suelo `Money.max of $0, …` | `INVARIANT_OK [no_violation_found]` |
 | `invariants.catala_en.md` (`Unflored`) | `total` puede ser negativo | `INVARIANT_VIOLATION [reproduced]` con `{"taxable_base": -1}` y `{"total": "-1.00"}` del runtime |
+| `labeled_siblings_conflict.catala_en.md` | dos excepciones hermanas de **etiquetas distintas** con condiciones solapadas | `CONFLICT [reproduced]` con etiquetas `over_50_rule`/`over_60_rule`, testigo `{"completed_age": 60}` y el `conflict between multiple valid consequences` del runtime |
+| `labeled_siblings_disjoint.catala_en.md` | **ninguno**: hermanas de etiquetas distintas y disjuntas que no cubren el dominio | **cero hallazgos** |
+| `branch_with_descendant.catala_en.md` | **ninguno**: descendiente (`senior`) bajo una rama y hermana de la rama (`minor_disabled`) | **cero hallazgos** (con el aplanado anterior, el descendiente tapaba a la hermana) |
 | `internal_conflict.catala_en.md` | el conflicto depende de una variable **interna** | `COMPILER_CONFLICT [proved_by_compiler]` (aviso del typecheck) y `CONFLICT [reproduced]` con el testigo `{"first_condition": true, "second_condition": true}` encontrado ejecutando el runtime |
 
 ### 6.2 Código real de Quod
 
-Barrido de 10 módulos de `src/` (todas sus `declaration scope`), medido en esta máquina:
+Barrido propio, medido en esta máquina con el modelo corregido (7 módulos de `lirpf_2026`, todas
+sus `declaration scope`):
+
+```bash
+LD_LIBRARY_PATH= nix develop --command python3 -c "
+import re, sys; from pathlib import Path
+sys.path.insert(0, 'scripts'); import verify_symbolic as vs
+root = Path('.').resolve(); tc = vs.CatalaToolchain(workdir=root)
+for rel in ['src/lirpf/2026/business_objective_and_reductions.catala_en.md']:
+    source = (root/rel).read_text()
+    for scope in sorted(set(re.findall(r'^scope ([A-Za-z_]\w*):', source, re.M))):
+        for f in vs.analyze_scope(tc, root/rel, scope, None, [], 3):
+            print(f.kind, f.status, f.scope, f.variable, f.condition.render() if f.condition else '')
+"
+```
 
 | Métrica | Valor |
 | :--- | :--- |
-| Ficheros / `declaration scope` / variables | 10 / 38 / 539 |
-| Variables con árbol de prioridades | 240 (el resto son entradas o salidas de un sub-*scope*, sin bloques por defecto) |
-| Reglas analizadas | 358 |
-| Reglas fuera del fragmento decidible | **4** (1,1 %) |
-| Hallazgos bloqueantes (conflicto, hueco, inalcanzable, nivel muerto) | **0** |
+| `declaration scope` recorridos | 19 |
+| Hallazgos | **37**: 36 `conflict [reproduced]` y 1 `conflict [symbolic]` |
+| Tiempo | 24,9 s (una invocación del compilador por variable) |
 
-Las 4 condiciones fuera del fragmento son las que cabía esperar: una resta dentro de una
-comparación (`net_income_before_reduction - residential_lease_reduction < importe`), dos
-`is_Present (find …)` y un acceso a campo (`situation.special_category`).
+Los 36 conflictos reproducidos salen todos de la misma variable, `ObjectiveEstimationLimits.
+objective_estimation_applies` (`src/lirpf/2026/business_objective_and_reductions.catala_en.md`,
+nueve excepciones hermanas de etiquetas distintas entre las líneas 222 y 274). **Es un defecto
+real y preexistente en `main`**, no del piloto: dos motivos de exclusión simultáneos —por ejemplo
+`prior_year_purchases_volume > $150,000.00` y `prior_year_agricultural_gross_income > $250,000.00`—
+hacen que `catala interpret` aborte con `conflict between multiple valid consequences` (código
+123, reproducido a mano). Con el aplanado anterior el piloto no podía verlo porque ordenaba las
+nueve hermanas en una cadena. La corrección de la regla (una sola condición disyuntiva, o una
+cadena con prioridad explícita) queda fuera de esta tanda: es una regla de la Oleada 1 y no se
+toca desde una rama de auditoría.
 
-Barrido de 9 scopes concretos de `lirpf_2026`, `lis_2026` y `ccaa_2026` (imputaciones, inmuebles,
-exenciones, tipo del IS, rendimientos del trabajo, estimación objetiva): 0 hallazgos bloqueantes y
-1 `unsupported`, en 17,7 s de reloj con el compilador arrancado una vez por variable.
+El único `conflict [symbolic]` es el de `FamilyUnitEligibility.family_unit_modality`: las dos
+condiciones hablan de variables **internas** (`spouses_modality_available` y
+`parent_and_children_modality_available`) que el decisor trata como independientes, así que el
+testigo simbólico no es realizable. Se informa `symbolic`/`not_reproduced`, nunca `reproduced`.
 
-Esto **no** demuestra que el resto del repositorio esté libre de conflictos: demuestra que en la
-muestra el piloto no encontró ninguno y que el ruido de limitaciones es del 1 %. La cobertura
-completa exigiría ejecutarlo sobre los ~500 módulos (~1,7 s por scope).
+Esto **no** demuestra que el resto del repositorio esté libre de conflictos: demuestra que el
+modelo corregido encuentra en la muestra los que el aplanado ocultaba. La cobertura completa
+exigiría ejecutarlo sobre los ~500 módulos (≈1,7 s por scope con el compilador ya arrancado).
 
 ## 7. Garantías explícitas (y lo que no se promete)
 
@@ -248,7 +284,8 @@ LD_LIBRARY_PATH= nix develop --command python3 scripts/verify_symbolic.py \
 … python3 scripts/verify_symbolic.py --scope Flored --invariant 'Flored: total >= $0' \
     tests/symbolic/fixtures/invariants.catala_en.md
 
-# tests del piloto (54 sin Catala, 14 de integración con el runtime)
+# tests del piloto (59 sin Catala, 19 de integración con el runtime)
+# los de integración necesitan `clerk start` hecho en el checkout (_build/libcatala)
 LD_LIBRARY_PATH= nix develop --command python3 -m pytest tests/symbolic -q
 python3 -m unittest discover -s tests/symbolic        # sin Catala: los de integración se saltan
 ```

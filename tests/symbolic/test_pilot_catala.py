@@ -60,6 +60,55 @@ class PilotCase(unittest.TestCase):
         return code, buffer.getvalue()
 
 
+class SiblingLabelsTest(PilotCase):
+    """Hermanos con etiquetas distintas: comparten prioridad y su solape es un conflicto real.
+
+    Es la semántica que un recorrido en post-orden no puede representar: colocaba una hermana por
+    encima de la otra, se comía el conflicto y podía declarar inalcanzable una regla viva.
+    """
+
+    @needs_catala
+    def test_conflicto_entre_hermanas_de_etiquetas_distintas(self) -> None:
+        findings = self.analyze(
+            "labeled_siblings_conflict.catala_en.md", "Labeled_siblings_conflict"
+        )
+        conflicts = [finding for finding in findings if finding.kind == "conflict"]
+        self.assertEqual(len(conflicts), 1)
+        conflict = conflicts[0]
+        # El orden de los hermanos en el JSON del compilador no sigue el del fuente.
+        self.assertEqual(set(conflict.labels), {"over_50_rule", "over_60_rule"})
+        self.assertEqual(conflict.status, "reproduced")
+        self.assertEqual(conflict.runtime["outcome"], "conflict")
+        self.assertEqual(conflict.witness, {"completed_age": 60})
+        self.assertFalse(any(finding.kind == "unreachable" for finding in findings))
+
+    @needs_catala
+    def test_hermanas_disjuntas_no_producen_hallazgos(self) -> None:
+        findings = self.analyze(
+            "labeled_siblings_disjoint.catala_en.md", "Labeled_siblings_disjoint"
+        )
+        self.assertEqual(findings, [])
+
+    @needs_catala
+    def test_el_descendiente_no_tapa_a_la_hermana_de_su_padre(self) -> None:
+        findings = self.analyze(
+            "branch_with_descendant.catala_en.md", "Branch_with_descendant"
+        )
+        self.assertEqual(findings, [])
+
+    @needs_catala
+    def test_el_runtime_confirma_la_prioridad_por_profundidad(self) -> None:
+        """Con el padre y la hermana ciertas y el descendiente cierto, gana el descendiente."""
+        toolchain = vs.CatalaToolchain(include_dirs=[FIXTURES])
+        result = toolchain.interpret(
+            FIXTURES / "branch_with_descendant.catala_en.md",
+            "Branch_with_descendant",
+            {"completed_age": 70, "disability_level": "None"},
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)["deduction"], "4000.00")
+
+
 class ConflictTest(PilotCase):
     @needs_catala
     def test_conflicto_reproducido_por_el_runtime(self) -> None:

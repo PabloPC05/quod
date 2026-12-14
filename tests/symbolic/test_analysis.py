@@ -79,6 +79,44 @@ class FlattenTest(unittest.TestCase):
         self.assertEqual(vs.attach_conditions(levels, VARIABLES), 1)
         self.assertEqual(levels[0].rules[0].condition.kind, "unknown")
 
+    def test_hermanos_con_etiquetas_distintas_comparten_nivel(self) -> None:
+        """Dos nodos hermanos de etiquetas distintas son alternativas de la misma prioridad.
+
+        Es lo que publica `catala exceptions` cuando cada excepción declara su `label`, y lo que
+        comprueba el runtime: con las dos condiciones ciertas levanta un conflicto.
+        """
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node("over_60", [rule(20, "completed_age >= 60")]),
+                node("over_50", [rule(30, "completed_age >= 50")]),
+            ],
+        )
+        levels = levels_of(tree)
+        self.assertEqual([level.index for level in levels], [0, 1])
+        self.assertEqual(levels[1].labels, ("over_60", "over_50"))
+        self.assertEqual(len(levels[1].rules), 2)
+        self.assertEqual(sorted(rule.label for rule in levels[1].rules), ["over_50", "over_60"])
+
+    def test_descendiente_tiene_mas_prioridad_que_su_padre(self) -> None:
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node("adult", [rule(20, "completed_age >= 18")], [node("senior", [rule(30, "completed_age >= 65")])]),
+                node("minor_disabled", [rule(40, "disability_level = AtLeast65 and completed_age < 18")]),
+            ],
+        )
+        levels = levels_of(tree)
+        self.assertEqual([level.index for level in levels], [0, 1, 2])
+        self.assertEqual(levels[1].labels, ("adult", "minor_disabled"))
+        self.assertEqual(levels[2].labels, ("senior",))
+
+    def test_varias_raices_es_unknown(self) -> None:
+        with self.assertRaises(vs.UnsupportedTree):
+            vs.flatten_levels([node("a", [rule(10)]), node("b", [rule(20)])], "x")
+
 
 class AnalyzeTest(unittest.TestCase):
     def test_variable_incondicional_no_produce_hallazgos(self) -> None:
@@ -129,6 +167,58 @@ class AnalyzeTest(unittest.TestCase):
         findings = vs.analyze_levels("S", "x", levels_of(tree), DOMAINS)
         self.assertEqual(kinds(findings), [("conflict", "sat")])
         self.assertEqual(findings[0].witness, {"exemption_applies": True})
+
+    def test_conflicto_entre_hermanos_de_etiquetas_distintas(self) -> None:
+        """El conflicto real entre dos hermanas de etiquetas distintas no se puede esconder."""
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node("over_60", [rule(20, "completed_age >= 60")]),
+                node("over_50", [rule(30, "completed_age >= 50")]),
+            ],
+        )
+        findings = vs.analyze_levels("S", "x", levels_of(tree), DOMAINS)
+        self.assertEqual(kinds(findings), [("conflict", "sat")])
+        self.assertEqual(findings[0].labels, ("over_60", "over_50"))
+        self.assertEqual(findings[0].witness, {"completed_age": 60})
+
+    def test_hermanos_de_etiquetas_distintas_y_disjuntos_no_producen_hallazgos(self) -> None:
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node("adult", [rule(20, "completed_age >= 18")]),
+                node(
+                    "minor_disabled",
+                    [rule(30, "disability_level = AtLeast65 and completed_age < 18")],
+                ),
+            ],
+        )
+        self.assertEqual(vs.analyze_levels("S", "x", levels_of(tree), DOMAINS), [])
+
+    def test_el_descendiente_no_tapa_a_la_hermana_de_su_padre(self) -> None:
+        """Un nodo de profundidad 2 no puede ocultar a la hermana de su padre.
+
+        El recorrido en post-orden colocaba `senior` por encima de `minor_disabled` y declaraba
+        esta última inalcanzable; con prioridad por profundidad las dos viven.
+        """
+        tree = node(
+            "base",
+            [rule(10)],
+            [
+                node(
+                    "adult",
+                    [rule(20, "completed_age >= 18")],
+                    [node("senior", [rule(30, "completed_age >= 65")])],
+                ),
+                node(
+                    "minor_disabled",
+                    [rule(40, "disability_level = AtLeast65 and completed_age < 18")],
+                ),
+            ],
+        )
+        self.assertEqual(vs.analyze_levels("S", "x", levels_of(tree), DOMAINS), [])
 
     def test_hueco_con_una_sola_regla_condicional(self) -> None:
         tree = node("base", [rule(10, "exemption_applies")])

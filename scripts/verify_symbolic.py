@@ -1183,9 +1183,14 @@ class Rule:
 
 @dataclass
 class Level:
-    label: str
     index: int
+    labels: tuple[str, ...] = ()
     rules: list[Rule] = field(default_factory=list)
+
+    @property
+    def label(self) -> str:
+        """Etiquetas del nivel, unidas: un nivel puede tener varios nodos hermanos."""
+        return " | ".join(self.labels)
 
     @property
     def fires(self) -> Cond:
@@ -1210,40 +1215,67 @@ class Finding:
         return (self.scope, self.variable, self.kind, self.status)
 
 
+class UnsupportedTree(Exception):
+    """Árbol de excepciones cuya semántica de prioridades el piloto no puede afirmar."""
+
+
 def flatten_levels(trees: Sequence[dict], variable: str) -> list[Level]:
-    """Aplana el árbol de `catala exceptions` en niveles ordenados de menor a mayor prioridad.
+    """Agrupa el árbol de `catala exceptions` por profundidad, que es su prioridad real.
 
-    En el JSON del compilador, `exceptions` tienen prioridad **mayor** que las reglas de su
-    nodo, así que el recorrido en post-orden deja los niveles del más prioritario al menos
-    prioritario; se invierte para indexarlos de menor a mayor prioridad.
+    Tres hechos del compilador 1.3.2, comprobados ejecutándolo (`branch_with_descendant`,
+    `labeled_siblings_*` y el propio árbol de `src/`):
+
+    1. La prioridad de una regla es la **profundidad** de su nodo, no su posición en un recorrido.
+    2. Las excepciones de un nodo se evalúan por su cuenta: la condición del padre no hace falta
+       para que la hija se aplique (`base` con `age >= 100` y `exception` con `age < 18` devuelve
+       la excepción con `age = 10`). Por eso la profundidad sola basta.
+    3. **Todos los hermanos comparten prioridad**, sea cual sea su `label`: dos hermanas de
+       etiquetas distintas con las dos condiciones ciertas hacen que `catala interpret` levante
+       `conflict between multiple valid consequences`.
+
+    Un recorrido en post-orden devuelve una cadena total y, por el punto 3, mentía: metía una
+    hermana por encima de otra, se comía el conflicto real entre ellas y podía llamar
+    `unreachable` a una regla viva. Aquí los nodos se agrupan por profundidad, así que cada nivel
+    es el conjunto de alternativas que compiten de verdad.
+
+    Lo único que el piloto no representa es un árbol con **varias raíces** independientes: ahí no
+    hay una prioridad común que ordenar, así que se informa `unknown` en vez de inventarla.
     """
-    ordered: list[tuple[str, list[dict]]] = []
+    if len(trees) != 1:
+        raise UnsupportedTree(f"{len(trees)} raíces independientes en el árbol de excepciones")
 
-    def walk(node: dict) -> None:
+    nodes_by_depth: dict[int, list[dict]] = {}
+
+    def walk(node: dict, depth: int) -> None:
+        nodes_by_depth.setdefault(depth, []).append(node)
         for child in node.get("exceptions") or []:
-            walk(child)
-        ordered.append((node.get("label") or "", list(node.get("rules") or [])))
+            walk(child, depth + 1)
 
-    for root in trees:
-        walk(root)
-    ordered.reverse()
+    walk(trees[0], 0)
+
     levels: list[Level] = []
-    for index, (label, raw_rules) in enumerate(ordered):
-        level = Level(label=label, index=index)
-        for raw in raw_rules:
-            position = raw.get("pos") or {}
-            level.rules.append(
-                Rule(
-                    variable=variable,
-                    label=label,
-                    level=index,
-                    condition_text=raw.get("condition_text"),
-                    condition=C_TRUE,
-                    filename=position.get("filename") or "",
-                    start_line=int(position.get("start_line") or 0),
-                    end_line=int(position.get("end_line") or 0),
+    for depth in sorted(nodes_by_depth):
+        nodes = nodes_by_depth[depth]
+        level = Level(
+            index=depth,
+            labels=tuple(node.get("label") or "" for node in nodes),
+        )
+        for node in nodes:
+            label = node.get("label") or ""
+            for raw in node.get("rules") or []:
+                position = raw.get("pos") or {}
+                level.rules.append(
+                    Rule(
+                        variable=variable,
+                        label=label,
+                        level=depth,
+                        condition_text=raw.get("condition_text"),
+                        condition=C_TRUE,
+                        filename=position.get("filename") or "",
+                        start_line=int(position.get("start_line") or 0),
+                        end_line=int(position.get("end_line") or 0),
+                    )
                 )
-            )
         levels.append(level)
     return levels
 
@@ -1282,7 +1314,7 @@ def analyze_levels(
                 status="sat",
                 witness=gap.assignment or {},
                 note=gap.note,
-                labels=tuple(level.label for level in levels),
+                labels=tuple(name for level in levels for name in level.labels),
             )
         )
     elif gap.status == "unknown":
@@ -1341,7 +1373,7 @@ def analyze_levels(
                         variable=variable,
                         condition=alive,
                         status="unsat",
-                        labels=(level.label,),
+                        labels=level.labels,
                         positions=tuple((rule.filename, rule.start_line) for rule in level.rules),
                     )
                 )
@@ -2003,7 +2035,9 @@ def analyze_scope(
         if tree is None:
             continue
         trees = tree.get("trees") or []
-        if len(trees) != 1:
+        try:
+            levels = flatten_levels(trees, variable)
+        except UnsupportedTree as unsupported:
             findings.append(
                 Finding(
                     kind="unsupported",
@@ -2011,11 +2045,10 @@ def analyze_scope(
                     variable=variable,
                     condition=None,
                     status="unknown",
-                    note=f"{len(trees)} raíces en el árbol de excepciones: no soportado",
+                    note=f"árbol de excepciones no soportado: {unsupported}",
                 )
             )
             continue
-        levels = flatten_levels(trees, variable)
         levels_by_variable[variable] = levels
         outside = attach_conditions(levels, interface.variables)
         if outside:
