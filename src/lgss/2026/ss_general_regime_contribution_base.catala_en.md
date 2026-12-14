@@ -44,11 +44,12 @@ empieza por `>` fuera de las directivas Catala.
 6. **Art. 148.1 y 148.2.** El tope máximo lo fija cada año la Ley de Presupuestos Generales del Estado, es
    único para todas las actividades, categorías profesionales y contingencias y se aplica igualmente en
    pluriempleo. La LPGE no está en `sources/`: entra como parámetro del llamador.
-7. **Art. 148.3 con el art. 19.2.** El tope mínimo es «la cuantía establecida en el artículo 19.2», que es
-   el salario mínimo interprofesional vigente «incrementado en un sexto, salvo disposición expresa en
-   contrario». Las dos ramas se modelan con `label` y `exception` encadenados: la regla general es la
-   fórmula del art. 19.2 y la excepción es la cuantía que fija la LPGE, que llega como `optional`. La
-   cuantía de la LPGE sustituye a la fórmula, no se toma el máximo de las dos.
+7. **Art. 148.3 con el art. 19.2.** El tope mínimo es «la cuantía establecida en el artículo 19.2», que
+   remite a las cuantías del salario mínimo interprofesional vigente en cada momento,
+   «incrementadas en un sexto, salvo disposición expresa en contrario». Las dos ramas se modelan con
+   `label` y `exception` encadenados: la regla general es la fórmula del art. 19.2 y la excepción es la
+   cuantía que fija la LPGE, que llega como `optional`. La cuantía de la LPGE sustituye a la fórmula, no
+   se toma el máximo de las dos.
 8. **Redondeo único (ADR 003 §3.c y §3.d).** El prorrateo a doce meses se compone en `decimal` y se
    convierte a `money` una sola vez; el incremento de un sexto se aplica como factor `7/6` en `decimal`
    sobre un único producto; el tope máximo de la liquidación de vacaciones se compara después, ya en
@@ -319,8 +320,8 @@ scope SsGeneralRegimeMinimumContributionBase:
   # el producto sobre el importe se redondee al céntimo una sola vez (ADR 003 §3.c.1).
   definition one_sixth_increase_factor equals 1.0 / 6.0
 
-  # Art. 19.2: salario mínimo «incrementado en un sexto» es un único producto
-  # `money * decimal` con un solo redondeo (ADR 003 §3.d).
+  # Art. 19.2: las cuantías del salario mínimo, «incrementadas en un sexto», dan un
+  # único producto `money * decimal` con un solo redondeo (ADR 003 §3.d).
   definition wage_increased_by_one_sixth equals
     minimum_interprofessional_wage * (1.0 + one_sixth_increase_factor)
 

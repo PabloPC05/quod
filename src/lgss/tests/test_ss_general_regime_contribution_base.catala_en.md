@@ -11,8 +11,9 @@ literales `u - 0.01`, `u` y `u + 0.01` en cada umbral y `$0` en `$0` y `$0.01`:
    letras del apartado 2 una a una y las horas extraordinarias del art. 147.2.e) separadas de la base
    general.
 2. `SsGeneralRegimeMinimumContributionBase` (art. 148.3 con el art. 19.2): el **un sexto** de incremento
-   con el salario mínimo que da un cociente exacto y los dos que lo dejan a un céntimo de cada lado, y
-   las dos ramas del `label`/`exception` —la fórmula del art. 19.2 y la cuantía de la Ley de
+   con el salario mínimo que da un cociente exacto y la frontera de redondeo del salario en 1.000,00
+   (999,99 / 1.000,00 / 1.000,01 → 1.166,66 / 1.166,67 / 1.166,68), y las dos ramas del
+   `label`/`exception` —la fórmula del art. 19.2 y la cuantía de la Ley de
    Presupuestos Generales del Estado— incluida la cuantía de la LPGE que queda por debajo de la fórmula,
    que sustituye y no se maximiza.
 3. `SsGeneralRegimeContributionBase` (art. 148.1 a 148.3): el **tope mínimo** del art. 148.3 y el **tope
@@ -303,8 +304,23 @@ declaration scope Test_Minimum_Base_Just_Below_One_Thousand_One_Hundred_Sixty_Si
   output unit scope Ss_general_regime_contribution_base.SsGeneralRegimeMinimumContributionBase
 
 scope Test_Minimum_Base_Just_Below_One_Thousand_One_Hundred_Sixty_Six:
-  # Art. 19.2: 1.000,00 × 7/6 = 1.166,6666 → 1.166,67 con un solo redondeo
-  # (ADR 003 §3.c.1).
+  # Art. 19.2: 999,99 × 7/6 = 1.166,655 → 1.166,66 con un solo redondeo
+  # (ADR 003 §3.c.1). Es el céntimo de salario inmediatamente inferior al umbral de
+  # 1.000,00.
+  definition unit.minimum_interprofessional_wage equals $999.99
+  definition unit.minimum_base_fixed_by_the_budget_law equals Absent
+  assertion unit.minimum_contribution_base = $1,166.66
+```
+
+```catala
+#[test]
+declaration scope Test_Minimum_Base_At_One_Thousand:
+  output unit scope Ss_general_regime_contribution_base.SsGeneralRegimeMinimumContributionBase
+
+scope Test_Minimum_Base_At_One_Thousand:
+  # Art. 19.2: 1.000,00 × 7/6 = 1.166,6666… → 1.166,67 con un solo redondeo
+  # (ADR 003 §3.c.1). Es el umbral u del salario: el céntimo que separa 1.166,66 de
+  # 1.166,68.
   definition unit.minimum_interprofessional_wage equals $1,000.00
   definition unit.minimum_base_fixed_by_the_budget_law equals Absent
   assertion unit.minimum_contribution_base = $1,166.67
@@ -316,10 +332,11 @@ declaration scope Test_Minimum_Base_Just_Above_One_Thousand_One_Hundred_Sixty_Si
   output unit scope Ss_general_regime_contribution_base.SsGeneralRegimeMinimumContributionBase
 
 scope Test_Minimum_Base_Just_Above_One_Thousand_One_Hundred_Sixty_Six:
-  # Art. 19.2: 1.000,02 × 7/6 = 1.166,69 exacto.
-  definition unit.minimum_interprofessional_wage equals $1,000.02
+  # Art. 19.2: 1.000,01 × 7/6 = 1.166,6783… → 1.166,68 con un solo redondeo: el
+  # céntimo de salario que sube el umbral mueve la base un céntimo, no dos.
+  definition unit.minimum_interprofessional_wage equals $1,000.01
   definition unit.minimum_base_fixed_by_the_budget_law equals Absent
-  assertion unit.minimum_contribution_base = $1,166.69
+  assertion unit.minimum_contribution_base = $1,166.68
 ```
 
 ```catala

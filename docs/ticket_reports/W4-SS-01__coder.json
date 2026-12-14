@@ -40,12 +40,12 @@
     },
     {
       "article": "148.3 con el art. 19.2",
-      "summary": "La regla general del tope mínimo es la fórmula del art. 19.2 —salario mínimo interprofesional «incrementado en un sexto»— y la cuantía que fije la LPGE es la excepción («salvo disposición expresa en contrario»), encadenada con `label`/`exception` y no hermana (ADR 003 §4.3). La cuantía de la LPGE sustituye a la fórmula y no se maximiza con ella, que es lo que el texto dice: hay un test en que la cuantía legal queda por debajo de la fórmula y prevalece.",
+      "summary": "La regla general del tope mínimo es la fórmula del art. 19.2 —las cuantías del salario mínimo interprofesional vigente «incrementadas en un sexto»— y la cuantía que fije la LPGE es la excepción («salvo disposición expresa en contrario»), encadenada con `label`/`exception` y no hermana (ADR 003 §4.3). La cuantía de la LPGE sustituye a la fórmula y no se maximiza con ella, que es lo que el texto dice: hay un test en que la cuantía legal queda por debajo de la fórmula y prevalece.",
       "adr": "003"
     },
     {
       "article": "19.2",
-      "summary": "El incremento de un sexto se aplica como un único producto `money * decimal` con el factor 7/6 compuesto en `decimal`, de modo que el resultado se redondea al céntimo una sola vez (ADR 003 §3.c.1 y §3.d). Los tests fijan el sexto exacto (900,00 → 1.050,00), el cociente con fracción (1.000,00 → 1.166,67) y los dos salarios que dejan el resultado a un céntimo de cada lado.",
+      "summary": "El incremento de un sexto se aplica como un único producto `money * decimal` con el factor 7/6 compuesto en `decimal`, de modo que el resultado se redondea al céntimo una sola vez (ADR 003 §3.c.1 y §3.d). Los tests fijan el sexto exacto (900,00 → 1.050,00) y la frontera de redondeo de un céntimo del salario en el umbral u = 1.000,00: 999,99 → 1.166,66, 1.000,00 → 1.166,67 y 1.000,01 → 1.166,68, con los tres literales de `AGENTS.md` §3.",
       "adr": "003"
     },
     {
@@ -91,39 +91,49 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md (50/50, tras 80 s de espera de plaza)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 28
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md (50/50)",
       "status": "ok",
-      "duration_seconds": 206
+      "duration_seconds": 12
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md (50/50)",
+      "status": "ok",
+      "duration_seconds": 30
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_general_regime_contribution_base.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.78
+      "duration_seconds": 6.23
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 scripts/check_repo.py --skip-legal-text",
       "status": "ok",
-      "duration_seconds": 6.11
+      "duration_seconds": 32
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.03
+      "duration_seconds": 3.82
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/check_boundaries.py (234/240 con las tres fronteras, 296/296 con las clases de entrada)",
       "status": "ok",
-      "duration_seconds": 1.08
+      "duration_seconds": 8
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-01 --role coder",
       "status": "ok",
       "duration_seconds": 0.23
+    },
+    {
+      "command": "clerk typecheck (global) — reutilizado del cierre anterior de este rol y no repetido: esta entrega solo toca comentarios, prosa y scopes de test, sin cambios de lógica ni de declaraciones, y los tres backends de `clerk test` ya compilan el módulo y su test",
+      "status": "skipped",
+      "duration_seconds": null
     }
   ]
 }
