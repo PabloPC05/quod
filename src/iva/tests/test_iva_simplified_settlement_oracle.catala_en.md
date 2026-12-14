@@ -18,11 +18,17 @@ Texto fijado (el único admisible):
   y 42 (1936-1946).
 
 Interfaz que se prueba: la `catala-metadata` congelada en `docs/wave4_backlog/iva_regimenes.json`,
-huella `6de9961d7c4b8bc00279d70b3778fab2f32669cd6b235ec1c16b03590e76d30a`, con los dos *scopes* del
-ticket, `IvaSimplifiedAnnualSettlement` (once entradas, cuatro internas y tres salidas) e
+huella `b203d4523ac2786b64365f33784582a6ac3f056c8e3c60ebdd595e010902370e` —la que el ADR 027 §4.2
+recongeló para este ticket, con las dos bolsas de cuotas corrientes—, con los dos *scopes* del
+ticket, `IvaSimplifiedAnnualSettlement` (doce entradas, cuatro internas y tres salidas) e
 `IvaSimplifiedInstalmentPayments` (tres entradas y dos salidas). Todos los escenarios de este fichero
 se declaran con el prefijo `Test_Oracle_Iva_Simplified_Settlement_`, que es el de este ticket y de
 ningún otro.
+
+Esta entrega parte de la recongelación del ADR 027 §4.4: el prorrateo de la letra c) multiplica solo
+`input_vat_on_common_acquisitions`, las dos bolsas son disjuntas y el sumando de la letra C) lleva su
+propio suelo `$0`. Los casos que no tienen adquisiciones comunes declaran la entrada nueva en `$0.00`
+y conservan intactas sus cifras esperadas, sea cual sea la fracción.
 
 ## 0. Texto fijado
 
@@ -165,23 +171,36 @@ El art. 123.uno no describe una suma conmutativa sino una cascada de tres letras
   concepto de Impuesto sobre el Valor Añadido y del recargo de equivalencia … en virtud de los
   índices, módulos y demás parámetros» (art. 123.uno.A), párrafo primero). Es un importe legal que
   llega del llamador (ADR 015 §4): la Orden ministerial del art. 42 RIVA no está en `sources/`.
-- `CUR` = `input_vat_on_current_operations`; `TRV` = `input_vat_on_travel_hospitality_and_restaurants`;
-  `PRE` = `activity_is_carried_out_in_determined_premises`; `COM` =
+- `CUR` = `input_vat_on_current_operations`, las cuotas soportadas por operaciones corrientes
+  afectadas **solo a esta actividad**; `CMN` = `input_vat_on_common_acquisitions`, las utilizadas
+  **en común** en varias actividades del régimen; `TRV` =
+  `input_vat_on_travel_hospitality_and_restaurants`; `PRE` =
+  `activity_is_carried_out_in_determined_premises`; `CMP` =
   `input_vat_on_agricultural_compensations_paid`; `SHA` =
   `effective_use_share_of_common_acquisitions`; `IC` = `vat_on_intra_community_acquisitions`; `RC` =
   `vat_on_reverse_charge_operations`; `FAD` = `vat_on_fixed_asset_disposals`; `FAI` =
   `input_vat_on_fixed_assets`; `MIN` = `minimum_amount_fixed_by_the_minister`.
 
+`CUR` y `CMN` son **bolsas disjuntas** (ADR 027 §4.2.2): la primera es lo afectado solo a esta
+actividad y la segunda lo común, que el módulo prorratea. El llamador reparte, y no incluye en `CMN`
+las cuotas de la letra a) (ADR 027 §4.2.3), de modo que hay **un solo** campo de viajes.
+
 La lectura que este fichero aplica, y que deduzco del texto:
 
 1. **Letra A), regla a).** «No serán deducibles las cuotas soportadas por los servicios de
    desplazamiento o viajes, hostelería y restauración en el supuesto de … local determinado». La
-   exclusión se activa con el hecho `PRE` y alcanza al importe `TRV`:
-   `base_corriente = CUR - (if PRE then TRV else $0.00)`.
-2. **Letra A), regla c).** «la cuota a deducir en cada una de ellas será la que resulte del prorrateo
-   en función de su utilización efectiva»: `deducible_corriente = base_corriente * SHA`, con suelo
-   `$0` (ADR 003 §4.1: suelo en toda deducción en cuota).
-3. **Letra A), regla d).** Las compensaciones agrícolas del art. 130 «podrán deducirse»: `COM`, con
+   exclusión se activa con el hecho `PRE` y el precepto no distingue entre bolsas —dice «las cuotas
+   soportadas por los servicios …», sin más—, pero su único importe declarado es `TRV`, que el
+   llamador entrega ya separado de `CMN`:
+   `base_corriente = Money.max of $0.00, (CUR - (if PRE then TRV else $0.00))`.
+2. **Letra A), regla c).** «Cuando se realicen adquisiciones o importaciones de bienes y servicios
+   para su utilización **en común** en varias actividades …, la cuota a deducir en cada una de ellas
+   será la que resulte del prorrateo en función de su utilización efectiva». El objeto del prorrateo
+   es la adquisición común y el sujeto del cálculo es la actividad: el producto se aplica **solo** a
+   `CMN`, con la fracción acotada en `[0, 1]` (ADR 003 §3.e.2) y un solo `money * decimal` (ADR 003
+   §3.d): `comun_imputada = Money.max of $0.00, (CMN * acotar(SHA, 0, 1))`. `CUR` **no** se
+   multiplica por la fracción: no hay nada que repartir en lo que está afecto solo a esta actividad.
+3. **Letra A), regla d).** Las compensaciones agrícolas del art. 130 «podrán deducirse»: `CMP`, con
    suelo `$0`.
 4. **Letra A), regla e).** El 1 por ciento se calcula **sobre `M`**, no sobre la cuota ya minorada:
    `dificil_justificacion = M * 0.01`, un solo producto `money * decimal` y un solo redondeo al
@@ -190,18 +209,23 @@ La lectura que este fichero aplica, y que deduzco del texto:
    de las adquisiciones intracomunitarias, de las operaciones del art. 84.uno.2.º y de las entregas
    de activos fijos: `+ (IC + RC + FAD)`.
 6. **Letra C).** «Del resultado de las dos letras anteriores se deducirá» el IVA soportado por
-   activos fijos: `- FAI`, con suelo `$0` en la deducción.
+   activos fijos: `- Money.max of $0.00, FAI`. Es una deducción **en cuota**, no un sumando de una
+   base, y lleva su propio suelo `$0` (ADR 003 §4.1 y ADR 027 §4.2.5): un `FAI` negativo no puede
+   devolver una deducción negativa ni *aumentar* la cuota a ingresar.
 7. **RIVA 38.1, párrafo segundo.** «un importe mínimo de las cuotas a ingresar para cada actividad»:
    `amount_to_be_paid = Money.max of MIN, (settlement_result)`.
 
 De ahí:
 
+- `deductible_input_vat_on_current_operations` (la interna que declara la spec) = la deducción de la
+  letra A) y del párrafo segundo, con el suelo `$0` en **cada sumando por separado** y en el total
+  (ADR 003 §4.1; ADR 027 §4.3.2): `Money.max of $0.00, (base_corriente + comun_imputada +
+  Money.max of $0.00, CMP) + dificil_justificacion`.
 - `deductible_input_vat` = total de cuotas soportadas deducibles del precepto, es decir
-  `deducible_corriente + COM + dificil_justificacion + FAI`; es el nombre genérico de la salida,
-  frente a `deductible_input_vat_on_current_operations`, que la spec reserva para la sola letra A) y
-  el párrafo segundo.
+  `deducible_corriente + Money.max of $0.00, FAI`; es el nombre genérico de la salida, frente a la
+  interna, que la spec reserva para la sola letra A) y el párrafo segundo.
 - `settlement_result_before_the_minimum` (la interna que declara la spec) =
-  `M - (deducible_corriente + COM + dificil_justificacion) + (IC + RC + FAD) - FAI`. Es el saldo de la
+  `M - deducible_corriente + (IC + RC + FAD) - Money.max of $0.00, FAI`. Es el saldo de la
   cascada A → B → C y **puede ser negativo**: el umbral `$0` del backlog lo dice expresamente («el
   resultado puede ser negativo **antes del importe mínimo** de RIVA 38.1, párrafo segundo»). Es una
   magnitud interna y un test no la puede contrastar; lo que sí fija el fichero es su valor a mano en
@@ -220,10 +244,11 @@ De ahí:
   el suelo sobre `-$10.00` y sobre `-$0.01`, y la §2.3 lo fija en el umbral del propio mínimo.
 
 Ninguno de los productos encadena dos redondeos: `CUR - TRV` es una resta de importes legales,
-`* SHA` es un solo producto `money * decimal`, `M * 0.01` es otro producto aislado y las sumas y
+`CMN * SHA` es un solo producto `money * decimal`, `M * 0.01` es otro producto aislado y las sumas y
 restas de la cascada son `money` con `money` (ADR 003 §3.c.2: un `money` intermedio solo es legítimo
 cuando el importe intermedio es él mismo un importe legal, y aquí lo son la cuota devengada, las
-cuotas soportadas y el mínimo de la Orden).
+cuotas soportadas y el mínimo de la Orden). Como `SHA` llega del llamador y el redondeo de `money`
+ocurre al céntimo, la fracción es un dato de precisión libre y no un importe.
 
 ## 0.2 Situación base
 
@@ -235,6 +260,7 @@ ministerial que no fija mínimo.
 | :--- | :--- | :--- |
 | `accrued_vat_and_retail_surcharge_from_modules` | `$10,000.00` | art. 123.uno.A), párrafo primero; RIVA 38.1; RIVA 42 |
 | `input_vat_on_current_operations` | `$1,000.00` | art. 123.uno.A), párrafo segundo |
+| `input_vat_on_common_acquisitions` | `$0.00` | art. 123.uno.A) c) |
 | `input_vat_on_travel_hospitality_and_restaurants` | `$0.00` | art. 123.uno.A) a) |
 | `activity_is_carried_out_in_determined_premises` | `true` | art. 123.uno.A) a) |
 | `input_vat_on_agricultural_compensations_paid` | `$0.00` | art. 123.uno.A) d); art. 130 |
@@ -245,28 +271,33 @@ ministerial que no fija mínimo.
 | `input_vat_on_fixed_assets` | `$0.00` | art. 123.uno.C); RIVA 38.2 |
 | `minimum_amount_fixed_by_the_minister` | `$0.00` | RIVA 38.1, párrafo segundo |
 
-Con la situación base: `deducible_corriente = $1,000.00`; `dificil_justificacion = $10,000.00 × 0.01
+Con la situación base: `deducible_corriente = $1,000.00` (la bolsa común está a `$0.00`, así que su
+prorrateo es `$0.00`); `dificil_justificacion = $10,000.00 × 0.01
 = $100.00`; `deductible_input_vat = $1,100.00`; `settlement_result = $10,000.00 - $1,100.00 =
 $8,900.00`; `amount_to_be_paid = Money.max of $0.00, ($8,900.00) = $8,900.00`.
 
-**El valor base de `SHA` es `1.0` a propósito.** Con utilización efectiva plena la regla c) es
-neutra: multiplique el módulo por `SHA` o no lo multiplique, el resultado coincide. Así los casos de
-las §§1, 2, 5 y 6 aíslan las letras A), B), C) y e) sin que la duda de la regla c) (§0.3) pueda
-contaminarlos, y el prorrateo se prueba aparte en la §4.
+**El valor base de `SHA` es `1.0` a propósito.** Con utilización efectiva plena el prorrateo es
+neutro, y como la bolsa común base es `$0.00` la fracción no tiene nada que multiplicar: los casos de
+las §§1, 2, 3, 5 y 6 aíslan las letras A), B), C), d) y e) sin que la regla c) pueda contaminarlos, y
+el prorrateo se prueba aparte en la §4, que es la única sección con `CMN` distinto de cero.
 
-## 0.3 Las tres lecturas que la spec congelada deja abiertas, y dónde pueden doler
+## 0.3 Lo que la spec congelada deja abierto, y dónde puede doler
 
 Este fichero es ciego y no puede leer el módulo; lo que sí puede es dejar escrito qué lectura adopta
-para que un fallo sea atribuible. Las notas de `consumes` del backlog describen `CUR` como «las
-cuotas soportadas … con las exclusiones de la letra a) y el prorrateo de la letra c) ya aplicados»,
-pero la `catala-metadata` congelada declara además `TRV`, `PRE` y `SHA` como entradas propias. Las dos
-cosas no pueden ser verdad a la vez: o el llamador ya depuró y las tres entradas sobran, o el módulo
-aplica la regla a) y la regla c) con ellas. Este fichero adopta la segunda lectura porque es la única
-en la que las cuatro entradas tienen efecto legal, y por eso:
+para que un fallo sea atribuible. La recongelación del ADR 027 §4 cierra la duda que la entrega
+anterior escalaba —el prorrateo se aplicaba al importe íntegro de `CUR` porque no había base que
+repartir—, y con ella:
 
-- los casos de la §3 (regla a)) esperan que `TRV` se reste cuando `PRE` es `true`, y los de la §4
-  (regla c)) esperan que `SHA` multiplique. Si el módulo las ignora, fallan esos casos y solo esos:
-  los de las §§1, 2, 5 y 6 tienen `TRV = $0.00` y `SHA = 1.0` y valen con las dos lecturas.
+- las dos bolsas son **disjuntas** y la fracción multiplica **solo** `CMN` (ADR 027 §4.2.2). Los
+  casos de la §4 lo fijan en los dos extremos del recorrido de la fracción y en el valor intermedio
+  prescrito por el ADR 027 §4.4.3 (`current = $800.00`, `common = $200.00`, fracción `0.5`), y la §4.4
+  lo fija en el caso que más duele: con `CUR = $500.00`, `CMN = $0.00` y `SHA = 0.0` la deducción es
+  `$500.00`, no `$0.00`.
+- la regla a) resta `TRV` de la bolsa no común y no toca la común, porque el llamador no incluye esas
+  cuotas en `CMN` (ADR 027 §4.2.3 y §4.4.5). La §3.5 pone las dos bolsas a la vez con local
+  determinado y comprueba que el prorrateo de `CMN` sobrevive a la exclusión.
+- el sumando de la letra C) lleva su propio suelo `$0` (ADR 027 §4.2.5), que la §1.7 prueba con
+  `FAI = -$400.00`.
 - la salida `deductible_input_vat` se contrasta en todos los casos con la lectura «total de cuotas
   soportadas deducibles de las letras A) y C)». Un módulo que la publique como la sola letra A)
   fallará por una sola salida, con `settlement_result` y `amount_to_be_paid` correctos, y el hallazgo
@@ -278,14 +309,15 @@ en la que las cuatro entradas tienen efecto legal, y por eso:
   la interna un duplicado exacto de una salida, que es lo que un sufijo `_before_the_minimum` no
   sugiere, y dejaría sin sitio el importe mínimo, que el texto aplica sobre «las cuotas a ingresar».
 
-Las tres quedan abiertas en el cierre JSON del ticket (`open_doubts`); no se resuelven aquí.
+Las que siguen abiertas quedan en el cierre JSON del ticket (`open_doubts`); no se resuelven aquí.
 
 ## 0.4 Los umbrales del ticket
 
 | Umbral | Precepto | Frontera que se prueba |
 | :--- | :--- | :--- |
-| `$0` | art. 123.uno.A) a C); RIVA 38.1, párrafo segundo | `amount_to_be_paid` en `$0.00` y en `$0.01`, y el suelo del importe mínimo sobre un saldo negativo antes del mínimo (§§1.5, 1.6 y 2) |
+| `$0` | art. 123.uno.A) a C); RIVA 38.1, párrafo segundo | `amount_to_be_paid` en `$0.00` y en `$0.01`, el suelo del importe mínimo sobre un saldo negativo antes del mínimo (§§1.5, 1.6 y 2) y el suelo del sumando de la letra C) (§1.7) |
 | `1 %` | art. 123.uno.A) e) | el 1 por ciento exacto sobre `M`, con el céntimo de la regla e) a los dos lados del medio céntimo (§6) |
+| `0` y `1` de la fracción de prorrateo | art. 123.uno.A) c); ADR 003 §3.e.2 | `effective_use_share_of_common_acquisitions` en `0.0` (§4.3), en `1.0` (§4.2) y fuera de su recorrido en `1.01` (§4.6) y `-0.5` (§4.7), con la bolsa común comprobada aparte (§4.4) |
 
 El porcentaje del art. 123.uno.A) e) no es un umbral abierto: el precepto fija un único tipo, el 1
 por ciento, y no existe un «0,99 por ciento» ni un «1,01 por ciento» legales. Su frontera real es el
@@ -311,6 +343,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_base_chain_letter_a:
   # cuotas soportadas corrientes y el 1 por ciento de difícil justificación.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -342,6 +375,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_letter_b_operations:
   # Art. 123.uno.B).1.º, 2.º y 3.º: 500,00 + 300,00 + 200,00 se añaden al resultado de la letra A).
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -374,6 +408,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_letter_c_fixed_assets:
   # Art. 123.uno.C) y RIVA 38.2: 8.900,00 - 2.000,00 de cuotas soportadas por activos fijos.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -405,6 +440,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_letters_b_and_c_together:
   # Art. 123.uno.B) y C): 8.900,00 + 1.000,00 - 2.000,00 = 7.900,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -442,6 +478,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_negative_result_zero_minimum:
   # RIVA 38.1, párrafo segundo: el mínimo de 0,00 lleva ese saldo a una cuota de 0,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -476,6 +513,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_zero:
   # mínimo de 0,00 lleva las dos salidas a 0,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $1.00
   definition result.input_vat_on_current_operations equals $1.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -486,6 +524,41 @@ scope Test_Oracle_Iva_Simplified_Settlement_result_one_cent_below_zero:
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $0.00
   assertion result.deductible_input_vat = $1.01
+  assertion result.settlement_result = $0.00
+  assertion result.amount_to_be_paid = $0.00
+```
+
+### 1.7 El sumando de la letra C) tiene su propio suelo `$0`
+
+Con `FAI = -$400.00` y todo lo demás a cero (`M = $0.00`), la letra C) restaría `-$400.00`, es decir
+**sumaría** cuatrocientos euros a la cuota: `$0.00 - (-$400.00) = $400.00` antes del mínimo. Eso es
+imposible, porque la letra C) es una deducción **en cuota** —«se deducirá el importe de las cuotas
+soportadas» (`:4945`)— y el suelo `$0` alcanza a cada sumando por separado (ADR 003 §4.1 y ADR 023
+§2, que reserva la conservación del signo para los sumandos de una **base**). Con el suelo:
+`deducible_corriente = $0.00`, `applied = Money.max of $0.00, (-$400.00) = $0.00`,
+`deductible_input_vat = $0.00`, saldo antes del mínimo `$0.00` y `amount_to_be_paid = $0.00`. Es el
+caso que el ADR 027 §4.4.6 manda tener, y el importe negativo literal de la letra C) del fichero.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_fixed_assets_negative_floor:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_fixed_assets_negative_floor:
+  # Art. 123.uno.C) y ADR 003 §4.1: max(0,00, -400,00) = 0,00 de deducción y 0,00 de cuota.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $0.00
+  definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals 1.0
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals -$400.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $0.00
   assertion result.settlement_result = $0.00
   assertion result.amount_to_be_paid = $0.00
 ```
@@ -511,6 +584,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_amount_boundary_zero:
   # Art. 123.uno.A) e): el 1 por ciento de 0,00 es 0,00; cuota a ingresar 0,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $0.00
   definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -540,6 +614,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_amount_boundary_one_cent:
   # Art. 123.uno.A): 2,00 - (1,97 + 0,02) = 0,01.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $2.00
   definition result.input_vat_on_current_operations equals $1.97
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -578,6 +653,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_minimum_prevails:
   # RIVA 38.1, párrafo segundo: el mínimo de 9.000,00 prevalece sobre un saldo de 8.900,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -601,6 +677,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_minimum_equals_result:
   # RIVA 38.1, párrafo segundo: mínimo igual al saldo, 8.900,00; el suelo no cambia nada.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -624,6 +701,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_below_result:
   # RIVA 38.1, párrafo segundo: el mínimo queda un céntimo por debajo y prevalece el saldo.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -647,6 +725,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_minimum_one_cent_above_result:
   # RIVA 38.1, párrafo segundo: el mínimo supera el saldo en un céntimo y prevalece el mínimo.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -687,6 +766,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_travel_excluded_in_determined_premis
   # Art. 123.uno.A) a): 10.000,00 - ((1.000,00 - 200,00) + 100,00) = 9.100,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $200.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -717,6 +797,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_travel_deductible_without_determined
   # Art. 123.uno.A) a): la exclusión exige local determinado; sin él, TRV es deducible.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $200.00
   definition result.activity_is_carried_out_in_determined_premises equals false
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -745,6 +826,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_travel_equals_all_current_operations
   # Art. 123.uno.A) a): 10.000,00 - ((1.000,00 - 1.000,00) + 100,00) = 9.900,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $1,000.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -775,6 +857,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_travel_exceeds_current_operations_fl
   # ADR 003 §4.1: la deducción corriente no puede ser negativa; 10.000,00 - (0,00 + 100,00).
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $1,000.01
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -789,34 +872,87 @@ scope Test_Oracle_Iva_Simplified_Settlement_travel_exceeds_current_operations_fl
   assertion result.amount_to_be_paid = $9,900.00
 ```
 
-## 4. Regla c): el prorrateo por utilización efectiva
+### 3.5 La regla a) y el prorrateo de la letra c) a la vez, con las dos bolsas
 
-«la cuota a deducir en cada una de ellas será la que resulte del prorrateo en función de su
-utilización efectiva. Si no fuese posible aplicar dicho procedimiento, se imputarán por partes
-iguales». La entrada es una fracción `decimal` en `[0, 1]` (ADR 003 §3.e.2) y el producto es un solo
-`money * decimal`. Los tres casos tienen la misma cuota corriente (`$1,000.00`), sin cuotas de viajes,
-y solo cambia la fracción.
-
-| `effective_use_share_of_common_acquisitions` | `deductible_input_vat` | `settlement_result` |
-| ---: | ---: | ---: |
-| `0.5` (dos actividades) | `$600.00` | `$9,400.00` |
-| `0.25` (cuatro actividades, partes iguales) | `$350.00` | `$9,650.00` |
-| `0.0` | `$100.00` | `$9,900.00` |
-
-### 4.1 Utilización efectiva de la mitad
-
-`$1,000.00 × 0.5 = $500.00`; más el 1 por ciento `$100.00`, la deducción total es `$600.00` y el
-resultado `$10,000.00 - $600.00 = $9,400.00`.
+Es el caso que separa las dos excepciones del párrafo segundo: `CUR = $1,000.00` con `TRV = $200.00`
+y `PRE = true` (regla a)), y `CMN = $400.00` con `SHA = 0.5` (regla c)). La exclusión consume `TRV`
+de la bolsa no común y el prorrateo deja en `$400.00 × 0.5 = $200.00` la parte imputable de la común,
+de modo que la deducción de operaciones corrientes es `($1,000.00 - $200.00) + $200.00 = $1,000.00`;
+con el 1 por ciento `$100.00` el total deducible es `$1,100.00` y la cuota `$10,000.00 - $1,100.00 =
+$8,900.00`. Que el resultado coincida con el de la situación base no es casual: `TRV` y la mitad
+excluida de `CMN` valen lo mismo, y el caso fija que la regla a) no alcanza a la bolsa común más de
+lo que el llamador ya excluyó al entregarla (ADR 027 §4.2.3 y §4.4.5).
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_half:
+declaration scope Test_Oracle_Iva_Simplified_Settlement_travel_and_common_bag_together:
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
-scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_half:
-  # Art. 123.uno.A) c): 1.000,00 x 0,5 = 500,00; 10.000,00 - (500,00 + 100,00) = 9.400,00.
+scope Test_Oracle_Iva_Simplified_Settlement_travel_and_common_bag_together:
+  # Art. 123.uno.A) a) y c): (1.000,00 - 200,00) + 400,00 x 0,5 = 1.000,00 de deducción corriente;
+  # 10.000,00 - (1.000,00 + 100,00) = 8.900,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $400.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $200.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals 0.5
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $1,100.00
+  assertion result.settlement_result = $8,900.00
+  assertion result.amount_to_be_paid = $8,900.00
+```
+
+## 4. Regla c): el prorrateo por utilización efectiva
+
+«Cuando se realicen adquisiciones o importaciones de bienes y servicios para su utilización **en
+común** en varias actividades por las que el empresario o profesional esté acogido a este régimen
+especial, la cuota a deducir en cada una de ellas será la que resulte del prorrateo en función de su
+utilización efectiva. Si no fuese posible aplicar dicho procedimiento, se imputarán por partes
+iguales a cada una de las actividades» (`:4931`).
+
+El objeto del prorrateo es la adquisición **común** —`CMN`—, no el importe íntegro de las operaciones
+corrientes: `CUR` son las cuotas afectadas solo a esta actividad y no se reparten porque no hay nada
+que repartir en ellas (ADR 027 §4.2.2). La fracción de utilización efectiva es un `decimal` acotado
+en `[0, 1]` (ADR 003 §3.e.2) y el producto es un solo `money * decimal` con un único redondeo al
+céntimo (ADR 003 §3.d). Todos los casos de la sección tienen `TRV = $0.00`, `PRE = true`,
+`CMP = $0.00`, `FAI = $0.00` y `MIN = $0.00`, de modo que el 1 por ciento de la letra e) es el único
+otro sumando.
+
+| Caso | `M` | `CUR` | `CMN` | `SHA` | `CMN × SHA` | ded. corriente | `deductible_input_vat` | saldo antes del mínimo | `amount_to_be_paid` |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| §4.1 ADR 027 §4.4.3 | `$0.00` | `$800.00` | `$200.00` | `0.5` | `$100.00` | `$900.00` | `$900.00` | `-$900.00` | `$0.00` |
+| §4.2 límite superior | `$2,000.00` | `$800.00` | `$200.00` | `1.0` | `$200.00` | `$1,000.00` | `$1,020.00` | `$980.00` | `$980.00` |
+| §4.3 fracción nula | `$2,000.00` | `$800.00` | `$200.00` | `0.0` | `$0.00` | `$800.00` | `$820.00` | `$1,180.00` | `$1,180.00` |
+| §4.4 la fracción no alcanza a `CUR` | `$1,000.00` | `$500.00` | `$0.00` | `0.0` | `$0.00` | `$500.00` | `$510.00` | `$490.00` | `$490.00` |
+| §4.5 partes iguales | `$10,000.00` | `$0.00` | `$1,000.00` | `0.25` | `$250.00` | `$250.00` | `$350.00` | `$9,650.00` | `$9,650.00` |
+| §4.6 `1.01` acotado a `1.0` | `$2,000.00` | `$800.00` | `$200.00` | `1.01` | `$200.00` | `$1,000.00` | `$1,020.00` | `$980.00` | `$980.00` |
+| §4.7 `-0.5` acotado a `0.0` | `$2,000.00` | `$800.00` | `$200.00` | `-0.5` | `$0.00` | `$800.00` | `$820.00` | `$1,180.00` | `$1,180.00` |
+
+### 4.1 El caso que el texto resuelve: `$800.00` no comunes y `$200.00` comunes al 50 por ciento
+
+`$800.00 + $200.00 × 0.5 = $900.00` de deducción por operaciones corrientes. Con la cuota por
+módulos en `$0.00` el 1 por ciento es `$0.00`, el saldo de la cascada es `$0.00 - $900.00 = -$900.00`
+y el suelo del importe mínimo del RIVA 38.1, párrafo segundo, deja la cuota a ingresar en `$0.00`.
+`deductible_input_vat = $900.00`. Es el valor que el ADR 027 §4.4.3 fija, y la comprobación de que el
+prorrateo **no** se aplica al importe íntegro: si la fracción multiplicara `($800.00 + $200.00)` la
+deducción sería `$500.00` y el saldo quedaría en `-$500.00`, cuatrocientos euros de menos.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_common_bag_half:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_common_bag_half:
+  # Art. 123.uno.A) c) y ADR 027 §4.4.3: 800,00 + 200,00 x 0,5 = 900,00; la cuota cae al suelo 0,00.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $0.00
+  definition result.input_vat_on_current_operations equals $800.00
+  definition result.input_vat_on_common_acquisitions equals $200.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -826,18 +962,113 @@ scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_half:
   definition result.vat_on_fixed_asset_disposals equals $0.00
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $0.00
-  assertion result.deductible_input_vat = $600.00
-  assertion result.settlement_result = $9,400.00
-  assertion result.amount_to_be_paid = $9,400.00
+  assertion result.deductible_input_vat = $900.00
+  assertion result.settlement_result = $0.00
+  assertion result.amount_to_be_paid = $0.00
 ```
 
-### 4.2 Imputación por partes iguales entre cuatro actividades
+### 4.2 Límite superior del recorrido de la fracción: `1.0`
 
-`$1,000.00 × 0.25 = $250.00`; deducción total `$350.00`; resultado `$9,650.00`. Es el caso de la
-segunda frase de la regla c) («se imputarán por partes iguales»), con una fracción que tiene
-representación decimal exacta. Un reparto entre tres actividades daría `1/3 = 0,333…`, que no es un
-`decimal` exacto: la precisión la decide el llamador y el módulo multiplica lo que recibe, de modo que
-este fichero no lo prueba (queda anotado en el cierre JSON).
+Con la misma bolsa común de `$200.00` y la fracción en `1.0`, la parte imputable es la bolsa entera:
+`$800.00 + $200.00 × 1.0 = $1,000.00`. El 1 por ciento de `M = $2,000.00` es `$20.00`, el total
+deducible `$1,020.00` y la cuota `$2,000.00 - $1,020.00 = $980.00`. Es el extremo superior del
+recorrido que el ADR 003 §3.e.2 acota en `[0, 1]` (ADR 027 §4.4.4).
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_one:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_one:
+  # Art. 123.uno.A) c): 800,00 + 200,00 x 1,0 = 1.000,00; 2.000,00 - (1.000,00 + 20,00) = 980,00.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $2,000.00
+  definition result.input_vat_on_current_operations equals $800.00
+  definition result.input_vat_on_common_acquisitions equals $200.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals 1.0
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $1,020.00
+  assertion result.settlement_result = $980.00
+  assertion result.amount_to_be_paid = $980.00
+```
+
+### 4.3 Límite inferior del recorrido: fracción nula
+
+Con `SHA = 0.0` la bolsa común no se imputa a esta actividad: `$800.00 + $200.00 × 0.0 = $800.00`;
+con el 1 por ciento `$20.00` el total deducible es `$820.00` y la cuota `$1,180.00`. La fracción es
+la proporción de utilización efectiva **en esta actividad**, así que su extremo inferior deja la
+cuota común íntegra en las demás actividades del régimen (ADR 027 §4.4.4).
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_zero:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_zero:
+  # Art. 123.uno.A) c): 800,00 + 200,00 x 0,0 = 800,00; 2.000,00 - (800,00 + 20,00) = 1.180,00.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $2,000.00
+  definition result.input_vat_on_current_operations equals $800.00
+  definition result.input_vat_on_common_acquisitions equals $200.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals 0.0
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $820.00
+  assertion result.settlement_result = $1,180.00
+  assertion result.amount_to_be_paid = $1,180.00
+```
+
+### 4.4 La fracción no alcanza nunca a `CUR`
+
+Es el caso defensivo del contrato y el que más discrimina: con `CMN = $0.00` —no hay adquisiciones
+comunes— y `SHA = 0.0`, un módulo que aplicara la fracción al importe íntegro de las operaciones
+corrientes deduciría `$0.00`; el texto manda deducir los `$500.00` que están afectos solo a esta
+actividad, más el 1 por ciento `$10.00`, y dejar la cuota en `$490.00` (ADR 027 §4.4.4: «La fracción
+no alcanza nunca a `current`»).
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_share_does_not_reach_current:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_share_does_not_reach_current:
+  # Art. 123.uno.A) c) y ADR 027 §4.4.4: sin bolsa común, 500,00 x 0,0 no toca los 500,00 de CUR.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
+  definition result.input_vat_on_current_operations equals $500.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals 0.0
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $510.00
+  assertion result.settlement_result = $490.00
+  assertion result.amount_to_be_paid = $490.00
+```
+
+### 4.5 Imputación por partes iguales entre cuatro actividades
+
+`$1,000.00` de bolsa común y `0.25` —la segunda frase de la regla c), «se imputarán por partes
+iguales»—: `$1,000.00 × 0.25 = $250.00`, más el 1 por ciento `$100.00` de `M = $10,000.00`, total
+`$350.00` y cuota `$9,650.00`. La fracción tiene representación decimal exacta. Un reparto entre tres
+actividades daría `1/3 = 0,333…`, que no es un `decimal` exacto: la precisión la decide el llamador y
+el módulo multiplica lo que recibe, de modo que este fichero no lo prueba (queda anotado en el cierre
+JSON).
 
 ```catala
 #[test]
@@ -847,7 +1078,8 @@ declaration scope Test_Oracle_Iva_Simplified_Settlement_equal_shares_quarter:
 scope Test_Oracle_Iva_Simplified_Settlement_equal_shares_quarter:
   # Art. 123.uno.A) c), segunda frase: 1.000,00 x 0,25 = 250,00; 10.000,00 - 350,00 = 9.650,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
-  definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $1,000.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -862,32 +1094,66 @@ scope Test_Oracle_Iva_Simplified_Settlement_equal_shares_quarter:
   assertion result.amount_to_be_paid = $9,650.00
 ```
 
-### 4.3 Fracción nula: la cuota común no se imputa a esta actividad
+### 4.6 Fracción por encima del límite: `1.01` se acota en `1.0`
 
-`$1,000.00 × 0.0 = $0.00`; la deducción es solo el 1 por ciento `$100.00` y el resultado `$9,900.00`.
-Es el extremo inferior del recorrido de la fracción, que el ADR 003 §3.e.2 acota en `[0, 1]`.
+La fracción es una proporción y su recorrido legal es `[0, 1]` (ADR 003 §3.e.2: las fracciones que
+prorratean se acotan antes de multiplicar). Con `SHA = 1.01` la acotación deja el valor en `1.0`, de
+modo que el caso espera exactamente lo mismo que la §4.2: `$1,000.00` de deducción corriente,
+`$1,020.00` de total y `$980.00` de cuota. Sin acotación el producto daría `$202.00` y la cuota
+`$978.00`.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_zero:
+declaration scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_clamped_above:
   output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
 
-scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_zero:
-  # Art. 123.uno.A) c): fracción 0, la cuota común no se imputa a la actividad; queda el 1 por ciento.
-  definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
-  definition result.input_vat_on_current_operations equals $1,000.00
+scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_clamped_above:
+  # ADR 003 §3.e.2: 1,01 se acota a 1,0; 800,00 + 200,00 = 1.000,00 y la cuota queda en 980,00.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $2,000.00
+  definition result.input_vat_on_current_operations equals $800.00
+  definition result.input_vat_on_common_acquisitions equals $200.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
-  definition result.effective_use_share_of_common_acquisitions equals 0.0
+  definition result.effective_use_share_of_common_acquisitions equals 1.01
   definition result.vat_on_intra_community_acquisitions equals $0.00
   definition result.vat_on_reverse_charge_operations equals $0.00
   definition result.vat_on_fixed_asset_disposals equals $0.00
   definition result.input_vat_on_fixed_assets equals $0.00
   definition result.minimum_amount_fixed_by_the_minister equals $0.00
-  assertion result.deductible_input_vat = $100.00
-  assertion result.settlement_result = $9,900.00
-  assertion result.amount_to_be_paid = $9,900.00
+  assertion result.deductible_input_vat = $1,020.00
+  assertion result.settlement_result = $980.00
+  assertion result.amount_to_be_paid = $980.00
+```
+
+### 4.7 Fracción por debajo del límite: `-0.5` se acota en `0.0`
+
+El otro extremo de la acotación. Con `SHA = -0.5` la fracción vale `0.0`, la parte imputable de la
+bolsa común es `$0.00` y el caso coincide con la §4.3: deducción `$820.00` y cuota `$1,180.00`. Sin
+acotación el producto restaría cien euros de la deducción.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_clamped_below:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_effective_use_share_clamped_below:
+  # ADR 003 §3.e.2: -0,5 se acota a 0,0; 800,00 + 0,00 = 800,00 y la cuota queda en 1.180,00.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $2,000.00
+  definition result.input_vat_on_current_operations equals $800.00
+  definition result.input_vat_on_common_acquisitions equals $200.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals $0.00
+  definition result.effective_use_share_of_common_acquisitions equals -0.5
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $820.00
+  assertion result.settlement_result = $1,180.00
+  assertion result.amount_to_be_paid = $1,180.00
 ```
 
 ## 5. Regla d): compensaciones agrícolas del art. 130
@@ -911,6 +1177,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_agricultural_compensations_deducted:
   # Art. 123.uno.A) d) y art. 130: 10.000,00 - (1.000,00 + 100,00 + 100,00) = 8.800,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $100.00
@@ -940,6 +1207,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_agricultural_compensation_one_cent:
   # Art. 123.uno.A) d): 10.000,00 - (1.000,00 + 0,01 + 100,00) = 8.899,99.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $10,000.00
   definition result.input_vat_on_current_operations equals $1,000.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.01
@@ -952,6 +1220,40 @@ scope Test_Oracle_Iva_Simplified_Settlement_agricultural_compensation_one_cent:
   assertion result.deductible_input_vat = $1,100.01
   assertion result.settlement_result = $8,899.99
   assertion result.amount_to_be_paid = $8,899.99
+```
+
+### 5.3 El suelo es de cada sumando, no solo del total
+
+Con `M = $1,000.00` y todos los sumandos a cero salvo unas compensaciones de `-$50.00`, el suelo
+`$0` de **cada sumando por separado** (ADR 003 §4.1; ADR 027 §4.3.2, que escribe un `Money.max` por
+sumando) deja la compensación en `$0.00` y el 1 por ciento en `$10.00`: la deducción corriente es
+`$10.00` y la cuota `$990.00`. Un suelo solo sobre el total daría `max($0.00, $0.00 + $0.00 -
+$50.00 + $10.00) = $0.00` de deducción y `$1,000.00` de cuota; la diferencia de diez euros es la que
+fija que el suelo se aplica sumando a sumando. Es un caso defensivo: un llamador no debería entregar
+compensaciones negativas (ADR 003 §4.4, las precondiciones son suyas).
+
+```catala
+#[test]
+declaration scope Test_Oracle_Iva_Simplified_Settlement_negative_summand_floor_per_summand:
+  output result scope Iva_simplified_settlement.IvaSimplifiedAnnualSettlement
+
+scope Test_Oracle_Iva_Simplified_Settlement_negative_summand_floor_per_summand:
+  # ADR 003 §4.1 y ADR 027 §4.3.2: max(0,00, -50,00) no resta; la deducción es solo el 1 por ciento.
+  definition result.accrued_vat_and_retail_surcharge_from_modules equals $1,000.00
+  definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
+  definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
+  definition result.activity_is_carried_out_in_determined_premises equals true
+  definition result.input_vat_on_agricultural_compensations_paid equals -$50.00
+  definition result.effective_use_share_of_common_acquisitions equals 1.0
+  definition result.vat_on_intra_community_acquisitions equals $0.00
+  definition result.vat_on_reverse_charge_operations equals $0.00
+  definition result.vat_on_fixed_asset_disposals equals $0.00
+  definition result.input_vat_on_fixed_assets equals $0.00
+  definition result.minimum_amount_fixed_by_the_minister equals $0.00
+  assertion result.deductible_input_vat = $10.00
+  assertion result.settlement_result = $990.00
+  assertion result.amount_to_be_paid = $990.00
 ```
 
 ## 6. Regla e): el 1 por ciento de cuotas de difícil justificación
@@ -976,6 +1278,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_hard_to_justify_one_percent_clean:
   # Art. 123.uno.A) e): 100,00 x 0,01 = 1,00; 100,00 - 1,00 = 99,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $100.00
   definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -1005,6 +1308,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_hard_to_justify_fraction_of_cent:
   # Art. 123.uno.A) e) y ADR 003 §3.d: 1.234,56 x 0,01 = 12,3456, que redondea a 12,35.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $1,234.56
   definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -1035,6 +1339,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_hard_to_justify_half_cent_tie:
   # Art. 123.uno.A) e) y ADR 003 §3: 0,50 x 0,01 = 0,005, que redondea a 0,01 alejándose de cero.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $0.50
   definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -1064,6 +1369,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_hard_to_justify_below_half_cent:
   # Art. 123.uno.A) e): 0,49 x 0,01 = 0,0049, que redondea a 0,00.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $0.49
   definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
@@ -1092,6 +1398,7 @@ scope Test_Oracle_Iva_Simplified_Settlement_hard_to_justify_above_half_cent:
   # Art. 123.uno.A) e): 0,99 x 0,01 = 0,0099, que redondea a 0,01.
   definition result.accrued_vat_and_retail_surcharge_from_modules equals $0.99
   definition result.input_vat_on_current_operations equals $0.00
+  definition result.input_vat_on_common_acquisitions equals $0.00
   definition result.input_vat_on_travel_hospitality_and_restaurants equals $0.00
   definition result.activity_is_carried_out_in_determined_premises equals true
   definition result.input_vat_on_agricultural_compensations_paid equals $0.00
