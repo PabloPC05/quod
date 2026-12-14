@@ -1,4 +1,4 @@
-# ADR-032: la renuncia al régimen agrario no es una causa de exclusión — el alcance de la regla del ADR 027 §3.5.2 y las dos dudas menores del cierre del Oracle de `W4-IVR-03`
+# ADR-033: la renuncia al régimen agrario no es una causa de exclusión — el alcance de la regla del ADR 027 §3.5.2 y las dos dudas menores del cierre del Oracle de `W4-IVR-03`
 
 - **Fecha:** 2026-12-14
 - **Estado:** Aceptado (el Planner de la Oleada 4C actúa como árbitro; cierra la duda con `needs_adr` —severidad
@@ -279,7 +279,7 @@ nada del contrario.
    art. 124.dos, y que la renuncia no está en ella (no la has de encontrar: el constructor no existe, y su
    inexistencia es la decisión).
 3. Verifica que `excluded` es verdadero exactamente cuando la lista no está vacía, y falso en los dos supuestos del
-   punto 1. Si `excluded` copiara `not applicable`, la renuncia «excluiría» y el módulo diría lo contrario del
+   punto 1 cuando no concurra otra causa de exclusión. Si `excluded` copiara `not applicable`, la renuncia «excluiría» y el módulo diría lo contrario del
    art. 124.dos.
 4. Verifica la renuncia con causa: la lista publica la causa, `excluded` es `true` y `applicable` es `false`; la
    renuncia no borra la causa ni la causa borra la renuncia.
@@ -291,13 +291,10 @@ nada del contrario.
 
 ## 4. `W4-IVR-03`: ninguna decisión de este ADR cambia la interfaz congelada
 
-Ni un campo nuevo, ni una variante de enumeración, ni un cambio de tipo. La razón es verificable y no una
-preferencia: `scripts/check_contracts.py` compara los `consumes`/`produces` de cada ticket con el bloque
-```` ```catala-metadata ```` del módulo que ya vive en `src/`, de modo que una variante nueva en el fragmento dejaría
-el repositorio en rojo hasta que el Coder la escribiera, y `AGENTS.md` §5.8 impide al Planner tocar `src/`. **Lo
-único que cambia en la spec son comentarios y `notes`**, que es justo lo que `check_repo.py` no compara con `src/`
-(ADR 025 §5 y ADR 030 §0.4). La recongelación es real —cambia el SHA-256 del ticket y el de la unión de los nueve—
-y está registrada en §5.
+Las decisiones precisan el significado de salidas y comparaciones ya declaradas. No requieren entradas,
+salidas ni variantes nuevas. Se ha comprobado que, eliminando comentarios, las declaraciones del ticket y
+las de la unión coinciden con la congelación anterior. Se actualizan comentarios, notas y sus huellas; la
+separación de responsabilidades entre Planner y Coder no impide cambiar una interfaz cuando la ley lo exige.
 
 ## 5. Registro de la recongelación de `W4-IVR-03`
 
@@ -308,8 +305,8 @@ son SHA-256 del texto exacto del bloque, como las calcula `scripts/check_repo.py
 
 | Objeto | Huella anterior | Huella nueva |
 | :--- | :--- | :--- |
-| `W4-IVR-03` (`Iva_agriculture_scope`) | `eae38fb848bb695391f5b374d0a82009a030686e74896888b01d4fede57a765c` | `f3919189805b40ae3fd5e89e2a31519a80d1fa61c5a6aff92f0e98cddaf18546` |
-| `planner_freeze.catala_metadata` (unión de los nueve) | `77ad48ffa26cbe21a63c3a7b2de72801a4945d16a7bd77b0839fa1a024de80b6` | `3b3ff10fdf98b8f7b1516af61bf8a70de0d01bbbd79cede83ef7a419a235a1f3` |
+| `W4-IVR-03` (`Iva_agriculture_scope`) | `eae38fb848bb695391f5b374d0a82009a030686e74896888b01d4fede57a765c` | `583ca11282381963e390834158c9c904765a9a5b43a516e567a018aaf1e5db16` |
+| `planner_freeze.catala_metadata` (unión de los nueve) | `77ad48ffa26cbe21a63c3a7b2de72801a4945d16a7bd77b0839fa1a024de80b6` | `5b4f061f392c8e4580180c2bbc2437a0092acf5a39629351f3a0f8fab36d0679` |
 
 **Qué dice el comentario nuevo.** (i) En la enumeración `IvaAgricultureExclusionCause`: que la renuncia al propio
 régimen no tiene variante porque no excluye, y que se lee en `applicable` con la lista vacía. (ii) En el `scope`

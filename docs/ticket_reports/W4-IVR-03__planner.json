@@ -36,6 +36,21 @@
       "article": "125, 128 y 129",
       "adr": null,
       "summary": "El enunciado del ámbito objetivo se cita y los sectores diferenciados y las obligaciones formales quedan fuera: no cambian ninguna magnitud del régimen."
+    },
+    {
+      "article": "124.uno, dos, tres y cuatro; RIVA 43",
+      "adr": "033",
+      "summary": "La renuncia al propio régimen no añade una causa de exclusión; si no concurre otra causa, exclusion_causes=[] y excluded=false, con applicable=false. ADR 027 §3.5.2 se limita al criterio de caja W4-IVR-08."
+    },
+    {
+      "article": "124.uno",
+      "adr": "033",
+      "summary": "El ámbito subjetivo se evalúa en applicable; excluded refleja únicamente las causas enumeradas."
+    },
+    {
+      "article": "127.dos",
+      "adr": "033",
+      "summary": "El umbral de servicios se compara en decimal como servicios > volumen * 20 %, sin división, incluso con volumen nulo."
     }
   ],
   "open_doubts": [],
