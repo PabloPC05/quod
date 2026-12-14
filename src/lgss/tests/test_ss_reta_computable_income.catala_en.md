@@ -19,6 +19,9 @@ Fronteras cubiertas, con los tres literales de cada umbral y su cita:
   es la frontera de un entero.
 - **Clase de entrada `zero_divisor`**: `months_of_the_regularised_period` en `0`, blindado en el
   módulo con `Integer.max of (…, 1)` (ADR 003 §3.e.2).
+- **Rendimiento imputado por una entidad en atribución de rentas** (LGSS 308.1.c) regla 1.ª,
+  párrafo quinto): con la entrada en `true` el rendimiento computable no lleva el incremento de las
+  cuotas, y en estimación objetiva no cambia nada (ADR 028 §2.1).
 
 ## 1. Rendimiento computable: estimación directa (LGSS 308.1.c) regla 1.ª, párrafo tercero)
 
@@ -48,6 +51,18 @@ declaration scope Test_ComputableIncome_Direct_Estimation_Zero_Contributions:
 declaration scope Test_ComputableIncome_Direct_Estimation_Loss:
   output income scope Ss_reta_computable_income.SsRetaComputableIncome
 
+#[test]
+declaration scope Test_ComputableIncome_Direct_Estimation_Income_Imputed_By_An_Entity:
+  output income scope Ss_reta_computable_income.SsRetaComputableIncome
+
+#[test]
+declaration scope Test_ComputableIncome_Direct_Estimation_Income_Imputed_By_An_Entity_With_A_Loss:
+  output income scope Ss_reta_computable_income.SsRetaComputableIncome
+
+#[test]
+declaration scope Test_ComputableIncome_Objective_Estimation_Ignores_The_Entity_Attribution:
+  output income scope Ss_reta_computable_income.SsRetaComputableIncome
+
 ```
 
 ```catala
@@ -59,6 +74,7 @@ scope Test_ComputableIncome_Direct_Estimation_Ordinary:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $34,200.00
 
 scope Test_ComputableIncome_Direct_Estimation_Zero_Incomes:
@@ -68,6 +84,7 @@ scope Test_ComputableIncome_Direct_Estimation_Zero_Incomes:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $0
 
 scope Test_ComputableIncome_Direct_Estimation_One_Cent_Of_Net_Income:
@@ -77,6 +94,7 @@ scope Test_ComputableIncome_Direct_Estimation_One_Cent_Of_Net_Income:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $0.01
 
 scope Test_ComputableIncome_Direct_Estimation_Zero_Contributions:
@@ -86,6 +104,7 @@ scope Test_ComputableIncome_Direct_Estimation_Zero_Contributions:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $25,000.00
 
 scope Test_ComputableIncome_Direct_Estimation_Loss:
@@ -96,7 +115,53 @@ scope Test_ComputableIncome_Direct_Estimation_Loss:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = -$734.56
+```
+
+### 1.b. El rendimiento imputado por una entidad en atribución de rentas (párrafo quinto)
+
+El párrafo quinto de la regla 1.ª quiere «el rendimiento neto» sin el incremento de las cuotas del
+párrafo tercero, porque las cuotas que ese incremento suma son las del titular de la actividad y la
+que se ejerce a través de la entidad no lo es (ADR 028 §2.1). Con los mismos importes que el caso
+ordinario, la actividad propia da `$34,200.00` y la imputada por la entidad `$30,000.00`. En
+estimación objetiva el párrafo quinto repite la regla del párrafo cuarto y la entrada no cambia nada.
+
+```catala
+scope Test_ComputableIncome_Direct_Estimation_Income_Imputed_By_An_Entity:
+  # -- income_imputed_by_entity_in_income_attribution: rendimiento imputado por una entidad en
+  # atribución de rentas, art. 308.1.c) regla 1.ª, párrafo quinto.
+  definition income.net_income equals $30,000.00
+  definition income.social_security_and_mutual_fund_contributions equals $4,200.00
+  definition income.estimation_method equals DirectEstimation
+  definition income.objective_estimation_prior_net_income equals $0
+  definition income.agricultural_forestry_or_livestock_minimisation equals $0
+  definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals true
+  # El párrafo quinto no suma las cuotas, a diferencia del ordinario (`$34,200.00`).
+  assertion income.computable_income = $30,000.00
+
+scope Test_ComputableIncome_Direct_Estimation_Income_Imputed_By_An_Entity_With_A_Loss:
+  # El párrafo quinto conserva el signo del rendimiento neto: no hay suelo legal en `$0`.
+  definition income.net_income equals -$1,234.56
+  definition income.social_security_and_mutual_fund_contributions equals $500.00
+  definition income.estimation_method equals DirectEstimation
+  definition income.objective_estimation_prior_net_income equals $0
+  definition income.agricultural_forestry_or_livestock_minimisation equals $0
+  definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals true
+  assertion income.computable_income = -$1,234.56
+
+scope Test_ComputableIncome_Objective_Estimation_Ignores_The_Entity_Attribution:
+  # En estimación objetiva el párrafo quinto repite la regla del cuarto: 5.000,00 - 500,00.
+  definition income.net_income equals $10,000.00
+  definition income.social_security_and_mutual_fund_contributions equals $3,000.00
+  definition income.estimation_method equals ObjectiveEstimation
+  definition income.objective_estimation_prior_net_income equals $5,000.00
+  definition income.agricultural_forestry_or_livestock_minimisation equals $500.00
+  definition income.agricultural_forestry_or_livestock_activity equals true
+  definition income.income_imputed_by_entity_in_income_attribution equals true
+  assertion income.computable_income = $4,500.00
 ```
 
 ## 2. Rendimiento computable: estimación objetiva (LGSS 308.1.c) regla 1.ª, párrafo cuarto)
@@ -138,6 +203,7 @@ scope Test_ComputableIncome_Objective_Estimation_Not_Agricultural:
   # La minoración llega informada, pero en el resto de supuestos el precepto no la aplica.
   definition income.agricultural_forestry_or_livestock_minimisation equals $2,000.00
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $18,000.00
 
 scope Test_ComputableIncome_Objective_Estimation_Agricultural_Without_Minimisation:
@@ -147,6 +213,7 @@ scope Test_ComputableIncome_Objective_Estimation_Agricultural_Without_Minimisati
   definition income.objective_estimation_prior_net_income equals $18,000.00
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals true
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $18,000.00
 
 scope Test_ComputableIncome_Objective_Estimation_Agricultural_Minimised:
@@ -156,6 +223,7 @@ scope Test_ComputableIncome_Objective_Estimation_Agricultural_Minimised:
   definition income.objective_estimation_prior_net_income equals $18,000.00
   definition income.agricultural_forestry_or_livestock_minimisation equals $2,000.00
   definition income.agricultural_forestry_or_livestock_activity equals true
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $16,000.00
 
 scope Test_ComputableIncome_Objective_Estimation_Agricultural_Minimisation_Leaves_A_Loss:
@@ -167,6 +235,7 @@ scope Test_ComputableIncome_Objective_Estimation_Agricultural_Minimisation_Leave
   definition income.objective_estimation_prior_net_income equals $1,000.00
   definition income.agricultural_forestry_or_livestock_minimisation equals $1,234.56
   definition income.agricultural_forestry_or_livestock_activity equals true
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = -$234.56
 
 scope Test_ComputableIncome_Objective_Estimation_Ignores_Contributions:
@@ -176,6 +245,7 @@ scope Test_ComputableIncome_Objective_Estimation_Ignores_Contributions:
   definition income.objective_estimation_prior_net_income equals $18,000.00
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
+  definition income.income_imputed_by_entity_in_income_attribution equals false
   assertion income.computable_income = $18,000.00
 ```
 
@@ -471,10 +541,11 @@ scope Test_Chain_Autonomous_Worker_Under_Article_305_2_B:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
-  definition deduction.computable_income equals $34,200.00
+  definition income.income_imputed_by_entity_in_income_attribution equals false
+  definition deduction.computable_income equals income.computable_income
   definition deduction.autonomous_worker_under_article_305_2_b_or_e equals true
   definition deduction.days_registered_in_special_regime equals 90
-  definition average.annual_net_computable_income equals $33,174.00
+  definition average.annual_net_computable_income equals deduction.net_computable_income
   definition average.months_of_the_regularised_period equals 12
   assertion income.computable_income = $34,200.00
   # 34.200,00 × 3 % = 1.026,00.
@@ -489,10 +560,11 @@ scope Test_Chain_Ordinary_Autonomous_Worker:
   definition income.objective_estimation_prior_net_income equals $0
   definition income.agricultural_forestry_or_livestock_minimisation equals $0
   definition income.agricultural_forestry_or_livestock_activity equals false
-  definition deduction.computable_income equals $34,200.00
+  definition income.income_imputed_by_entity_in_income_attribution equals false
+  definition deduction.computable_income equals income.computable_income
   definition deduction.autonomous_worker_under_article_305_2_b_or_e equals false
   definition deduction.days_registered_in_special_regime equals 0
-  definition average.annual_net_computable_income equals $31,806.00
+  definition average.annual_net_computable_income equals deduction.net_computable_income
   definition average.months_of_the_regularised_period equals 12
   assertion income.computable_income = $34,200.00
   # 34.200,00 × 7 % = 2.394,00.

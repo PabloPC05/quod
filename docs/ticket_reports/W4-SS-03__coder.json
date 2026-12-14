@@ -19,6 +19,21 @@
       "adr": "003"
     },
     {
+      "article": "308.1.c) regla 1.ª, párrafo quinto",
+      "summary": "El scope gana la entrada `income_imputed_by_entity_in_income_attribution`: para los rendimientos imputados por entidades en atribución de rentas el precepto quiere «el rendimiento neto» sin el incremento de las cuotas del párrafo tercero, porque esas cuotas son las del titular de la actividad y la ejercida a través de la entidad no lo es. Con `true` y en estimación directa el rendimiento computable es `net_income`; en estimación objetiva el párrafo quinto repite la regla del cuarto y el valor de la entrada no cambia el resultado. Sin la entrada, un comunero obtendría un rendimiento computable más alto que el del texto y, con él, otro tramo.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafo quinto, y 308.1",
+      "summary": "El scope calcula una actividad —así lo declara su `catala-metadata` y así lo exige el incremento de las cuotas, que es por titular de la actividad— y el llamador suma: las sumas de la regla 1.ª son aditivas, de modo que entregar los agregados de `net_income` y de las cuotas da la misma cifra que sumar los rendimientos computables de cada actividad. El contrato de `net_income` lo dice para no prometer un scope agregado que la spec congelada no declara.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.c) regla 1.ª",
+      "summary": "La numeración de párrafos queda fijada con el encabezado «1.ª Los importes económicos…» como primero: segundo = remisión al IRPF, tercero = estimación directa, cuarto = estimación objetiva, quinto = entidades en atribución de rentas, sexto = art. 305.2.b), séptimo = cooperativas de trabajo asociado, octavo = letras c), d) y e) del art. 305.2. El módulo modela los párrafos segundo a quinto y la sección «Fuera de alcance» asigna el sexto a `W4-SS-07` y deja los párrafos séptimo y octavo sumados en `net_income` y en las cuotas por su naturaleza.",
+      "adr": "028"
+    },
+    {
       "article": "308.1.c) regla 1.ª, párrafo cuarto",
       "summary": "En estimación objetiva el rendimiento computable es el rendimiento neto previo minorado solo en las actividades agrícolas, forestales y ganaderas y el rendimiento neto previo en el resto; la minoración y el rendimiento neto previo entran como datos del llamador porque la Orden anual del método de estimación objetiva no está en `sources/`. La minoración no se toma por su cuenta, así que el `internal objective_estimation_computable_income` es una sola resta.",
       "adr": "003"
@@ -49,18 +64,23 @@
       "adr": "003"
     },
     {
-      "article": "308.1.c) regla 3.ª",
-      "summary": "`months_of_the_regularised_period` es dato del llamador —sin alta durante todo el año el período no son doce meses— y el divisor se blinda con `Integer.max of (…, 1)`, probado en 0, 1, 2, 3, 7 y 12 meses.",
-      "adr": "016"
+      "article": "308.1.a) regla 1.ª",
+      "summary": "Un promedio mensual negativo es admisible como entrada y se publica con su signo: la regla 1.ª manda computar la totalidad de los rendimientos netos y una pérdida de la actividad es un rendimiento computable. La asignación del tramo —incluido el primero de la tabla reducida para el promedio negativo— es de `W4-SS-04`, porque este scope solo reparte el rendimiento entre los meses del período.",
+      "adr": "028"
     },
     {
-      "article": "308.1.c) regla 1.ª, párrafos quinto a séptimo",
-      "summary": "Los rendimientos del autónomo societario del art. 305.2.b) viven en `W4-SS-07` y no se duplican aquí; los de los socios trabajadores de cooperativas de trabajo asociado y los de las letras c), d) y e) del art. 305.2 entran sumados en `net_income` o en las cuotas según su naturaleza, porque el art. 308.1.c) no les fija una fórmula distinta de la de la regla 1.ª.",
+      "article": "308.1.c) regla 3.ª",
+      "summary": "`months_of_the_regularised_period` es dato del llamador —sin alta durante todo el año el período no son doce meses— y el divisor se blinda con `Integer.max of (…, 1)`, probado en 0, 1, 2, 3, 7 y 12 meses. El cero es un dato fuera de dominio del llamador y la salida congelada es `money` no opcional, de modo que el blindaje se mantiene (ADR 028 §2.3).",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafos quinto y sexto a octavo",
+      "summary": "Los rendimientos del autónomo societario del art. 305.2.b) —párrafo sexto— viven en `W4-SS-07` y no se duplican aquí; los de los socios trabajadores de cooperativas de trabajo asociado y los de las letras c), d) y e) del art. 305.2 —párrafos séptimo y octavo— entran sumados en `net_income` o en las cuotas según su naturaleza, porque el art. 308.1.c) no les fija una fórmula distinta de la de la regla 1.ª.",
       "adr": null
     },
     {
       "article": "308.1.c) regla 1.ª",
-      "summary": "El texto legal se transcribe párrafo a párrafo desde `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5633,5653-5671,5673` y `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1134-1136,1172-1176`; ninguna línea del módulo empieza por `>` fuera de las directivas Catala y el módulo no lleva `> Using` porque no consume ningún otro scope.",
+      "summary": "El texto legal se transcribe párrafo a párrafo desde `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5633,5653-5671,5673` y `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1134-1136,1172-1176`; ninguna línea del módulo empieza por `>` fuera de la directiva `> Module` y el módulo no lleva `> Using` porque no consume ningún otro scope. Los tres bloques `catala-metadata` del fichero reproducen, concatenados, la spec congelada byte a byte.",
       "adr": null
     }
   ],
@@ -88,37 +108,37 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_reta_computable_income.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 153
+      "duration_seconds": 1230
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgss/tests/test_ss_reta_computable_income.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 190
+      "duration_seconds": 1045
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_reta_computable_income.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.7
+      "duration_seconds": 8.3
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 6.6
+      "duration_seconds": 24.8
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.8
+      "duration_seconds": 3.9
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.0
+      "duration_seconds": 3.5
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-03 --role coder",
       "status": "ok",
-      "duration_seconds": 0.2
+      "duration_seconds": 1.8
     }
   ]
 }
