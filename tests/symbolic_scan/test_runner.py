@@ -66,8 +66,11 @@ class RunnerCase(unittest.TestCase):
         )
         self.assertEqual(code, 1)
         record = self.scope_record(summary, f"Employment_gross:{self.scopes['a']}")
-        self.assertEqual(record["status"], "unknown")
-        self.assertNotEqual(summary["counts"]["status"]["unknown"], 0)
+        # `unsupported` ya no se funde con `unknown`: el resumen dice que no se pudo decidir, no
+        # que el decisor se rindiera.
+        self.assertEqual(record["status"], "unsupported")
+        self.assertNotEqual(summary["counts"]["status"]["unsupported"], 0)
+        self.assertEqual(summary["counts"]["status"]["unknown"], 0)
 
     def test_mismatch_outranks_reproduced(self) -> None:
         code, summary, _stderr = self.run_scan(
@@ -85,6 +88,25 @@ class RunnerCase(unittest.TestCase):
         record = self.scope_record(summary, f"Employment_gross:{self.scopes['a']}")
         self.assertEqual(record["status"], "mismatch")
         self.assertEqual(summary["counts"]["findings"]["by_status"]["mismatch"], 1)
+
+    def test_compiler_diagnostic_is_not_a_runtime_fact(self) -> None:
+        """`undefined_variable` es aviso de `typecheck`: ni conflicto fiscal ni `reproduced`."""
+        code, summary, _stderr = self.run_scan(
+            {
+                self.scopes["a"]: {
+                    "exit": 1,
+                    "findings": [support.finding("undefined_variable", "diagnosed")],
+                }
+            }
+        )
+        self.assertEqual(code, 1)
+        record = self.scope_record(summary, f"Employment_gross:{self.scopes['a']}")
+        self.assertEqual(record["status"], "diagnosed")
+        self.assertEqual(summary["counts"]["status"]["reproduced"], 0)
+        self.assertEqual(summary["counts"]["diagnostics"]["total"], 1)
+        self.assertEqual(
+            summary["counts"]["diagnostics"]["by_kind"], {"undefined_variable": 1}
+        )
 
     def test_symbolic_proof(self) -> None:
         code, summary, _stderr = self.run_scan(

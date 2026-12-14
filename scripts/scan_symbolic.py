@@ -74,7 +74,7 @@ if str(SCRIPTS_DIR) not in sys.path:  # el parser canónico de metadata vive aqu
 
 import generate_symbol_index as symbol_index  # noqa: E402
 
-STATE_VERSION = 1
+STATE_VERSION = 2
 
 EXIT_OK = 0
 EXIT_FINDINGS = 1
@@ -110,11 +110,17 @@ STATUS_RANK = {
     "clean": 0,
     "symbolic": 1,
     "unknown": 2,
+    "unsupported": 2,
+    "diagnosed": 2,
     "reproduced": 3,
     "mismatch": 4,
     "error": 5,
 }
 SYMBOLIC_STATUSES = {"unsat", "proved_by_compiler", "symbolic"}
+# Estados que el verificador publica sin ejecutar el runtime. Se quedan en su propio cajón para
+# que `reproduced` signifique solo «el runtime lo hizo con esta entrada».
+DIAGNOSTIC_KINDS = {"undefined_variable"}
+ERROR_STATUSES = {"error", "compiler_error", "crash", "timeout"}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -365,7 +371,9 @@ def git_commit(root: Path) -> str:
 
 
 def git_dirty(root: Path) -> bool:
-    status = git_output(root, "status", "--porcelain", "-uno")
+    """¿Hay cambios sin commitear? Incluye **sin seguimiento**: un módulo nuevo también cambia
+    el resultado y antes no se veía (`-uno`)."""
+    status = git_output(root, "status", "--porcelain")
     return bool(status)
 
 
@@ -383,6 +391,24 @@ def catala_version(binary: str | None) -> str:
         return f"error:{result.returncode}"
     first = (result.stdout or result.stderr or "").strip().splitlines()
     return first[0].strip() if first else "unknown"
+
+
+def catala_binary_sha256(binary: str | None) -> str:
+    """Huella del binario de Catala. `--version` no distingue dos compilaciones de la 1.3.2."""
+    found = binary or shutil.which("catala")
+    if not found:
+        return "absent"
+    path = Path(found)
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError:
+        return "unresolved"
+    if not resolved.is_file():
+        return "not-a-file"
+    try:
+        return sha256_file(resolved)
+    except OSError:
+        return "unreadable"
 
 
 def resolve_module(name: str, modules: dict[str, Any]) -> Any | None:
@@ -429,7 +455,15 @@ def cache_key(
     verifier_sha256: str,
     toolchain: dict[str, str],
     dependencies: str,
+    inputs: dict[str, Any] | None = None,
 ) -> str:
+    """Huella de todo lo que puede cambiar el veredicto de un *scope*.
+
+    `inputs` lleva lo que no estaba: los `--include-dir` que se le pasan al verificador (salen del
+    contenido de `src/` y cambian su línea de órdenes), el árbol sucio y la identidad del binario
+    de Catala. Un árbol sucio entra en la clave para que un registro de un commit limpio no se
+    reutilice sobre ficheros que ya no son los de ese commit.
+    """
     payload = {
         "state_version": STATE_VERSION,
         "scope": ref.scope,
@@ -440,6 +474,7 @@ def cache_key(
         "toolchain": toolchain,
         "dependencies": dependencies,
         "options": {"strict": True},
+        "inputs": inputs or {},
     }
     return sha256_bytes(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
 
@@ -487,7 +522,14 @@ def verifier_command(options: RunnerOptions, ref: ScopeRef) -> list[str]:
 
 
 def finding_status(finding: dict) -> str:
-    """Estado del runner que implica un hallazgo concreto del verificador."""
+    """Estado del runner que implica un hallazgo concreto del verificador.
+
+    Cada cajón dice **qué evidencia** hay, no solo cuánta gravedad: `reproduced` es una ejecución
+    del runtime, `diagnosed` es un aviso del compilador, `unsupported` es una condición fuera del
+    fragmento y `symbolic` es un testigo simbólico sin replay. Meter los tres últimos en
+    `unknown` —o, peor, contar el diagnóstico como `reproduced`— hacía que el resumen dijera
+    «82 scopes reproducidos» cuando 81 solo tenían un aviso de tipo.
+    """
     status = str(finding.get("status") or "")
     kind = str(finding.get("kind") or "")
     if status == "no_violation_found":
@@ -496,9 +538,18 @@ def finding_status(finding: dict) -> str:
         return "mismatch"
     if status == "reproduced":
         return "reproduced"
-    if status == "unknown" or kind == "unsupported":
+    if status == "diagnosed" or kind in DIAGNOSTIC_KINDS:
+        return "diagnosed"
+    if kind == "unsupported" or status == "unsupported":
+        return "unsupported"
+    if status in ERROR_STATUSES:
+        return "error"
+    if status == "unknown":
         return "unknown"
     if status in SYMBOLIC_STATUSES:
+        return "symbolic"
+    if status == "sat":
+        # Testigo simbólico sin reproducción: es señal, no hecho del runtime.
         return "symbolic"
     return "unknown"  # cualquier estado nuevo del verificador: no se presume verde
 
@@ -665,22 +716,61 @@ def utc_now() -> str:
     return _datetime.datetime.now(_datetime.timezone.utc).replace(microsecond=0).isoformat()
 
 
+def record_problem(record: dict) -> str | None:
+    """Qué le falta a un registro del estado para poder reutilizarse, o `None` si está entero.
+
+    Un `status` ausente o unos `findings` que no son lista de objetos hacían caer el barrido con
+    `KeyError`/`AttributeError` **después** de haber consumido el estado y **antes** de escribir el
+    resumen, con salida 1 indistinguible de «barrido terminado con hallazgos».
+    """
+    if not isinstance(record.get("status"), str) or not record["status"]:
+        return "sin_estado"
+    if record["status"] not in STATUS_RANK:
+        return "estado_desconocido"
+    findings = record.get("findings")
+    if not isinstance(findings, list):
+        return "hallazgos_no_lista"
+    for finding in findings:
+        if not isinstance(finding, dict):
+            return "hallazgo_no_objeto"
+        if not isinstance(finding.get("kind"), str) or not isinstance(
+            finding.get("status"), str
+        ):
+            return "hallazgo_incompleto"
+    if record["status"] != "clean" and not findings:
+        return "estado_sin_hallazgos"
+    for key in ("module", "group", "path"):
+        if not isinstance(record.get(key), str):
+            return f"sin_{key}"
+    return None
+
+
 class State:
     """Estado append-only en JSONL; la última línea de un *scope* es la que manda."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
         self.records: dict[str, dict] = {}
+        self.discarded = {}
         self.repaired_tail = False
         self.reused = 0
         self._append_lock = threading.Lock()
+
+    #: Razones por las que un registro del estado se descarta al reanudar. Se informan en el
+    #: resumen: un registro descartado es cobertura que hay que volver a pagar, no un cero.
+    discarded: dict[str, int]
 
     def load(self) -> None:
         if not self.path.is_file():
             return
         raw_lines = self.path.read_text(encoding="utf-8").splitlines()
+        # Una línea en blanco al final es lo normal tras un `append` con `\n`: no convierte el
+        # último registro en «corrupto en medio».
+        while raw_lines and not raw_lines[-1].strip():
+            raw_lines.pop()
         for number, line in enumerate(raw_lines, start=1):
             if not line.strip():
+                self.discarded["linea_vacia"] = self.discarded.get("linea_vacia", 0) + 1
                 continue
             try:
                 record = json.loads(line)
@@ -691,13 +781,22 @@ class State:
                 raise ToolError(
                     f"estado corrupto en {self.path.name}, línea {number}: no es JSON"
                 )
+            if not isinstance(record, dict):
+                self.discarded["registro_no_objeto"] = (
+                    self.discarded.get("registro_no_objeto", 0) + 1
+                )
+                continue
             if record.get("kind") == "state_header":
                 continue
             if record.get("state_version") != STATE_VERSION:
-                raise ToolError(
-                    f"estado de versión {record.get('state_version')} en {self.path.name}; "
-                    f"se esperaba {STATE_VERSION}"
-                )
+                # La versión está en la clave de caché, así que un registro viejo no se
+                # reutilizaría igualmente: abortar el barrido entero solo costaba trabajo.
+                self.discarded["version"] = self.discarded.get("version", 0) + 1
+                continue
+            reason = record_problem(record)
+            if reason is not None:
+                self.discarded[reason] = self.discarded.get(reason, 0) + 1
+                continue
             scope = record.get("scope")
             if isinstance(scope, str) and scope:
                 self.records[scope] = record
@@ -927,18 +1026,28 @@ def build_summary(
         status_counts[record["status"]] = status_counts.get(record["status"], 0) + 1
     findings_by_kind: dict[str, int] = {}
     findings_by_status: dict[str, int] = {}
+    diagnostics_by_kind: dict[str, int] = {}
     errors_by_reason: dict[str, int] = {}
     total_findings = 0
     for record in analyzed:
         if record["status"] == "error":
             reason = record.get("reason") or "unknown"
             errors_by_reason[reason] = errors_by_reason.get(reason, 0) + 1
+        seen: set[str] = set()
         for finding in record.get("findings") or []:
-            total_findings += 1
             kind = str(finding.get("kind") or "?")
             fstatus = str(finding.get("status") or "?")
+            # Dos hallazgos idénticos en el mismo scope son el mismo defecto, no dos: contarlos
+            # dos veces inflaba el total sin añadir evidencia.
+            fingerprint = json.dumps(finding, ensure_ascii=False, sort_keys=True)
+            if fingerprint in seen:
+                continue
+            seen.add(fingerprint)
+            total_findings += 1
             findings_by_kind[kind] = findings_by_kind.get(kind, 0) + 1
             findings_by_status[fstatus] = findings_by_status.get(fstatus, 0) + 1
+            if finding_status(finding) == "diagnosed":
+                diagnostics_by_kind[kind] = diagnostics_by_kind.get(kind, 0) + 1
 
     pending_by_reason: dict[str, int] = {}
     for item in pending:
@@ -974,6 +1083,21 @@ def build_summary(
             "scope_timeout_s": options.scope_timeout,
             "slot_wrapper": options.use_slot,
             "toolchain": toolchain,
+            "include_dirs": sorted(options.include_dirs),
+            "verifier_command": [
+                "<python>",
+                _relative_or_name(options.verifier, options.root),
+                "--scope",
+                "<scope>",
+                "--json",
+                "--strict",
+                *(
+                    ["--include-dir", "<dir>"]
+                    if options.include_dirs
+                    else []
+                ),
+                "<module>",
+            ],
         },
         "counts": {
             "modules": {
@@ -997,6 +1121,12 @@ def build_summary(
                 "by_kind": dict(sorted(findings_by_kind.items())),
                 "by_status": dict(sorted(findings_by_status.items())),
             },
+            # Diagnósticos del compilador, separados de los conflictos que ejecutó el runtime.
+            "diagnostics": {
+                "total": sum(diagnostics_by_kind.values()),
+                "by_kind": dict(sorted(diagnostics_by_kind.items())),
+            },
+            "state_discarded": dict(sorted(state.discarded.items())),
             "errors_by_reason": dict(sorted(errors_by_reason.items())),
             "not_analyzed_by_reason": dict(sorted(pending_by_reason.items())),
             "skipped_by_reason": dict(sorted(skipped_by_reason.items())),
@@ -1177,6 +1307,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     verifier_sha256 = sha256_file(options.verifier)
     toolchain = {
         "catala": catala_version(options.catala),
+        "catala_binary_sha256": catala_binary_sha256(options.catala),
         "python": platform.python_version(),
     }
     commit = git_commit(root)
@@ -1240,6 +1371,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 verifier_sha256=verifier_sha256,
                 toolchain=toolchain,
                 dependencies=dependencies[ref.module],
+                inputs={
+                    "include_dirs": sorted(options.include_dirs),
+                    "catala": options.catala or "PATH",
+                    "dirty": dirty,
+                    "strict": True,
+                },
             )
 
         to_run: list[ScopeRef] = []

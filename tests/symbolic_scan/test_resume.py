@@ -119,7 +119,12 @@ class ResumeCase(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("estado corrupto", stderr)
 
-    def test_state_version_mismatch_is_a_tool_error(self) -> None:
+    def test_state_version_mismatch_discards_the_record(self) -> None:
+        """Un registro de otra versión no se reutiliza, pero tampoco aborta el barrido.
+
+        La versión está en la clave de caché: el registro viejo no se habría reutilizado de todas
+        formas, así que fallar el barrido entero solo costaba el trabajo de las otras 775 scopes.
+        """
         self.run_scan()
         records = [
             json.loads(line)
@@ -130,9 +135,58 @@ class ResumeCase(unittest.TestCase):
         self.state_path().write_text(
             "\n".join(json.dumps(record) for record in records) + "\n", encoding="utf-8"
         )
-        code, _summary, stderr = self.run_scan("--resume")
-        self.assertEqual(code, 2)
-        self.assertIn("estado de versión 99", stderr)
+        code, summary, _stderr = self.run_scan("--resume")
+        self.assertEqual(code, 0)
+        self.assertEqual(summary["counts"]["state_discarded"]["version"], 1)
+        # Solo el registro tocado se pierde; los demás se reutilizan como siempre.
+        self.assertGreaterEqual(summary["counts"]["scopes"]["reused_from_state"], 1)
+
+
+class MalformedRecordCase(unittest.TestCase):
+    """Un registro malformado se descarta; antes tumbaba el barrido con un `KeyError`."""
+
+    def test_registro_sin_estado_se_descarta_sin_tumbar_el_barrido(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            support.simple_repo(root)
+            plan = root / "plan.json"
+            log = root / "calls.jsonl"
+            support.write_plan(plan, {})
+            args = support.scan_args(root, plan=plan, log=log)
+            code, _summary, _stderr = support.run_scan(args)
+            self.assertEqual(code, 0)
+            state = root / "scan_out" / "state.jsonl"
+            lines = [line for line in state.read_text(encoding="utf-8").splitlines() if line.strip()]
+            roto = json.loads(lines[-1])
+            roto.pop("status", None)
+            lines[-1] = json.dumps(roto)
+            state.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            code, summary, _stderr = support.run_scan([*args, "--resume"])
+            self.assertEqual(code, 0)
+            self.assertEqual(summary["counts"]["state_discarded"]["sin_estado"], 1)
+
+    def test_hallazgo_repetido_no_cuenta_dos_veces(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            support.simple_repo(root)
+            plan = root / "plan.json"
+            log = root / "calls.jsonl"
+            finding = {
+                "kind": "conflict",
+                "status": "reproduced",
+                "scope": "GrossIncome",
+                "variable": "x",
+                "labels": ["a", "b"],
+                "positions": [{"file": "m.catala_en.md", "line": 10}],
+            }
+            support.write_plan(
+                plan, {"GrossIncome": {"exit": 1, "findings": [finding, dict(finding)]}}
+            )
+            code, summary, _stderr = support.run_scan(
+                support.scan_args(root, plan=plan, log=log)
+            )
+            self.assertEqual(code, 1)
+            self.assertEqual(summary["counts"]["findings"]["total"], 1)
 
 
 class CoverageCase(unittest.TestCase):

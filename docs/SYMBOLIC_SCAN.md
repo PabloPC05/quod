@@ -69,15 +69,20 @@ precedencia (el peor manda):
 
 | Estado | Significado |
 | :--- | :--- |
-| `error` | El verificador no pudo analizarlo: código 2, timeout, caída, JSON ilegible. |
-| `mismatch` | Predicción del decisor desmentida por el runtime. |
-| `reproduced` | Hallazgo reproducido contra el runtime real (conflicto, hueco, variable sin definir). |
-| `unknown` | El decisor no alcanza el fragmento o el árbol de excepciones no se soporta. |
-| `symbolic` | Prueba dentro del fragmento (inalcanzable, nivel muerto, aviso del compilador) sin runtime. |
+| `error` | El verificador no pudo analizarlo: código 2, timeout, caída, JSON ilegible, `compiler_error`. |
+| `mismatch` | Predicción del decisor desmentida por el runtime, o conflicto que el runtime atribuye a otras reglas. |
+| `reproduced` | Hallazgo **ejecutado** contra el runtime real y atribuido a ese par o a esa variable (conflicto, hueco). |
+| `unknown` | El decisor no alcanza el fragmento, el árbol no se soporta o no se puede atribuir el error. |
+| `unsupported` | Condición o árbol fuera del fragmento decidible: no se decidió, no es que el decisor se rindiera. |
+| `diagnosed` | Solo avisos del compilador (`undefined_variable`): diagnóstico, **no** hecho del runtime. |
+| `symbolic` | Prueba dentro del fragmento (inalcanzable, nivel muerto) o testigo simbólico sin replay. |
 | `clean` | El verificador terminó en 0 **con** `--strict` y sin hallazgos. |
 
 `clean` es el único estado verde. Un *scope* con hallazgos `unknown` no es verde aunque no haya
-`ConflictError`; un `error` no es «sin hallazgos». Códigos de salida del runner:
+`ConflictError`; un `error` no es «sin hallazgos». Los diagnósticos del compilador van a su propio
+cajón (`counts.diagnostics`) y **no** suman en `reproduced`: el informe con 82 *scopes*
+`reproduced` de la entrega anterior contaba así 1 019 avisos de `typecheck` que el runtime nunca
+ejecutó. Códigos de salida del runner:
 
 - `0`: todos los *scopes* elegibles analizados y todos `clean`.
 - `1`: cobertura completa con algún estado no limpio (hallazgo, `unknown`, `mismatch` o `error`
@@ -93,17 +98,28 @@ La clave de caché de un *scope* es el SHA-256 de un JSON con:
 
 - el **commit** (`git rev-parse HEAD`; `no-git` fuera de un repositorio),
 - el **SHA-256 del verificador** (cambiar `verify_symbolic.py` invalida todo),
-- el **toolchain** (`catala --version` y versión de Python),
+- el **toolchain**: `catala --version`, el **SHA-256 del binario** (dos compilaciones de la 1.3.2
+  no son la misma herramienta) y la versión de Python,
 - la **huella de dependencias transitiva**: SHA-256 del fichero del módulo y de todos los
   módulos alcanzables por `> Using`. Cambiar una fuente importada invalida el *scope* que la usa
   aunque su fichero no se haya tocado; cambiar un módulo no relacionado no invalida nada,
+- los **`--include-dir`** que se le pasan al verificador: salen del contenido de `src/`, así que
+  un módulo nuevo en otro directorio cambia la línea de órdenes y tiene que invalidar,
+- el **árbol sucio** (`git status --porcelain`, con ficheros sin seguimiento): un registro hecho
+  sobre un commit limpio no se reutiliza sobre ficheros que ya no son los de ese commit,
 - el nombre del *scope* y el modo `--strict`.
 
 `state.jsonl` es *append-only*: un registro JSON por *scope* con estado, motivo, código de
 salida, duración, hallazgos completos y sus **testigos**. `--resume` reutiliza el último registro
 de cada *scope* si la clave coincide; los `error` se reintentan siempre. La última línea a medias
-de una escritura cortada se descarta y se avisa; una línea corrupta en medio o una versión de
-estado distinta son error 2, nunca un verde silencioso. `--no-cache` ignora el estado anterior.
+de una escritura cortada se descarta y se avisa. Un registro **malformado** (sin `status`, con
+`findings` que no es lista de objetos, con `status` fuera del vocabulario o con un estado distinto
+de `clean` y cero hallazgos) se descarta y se cuenta en `counts.state_discarded`: antes tumbaba el
+barrido con `KeyError` después de consumir el estado y antes de escribir el resumen, con salida 1
+indistinguible de «barrido con hallazgos». Una versión de estado distinta también se descarta
+registro a registro —la versión ya está en la clave de caché, así que no se habría reutilizado—;
+una línea corrupta *en medio* sigue siendo error 2, nunca verde silencioso. `--no-cache` ignora el
+estado anterior.
 
 ## 5. Timeouts y concurrencia
 
@@ -120,8 +136,10 @@ estado distinta son error 2, nunca un verde silencioso. `--no-cache` ignora el e
 ## 6. Salida
 
 - `summary.json` (en `--out`, por defecto `_target/symbolic_scan/`): resumen completo con
-  `tool`, `run` (commit, rama, árbol sucio, toolchain, duración, `complete`), `counts`
-  (módulos, *scopes*, estados, hallazgos por tipo y estado, errores y motivos), `discovery`
+  `tool`, `run` (commit, rama, árbol sucio, toolchain, `include_dirs`, línea de órdenes del
+  verificador sin valores, duración, `complete`), `counts`
+  (módulos, *scopes*, estados, hallazgos por tipo y estado, **`diagnostics`** aparte, registros
+  descartados, errores y motivos), `discovery`
   (problemas, desfases de índice, omitidos), `coverage` (elegibles, analizados y no analizados),
   `root_cause_groups` y el detalle por *scope* con hallazgos y testigos.
 - `stdout`: la misma información sin el detalle *scope* a *scope*, para poder leerla de un
@@ -167,7 +185,7 @@ crea `_build/libcatala`); sin él `catala` no encuentra `Stdlib_en` y cada *scop
 
 ## 9. Tests
 
-`tests/symbolic_scan/` (46 tests, `unittest`, sin Catala ni red) usa un verificador falso que
+`tests/symbolic_scan/` (52 tests, `unittest`, sin Catala ni red) usa un verificador falso que
 reproduce la interfaz de `verify_symbolic.py` y repositorios sintéticos con bloques
 `catala-metadata` reales:
 
@@ -176,9 +194,10 @@ reproduce la interfaz de `verify_symbolic.py` y repositorios sintéticos con blo
 - `test_runner.py`: `clean` como único verde, `reproduced`, `unknown`, `mismatch`, `symbolic`,
   código 2 como error, timeout con `--scope-timeout 1`, JSON ilegible, toolchain enteramente
   roto, grupos de causa raíz y límites de concurrencia.
-- `test_cache.py`: la clave cambia con commit, toolchain, verificador y dependencias; la huella
-  es transitiva; `--resume` no vuelve a llamar al verificador; cambiar una fuente importada
-  invalida solo a sus importadores; los `error` se reintentan; `--no-cache` lo ignora todo.
+- `test_cache.py`: la clave cambia con commit, toolchain (incluida la huella del binario),
+  verificador, dependencias, `--include-dir` y árbol sucio; la huella es transitiva; `--resume` no
+  vuelve a llamar al verificador; cambiar una fuente importada invalida solo a sus importadores;
+  los `error` se reintentan; `--no-cache` lo ignora todo.
 - `test_resume.py`: `--limit` y `--group` dejan `not_analyzed` con motivo y salida 3, la
   reanudación completa la cobertura en tandas, el testigo sobrevive, la cola truncada se
   descarta y una línea corrupta o una versión distinta son error 2.

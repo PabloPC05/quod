@@ -54,6 +54,24 @@ class CacheKeyCase(unittest.TestCase):
     def test_dependency_fingerprint_invalidates(self) -> None:
         self.assertNotEqual(self.key(), self.key(dependencies="f" * 64))
 
+    def test_include_dirs_invalidan(self) -> None:
+        """Los `--include-dir` cambian la línea de órdenes del verificador: entran en la clave."""
+        base = self.key(inputs={"include_dirs": ["src/core", "src/lirpf/2026"]})
+        cambiado = self.key(inputs={"include_dirs": ["src/core", "src/extra", "src/lirpf/2026"]})
+        self.assertNotEqual(base, cambiado)
+
+    def test_arbol_sucio_invalida(self) -> None:
+        """Un registro de un commit limpio no se reutiliza sobre un árbol con cambios."""
+        self.assertNotEqual(
+            self.key(inputs={"dirty": False}), self.key(inputs={"dirty": True})
+        )
+
+    def test_identidad_del_binario_invalida(self) -> None:
+        self.assertNotEqual(
+            self.key(toolchain={"catala": "1.3.2", "catala_binary_sha256": "a" * 64}),
+            self.key(toolchain={"catala": "1.3.2", "catala_binary_sha256": "b" * 64}),
+        )
+
 
 class FingerprintCase(unittest.TestCase):
     def setUp(self) -> None:
