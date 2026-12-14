@@ -392,6 +392,22 @@ class ValueTest(unittest.TestCase):
             )
 
 
+class DuplicateKeyTest(unittest.TestCase):
+    def test_una_clave_repetida_es_error_de_esquema(self) -> None:
+        """`json.loads` se queda con la última: una casilla duplicada pasaría el esquema."""
+        payload = case_payload()
+        box_key = next(iter(payload["expected_boxes"]))
+        rendered = json.dumps(payload)
+        twice = rendered.replace(f'"{box_key}": ', f'"{box_key}": "1.00", "{box_key}": ', 1)
+        self.assertNotEqual(twice, rendered, "la casilla de prueba tiene que repetirse de verdad")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "dup.json")
+            path.write_text(twice, encoding="utf-8")
+            with self.assertRaises(runner.GoldenError) as caught:
+                runner.load_case(path, index())
+        self.assertIn("repetida", str(caught.exception))
+
+
 class ReportTest(unittest.TestCase):
     def make_result(self, *, status: str, executed: int, skipped: int) -> runner.CaseResult:
         case = runner.load_case(GOLDEN_DIR / "art57_minimo_personal.json", index())
@@ -413,10 +429,30 @@ class ReportTest(unittest.TestCase):
             self.make_result(status="partial", executed=1, skipped=1),
         ]
         report = runner.build_report(results, target_available=True, require_all=False)
-        self.assertEqual(report["status"], "pass")
+        # Una casilla sin ejecutar impide leer la tanda como `pass`: es `partial`.
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(report["exit_code"], runner.EXIT_OK)
         self.assertEqual(report["totals"]["passed"], 3)
         self.assertEqual(report["totals"]["not_executed_boxes"], 1)
+        self.assertEqual(report["totals"]["documented_boxes"], 0)
         self.assertEqual(len(report["cases"]), 2)
+
+    def test_sin_omisiones_el_estado_es_pass(self) -> None:
+        result = self.make_result(status="pass", executed=2, skipped=0)
+        report = runner.build_report([result], target_available=True, require_all=False)
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["totals"]["not_executed_boxes"], 0)
+        self.assertEqual(report["totals"]["documented_boxes"], 0)
+        self.assertEqual(report["totals"]["cases_not_executed_ids"], [])
+
+    def test_casillas_documentales_impiden_pass(self) -> None:
+        """`derived_boxes`/`unasserted_boxes` son documentación, no aserciones ejecutadas."""
+        result = self.make_result(status="pass", executed=2, skipped=0)
+        object.__setattr__(result.case, "documented_keys", ("M.S.box_documentada",))
+        report = runner.build_report([result], target_available=True, require_all=False)
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(report["exit_code"], runner.EXIT_OK)
+        self.assertEqual(report["totals"]["documented_boxes"], 1)
 
     def test_fallo_de_aserción(self) -> None:
         result = self.make_result(status="fail", executed=0, skipped=0)
@@ -432,6 +468,18 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(
             runner.build_report([result], target_available=True, require_all=False)["exit_code"],
             runner.EXIT_OK,
+        )
+        self.assertEqual(
+            runner.build_report([result], target_available=True, require_all=True)["exit_code"],
+            runner.EXIT_FAIL,
+        )
+
+    def test_require_all_no_acepta_documentacion_como_asercion(self) -> None:
+        result = self.make_result(status="pass", executed=2, skipped=0)
+        object.__setattr__(result.case, "documented_keys", ("M.S.box_documentada",))
+        self.assertEqual(
+            runner.build_report([result], target_available=True, require_all=False)["status"],
+            "partial",
         )
         self.assertEqual(
             runner.build_report([result], target_available=True, require_all=True)["exit_code"],
@@ -474,6 +522,9 @@ class CliTest(unittest.TestCase):
         self.assertIn("no hay ningún caso", err)
 
     def test_filtro_por_id(self) -> None:
+        # Ejecutar el caso necesita el backend: sin `clerk build` el runner sale con código 2 y el
+        # test se saltaría, como el resto de los que necesitan `_target/python`.
+        require_target("hace falta `clerk build` para ejecutar el caso filtrado")
         with tempfile.TemporaryDirectory() as raw:
             code, out, _ = run_cli(
                 ["--case", "aeat_2026_art57_contribuyente_76", "--report", f"{raw}/r.json"]

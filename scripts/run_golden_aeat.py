@@ -35,8 +35,16 @@ Qué comprueba, y con qué rigor:
    las entradas del *scope* que se va a invocar: el runner no rellena huecos con ceros ni con
    supuestos. Las entradas que falten se listan por nombre en el informe. Un caso que no ejecuta
    ninguna aserción hace fallar la ejecución salvo que declare —y el runner verifique— que es
-   documental (`"execution": {"status": "documented", "reason": …}`). `--require-all` convierte en
-   fallo cualquier casilla que no se haya podido ejecutar, que es la puerta de la Wave Gate 3.
+   documental (`"execution": {"status": "documented", "reason": …}`).
+7. **Ejecución parcial, nunca `pass` por omisión.** `status` del informe solo vale `pass` cuando
+   todos los casos se ejecutaron, no quedó ninguna casilla sin ejecutar y no hay casillas
+   documentales; en cualquier otro caso con cero fallos vale `partial` (código de salida 0). Las
+   `derived_boxes` y `unasserted_boxes` son documentación —cifras transcritas o prosa—, no
+   aserciones ejecutadas, y por eso `partial` las cuenta como omisión. `--require-all` es la puerta
+   estricta: falla si queda una casilla sin ejecutar, una casilla documental o un caso sin ejecutar.
+   **La Wave Gate 3 no está superada**: hoy la tanda da `partial` (32 aserciones ejecutadas, 44
+   casillas sin ejecutar y 27 documentales en los 8 casos), y la integración del piloto no es
+   validación fiscal. Los números concretos se miden con el comando de abajo.
 
 Gramática de claves (`inputs` y `expected_boxes`):
 
@@ -639,6 +647,20 @@ class Case:
     documented_keys: Sequence[str]
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Objeto JSON con claves repetidas: error, no «gana la última».
+
+    `json.loads` acepta `{"k": 1, "k": 2}` y se queda con el segundo valor en silencio, así que una
+    casilla duplicada con dos cifras distintas pasaría el esquema y solo se comprobaría una.
+    """
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise GoldenError(f"clave JSON repetida: {key!r}")
+        result[key] = value
+    return result
+
+
 def load_case(path: Path, index: Index) -> Case:
     """Lee y valida un caso. Cualquier desviación del contrato lanza `GoldenError`."""
     text = path.read_text(encoding="utf-8")
@@ -647,6 +669,7 @@ def load_case(path: Path, index: Index) -> Case:
             text,
             parse_float=StdDecimal,
             parse_constant=_reject_constant,
+            object_pairs_hook=_reject_duplicate_keys,
         )
     except json.JSONDecodeError as error:
         raise GoldenError(f"{_rel(path)}: JSON inválido: {error}") from error
@@ -1552,20 +1575,41 @@ def expected_value(raw: Any, type_: Type, key: str, path: Path) -> Any:
 
 
 def build_report(results: Sequence[CaseResult], *, target_available: bool, require_all: bool) -> dict[str, Any]:
-    """Informe canónico: ordenado, sin reloj y con los importes como cadenas exactas."""
+    """Informe canónico: ordenado, sin reloj y con los importes como cadenas exactas.
+
+    El estado del informe distingue **ejecución parcial** de **ejecución completa**:
+
+    - `pass`: todos los casos ejecutados, ninguna casilla sin ejecutar y ninguna casilla
+      documental. Es el único estado que se puede leer como «este runner no dejó nada atrás».
+    - `partial`: no hay ningún fallo, pero faltan casillas por comparar (casillas sin ejecutar o
+      documentales) o algún caso no se ejecutó. El código de salida sigue siendo 0 porque es un
+      resultado informativo, no una puerta.
+    - `fail`: hay una aserción fallida, un caso obligatorio sin aserciones o `--require-all` con
+      omisiones.
+
+    `documented_keys` (las `derived_boxes` y `unasserted_boxes` del caso) **no** son aserciones
+    ejecutadas: son cifras transcritas o prose. Por eso cuentan como omisión en `partial` y
+    `--require-all` las exige resueltas, en vez de darlas por verificadas.
+    """
     ordered = sorted(results, key=lambda item: item.case.id)
     passed = sum(1 for result in ordered for item in result.assertions if item.status == "pass")
     failed = sum(1 for result in ordered for item in result.assertions if item.status != "pass")
     skipped = sum(len(result.skipped) for result in ordered)
+    documented = sum(len(result.case.documented_keys) for result in ordered)
     executed = sum(1 for result in ordered if result.assertions)
+    not_executed_cases = [result.case.id for result in ordered if not result.assertions]
     exit_code = EXIT_OK
     if failed:
         exit_code = EXIT_FAIL
     for result in ordered:
         if not result.assertions and result.case.execution is None:
             exit_code = EXIT_FAIL
-    if require_all and skipped:
+    if require_all and (skipped or documented or not_executed_cases):
         exit_code = EXIT_FAIL
+    if exit_code == EXIT_OK and (skipped or documented or not_executed_cases):
+        status = "partial"
+    else:
+        status = "pass" if exit_code == EXIT_OK else "fail"
     report = {
         "schema_version": REPORT_SCHEMA_VERSION,
         "runner": REPORT_RUNNER,
@@ -1581,8 +1625,10 @@ def build_report(results: Sequence[CaseResult], *, target_available: bool, requi
             "passed": passed,
             "failed": failed,
             "not_executed_boxes": skipped,
+            "documented_boxes": documented,
+            "cases_not_executed_ids": not_executed_cases,
         },
-        "status": "pass" if exit_code == EXIT_OK else "fail",
+        "status": status,
         "exit_code": exit_code,
     }
     return report
@@ -1619,6 +1665,16 @@ def render_summary(report: Mapping[str, Any]) -> str:
             lines.append(
                 f"       no ejecutadas {len(boxes)} de {instance}: {reasons[instance]}"
             )
+    totals = report["totals"]
+    if report["status"] == "partial":
+        lines.append(
+            f"resultado: partial (código {report['exit_code']}) — "
+            f"{totals['not_executed_boxes']} casilla(s) sin ejecutar, "
+            f"{totals['documented_boxes']} documental(es), "
+            f"{len(totals['cases_not_executed_ids'])} caso(s) sin ejecutar. "
+            "No es una ejecución completa: la Wave Gate 3 sigue pendiente."
+        )
+        return "\n".join(lines)
     lines.append(f"resultado: {report['status']} (código {report['exit_code']})")
     return "\n".join(lines)
 
