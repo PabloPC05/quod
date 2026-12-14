@@ -25,8 +25,11 @@ Reparto por shard (`QUOD_FUZZ_SHARD`): la suite se corta por el **target de
 ejecuta la suite entera (uso local); con un shard, solo los tests que declara ese
 shard o sus descendientes (`ccaa` cubre `ccaa.galicia` y `ccaa.madrid`), de modo
 que la Oleada 2B solo añade comunidades a la tabla y a la matriz de CI. La
-clasificación se valida en cada recogida: un test sin shard o un nombre que ya no
-existe fallan la sesión en lugar de quedar sin fuzzear en silencio.
+clasificación se valida en cada recogida **de esta suite**: un test de `tests/fuzzing/`
+sin shard o un nombre que ya no existe fallan la sesión en lugar de quedar sin
+fuzzear en silencio. Los demás directorios de `tests/` (los pilotos de auditoría)
+no pertenecen a ningún shard de fuzzing y no se clasifican aquí, de modo que
+`pytest tests/` sigue funcionando.
 
 `QUOD_FUZZ_EXAMPLES` redefine el techo de ejemplos de cualquier perfil, sin
 tocar los invariantes ni las estrategias, y `HYPOTHESIS_PROFILE` funciona como
@@ -294,12 +297,26 @@ def _classification_error(orphans: list[str], stale: list[str]) -> str:
     return "\n".join(lines)
 
 
+FUZZING_DIR = Path(__file__).resolve().parent
+
+
+def _is_fuzzing_item(item) -> bool:
+    """Si el test recogido pertenece a esta suite y por tanto a un shard de fuzzing.
+
+    La tabla `_TESTS_BY_SHARD` solo clasifica lo de `tests/fuzzing/`; con `pytest tests/` se
+    recogen también los pilotos de auditoría (`tests/trace`, `tests/mutation`, …), que no
+    ejercitan `lirpf_2026` ni `ccaa_2026` y no deben pasar por esta clasificación.
+    """
+    return Path(str(getattr(item, "path", item.fspath))).resolve().is_relative_to(FUZZING_DIR)
+
+
 def pytest_collection_modifyitems(config, items):
     # Con `pytest -n auto` esto corre en cada worker, sobre su propia copia de
     # `items` y de la tabla: no hay estado compartido que proteger.
     by_test = _shards_by_test()
-    if items:
-        collected = {_test_name(item) for item in items}
+    own = [item for item in items if _is_fuzzing_item(item)]
+    if own:
+        collected = {_test_name(item) for item in own}
         orphans = sorted(collected - set(by_test))
         stale = sorted(set(by_test) - collected)
         if orphans or stale:
@@ -309,6 +326,9 @@ def pytest_collection_modifyitems(config, items):
         return
     selected, deselected = [], []
     for item in items:
+        if not _is_fuzzing_item(item):
+            selected.append(item)
+            continue
         shards = by_test[_test_name(item)]
         if any(name == shard or name.startswith(f"{shard}.") for name in shards):
             selected.append(item)
