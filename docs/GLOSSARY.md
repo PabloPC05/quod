@@ -28,6 +28,8 @@ más de un módulo o en un contrato del backlog); la de §7 hace lo mismo para l
 | Inicio del período impositivo | `period_start` | `date`; salida de `TaxPeriod` (1 de enero del ejercicio) |
 | Fecha de devengo | `accrual_date` | `date`; salida de `TaxPeriod` (31-12 o fecha de fallecimiento, arts. 12.2 y 13.2) |
 | Fin del período impositivo | `period_end` | `date`; salida de `TaxPeriod` (coincide con `accrual_date`) |
+| Precondición del contrato de `deceased_on` (ADR 001 §6) | `TaxPeriodPrecondition` | `scope` con `tax_year`, `deceased_on` y `deceased_on_within_tax_year`; `TaxPeriod` la exige con un `assertion`, así que la rama rechazada solo se puede probar aquí |
+| ¿El fallecimiento cae dentro del ejercicio? | `deceased_on_within_tax_year` | `boolean`; salida de `TaxPeriodPrecondition` (contrato de uso, no regla de los arts. 12 y 13) |
 | Edad cumplida a una fecha (art. 61.3.ª LIRPF) | `CompletedAge` | `scope` con `birth_date`, `reference_date` y `completed_age` |
 | Fecha de nacimiento | `birth_date` | `date`; entrada de `CompletedAge` |
 | Fecha de referencia del cómputo | `reference_date` | `date`; entrada de `CompletedAge` (usar `TaxPeriod.accrual_date`) |
