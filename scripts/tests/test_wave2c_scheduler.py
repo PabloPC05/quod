@@ -54,6 +54,7 @@ class FakeGit:
         self.delivered: set[str] = set()
         self.existing: set[str] = set()
         self.heads: dict[str, str] = {}
+        self.blobs: dict[str, str] = {}  # `rama:ruta` → contenido que devuelve `git show`
         self.calls: list[list[str]] = []
 
     def __call__(self, argv, cwd, stdin=None, env=None):
@@ -64,6 +65,11 @@ class FakeGit:
             ok = branch in self.delivered or branch in self.existing
             sha = self.heads.get(branch, f"{branch}@{'d' if branch in self.delivered else 'e'}")
             return CR(0, sha + "\n") if ok else CR(1)
+        if argv[:2] == ["git", "show"]:
+            key = argv[2] if len(argv) > 2 else ""
+            if key in self.blobs:
+                return CR(0, self.blobs[key])
+            return CR(1, f"fatal: path '{key}' does not exist in the given revision\n")
         if argv[:3] == ["git", "rev-list", "--count"]:
             branch = argv[3].split("..", 1)[1]
             return CR(0, "2\n" if branch in self.delivered else "0\n")
@@ -467,6 +473,240 @@ class OrphanTest(SchedulerTestCase):
         self.assertNotIn("W2-NA-03:coder", recovered)
 
 
+class LateDeliveryTest(SchedulerTestCase):
+    """Entregas que aparecen después del `timeout`/`idle`: se recuperan sin relanzar el agente.
+
+    Reproduce el estado real de la máquina: la tarea escalada conserva el sha de su rama con los
+    commits que el hilo dejó al seguir trabajando tras el tope.
+    """
+
+    BRANCH = "wave-2c/W2-NA-01/coder"
+
+    def escalated(self, **kwargs) -> ws.Task:
+        values = dict(
+            id="W2-NA-01:coder", role="coder", ticket="W2-NA-01", ccaa="navarra", phase="F1",
+            priority=1, state="ESCALATED", branch=self.BRANCH, target_branch="wave-2c/navarra",
+            thread_id="h1", attempts=1,
+            last_error="timeout: 30s sin terminar (hilo h1; worktree wt-st-07 en cuarentena)",
+        )
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def late(self, task: ws.Task, sha: str = "late-sha") -> None:
+        """La rama recibe la entrega y el hilo ya terminó."""
+        self.git.delivered.add(task.branch)
+        self.git.heads[task.branch] = sha
+        if task.thread_id:
+            self.runner.script[task.thread_id] = [ws.ThreadStatus(state="done")]
+
+    def test_timeout_con_entrega_tardia_pasa_a_verifying_sin_relanzar(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(max_workers=1, task_timeout=30.0, idle_timeout=10_000.0)
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        thread = task.thread_id
+        slot = task.pool_slot
+        self.runner.script[thread] = [running(f"t{index}") for index in range(100)]
+        self.clock.sleep(31.0)
+        scheduler.cycle()
+        task = self.task(task.id)
+        self.assertEqual((task.state, task.escalation), ("ESCALATED", "timeout"))
+        self.git.delivered.add(self.BRANCH)
+        self.git.heads[self.BRANCH] = "late-sha"
+        # El hilo sigue vivo: la rama puede moverse, así que la entrega todavía no se acepta y el
+        # worktree en cuarentena no vuelve al pool.
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task(task.id).state, "ESCALATED")
+        self.assertIn(slot, self.pool.quarantined())
+        # Cuando el hilo queda ocioso, la entrega entra al merge_worker sin abrir otro hilo.
+        self.runner.script[thread] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle(recover=True)
+        task = self.task(task.id)
+        self.assertEqual(
+            (task.state, task.recoveries, task.recovered_head), ("VERIFYING", 1, "late-sha")
+        )
+        self.assertEqual(task.last_error, "")
+        self.assertEqual(len(self.runner.started), 1, "no se relanza el agente")
+        self.assertNotIn(slot, self.pool.quarantined())
+
+    def test_al_arrancar_recupera_lo_que_quedo_escalado(self) -> None:
+        # El servicio se reinicia con la cola escalada: el primer ciclo ya recupera las entregas.
+        self.add(self.escalated())
+        self.late(self.task("W2-NA-01:coder"))
+        scheduler = self.make()
+        snapshot = scheduler.run_loop(max_cycles=2, threaded_merge=False)
+        task = [item for item in snapshot if item.id == "W2-NA-01:coder"][0]
+        self.assertEqual((task.state, task.recoveries), ("VERIFYING", 1))
+        self.assertEqual(len(self.runner.started), 0, "el arranque no relanza agentes")
+
+    def test_estado_viejo_sin_campo_escalation_se_recupera_por_el_prefijo(self) -> None:
+        # Las tareas escaladas antes de existir `escalation` solo guardan el motivo en `last_error`.
+        self.add(self.escalated(
+            escalation="",
+            last_error="idle: 300s sin actividad en el hilo ni en el worktree (hilo h1; worktree wt-st-07 en cuarentena)",
+        ))
+        self.late(self.task("W2-NA-01:coder"))
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual((task.state, task.escalation, task.recoveries), ("VERIFYING", "idle", 1))
+        self.assertEqual(len(self.runner.started), 0)
+
+    def test_sin_t3_no_se_recupera_a_ciegas(self) -> None:
+        self.add(self.escalated())
+        self.late(self.task("W2-NA-01:coder"))
+        self.runner.script["h1"] = [ws.ThreadStatus(state="unknown")]
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+
+    def test_no_acepta_el_sha_que_el_merge_worker_rechazo(self) -> None:
+        self.add(self.escalated(rejected_head="late-sha"))
+        self.late(self.task("W2-NA-01:coder"), sha="late-sha")
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual((task.state, task.recoveries), ("ESCALATED", 0))
+
+    def test_no_acepta_el_mismo_sha_dos_veces(self) -> None:
+        self.add(self.escalated(recovered_head="late-sha", recoveries=1))
+        self.late(self.task("W2-NA-01:coder"), sha="late-sha")
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+
+    def test_tope_de_recuperaciones_por_tarea(self) -> None:
+        self.add(self.escalated(recoveries=ws.MAX_LATE_RECOVERIES))
+        self.late(self.task("W2-NA-01:coder"))
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+
+    def test_un_fallo_normal_no_se_recupera_aunque_la_rama_tenga_commits(self) -> None:
+        self.add(self.escalated(
+            escalation="fail",
+            last_error="3 fallo(s): el hilo terminó (done) sin commits en la rama",
+        ))
+        self.late(self.task("W2-NA-01:coder"))
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+
+    def test_no_acepta_un_cierre_que_pide_adr_y_si_el_sha_nuevo_lo_corrige(self) -> None:
+        branch = "wave-2c/W2-NA-01/auditor"
+        self.add(self.escalated(
+            id="W2-NA-01:auditor", role="auditor", phase="F2", branch=branch, thread_id="h1",
+        ))
+        task = self.task("W2-NA-01:auditor")
+        self.late(task, sha="a-sha1")
+        report = ws.orchestrate_wave2.report_path("W2-NA-01", "auditor")
+        self.git.blobs[f"a-sha1:{report}"] = json.dumps({
+            "open_doubts": [
+                {"article": "12", "summary": "lectura dudosa del mínimo", "severity": "alta",
+                 "needs_adr": True},
+            ],
+            "checks_run": [{"command": "clerk test", "status": "ok"}],
+        })
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        task = self.task(task.id)
+        self.assertEqual((task.state, task.recoveries), ("ESCALATED", 0))
+        self.assertEqual(task.recovery_blocked, "a-sha1")
+        self.assertIn("needs_adr", task.last_error)
+        # El auditor corrige el cierre y commitea: ese sha nuevo sí se acepta.
+        self.git.blobs[f"a-sha2:{report}"] = json.dumps({
+            "open_doubts": [],
+            "checks_run": [{"command": "clerk test", "status": "ok"}],
+        })
+        self.git.heads[branch] = "a-sha2"
+        scheduler.cycle(recover=True)
+        task = self.task(task.id)
+        self.assertEqual((task.state, task.recovered_head), ("VERIFYING", "a-sha2"))
+        self.assertEqual(task.recovery_blocked, "")
+
+    def test_no_acepta_un_cierre_con_un_check_en_fail(self) -> None:
+        self.add(self.escalated())
+        task = self.task("W2-NA-01:coder")
+        self.late(task, sha="c-sha1")
+        report = ws.orchestrate_wave2.report_path("W2-NA-01", "coder")
+        self.git.blobs[f"c-sha1:{report}"] = json.dumps({
+            "open_doubts": [],
+            "checks_run": [{"command": "clerk test", "status": "fail"}],
+        })
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        task = self.task(task.id)
+        self.assertEqual((task.state, task.recoveries), ("ESCALATED", 0))
+        self.assertIn("`fail`", task.last_error)
+
+    def test_planner_con_entrega_tardia_espera_la_aprobacion_de_opus(self) -> None:
+        self.add(ws.Task(
+            id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0", priority=0,
+            state="ESCALATED", branch="wave-2c/F0-navarra/planner", target_branch="wave-2c/navarra",
+            thread_id="h9", last_error="timeout: 30s sin terminar (hilo h9; worktree wt-st-07)",
+        ))
+        self.late(self.task("F0-navarra:planner"))
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        task = self.task("F0-navarra:planner")
+        self.assertEqual((task.state, task.recoveries), ("REVIEW_OPUS", 1))
+        self.assertEqual(len(self.runner.started), 0)
+
+    def test_planner_con_fragmento_en_rojo_no_se_acepta_solo(self) -> None:
+        self.add(ws.Task(
+            id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0", priority=0,
+            state="ESCALATED", branch="wave-2c/F0-navarra/planner", target_branch="wave-2c/navarra",
+            thread_id="h9", last_error="timeout: 30s sin terminar (hilo h9; worktree wt-st-07)",
+        ))
+        self.late(self.task("F0-navarra:planner"))
+        scheduler = self.make(planner_check=lambda task: ["W2-NA-01: sin catala_metadata_sha256"])
+        scheduler.cycle(recover=True)
+        task = self.task("F0-navarra:planner")
+        self.assertEqual((task.state, task.recoveries), ("ESCALATED", 0))
+        self.assertIn("catala_metadata_sha256", task.last_error)
+
+    def test_la_pareja_espera_al_oracle_antes_de_fusionar(self) -> None:
+        self.add(
+            self.escalated(),
+            self.escalated(id="W2-NA-01:oracle", role="oracle",
+                           branch="wave-2c/W2-NA-01/oracle", thread_id="h2"),
+        )
+        self.late(self.task("W2-NA-01:coder"))
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+        self.assertEqual(self.task("W2-NA-01:oracle").state, "ESCALATED")
+        self.assertEqual(ws.mergeable_units(self.store.load(), self.clock()), [],
+                         "el Coder solo no forma unidad: no se fusiona media pareja")
+        self.late(self.task("W2-NA-01:oracle"), sha="oracle-sha")
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:oracle").state, "VERIFYING")
+        units = ws.mergeable_units(self.store.load(), self.clock())
+        self.assertEqual([unit.key for unit in units], ["W2-NA-01@wave-2c/navarra"])
+
+    def test_validar_no_suelta_el_worktree_de_un_hilo_vivo(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        self.runner.default_status = running()
+        scheduler = self.make(max_workers=1)
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        slot = task.pool_slot
+        self.assertTrue(slot)
+        with self.store.edit() as tasks:
+            tasks.get("W2-NA-01:coder").ccaa = "gipuzkoa"  # territorio de `luffy`
+            scheduler.validate(tasks)
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual((task.state, task.pool_slot), ("ESCALATED", ""))
+        self.assertIn(slot, self.pool.quarantined())
+        self.assertNotEqual(
+            self.pool.acquire(scheduler.busy_slots(self.store.load())), slot,
+            "un worktree con hilo vivo no puede asignarse a otra tarea",
+        )
+        self.runner.script[task.thread_id] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        self.assertNotIn(slot, self.pool.quarantined())
+
+
 class PlannerTest(SchedulerTestCase):
     def write_fragment(self, directory: Path, tickets: list[dict], closing: str = "") -> None:
         path = directory / "docs" / "wave2_backlog" / "navarra.json"
@@ -572,14 +812,25 @@ class CliTest(SchedulerTestCase):
 
     def test_add_retry_y_modo_por_tickets_intacto(self) -> None:
         task = json.dumps({"id": "x:coder", "role": "coder", "ticket": "W2-NA-01", "ccaa": "navarra",
-                           "phase": "P4", "state": "ESCALATED", "attempts": 3})
+                           "phase": "P4", "state": "ESCALATED", "attempts": 3,
+                           "escalation": "timeout", "recoveries": 2, "recovery_blocked": "sha-x"})
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(rq.main(["--root", str(self.root), "tasks", "add", "--json", task]), 0)
             self.assertEqual(rq.main(["--root", str(self.root), "tasks", "retry", "x:coder"]), 0)
         retried = self.task("x:coder")
         self.assertEqual((retried.state, retried.attempts), ("READY", 0))
+        # Un reintento a mano es un arranque nuevo: no arrastra la escalada ni el tope de recuperaciones.
+        self.assertEqual((retried.escalation, retried.recoveries, retried.recovery_blocked), ("", 0, ""))
         args = rq.build_parser().parse_args(["run", "--confirm"])
         self.assertEqual(args.func, rq.cmd_run)
+
+    def test_el_tope_de_entregas_tardias_es_una_opcion_de_tasks_run(self) -> None:
+        args = rq.build_parser().parse_args(["tasks", "run", "--confirm"])
+        self.assertEqual(args.task_max_late_recoveries, ws.MAX_LATE_RECOVERIES)
+        args = rq.build_parser().parse_args(
+            ["tasks", "run", "--confirm", "--task-max-late-recoveries", "0"]
+        )
+        self.assertEqual(args.task_max_late_recoveries, 0)
 
 
 class StatusTest(SchedulerTestCase):

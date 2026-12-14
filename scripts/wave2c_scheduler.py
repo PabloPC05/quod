@@ -23,6 +23,12 @@ exactamente `--max-workers` agentes vivos:
   interrupt por CLI: en timeout la tarea pasa a `ESCALATED`, el slot se libera al instante y el
   worktree queda en **cuarentena** hasta que su hilo esté ocioso (el pool repone uno nuevo si hace
   falta).
+- **Entrega tardía tras un `timeout`/`idle`**: el hilo escalado puede seguir trabajando y dejar
+  commits válidos en su rama; cuando su hilo queda ocioso el scheduler los recupera tal cual
+  (`VERIFYING`, o `REVIEW_OPUS` si es un Planner) **sin relanzar el agente**, y no acepta un sha
+  que el merge_worker ya rechazó (`rejected_head`), ni el mismo sha dos veces, ni un cierre con
+  `needs_adr` o con un `check` en `fail`. El worktree en cuarentena no se libera mientras su hilo
+  siga vivo.
 - **Backoff por tarea** ante 429 / rate limit (`RATE_LIMIT_RE`): la tarea vuelve a `READY` con
   `not_before`, nunca hay pausa global.
 - **Pool de 14 worktrees persistentes** (`wt-st-01`..`wt-st-14` en `<repo>/../quod-pool/`;
@@ -96,6 +102,12 @@ STAGGER_SEC = 4.0
 TASK_TIMEOUT_SEC = 1800.0
 IDLE_TIMEOUT_SEC = 300.0
 MAX_RETRIES = 2
+# Recuperaciones de una entrega que llega después del `timeout`/`idle`, por tarea. Cada una exige
+# un sha nuevo, así que el tope acota el caso raro (el hilo se pasa del tope tres veces) sin abrir
+# un bucle de reintentos.
+MAX_LATE_RECOVERIES = 2
+# Escaladas que no son un fallo del agente: su rama puede recibir la entrega después.
+RECOVERABLE_ESCALATIONS = ("timeout", "idle")
 TICK_SEC = 1.0
 POLL_SEC = 10.0
 RATE_LIMIT_BACKOFF_BASE = 30.0
@@ -228,6 +240,15 @@ class Task:
     # solo gastaría otro intento. Una entrega que nunca llegó al merge (timeout, hilo cortado) no
     # deja `rejected_head` y cuenta aunque el reintento no haga commits nuevos.
     rejected_head: str = ""
+    # Por qué se escaló (`timeout`, `idle`, `fail`, `merge`, …). Las tareas escaladas antes de
+    # existir este campo lo llevan en el prefijo de `last_error` (ver `escalation_kind`).
+    escalation: str = ""
+    # Última entrega tardía aceptada y cuántas van: el mismo sha no se acepta dos veces y el tope
+    # (`MAX_LATE_RECOVERIES`) evita cualquier bucle.
+    recovered_head: str = ""
+    recoveries: int = 0
+    # sha cuya entrega tardía no se aceptó (cierre con `needs_adr`/`fail`): se avisa una sola vez.
+    recovery_blocked: str = ""
     history: list[str] = field(default_factory=list)
 
     def note(self, message: str, clock: Callable[[], float] = time.time) -> None:
@@ -245,6 +266,7 @@ class Task:
         task.id = str(task.id)
         task.priority = int(task.priority or 0)
         task.attempts = int(task.attempts or 0)
+        task.recoveries = int(task.recoveries or 0)
         task.depends_on = [str(dep) for dep in task.depends_on or []]
         task.files_owned = [str(path) for path in task.files_owned or []]
         return task
@@ -293,6 +315,39 @@ def task_problems(task: Task, allowed: Collection[str] = ()) -> list[str]:
                 + ", ".join(touched)
             )
     return problems
+
+
+def escalation_kind(task: Task) -> str:
+    """Motivo por el que la tarea está `ESCALATED` (`timeout`, `idle`, `fail`, `merge`, …).
+
+    El estado escrito antes de existir el campo `escalation` solo guarda el motivo en el prefijo de
+    `last_error` (`timeout: …`, `idle: …`), así que se lee de ahí sin perder esas tareas.
+    """
+    if task.escalation:
+        return task.escalation
+    match = re.match(r"(timeout|idle)\b", task.last_error or "")
+    return match.group(1) if match else ""
+
+
+def report_blockers(report: object) -> list[str]:
+    """Motivos por los que un cierre no se acepta solo: duda con `needs_adr` o `check` en `fail`.
+
+    Son los dos casos que `collect_reports.py --strict` y `escalation_reasons` paran en el cierre
+    (AGENTS.md §5.6): exigen una decisión de Opus, no una fusión automática.
+    """
+    if not isinstance(report, dict):
+        return ["el cierre no es un objeto JSON"]
+    blockers: list[str] = []
+    doubts = report.get("open_doubts")
+    for doubt in doubts if isinstance(doubts, list) else []:
+        if isinstance(doubt, dict) and doubt.get("needs_adr"):
+            summary = one_line(str(doubt.get("summary") or ""), 120)
+            blockers.append(f"duda con `needs_adr` en el art. {doubt.get('article') or '—'}: {summary}")
+    checks = report.get("checks_run")
+    for check in checks if isinstance(checks, list) else []:
+        if isinstance(check, dict) and str(check.get("status") or "") == "fail":
+            blockers.append(f"comprobación en `fail`: {one_line(str(check.get('command') or ''), 120)}")
+    return blockers
 
 
 class TaskStore:
@@ -1578,6 +1633,7 @@ class Scheduler:
         idle_timeout: float = IDLE_TIMEOUT_SEC,
         processes: Callable[[Path], list[str]] | None = None,
         max_retries: int = MAX_RETRIES,
+        max_late_recoveries: int = MAX_LATE_RECOVERIES,
         tick: float = TICK_SEC,
         poll: float = POLL_SEC,
         backoff_base: float = RATE_LIMIT_BACKOFF_BASE,
@@ -1614,6 +1670,7 @@ class Scheduler:
         self.idle_timeout = idle_timeout
         self.processes = processes or processes_in
         self.max_retries = max_retries
+        self.max_late_recoveries = max_late_recoveries
         self.tick = tick
         self.poll_every = poll
         self.backoff_base = backoff_base
@@ -1684,8 +1741,14 @@ class Scheduler:
         except Exception:  # noqa: BLE001  (sin t3 no se libera nada por error)
             return True
 
-    def escalate(self, task: Task, error: str) -> None:
+    def escalate(self, task: Task, error: str, *, reason: str = "fail") -> None:
+        """Marca la tarea `ESCALATED` y deja el diff de su rama para Opus.
+
+        `reason` distingue una escalada por `timeout`/`idle` (el hilo puede entregar después y la
+        entrega se recupera sola) de un fallo, que no se reintenta sin que Opus lo pida.
+        """
         task.state = "ESCALATED"
+        task.escalation = reason or escalation_kind(task) or "fail"
         task.last_error = one_line(error, 300)
         task.pid = 0
         self.note(task, f"ESCALATED: {task.last_error}")
@@ -1729,7 +1792,12 @@ class Scheduler:
                 continue
             problems = task_problems(task, self.allow_slugs)
             if problems:
-                self.escalate(task, "; ".join(problems))
+                if task.state == "RUNNING" and task.pool_slot:
+                    # El hilo sigue vivo: su worktree no queda libre (otra tarea no puede echarlo
+                    # mientras el agente escribe en él) hasta que la cuarentena lo vea ocioso.
+                    self.pool.quarantine(task.pool_slot, task.thread_id, task.id, self.clock)
+                    task.pool_slot = ""
+                self.escalate(task, "; ".join(problems), reason="invalid")
 
     def unblock(self, tasks: Sequence[Task]) -> None:
         states = {task.id: task.state for task in tasks}
@@ -1793,6 +1861,128 @@ class Scheduler:
                 task.state = "READY"
                 self.note(task, "en VERIFYING sin entrega en su rama: vuelve a READY")
                 recovered.append(task.id)
+        return recovered
+
+    def closing_report(self, task: Task) -> str:
+        """Ruta del cierre JSON del rol dentro de su rama ('' si el rol no firma cierre)."""
+        if task.role == "planner":
+            return orchestrate_wave2.planner_report_path(task.ccaa)
+        if task.role in ("coder", "oracle", "auditor") and task.ticket:
+            return orchestrate_wave2.report_path(task.ticket, task.role)
+        return ""
+
+    def delivery_blockers(self, task: Task, head: str) -> list[str]:
+        """Lo que impide aceptar la entrega de `head`: un cierre con `needs_adr` o un `check` en rojo.
+
+        Se lee de la rama (donde quedó escrito el cierre), no del árbol de trabajo: la entrega es
+        un sha. Sin cierre en la rama no hay bloqueo aquí: `verify-scope` y el `closure` del
+        merge_worker siguen siendo la puerta.
+        """
+        path = self.closing_report(task)
+        if not path or not head:
+            return []
+        shown = self.run(["git", "show", f"{head}:{path}"], self.root, None)
+        if shown.returncode != 0:
+            return []
+        try:
+            report = json.loads(shown.stdout or "")
+        except json.JSONDecodeError:
+            return [f"`{path}` no es JSON válido en `{head[:10]}`"]
+        return report_blockers(report)
+
+    def block_recovery(self, task: Task, head: str, reason: str) -> None:
+        """Deja constancia (una vez por sha) de por qué la entrega tardía no se acepta sola."""
+        if task.recovery_blocked == head:
+            return
+        task.recovery_blocked = head
+        task.last_error = one_line(f"entrega tardía {head[:10]} sin aceptar: {reason}", 300)
+        self.note(task, task.last_error)
+
+    def thread_live(self, thread_id: str, status: ThreadStatus | None) -> bool:
+        """Si el hilo sigue vivo; sin `t3` que conteste se da por vivo (no se recupera a ciegas)."""
+        if not thread_id:
+            return False
+        if status is None:
+            return self.thread_busy(thread_id)
+        return status.state in ("running", "unknown")
+
+    def late_delivery_heads(self, tasks: Sequence[Task]) -> dict[str, str]:
+        """`ESCALATED` por `timeout`/`idle` con una entrega nueva que aún no se ha aceptado.
+
+        Devuelve tarea → sha mirando solo el estado y la rama (`git`, barato): el hilo se consulta
+        después, fuera del cerrojo del fichero de tareas. Un sha ya rechazado (`rejected_head`), ya
+        recuperado o ya bloqueado por su cierre no vuelve a la lista.
+        """
+        heads: dict[str, str] = {}
+        for task in tasks:
+            if task.state != "ESCALATED" or not task.is_agent:
+                continue
+            if escalation_kind(task) not in RECOVERABLE_ESCALATIONS:
+                continue
+            if task.recoveries >= self.max_late_recoveries or not task.branch:
+                continue
+            if not self.delivered(task):
+                continue
+            head = self.branch_head(task.branch)
+            if not head or head in (task.rejected_head, task.recovered_head, task.recovery_blocked):
+                continue
+            heads[task.id] = head
+        return heads
+
+    def recover_late_deliveries(
+        self,
+        tasks: Sequence[Task],
+        heads: Mapping[str, str],
+        statuses: Mapping[str, ThreadStatus] | None = None,
+    ) -> list[str]:
+        """Recupera las entregas de `heads` (`VERIFYING`, o `REVIEW_OPUS` si es un Planner).
+
+        El hilo agotó su tiempo pero siguió trabajando y dejó commits válidos en su rama; esa
+        entrega nunca pasó por el merge_worker, así que se recupera tal cual **sin relanzar el
+        agente** y sin gastar intento. No se acepta mientras su hilo siga vivo (la rama todavía
+        puede moverse), ni un sha que el merge_worker ya rechazó (`rejected_head`), ni el mismo sha
+        dos veces, ni una entrega cuyo cierre pida ADR o deje una comprobación en `fail`.
+        """
+        statuses = statuses or {}
+        recovered: list[str] = []
+        for task in tasks:
+            head = heads.get(task.id)
+            if not head or task.state != "ESCALATED":
+                continue
+            if self.thread_live(task.thread_id, statuses.get(task.id)):
+                continue
+            kind = escalation_kind(task)
+            if kind not in RECOVERABLE_ESCALATIONS:
+                continue
+            # Se guarda el motivo antes de tocar `last_error`: el estado viejo solo lo lleva en su
+            # prefijo y `block_recovery` lo reescribe con el bloqueo.
+            task.escalation = kind
+            blockers = self.delivery_blockers(task, head)
+            if blockers:
+                self.block_recovery(task, head, "; ".join(blockers))
+                continue
+            if task.role == "planner" and not task.approved:
+                problems = self.planner_check(task)
+                if problems:
+                    self.block_recovery(task, head, "fragmento en rojo: " + problems[0])
+                    continue
+                state = "REVIEW_OPUS"
+            else:
+                state = "VERIFYING"
+            task.state = state
+            task.escalation = kind
+            task.pid = 0
+            task.feedback = ""
+            task.rebase_only = False
+            task.last_error = ""
+            task.recovery_blocked = ""
+            task.recovered_head = head
+            task.recoveries += 1
+            self.note(
+                task,
+                f"entrega tardía en `{task.branch}` ({head[:10]}): {state} sin relanzar el agente",
+            )
+            recovered.append(task.id)
         return recovered
 
     # -- agentes ------------------------------------------------------------------------------
@@ -1862,7 +2052,12 @@ class Scheduler:
         slot = task.pool_slot
         self.pool.quarantine(slot, task.thread_id, task.id, self.clock)
         task.pool_slot = ""
-        self.escalate(task, f"{error} (hilo {task.thread_id}; worktree {slot or task.worktree} en cuarentena)")
+        reason = "idle" if error.startswith("idle") else "timeout"
+        self.escalate(
+            task,
+            f"{error} (hilo {task.thread_id}; worktree {slot or task.worktree} en cuarentena)",
+            reason=reason,
+        )
 
     def finished(self, task: Task, status: ThreadStatus) -> None:
         if status.state == "failed" and rq.RATE_LIMIT_RE.search(status.error or ""):
@@ -2004,7 +2199,7 @@ class Scheduler:
             for name in (slot, reader):
                 if name:
                     self.pool.release(name)
-            self.escalate(task, f"no se pudo construir el prompt: {error}")
+            self.escalate(task, f"no se pudo construir el prompt: {error}", reason="launch")
             return False
         if reader:
             self.pool.release(reader)
@@ -2091,7 +2286,11 @@ class Scheduler:
                 task.pid = 0
             self.apply_merge(tasks, members, unit, result)
             if expansion_error and members:
-                self.escalate(members[0], f"Planner fusionado, pero la expansión a F1 falló: {expansion_error}")
+                self.escalate(
+                    members[0],
+                    f"Planner fusionado, pero la expansión a F1 falló: {expansion_error}",
+                    reason="merge",
+                )
             for task in expansion:
                 if tasks.get(task.id) is None:
                     tasks.add(task)
@@ -2123,7 +2322,7 @@ class Scheduler:
                 if task.id in result.failed:
                     task.attempts += 1
                     if task.attempts > self.max_retries:
-                        self.escalate(task, f"rebase imposible: {result.error}")
+                        self.escalate(task, f"rebase imposible: {result.error}", reason="rebase")
                         continue
                     task.state = "READY"
                     task.priority = 0
@@ -2137,12 +2336,16 @@ class Scheduler:
             for task in members:
                 rounds = sum(1 for other in tasks if other.id.startswith(f"{task.ticket}:fix"))
                 if rounds >= MAX_AUDIT_FIX_ROUNDS:
-                    self.escalate(task, f"el auditor sigue rechazando tras {rounds} corrección(es): {result.error}")
+                    self.escalate(
+                        task,
+                        f"el auditor sigue rechazando tras {rounds} corrección(es): {result.error}",
+                        reason="audit",
+                    )
                     continue
                 try:
                     raw, backlog = find_ticket(self.root, task.ticket)
                 except RuntimeError as error:
-                    self.escalate(task, str(error))
+                    self.escalate(task, str(error), reason="merge")
                     continue
                 n = rounds + 1
                 fix = Task(
@@ -2173,7 +2376,7 @@ class Scheduler:
                 self.fail(task, result.error or "cruce en rojo")
             return
         for task in members:
-            self.escalate(task, result.error or "merge escalado")
+            self.escalate(task, result.error or "merge escalado", reason="merge")
 
     def _merge_loop(self) -> None:
         while not self._stop.is_set():
@@ -2195,6 +2398,7 @@ class Scheduler:
         """
         now = self.clock()
         due = now - self.last_poll >= self.poll_every
+        late: dict[str, str] = {}
         with self.store.edit() as tasks:
             self.validate(tasks)
             if recover and due:
@@ -2202,6 +2406,12 @@ class Scheduler:
                 self.recover_orphans(tasks)
             self.unblock(tasks)
             threads = self.to_poll(tasks) if due else {}
+            if recover and due:
+                late = self.late_delivery_heads(tasks)
+                for task_id, _head in late.items():
+                    task = tasks.get(task_id)
+                    if task is not None and task.thread_id:
+                        threads[task_id] = task.thread_id
         statuses: dict[str, ThreadStatus] = {}
         if due:
             self.last_poll = now
@@ -2210,6 +2420,8 @@ class Scheduler:
         with self.store.edit() as tasks:
             if due:
                 self.poll(tasks, statuses)
+                if recover:
+                    self.recover_late_deliveries(tasks, late, statuses)
             self.launch_next(tasks)
             snapshot = [copy.deepcopy(task) for task in tasks]
         self.write_status(snapshot)
@@ -2559,6 +2771,11 @@ def cmd_tasks(args: argparse.Namespace) -> int:
                 task.last_error = ""
                 task.pid = 0
                 task.thread_id = ""
+                # Un reintento a mano es un arranque nuevo: no arrastra el motivo de la escalada ni
+                # el tope de recuperaciones (el sha ya recuperado sigue sin aceptarse dos veces).
+                task.escalation = ""
+                task.recovery_blocked = ""
+                task.recoveries = 0
                 task.note("reintento pedido a mano")
         print(f"{args.task_id}: {'aprobada' if action == 'approve' else 'en READY'}")
         return 0
@@ -2621,6 +2838,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             args.root, store, pool, runner=runner, merger=merger, max_workers=args.max_workers,
             base=args.base, stagger=args.stagger, task_timeout=args.task_timeout,
             idle_timeout=args.idle_timeout, max_retries=args.task_max_retries,
+            max_late_recoveries=args.task_max_late_recoveries,
             thinking_policy=args.thinking_policy, pool_mode=args.pool_mode,
             status_path=status_path_of(args), escalation_dir=args.root / ESCALATION_DIR,
             priorities=options["priorities"], targets=options["targets"],
@@ -2693,6 +2911,10 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     p_run.add_argument("--task-timeout", type=float, default=TASK_TIMEOUT_SEC, help=f"segundos por tarea ({TASK_TIMEOUT_SEC:g})")
     p_run.add_argument("--idle-timeout", type=float, default=IDLE_TIMEOUT_SEC, help=f"segundos sin actividad ({IDLE_TIMEOUT_SEC:g})")
     p_run.add_argument("--task-max-retries", type=int, default=MAX_RETRIES, help=f"fallos antes de ESCALATED ({MAX_RETRIES})")
+    p_run.add_argument(
+        "--task-max-late-recoveries", type=int, default=MAX_LATE_RECOVERIES,
+        help=f"entregas tardías tras timeout/idle recuperadas por tarea ({MAX_LATE_RECOVERIES})",
+    )
 
     p_status = actions.add_parser("status", help="resumen compacto (el mismo de wave2c_status.json)")
     common(p_status)
