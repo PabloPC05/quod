@@ -36,24 +36,24 @@
       "article": "163 quinquiesdecies.uno",
       "adr": null,
       "summary": "El derecho a la deducción del destinatario no acogido se modela aparte porque el sujeto es otro, con la misma regla de pago o 31 de diciembre."
+    },
+    {
+      "article": "163 quinquiesdecies.uno y 163 terdecies.tres.a)",
+      "adr": "032",
+      "summary": "El ramo del destinatario acogido devuelve la misma fecha y la misma cuota que el del no acogido: el art. 163 quinquiesdecies.uno delimita a quién se aplica y el acogido deduce por el art. 163 terdecies.tres.a), con palabras idénticas, de modo que `recipient_is_under_the_cash_basis_regime` identifica el precepto y no anula ninguna salida. Un tercer estado «no aplica» es un valor que la ley no tiene, así que el contrato congelado no cambia y el ticket no se recongela: sigue declarando la huella `c96acfa829f37b5f20a3eb4f82e2b5137eb6883df59817100f45acbcb2bf487d`."
     }
   ],
   "open_doubts": [],
   "checks_run": [
     {
-      "command": "catala typecheck -I src/core <catala-metadata de Iva_cash_basis_accrual> (fichero temporal fuera del repo)",
+      "command": "python3 - (SHA-256 de `tickets[].catala_metadata` de W4-IVR-09 contra el `catala_metadata_sha256` declarado y contra `planner_freeze`)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los nueve módulos unidos por una línea en blanco, en un módulo Ivr_scratch fuera del repo>",
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "comprobación de los rangos `ruta:ini-fin` de source_lines contra los ficheros fijados de sources/ y de los nombres de produces/consumes contra la catala-metadata congelada",
-      "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 3.63
     },
     {
       "command": "python3 scripts/check_repo.py",
@@ -63,7 +63,7 @@
     {
       "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 4.77
     }
   ]
 }
