@@ -9,13 +9,28 @@ Motor fiscal determinista para la legislación española escrito en **Catala 1.x
 3. **Cero módulos huérfanos:** todo archivo `.catala_en.md` en `src/` debe estar registrado en `clerk.toml` y cubierto en `docs/COVERAGE.md`.
 4. **Verificación en 4 capas:** tests unitarios de frontera en Catala (`clerk test`), *golden tests* con casillas intermedias de la AEAT (`tests/golden_aeat/`), *fuzzing* de conflictos e invariantes (`tests/fuzzing/`) y auditoría ciega independiente.
 
+## Refuerzo de verificación (14-12-2026)
+
+Catala es la única formalización ejecutable del proyecto. No se requiere Lean. Los seis pilotos de la
+tanda de auditoría (contratos ejecutables, trazabilidad, mutaciones, registro normativo, golden
+ejecutables y verificación simbólica) están **revisados e integrados, y ninguno validado**: la Wave
+Gate 3 sigue pendiente y sus cifras (32 aserciones ejecutadas de 8 casos, 44 casillas sin ejecutar)
+no acreditan exactitud fiscal. Estado, límites, comandos reproducibles y defectos abiertos en
+[`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md). El bloqueo de facturación de GitHub Actions
+no constituye un fallo de las pruebas: las puertas se ejecutan localmente con Nix, sin desactivar
+ningún check obligatorio, mientras siga así.
+
 ## Comandos rápidos
 
 ```bash
 python3 scripts/check_repo.py   # Comprobaciones estructurales (sin Catala)
-clerk typecheck && clerk test && clerk build
-pytest tests/
+python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py
+scripts/clerk_slot.sh clerk typecheck && scripts/clerk_slot.sh clerk test --backend ocaml
+pytest tests/                    # incluye los pilotos; los que necesitan Catala se saltan sin devShell
 ```
+
+Los pilotos de la tanda de auditoría tienen además sus propios comandos, con el estado esperado de
+cada uno, en [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md) §4.
 
 ## Entorno de desarrollo reproducible (Catala 1.3.2)
 
