@@ -256,8 +256,9 @@ desglosado y con el hueco marcado `fuera_de_alcance`, sin orden óptimo.
 
 El 2026-12-15, el Planner, en papel independiente y sobre el texto fijado de los arts. 10, 11 y 28 LIS,
 recongeló la spec de `W4-IS-07` en `docs/wave4_backlog/sociedades.json` con la huella
-`1edff446d12b9fb92dfbea169e4dbabb5c246ea039af8ae800a2838f0979a4be` y razonó la decisión en
-`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`. El diagnóstico, en corto:
+`e01b3ecfe4271bda1a4a6472c8da2c8eb5276daf0ac20d3d3a6c5d056bab8545` y razonó la decisión en
+`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`. La huella vigente incorpora la revisión r2 del
+mismo día (revisión GitHub `6350916191`). El diagnóstico, en corto:
 
 | Defecto | Por qué importaba |
 | :--- | :--- |
@@ -278,22 +279,36 @@ contables, las dos direcciones asimétricas de la excepción y la prueba de no t
 hecho del llamador. `LisTaxableBase` y el bloque de reversión **conservan** nombre y tipo: su lectura no
 tenía defecto.
 
+La revisión r2 (GitHub `6350916191`) corrigió cinco huecos del primer recongelado, sin cerrar ninguna
+duda jurídica: la renta a plazos entra en la base por su **delta fiscal-contable**
+(`tax_adjustment_amount` = renta fiscal del período − renta ya contabilizada en el período; con
+resultado contable de 400 en Y y 0 en Y+1 y renta fiscal de 200 + 200, los ajustes son −200 y +200); el
+calendario de vencimientos se **valida** con `deferred_price_input_status` y dejar de ser coherente
+bloquea el resultado en vez de esconderse tras el tope del 100 %; y la prueba de no tributación inferior
+distingue la prueba negativa de la **no disponible** (`LisLowerTaxationProof`). El importe del crédito
+del párrafo cuarto **no** se cablea a `pending_rent_not_integrated`, y la lectura del reparto sigue en
+O-2.
+
 Lo que **no** está resuelto, y este documento no disimula:
 
 1. **La implementación.** No hay módulo: el fichero de `src/` sigue siendo el esqueleto con la spec
    recongelada. Las entregas de #14 y #15 están anuladas por la spec y las dos PR siguen abiertas.
-2. **Tres cuestiones interpretativas abiertas**, que el ADR 038 §12 documenta y **no aprueba**: el
+2. **Cuatro cuestiones interpretativas abiertas**, que el ADR 038 §12 documenta y **no aprueba**: el
    alcance de la proporcionalidad sobre el componente financiero del aplazamiento (D-7 en el backlog),
-   la magnitud sobre la que se mide el «importe no integrado» del párrafo cuarto (D-8) y la forma y
-   irrevocabilidad de la opción por el devengo (D-9). Las tres **bloquean `validado_aeat`**, no el
-   modelado.
+   la magnitud sobre la que se mide el «importe no integrado» del párrafo cuarto (D-8), la forma y
+   irrevocabilidad de la opción por el devengo (D-9) y la renta que se entiende obtenida en un anticipo
+   **parcial** (O-4). Las cuatro **bloquean `validado_aeat`**, no el modelado. Ninguna se rebaja de
+   severidad para que una suite salga en verde, y **no se autoriza ninguna recomendación de escenario
+   que dependa de ellas** mientras falten la firma jurídica o la evidencia: el escenario se publica
+   desglosado y con el hueco marcado, sin orden óptimo.
 3. **Un ticket sucesor**, `W4-IS-09` (`Lis_accounting_policy_change`, art. 11.3.2.º), congelado y con
    `needs_adr: true`: escrito para que no se pierda, pero **no se lanza**. El alta en la cola es del
-   Integrador.
+   Integrador; la revisión r2 no lo desbloquea.
 4. **La prueba de no tributación inferior no se automatiza**, y es deliberado: comparar las cuotas de
    dos períodos exige la liquidación completa de los dos y el tipo del art. 29 con su DT 44.ª. Entra
    como hecho del llamador con evidencia, igual que la prueba de precio entre partes independientes del
-   art. 37.1.b) LIRPF en W1-08.
+   art. 37.1.b) LIRPF en W1-08, y con tres estados: `ProvenNoLowerTaxation`, `ProvenLowerTaxation` y
+   `ProofNotAvailable`. El desconocido no se confunde con la prueba negativa y no autoriza la excepción.
 
 El plan de migración de las dos entregas y los encargos separados del Coder nuevo y del Oracle ciego
 nuevo están en `docs/reports/W4-IS-07_recongelado_migracion.md`.
@@ -306,10 +321,10 @@ nuevo están en `docs/reports/W4-IS-07_recongelado_migracion.md`.
 W4-IS-01 (arts. 12-13) ──┐         │
 W4-IS-02 (art. 14)     ──┤         │
 W4-IS-03 (art. 15)     ──┼──► W4-IS-07 (arts. 10 y 11) ──► base imponible del IS
-W4-IS-05 (art. 26)     ──┤            │
-W4-IS-06 (art. 29)     ──┘            │
+W4-IS-04 (arts. 16-18) ──┤            │
+W4-IS-05 (art. 26)     ──┘            │
                                       ▼
-W4-IS-04 (arts. 16-18) ──► límites y valor de mercado ──► cuota del IS
+W4-IS-06 (art. 29) ──► tipo de gravamen ──► cuota del IS
                                       │
                                       ▼
 W5-ISD-01 ─► W5-ISD-02 ─► W5-ISD-03 ─► W5-ISD-04 ─► W5-ISD-05 ─► W5-ISD-GA-05 ─► W5-ISD-GA-06
@@ -323,11 +338,13 @@ Consecuencias prácticas:
 
 - **W4-IS-07 es el cuello de botella del caso, y el bloqueo ha cambiado de naturaleza.** Sin él no
   hay base imponible ni imputación temporal en la sociedad, así que ni el ahorro marginal ni el pago
-  diferido son calculables. Sus dependencias (IS-01, IS-02, IS-03, IS-05) están implementadas y **las
-  cuatro cuentan**: el backlog fija `depends_on: ["W4-IS-01", "W4-IS-02", "W4-IS-03", "W4-IS-05"]` y no
-  hay ninguna lectura en la que IS-07 sea independiente de IS-01. Hasta el 2026-12-15 lo que bloqueaba
-  era el **contrato congelado**; desde el recongelado de ese día lo que falta es la **implementación y
-  un Oracle ciego nuevos** (§5.6.1).
+  diferido son calculables. Sus dependencias (IS-01, IS-02, IS-03, IS-04 y IS-05) están implementadas y
+  **las cinco cuentan**: el backlog fija
+  `depends_on: ["W4-IS-01", "W4-IS-02", "W4-IS-03", "W4-IS-04", "W4-IS-05"]` y no hay ninguna lectura en
+  la que IS-07 sea independiente de IS-04: sus arts. 16 a 18 producen correcciones que entran en
+  `tax_adjustments` y su diferencia de valoración no se mezcla con el delta de imputación (§4 bis del
+  ADR 038). Hasta el 2026-12-15 lo que bloqueaba era el **contrato congelado**; desde el recongelado de
+  ese día lo que falta es la **implementación y un Oracle ciego nuevos** (§5.6.1).
 - **W5-ISD-04 está fusionado**, no escalado: el recongelado de ADR 031 ya está en `main` con el
   parentesco del art. 20.6 como entrada y las dos entregas cruzadas en verde. Su estado sigue en
   `pendiente` porque el último veredicto de auditor es un rechazo anterior al ADR y exige una pasada
@@ -413,10 +430,10 @@ bloqueo:
 
 | Causa | Tarea | Qué la desbloquea |
 | :--- | :--- | :--- |
-| ~~Contrato de `LisDeferredPriceOperation` sin base de renta ni importes por período~~ | `W4-IS-07:planner` | **Resuelta el 2026-12-15**: ADR 038 y spec recongelada (huella `1edff446…`) |
+| ~~Contrato de `LisDeferredPriceOperation` sin base de renta ni importes por período~~ | `W4-IS-07:planner` | **Resuelta el 2026-12-15**: ADR 038 y spec recongelada (huella `e01b3ecf…`, revisión r2 incluida) |
 | ~~Art. 11.3.1.º, párrafo segundo, sin entradas de período contable, reservas ni juicio de tributación inferior~~ | `W4-IS-07:planner` | **Resuelta el 2026-12-15** en la misma spec; el art. 11.3.2.º pasa al sucesor `W4-IS-09` |
 | Implementación y Oracle ciego sobre la spec nueva, porque las entregas anteriores están anuladas | `W4-IS-07:coder/oracle` | Encargo nuevo desde `docs/reports/W4-IS-07_recongelado_migracion.md`; cruce con `scripts/cross_check_wave2.py` |
-| Tres cuestiones interpretativas abiertas (componente financiero, importe no integrado del deterioro y forma de la opción por el devengo) | `W4-IS-07:revisor` | Firma de un revisor jurídico; bloquean `validado_aeat`, no el modelado (ADR 038 §12) |
+| Cuatro cuestiones interpretativas abiertas (componente financiero, importe no integrado del deterioro, forma de la opción por el devengo y anticipo parcial); las dos primeras con severidad `alta` | `W4-IS-07:revisor` | Firma de un revisor jurídico y, para el anticipo parcial, la fuente o la decisión sobre el reparto; bloquean `validado_aeat` y toda recomendación de escenario afectada, no el modelado (ADR 038 §12). Con las severidades originales, `collect_reports --strict` y `check_repo` quedan en rojo: el ticket no se puede cerrar |
 | Auditoría de W4-IS-01 firmada por el mismo agente que corrigió el módulo | `W4-IS-01:auditor` | Pasada nueva de un auditor que no haya escrito ni corregido el módulo |
 | `tests/fuzzing/` sin shard ni invariantes para `isd_2026` | `W5-ISD-04:fuzz` | Escribir el shard; sin él no hay Wave Gate 3 para ISD |
 
@@ -429,8 +446,9 @@ bloqueo:
 - No decide las dudas jurídicas abiertas (art. 13.1.a) del ISD y parentesco del art. 20.6): esas van a
   ADR firmado, no a una nota de este documento. Las del art. 11.4 LIS están **documentadas y no
   aprobadas** en el ADR 038 §12 (componente financiero del aplazamiento, magnitud del «importe no
-  integrado» del deterioro y forma de la opción por el devengo): el ADR fija la lectura que se
-  implementa, deja escrita la alternativa y su efecto, y no la cierra por silencio. Las tres bloquean
+  integrado» del deterioro, forma de la opción por el devengo y renta del anticipo parcial): el ADR fija
+  la lectura que se implementa, deja escrita la alternativa y su efecto, y no la cierra por silencio.
+  Las cuatro bloquean
   `validado_aeat`.
 - No afirma que el motor esté listo para este caso: `W4-IS-07` no tiene módulo, su spec está
   recongelada y sin implementar, y el ISD sigue sin Wave Gate 3. Mientras tanto, Sociedades e ISD solo

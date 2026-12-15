@@ -300,14 +300,16 @@ Estatuto, por perceptor: su `scope` es `LisSeverancePaymentDeduction`, que ya pu
 ## W4-IS-07 — `Lis_taxable_base` (arts. 10 y 11)
 
 Spec recongelada el 2026-12-15 por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` (huella
-`1edff446d12b9fb92dfbea169e4dbabb5c246ea039af8ae800a2838f0979a4be`). Cambian de nombre o de tipo los
-términos de la congelación anterior que confundían cobros con renta: `collected_instalments`
-(`list of money`) pasa a `instalments` (`list of LisDeferredInstalment` con vencimiento), la renta
-entra por `operation_rent` separada de `total_consideration`, el acumulado se sustituye por
-`rent_imputable_through_period_end` / `…_through_previous_period_end` y el pago aplazado deja de
-llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expense`,
-`imputable_reversal_income`, `reversal_amount`, `reversal_of_non_deductible_expense` y todo
-`LisTaxableBase` conservan nombre y tipo.
+`e01b3ecfe4271bda1a4a6472c8da2c8eb5276daf0ac20d3d3a6c5d056bab8545`, revisión r2 del mismo día sobre la
+revisión GitHub `6350916191`). Cambian de nombre o de tipo los términos de la congelación anterior que
+confundían cobros con renta: `collected_instalments` (`list of money`) pasa a `instalments`
+(`list of LisDeferredInstalment` con vencimiento), la renta entra por `operation_rent` separada de
+`total_consideration`, el acumulado se sustituye por `rent_imputable_through_period_end` /
+`…_through_previous_period_end` y el pago aplazado deja de llamarse `accrual_date` para llamarse
+`operation_accrual_date`. La revisión r2 añade el delta fiscal-contable (`tax_adjustment_amount`), el
+estado de las entradas (`LisDeferredPriceInputStatus`) y la prueba de no tributación inferior con su
+estado desconocido (`LisLowerTaxationProof`). `deductible_expense`, `imputable_reversal_income`,
+`reversal_amount`, `reversal_of_non_deductible_expense` y todo `LisTaxableBase` conservan nombre y tipo.
 
 | Término BOE | Identificador Catala | Tipo | Artículo |
 | :--- | :--- | :--- | :--- |
@@ -316,6 +318,8 @@ llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expe
 | Concepto y determinación de la base imponible | `LisTaxableBase` | `scope` | Art. 10.1 y 10.3 |
 | Resultado contable del ejercicio | `accounting_result` | `money` | Art. 10.3 |
 | Correcciones al resultado contable | `tax_adjustments` | `list of LisTaxAdjustment` | Art. 10.3 |
+| Renta de la operación ya contabilizada en el resultado del período | `accounting_rent_in_period` | `money` | Art. 10.3 |
+| Ajuste fiscal-contable de la renta a plazos (renta fiscal − contabilizada) | `tax_adjustment_amount` | `money` | Art. 10.1 y 10.3 |
 | Compensación de bases imponibles negativas aplicada | `prior_period_loss_offset` | `money` | Art. 10.1; art. 26.1 |
 | Renta del período antes de la compensación | `income_before_loss_offset` | `money` | Art. 10.1 |
 | Pago sucesivo o único de una operación a plazos | `LisDeferredInstalment` | `structure` | Art. 11.4, párrafo segundo |
@@ -332,6 +336,8 @@ llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expe
 | Cierre del período impositivo anterior | `previous_period_end_date` | `date` | Arts. 27 y 28 |
 | La entidad aplica el criterio del devengo | `entity_applies_accrual_criterion` | `boolean` | Art. 11.4, párrafo primero |
 | Fecha del endoso, descuento o cobro anticipado | `early_realisation_date` | `optional of date` | Art. 11.4, párrafo tercero |
+| El suceso alcanza a todos los importes aplazados | `early_realisation_covers_all_deferred_amounts` | `boolean` | Art. 11.4, párrafo tercero; ADR 038 §12 O-4 |
+| La opción por el devengo rige en todos los períodos de la operación | `entity_accrual_election_stable_across_periods` | `boolean` | Art. 11.4, párrafo primero |
 | El período entre devengo y vencimiento supera el año | `deferred_price_period_exceeds_one_year` | `boolean` | Art. 11.4, párrafo segundo |
 | Cobros exigibles hasta el cierre del período | `due_instalments_through_period_end` | `money` | Art. 11.4, párrafo primero |
 | Cobros exigibles hasta el cierre del período anterior | `due_instalments_through_previous_period_end` | `money` | Art. 11.4, párrafo primero |
@@ -343,6 +349,8 @@ llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expe
 | Procedencia del criterio de cobro | `deferral_applies` | `boolean` | Art. 11.4 |
 | Renta imputable al período | `imputable_income` | `money` | Art. 11.4 |
 | Renta pendiente de integración en la base imponible | `pending_rent_not_integrated` | `money` | Art. 11.4, párrafos primero y cuarto |
+| Coherencia de las entradas de la operación a plazos | `LisDeferredPriceInputStatus` | `enumeration` (`DeferredPriceInputsCoherent`, `DeferredPriceInputsIncoherent`, `PartialEarlyRealisationNotDeterminable`) | Art. 11.4; ADR 038 §10.8 |
+| Estado de las entradas de la operación que se calcula | `deferred_price_input_status` | `LisDeferredPriceInputStatus` | Art. 11.4; ADR 038 §10.8 |
 | Deterioro de créditos de operaciones a plazos | `LisDeferredInstalmentCreditImpairment` | `scope` | Art. 11.4, párrafo cuarto |
 | Importe del deterioro de los créditos aplazados | `impairment_loss_amount` | `money` | Art. 11.4, párrafo cuarto |
 | Importe total del crédito por los cobros aplazados | `total_receivable_amount` | `money` | Art. 11.4, párrafo cuarto |
@@ -360,7 +368,11 @@ llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expe
 | Elemento amortizable libremente o de forma acelerada | `freely_or_accelerated_depreciable_asset` | `boolean` | Art. 11.3.1.º, párrafo primero |
 | Fecha de devengo del ítem | `accrual_date` | `date` | Art. 11.1; art. 11.3.1.º, párrafo segundo |
 | Fecha del registro contable del ítem | `accounting_record_date` | `date` | Art. 11.3.1.º, párrafo segundo |
-| La imputación contable no produce tributación inferior | `no_lower_taxation_than_under_preceding_apartados` | `boolean` | Art. 11.3.1.º, párrafo segundo, in fine |
+| La imputación contable no produce tributación inferior | `no_lower_taxation_than_under_preceding_apartados` | `LisLowerTaxationProof` | Art. 11.3.1.º, párrafo segundo, in fine |
+| Resultado de la prueba de no tributación inferior | `LisLowerTaxationProof` | `enumeration` (`ProvenNoLowerTaxation`, `ProvenLowerTaxation`, `ProofNotAvailable`) | Art. 11.3.1.º, párrafo segundo, in fine |
+| Cierres de las liquidaciones comparadas en la prueba | `no_lower_taxation_evidence_periods` | `list of date` | Art. 11.3.1.º, párrafo segundo, in fine |
+| Por qué la excepción del registro contable se aplica o no | `LisAccountingRecordExceptionStatus` | `enumeration` (`AccountingRecordExceptionNotApplicable`, `AccountingRecordExceptionApplied`, `AccountingRecordExceptionRejectedLowerTaxation`, `AccountingRecordExceptionRejectedProofNotAvailable`) | Art. 11.3.1.º, párrafo segundo |
+| Estado de la excepción del registro contable | `accounting_record_exception_status` | `LisAccountingRecordExceptionStatus` | Art. 11.3.1.º, párrafo segundo |
 | Importe de la reversión | `reversal_amount` | `money` | Art. 11.5 y 11.6 |
 | Reversión de un gasto no deducible | `reversal_of_non_deductible_expense` | `boolean` | Art. 11.5 |
 | Gasto deducible del período | `deductible_expense` | `money` | Art. 11.3.1.º |
@@ -370,7 +382,12 @@ llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expe
 Internos: `accounting_record_is_effective`, `expense_recording_requirement_not_met`,
 `accrual_within_period`, `accounting_record_within_period`,
 `accounting_record_later_than_accrual`, `accounting_record_earlier_than_accrual`,
-`exception_applies_to_accounting_record_period`, `imputation_period_is_accounting_record_period`.
+`no_lower_taxation_proof_is_complete`, `exception_applies_to_accounting_record_period`,
+`imputation_period_is_accounting_record_period`, `period_closes_are_ordered`,
+`instalments_are_ordered_and_not_before_operation_accrual`,
+`last_instalment_matches_maximum_due_date`, `instalments_sum_matches_total_consideration`,
+`amounts_are_not_negative`, `early_realisation_not_before_operation_accrual` y
+`deferred_price_inputs_are_coherent`.
 
 `accrual_date` y `period_end_date` reutilizan los términos de `Fiscal_types.TaxPeriod` («fecha de
 devengo» y «fin del período impositivo»); aquí el primero es la fecha de devengo **del ítem**, no la

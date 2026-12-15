@@ -374,11 +374,14 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
 `W4-IS-07` está **recongelado** el 2026-12-15 por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`
-(huella `1edff446d12b9fb92dfbea169e4dbabb5c246ea039af8ae800a2838f0979a4be`): el contrato anterior
-publicaba cobros con el nombre de renta y en forma acumulada, y las entregas de las PR #14 y #15 quedan
-anuladas por esa spec. `W4-IS-09` (art. 11.3.2.º) es el ticket sucesor: spec congelada, todavía sin
-fichero en `src/` ni entrada en `clerk.toml`, y con `needs_adr: true`, así que no se lanza hasta que el
-Integrador lo dé de alta.
+(huella `e01b3ecfe4271bda1a4a6472c8da2c8eb5276daf0ac20d3d3a6c5d056bab8545`, revisión r2 sobre la revisión
+GitHub `6350916191`): el contrato anterior publicaba cobros con el nombre de renta y en forma acumulada,
+y la revisión r2 añade el delta fiscal-contable (`tax_adjustment_amount`), el estado de las entradas
+(`deferred_price_input_status`) y la prueba de no tributación inferior con estado desconocido
+(`LisLowerTaxationProof`). Las entregas de las PR #14 y #15 quedan anuladas por esa spec y sus dos PR
+siguen abiertas como evidencia. `W4-IS-09` (art. 11.3.2.º) es el ticket sucesor: spec congelada, todavía
+sin fichero en `src/` ni entrada en `clerk.toml`, y con `needs_adr: true`, así que **sigue bloqueado** y
+no se lanza hasta que el Integrador lo dé de alta.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |

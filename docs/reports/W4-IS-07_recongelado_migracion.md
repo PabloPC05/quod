@@ -5,7 +5,8 @@ documento es el puente entre lo entregado y lo que hay que volver a hacer. No im
 fusiona nada y no marca ningún ticket como validado.
 
 - Spec vigente: `docs/wave4_backlog/sociedades.json`, ticket `W4-IS-07`, huella
-  `1edff446d12b9fb92dfbea169e4dbabb5c246ea039af8ae800a2838f0979a4be`.
+  `e01b3ecfe4271bda1a4a6472c8da2c8eb5276daf0ac20d3d3a6c5d056bab8545` (revisión r2 del 2026-12-15 sobre
+  la revisión GitHub `6350916191`).
 - Razón y decisiones: `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`.
 - Entregas afectadas: PR #14 (Coder, borrador) y PR #15 (Oracle, borrador). **Siguen abiertas.**
 
@@ -35,9 +36,9 @@ recongelado sin rastro en el historial.
 | :--- | :--- | :--- |
 | `LisTaxableBase` (`accounting_result`, `tax_adjustments`, `prior_period_loss_offset`, `taxable_base`) | **Sin cambios**: mismos nombres y tipos | Sus casos se conservan tal cual, incluidos los de base negativa y el de signo |
 | Bloque de reversión (`reversal_amount`, `reversal_of_non_deductible_expense`, `imputable_reversal_income`) | **Sin cambios** | Sus casos se conservan |
-| `LisDeferredPriceOperation` | Cambia todo el cuerpo: entran `operation_rent`, `instalments`, las dos fechas de cierre y `early_realisation_date`; salen `imputable_income` redefinido, `imputation_criterion` y `pending_rent_not_integrated` | Casos **nuevos**, calculados desde el BOE |
+| `LisDeferredPriceOperation` | Cambia todo el cuerpo: entran `operation_rent`, `instalments`, las dos fechas de cierre, `early_realisation_date`, `accounting_rent_in_period`, el hecho del anticipo total y la estabilidad de la opción; salen `imputable_income` redefinido, `imputation_criterion`, `pending_rent_not_integrated`, `tax_adjustment_amount` y `deferred_price_input_status` | Casos **nuevos**, calculados desde el BOE, con el delta fiscal-contable y la entrada incoherente |
 | `LisDeferredInstalmentCreditImpairment` | `income_not_yet_integrated` pasa a `receivable_not_yet_integrated_amount` y aparece `total_receivable_amount` | Casos **nuevos** con reparto proporcional |
-| `LisAccountingImputation` | El booleano de registro pasa a la enumeración `LisAccountingRecord`; entran las fechas, los cierres de período y la prueba de no tributación inferior; salen `integrable_income` y `imputation_outcome` | Casos **nuevos** del ordinal 2.º |
+| `LisAccountingImputation` | El booleano de registro pasa a la enumeración `LisAccountingRecord`; entran las fechas, los cierres de período, la prueba de no tributación inferior con tres estados y los cierres comparados; salen `integrable_income`, `imputation_outcome` y `accounting_record_exception_status` | Casos **nuevos** del ordinal 2.º, con `ProofNotAvailable` |
 
 Regla de migración, en una frase: **se reutiliza lo que el ADR 038 no enmienda y se recalcula lo que
 sí**, y lo recalculado se recalcula a mano desde el texto fijado, no desde la entrega anterior.
@@ -49,11 +50,22 @@ pruebas:
 
 | Comprobación | Resultado |
 | :--- | :--- |
-| `python3 scripts/check_repo.py` | ok |
-| `python3 scripts/check_contracts.py` | ok (106 `mismatch`, 716 `pending` y 28 avisos de fragmentos sin fusionar, todos registrados) |
-| `python3 scripts/collect_reports.py --strict` | ok |
-| `clerk typecheck` (global, con `scripts/clerk_slot.sh`) | ok |
+| `python3 scripts/check_repo.py` | **fail** por las dos dudas de severidad alta de `W4-IS-07` (O-1 y O-2); el resto de la estructura, el texto legal, las fronteras y el índice de símbolos, en orden (50 avisos) |
+| `python3 scripts/check_contracts.py` | ok (105 `mismatch`, 721 `pending` y 28 avisos de fragmentos sin fusionar, todos registrados; el `mismatch` del deterioro desaparece y entran cinco `pending` nuevos) |
+| `python3 scripts/collect_reports.py --strict` | **fail** con 2 errores y 0 avisos: las dudas de severidad alta O-1 (componente financiero) y O-2 (magnitud del importe no integrado) de `W4-IS-07:planner` |
+| `python3 scripts/generate_symbol_index.py --check` | ok |
+| `clerk typecheck` (global, con `scripts/clerk_slot.sh`) | ok («Typechecking successful!») |
 | `clerk test --backend ocaml lis_2026` | 619/619 en verde |
+| `python3 scripts/check_legal_text.py` | ok (9233 párrafos, 28 avisos; ninguno nuevo) |
+
+El rojo de las dos primeras filas es **deliberado**: el cierre del Planner de la ronda anterior había
+anotado O-1 y O-2 con severidad `media` aunque el fragmento las registra `alta` (D-7 y D-8) y las dos
+pueden cambiar un resultado. Este cambio no rebaja ninguna severidad para dejar la puerta en verde, así
+que `collect_reports --strict` —y `check_repo`, que lo ejecuta— siguen señalando que el ticket no se
+puede cerrar hasta que haya firma jurídica. La spec y el modelado no dependen de esa firma; el cierre,
+sí. El cierre JSON no declara esas dos comprobaciones con estado `fail` porque el esquema prohíbe un
+cierre con checks en rojo y el error sería redundante con las dos dudas que ya constan; el código de
+salida real de cada comando queda en esta tabla y en el cuerpo de la PR.
 
 Motivo: ningún módulo de `src/` consume las salidas de `W4-IS-07`, el esqueleto del módulo se ha
 actualizado a la spec nueva y los tests de `lis_2026` son los de los otros siete tickets. Si en el
@@ -67,7 +79,7 @@ Se lanza sobre la spec recongelada, sin ver el trabajo de #14 (esa rama está an
 casos del Oracle nuevo.
 
 1. **Pega la `catala-metadata` completa y sin cambios** desde `docs/wave4_backlog/sociedades.json`
-   (huella `1edff446…`). Prohibido renombrar campos, reordenar salidas o añadir entradas que la spec no
+   (huella `e01b3ecf…`). Prohibido renombrar campos, reordenar salidas o añadir entradas que la spec no
    tenga. Si el tipo no compila, se escala: no se toca la spec.
 2. **Separación renta / contraprestación (ADR 038 §1).** `total_consideration` es el denominador y
    `operation_rent` lo que se imputa. Si en algún punto aparece `total_consideration * algo` como
@@ -113,6 +125,24 @@ casos del Oracle nuevo.
     `python3 scripts/check_repo.py` en verde. Códigos de salida y comandos exactos, sin «en verde»
     declarado a mano.
 
+## 4 bis. Delta fiscal-contable, validación y prueba (revisión r2)
+
+Tres reglas más que el Coder no puede saltarse y que el primer encargo no cubría:
+
+1. **El ajuste es el delta, no la renta.** `tax_adjustment_amount = imputable_income −
+   accounting_rent_in_period`. Prohibido pasar `imputable_income` como corrección al resultado contable:
+   duplica la renta. Caso de referencia: resultado contable 400 en Y y 0 en Y+1, renta fiscal 200 + 200 →
+   ajustes −200 y +200, base imponible 200 en cada período y suma de ajustes de la serie igual a cero.
+2. **La entrada incoherente no da cifra.** `deferred_price_input_status` distingue
+   `DeferredPriceInputsCoherent`, `DeferredPriceInputsIncoherent` y
+   `PartialEarlyRealisationNotDeterminable`. El tope del 100 % no es una licencia: con un estado distinto
+   del primero no se publica renta ni ajuste. Las variantes incoherentes que hay que probar son las de
+   §13.5 del ADR 038.
+3. **La prueba tiene tres estados.** `LisLowerTaxationProof` con `ProvenNoLowerTaxation`,
+   `ProvenLowerTaxation` y `ProofNotAvailable`; la evidencia va en `no_lower_taxation_evidence_periods`
+   (al menos dos cierres) y el motivo del rechazo se publica en `accounting_record_exception_status`.
+   `ProofNotAvailable` no es la prueba negativa y no aplica la excepción.
+
 ## 5. Encargo del Oracle nuevo (ciego)
 
 Se le entrega **solo**: la `catala-metadata` congelada, el texto fijado de los arts. 10, 11 y 28 de la
@@ -127,25 +157,34 @@ Cálculo a mano desde el BOE, con esta matriz mínima:
 1. **Coste distinto de cero.** Operación de contraprestación conocida con renta menor que la
    contraprestación, dos vencimientos; el resultado tiene que ser la parte proporcional de la **renta**,
    no de los cobros. Es el caso que el contrato viejo no podía acertar.
-2. **Varios períodos.** La misma operación en tres cierres consecutivos: la suma de las tres rentas
+2. **Delta fiscal-contable.** La misma operación con el resultado contable ya cargado de la renta:
+   comprobar el ajuste negativo del primer período y el positivo del segundo, y que la suma de la serie
+   sea cero. Se calcula a mano, sin ver el módulo del Coder.
+3. **Entrada incoherente.** Una lista que no suma la contraprestación y otra con un vencimiento anterior
+   al devengo: el estado tiene que ser `DeferredPriceInputsIncoherent` y no se acepta ninguna cifra.
+4. **Anticipo parcial.** Un suceso que no alcanza a todos los importes aplazados:
+   `PartialEarlyRealisationNotDeterminable`, sin renta publicable (ADR 038 §12 O-4).
+5. **Varios períodos.** La misma operación en tres cierres consecutivos: la suma de las tres rentas
    imputadas iguala la renta total al céntimo y el importe aparece en un solo período por ítem.
-3. **Frontera del año.** `devengo + 1 año` exacto (no es operación a plazos: el precepto exige
+6. **Frontera del año.** `devengo + 1 año` exacto (no es operación a plazos: el precepto exige
    «superior al año»), un día más (lo es) y un día menos.
-4. **Opción por el devengo.** La misma operación con y sin la opción, para que el cambio se vea en
+7. **Opción por el devengo.** La misma operación con y sin la opción, para que el cambio se vea en
    `imputation_criterion` y en el importe.
-5. **Endoso, descuento o cobro anticipado.** Un suceso en el segundo período imputa toda la renta
+8. **Endoso, descuento o cobro anticipado total.** Un suceso en el segundo período imputa toda la renta
    pendiente allí y deja el tercero en cero; el importe del suceso no cambia el resultado.
-6. **Divisores en cero.** `total_consideration = $0.00` y `total_receivable_amount = $0.00`.
-7. **Renta negativa.** Pérdida imputada con signo, sin suelo.
-8. **Ordinal 2.º del art. 11.3.1.º**, seis casos: gasto devengado en un período y contabilizado en el
-   siguiente con la prueba superada (se imputa en el del registro); el mismo con la prueba no superada
-   (se imputa en el del devengo); ingreso contabilizado antes de su devengo (excepción); gasto
-   contabilizado antes (regla general); ingreso contabilizado después (regla general); gasto no
-   registrado (no deducible) y la excepción del elemento amortizable libremente.
-9. **Reservas.** Registro en reservas con respaldo legal o reglamentario y sin él.
-10. **Cierres de período.** Ítem devengado exactamente el último día del período, el último del
+9. **Divisores en cero.** `total_consideration = $0.00` y `total_receivable_amount = $0.00`.
+10. **Renta negativa.** Pérdida imputada con signo, sin suelo.
+11. **Ordinal 2.º del art. 11.3.1.º**, ocho casos: gasto devengado en un período y contabilizado en el
+    siguiente con la prueba superada (se imputa en el del registro); el mismo con la prueba negativa (se
+    imputa en el del devengo y `accounting_record_exception_status` lo dice); el mismo con
+    `ProofNotAvailable` (regla general y motivo propio, no confundido con el anterior); ingreso
+    contabilizado antes de su devengo (excepción); gasto contabilizado antes (regla general); ingreso
+    contabilizado después (regla general); gasto no registrado (no deducible) y la excepción del elemento
+    amortizable libremente.
+12. **Reservas.** Registro en reservas con respaldo legal o reglamentario y sin él.
+13. **Cierres de período.** Ítem devengado exactamente el último día del período, el último del
     anterior y el primero del período.
-11. **Deterioro.** Crédito del que una parte está integrada y deterioro que no coincide con el importe
+14. **Deterioro.** Crédito del que una parte está integrada y deterioro que no coincide con el importe
     pendiente: el reparto proporcional da una deducción que la resta simple no da.
 
 Las fronteras de `$0` se prueban en `$0` y `$0.01`; las demás, en los cuatro puntos. Cada caso lleva su
@@ -159,8 +198,15 @@ cita del texto fijado con la línea de `sources/lis_27_2014/2026/BOE-A-2014-1232
    `clerk test` de los tres backends y borra el worktree. No abre el código del Coder al Oracle.
 2. Cualquier discrepancia se escala con el cierre JSON. **No se ajusta ningún caso.**
 3. La auditoría es de un agente que no haya escrito ni corregido el módulo, y revisa en el diff los
-   cuatro puntos del ADR 038 §14: renta no derivada de cobros, ningún acumulado publicado como importe
-   del período, art. 28 fuera de la imputación y las tres dudas de §12 no cerradas por la puerta de
-   atrás.
+   puntos del ADR 038 §14: renta no derivada de cobros, ajuste igual al delta y no a la renta fiscal,
+   ningún acumulado publicado como importe del período, art. 28 fuera de la imputación, el tope del
+   100 % sin usarse para publicar una entrada incoherente y las cuatro dudas de §12 no cerradas por la
+   puerta de atrás (`ProofNotAvailable` convertido en prueba negativa, crédito cableado a
+   `pending_rent_not_integrated` o anticipo parcial resuelto por conveniencia).
 4. `W4-IS-07` sigue en `pendiente`: este recongelado no cambia el estado de ningún módulo y la Wave
    Gate 3 (≥ 15 golden, fuzzing y diferencial) sigue sin cumplir.
+5. La revisión r2 no cierra ninguna duda de §12 y no rebaja ninguna severidad: O-1 y O-2 quedan en
+   `alta` (como las registraba el fragmento en D-7 y D-8), O-3 en `media` y O-4 en `media`. Por eso
+   `python3 scripts/collect_reports.py --strict` y `check_repo.py` **fallan a propósito** con dos dudas
+   de severidad alta de este ticket: es la señal de que el cierre no está autorizado, no un defecto de
+   la spec. `W4-IS-09` sigue bloqueado con `needs_adr: true` y sin lanzar.

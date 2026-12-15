@@ -19,6 +19,16 @@
       "summary": "La renta de la operación (`operation_rent`) y la contraprestación (`total_consideration`) entran separadas: la proporción se forma con los cobros exigibles sobre la contraprestación y se aplica a la renta. El contrato anterior se cancelaba algebraicamente y devolvía la suma de cobros."
     },
     {
+      "article": "10.1 y 10.3",
+      "adr": "038",
+      "summary": "La renta a plazos entra en la base por su delta fiscal-contable: `tax_adjustment_amount` = renta fiscal del período (`imputable_income`) − renta ya contabilizada en el período (`accounting_rent_in_period`). Con resultado contable de 400 en Y y 0 en Y+1 y renta fiscal de 200 y 200, los ajustes son −200 y +200, no +200 y +200. La diferencia de valoración de los arts. 16 a 18 se ajusta aparte y W4-IS-04 entra en `depends_on` (ADR 038 §4 bis)."
+    },
+    {
+      "article": "11.4, párrafo segundo",
+      "adr": "038",
+      "summary": "El calendario de vencimientos es entrada validada: `deferred_price_input_status` publica cierres ordenados, vencimientos ordenados y no anteriores al devengo, último plazo igual al máximo, suma de importes igual a la contraprestación y ausencia de negativos. El tope del 100 % es una guarda aritmética y no legitima una entrada incoherente (ADR 038 §10.6 a §10.8)."
+    },
+    {
       "article": "11.4",
       "adr": "038",
       "summary": "Se publica la renta del período como diferencia de dos acumulados sobre los vencimientos, de modo que los períodos no se solapan, la suma telescopa a la renta total y el importe pendiente queda disponible para el párrafo cuarto."
@@ -36,7 +46,17 @@
     {
       "article": "11.4, párrafo tercero",
       "adr": "038",
+      "summary": "El endoso, descuento o cobro anticipado total imputa toda la renta pendiente; si no alcanza a todos los importes aplazados, el estado es `PartialEarlyRealisationNotDeterminable` y no hay cifra publicable, porque el texto fijado no resuelve el reparto del anticipo parcial (ADR 038 §6 y §12 O-4)."
+    },
+    {
+      "article": "11.4, párrafo tercero",
+      "adr": "038",
       "summary": "El endoso, descuento o cobro anticipado imputa toda la renta pendiente en ese momento, no la parte proporcional al importe anticipado; por eso entra la fecha y no el importe."
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "adr": "038",
+      "summary": "La prueba de no tributación inferior entra como `LisLowerTaxationProof` con `ProvenNoLowerTaxation`, `ProvenLowerTaxation` y `ProofNotAvailable`, más `no_lower_taxation_evidence_periods` (al menos dos cierres). `accounting_record_exception_status` distingue el rechazo por prueba negativa del rechazo por prueba no disponible (ADR 038 §8.c)."
     },
     {
       "article": "11.4, párrafo cuarto",
@@ -57,53 +77,49 @@
       "article": "10.1 y 10.3",
       "adr": null,
       "summary": "`LisTaxableBase` conserva el contrato de la congelación anterior sin cambios: el resultado contable se corrige con la lista `LisTaxAdjustment` con signo y se resta la compensación que publica `LisLossOffset`."
-    },
-    {
-      "article": "11.5 y 11.6",
-      "adr": null,
-      "summary": "El bloque de reversión conserva nombre y tipo de la congelación anterior: no integración de la reversión de gastos no deducibles y devengo de la reversión de deterioros deducibles."
     }
   ],
   "open_doubts": [
     {
       "article": "LIS 11.4, párrafo primero",
-      "summary": "Alcance de «las rentas» sobre el componente financiero del precio aplazado: se implementa que la proporcionalidad alcanza solo al precio de la transmisión y que el componente financiero sigue el art. 11.1; la lectura alternativa cambia un resultado. Queda sin aprobar en el ADR 038 §12 O-1 y bloquea `validado_aeat` hasta la firma de un revisor jurídico con el PGC a la vista; no bloquea el modelado porque la lectura está declarada.",
-      "severity": "media",
+      "summary": "Alcance de «las rentas» sobre el componente financiero del precio aplazado: se implementa que la proporcionalidad alcanza solo al precio de la transmisión y que el componente financiero sigue el art. 11.1; la lectura alternativa cambia un resultado. Queda sin aprobar en el ADR 038 §12 O-1, conserva severidad `alta` y bloquea `validado_aeat` hasta la firma de un revisor jurídico con el PGC a la vista; no bloquea el modelado porque la lectura está declarada.",
+      "severity": "alta",
       "needs_adr": false
     },
     {
       "article": "LIS 11.4, párrafo cuarto",
-      "summary": "El «importe que no haya sido objeto de integración» se mide aquí sobre el crédito pendiente, con reparto proporcional; la lectura alternativa lo mide sobre la renta pendiente y da otra deducción. Queda sin aprobar en el ADR 038 §12 O-2 y bloquea `validado_aeat`; no bloquea el modelado.",
-      "severity": "media",
+      "summary": "El «importe que no haya sido objeto de integración» se mide aquí sobre el crédito pendiente, con reparto proporcional; la lectura alternativa lo mide sobre la renta pendiente y da otra deducción. El contrato no cablea `receivable_not_yet_integrated_amount` a `pending_rent_not_integrated` y no autoriza ninguna recomendación de escenario que dependa de esta lectura. Queda sin aprobar en el ADR 038 §12 O-2, conserva severidad `alta` y bloquea `validado_aeat`; no bloquea el modelado.",
+      "severity": "alta",
       "needs_adr": false
     },
     {
       "article": "LIS 11.4, párrafo primero",
       "summary": "La forma, el plazo y la irrevocabilidad de la opción por el criterio del devengo no están en el texto fijado: el contrato la recibe como hecho y no la presume (ADR 038 §12 O-3).",
-      "severity": "baja",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LIS 11.4, párrafo tercero",
+      "summary": "El texto fijado no resuelve la renta que se entiende obtenida en un endoso, descuento o cobro anticipado parcial: toda la renta pendiente o la parte proporcional al importe anticipado. El contrato declara el caso no determinable (`PartialEarlyRealisationNotDeterminable`) y no publica cifra. Falta la fuente o la firma de un revisor jurídico (ADR 038 §12 O-4), con severidad `media`; no bloquea el modelado y bloquea `validado_aeat` y las recomendaciones afectadas.",
+      "severity": "media",
       "needs_adr": false
     }
   ],
   "checks_run": [
-    {
-      "command": "python3 scripts/check_repo.py",
-      "status": "ok",
-      "duration_seconds": null
-    },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict",
+      "command": "python3 scripts/generate_symbol_index.py --check",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/generate_symbol_index.py",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 156.78
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
