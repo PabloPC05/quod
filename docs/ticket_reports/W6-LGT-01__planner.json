@@ -46,6 +46,11 @@
       "article": "26.5",
       "adr": "018",
       "summary": "La fecha de inicio no se recompone: es la que correspondió a la liquidación anulada. El fin se acota con el plazo máximo de ejecución, que entra como fecha del llamador (ADR 018 §6)."
+    },
+    {
+      "article": "art. 26 completo",
+      "summary": "Recongelado por el ADR 043 §4: se añade sanction_suspension_before_voluntary_period_end (art. 26.2.c in fine) y la huella pasa a 236dabcc23de5320c8668819b032f48b897046424097f05a2f1f2cb86e566bef. Los demás nombres y tipos no cambian.",
+      "adr": "043"
     }
   ],
   "open_doubts": [

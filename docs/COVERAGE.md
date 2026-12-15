@@ -518,18 +518,18 @@ y 08) y tres siguen esqueleto (W4-IVR-03, 05 y 09). El núcleo del IVA es otro f
 | W4-IVR-08 | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | `auditado` |
 | W4-IVR-09 | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` | `pendiente` |
 
-## Oleada 6A — LGT, deuda tributaria (módulos cableados; cuatro auditados)
+## Oleada 6A — LGT, deuda tributaria (módulos cableados; seis auditados)
 
-Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Los catorce módulos de la oleada 6 están cableados: hay fichero en `src/lgt/2026/`, target `lgt_2026` en `clerk.toml` con `tests = ["src/lgt/tests/"]` y sus dos ficheros de test por ticket. La evidencia de la revisión de esta tanda está en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`.
+Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Los catorce módulos de la oleada 6 están cableados: hay fichero en `src/lgt/2026/`, target `lgt_2026` en `clerk.toml` con `tests = ["src/lgt/tests/"]` y sus dos ficheros de test por ticket. La evidencia de la revisión de esta tanda está en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md` y, para el art. 26 y el art. 67, en `docs/AUDIT_W6_LGT_DEUDA_016_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W6-LGT-01 | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | `pendiente` |
+| W6-LGT-01 | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | `auditado` |
 | W6-LGT-02 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | `auditado` |
 | W6-LGT-03 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | `auditado` |
 | W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `auditado` |
 | W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `auditado` |
-| W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `pendiente` |
+| W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `auditado` |
 | W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `pendiente` |
 
 - **W6-LGT-02 a W6-LGT-05 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`: texto literal byte a byte
@@ -537,13 +537,17 @@ Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spe
   Coder, Oracle y Auditor presentes y posteriores al código, y suite `lgt_2026` en verde en interpret, OCaml,
   Python y C (741/741 en cada uno). **No es `validado_aeat`**: no hay ningún caso de `tests/golden_aeat/` que
   recorra un módulo de LGT, ni perfiles de fuzzing sobre él.
-- **W6-LGT-01** sigue `pendiente` y su fichero es un esqueleto sin código Catala: el art. 26.2.b) se calcula sobre
-  la deuda del art. 68 y `W6-LGT-07` no está fusionado, así que no hay contrato que consumir.
-- **W6-LGT-06** tiene Coder y Oracle cerrados y módulo con código, pero le falta el cierre de auditoría; la puerta
-  de `collect_reports.py --strict` no lo exige para el conjunto, pero sin auditor no se declara `auditado`.
-- **W6-LGT-07** tiene implementación (504 líneas) y Oracle (36 escenarios) en las ramas archivadas
-  `archive/adr029/wave-2c/W6-LGT-07/{coder,oracle}`, **no fusionadas** y sin auditoría: es el trabajo pendiente que
-  hay que recuperar antes de tocar `W6-LGT-01`.
+- **W6-LGT-01 y W6-LGT-06 pasan a `auditado`** en `docs/AUDIT_W6_LGT_DEUDA_016_2026-12-15.md`, con la evidencia
+  que ya existía para los dos: el art. 26 se modela con sus cinco scopes y la salvedad del art. 27.2 auditada
+  (`docs/AUDIT_W6_LGT_ART26_ORDINARIO_2026-12-15.md`), y la salida del art. 67 deja de rellenarse con la fecha del
+  caso a) cuando la regla consume una fecha que no consta. **No es `validado_aeat`**: no hay caso del Manual
+  Práctico AEAT ni de Renta WEB Open sobre la LGT, ni perfil de fuzzing sobre ella; el techo sigue siendo
+  `auditado`. El recongelado acotado de los dos tickets está en
+  `docs/ADR/043-recongelado-lgt-deuda-art68-art67-art26.md` (Partes 2, 3 y 4).
+- **W6-LGT-07 sigue `pendiente` y no se certifica.** Su `catala_metadata` queda recongelada (ADR 043 Parte 1)
+  para que el fragmento no consuma una fecha `optional` como si fuera obligatoria, pero el fichero sigue siendo
+  un esqueleto sin código Catala: ni la interrupción del art. 68 ni el alcance del art. 68.8 y 68.9 se entregan
+  aquí, y no hay prueba ejecutada que sostenga su auditoría. Es el trabajo que continúa en su propia revisión.
 
 ## Oleada 6A — LGT, sanciones y calificación (módulos cableados; dos auditados)
 

@@ -9,7 +9,15 @@ texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-
 modifica sin pasar por el Planner.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `3c1034fe01c80dc7fc6e20a5846732baae914126fcf90562edd77813df945262`) al implementar el bloque `catala`.
+cambios** (huella `cc7cac19018c90287e6c27fad834e24b15133d523890878c01c323220ddf36e7`) al implementar el bloque `catala`.
+
+La huella es la del recongelado acotado del ADR 043 §1: `prescription_restart_date` pasa a
+`optional of date`, el módulo publica `restart_state` y `acts_chronologically_ordered`, el reinicio
+del art. 68.7 espera a su hito (con las entradas del convenio y de la notificación del Ministerio
+Fiscal) y desaparece `initial_prescription_start_date`, que devolvía el día inicial del art. 67 como
+si fuera un reinicio. Este ticket **no se entrega implementado en esta rama**: el contrato queda
+congelado y el módulo sigue `pendiente`, porque la ruta de deuda cierra primero el art. 26
+(`W6-LGT-01`) y el art. 67 (`W6-LGT-06`) y el art. 68 se entrega en su propia revisión.
 
 ```catala-metadata
 declaration enumeration LgtInterruptiveActKind:
@@ -35,25 +43,47 @@ declaration structure LgtInterruptiveAct:
   data act_date content date
   data act_kind content LgtInterruptiveActKind
 
+declaration enumeration LgtPrescriptionRestartState:
+  # Art. 68: estado del reinicio del cómputo. `Restarted` es el reinicio con fecha; los cuatro
+  # `Awaiting…` son los hitos del art. 68.7 que el expediente todavía no acredita; los tres últimos
+  # son los casos en que no hay fecha de reinicio que publicar.
+  -- Restarted
+  -- AwaitingFirmResolutionNotice
+  -- AwaitingProsecutorFileReturn
+  -- AwaitingInsolvencyConclusion
+  -- AwaitingConvenioDebtExigibility
+  -- NoInterruption
+  -- NoChronologicalOrder
+  -- PrescriptionAlreadyExpired
+
 declaration scope LgtPrescriptionInterruption:
   # Arts. 68.1 a 68.9: qué actos interrumpen cada derecho, cuándo se reinicia el cómputo y a qué
-  # obligados y obligaciones alcanza la interrupción. El reinicio de los supuestos del art. 68.7
-  # empieza el día siguiente a la resolución firme o a la firmeza de la conclusión del concurso, y
-  # el apartado 7 no se aplica al plazo de la Administración para exigir el pago si no se acordó la
-  # suspensión en vía contencioso-administrativa.
+  # obligados y obligaciones alcanza la interrupción. El reinicio del art. 68.7 empieza el día
+  # siguiente al hito que la causa exige —la resolución firme, la notificación del Ministerio
+  # Fiscal, la firmeza de la conclusión del concurso, la aprobación del convenio o la exigibilidad
+  # de la deuda sometida a él— y nunca el día siguiente al acto mientras el hito no conste.
   input prescribed_right content Lgt_prescription_periods.LgtPrescribedRight
   input interruptive_acts content list of LgtInterruptiveAct
-  input initial_prescription_start_date content date
   input firm_resolution_notice_date content optional of date
+  input prosecutor_file_return_notice_date content optional of date
   input insolvency_conclusion_firm_date content optional of date
+  input convenio_approval_date content optional of date
+  input debt_subject_to_convenio content boolean
+  input convenio_debt_exigible_date content optional of date
+  input prescription_expiry_date content optional of date
   input administrative_court_suspension_agreed content boolean
   input obligation_is_joint_shared content boolean
   input claim_limited_to_one_obligor content boolean
   input connected_obligations_with_different_taxation content boolean
   internal applicable_acts content list of LgtInterruptiveAct
+  internal awaiting_state content LgtPrescriptionRestartState
+  internal latest_milestone_date content optional of date
+  internal prescription_expired_before_last_act content boolean
   output interruptive_acts_count content integer
   output interruption_occurred content boolean
-  output prescription_restart_date content date
+  output acts_chronologically_ordered content boolean
+  output prescription_restart_date content optional of date
+  output restart_state content LgtPrescriptionRestartState
   output restart_waits_for_firm_resolution content boolean
   output interruption_extends_to_other_obligors content boolean
   output interruption_extends_to_connected_obligations content boolean
