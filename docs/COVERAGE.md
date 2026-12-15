@@ -457,11 +457,11 @@ euros. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 
-Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVA-01, 02, 04, 06, 07 y 09) y ocho siguen esqueleto con la `catala-metadata` congelada. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`).
+Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVA-01, 02, 04, 06, 07 y 09) y ocho siguen esqueleto con la `catala-metadata` congelada. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`). W4-IVA-01 se cierra en su propia auditoría del 2026-12-15 (`docs/AUDIT_W4-IVA-01_2026-12-15.md`): base imponible del art. 78 en la prestación de servicios con devengo ordinario y deducción de la cuota solo en el caso ordinario, sin regímenes especiales, sin modificación de base (W4-IVA-03) y sin prorrata. Los 67 casos de sus dos ficheros pasan en `interpret`, `ocaml`, `python` y `c`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `pendiente` |
+| W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `auditado` |
 | W4-IVA-02 | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | `auditado` |
 | W4-IVA-03 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | `pendiente` |
 | W4-IVA-04 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | `auditado` |
