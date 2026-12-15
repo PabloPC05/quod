@@ -529,3 +529,98 @@ scope Test_Interes_RegularizacionDeEjerciciosVarios:
   ]
   assertion result.default_interest_amount = $133.56
 ```
+
+## 10. El caso ordinario: regularización voluntaria de ejercicios previos y la conexión con el art. 27 auditado
+
+La revisión `#pullrequestreview-6356628204` pide «extraer LGT01 con datos acreditados» sin esperar al
+concurso ni al litigio. El caso ordinario de esta entrega es el contribuyente que regulariza
+ejercicios anteriores sin procedimiento judicial ni concursal, y su coste lo decide el art. 26 con la
+salvedad del art. 27.2: cuando la presentación extemporánea es **voluntaria y sin requerimiento
+previo**, rige el régimen del art. 27.2 y el art. 26 **no añade interés de demora**; cuando no
+concurre esa salvedad, el interés del art. 26 se devenga sobre el importe no ingresado.
+
+La distinción importa: dentro del régimen del art. 27.2, su párrafo tercero manda exigir «el interés de
+demora» desde el día siguiente al término de los doce meses cuando la presentación llega más tarde. Ese
+interés residual es del art. 27 y lo compone `W6-LGT-02` (`Lgt_late_filing_surcharge`: el recargo, la
+exclusión de interés `interest_excluded_by_surcharge` y la fecha de inicio `late_filing_interest_start_date`);
+el art. 26 no lo duplica. Por eso
+el escenario voluntario afirma `default_interest_due = false` —el art. 26 no añade nada— y no afirma
+que el obligado no pague interés en ningún caso: lo que pague por el retraso más allá de los doce meses
+lo compone el art. 27.
+
+La conexión no es una suposición de esta prueba: `late_filing_surcharge_regime_applies` es la salida
+`late_filing_surcharge_applies` de `LgtLateFilingSurchargeApplicability`, el scope de `W6-LGT-02`, que
+está `auditado` en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md` y con su contrato cableado en
+`docs/wave6_backlog/lgt_deuda.json` (`consumes` de `W6-LGT-01`). Aquí entra ya calificada, que es lo
+que el contrato congelado fija.
+
+Las tasas y las fechas de los dos casos son **datos de la prueba declarados como entradas del
+llamador** (ADR 018 §4): el interés legal del dinero y el tipo de la Ley de Presupuestos no están en
+`sources/`, así que el motor no los inventa ni los escribe. Los tramos usan tipos redondos declarados
+(`3.5 %`, `4.5 %`) y ventanas de fecha de fin de mes y de 31 de diciembre, que son las fronteras del
+ADR 003 §2.1; no son los tipos históricos de las notas del BOE.
+
+```catala
+#[test]
+declaration scope Test_Interes_RegularizacionVoluntaria_EjerciciosPrevios_SinInteres:
+  output result scope Lgt_late_payment_interest.LgtDefaultInterestAccrual
+  output documento scope Lgt_late_payment_interest.LgtDefaultInterestAmount
+
+scope Test_Interes_RegularizacionVoluntaria_EjerciciosPrevios_SinInteres:
+  # Caso ordinario de esta entrega: ejercicios regularizados de forma voluntaria, sin requerimiento
+  # previo y sin litigio. El régimen del art. 27.2 aplica (salida auditada de W6-LGT-02), así que el
+  # art. 26.2.b) no añade interés: la base es `$0.00` y sin tramos el interés también es `$0.00`, con
+  # el tipo medio indefinido. Lo que cuesta el retraso en este caso lo compone el art. 27 —
+  # recargo más, si la presentación pasa de doce meses, su interés del párrafo tercero—, no el art. 26.
+  definition result.interest_trigger equals SelfAssessmentLateOrIncorrect
+  definition result.late_filing_surcharge_regime_applies equals true
+  definition result.sanction_suspension_before_voluntary_period_end equals false
+  definition result.executive_or_reduced_enforcement_surcharge_chargeable equals false
+  definition result.unpaid_in_time_amount equals $4,200.00
+  definition result.improperly_refunded_amount equals $0.00
+  # La base del cálculo es la que publica el art. 26.3 para este supuesto: `$0.00`.
+  definition documento.default_interest_base equals $0.00
+  definition documento.interest_rate_segments equals []
+  assertion result.default_interest_due = false
+  assertion result.default_interest_base = $0.00
+  assertion documento.default_interest_amount = $0.00
+  assertion documento.weighted_average_interest_rate = Absent
+```
+
+```catala
+#[test]
+declaration scope Test_Interes_RegularizacionConRequerimiento_EjerciciosPrevios_Devenga:
+  output result scope Lgt_late_payment_interest.LgtDefaultInterestAccrual
+  output documento scope Lgt_late_payment_interest.LgtDefaultInterestAmount
+
+scope Test_Interes_RegularizacionConRequerimiento_EjerciciosPrevios_Devenga:
+  # El mismo contribuyente y los mismos ejercicios, pero la presentación ya no es la extemporánea sin
+  # requerimiento previo del art. 27.2: la salvedad del art. 26.2.b) no concurre y el interés se
+  # devenga sobre el importe no ingresado. Dos tramos declarados por el llamador (ADR 018 §4):
+  # 184 días al 3.5 % (2024-07-01 a 2024-12-31) y 181 días al 4.5 % (2025-01-01 a 2025-06-30).
+  # Σ = 0.035 × 184 + 0.045 × 181 = 6.44 + 8.145 = 14.585; interés = $2,500.00 × 14.585 ÷ 365 = $99.90.
+  # El tipo medio no se afirma porque el cociente no es finito.
+  definition result.interest_trigger equals SelfAssessmentLateOrIncorrect
+  definition result.late_filing_surcharge_regime_applies equals false
+  definition result.sanction_suspension_before_voluntary_period_end equals false
+  definition result.executive_or_reduced_enforcement_surcharge_chargeable equals false
+  definition result.unpaid_in_time_amount equals $2,500.00
+  definition result.improperly_refunded_amount equals $0.00
+  # La base del cálculo es el importe no ingresado que publica el art. 26.3.
+  definition documento.default_interest_base equals $2,500.00
+  definition documento.interest_rate_segments equals [
+    Lgt_late_payment_interest.LgtInterestRateSegment {
+      -- segment_start_date: |2024-07-01|
+      -- segment_end_date: |2024-12-31|
+      -- segment_days: 184
+      -- applicable_interest_rate: 3.5% };
+    Lgt_late_payment_interest.LgtInterestRateSegment {
+      -- segment_start_date: |2025-01-01|
+      -- segment_end_date: |2025-06-30|
+      -- segment_days: 181
+      -- applicable_interest_rate: 4.5% }
+  ]
+  assertion result.default_interest_due = true
+  assertion result.default_interest_base = $2,500.00
+  assertion documento.default_interest_amount = $99.90
+```

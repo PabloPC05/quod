@@ -12,7 +12,7 @@ nueva y no declara `validado_aeat` nada.
 | :--- | :--- | :--- | :--- | :--- |
 | W6-LGT-07 | `Lgt_prescription_interruption` | `pendiente`, esqueleto (60 líneas) | `auditado` | Recuperado del archivo y rehecho contra el contrato nuevo: 538 líneas y 36 + 50 escenarios |
 | W6-LGT-06 | `Lgt_prescription_computation` | `pendiente` (sin auditor) | `auditado` | La salida pasa a `optional` y la rama `Absent` deja de rellenarse con `filing_deadline_date` |
-| W6-LGT-01 | `Lgt_late_payment_interest` | `pendiente`, esqueleto (99 líneas) | `auditado` | Implementados los cinco scopes del art. 26: 28 + 22 escenarios |
+| W6-LGT-01 | `Lgt_late_payment_interest` | `pendiente`, esqueleto (99 líneas) | `auditado` | Implementados los cinco scopes del art. 26: 30 + 22 escenarios |
 
 Los siete tickets de `lgt_deuda.json` quedan por tanto `auditado`. **Las siete sanciones de
 `lgt_sanciones.json` siguen como estaban**: `W6-SAN-01` y `W6-SAN-02` auditados y `W6-SAN-03` a

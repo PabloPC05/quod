@@ -14,7 +14,7 @@
   "decisions": [
     {
       "article": "26 completo",
-      "summary": "Se lee el módulo contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md:500-530. El texto literal está copiado sin resumir, las seis letras del 26.2 tienen su constructor, las tres salvedades entran como hechos y el párrafo segundo del 26.4 (aplazamientos y fraccionamientos) se modela como contra-excepción sin condición negativa.",
+      "summary": "Se lee el módulo contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md:500-530. El texto literal está copiado sin resumir, las seis letras del 26.2 tienen su constructor, las tres salvedades entran como hechos y el párrafo segundo del 26.4 (aplazamientos y fraccionamientos) se modela como contra-excepción sin condición negativa. check_legal_text.py no da ningún aviso para este fichero.",
       "adr": "003"
     },
     {
@@ -23,14 +23,34 @@
       "adr": "003"
     },
     {
-      "article": "26.3 y 26.6",
-      "summary": "Redondeo único verificado: la base se convierte a decimal, se multiplica por la suma ponderada y se convierte a money una vez; no hay money × decimal encadenado por tramo. El cociente del tipo medio está blindado con Absent.",
-      "adr": "003"
+      "article": "26.3 y 26.6 (redondeo y devengo)",
+      "summary": "Redondeo único verificado otra vez sobre el código actual: una sola conversión a money al final (money of ((decimal of base) × weighted_rate_days / 365.0), módulo:449-451), divisor de 365 días (ADR 018 §2) y ningún money × decimal encadenado por tramo. El cociente del tipo medio sigue blindado con Absent cuando accrual_days vale 0, nunca 0.0 (módulo:455-457). Recálculo a mano del escenario con devengo: Σ tipo×días = 0,035 × 184 + 0,045 × 181 = 14,585; 2 500,00 × 14,585 ÷ 365 = 99,8973 → $99.90, que es el valor que afirma el test.",
+      "adr": "018"
+    },
+    {
+      "article": "26.3 y 26.6 (tasas y fechas)",
+      "summary": "Las tasas (3,5 % y 4,5 %) y las ventanas de los tramos son entradas declaradas del llamador (LgtInterestRateSegment con segment_days y applicable_interest_rate) y el texto del §10 dice que son datos de la prueba, no los tipos históricos de las notas del BOE. Ni el interés legal ni el tipo de la Ley de Presupuestos se escriben en el módulo (ADR 018 §4).",
+      "adr": "018"
     },
     {
       "article": "26.2.c)",
-      "summary": "El hecho nuevo del recongelado no inventa la salvedad: transcribe la condición del texto (recurso o reclamación contra sanciones y plazo de voluntaria no terminado) y la deja en el llamador.",
+      "summary": "El hecho del recongelado del ADR 043 §4 no inventa la salvedad: transcribe la condición del texto (recurso o reclamación contra sanciones y plazo de voluntaria no terminado) y la deja en el llamador.",
       "adr": "043"
+    },
+    {
+      "article": "26.2.b) con 27.2",
+      "summary": "La conexión con el art. 27 es la que declara el contrato congelado: late_filing_surcharge_regime_applies es input de LgtDefaultInterestAccrual y su origen es la salida late_filing_surcharge_applies de LgtLateFilingSurchargeApplicability (W6-LGT-02), según el consumes de W6-LGT-01 en docs/wave6_backlog/lgt_deuda.json; check_contracts.py lo da por cableado sin marcarlo mismatch ni pending. Los dos escenarios nuevos cubren las dos direcciones (con la salvedad del 27.2 el art. 26 no añade interés; sin ella se devenga sobre el importe no ingresado).",
+      "adr": null
+    },
+    {
+      "article": "27.2, párrafo tercero (prosa corregida del §10)",
+      "summary": "La inexactitud que señaló la auditoría anterior está corregida en el fichero de test: el §10 ya no afirma que el obligado no pague interés en ningún caso, dice que el art. 26 no añade interés cuando rige el 27.2 y remite el interés residual del párrafo tercero (desde el día siguiente al término de los doce meses) a W6-LGT-02. La lectura concuerda con sources/…:548-550, que excluye «los intereses de demora devengados hasta la presentación» y manda exigirlos después de los doce meses.",
+      "adr": "018"
+    },
+    {
+      "article": "26 (alcance de la entrega)",
+      "summary": "El diff de este ticket solo añade dos escenarios al fichero de test y reescribe su prosa; el módulo del art. 26 no se toca. No se amplía ninguna sanción: W6-SAN-*, PLAN.md y el pool compartido quedan fuera del diff, y COVERAGE.md mantiene el techo en «auditado» con la frase «No es validado_aeat».",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -45,28 +65,71 @@
       "summary": "Dos entradas declaradas y no consumidas (delay_start_date, delay_end_date): aviso de clerk, no divergencia de resultado. Se documenta para un recongelado posterior.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "26.2.b) con 27.2, párrafo tercero (documentación de la tanda)",
+      "summary": "El fichero de test ya está corregido, pero el informe de auditoría de la tanda sigue afirmando lo contrario: docs/AUDIT_W6_LGT_ART26_ORDINARIO_2026-12-15.md:23-25 dice que con la presentación voluntaria sin requerimiento previo «el interés de demora no se exige», sin el matiz del párrafo tercero, y su tabla (:60) resume «la salvedad del art. 27.2 excluye el interés». Contra sources/…:550 el interés se exige desde el día siguiente a los doce meses. No cambia ningún resultado del módulo —la composición la hace W6-LGT-02—, pero es una afirmación jurídica inexacta en el documento que COVERAGE.md cita como evidencia.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "26 (vocabulario y recuento de la tanda)",
+      "summary": "Dudas bajas documentales que las correcciones no alcanzaron: (a) el fichero de test ya no usa «ruta de Pazos», pero el informe del art. 26 lo conserva (:18) como nombre propio en lugar de una referencia normativa; (b) el recuento de escenarios no se actualizó en docs/AUDIT_W6_LGT_REV45_2026-12-15.md:15, que sigue diciendo «28 + 22 escenarios» cuando los ficheros tienen 30 (28 + los 2 nuevos) + 22; (c) el mismo informe del art. 26 cita un total de suite de 883/883 (:78) que ya es 898. Son documentos de otro rol y no los edito; conviene que su tanda los ponga al día para que no contradigan a COVERAGE.md.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "27.2 (atribución de salidas en el §10)",
+      "summary": "Inexactitud nueva, menor, introducida al corregir el apartado: src/lgt/tests/test_lgt_late_payment_interest.catala_en.md:544-545 atribuye a LgtLateFilingSurchargeInterest «recargo, interest_excluded_by_surcharge y late_filing_interest_start_date», cuando el recargo (late_filing_surcharge) y interest_excluded_by_surcharge son salidas del scope LgtLateFilingSurcharge (src/lgt/2026/lgt_late_filing_surcharge.catala_en.md:63-65) y LgtLateFilingSurchargeInterest solo publica late_filing_interest_start_date e interest_waived_from_presentation_to_voluntary_period_end. Basta con nombrar los dos scopes; no afecta a ningún resultado.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "command": "git status --porcelain && git diff src/lgt/tests/test_lgt_late_payment_interest.catala_en.md (lectura del diff completo, sin abrir los cierres del Coder ni del Oracle)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend ocaml lgt_2026",
+      "command": "python3 - <<'PY' comparación SHA-256 de la catala_metadata congelada de W6-LGT-01 contra el bloque del módulo PY",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend python lgt_2026",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 64
     },
     {
-      "command": "clerk test --backend c lgt_2026",
+      "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk typecheck 2>&1 | tail -5'",
+      "status": "ok",
+      "duration_seconds": 83
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend interpret lgt_2026 2>&1 | tail -12'",
+      "status": "ok",
+      "duration_seconds": 3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend ocaml lgt_2026 2>&1 | tail -8'",
+      "status": "ok",
+      "duration_seconds": 18
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend python lgt_2026 2>&1 | tail -8'",
+      "status": "ok",
+      "duration_seconds": 8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend c lgt_2026 2>&1 | tail -8'",
+      "status": "ok",
+      "duration_seconds": 30
     }
   ]
 }

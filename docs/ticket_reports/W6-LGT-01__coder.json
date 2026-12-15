@@ -66,6 +66,11 @@
       "article": "26.6",
       "summary": "El tipo medio es optional y vale Absent con accrual_days = 0, nunca 0.0, que afirmaría un tipo nulo.",
       "adr": "003"
+    },
+    {
+      "article": "26.2.b) con el 27.2",
+      "summary": "El caso ordinario de la ruta de Pazos queda extraído con datos acreditados: dos escenarios componen la exigencia (LgtDefaultInterestAccrual) con el cálculo (LgtDefaultInterestAmount) sobre la regularización voluntaria de ejercicios previos. Si la salvedad del art. 27.2 concurre (presentación voluntaria sin requerimiento previo, salida auditada de W6-LGT-02) el interés no se exige y la base es $0.00; si no concurre, se devenga sobre el importe no ingresado con los tramos declarados por el llamador. Ni el tipo ni la fecha del período se inventan (ADR 018 §4).",
+      "adr": "018"
     }
   ],
   "open_doubts": [

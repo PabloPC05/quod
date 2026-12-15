@@ -541,6 +541,11 @@ los tres tickets que cierran la ruta de deuda, en `docs/AUDIT_W6_LGT_REV45_2026-
 - **`W6-LGT-07` recupera el trabajo archivado** (`archive/adr029/wave-2c/W6-LGT-07/{coder,oracle}`) y lo rehace
   contra el contrato nuevo: 36 escenarios del Coder y 50 del Oracle, con los casos del convenio concursal, de la
   notificación del Ministerio Fiscal, del orden cronológico, del plazo ya vencido y de varios ejercicios.
+- **`W6-LGT-01` extrae el caso ordinario del art. 26** con la salvedad del art. 27.2 ya auditada (W6-LGT-02): dos
+  escenarios nuevos componen exigencia y cálculo sobre la regularización voluntaria de ejercicios previos y sobre
+  el mismo caso con requerimiento, con las tasas y las fechas declaradas como entradas del llamador (ADR 018 §4)
+  y documentadas en `docs/AUDIT_W6_LGT_ART26_ORDINARIO_2026-12-15.md`. `W6-LGT-06` no cambia: su salida `optional`
+  sigue sin sustituirse por `filing_deadline_date`.
 - **Las sanciones no se tocan en esta rama.** `W6-SAN-03` y `W6-SAN-06` siguen `pendiente` por las dudas de su
   revisión (la exclusión del 191.1 y la clase sin tipo) y `W6-SAN-04`, `W6-SAN-05` y `W6-SAN-07` también, porque
   auditar sus módulos exige una lectura completa del articulado de sanciones que esta rama no hace: es la ruta
