@@ -1,0 +1,201 @@
+{
+  "ticket_id": "W4-IS-03",
+  "role": "auditor",
+  "module": "Lis_non_deductible_expenses",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "1 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "15",
+      "summary": "Texto literal verificado: check_legal_text.py deja 31 párrafos revisados, 26 idénticos byte a byte al BOE y 0 avisos, y el contraste manual de las letras a) a n), de los cinco párrafos de la letra e) y de las letras i) y l) contra sources/lis_27_2014/2026/BOE-A-2014-12328.md:668-736 no encuentra ninguna divergencia. La letra j) figura como «**(Derogada)**» y el módulo no contiene una sola línea de la redacción con efectos 2027. La §2 repite el bloque 698-706 que el ticket fija en source_lines: es la misma transcripción literal, sin alteración, y empieza en la letra h) ya transcrita en §1.",
+      "adr": null
+    },
+    {
+      "article": "15",
+      "summary": "La spec congelada está intacta: el bloque `catala-metadata` del módulo es idéntico al del ticket salvo el salto de línea final de la valla, y el SHA-256 declarado y el calculado sobre el texto congelado coinciden (f936598d7af2e7cf15611dca89021ebcf9b2f98f1c73c232b9e8759b2ab36968), que es exactamente el que ADR 028 §Consecuencias 1 asigna al recongelado. Doce constructores y ninguna otra declaración añadida; los cuatro `produces` existen como `output` de su scope y los dos `consumes` como `input`.",
+      "adr": "028"
+    },
+    {
+      "article": "15.i)",
+      "summary": "ADR 028 §7.1 aplicado y probado: la letra i) no tiene constructor en el enumerado y se modela solo en `LisSeverancePaymentDeduction`, con umbral `Money.max of $1,000,000.00, mandatory_employment_statute_amount` por perceptor. Una indemnización de 250,00 € con el Estatuto en 33.000,00 € es deducible entera y una de 1.400.000,00 € deja 1.000.000,00 € deducibles y 400.000,00 € no deducibles, que son los dos cálculos que el ADR manda. No queda ninguna referencia a `SeverancePayments` en `src/` ni en el fragmento congelado.",
+      "adr": "028"
+    },
+    {
+      "article": "15.l)",
+      "summary": "ADR 028 §7.2 aplicado: la disminución de valor se deduce hasta el incremento previo integrado y el resto no es deducible (`Money.min` de la disminución acotada y del incremento acotado). El caso discriminante está asertado en los dos ficheros: 500,00 € de disminución con 200,00 € integrados dan 200,00 € deducibles y 300,00 € no deducibles (coder :628-648; oracle :1202-1225).",
+      "adr": "028"
+    },
+    {
+      "article": "15.e), párrafo tercero",
+      "summary": "El límite del 1 por ciento se compone en `decimal` (1 % x cifra de negocios) y se convierte a `money` una sola vez, y el tope se aplica con `Money.min` sobre dos importes legales. Recae sobre la suma de las atenciones y no sobre cada partida (700,00 + 700,00 con límite 1.000,00 dan 1.000,00 deducibles). El límite es él mismo un importe legal, y el redondeo mitad al alza devuelve el mismo céntimo por los dos caminos, como fija ADR 028 §7.3.",
+      "adr": "028"
+    },
+    {
+      "article": "15.e), párrafo cuarto, frente a 15.a)",
+      "summary": "La retribución de alta dirección solo exceptúa de la letra e): el hecho `is_high_management_director_remuneration` surte efecto únicamente dentro de `GiftsAndLiberalities`, y una partida de clase `OwnFundsRemuneration` con el hecho a `true` sigue siendo no deducible por la letra a), que la excluye «con independencia de su consideración contable». El cruce está probado (coder :232-253 con 50.000,00; oracle §3) y es el reparto que ADR 020 §7 deja a este módulo.",
+      "adr": "020"
+    },
+    {
+      "article": "15.e), párrafos segundo y tercero",
+      "summary": "Las cinco circunstancias del párrafo segundo entran como hechos del ítem y no cruzan de letra, y la ausencia de reglas en conflicto hace innecesaria la prelación: la enumeración es disjunta, de modo que la cadena de `if` no tiene prioridades que resolver. Cuando una atención a clientes es además correlacionada con los ingresos, el módulo le aplica el límite del 1 por ciento porque el párrafo tercero empieza con «No obstante»; la lectura es defendible, pero ningún caso la aserta (duda D2).",
+      "adr": null
+    },
+    {
+      "article": "15.g) y 15.h)",
+      "summary": "Las dos exigencias de prueba («excepto que el contribuyente pruebe», «salvo que el contribuyente acredite») entran como hechos del llamador y no cruzan de clase: `effective_transaction_proven` solo abre la letra g) y `valid_economic_reasons_proven` solo la h). Es la solución que ADR 011 §3 fija para la justificación del gasto, y el caso de las dos pruebas a `true` sobre una multa sigue no deducible (oracle §4).",
+      "adr": "011"
+    },
+    {
+      "article": "15",
+      "summary": "No hay atajos anti-conflicto: el módulo no usa `under condition`, ni `label`, ni `exception`, ni una sola negación en el código; `check_repo.py` no emite para este fichero ningún aviso de condición negativa. Las excepciones del texto se modelan como presupuestos del hecho y no como reglas en conflicto, que es lo que AGENTS.md §1.2 y ADR 003 §4.3 permiten.",
+      "adr": "003"
+    },
+    {
+      "article": "15",
+      "summary": "Conservación comprobada en los 59 casos del Oracle con las dos salidas asertadas y en los 33 del Coder: `deductible_expenses + non_deductible_expenses` reproduce la suma de los importes entregados. Recalculé por mi cuenta, con un modelo propio deducido del BOE y sin ejecutar el módulo, las 59 aserciones del fichero del Coder y las 122 del Oracle con las dos salidas: cero divergencias. Donde la conservación no se puede comprobar es en los casos negativos, por D1 y D2.",
+      "adr": null
+    },
+    {
+      "article": "15",
+      "summary": "Los tests se ejecutan de verdad: 33 casos en el fichero del Coder y 64 en el del Oracle, los 97 con el atributo exacto `#[test]` en un bloque `catala` y ninguno con una variante que no ejecute. `clerk test` sobre los dos ficheros da 97/97 en los cuatro backends (ocaml, python, c e interpret) y `clerk typecheck` global termina en «Typechecking successful!».",
+      "adr": null
+    },
+    {
+      "article": "15.i), párrafo primero",
+      "summary": "«que excedan … del mayor de los siguientes importes» deja fuera el valor exacto, así que la indemnización igual a 1.000.000,00 € es deducible entera y solo el céntimo siguiente queda fuera (coder :809-831; oracle :1426 y :1441). El ordinal 2.º llega resuelto por el llamador porque ni el Estatuto ni su normativa están en `sources/`, y el contrato está escrito al lado de la entrada.",
+      "adr": "003"
+    },
+    {
+      "article": "15",
+      "summary": "No procede anclaje de devengo: el art. 15 no contiene ninguna fecha de corte, ni edad, ni circunstancia personal o familiar, y el módulo no maneja fechas, así que no hay `reference_date` ni `boundary_dates` que exigir. El precepto de devengo de la norma fijada (art. 28) no interviene en la calificación de un gasto.",
+      "adr": null
+    },
+    {
+      "article": "15",
+      "summary": "La puerta de la tanda queda roja por D1 y solo por D1: `collect_reports.py --strict` devuelve 1 con la duda de severidad alta, que es el comportamiento previsto para un cierre de rechazo, y `check_repo.py` pasa a rojo por arrastre de esa misma puerta. El resto de comprobaciones, ejecutadas antes del cierre, está en verde: texto legal, fronteras, contratos, typecheck y los cuatro backends.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15 y 15.i)",
+      "summary": "DEFECTO BLOQUEANTE — El módulo acota en `$0` la parte deducible de un gasto de la base, y eso contradice ADR 023 §2.1 y ADR 028 §0.2, que reservan el suelo `$0` a la deducción en cuota y a cada sumando suyo, no a un gasto ni a sus componentes. Caso reproducible: `expenses = [LisExpenseItem { expense_amount: -$100.00; expense_class: GiftsAndLiberalities; is_customer_or_supplier_entertainment: true; el resto de los hechos a false; prior_increase_in_taxable_base: $0.00 }]` con `net_turnover_amount: $100,000.00` devuelve `deductible_expenses = $0.00` y `non_deductible_expenses = -$100.00`; el par que fijan ADR 023 §2.1 («en una clase deducible el par es -1.234,56 / 0,00») y ADR 028 §0.2 es `-$100.00` deducibles y `$0.00` no deducibles. La divergencia es de 200,00 € en la corrección de la base que recibe el llamador y afecta a la clase de entrada obligatoria `negative_money`. Está en `src/lis/2026/lis_non_deductible_expenses.catala_en.md:288`, `:293`, `:310`, `:314`, `:318`, `:322` y `:332` (suelo de cada partida y del agregado) y `:364` (`LisSeverancePaymentDeduction`: una indemnización de `-$1,000.00` da `0,00 / -1.000,00` y debería dar `-1.000,00 / 0,00`). Los dos ficheros de test sellan la lectura contraria y por eso los 97 casos pasan: `src/lis/tests/test_lis_non_deductible_expenses.catala_en.md:700-701` (`Atencion_Negativa`) y `:902-903` (`Indemnizacion_Negativa`), y `src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:1387` y `:1689` (que solo asertan el suelo del deducible). El fundamento que el módulo cita (ADR 003 §4.1) es el que ADR 028 §0.2 declara mal leído sobre un gasto, y el módulo hermano de la misma oleada ya lo aplica bien: `src/lis/2026/lis_provisions.catala_en.md:223-231` no acota y `src/lis/tests/test_lis_provisions.catala_en.md:299-310` aserta `-1.234,56 / 0,00` en la clase deducible. La corrección es del Coder (conservar el signo en la parte deducible y no acotar el agregado) y del Oracle (asertar las dos salidas de los cuatro casos negativos), y no la puede hacer el Auditor: no se retoca ni el código ni los esperados. No exige ADR nuevo porque la regla ya está escrita; exige que se aplique.",
+      "severity": "alta",
+      "needs_adr": false
+    },
+    {
+      "article": "15.e), párrafos segundo y tercero",
+      "summary": "El caso en que una atención a clientes es además correlacionada con los ingresos (o promoción) no tiene ninguna aserción: `src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:930-952` monta la entrada con 1.500,00 € y límite 1.000,00 € y no aserta ni una salida, y el fichero del Coder tampoco cubre la combinación. Es la única laguna de cobertura del ticket y la que deja sin discriminar la lectura del módulo (aplica el 1 por ciento por el «No obstante» del párrafo tercero) frente a la lectura que excepciona la atención entera por el párrafo segundo. No es divergencia con el texto ni con el ADR 028, que no arbitra esta combinación: es cobertura que falta y que el Oracle puede cerrar sin ver el código.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15",
+      "summary": "La cabecera del fichero del Coder afirma una cobertura que no existe: `src/lis/tests/test_lis_non_deductible_expenses.catala_en.md:7` dice que `$0` se prueba con «un gasto sin importe», y no hay ningún ítem con `expense_amount: $0.00` (el único cero de importe es `$0.01` en :381; el caso de lista vacía :30-33 no es un gasto sin importe). El umbral del ticket (`threshold_articles.$0`: «art. 15 (gasto sin importe) y art. 15.i) (perceptor sin indemnización)») queda cubierto solo por el segundo extremo, que sí existe (:775-778). `check_boundaries.py` no lo detecta porque solo busca el literal en el fichero.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.i), párrafo primero",
+      "summary": "El umbral de la letra i) es único por perceptor y extinción («aun cuando se satisfagan en varios períodos impositivos»), pero la spec congelada no lleva el período de cada pago: si un mismo despido se satisface en dos ejercicios, el límite se aplicaría dos veces salvo que el llamador acumule. El módulo calcula bien sobre lo que recibe; lo que falta es el contrato escrito, que hoy no dice que la lista deba llevar la suma acumulada por perceptor. Está registrado por el Coder con la misma severidad y no cambia ningún resultado del período que se entrega.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.i), ordinal 2.º",
+      "summary": "La spec congelada declara una sola `mandatory_employment_statute_amount` para todos los perceptores, así que dos perceptores con cuantías obligatorias distintas (antigüedad o causa de extinción distintas) no se pueden expresar aunque el precepto las calcula «para cada perceptor». Es una limitación del contrato, no del cálculo, y no se puede corregir sin recongelar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15",
+      "summary": "El resumen del Oracle descuadra lo que queda sin asertar: `src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:1718-1720` dice «Dos entradas se dejan montadas sin aserción —y una tercera asertada solo en su suelo—» y numera dos, cuando hay una montada sin aserción (:930) y cuatro asertadas solo en su suelo (:1339, :1363, :1387, :1689). Es la cabecera que el Auditor usa para saber qué no está cubierto, y con D1 y D2 encima conviene que cuadre. En la misma sección, la fila `$0` de §9 (:1697) omite el art. 15.i) y la cita de `:15-16` da el bloque 698-706 como letra i) cuando en `sources/` la letra i) empieza en :700.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD && git rev-parse origin/main",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git ls-remote --heads origin | grep -i 'W4-IS-03' && git log --all --oneline -- docs/ticket_reports/W4-IS-03__auditor.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - <<'PY' (SHA-256 del catala_metadata congelado de W4-IS-03 y del bloque del módulo, y comparación byte a byte)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.04
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.75
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - <<'PY' (recálculo independiente de los 33 casos del Coder: 59 aserciones con un modelo propio deducido del BOE, sin ejecutar el módulo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - <<'PY' (recálculo independiente de los 64 casos del Oracle: 122 aserciones con el mismo modelo; 0 divergencias en los 62 casos con importes)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role auditor --base 41010366",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
