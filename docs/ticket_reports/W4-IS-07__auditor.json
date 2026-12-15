@@ -1,0 +1,159 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "auditor",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "10.1",
+      "summary": "Auditado con casos propios en los cuatro backends: la base es la renta del período minorada por la compensación que ya trae aplicado su dueño (W4-IS-05), el signo negativo se conserva (A1: $850.00 − $1,200.00 = −$350.00) y la frontera $0 es una cifra con estado, no una ausencia (A2). El scope no recalcula el límite del art. 26.1 ni lo presume.",
+      "adr": "038"
+    },
+    {
+      "article": "10.3",
+      "summary": "Auditado: la renta del período es el resultado contable corregido por el agregado con el signo de cada corrección (A1, A6 con lista vacía certificada completa). Sin `AdjustmentsCertifiedComplete` no hay cifra, y la incompletitud del agregado tiene prioridad sobre la falta de acreditación del límite (A4, A5), como dice el comentario congelado del contrato.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4",
+      "summary": "Auditado el núcleo determinista con 19 casos. Corte del año con comparación estricta: el aniversario exacto no es operación a plazos y un día más sí (B4), incluido el 29 de febrero que computa a 28 de febrero (B5a, B5b). El calendario rechaza sin cifra la lista vacía, la suma distinta, los vencimientos decrecientes, el plazo anterior al devengo, el último plazo que no es el máximo, los cierres no consecutivos y el importe negativo (B7 a B14).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4",
+      "summary": "Auditada la proporción y el redondeo: se aplica la proporción de cobros exigibles a la renta de la operación y nunca a la contraprestación (B1: 50 % de $300.00 = $150.00), el producto money × decimal es único por acumulado y la renta del período es la resta de dos acumulados ya redondeados (B3a a B3c: $33.33 + $33.34 + $33.33 = $100.00). No hay dos operaciones sobre money encadenadas.",
+      "adr": "003"
+    },
+    {
+      "article": "11.4",
+      "summary": "Auditada la conservación de la serie con dos y tres plazos: la renta del período suma la renta de la operación y los deltas suman $0.00 cuando el resultado contable recoge la renta completa (B1+B2: −$150.00 + $150.00; B3a+B3b+B3c: −$66.67 + $33.34 + $33.33). El delta se calcula como renta del período menos renta contabilizada, no como renta fiscal (B6, B19).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4",
+      "summary": "Auditados el anticipo total (toda la renta pendiente en el período del suceso, B16) y los tres estados interpretativos abiertos: componente financiero, opción por el devengo y anticipo parcial devuelven `Absent` sin cifra (B17, B18a, B18b). Una contraprestación negativa no publica reparto (B15). La renta negativa se imputa con su signo (B19: −$150.00 y delta +$150.00).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Auditado el párrafo primero: el gasto no registrado no es deducible (C9); la cuenta de reservas amparada por norma legal o reglamentaria sí es registro efectivo (C10 frente a C11); y la excepción del elemento amortizable libre o acelerado salva la falta de registro (C12).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Auditado el borde que corrigió la revisión independiente, y que es el que la r5 declara: dos fechas dentro del período calculado no son «período impositivo distinto», así que no hay excepción que aplicar y el ítem se imputa por el apartado 1 sin exigir la prueba de cuotas (C1 con gasto y C2 con ingreso, los dos determinados). La frontera del intervalo es `(previous_period_end_date, period_end_date]`: el |2025-12-31| es del período anterior y el |2026-01-01| del calculado (C18, C19).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Auditada la prueba de no tributación inferior como comparación de cuotas y no de fechas: con cuotas iguales en los dos períodos afectados la excepción opera y el gasto se imputa en el período del registro contable (C3); con una cuota inferior siguiendo el registro contable la prueba es negativa, la excepción se rechaza y manda el devengo (C4). `ProvenLowerTaxation` y `ProofNotAvailable` no se confunden.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Auditado el estado de evidencia incompleta: con la excepción material, una comparación ausente, un período afectado repetido o dos comparaciones del mismo período dejan `determination` en `Absent` y publican `ProofNotAvailable` (C5, C6, C7). Con los cierres incoherentes el estado propio es `ImputationDatesIncoherent` y también `Absent`, y tiene prioridad sobre la falta de prueba (C13).",
+      "adr": "038"
+    },
+    {
+      "article": null,
+      "summary": "Verificado que el contrato no se movió: las 240 líneas del bloque `catala-metadata` del módulo son idénticas a las de `docs/wave4_backlog/sociedades.json` (única diferencia, el salto de línea final) y el SHA-256 del texto del backlog es el declarado, 81f6cd09…7c89. `check_legal_text.py` da 0 avisos sobre el módulo y no hay condiciones negativas sobre `under condition` que silencien un conflicto.",
+      "adr": "038"
+    },
+    {
+      "article": null,
+      "summary": "No se ha tocado nada fuera de esta auditoría: el módulo, los dos ficheros de test de rol y sus cierres están intactos; `launch`, la cola, el pool, el *scheduler*, `PLAN.md` y `engine/` no se han modificado; W4-IS-10 y W4-IS-11 siguen bloqueados y no se ha abierto implementación. La fila de `docs/COVERAGE.md` sigue en `pendiente` y no se declara `validado_aeat`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.3.1.º",
+      "summary": "Hallazgo A-1: con el devengo y el registro contable los DOS fuera del período calculado, el contrato congelado no puede decidir si caen en el mismo período impositivo, porque solo recibe los dos cierres del período que calcula. `exception_is_material` conserva la comparación por fechas (`src/lis/2026/lis_taxable_base.catala_en.md:677` y `:683`) y, como la prueba exige al menos dos períodos afectados, un gasto devengado el |2024-11-15| y registrado el |2024-12-20| sobre un período que cierra el |2026-12-31| devuelve `ImputationEvidenceIncomplete` con `determination` `Absent` donde el art. 11.3.1.º ¶2 (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:408`) da `ImputedInAnotherPeriod` con $0.00 y `AccountingRecordExceptionNotApplicable`. El importe no cambia; el estado sí, y la serie de períodos del consumidor vertical se rompe. Cerrarlo exige un dato del Planner (identificación del período de cada fecha), no una lectura legal nueva: no se cierra en este ticket y no se eleva ningún estado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Hallazgo A-3: la prueba recorre toda la lista `no_lower_taxation_evidence`, no solo los períodos de `affected_period_ends`. Un caso con los dos períodos afectados cubiertos con cuotas iguales más una comparación de |2027-12-31| con cuota inferior ($10.00 frente a $300.00) rechaza la excepción y mueve la deducción del gasto de $1,000.00 del período del registro contable al del devengo. El art. 11.3.1.º ¶2 (`:408`) compara las liquidaciones de los períodos afectados; el contrato no dice que esas filas sobrantes se ignoren ni que se rechacen. La corrección es del Coder y no la he aplicado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Hallazgo A-2: para salir de `Absent` en el supuesto A-1 el llamador declara dos períodos distintos y entonces el módulo publica `AccountingRecordExceptionApplied`, que afirma que operó la excepción del párrafo segundo cuando en ese supuesto no hay dos períodos. La calificación y el importe del período no cambian; la trazabilidad sí. Se cierra junto con A-1 y no admite arreglo propio.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/lis/tests/test_lis_taxable_base_auditor.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/lis/tests/test_lis_taxable_base_auditor.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/lis/tests/test_lis_taxable_base_auditor.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c src/lis/tests/test_lis_taxable_base_auditor.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'for b in interpret ocaml python c; do clerk test --backend $b src/lis/tests/test_lis_taxable_base.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'for b in interpret ocaml python c; do clerk test --backend $b src/lis/tests/test_lis_taxable_base_oracle.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 88
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": 72
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
