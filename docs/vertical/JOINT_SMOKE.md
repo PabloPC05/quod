@@ -8,7 +8,7 @@ una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en
 
 | Módulo | `sha256` del `.catala_en.md` |
 | :--- | :--- |
-| `Lis_taxable_base` | `fc358a99464bc72c5d4c4f16e58d49ea99e5dc241ff8bd18c60ba9831141a774` |
+| `Lis_taxable_base` | `92917b7e9450eb6cde8c70af68bcf8a6e8f51f8dd1765b9d134f18a33fc2317a` |
 | `Lis_tax_rate` | `557d75c876354f969cd64edbd45e81d26eec51544c626457f0e377641f5e77ad` |
 | `Lis_gross_tax` | `2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf` |
 | `Lis_net_tax` | `d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e` |
