@@ -669,6 +669,486 @@ def ticket_file_problems(ticket: dict) -> list[str]:
     ]
 
 
+CONTRACT_STATES = ("determinista_implementable", "bloqueado", "dependencia_pendiente")
+SCOPE_STATES = ("determinista", "bloqueado", "dependencia_pendiente")
+EXCLUSION_BEHAVIORS = ("unknown", "absent_output", "out_of_scope")
+COVERAGE_STATUSES = frozenset(
+    {"pendiente", "en_curso", "auditado", "validado_aeat", "no_computacional"}
+)
+# Estados de COVERAGE que afirman una verificación del módulo. Una duda abierta de severidad `alta` o
+# con `needs_adr`, o un scope bloqueado, impide los dos: ni `auditado` ni `validado_aeat` (ADR 038 §16.4).
+COVERAGE_BLOCKING_STATES = frozenset({"auditado", "validado_aeat"})
+CLOSED_QUESTION_STATUSES = frozenset({"cerrada", "resuelta", "closed", "resolved"})
+
+
+def open_questions(fragment: dict) -> dict[str, dict]:
+    """Dudas del fragmento por `id`, abiertas o cerradas.
+
+    Las cerradas —las que declaran `status` de cierre o traen su `resolution`— siguen en el registro
+    para no perder el historial, pero no bloquean nada. `check_repo` usa este índice para comprobar
+    que un scope `bloqueado` cite una duda de verdad abierta y que ninguna duda abierta quede sin
+    efecto sobre un ticket o un scope.
+    """
+    questions: dict[str, dict] = {}
+    for entry in fragment.get("open_doubts") or []:
+        if isinstance(entry, dict) and isinstance(entry.get("id"), str):
+            questions[entry["id"]] = entry
+    return questions
+
+
+def duplicate_question_ids(fragment: dict) -> list[str]:
+    """Ids de duda repetidos: dos entradas con el mismo `id` se pisan y silencian una de ellas."""
+    seen: set[str] = set()
+    repeated: list[str] = []
+    for entry in fragment.get("open_doubts") or []:
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
+            continue
+        identifier = entry["id"]
+        if identifier in seen and identifier not in repeated:
+            repeated.append(identifier)
+        seen.add(identifier)
+    return repeated
+
+
+def question_is_open(question: dict) -> bool:
+    """Una duda está abierta mientras no declare su cierre de forma explícita.
+
+    Cierra un `status` de cierre (`cerrada`, `resuelta`, …) o, cuando no hay `status`, una
+    `resolution` no vacía. Un `status: abierta` con una `resolution` que solo dice «pendiente» no
+    cierra nada: la duda sigue abierta.
+    """
+    status = question.get("status")
+    if isinstance(status, str) and status.strip():
+        return status.strip().lower() not in CLOSED_QUESTION_STATUSES
+    resolution = question.get("resolution")
+    return not (isinstance(resolution, str) and resolution.strip())
+
+
+def question_block_targets(question: dict) -> list[str]:
+    """Destinos declarados en `blocks`, calificados: `W4-IS-10` o `W4-IS-07:LisScope`."""
+    targets = question.get("blocks") or []
+    return [target.strip() for target in targets if isinstance(target, str) and target.strip()]
+
+
+def scope_states_by_ticket(ticket: dict) -> dict[str, str]:
+    """Estado de contrato de cada scope del ticket; solo las entradas con `scope`."""
+    states: dict[str, str] = {}
+    for entry in ticket.get("scope_states") or []:
+        if isinstance(entry, dict) and isinstance(entry.get("scope"), str):
+            states[entry["scope"]] = str(entry.get("state") or "")
+    return states
+
+
+def ticket_scope_names(ticket: dict) -> list[str]:
+    """Scopes declarados por el ticket, en orden y sin repetir."""
+    names: list[str] = []
+    for name in ticket.get("scopes") or []:
+        if isinstance(name, str) and name.strip():
+            names.append(name.strip())
+    return list(dict.fromkeys(names))
+
+
+def repeated_scope_states(ticket: dict) -> list[str]:
+    """Scopes que `scope_states` declara más de una vez (el esquema no lo detecta si difieren)."""
+    seen: list[str] = []
+    repeated: list[str] = []
+    for entry in ticket.get("scope_states") or []:
+        if not isinstance(entry, dict) or not isinstance(entry.get("scope"), str):
+            continue
+        scope = entry["scope"]
+        if scope in seen and scope not in repeated:
+            repeated.append(scope)
+        seen.append(scope)
+    return repeated
+
+
+def contract_state_problems(fragment: dict) -> tuple[list[str], list[str]]:
+    """Coherencia de los estados de contrato y del registro de dudas del fragmento.
+
+    Reglas (ADR 038 §16):
+
+    - todo ticket con `scopes` declara una entrada por scope en `scope_states`, con estado conocido,
+      salvo que esté entero `bloqueado` y no publique nada;
+    - un scope `bloqueado` cita en `blocked_by` dudas abiertas del fragmento, y esas dudas son de
+      severidad `alta` o exigen ADR: no se bloquea con una duda menor;
+    - un `produces` no publica un scope ajeno al ticket ni un scope bloqueado, y un ticket
+      `bloqueado` no publica nada;
+    - `launch: false` declara en `launch_gate` qué falta para lanzarlo;
+    - cada `exclusions[].question` y cada `validation_blockers[]` existe y sigue abierta; una
+      exclusión de comportamiento `unknown` dice en qué scope se devuelve el estado; los
+      `validation_blockers` son de severidad `alta` o exigen ADR;
+    - cada `dependency_effects[].ticket` figura en `depends_on`;
+    - no hay dos dudas con el mismo `id`, y toda duda abierta de severidad `alta` o con `needs_adr`
+      tiene efecto: o declara en `blocks` un ticket o un scope que el fragmento declara bloqueado, o
+      figura en los `validation_blockers` de un ticket, que es lo que impide declararlo `auditado`
+      o `validado_aeat` (ADR 038 §17.5). Una duda sin ninguno de los dos efectos es una duda
+      silenciada.
+
+    Devuelve (errores, avisos). Los avisos listan las dudas abiertas que bloquean algo, para que se
+    vean en cada pasada sin rebajar ninguna severidad.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    tickets = [ticket for ticket in fragment.get("tickets") or [] if isinstance(ticket, dict)]
+    mechanism_keys = (
+        "contract_state",
+        "scope_states",
+        "exclusions",
+        "validation_blockers",
+        "dependency_effects",
+    )
+    if not any(any(key in ticket for key in mechanism_keys) for ticket in tickets):
+        # Los fragmentos anteriores al estado de contrato conservan su comportamiento: la
+        # separación no se aplica a quien no la ha adoptado (ADR 038 §16).
+        return errors, warnings
+    questions = open_questions(fragment)
+    for identifier in duplicate_question_ids(fragment):
+        errors.append(
+            f"open_doubts ({identifier}): el id está repetido; dos entradas con el mismo id se "
+            "pisan y una de ellas queda silenciada"
+        )
+    ticket_ids = {
+        str(ticket.get("id") or "").strip()
+        for ticket in tickets
+        if str(ticket.get("id") or "").strip()
+    }
+    blocked_tickets = {
+        str(ticket.get("id") or "").strip()
+        for ticket in tickets
+        if ticket.get("contract_state") == "bloqueado"
+    }
+    blocked_scopes: set[str] = set()
+
+    for ticket in tickets:
+        ticket_id = str(ticket.get("id") or "?").strip()
+        where = f"({ticket_id})"
+        state = ticket.get("contract_state")
+        if isinstance(state, str) and state not in CONTRACT_STATES:
+            errors.append(
+                f"{where}: 'contract_state' declara '{state}' y los estados admitidos son "
+                f"{', '.join(CONTRACT_STATES)}"
+            )
+        if ticket.get("launch") is False:
+            gate = ticket.get("launch_gate")
+            if not (isinstance(gate, str) and gate.strip()):
+                errors.append(
+                    f"{where}: 'launch' es false y no declara 'launch_gate': un ticket congelado "
+                    "sin condición de lanzamiento se queda sin dueño"
+                )
+
+        scopes = ticket_scope_names(ticket)
+        states = scope_states_by_ticket(ticket)
+        if scopes and not states and isinstance(state, str) and state != "bloqueado":
+            errors.append(
+                f"{where}: declara un 'contract_state' y 'scopes' sin 'scope_states': cada scope "
+                "necesita su estado de contrato"
+            )
+        if states:
+            if not scopes:
+                errors.append(f"{where}: declara 'scope_states' y no declara 'scopes'")
+            for scope in sorted(set(scopes) ^ set(states)):
+                errors.append(
+                    f"{where}: 'scope_states' y 'scopes' no coinciden en '{scope}'"
+                )
+            for scope, scope_state in states.items():
+                if scope_state not in SCOPE_STATES:
+                    errors.append(
+                        f"{where}: el scope '{scope}' declara estado '{scope_state}' y los "
+                        f"admitidos son {', '.join(SCOPE_STATES)}"
+                    )
+                if scope_state == "bloqueado":
+                    blocked_scopes.add(f"{ticket_id}:{scope}")
+            for scope in repeated_scope_states(ticket):
+                errors.append(
+                    f"{where}: 'scope_states' declara dos veces el scope '{scope}'"
+                )
+
+        blocked_here = {
+            scope for scope, scope_state in states.items() if scope_state == "bloqueado"
+        }
+        if (
+            state in ("bloqueado", "dependencia_pendiente")
+            and states
+            and not blocked_here
+            and all(scope_state != "bloqueado" for scope_state in states.values())
+        ):
+            # Un ticket bloqueado sin un solo scope bloqueado no dice qué está bloqueado: el estado
+            # del contrato y el de sus scopes se contradicen (ADR 038 §17.5).
+            errors.append(
+                f"{where}: 'contract_state' es '{state}' y todos sus scopes declaran "
+                "'determinista': el ticket no dice qué está bloqueado"
+            )
+        if ticket.get("launch") is True and (state == "bloqueado" or blocked_here):
+            # La cola y el scheduler emiten prompt de lo que el fragmento declare lanzable: un
+            # contrato bloqueado no puede llegar ahí ni por descuido de un `launch` (ADR 038 §17.5).
+            errors.append(
+                f"{where}: 'launch' es true y el ticket declara "
+                f"{'su contrato' if state == 'bloqueado' else 'un scope'} bloqueado: la cola no "
+                "puede lanzar un contrato bloqueado"
+            )
+        for list_name in ("produces", "consumes"):
+            for entry in ticket.get(list_name) or []:
+                if not isinstance(entry, dict):
+                    continue
+                scope = str(entry.get("scope") or "").strip()
+                if scopes and scope not in scopes:
+                    errors.append(
+                        f"{where}: '{list_name}' cita el scope '{scope}', que el ticket no declara "
+                        f"en 'scopes' ({', '.join(scopes)})"
+                    )
+                if list_name == "produces" and scope in blocked_here:
+                    errors.append(
+                        f"{where}: 'produces' publica '{scope}', que el ticket declara bloqueado: "
+                        "un scope bloqueado no puede tener salida publicable"
+                    )
+        if state == "bloqueado" and (ticket.get("produces") or []):
+            errors.append(
+                f"{where}: 'contract_state' es 'bloqueado' y el ticket publica salidas en "
+                "'produces': un contrato bloqueado no publica nada"
+            )
+
+        for entry in ticket.get("scope_states") or []:
+            if not isinstance(entry, dict):
+                continue
+            scope = str(entry.get("scope") or "").strip()
+            if entry.get("state") != "bloqueado":
+                continue
+            blockers = entry.get("blocked_by") or []
+            if not isinstance(blockers, list) or not blockers:
+                errors.append(
+                    f"{where}: el scope bloqueado '{scope}' no cita en 'blocked_by' la duda que "
+                    "lo bloquea"
+                )
+                continue
+            for question_id in blockers:
+                if not isinstance(question_id, str):
+                    errors.append(
+                        f"{where}: el scope bloqueado '{scope}' cita una duda que no es un id"
+                    )
+                    continue
+                question = questions.get(question_id)
+                if question is None:
+                    errors.append(
+                        f"{where}: el scope bloqueado '{scope}' cita la duda '{question_id}', que "
+                        "el fragmento no registra en 'open_doubts'"
+                    )
+                    continue
+                if not question_is_open(question):
+                    errors.append(
+                        f"{where}: el scope bloqueado '{scope}' cita la duda cerrada "
+                        f"'{question_id}': una duda resuelta no bloquea nada"
+                    )
+                if question.get("severity") != "alta" and question.get("needs_adr") is not True:
+                    errors.append(
+                        f"{where}: el scope bloqueado '{scope}' cita la duda '{question_id}', que "
+                        "no es de severidad alta ni exige ADR: no puede bloquear un contrato"
+                    )
+
+        for entry in ticket.get("exclusions") or []:
+            if not isinstance(entry, dict):
+                continue
+            question_id = str(entry.get("question") or "").strip()
+            question = questions.get(question_id)
+            if question is None:
+                errors.append(
+                    f"{where}: 'exclusions' cita la duda '{question_id}', que el fragmento no "
+                    "registra"
+                )
+                continue
+            if not question_is_open(question):
+                errors.append(
+                    f"{where}: 'exclusions' cita la duda cerrada '{question_id}': la exclusión ya "
+                    "no tiene sentido"
+                )
+            behavior = str(entry.get("behavior") or "").strip()
+            if behavior not in EXCLUSION_BEHAVIORS:
+                errors.append(
+                    f"{where}: la exclusión de '{question_id}' declara '{behavior}' y los "
+                    f"comportamientos admitidos son {', '.join(EXCLUSION_BEHAVIORS)}"
+                )
+            scope = entry.get("scope")
+            if behavior == "unknown":
+                if not isinstance(scope, str) or not scope.strip():
+                    errors.append(
+                        f"{where}: la exclusión de '{question_id}' declara 'unknown' y no dice en "
+                        "qué scope se devuelve el estado"
+                    )
+                elif scope not in scopes:
+                    errors.append(
+                        f"{where}: la exclusión de '{question_id}' apunta al scope '{scope}', que "
+                        "no es del ticket"
+                    )
+                elif states.get(scope) == "bloqueado":
+                    errors.append(
+                        f"{where}: la exclusión de '{question_id}' apunta al scope '{scope}', que "
+                        "está bloqueado: un scope bloqueado se excluye, no devuelve estado"
+                    )
+            if behavior == "out_of_scope" and isinstance(scope, str) and scope in scopes:
+                errors.append(
+                    f"{where}: la exclusión de '{question_id}' marca fuera de alcance el scope "
+                    f"'{scope}', que el ticket declara"
+                )
+
+        for question_id in ticket.get("validation_blockers") or []:
+            if not isinstance(question_id, str):
+                errors.append(
+                    f"{where}: 'validation_blockers' contiene una entrada que no es un id de duda"
+                )
+                continue
+            question = questions.get(question_id)
+            if question is None:
+                errors.append(
+                    f"{where}: 'validation_blockers' cita la duda '{question_id}', que el "
+                    "fragmento no registra"
+                )
+                continue
+            if not question_is_open(question):
+                errors.append(
+                    f"{where}: 'validation_blockers' cita la duda cerrada '{question_id}'"
+                )
+            if question.get("severity") != "alta" and question.get("needs_adr") is not True:
+                errors.append(
+                    f"{where}: 'validation_blockers' cita la duda '{question_id}', que no es de "
+                    "severidad alta ni exige ADR: no puede bloquear la validación"
+                )
+
+        depends_on = {
+            str(dependency).strip() for dependency in ticket.get("depends_on") or []
+        }
+        for effect in ticket.get("dependency_effects") or []:
+            if not isinstance(effect, dict):
+                continue
+            dependency = str(effect.get("ticket") or "").strip()
+            if dependency not in depends_on:
+                errors.append(
+                    f"{where}: 'dependency_effects' cita '{dependency}', que no figura en "
+                    "'depends_on'"
+                )
+
+    # Dudas que solo bloquean la validación: una duda que impide declarar un ticket `auditado` o
+    # `validado_aeat` tiene efecto aunque no haya un ticket ni un scope declarados bloqueados, y no se
+    # denuncia como silenciada (ADR 038 §17.5).
+    validation_effects = {
+        str(question_id)
+        for ticket in tickets
+        for question_id in (ticket.get("validation_blockers") or [])
+        if isinstance(question_id, str)
+    }
+    for question_id, question in questions.items():
+        if not question_is_open(question):
+            continue
+        targets = question_block_targets(question)
+        blocking = question.get("severity") == "alta" or question.get("needs_adr") is True
+        if blocking and not targets and question_id not in validation_effects:
+            errors.append(
+                f"open_doubts ({question_id}): duda abierta de severidad "
+                f"{question.get('severity')} con needs_adr={question.get('needs_adr')} y sin "
+                "'blocks' ni 'validation_blockers': una duda que no bloquea ningún ticket, scope ni "
+                "validación queda silenciada"
+            )
+        for target in targets:
+            ticket_id, _, scope = target.partition(":")
+            if ticket_id not in ticket_ids:
+                errors.append(
+                    f"open_doubts ({question_id}): 'blocks' cita '{target}', que no es un ticket "
+                    "del fragmento"
+                )
+                continue
+            if scope and f"{ticket_id}:{scope}" not in blocked_scopes:
+                errors.append(
+                    f"open_doubts ({question_id}): 'blocks' cita el scope '{target}', que el "
+                    "fragmento no declara bloqueado"
+                )
+            elif not scope and ticket_id not in blocked_tickets:
+                errors.append(
+                    f"open_doubts ({question_id}): 'blocks' cita '{target}', que no está "
+                    "declarado bloqueado"
+                )
+        if blocking:
+            if targets:
+                where = f"bloquea {', '.join(targets)}"
+            else:
+                where = "bloquea la validación del ticket que la cita en 'validation_blockers'"
+            warnings.append(
+                f"open_doubts ({question_id}): duda abierta de severidad "
+                f"{question.get('severity')} (needs_adr={question.get('needs_adr')}) que {where}; "
+                "bloquea el cierre de esos destinos y el `auditado`/`validado_aeat` del módulo, no el "
+                "núcleo determinista"
+            )
+    return errors, warnings
+
+
+def coverage_statuses(root: Path) -> dict[str, str]:
+    """Estado declarado en `docs/COVERAGE.md` para cada ticket de la tabla.
+
+    Tolera el marcado de la tabla (`` `estado` `` y `` **`estado`** ``) y descarta las celdas con
+    espacios, para que una palabra de la columna de notas no se confunda con el estado.
+    """
+    path = root / "docs" / "COVERAGE.md"
+    statuses: dict[str, str] = {}
+    if not path.is_file():
+        return statuses
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 4 or not re.match(r"^W[0-9]+-", cells[0]):
+            continue
+        for cell in cells[1:]:
+            text = cell.strip().strip("`*_ ").strip()
+            if text in COVERAGE_STATUSES and " " not in text:
+                statuses[cells[0]] = text
+                break
+    return statuses
+
+
+def coverage_row_problems(fragment: dict, statuses: dict[str, str]) -> list[str]:
+    """Un ticket que adopta el estado de contrato tiene fila en `docs/COVERAGE.md`.
+
+    La puerta que impide `auditado` con dudas abiertas lee el estado de esa tabla: un ticket sin fila,
+    o con la fila en un formato que no se reconoce, se queda sin puerta y podría declararse auditado
+    por omisión (ADR 038 §17.5).
+    """
+    problems: list[str] = []
+    mechanism_keys = ("contract_state", "scope_states", "exclusions", "validation_blockers")
+    for ticket in fragment.get("tickets") or []:
+        if not isinstance(ticket, dict):
+            continue
+        if not any(key in ticket for key in mechanism_keys):
+            continue
+        ticket_id = str(ticket.get("id") or "").strip()
+        if ticket_id and ticket_id not in statuses:
+            problems.append(
+                f"{ticket_id}: declara estado de contrato y docs/COVERAGE.md no tiene su fila con "
+                "un estado reconocible: sin fila no hay puerta de `auditado` ni de `validado_aeat`"
+            )
+    return problems
+
+
+def coverage_blocker_problems(fragment: dict, statuses: dict[str, str]) -> list[str]:
+    """Un ticket bloqueado o con dudas bloqueantes no puede estar `auditado` ni `validado_aeat`.
+
+    Es la mitad que falta de la separación por estado de contrato: el núcleo determinista puede
+    cerrar su spec, pero mientras una duda abierta bloquee la verificación, el módulo no se declara
+    auditado ni validado. Sin esta comprobación la separación se quedaría en una nota de color.
+    """
+    problems: list[str] = []
+    for ticket in fragment.get("tickets") or []:
+        if not isinstance(ticket, dict):
+            continue
+        ticket_id = str(ticket.get("id") or "").strip()
+        blockers = ticket.get("validation_blockers") or []
+        blocked = ticket.get("contract_state") == "bloqueado" or any(
+            state == "bloqueado" for state in scope_states_by_ticket(ticket).values()
+        )
+        if not ticket_id or not (blockers or blocked):
+            continue
+        if statuses.get(ticket_id) in COVERAGE_BLOCKING_STATES:
+            problems.append(
+                f"{ticket_id}: docs/COVERAGE.md lo declara '{statuses[ticket_id]}' y el ticket "
+                "está bloqueado o tiene dudas abiertas que impiden esa verificación"
+            )
+    return problems
+
+
 def check_planner_fragments(root: Path, errors: list[str], warnings: list[str]) -> None:
     """Todo fragmento del Planner valida contra su esquema y su spec congelada es coherente.
 
@@ -718,6 +1198,16 @@ def check_planner_fragments(root: Path, errors: list[str], warnings: list[str]) 
             where = f"{rel} ({ticket.get('id') or '?'})"
             errors.extend(f"{where}: {problem}" for problem in ticket_file_problems(ticket))
         check_fragment_contract_names(rel, fragment, errors, warnings)
+        state_errors, state_warnings = contract_state_problems(fragment)
+        errors.extend(f"{rel}: {problem}" for problem in state_errors)
+        warnings.extend(f"{rel}: {warning}" for warning in state_warnings)
+        statuses = coverage_statuses(root)
+        errors.extend(
+            f"{rel}: {problem}" for problem in coverage_blocker_problems(fragment, statuses)
+        )
+        errors.extend(
+            f"{rel}: {problem}" for problem in coverage_row_problems(fragment, statuses)
+        )
         if wave == WAVE2:
             # La huella de la Oleada 2 la comprueba el cableado (`wire_wave2.freeze_problems`) y
             # su red de seguridad al congelar; aquí se comprueba la de las oleadas que no tienen
