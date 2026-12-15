@@ -4,7 +4,10 @@
 
 Cubre el sujeto pasivo del art. 5.b) de la Ley 29/1987, las dos presunciones de transmisión
 lucrativa del art. 4.1 y 4.2, la excepción probatoria del art. 4.2 («a menos que se pruebe»), el
-importe presumido del art. 4.2 y el trámite de audiencia del art. 4.3.
+importe presumido del art. 4.2 y el trámite de audiencia del art. 4.3. Cubre también la no sujeción
+del art. 3.2 del adquirente persona jurídica, que tiene valor propio en `IsdDonationTaxpayerKind`
+desde el recongelado del `ADR 042` §1, y que la base presumida no se publica sobre un adquirente no
+sujeto (`ADR 042` §1.3).
 
 Umbral: el backlog declara `$0` para el valor de los bienes o derechos transmitidos, que es el
 suelo de la magnitud y no una acotación del precepto. Se prueba en `$0` y en `$0.01`; su punto
@@ -44,7 +47,9 @@ declaration scope Test_Art5_Adquirente_Persona_Juridica:
 
 scope Test_Art5_Adquirente_Persona_Juridica:
   # Art. 5: la obligación «a título de contribuyentes, cuando sean personas físicas». Con una
-  # persona jurídica no hay contribuyente por este impuesto (art. 3.2 ISD).
+  # persona jurídica no hay contribuyente por este impuesto y el incremento «no está sujeto»
+  # (art. 3.2 ISD): la salida publica la no sujeción, no una categoría de contribuyente falsa
+  # (ADR 042 §1).
   definition result.recipient_is_physical_person equals false
   definition result.wealth_decrease_recorded_by_administration equals false
   definition result.related_party_wealth_increase_within_prescription equals false
@@ -52,9 +57,37 @@ scope Test_Art5_Adquirente_Persona_Juridica:
   definition result.minor_had_sufficient_prior_means_and_applied_them equals false
   definition result.presumption_communicated_before_liquidation equals false
   definition result.transferred_assets_and_rights_value equals $0
-  assertion result.taxpayer_kind = DoneeOrFavouredParty
+  assertion result.taxpayer_kind = LegalEntityNotSubjectArticle3Two
   assertion result.obligation_to_pay_tax = false
   assertion result.presumption_of_lucrative_transmission = false
+  assertion result.presumed_taxable_base = Absent
+
+#[test]
+declaration scope Test_Art3_2_Persona_Juridica_Con_Hechos_Del_Art4_2:
+  output result scope Isd_donation_taxpayer.IsdDonationTaxpayer
+
+scope Test_Art3_2_Persona_Juridica_Con_Hechos_Del_Art4_2:
+  # Art. 3.2 frente al art. 4.2: aunque concurran los hechos de la presunción —adquisición onerosa
+  # del ascendiente como representante de un menor, sin la prueba que la rebate—, un incremento
+  # obtenido por una persona jurídica «no está sujeto a este impuesto» y no hay contribuyente del
+  # art. 5.b). La no sujeción se declara antes que la presunción, de modo que `taxpayer_kind` no
+  # levanta un conflicto: la presunción se publica como hecho y el sujeto sigue sin existir
+  # (ADR 042 §1).
+  definition result.recipient_is_physical_person equals false
+  definition result.wealth_decrease_recorded_by_administration equals false
+  definition result.related_party_wealth_increase_within_prescription equals false
+  definition result.onerous_acquisition_by_ascendant_as_minor_representative equals true
+  definition result.minor_had_sufficient_prior_means_and_applied_them equals false
+  definition result.presumption_communicated_before_liquidation equals true
+  definition result.transferred_assets_and_rights_value equals $120,000.00
+  assertion result.taxpayer_kind = LegalEntityNotSubjectArticle3Two
+  assertion result.obligation_to_pay_tax = false
+  assertion result.presumption_of_lucrative_transmission = true
+  assertion result.presumption_duly_communicated = true
+  # El art. 4.2 cuantifica la presunción «a favor de éstos», los descendientes menores, y aquí el
+  # adquirente es una persona jurídica: la base no se publica como consumible sobre un patrimonio no
+  # sujeto (art. 3.2), de modo que la salida es `Absent` y la no sujeción no se convierte en una
+  # donación gratuita por defecto (ADR 042 §1.3).
   assertion result.presumed_taxable_base = Absent
 ```
 
@@ -70,7 +103,7 @@ scope Test_Art4_1_Los_Dos_Hechos_Concurrentes:
   # cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25. La presunción
   # existe, pero el apartado 1 no cuantifica la adquisición (`:136`): la base imponible se
   # determina por el art. 9.1.b) como en cualquier otra donación, así que el importe presumido es
-  # `Absent` y no el valor transmitido del apartado 2 (`:138`; ADR 031 §2.1).
+  # `Absent` y no el valor transmitido del apartado 2 (`:138`; ADR 031 §1.1).
   definition result.recipient_is_physical_person equals true
   definition result.wealth_decrease_recorded_by_administration equals true
   definition result.related_party_wealth_increase_within_prescription equals true
