@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 351 |
-| Scopes | 776 |
-| Estructuras | 78 |
-| Enumeraciones | 93 |
-| Variantes de enumeración | 436 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7395 |
+| Módulos | 352 |
+| Scopes | 777 |
+| Estructuras | 79 |
+| Enumeraciones | 94 |
+| Variantes de enumeración | 441 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7420 |
 
 ## 1. Resumen por módulo
 
@@ -356,6 +356,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
 | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | 4 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
+| `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
@@ -8268,6 +8269,31 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - variantes: `EmploymentBoardMembership`, `CoursesConferencesAndSeminars`, `LiteraryArtisticOrScientificWorks`, `EmploymentArrearsPriorYears`, `MovableCapitalIncome`, `ProfessionalActivity`, `AgriculturalOrLivestockActivity`, `ForestryActivity`, `BusinessActivityUnderObjectiveEstimation`, `CollectiveInvestmentTransferGain`, `PublicForestryUsufructGain`, `SubscriptionRightsTransferGain`, `GamesPrizes`, `UrbanPropertyLease`, `IndustrialPropertyTechnicalAssistanceAndMovablePropertyLease`, `IntellectualPropertyRights`, `ImageExploitationRights`
 
+### `Lis_gross_tax` — `src/lis/2026/lis_gross_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base`
+
+#### Scopes
+
+**`LisGrossTax`**
+
+- entradas: `accounting_result` (money), `adjustments_certification` (Lis_taxable_base.LisAdjustmentsCertification), `entity_applies_article_105` (boolean), `entity_is_asset_holding_entity` (boolean), `entity_is_newly_created` (boolean), `entity_meets_article_101` (boolean), `loss_offset_limit_certification` (Lis_taxable_base.LisLossOffsetLimitCertification), `net_turnover_previous_period` (money), `positive_base_period_ordinal_as_new_entity` (integer), `prior_period_loss_offset` (money), `tax_adjustments` (list of Lis_taxable_base.LisTaxAdjustment), `tax_period_days` (integer)
+- internos: `base_amount_is_published` (boolean), `gross_tax_amount` (optional of money), `gross_tax_status` (LisGrossTaxStatus), `rate_regime_is_unambiguous` (boolean), `taxable_base_when_determined` (money)
+- sub-scopes: `base_scope` (scope `Lis_taxable_base.LisTaxableBase`), `rate_scope` (scope `Lis_tax_rate.LisTaxRate`), `scale_scope` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `outcome` (LisGrossTaxOutcome), `scale_applies` (boolean), `single_tax_rate_applies` (boolean)
+
+#### Estructuras
+
+**`LisGrossTaxOutcome`**
+
+- datos: `gross_tax` (optional of money), `gross_tax_status` (LisGrossTaxStatus)
+
+#### Enumeraciones
+
+**`LisGrossTaxStatus`**
+
+- variantes: `GrossTaxDetermined`, `TaxableBaseNotDetermined`, `TaxableBaseNotPositive`, `Article105AdjustmentNotModeled`, `TaxRateRegimeIndeterminate`
+
 ### `Lis_instalment_payment` — `src/lis/2026/lis_instalment_payment.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -9517,6 +9543,9 @@ Dependencias: `Fiscal_types`
 | `LisDepreciationAssetClass` | enumeration | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisExpenseItem` | structure | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisFreeDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisGrossTax` | scope | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
+| `LisGrossTaxOutcome` | structure | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
+| `LisGrossTaxStatus` | enumeration | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
 | `LisImputationCriterion` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisImputationOutcome` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisInstalmentPaymentObligation` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
