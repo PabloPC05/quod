@@ -239,6 +239,10 @@ class DirectorFacts:
     # marginal de RETA la bloquea el esqueleto de W4-SS-04, no este importe.
     reta_contribution_paid_cents: int = 0
     chosen_reta_base_cents: int = 3_500 * EUR
+    # Art. 308.1.a) regla 4.ª, párrafo segundo, y art. 305.2.b) LGSS: días en alta en el régimen
+    # especial durante el período a regularizar, que son el requisito de la base mínima del grupo 7.
+    # Es un hecho del alta, no una constante: entra declarado.
+    days_registered_in_special_regime: int = 365
 
 
 @dataclass(frozen=True)
@@ -252,6 +256,22 @@ class WithholdingFacts:
 
     withholding_rate_base_cents: int
     personal_and_family_allowance_cents: int
+
+
+@dataclass(frozen=True)
+class RetaFacts:
+    """Hechos del alta en el RETA que el llamador acredita (arts. 305.2 y 308.1.c) LGSS).
+
+    Ni la letra del art. 305.2 al amparo de la cual se hizo el alta ni los días en alta durante el
+    período a regularizar los presume este fichero: en las letras b) y e) el hecho es una
+    calificación jurídica —control efectivo de la sociedad de capital, o socio trabajador de una
+    sociedad laboral con el 50 por ciento junto a cónyuge y parientes convivientes— que admite
+    prueba en contrario y que solo el llamador puede acreditar. De ese hecho depende el tipo del 3
+    o del 7 por ciento de la deducción por gastos genéricos (LGSS 308.1.c) regla 2.ª).
+    """
+
+    under_article_305_2_b_or_e: bool
+    days_registered_in_special_regime: int
 
 
 # --------------------------------------------------------------------------- #
@@ -268,8 +288,20 @@ class Channel:
     parameters: SsParameters = field(default_factory=SsParameters)
     director: DirectorFacts | None = None
     withholding_facts: WithholdingFacts | None = None
+    reta: RetaFacts | None = None
     iva_rate_class: str = "GeneralRate"
     iva_qualification: str = "SubjectAndNotExempt"
+    # Art. 88.Uno y Dos LIVA: la repercusión expresa es obligatoria en una entrega o prestación
+    # sujeta y no exenta a otro empresario, y se hace en factura con la cuota separada. Es un hecho
+    # del llamador —la Ley exceptúa supuestos que fija el Reglamento (art. 88.Dos, párrafo tercero)
+    # y el art. 84.1.2.º—, no una constante del motor.
+    iva_express_repercussion_is_mandatory: bool = True
+    # Art. 78.Cuatro LIVA: cuota de este Impuesto que grava la operación y no se repercutió
+    # expresamente en factura. Hecho declarado; cero significa que no queda cuota pendiente.
+    iva_not_expressly_charged_cents: int = 0
+    # Art. 78.Cuatro, excepción 2.ª: la operación es uno de los supuestos del art. 78.Dos.5.º, en los
+    # que el obligado a efectuar la prestación retiene percepciones con arreglo a derecho.
+    iva_transaction_is_resolved_with_retained_perceptions: bool = False
 
 
 def _person() -> facts.Person:
@@ -327,6 +359,7 @@ def director_channel() -> Channel:
         contractual_amount_cents=18_000 * EUR,
         unforeseeable_concepts_cents=2_000 * EUR,
         reta_contribution_paid_cents=3_600 * EUR,
+        days_registered_in_special_regime=365,
     )
     # El bruto del hecho es cero: la retribución que entra en la cadena la componen los dos *scope* de
     # la LSC (ver `effective_case`), no un importe tecleado aquí.
@@ -383,7 +416,19 @@ def professional_channel() -> Channel:
         business_income_cents=12_000 * EUR,
         notes=("perfil sintético: la renta de actividad entra declarada como neta (arts. 27-32 LIRPF)",),
     )
-    return Channel(name="profesional", case=case)
+    # Hechos declarados, no constantes del motor: el alta al amparo de las letras b) y e) del art.
+    # 305.2 es una calificación jurídica que este fichero no presume (LGSS 305.2.b y e); con ella y
+    # con los 365 días en alta, la regla 2.ª del art. 308.1.c) aplica el 3 por ciento. Y la
+    # repercusión expresa del IVA es obligatoria (LIVA 88.Uno) sin cuota pendiente de repercutir
+    # (LIVA 78.Cuatro) en una prestación sujeta y no exenta a otro empresario.
+    return Channel(
+        name="profesional",
+        case=case,
+        reta=RetaFacts(under_article_305_2_b_or_e=True, days_registered_in_special_regime=365),
+        iva_express_repercussion_is_mandatory=True,
+        iva_not_expressly_charged_cents=0,
+        iva_transaction_is_resolved_with_retained_perceptions=False,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -702,7 +747,7 @@ def corporate_autonomo_position(channel: Channel, work_income_cents: int) -> Ret
         "SsCorporateAutonomoContributionFloor",
         LGSS,
         general_regime_group_7_minimum_base=_money(channel.parameters.general_regime_group_7_minimum_base_cents),
-        days_registered_in_special_regime=vc.integer(365),
+        days_registered_in_special_regime=vc.integer(director.days_registered_in_special_regime),
         chosen_contribution_base=_money(director.chosen_reta_base_cents),
     )
     status = str(floor.definitive_base_status)
@@ -748,8 +793,19 @@ class RetaIncome:
 
 
 def reta_computable_income(
-    annual_net_income_cents: int, contributions_cents: int, months: int
+    annual_net_income_cents: int,
+    contributions_cents: int,
+    months: int,
+    *,
+    under_article_305_2_b_or_e: bool,
+    days_registered_in_special_regime: int,
 ) -> RetaIncome:
+    """Art. 308.1.c) reglas 1.ª a 3.ª: computable, gastos genéricos y promedio mensual.
+
+    La letra del art. 305.2 al amparo de la cual se hizo el alta y los días en alta no se suponen:
+    entran como argumentos obligatorios (`RetaFacts`), porque el tipo del 3 por ciento de la regla
+    2.ª depende de una calificación jurídica que este fichero no puede presumir.
+    """
     module_name = "Ss_reta_computable_income"
     computable = vc.run(
         module_name,
@@ -768,8 +824,8 @@ def reta_computable_income(
         "SsRetaGenericExpenseDeduction",
         LGSS,
         computable_income=computable.computable_income,
-        autonomous_worker_under_article_305_2_b_or_e=vc.boolean(True),
-        days_registered_in_special_regime=vc.integer(365),
+        autonomous_worker_under_article_305_2_b_or_e=vc.boolean(under_article_305_2_b_or_e),
+        days_registered_in_special_regime=vc.integer(days_registered_in_special_regime),
     )
     monthly = vc.run(
         module_name,
@@ -913,9 +969,16 @@ def invoice_vat(channel: Channel, gross_cents: int) -> InvoiceVat:
         indemnities_amount=_money(0),
         prior_or_simultaneous_discounts_amount=_money(0),
         sums_paid_in_name_and_on_behalf_of_client_amount=_money(0),
-        vat_quota_not_expressly_charged_amount=_money(0),
-        express_vat_repercussion_is_mandatory=vc.boolean(False),
-        transaction_is_resolved_with_retained_perceptions=vc.boolean(False),
+        vat_quota_not_expressly_charged_amount=_money(channel.iva_not_expressly_charged_cents),
+        # Art. 88.Uno LIVA: «los sujetos pasivos deberán repercutir íntegramente el importe del
+        # impuesto sobre aquel para quien se realice la operación gravada», y el art. 88.Dos lo
+        # exige en factura con la cuota separada. Con la repercusión expresa obligatoria no
+        # concurre la excepción 1.ª del art. 78.Cuatro y una cuota pendiente de repercutir no se
+        # aparta de la base. El hecho entra declarado por el canal, no tecleado aquí.
+        express_vat_repercussion_is_mandatory=vc.boolean(channel.iva_express_repercussion_is_mandatory),
+        transaction_is_resolved_with_retained_perceptions=vc.boolean(
+            channel.iva_transaction_is_resolved_with_retained_perceptions
+        ),
     )
     qualification = _enum(rate_module, "IvaOperationQualification", channel.iva_qualification, LIVA)
     rate_class = _enum(rate_module, "IvaTaxRateClass", channel.iva_rate_class, LIVA)
@@ -1259,7 +1322,11 @@ def assess(channel: Channel) -> ChannelReport:
         ("general_taxable_base", "irpf_base_liquidable_general", "base liquidable general (arts. 50-55 LIRPF)"),
         ("savings_taxable_base", "irpf_base_liquidable_ahorro", "base liquidable del ahorro (arts. 50-55 LIRPF)"),
         ("state_gross_tax", "irpf_cuota_integra_estatal", "cuota íntegra estatal (art. 62 LIRPF)"),
-        ("state_net_tax_liability", "irpf_cuota_liquida_estatal", "cuota líquida estatal (arts. 67-70 LIRPF)"),
+        (
+            "state_net_tax_liability",
+            "irpf_cuota_liquida_estatal",
+            "cuota líquida estatal (art. 67 LIRPF, con las deducciones de los arts. 68 y 69)",
+        ),
         (
             "regional_net_tax_liability",
             "irpf_cuota_liquida_autonomica",
@@ -1271,15 +1338,17 @@ def assess(channel: Channel) -> ChannelReport:
             magnitudes.append(_determined(concept, channel.name, run, person.id, exercise, label))
     notes.extend(assessment.notes)
 
-    # Cuota diferencial: solo cuando la retención está determinada (arts. 79 y 99 LIRPF).
+    # Cuota diferencial: solo cuando la retención está determinada (arts. 79 y 99 LIRPF) y las dos
+    # cuotas líquidas lo están. Una cuota que ningún *scope* determina no suma 0,00.
     withholding = next((m for m in magnitudes if m.concept == "retencion_irpf"), None)
-    total_net = int(assessment.values["state_net_tax_liability"].value or 0) + int(
-        assessment.values["regional_net_tax_liability"].value or 0
-    )
+    state_net = assessment.values["state_net_tax_liability"].value
+    regional_net = assessment.values["regional_net_tax_liability"].value
+    total_net = None if state_net is None or regional_net is None else int(state_net) + int(regional_net)
     if (
         withholding is not None
         and withholding.state is states.State.DETERMINED
         and withholding.amount_cents is not None
+        and total_net is not None
     ):
         magnitudes.append(
             Magnitude(
@@ -1308,8 +1377,9 @@ def assess(channel: Channel) -> ChannelReport:
                 exercise,
                 "cuota diferencial (arts. 79 y 99 LIRPF)",
                 (
-                    "la retención de este canal no está determinada, así que la cuota diferencial tampoco: "
-                    "no se publica la cuota líquida como si fuera la cuota a ingresar"
+                    "la cuota diferencial no se publica porque falta un término determinado —la retención "
+                    "del canal o una de las dos cuotas líquidas—: el hueco no se rellena con 0,00 ni se "
+                    "presenta la cuota líquida como cuota a ingresar"
                 ),
                 ("W1-18",),
             )
@@ -1518,10 +1588,18 @@ def _assess_professional(
     blocked.append(
         ("W4-IVA-05", "sin `IvaDeductionRight` no hay cuota deducible del pagador, solo el techo del art. 97")
     )
+    reta_facts = channel.reta
+    if reta_facts is None:
+        raise FactsIncomplete(
+            "el canal factura necesita el hecho del alta en el RETA (art. 305.2 LGSS) y sus días: la "
+            "letra del art. 305.2 la acredita el llamador y este fichero no la presume"
+        )
     reta = reta_computable_income(
         case.business_income_cents,
         compensation.social_security_cents,
         channel.parameters.monthly_payments,
+        under_article_305_2_b_or_e=reta_facts.under_article_305_2_b_or_e,
+        days_registered_in_special_regime=reta_facts.days_registered_in_special_regime,
     )
     magnitudes.append(
         _determined(
@@ -1544,8 +1622,14 @@ def _assess_professional(
             reta.runs["monthly_average_net_income"],
             case.person.id,
             case.exercise,
-            "promedio mensual de la renta computable neta (art. 308.1.c) regla 2.ª LGSS)",
-            "art. 308.1.c) regla 1.ª LGSS: gastos genéricos deducidos y reparto entre las mensualidades declaradas",
+            "promedio mensual de la renta computable neta (art. 308.1.a) regla 1.ª y 308.1.c) regla 3.ª LGSS)",
+            (
+                "art. 308.1.c) reglas 2.ª y 3.ª LGSS: gastos genéricos deducidos al tipo que fija el hecho "
+                f"declarado —alta al amparo de las letras b) y e) del art. 305.2: "
+                f"{'sí' if reta_facts.under_article_305_2_b_or_e else 'no'}, con "
+                f"{reta_facts.days_registered_in_special_regime} días en alta— y reparto entre las "
+                "mensualidades declaradas"
+            ),
         )
     )
     magnitudes.append(
@@ -1582,6 +1666,13 @@ def _assess_professional(
     notes.append(
         "la renta de actividad entra declarada como neta (arts. 27-32 LIRPF) y la retención del art. 95.1 la "
         "calcula la cadena W1-18 → W4-PF-03; el IVA repercutido es flujo, no ingreso"
+    )
+    notes.append(
+        "art. 308.1.c) regla 2.ª LGSS: el tipo de la deducción por gastos genéricos sale del hecho declarado "
+        f"—alta al amparo de las letras b) y e) del art. 305.2: "
+        f"{'sí' if reta_facts.under_article_305_2_b_or_e else 'no'}— y no de una constante del motor; la "
+        "letra del art. 305.2 es una calificación jurídica sobre el control efectivo que esta ejecución no "
+        "presume"
     )
 
 
@@ -1829,6 +1920,20 @@ class MarginalMeasurement:
     notes: tuple[str, ...] = ()
 
     @property
+    def total_cents(self) -> int | None:
+        """Δcuota total: solo existe si los dos términos están determinados.
+
+        Un término en `unavailable` no vale cero: si falta uno, el total no se publica, porque sumar
+        un hueco como 0,00 afirmaría una cuota que ningún *scope* ha calculado.
+        """
+        deltas = [
+            int(point["delta_cents"])
+            for point in self.points
+            if point["state"] == states.State.DETERMINED.value and point["delta_cents"] is not None
+        ]
+        return None if len(deltas) != len(self.points) else sum(deltas)
+
+    @property
     def base_increment_cents(self) -> int | None:
         """Cuánto creció la base liquidable general: no siempre es el incremento de renta."""
         if self.baseline_base_cents is None or self.candidate_base_cents is None:
@@ -1875,6 +1980,7 @@ class MarginalMeasurement:
             "baseline_base_cents": self.baseline_base_cents,
             "candidate_base_cents": self.candidate_base_cents,
             "base_increment_cents": self.base_increment_cents,
+            "total_cents": self.total_cents,
             "rate_estatal": _rate_text(self.rate("irpf_estatal")),
             "rate_autonomico": _rate_text(self.rate("irpf_autonomico")),
             "rate_total": _rate_text(self.total_rate()),
@@ -1908,15 +2014,32 @@ def marginal(channel: Channel, increment_cents: int = 1_000 * EUR) -> MarginalMe
                 "delta_cents": (after - before) if determined else None,
             }
         )
-    total = sum(int(p["delta_cents"] or 0) for p in points)
     base_run = baseline.values.get("general_taxable_base")
     cand_run = candidate.values.get("general_taxable_base")
     baseline_base = None if base_run is None else base_run.value
     candidate_base = None if cand_run is None else cand_run.value
-    notes = [
-        f"Δcuota total {eur(total)} por Δrenta {eur(increment_cents)} sobre la misma cadena",
-        "la retención no se suma: está dentro de la cuota líquida y solo minora la cuota diferencial",
-    ]
+    measurement = MarginalMeasurement(
+        channel=channel.name,
+        component="renta_general",
+        increment_cents=increment_cents,
+        points=tuple(points),
+        baseline_base_cents=baseline_base,
+        candidate_base_cents=candidate_base,
+    )
+    total = measurement.total_cents
+    if total is None:
+        missing = [str(point["tax"]) for point in points if point["delta_cents"] is None]
+        notes = [
+            "Δcuota total no computable: "
+            f"{', '.join(missing)} queda en `unavailable` y un hueco no se suma como 0,00 "
+            f"(Δrenta {eur(increment_cents)})",
+            "la retención no se suma: está dentro de la cuota líquida y solo minora la cuota diferencial",
+        ]
+    else:
+        notes = [
+            f"Δcuota total {eur(total)} por Δrenta {eur(increment_cents)} sobre la misma cadena",
+            "la retención no se suma: está dentro de la cuota líquida y solo minora la cuota diferencial",
+        ]
     if baseline_base is not None and candidate_base is not None:
         growth = candidate_base - baseline_base
         if growth != increment_cents:
@@ -1926,15 +2049,7 @@ def marginal(channel: Channel, increment_cents: int = 1_000 * EUR) -> MarginalMe
                 "renta no es la del tramo; la de la base se acerca a la del tramo, con el céntimo que "
                 "redondea la cotización anual"
             )
-    return MarginalMeasurement(
-        channel=channel.name,
-        component="renta_general",
-        increment_cents=increment_cents,
-        points=tuple(points),
-        baseline_base_cents=baseline_base,
-        candidate_base_cents=candidate_base,
-        notes=tuple(notes),
-    )
+    return replace(measurement, notes=tuple(notes))
 
 
 # --------------------------------------------------------------------------- #

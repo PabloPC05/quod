@@ -28,7 +28,7 @@ territorio común). Ninguna cifra es un dato real ni una recomendación; ningún
 | base liquidable general (arts. 50-55 LIRPF) | `socio_a` | determined | 31.804,00 | `Tax_base_reductions.TaxableBases.general_taxable_base` |
 | base liquidable del ahorro (arts. 50-55 LIRPF) | `socio_a` | determined | 0,00 | `Tax_base_reductions.TaxableBases.savings_taxable_base` |
 | cuota íntegra estatal (art. 62 LIRPF) | `socio_a` | determined | 3.326,10 | `State_gross_tax.StateGrossTax.state_gross_tax` |
-| cuota líquida estatal (arts. 67-70 LIRPF) | `socio_a` | determined | 3.326,10 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
+| cuota líquida estatal (art. 67 LIRPF, con las deducciones de los arts. 68 y 69) | `socio_a` | determined | 3.326,10 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
 | cuota líquida autonómica de Galicia (art. 77 LIRPF) | `socio_a` | determined | 3.188,94 | `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` |
 | cuota diferencial (arts. 79 y 99 LIRPF): cuota líquida menos retenciones | `socio_a` | determined | -900,96 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
 
@@ -62,7 +62,7 @@ Flujos (no se suman a la carga):
 | base liquidable general (arts. 50-55 LIRPF) | `socio_a` | determined | 42.400,00 | `Tax_base_reductions.TaxableBases.general_taxable_base` |
 | base liquidable del ahorro (arts. 50-55 LIRPF) | `socio_a` | determined | 0,00 | `Tax_base_reductions.TaxableBases.savings_taxable_base` |
 | cuota íntegra estatal (art. 62 LIRPF) | `socio_a` | determined | 5.167,50 | `State_gross_tax.StateGrossTax.state_gross_tax` |
-| cuota líquida estatal (arts. 67-70 LIRPF) | `socio_a` | determined | 5.167,50 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
+| cuota líquida estatal (art. 67 LIRPF, con las deducciones de los arts. 68 y 69) | `socio_a` | determined | 5.167,50 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
 | cuota líquida autonómica de Galicia (art. 77 LIRPF) | `socio_a` | determined | 5.019,75 | `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` |
 | cuota diferencial (arts. 79 y 99 LIRPF) | `socio_a` | `unavailable` (W1-18) | — | `—` |
 
@@ -90,12 +90,12 @@ Flujos (no se suman a la carga):
 | techo formal de la cuota de IVA deducible del pagador (art. 97 LIVA) | `sociedad_x` | determined | 2.730,00 | `Iva_deduction_requirements.IvaDeductionFormalRequirements.deductible_amount` |
 | cuota de IVA soportada deducible por el pagador (arts. 92 a 94 LIVA) | `sociedad_x` | `unavailable` (W4-IVA-05) | — | `—` |
 | renta computable de la actividad para el RETA (art. 308.1.c) regla 1.ª LGSS) | `socio_a` | determined | 15.600,00 | `Ss_reta_computable_income.SsRetaComputableIncome.computable_income` |
-| promedio mensual de la renta computable neta (art. 308.1.c) regla 2.ª LGSS) | `socio_a` | determined | 1.261,00 | `Ss_reta_computable_income.SsRetaMonthlyAverageIncome.monthly_average_net_income` |
+| promedio mensual de la renta computable neta (art. 308.1.a) regla 1.ª y 308.1.c) regla 3.ª LGSS) | `socio_a` | determined | 1.261,00 | `Ss_reta_computable_income.SsRetaMonthlyAverageIncome.monthly_average_net_income` |
 | cuota de RETA de la autónoma (art. 308.1.b LGSS) | `socio_a` | `unavailable` (W4-SS-04, W4-SS-05) | — | `—` |
 | base liquidable general (arts. 50-55 LIRPF) | `socio_a` | determined | 12.000,00 | `Tax_base_reductions.TaxableBases.general_taxable_base` |
 | base liquidable del ahorro (arts. 50-55 LIRPF) | `socio_a` | determined | 0,00 | `Tax_base_reductions.TaxableBases.savings_taxable_base` |
 | cuota íntegra estatal (art. 62 LIRPF) | `socio_a` | determined | 612,75 | `State_gross_tax.StateGrossTax.state_gross_tax` |
-| cuota líquida estatal (arts. 67-70 LIRPF) | `socio_a` | determined | 612,75 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
+| cuota líquida estatal (art. 67 LIRPF, con las deducciones de los arts. 68 y 69) | `socio_a` | determined | 612,75 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
 | cuota líquida autonómica de Galicia (art. 77 LIRPF) | `socio_a` | determined | 558,99 | `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` |
 | cuota diferencial (arts. 79 y 99 LIRPF): cuota líquida menos retenciones | `socio_a` | determined | -778,26 | `State_deductions.StateNetTaxLiability.state_net_tax_liability` |
 
@@ -107,6 +107,7 @@ Flujos (no se suman a la carga):
 
 - perfil sintético: la renta de actividad entra declarada como neta (arts. 27-32 LIRPF)
 - la renta de actividad entra declarada como neta (arts. 27-32 LIRPF) y la retención del art. 95.1 la calcula la cadena W1-18 → W4-PF-03; el IVA repercutido es flujo, no ingreso
+- art. 308.1.c) regla 2.ª LGSS: el tipo de la deducción por gastos genéricos sale del hecho declarado —alta al amparo de las letras b) y e) del art. 305.2: sí— y no de una constante del motor; la letra del art. 305.2 es una calificación jurídica sobre el control efectivo que esta ejecución no presume
 - renta de actividad profesional declarada como neta (arts. 27-32 LIRPF); la retención del art. 95.1 la calcula la cadena: art. 95.1 RIRPF: tipo aplicado 0.1500 sobre los ingresos íntegros, con el tramo de inicio resuelto por W4-PF-03 y el tipo entregado por W1-18
 
 ## 3. Marginal real (Δcuota por Δrenta, dos ejecuciones)

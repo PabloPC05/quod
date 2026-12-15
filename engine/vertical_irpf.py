@@ -4,7 +4,8 @@ Todo importe de este módulo lo produce un *scope* de Catala ya auditado (`docs/
 rentas del trabajo (arts. 17-20), capital mobiliario (arts. 25-26), ganancia patrimonial con el
 mínimo del art. 37.1.b) (arts. 33-37), integración y compensación (arts. 44-49), base liquidable
 (arts. 50-55), mínimo personal (arts. 56-61), cuota íntegra estatal (arts. 62-66), cuota líquida
-estatal (arts. 67-70), cadena gallega (arts. 73-77 y Decreto Legislativo 1/2011) y el integrador del
+estatal (art. 67, con las deducciones de los arts. 68 y 69), cadena gallega (arts. 73-77 y Decreto
+Legislativo 1/2011) y el integrador del
 Modelo 100 (art. 96).
 
 Aquí **no hay ninguna regla de impuesto**: ni un tipo, ni un tramo, ni un mínimo, ni un redondeo. El
@@ -634,7 +635,7 @@ def assess(case: Case) -> Assessment:
     )
 
     # ------------------------------------------------------------------ #
-    # 7. Cuota íntegra y líquida estatal (arts. 62-70)
+    # 7. Cuota íntegra y líquida estatal (arts. 62 a 67 y deducciones de los arts. 68 y 69)
     # ------------------------------------------------------------------ #
     state_gross = vc.run(
         "State_gross_tax",
@@ -790,9 +791,11 @@ def assess(case: Case) -> Assessment:
             amount_cents=int(state_net.state_net_tax_liability),
             evidence=(
                 values["state_gross_tax"].evidence(f"art. 62-66: cuota íntegra estatal. {basis}"),
-                values["state_net_tax_liability"].evidence("art. 67-70: cuota líquida estatal"),
+                values["state_net_tax_liability"].evidence(
+                    "art. 67: cuota líquida estatal (deducciones de los arts. 68 y 69)"
+                ),
             ),
-            label="cuota líquida estatal (arts. 62-70 LIRPF)",
+            label="cuota líquida estatal (art. 67 LIRPF, con las deducciones de los arts. 68 y 69)",
         ),
         states.Term(
             tax="irpf_autonomico",

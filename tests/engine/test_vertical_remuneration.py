@@ -73,6 +73,95 @@ def test_la_cuota_de_reta_queda_bloqueada_por_el_esqueleto_de_ss_04() -> None:
         assert quota.amount_cents is None
 
 
+def test_el_tipo_reducido_del_reta_sale_del_hecho_declarado_y_no_de_una_constante() -> None:
+    """LGSS 308.1.c) regla 2.ª: el 3 por ciento pende de un hecho que el motor no puede presumir.
+
+    Las letras b) y e) del art. 305.2 son una calificación jurídica sobre el control efectivo de la
+    sociedad (presunciones *iuris tantum*): la aporta el llamador. Con el hecho afirmado y 365 días
+    de alta el tipo es el 3 por ciento; sin el hecho, o con 89 días, rige el 7 por ciento. Las dos
+    ramas se miden aquí para que la constante no pueda volver sin que nadie lo note.
+    """
+    computable = 15_600 * EUR  # 12.000 de renta neta más 3.600 de cuotas satisfechas
+    reducido = remuneration.reta_computable_income(
+        12_000 * EUR,
+        3_600 * EUR,
+        12,
+        under_article_305_2_b_or_e=True,
+        days_registered_in_special_regime=365,
+    )
+    general = remuneration.reta_computable_income(
+        12_000 * EUR,
+        3_600 * EUR,
+        12,
+        under_article_305_2_b_or_e=False,
+        days_registered_in_special_regime=365,
+    )
+    sin_dias = remuneration.reta_computable_income(
+        12_000 * EUR,
+        3_600 * EUR,
+        12,
+        under_article_305_2_b_or_e=True,
+        days_registered_in_special_regime=89,
+    )
+    assert reducido.computable_income_cents == computable
+    assert computable - reducido.net_computable_income_cents == 468 * EUR  # 3 por ciento
+    assert computable - general.net_computable_income_cents == 1_092 * EUR  # 7 por ciento
+    assert sin_dias.net_computable_income_cents == general.net_computable_income_cents
+    assert reducido.monthly_average_cents == 1_261 * EUR
+    assert general.monthly_average_cents == 1_209 * EUR
+
+
+def test_el_canal_factura_exige_el_hecho_del_alta_en_el_reta() -> None:
+    """Sin el hecho del art. 305.2 no hay tipo: el canal falla en vez de suponerlo."""
+    with pytest.raises(remuneration.FactsIncomplete):
+        remuneration.assess(replace(remuneration.professional_channel(), reta=None))
+
+    channel = replace(
+        remuneration.professional_channel(),
+        reta=remuneration.RetaFacts(under_article_305_2_b_or_e=False, days_registered_in_special_regime=365),
+    )
+    report = remuneration.assess(channel)
+    promedio = report.magnitude("ss_reta_renta_computable_neta")
+    assert promedio is not None and promedio.amount_cents == 1_209 * EUR
+    assert "regla 3.ª" in promedio.label, "el promedio mensual es la regla 3.ª, no la 2.ª"
+    assert any("305.2" in note for note in report.notes), "el hecho declarado tiene que quedar escrito"
+
+
+def test_los_dias_en_alta_de_la_administradora_entran_declarados() -> None:
+    """Art. 308.1.a) regla 4.ª LGSS: la cota del grupo 7 exige noventa días en alta, y no se teclean.
+
+    Con 89 días el módulo deja de publicar la cota mínima, así que el hecho del alta es el que decide
+    y no un 365 escrito en el motor.
+    """
+    channel = remuneration.director_channel()
+    assert channel.director is not None
+    income = 48_000 * EUR
+    con_dias = remuneration.corporate_autonomo_position(channel, income)
+    sin_dias = remuneration.corporate_autonomo_position(
+        replace(
+            channel,
+            director=replace(channel.director, days_registered_in_special_regime=89),
+        ),
+        income,
+    )
+    assert con_dias.runs["minimum_contribution_base"].value is not None
+    assert sin_dias.runs["minimum_contribution_base"].value is None
+
+
+def test_la_cuota_liquida_estatal_cita_el_articulo_que_la_regula() -> None:
+    """Art. 67 LIRPF: la cuota líquida estatal; el art. 70 es la comprobación patrimonial del 68.1."""
+    report = remuneration.report().channel("profesional")
+    magnitude = report.magnitude("irpf_cuota_liquida_estatal")
+    assert magnitude is not None
+    assert "art. 67 LIRPF" in magnitude.label
+    assert "70" not in magnitude.label
+
+    assessment = irpf.assess(remuneration.effective_case(remuneration.professional_channel()))
+    term = next(t for t in assessment.terms if t.tax == "irpf_estatal")
+    assert "art. 67" in term.label
+    assert "70" not in term.label
+
+
 def test_la_cuota_deducible_de_iva_queda_bloqueada_y_el_techo_formal_se_publica() -> None:
     channel = remuneration.report().channel("profesional")
     deducible = channel.magnitude("iva_soportado_deducible")
@@ -100,6 +189,40 @@ def test_el_iva_solo_aparece_donde_procede() -> None:
     flujo = next(f for f in profesional.flows if f.concept == "iva_repercutido_recuperable")
     assert flujo.amount_cents == repercutido.amount_cents
     assert flujo.counted_in_burden is False
+
+
+def test_la_repercusion_expresa_del_iva_es_un_hecho_del_canal_y_no_una_constante() -> None:
+    """Art. 88.Uno y Dos LIVA: el motor no puede afirmar que la repercusión expresa no es obligatoria.
+
+    La prueba es la rama del art. 78.Cuatro con una cuota pendiente de repercutir: con el hecho
+    declarado del canal —repercusión obligatoria— la cuota no se aparta de la base; si el hecho fuese
+    el contrario, la excepción 1.ª la restaría. Revertir el hecho declarado rompe esta prueba, que es
+    lo que la del importe del caso no hacía: sin cuota pendiente las dos ramas dan la misma base.
+    """
+    channel = replace(
+        remuneration.professional_channel(), iva_not_expressly_charged_cents=1_000 * EUR
+    )
+    assert remuneration.invoice_vat(channel, 13_000 * EUR).base_cents == 13_000 * EUR, (
+        "con la repercusión obligatoria la cuota pendiente no se resta"
+    )
+    excepcion = replace(channel, iva_express_repercussion_is_mandatory=False)
+    assert remuneration.invoice_vat(excepcion, 13_000 * EUR).base_cents == 12_000 * EUR, (
+        "la excepción del art. 78.Cuatro sí la resta"
+    )
+    caso = remuneration.professional_channel()
+    assert caso.iva_express_repercussion_is_mandatory is True
+    assert caso.iva_not_expressly_charged_cents == 0
+    assert caso.iva_transaction_is_resolved_with_retained_perceptions is False
+    assert remuneration.invoice_vat(caso, 13_000 * EUR).base_cents == 13_000 * EUR
+
+    # El tercer hecho del art. 78.Cuatro también es del canal: la excepción 2.ª (operación de las
+    # que retienen percepciones) aparta la cuota aunque la repercusión expresa sea obligatoria.
+    retenidas = replace(
+        caso,
+        iva_not_expressly_charged_cents=1_000 * EUR,
+        iva_transaction_is_resolved_with_retained_perceptions=True,
+    )
+    assert remuneration.invoice_vat(retenidas, 13_000 * EUR).base_cents == 12_000 * EUR
 
 
 def test_la_cotizacion_calculada_es_la_que_deduce_el_neto_del_trabajo() -> None:
@@ -314,6 +437,8 @@ def test_el_marginal_sale_de_dos_ejecuciones_y_no_de_una_tabla() -> None:
     for point in measurement.points:
         assert point["state"] == states.State.DETERMINED.value
         assert point["delta_cents"] == point["candidate_cents"] - point["baseline_cents"]
+    assert measurement.total_cents == sum(int(point["delta_cents"]) for point in measurement.points)
+    assert measurement.notes[0].startswith("Δcuota total ")
     # La base cruza el umbral: el tipo medido queda entre los dos tramos, no en uno de ellos.
     threshold = 12_450 * EUR
     base = measurement.baseline_base_cents
@@ -331,6 +456,37 @@ def test_el_canal_laboral_mide_sobre_la_base_y_no_sobre_el_bruto() -> None:
     assert measurement.base_increment_cents is not None
     assert measurement.base_increment_cents < 1_000 * EUR, "la cotización se come parte del incremento"
     assert any("cotización" in note for note in measurement.notes)
+
+
+def test_el_marginal_no_convierte_un_hueco_en_cero(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un término en `unavailable` no suma 0,00: el total no se publica y la nota lo dice."""
+    real_assess = remuneration.irpf.assess
+
+    def with_one_hole(case: facts.Case) -> irpf.Assessment:
+        assessment = real_assess(case)
+        terms = tuple(
+            replace(
+                term,
+                state=states.State.UNAVAILABLE,
+                amount_cents=None,
+                reason="cuota autonómica no determinada en este escenario",
+            )
+            if term.tax == "irpf_autonomico"
+            else term
+            for term in assessment.terms
+        )
+        return replace(assessment, terms=terms)
+
+    monkeypatch.setattr(remuneration.irpf, "assess", with_one_hole)
+    measurement = remuneration.marginal(remuneration.professional_channel(), increment_cents=1_000 * EUR)
+    assert measurement.total_cents is None
+    assert measurement.as_json()["total_cents"] is None
+    assert measurement.notes[0].startswith("Δcuota total no computable")
+    assert all("0,00 por Δrenta" not in note for note in measurement.notes)
+
+    detectado = next(point for point in measurement.points if point["tax"] == "irpf_autonomico")
+    assert detectado["state"] == states.State.UNAVAILABLE.value
+    assert detectado["delta_cents"] is None
 
 
 # --------------------------------------------------------------------------- #
