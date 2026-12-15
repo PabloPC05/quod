@@ -1,0 +1,523 @@
+{
+  "contract": "ART-14-2-D",
+  "contract_document": "docs/ADR/057-imputacion-precio-aplazado-art-14-2-d.md",
+  "metadata_sha256": "20bc8f472258513c06c0e1f00ca5e0f1983827f2a2b4d3d9d10bc8534f7c0de8",
+  "source": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md, art. 14.2.d) (línea 560)",
+  "status": "casos ciegos congelados; el scope DeferredPriceIncomeAllocation no existe todavía",
+  "units": "céntimos de euro",
+  "cases": [
+    {
+      "id": "O1",
+      "edge_class": "reparto básico",
+      "description": "Dos plazos iguales, reparto proporcional exacto",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 10000000
+          },
+          {
+            "due_date": "2027-12-31",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 6950000,
+            "income_pending_cents": 6950000
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 6950000,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "13.900.000 × 10.000.000 / 20.000.000 = 6.950.000"
+    },
+    {
+      "id": "O2",
+      "edge_class": "tres plazos",
+      "description": "Tres plazos desiguales, el último absorbe por diferencia",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 3000000
+          },
+          {
+            "due_date": "2027-06-30",
+            "amount_cents": 7000000
+          },
+          {
+            "due_date": "2028-06-30",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 2085000,
+            "income_pending_cents": 11815000
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 4865000,
+            "income_pending_cents": 6950000
+          },
+          {
+            "tax_year": 2028,
+            "income_imputable_to_period_cents": 6950000,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "2026: ×3/20 = 2.085.000; 2027: ×7/20 = 4.865.000; 2028: 13.900.000 − 6.950.000 = 6.950.000"
+    },
+    {
+      "id": "O3",
+      "edge_class": "E3 residuo",
+      "description": "Reparto con residuo de redondeo a favor del último plazo",
+      "inputs": {
+        "total_income_cents": 1000,
+        "total_price_cents": 300,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 100
+          },
+          {
+            "due_date": "2027-06-30",
+            "amount_cents": 200
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 333,
+            "income_pending_cents": 667
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 667,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 1000
+      },
+      "hand_arithmetic": "1.000 × 100/300 = 333,33… → 333; último: 1.000 − 333 = 667"
+    },
+    {
+      "id": "O4",
+      "edge_class": "opción no ejercida",
+      "description": "Aplazamiento con la opción descartada: manda el art. 14.1.c",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": false,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 10000000
+          },
+          {
+            "due_date": "2027-12-31",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": false,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 13900000,
+            "income_pending_cents": 0
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 0,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "sin reparto: todo en el año de la alteración (2026); 2027 = 0 aunque cobre"
+    },
+    {
+      "id": "O5",
+      "edge_class": "E1 frontera de un año",
+      "description": "Último plazo exactamente a un año de la entrega: no es operación a plazo",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": false,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 10000000
+          },
+          {
+            "due_date": "2027-06-30",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": false,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 13900000,
+            "income_pending_cents": 0
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 0,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "deferral_exceeds_one_year = false → sin reparto; 13.900.000 en 2026"
+    },
+    {
+      "id": "O6",
+      "edge_class": "E2 frontera de un año y un día",
+      "description": "Último plazo a un año y un día: sí es operación a plazo",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 10000000
+          },
+          {
+            "due_date": "2027-07-01",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 6950000,
+            "income_pending_cents": 6950000
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 6950000,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "deferral_exceeds_one_year = true → 6.950.000 / 6.950.000"
+    },
+    {
+      "id": "O7",
+      "edge_class": "E4 renta cero",
+      "description": "Renta total cero con reparto aplicable",
+      "inputs": {
+        "total_income_cents": 0,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 10000000
+          },
+          {
+            "due_date": "2027-12-31",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 0,
+            "income_pending_cents": 0
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 0,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 0
+      },
+      "hand_arithmetic": "0 × 10/20 = 0; último: 0 − 0 = 0"
+    },
+    {
+      "id": "O8",
+      "edge_class": "E5 pérdida",
+      "description": "Renta total negativa: el reparto conserva el signo",
+      "inputs": {
+        "total_income_cents": -13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 10000000
+          },
+          {
+            "due_date": "2027-12-31",
+            "amount_cents": 10000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": -6950000,
+            "income_pending_cents": -6950000
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": -6950000,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": -13900000
+      },
+      "hand_arithmetic": "−13.900.000 × 10/20 = −6.950.000; último: −13.900.000 − (−6.950.000) = −6.950.000"
+    },
+    {
+      "id": "O9",
+      "edge_class": "E7 cobro cero intermedio",
+      "description": "Año sin cobro entre dos cobros",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 5000000
+          },
+          {
+            "due_date": "2027-06-30",
+            "amount_cents": 0
+          },
+          {
+            "due_date": "2028-06-30",
+            "amount_cents": 15000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 3475000,
+            "income_pending_cents": 10425000
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 0,
+            "income_pending_cents": 10425000
+          },
+          {
+            "tax_year": 2028,
+            "income_imputable_to_period_cents": 10425000,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "2026: ×5/20 = 3.475.000; 2027: 0; 2028: 13.900.000 − 3.475.000 = 10.425.000"
+    },
+    {
+      "id": "O10",
+      "edge_class": "E6 contado",
+      "description": "Un solo plazo: no hay operación a plazo",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": false,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 20000000
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": false,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 13900000,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 13900000
+      },
+      "hand_arithmetic": "sin reparto: 13.900.000 en 2026"
+    },
+    {
+      "id": "O12",
+      "edge_class": "E3 residuo de un céntimo",
+      "description": "Residuo mínimo, absorbido por el último plazo",
+      "inputs": {
+        "total_income_cents": 100,
+        "total_price_cents": 300,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 100
+          },
+          {
+            "due_date": "2027-06-30",
+            "amount_cents": 200
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 33,
+            "income_pending_cents": 67
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 67,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 100
+      },
+      "hand_arithmetic": "100 × 100/300 = 33,33… → 33; último: 100 − 33 = 67"
+    },
+    {
+      "id": "O13",
+      "edge_class": "E9 medio céntimo",
+      "description": "Medio céntimo exacto: redondeo al alza",
+      "inputs": {
+        "total_income_cents": 301,
+        "total_price_cents": 200,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 100
+          },
+          {
+            "due_date": "2027-06-30",
+            "amount_cents": 100
+          }
+        ]
+      },
+      "expected": {
+        "allocation_applies": true,
+        "by_year": [
+          {
+            "tax_year": 2026,
+            "income_imputable_to_period_cents": 151,
+            "income_pending_cents": 150
+          },
+          {
+            "tax_year": 2027,
+            "income_imputable_to_period_cents": 150,
+            "income_pending_cents": 0
+          }
+        ],
+        "sum_income_imputable_cents": 301
+      },
+      "hand_arithmetic": "301 × 100/200 = 150,5 → 151; último: 301 − 151 = 150"
+    },
+    {
+      "id": "O11",
+      "edge_class": "E8 precondición",
+      "description": "Los plazos no suman el precio: se rechaza, no se ajusta",
+      "inputs": {
+        "total_income_cents": 13900000,
+        "total_price_cents": 20000000,
+        "alteration_year": 2026,
+        "delivery_date": "2026-06-30",
+        "deferral_exceeds_one_year": true,
+        "election_exercised": true,
+        "instalments": [
+          {
+            "due_date": "2026-06-30",
+            "amount_cents": 19000000
+          }
+        ]
+      },
+      "expected": {
+        "rejected": true,
+        "reason": "Σ instalments (19.000.000) ≠ total_price (20.000.000)"
+      },
+      "hand_arithmetic": "19.000.000 ≠ 20.000.000 → precondición violada"
+    }
+  ]
+}
