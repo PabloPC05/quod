@@ -112,9 +112,12 @@ Capital base de casi todos los escenarios: **`$300,000.00`**, elegido porque es 
 | §4.13, 1/2 − 0,01 | `$300,000.00` | `$150,000.00` | `$149,999.99` | art. 363.1.e): `true` |
 | §4.14, 1/2 exacto | `$300,000.00` | `$150,000.00` | `$150,000.00` | art. 363.1.e): `false` |
 | §4.15, 1/2 + 0,01 | `$300,000.00` | `$150,000.00` | `$150,000.01` | art. 363.1.e): `false` |
-| §4.23, mínimo − 0,01 | `$2,999.99` | mínimo `$3,000.00` | — | art. 363.1.f): `true` |
-| §4.24, mínimo exacto | `$3,000.00` | mínimo `$3,000.00` | — | art. 363.1.f): `false` |
-| §4.25, mínimo + 0,01 | `$3,000.01` | mínimo `$3,000.00` | — | art. 363.1.f): `false` |
+| §4.22, mínimo − 0,01 | `$0.99` | mínimo `$1.00` | — | art. 363.1.f): `true` |
+| §4.23, mínimo exacto | `$1.00` | mínimo `$1.00` | — | art. 363.1.f): `false` |
+| §4.24, mínimo + 0,01 | `$1.01` | mínimo `$1.00` | — | art. 363.1.f): `false` |
+| §4.25, mínimo − 0,01 con ley | `$0.99` | mínimo `$1.00` | — | art. 363.1.f): `false` (excepción) |
+| §4.26, capital nulo | `$0.00` | mínimo `$1.00` | — | art. 363.1.f): `true` |
+| §4.26 bis, histórico | `$2,999.99` | mínimo `$1.00` | — | art. 363.1.f): `false` |
 
 1. **`2/3 × $300,000.00 = $200,000.00`.** `300.000,00 ÷ 3 = 100.000,00` exacto y `× 2 = 200.000,00`:
    el umbral del art. 327 no tiene fracción de céntimo.
@@ -627,7 +630,7 @@ scope Test_Lsc_Losses_And_Dissolution_363_Zero_Capital:
   assertion result.dissolution_by_losses_due = false
 ```
 
-### 4.22 Art. 363.1.f) — frontera inferior al mínimo legal (`$3,000.00 − $0.01`)
+### 4.22 Art. 363.1.f) — frontera inferior al mínimo legal de la limitada (`$1.00 − $0.01`)
 
 ```catala
 #[test]
@@ -635,19 +638,21 @@ declaration scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Minus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
 scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Minus_One_Cent:
-  # Art. 363.1.f): «por debajo del mínimo legal». Con el mínimo en $3,000.00 (art. 4.1, sociedad de
-  # responsabilidad limitada), $2,999.99 está por debajo y no es consecuencia del cumplimiento de
-  # una ley.
-  # -- share_capital: $2,999.99 (art. 363.1.f): «reducción del capital social por debajo del mínimo legal»)
-  # -- minimum_share_capital: $3,000.00 (art. 4.1, mínimo de la sociedad de responsabilidad limitada)
+  # Art. 363.1.f): «por debajo del mínimo legal». El mínimo de la sociedad de responsabilidad
+  # limitada es un euro (art. 4.1, párrafo primero: «no podrá ser inferior a un euro»), no los tres
+  # mil euros del párrafo segundo, que son el umbral de su régimen de reserva legal y de
+  # responsabilidad solidaria (§4.26 bis). Con el mínimo en $1.00, $0.99 está por debajo y la
+  # reducción no es consecuencia del cumplimiento de una ley.
+  # -- share_capital: $0.99 (art. 363.1.f): «reducción del capital social por debajo del mínimo legal»)
+  # -- minimum_share_capital: $1.00 (art. 4.1, párrafo primero, mínimo de la sociedad de responsabilidad limitada)
   # -- consequence_of_legal_compliance: false (art. 363.1.f): no deriva del cumplimiento de una ley)
-  definition result.share_capital equals $2,999.99
-  definition result.minimum_share_capital equals $3,000.00
+  definition result.share_capital equals $0.99
+  definition result.minimum_share_capital equals $1.00
   definition result.consequence_of_legal_compliance equals false
   assertion result.dissolution_by_capital_below_minimum_due = true
 ```
 
-### 4.23 Art. 363.1.f) — capital exactamente igual al mínimo legal
+### 4.23 Art. 363.1.f) — capital exactamente igual al mínimo legal de la limitada
 
 ```catala
 #[test]
@@ -655,18 +660,18 @@ declaration scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Exactly:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
 scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Exactly:
-  # «Por debajo del mínimo legal» no incluye la igualdad: un capital de $3,000.00 con el mínimo en
-  # $3,000.00 no está por debajo.
-  # -- share_capital: $3,000.00 (art. 363.1.f): no está por debajo del mínimo legal)
-  # -- minimum_share_capital: $3,000.00 (art. 4.1)
+  # «Por debajo del mínimo legal» no incluye la igualdad: un capital de $1.00 con el mínimo de la
+  # limitada en $1.00 (art. 4.1, párrafo primero) no está por debajo.
+  # -- share_capital: $1.00 (art. 363.1.f): no está por debajo del mínimo legal)
+  # -- minimum_share_capital: $1.00 (art. 4.1, párrafo primero)
   # -- consequence_of_legal_compliance: false
-  definition result.share_capital equals $3,000.00
-  definition result.minimum_share_capital equals $3,000.00
+  definition result.share_capital equals $1.00
+  definition result.minimum_share_capital equals $1.00
   definition result.consequence_of_legal_compliance equals false
   assertion result.dissolution_by_capital_below_minimum_due = false
 ```
 
-### 4.24 Art. 363.1.f) — frontera superior al mínimo legal (`$3,000.00 + $0.01`)
+### 4.24 Art. 363.1.f) — frontera superior al mínimo legal de la limitada (`$1.00 + $0.01`)
 
 ```catala
 #[test]
@@ -674,12 +679,13 @@ declaration scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Plus_One_Cent:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
 scope Test_Lsc_Losses_And_Dissolution_363f_Minimum_Plus_One_Cent:
-  # Un céntimo por encima del mínimo legal y la causa de disolución no concurre.
-  # -- share_capital: $3,000.01 (art. 363.1.f): por encima del mínimo legal)
-  # -- minimum_share_capital: $3,000.00 (art. 4.1)
+  # Un céntimo por encima del mínimo legal de un euro (art. 4.1, párrafo primero) y la causa de
+  # disolución no concurre.
+  # -- share_capital: $1.01 (art. 363.1.f): por encima del mínimo legal)
+  # -- minimum_share_capital: $1.00 (art. 4.1, párrafo primero)
   # -- consequence_of_legal_compliance: false
-  definition result.share_capital equals $3,000.01
-  definition result.minimum_share_capital equals $3,000.00
+  definition result.share_capital equals $1.01
+  definition result.minimum_share_capital equals $1.00
   definition result.consequence_of_legal_compliance equals false
   assertion result.dissolution_by_capital_below_minimum_due = false
 ```
@@ -693,17 +699,18 @@ declaration scope Test_Lsc_Losses_And_Dissolution_363f_Consequence_Of_Legal_Comp
 
 scope Test_Lsc_Losses_And_Dissolution_363f_Consequence_Of_Legal_Compliance:
   # Art. 363.1.f), excepción: «que no sea consecuencia del cumplimiento de una ley». El capital está
-  # por debajo del mínimo, pero la reducción la impone una ley, así que no hay causa de disolución.
-  # -- share_capital: $2,999.99
-  # -- minimum_share_capital: $3,000.00 (art. 4.1)
+  # por debajo del mínimo de un euro (art. 4.1, párrafo primero), pero la reducción la impone una
+  # ley, así que no hay causa de disolución.
+  # -- share_capital: $0.99
+  # -- minimum_share_capital: $1.00 (art. 4.1, párrafo primero)
   # -- consequence_of_legal_compliance: true (art. 363.1.f): la reducción es consecuencia del cumplimiento de una ley)
-  definition result.share_capital equals $2,999.99
-  definition result.minimum_share_capital equals $3,000.00
+  definition result.share_capital equals $0.99
+  definition result.minimum_share_capital equals $1.00
   definition result.consequence_of_legal_compliance equals true
   assertion result.dissolution_by_capital_below_minimum_due = false
 ```
 
-### 4.26 Art. 363.1.f) — capital nulo frente al mínimo legal
+### 4.26 Art. 363.1.f) — capital nulo frente al mínimo legal de la limitada
 
 ```catala
 #[test]
@@ -711,14 +718,83 @@ declaration scope Test_Lsc_Losses_And_Dissolution_363f_Zero_Capital:
   output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
 
 scope Test_Lsc_Losses_And_Dissolution_363f_Zero_Capital:
-  # Capital a cero, el extremo inferior del umbral: 0 < 3,000.00 y la reducción no deriva de una ley.
+  # Capital a cero, el extremo inferior del umbral: 0 < 1.00 (mínimo de la limitada, art. 4.1,
+  # párrafo primero) y la reducción no deriva de una ley.
   # -- share_capital: $0.00
-  # -- minimum_share_capital: $3,000.00 (art. 4.1)
+  # -- minimum_share_capital: $1.00 (art. 4.1, párrafo primero)
   # -- consequence_of_legal_compliance: false
   definition result.share_capital equals $0.00
-  definition result.minimum_share_capital equals $3,000.00
+  definition result.minimum_share_capital equals $1.00
   definition result.consequence_of_legal_compliance equals false
   assertion result.dissolution_by_capital_below_minimum_due = true
+```
+
+### 4.26 bis Histórico excluido — los `$3,000.00` no son el mínimo legal sino el umbral del art. 4.1, párrafo segundo
+
+Este apartado **no** es una medida del art. 363.1.f) sobre un capital de `$2,999.99`: es la
+comprobación de que el régimen de los tres mil euros del art. 4.1, párrafo segundo, no es el mínimo
+legal. Conserva, como evidencia, el caso que traía la primera pasada de este fichero, que sembraba
+`minimum_share_capital = $3,000.00` llamándolo «mínimo legal de la sociedad de responsabilidad
+limitada (art. 4.1)» y afirmaba, con esa siembra, que una limitada con `$2,999.99` de capital está
+por debajo del mínimo legal y debe disolverse:
+
+| Caso histórico (primera pasada) | Capital | Mínimo sembrado | Conclusión que afirmaba |
+|---|---|---|---|
+| §4.22 original, mínimo − 0,01 | `$2,999.99` | `$3,000.00` | art. 363.1.f): `true` |
+| §4.23 original, mínimo exacto | `$3,000.00` | `$3,000.00` | art. 363.1.f): `false` |
+| §4.24 original, mínimo + 0,01 | `$3,000.01` | `$3,000.00` | art. 363.1.f): `false` |
+| §4.25 original, excepción del cumplimiento de una ley | `$2,999.99` | `$3,000.00` | art. 363.1.f): `false` |
+| §4.26 original, capital nulo | `$0.00` | `$3,000.00` | art. 363.1.f): `true` |
+
+Esa siembra es falsa. `sources/lsc_1_2010/2026/BOE-A-2010-10544.md:165` (art. 4.1, párrafo primero)
+dice literalmente:
+
+```text
+1\. El capital de la sociedad de responsabilidad limitada no podrá ser inferior a un euro y se expresará precisamente en esa moneda.
+```
+
+El mínimo legal de la limitada es, por tanto, **un euro**, y una sociedad con `$2,999.99` de capital
+tiene 2.999 veces ese mínimo. Los tres mil euros no aparecen en el párrafo que fija el mínimo, sino
+en los tres párrafos siguientes, que no fijan mínimo alguno sino el régimen aplicable *mientras* el
+capital no los alcance (`sources/lsc_1_2010/2026/BOE-A-2010-10544.md:167-171`):
+
+- `:167` — «Mientras el capital de las sociedades de responsabilidad limitada no alcance la cifra de
+  tres mil euros, se aplicarán las siguientes reglas».
+- `:169` — primera regla: destinar a la reserva legal «una cifra al menos igual al 20 por ciento del
+  beneficio hasta que dicha reserva junto con el capital social alcance el importe de tres mil
+  euros».
+- `:171` — segunda regla: en liquidación con patrimonio insuficiente, los socios «responderán
+  solidariamente de la diferencia entre el importe de tres mil euros y la cifra del capital
+  suscrito».
+
+De ahí que los `$3,000.00` sean el **umbral del régimen del párrafo segundo del art. 4.1** (dotación
+de la reserva legal y responsabilidad solidaria por la diferencia) y no el capital mínimo legal; el
+mínimo que mide el art. 363.1.f) es el del párrafo primero para la limitada y el del art. 4.2 para
+la anónima (`:173`, «no podrá ser inferior a sesenta mil euros»). Un capital de `$2,999.99` está,
+pues, muy por encima del mínimo legal: la causa de disolución del art. 363.1.f) no concurre.
+
+El test que sigue no mide el art. 363.1.f) sobre ese capital con el mínimo real —esa medida,
+con el mínimo de `$1.00`, es la de §4.22–§4.26— sino que deja constancia de la conclusión jurídica
+correcta para el capital del caso histórico: con `minimum_share_capital = $1.00`, el resultado es
+`false`.
+
+```catala
+#[test]
+declaration scope Test_Lsc_Losses_And_Dissolution_363f_Historical_Three_Thousand_Is_Not_The_Minimum:
+  output result scope Lsc_losses_and_dissolution.LscDissolutionByCapitalBelowLegalMinimum
+
+scope Test_Lsc_Losses_And_Dissolution_363f_Historical_Three_Thousand_Is_Not_The_Minimum:
+  # Caso histórico excluido: mismo capital que la primera pasada ($2,999.99) y el mínimo real de la
+  # limitada, un euro (art. 4.1, párrafo primero). $2,999.99 supera el mínimo, así que no hay
+  # reducción por debajo del mínimo legal aunque el capital no llegue a los tres mil euros, que son
+  # el umbral del párrafo segundo (reserva legal y responsabilidad solidaria), no el mínimo.
+  # -- share_capital: $2,999.99 (caso histórico: por debajo de los $3,000.00 del párrafo segundo, muy por encima del mínimo)
+  # -- minimum_share_capital: $1.00 (art. 4.1, párrafo primero, y no los $3,000.00 del párrafo segundo)
+  # -- consequence_of_legal_compliance: false
+  definition result.share_capital equals $2,999.99
+  definition result.minimum_share_capital equals $1.00
+  definition result.consequence_of_legal_compliance equals false
+  assertion result.dissolution_by_capital_below_minimum_due = false
 ```
 
 ### 4.27 Art. 363.1.f) — mínimo de la sociedad anónima (art. 4.2)
@@ -813,8 +889,13 @@ scope Test_Lsc_Losses_And_Dissolution_Both_Articles_Below_Half:
   (art. 363.1.e)) en §4.12–§4.14 y `$0` en §4.6, §4.7, §4.18, §4.19 y §4.21. Cada frontera `u`
   lleva sus tres literales `u − 0.01`, `u` y `u + 0.01`, y el umbral `$0` lleva `$0.00` y `$0.01`,
   que es su punto inferior admisible.
-- **Mínimo legal** (art. 363.1.f)): `$2,999.99`, `$3,000.00` y `$3,000.01` en §4.22–§4.24, más el
-  mínimo de la anónima en §4.27.
+- **Mínimo legal** (art. 363.1.f)): `$0.99`, `$1.00` y `$1.01` frente al mínimo de un euro de la
+  limitada (art. 4.1, párrafo primero) en §4.22–§4.24, la excepción del cumplimiento de una ley en
+  §4.25, el capital nulo de §4.26 frente al mismo mínimo real y el mínimo de la anónima en §4.27
+  (`$59,999.99` frente a `$60,000.00`, art. 4.2). §4.26 bis conserva como caso histórico excluido
+  los `$2,999.99` / `$3,000.00` de la primera pasada, para dejar constancia de que los tres mil
+  euros del art. 4.1, párrafo segundo, son el umbral de su régimen de reserva legal y
+  responsabilidad solidaria y no el capital mínimo legal.
 - **Clase de entrada `negative_money`**, la única que declara el ticket: §4.8 y §4.20, con los
   literales `-$50,000.00` y `-$1,000.00`.
 - **Divisor a cero:** los dos capitales nulos de §4.9 y §4.21, que son el denominador de las dos
