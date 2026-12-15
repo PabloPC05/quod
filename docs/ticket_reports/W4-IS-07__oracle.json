@@ -70,17 +70,32 @@
     },
     {
       "article": "11.3.1.º, párrafo segundo",
-      "summary": "La excepción solo alcanza a gastos contabilizados después de su devengo y a ingresos contabilizados antes, con registro efectivo; las dos direcciones contrarias se prueban y mandan la regla general aunque la prueba de tributación acredite que seguir el registro contable no tributa menos. El mismo ítem se evalúa en los dos períodos afectados y el importe aparece en uno solo.",
+      "summary": "La excepción solo alcanza a gastos contabilizados en un período posterior al del devengo y a ingresos contabilizados en uno anterior, con registro efectivo; las dos direcciones contrarias se prueban y mandan la regla general. El mismo ítem se evalúa en los dos períodos afectados y el importe aparece en uno solo: el par del gasto de $10,000.00 y las dos vistas del ingreso contabilizado antes lo fijan.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, y 11.1",
+      "summary": "Cada fecha entra con el cierre del período impositivo al que pertenece (accrual_period_end_date y accounting_record_period_end_date) y el conjunto afectado se deriva de esos dos cierres: un período si son iguales, dos sin repetir si son distintos. El caso del hallazgo —gasto devengado el 2024-11-15 y registrado el 2024-12-20, los dos con cierre 2024-12-31, en un período anterior al que se calcula (2026-12-31)— no es el supuesto del párrafo segundo, porque no hay «un período impositivo distinto» entre devengo y registro: decide la regla general del apartado 1 y en el período calculado no queda deducción ($0.00, ImputedInAnotherPeriod). Un día distinto dentro del mismo período impositivo no reabre la excepción ni pide prueba de cuotas.",
       "adr": "038"
     },
     {
       "article": "11.3.1.º, párrafo segundo, in fine",
-      "summary": "La prueba se deriva de cuotas comparadas y no de fechas: con la excepción material y la evidencia incompleta (falta un período afectado) o con un período duplicado, el estado es ImputationEvidenceIncomplete y la determinación es Absent, con ProofNotAvailable; ese estado no se confunde con la prueba negativa ProvenLowerTaxation, que sí decide la excepción. El ADR 038 §17.9 prevalece sobre la lectura conservadora de §8.c y así se prueba.",
+      "summary": "La prueba se deriva de cuotas comparadas período a período y su conjunto es exactamente el afectado. Se prueban las seis formas de no serlo: falta el período del devengo, falta el del registro contable, un período repetido (también con los dos presentes), un período ajeno solo y un período ajeno además de los dos con la cuota inferior siguiendo el registro contable. En todas el estado es ImputationEvidenceIncomplete, la prueba ProofNotAvailable y la determinación Absent: la cuota de un ejercicio que no es de ninguna de las dos fechas no mueve la deducción del período, y la falta de prueba no se confunde con la prueba negativa ProvenLowerTaxation, que sí decide la excepción.",
       "adr": "038"
     },
     {
       "article": "11.3.1.º, párrafo segundo",
-      "summary": "Fuera del par asimétrico no hay excepción que acreditar: un gasto contabilizado antes de su devengo se determina por la regla general aunque la lista de evidencia venga vacía, y ProofNotAvailable no bloquea nada en ese caso. Es la comprobación de que el estado nuevo de §17.9 no se ha convertido en una puerta general.",
+      "summary": "Fuera del par asimétrico no hay excepción que acreditar: un gasto contabilizado antes de su devengo se determina por la regla general aunque la lista de evidencia venga vacía, y ProofNotAvailable no bloquea nada en ese caso. Es la comprobación de que el estado de evidencia incompleta no se ha convertido en una puerta general.",
+      "adr": "038"
+    },
+    {
+      "article": "27.2 y 28",
+      "summary": "El período impositivo no se supone coincidente con el año natural: en el caso del cierre 2027-03-31 con anterior 2026-03-31 el devengo del 2026-02-10 pertenece al período cerrado el 2026-03-31 y el registro del 2026-11-05 al que se calcula, y la materialidad se decide entre esos dos cierres sin comparar nada con un 31 de diciembre («El impuesto se devengará el último día del período impositivo»).",
+      "adr": null
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Un cierre declarado que no es el del período de la fecha se publica como incoherencia y no se corrige por dentro: la fecha que cae en (previous_period_end_date, period_end_date] solo puede declarar period_end_date (caso con cierre 2026-06-30 para una fecha del 2026-05-31) y una fecha no puede declarar un cierre anterior a sí misma (registro del 2027-03-31 con cierre 2027-01-31). Los dos dan ImputationDatesIncoherent con determination Absent, junto con los cierres de período invertidos que ya se probaban.",
       "adr": "038"
     },
     {
@@ -99,16 +114,30 @@
       "adr": "038"
     }
   ],
-  "open_doubts": [],
-  "checks_run": [
+  "open_doubts": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
-      "status": "ok",
-      "duration_seconds": null
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "La frase de coherencia de la metadata congelada r6 («si no cae en él su cierre no puede ser posterior a previous_period_end_date ni anterior a la propia fecha») está escrita como una conjunción de dos cotas que, leída al pie de la letra, deja sin cierre posible toda fecha posterior al período que se calcula: para un registro del 2027-03-31 con período calculado que cierra el 2026-12-31 ninguna fecha cumple a la vez «no posterior a 2025-12-31» y «no anterior a la propia fecha». Eso vaciaría el supuesto que el BOE nombra por su nombre —«tratándose de gastos imputados contablemente en dichas cuentas en un período impositivo posterior a aquel en el que proceda su imputación temporal o de ingresos imputados en las mismas en un período impositivo anterior» (art. 11.3.1.º, párrafo segundo, BOE líneas 406 y 408)— y también el devengo posterior al cierre, que hoy devuelve ImputedInAnotherPeriod. Este fichero la lee por ramas (fecha en el período calculado → cierre period_end_date; fecha anterior → cierre no posterior a previous_period_end_date; fecha posterior → cierre no anterior a la fecha, fuera del período calculado), que es la única lectura compatible con el precepto y con el resto del mismo párrafo de la spec (§18.2 y §18.3). Se pide al Planner la corrección de redacción en el siguiente recongelado (r7); no cambia ningún modelo ni ninguna cifra y por eso no se promueve a needs_adr.",
+      "severity": "media",
+      "needs_adr": false
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/lis/tests/test_lis_taxable_base_oracle.catala_en.md' (informativa y no puerta del rol: el módulo es el esqueleto sin definiciones, resultado 54 fallidos / 0 pasados con NoValue en el primer caso)",
-      "status": "skipped",
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "summary": "La metadata dice que con los dos cierres iguales «no se pide prueba de cuotas», pero lower_taxation_proof no es opcional y no fija qué valor publica cuando la excepción no es material (cierres iguales, o dirección contraria a la del precepto). Este fichero asevera ProofNotAvailable en esos casos, leyendo la enumeración —«ProofNotAvailable es un estado propio: no acredita nada y no se confunde con la prueba negativa»—, y los casos afectados son Imputation_Not_Material_No_Evidence_Needed, Imputation_Same_Period_Both_Facts_Prior, Imputation_Item_In_Previous_Period, Imputation_Expense_Earlier_Record_General_Rule, Imputation_Income_Later_Record_General_Rule y los de registro no efectivo. Si el módulo publica ahí ProvenNoLowerTaxation, el desacuerdo es de la spec, no del caso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafo primero",
+      "summary": "El contrato exige accrual_date/accrual_period_end_date y accounting_record_date/accounting_record_period_end_date también cuando accounting_record es NotRecordedInAccounts, es decir, cuando no hay registro contable y la fecha de imputación contable no existe. Los casos de gasto no registrado y de elemento amortizable libremente rellenan esas dos entradas con la fecha y el cierre del devengo para no inventar una fecha ajena al ítem, y quedan así en el mismo período impositivo; la spec no dice qué debe declarar el llamador en ese supuesto.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (con un esqueleto temporal local del módulo: la metadata congelada r6 pegada en src/lis/2026/lis_taxable_base.catala_en.md, sin definiciones, y el test r5 del Coder apartado mientras duró la comprobación; los dos ficheros restaurados con git checkout -- y git status --porcelain limpio salvo los dos ficheros del rol)",
+      "status": "ok",
       "duration_seconds": null
     },
     {
@@ -117,7 +146,7 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role oracle --base f65583416c9bafbf475933447e632c4f1f9a8518",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role oracle --base c7c058432d787f65535f9efaf0e67e4f8a7d1171",
       "status": "ok",
       "duration_seconds": null
     },
@@ -127,8 +156,8 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py",
-      "status": "ok",
+      "command": "clerk test --backend python src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
+      "status": "skipped",
       "duration_seconds": null
     }
   ]
