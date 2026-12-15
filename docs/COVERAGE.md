@@ -412,15 +412,16 @@ con la tabla «artículo LSC → norma fiscal con la que se encadena», en
 carga fiscal (ADR 013 §3). Los ocho ficheros existen en `src/` y están registrados en el target
 `lsc_2026` de `clerk.toml`.
 
-Seis pasan a `auditado` con la auditoría del 2026-12-15 (`docs/AUDIT_W4-LSC_2026-12-15.md`): los cinco
-del §2 (texto literal verificado contra `sources/`, lógica derivada del precepto y los 548 casos de
-`src/lsc/tests/` en verde en los backends `ocaml`, `python` y `c`) y W4-LSC-05 y W4-LSC-06, que se
-reparan en la segunda pasada del §9 de ese mismo informe (dos citas que no eran el BOE y un `input`
-inerte en el art. 249.4, y una doble detracción de la reserva legal en el art. 218.3) y cuyos 122 casos
-pasan en `interpret`, `ocaml`, `python` y `c`. La recongelación de esos dos tickets está en los ADR 044
-y 045. Siguen en `pendiente` W4-LSC-02 (el techo monetario de la reserva legal, §4.1 y la decisión de
-integración) y W4-LSC-08 (el Oracle llama «mínimo legal» a los tres mil euros, §3.3).
-**Ninguno es `validado_aeat`.**
+Seis están en `auditado`, todos por la auditoría del 2026-12-15 (`docs/AUDIT_W4-LSC_2026-12-15.md`):
+**cuatro** son los que la decisión de integración del final de ese informe aceptó del §2 —W4-LSC-01,
+W4-LSC-03, W4-LSC-04 y W4-LSC-07, con el texto literal verificado contra `sources/`, la lógica derivada
+del precepto y los 548 casos que esa pasada ejecutó sobre los dieciséis ficheros de `src/lsc/tests/` en
+los backends `ocaml`, `python` y `c`— y **los otros dos** son W4-LSC-05 y W4-LSC-06, que se reparan en
+la segunda pasada del §9 de ese mismo informe (dos citas que no eran el BOE y un `input` inerte en el
+art. 249.4, y una doble detracción de la reserva legal en el art. 218.3) y cuyos 122 casos pasan en
+`interpret`, `ocaml`, `python` y `c`. La recongelación de esos dos tickets está en los ADR 044 y 045.
+Siguen en `pendiente` W4-LSC-02 (el techo monetario de la reserva legal y la decisión de integración) y
+W4-LSC-08 (el Oracle llama «mínimo legal» a los tres mil euros, §3.3). **Ninguno es `validado_aeat`.**
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
