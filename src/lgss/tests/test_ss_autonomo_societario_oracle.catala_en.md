@@ -117,10 +117,15 @@ computable_income        = participación_computable
 noventa_dias              = days_registered_in_special_regime >= 90
 minimum_contribution_base = noventa_dias ? general_regime_group_7_minimum_base : $0.00
 definitive_base_floored_at_group_7
-                          = noventa_dias
-                              ? max(chosen_contribution_base, general_regime_group_7_minimum_base)
+                          = minimum_contribution_base > $0.00
+                              ? max(chosen_contribution_base, minimum_contribution_base)
                               : chosen_contribution_base
 ```
+
+La última línea es la única que no sale de un `max` con `$0`: sin cota que aplicar la base
+definitiva es la elegida **con su signo**, porque el precepto no manda ningún suelo sobre la base
+elegida y una base negativa es un dato fuera de dominio del llamador (ADR 003 §4.4). El `$0` de
+`minimum_contribution_base` significa «no hay cota», no «base mínima de cero euros» (ADR 036 §1.6).
 
 Las cinco lecturas que este fichero discrimina y que no son obvias al leer los preceptos:
 
@@ -1076,13 +1081,29 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Above_With_Floor:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative:
-  # Una base de cotización negativa no existe; con 360 días la cota la lleva a 1.380,00, que es el
-  # máximo de las dos y, además, el suelo `$0` del ADR 003 §4.1.
+  # Una base de cotización negativa no existe; con 360 días la cota opera y la lleva a 1.380,00,
+  # que es el máximo de las dos. El precepto no manda ningún suelo sobre la base elegida, así que
+  # lo que eleva aquí es la cota del grupo 7 y no un `$0` del ADR 003 §4.1.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 360
   definition result.chosen_contribution_base equals -$500.00
   assertion result.minimum_contribution_base = $1,380.00
   assertion result.definitive_base_floored_at_group_7 = $1,380.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative_No_Floor:
+  output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
+scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative_No_Floor:
+  # La misma base negativa sin los noventa días: no hay cota que aplicar (−0,00), así que la base
+  # definitiva es la elegida con su signo, −500,00. Una base negativa es un dato fuera de dominio
+  # del llamador y el módulo no la sustituye por un `$0` que nadie ha elegido (ADR 036 §1.6).
+  definition result.general_regime_group_7_minimum_base equals $1,380.00
+  definition result.days_registered_in_special_regime equals 89
+  definition result.chosen_contribution_base equals -$500.00
+  assertion result.minimum_contribution_base = $0.00
+  assertion result.definitive_base_floored_at_group_7 = -$500.00
 ```
 
 ```catala
@@ -1179,7 +1200,8 @@ Base mínima del grupo 7 de trabajo: `$1,380.00` (dato del llamador, no fijado e
 | `Floor_Chosen_Zero_No_Floor` | 89 | 0,00 | `$0.00` | `$0.00` |
 | `Floor_Chosen_Above_No_Floor` | 89 | 1.500,00 | `$0.00` | `$1,500.00` |
 | `Floor_Chosen_Above_With_Floor` | 360 | 1.500,00 | `$1,380.00` | `$1,500.00` |
-| `Floor_Chosen_Negative` | 360 | −500,00 | `$1,380.00` | `$1,380.00` |
+| `Floor_Chosen_Negative` | 360 | −500,00 | `$1,380.00` | `$1,380.00` (la eleva la cota) |
+| `Floor_Chosen_Negative_No_Floor` | 89 | −500,00 | `$0.00` | `-$500.00` (sin cota, con su signo) |
 | `Floor_Zero_Group_7_Base` | 90 | 1.000,00 (base mínima 0,00) | `$0.00` | `$1,000.00` |
 
 ## 7. Dudas que este fichero deja abiertas

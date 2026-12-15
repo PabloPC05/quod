@@ -492,8 +492,8 @@ scope Test_SsAutonomoSocietario_Negative_Work_Income:
 scope Test_SsAutonomoSocietario_Negative_Both:
   # Los dos sumandos negativos: −$500,00 − $100,00 = −$600,00. El precepto no
   # contiene cláusula de no negatividad y el módulo no acota el resultado (ADR 036
-  # §1.5), a diferencia de la base del grupo 7, que sí acota un dato fuera de
-  # dominio (§1.6).
+  # §1.5). La cota del grupo 7 tampoco acota la base elegida: solo blinda en `$0` la
+  # base mínima del grupo 7, que es un dato del llamador (§1.6 y ADR 003 §4.4).
   definition income.capital_share equals 0.50
   definition income.is_director equals false
   definition income.equity_profit_distributions equals -$500.00
@@ -705,17 +705,21 @@ scope Test_SsAutonomoSocietario_First_Cent_Minimum_Base_Zero_Chosen:
   assertion floor.definitive_base_floored_at_group_7 = $0.01
 
 scope Test_SsAutonomoSocietario_Negative_Chosen_Without_Ninety_Days:
-  # Clase de entrada negative_money: sin cota aplicable, el suelo de la base
-  # definitiva la deja en $0 y no en un importe negativo.
+  # Clase de entrada negative_money: sin cota aplicable no hay nada que elevar, así que la
+  # base definitiva se queda en la elegida y se publica con su signo. El módulo no la acota
+  # en $0: una base negativa es un dato fuera de dominio del llamador (ADR 003 §4.4) y
+  # sustituirla por $0 fabricaría una base que nadie ha elegido (ADR 036 §1.6).
   definition floor.general_regime_group_7_minimum_base equals $1,323.00
   definition floor.days_registered_in_special_regime equals 30
   definition floor.chosen_contribution_base equals -$1,234.56
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $0.00
+  assertion floor.definitive_base_floored_at_group_7 = -$1,234.56
 
 scope Test_SsAutonomoSocietario_Negative_Chosen_With_Ninety_Days:
-  # Clase de entrada negative_money con la cota aplicable: la base mínima eleva la
-  # base elegida negativa.
+  # Clase de entrada negative_money con la cota aplicable: la base mínima eleva la base
+  # elegida negativa a $1,323.00, porque con cota la base definitiva no puede quedar por
+  # debajo de la mínima del grupo 7 (art. 308.1.a) regla 4.ª). Lo que no se acota es el
+  # caso sin cota, no este.
   definition floor.general_regime_group_7_minimum_base equals $1,323.00
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals -$1,234.56

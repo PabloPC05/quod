@@ -193,6 +193,8 @@ _El requisito de los noventa días es de aplicación, no de cómputo: sin los no
 
 _El `Money.max of $0` sobre `general_regime_group_7_minimum_base` se queda: la base mínima del grupo 7 la fija la Ley de Presupuestos y nunca es negativa, así que el blindaje solo actúa sobre un dato fuera de dominio del llamador y es inerte en todo el dominio legal. No es un suelo de sumando como el que el art. 308.1.c) no manda (ADR 036 §1.5 y §1.6)._
 
+_Contrato de la base elegida: `chosen_contribution_base` es la base de cotización mensual que el trabajador elige dentro de su tramo. Una base de cotización negativa no es una base: un importe negativo es un dato fuera de dominio del llamador (ADR 003 §4.4) y el módulo no lo corrige, tampoco fabricando un `$0` que nadie ha elegido. Por eso la base definitiva se publica con su signo cuando no hay cota que aplicar, y esta publicación con signo no es una elección del trabajador ni una base válida: es la constancia de que la entrada estaba fuera de dominio. Con cota aplicable (noventa días o más) la base definitiva no puede quedar por debajo de la base mínima del grupo 7, que es lo único que manda el art. 308.1.a) regla 4.ª (ADR 036 §1.6)._
+
 ```catala
 scope SsCorporateAutonomoContributionFloor:
   # Contrato del llamador (ADR 003 §4.2 y §4.4):
@@ -202,8 +204,10 @@ scope SsCorporateAutonomoContributionFloor:
   # -- days_registered_in_special_regime: días en alta en el régimen especial durante el
   #    período a regularizar del art. 308.1.c), «en cualquiera de los supuestos contemplados
   #    en las referidas letras» b) y e) del art. 305.2.
-  # -- chosen_contribution_base: base de cotización mensual elegida dentro del tramo, antes
-  #    de la cota del grupo 7 (art. 308.1.a) reglas 1.ª y 2.ª).
+  # -- chosen_contribution_base: base de cotización mensual elegida por el trabajador dentro
+  #    del tramo, antes de la cota del grupo 7 (art. 308.1.a) reglas 1.ª y 2.ª). Un importe
+  #    negativo queda fuera de dominio del llamador (ADR 003 §4.4) y el módulo no lo corrige
+  #    ni lo sustituye por un $0 que nadie ha elegido: se publica con su signo.
 
   # Art. 308.1.a) regla 4.ª: «Para la aplicación de esta base de cotización mínima bastará
   # con haber figurado noventa días en alta en este régimen especial [...] durante el
@@ -218,7 +222,13 @@ scope SsCorporateAutonomoContributionFloor:
   # aquella que determine la correspondiente Ley de Presupuestos Generales del Estado como
   # base de cotización mínima [...] del grupo de cotización 7. A tal efecto [...] la base de
   # cotización definitiva no podrá ser inferior a dicha base mínima».
+  # La cota solo actúa cuando existe (minimum_contribution_base > $0): sin los noventa días
+  # no hay cota que aplicar y la base definitiva se queda en la elegida, con su signo, porque
+  # una base negativa es un dato fuera de dominio del llamador y el módulo no fabrica un $0
+  # que nadie ha elegido (ADR 036 §1.6 y ADR 003 §4.4).
   label definitive_base_art_308_1_a_4
   definition definitive_base_floored_at_group_7 equals
-    Money.max of chosen_contribution_base, minimum_contribution_base
+    if minimum_contribution_base > $0 then
+      Money.max of chosen_contribution_base, minimum_contribution_base
+    else chosen_contribution_base
 ```
