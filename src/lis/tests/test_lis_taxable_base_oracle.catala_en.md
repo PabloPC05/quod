@@ -3,11 +3,15 @@
 # Tests (Oracle) — W4-IS-07 Concepto y determinación de la base imponible con certificación de completitud, imputación temporal del ordinal 2.º del art. 11.3.1.º y núcleo determinista de la renta de la operación a plazos
 
 Escenarios independientes de los arts. 10.1, 10.3, 11.4 y 11.3.1.º LIS, calculados a mano desde
-el texto fijado y la `catala-metadata` congelada del ticket en su revisión r6 (huella
-`fdd56383f5cd292fe5d0674db0040c77072b33de6b86f3268b4fff0ca9edddaf`), que es la que rige el ordinal
+el texto fijado y la `catala-metadata` congelada del ticket en su revisión r7 (huella
+`e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`), que es la que rige el ordinal
 2.º: el `scope` `LisAccountingImputation` recibe el cierre del período de cada fecha
 (`accrual_period_end_date` y `accounting_record_period_end_date`), deriva de ellos el conjunto
-afectado y exige que la evidencia de cuotas sea exactamente ese conjunto. Este fichero prueba el
+afectado y exige que la evidencia de cuotas sea exactamente ese conjunto. La r7 sólo reescribe la
+regla de pertenencia de una fecha a su período —ahora por ramas, con las tres posiciones posibles
+(ADR 038 §18.1: «la comprobación es de posición»)— y no cambia ninguna declaración, ninguna entrada
+ni ningún valor esperado de este fichero, que ya estaba calculado con esa lectura; el recongelado
+sustituye la huella `fdd56383…` de la r6. Este fichero prueba el
 contrato de los tres `scopes` con lo que la ley manda, no con la implementación del Coder: no se ha
 leído el módulo ni sus tests, y ningún valor esperado sale de una ejecución. Si un caso discrepa, el
 hallazgo es del módulo o de la spec y se escala con el cierre JSON; no se ajusta el caso.
@@ -64,7 +68,7 @@ y 11) y 1536 a 1542 (art. 28). La huella del `MANIFEST` es la que el ADR 038 cit
    **no** se confunde con `ProvenLowerTaxation`, que es la prueba negativa y sí decide la excepción.
    Con la excepción material y la evidencia incompleta el contrato no publica cifra (§17.9 prevalece
    sobre la «lectura conservadora» de §8.c).
-9. **El ordinal 2.º compara períodos impositivos, no fechas (r6).** Cada fecha entra con el cierre
+9. **El ordinal 2.º compara períodos impositivos, no fechas (r7).** Cada fecha entra con el cierre
    del período al que pertenece y el conjunto afectado se **deriva** de esos dos cierres: un solo
    período si son iguales, dos y sin repetir si son distintos. Con los dos cierres iguales el ítem
    está en el mismo período impositivo —no hay «un período impositivo distinto de aquel en el que
@@ -74,12 +78,18 @@ y 11) y 1536 a 1542 (art. 28). La huella del `MANIFEST` es la que el ADR 038 cit
    una comparación por cada período afectado: sin duplicados, sin ausencias y sin períodos ajenos.
    Todo lo que no sea eso es `ImputationEvidenceIncomplete` con `determination` `Absent`; la cuota de
    un ejercicio que no es de ninguna de las dos fechas no puede mover la deducción del período.
-   Una fecha solo puede declarar el cierre del período al que pertenece: si cae en
-   `(previous_period_end_date, period_end_date]`, el cierre es `period_end_date`; si no cae en él, su
-   cierre no puede ser posterior a `previous_period_end_date` ni anterior a la propia fecha. El
-   período impositivo no tiene por qué coincidir con el año natural (arts. 27.2 y 28: «El impuesto se
-   devengará el último día del período impositivo»), así que aquí no se supone que ningún cierre sea
-   un 31 de diciembre.
+   Una fecha solo puede declarar el cierre del período al que pertenece, y del período que se calcula
+   solo se conocen su cierre y el anterior, así que la comprobación es de posición y tiene tres ramas
+   (r7, ADR 038 §18.1). Si la fecha cae en `(previous_period_end_date, period_end_date]`, su cierre
+   es `period_end_date` **y sólo entonces**. Si cae después de `period_end_date`, su cierre es
+   posterior a `period_end_date` **y sólo entonces** —es el período en el que el gasto se registra más
+   tarde, el supuesto que el párrafo segundo nombra—. Y si no cae ni en el período que se calcula ni
+   después de él, su cierre no es posterior a `previous_period_end_date` ni anterior a la propia
+   fecha, porque un período impositivo no puede cerrar entre el cierre anterior y el que se calcula.
+   De ahí que ningún cierre declarado pueda caer estrictamente entre `previous_period_end_date` y
+   `period_end_date`, ni ser anterior a la fecha que lo declara. El período impositivo no tiene por
+   qué coincidir con el año natural (arts. 27.2 y 28: «El impuesto se devengará el último día del
+   período impositivo»), así que aquí no se supone que ningún cierre sea un 31 de diciembre.
 10. **Cero no es cifra (ADR 038 §10.8 y §16.2).** En todo estado distinto de
    `BaseDeterminedFromCertifiedInputs`, `DeterministicRentComputed` e `ImputationDetermined` el bloque
    de importes es `Absent` y aquí se asevera `Absent`, nunca `$0.00`.
@@ -1225,8 +1235,10 @@ declaration scope Test_Oracle_W4IS07_Imputation_Expense_Later_Accrual_Period:
 scope Test_Oracle_W4IS07_Imputation_Expense_Later_Accrual_Period:
   # Art. 11.3.1.º ¶2: gasto de $10,000.00 devengado el |2026-11-30|, fecha que cae en
   # (|2025-12-31|, |2026-12-31|], así que el período del devengo cierra el |2026-12-31| y sólo puede
-  # declarar ese cierre. Se contabiliza el |2027-03-31| en pérdidas y ganancias: la fecha es posterior
-  # al período que se calcula y su cierre, |2027-12-31|, no es posterior a la propia fecha. Los dos
+  # declarar ese cierre. Se contabiliza el |2027-03-31| en pérdidas y ganancias: la fecha cae después
+  # de |2026-12-31|, así que su cierre tiene que ser posterior al del período calculado y no anterior
+  # a la propia fecha, y |2027-12-31| cumple las dos cosas (es la rama que el párrafo segundo nombra).
+  # Los dos
   # cierres son distintos y la dirección es la del precepto —gasto registrado en un período posterior
   # al del devengo—, así que la excepción es material y el conjunto afectado, derivado de los dos
   # cierres, es {|2026-12-31|, |2027-12-31|}: la evidencia trae exactamente esos dos, uno por período.
@@ -2130,11 +2142,13 @@ declaration scope Test_Oracle_W4IS07_Imputation_Invalid_Close_Before_Date:
 
 scope Test_Oracle_W4IS07_Imputation_Invalid_Close_Before_Date:
   # Un cierre anterior a la propia fecha: el registro contable es del |2027-03-31| y declara cierre
-  # |2027-01-31|, un período que habría cerrado antes de que el hecho se produjera. La fecha no puede
-  # declarar un período al que no pertenece, ni anterior a ella misma, y además es posterior al
-  # período que se calcula (|2026-12-31|), así que su cierre tampoco puede ser el del período
-  # calculado: `ImputationDatesIncoherent` y determinación `Absent`, aunque la evidencia traiga las
-  # dos comparaciones que serían las afectadas.
+  # |2027-01-31|, un período que habría cerrado antes de que el hecho se produjera. La fecha cae
+  # después de |2026-12-31|, así que la rama de posición le pide un cierre posterior al del período
+  # calculado —y |2027-01-31| lo es—, pero una fecha no pertenece a un período que cerró antes que
+  # ella: el cierre anterior a la propia fecha está excluido por la regla de pertenencia («una fecha
+  # tiene que pertenecer de verdad al período que declara»), que es la misma condición que la tercera
+  # rama escribe para el pasado. `ImputationDatesIncoherent` y determinación `Absent`, aunque la
+  # evidencia traiga las dos comparaciones que serían las afectadas.
   definition result.item_is_expense equals true
   definition result.item_amount equals $10,000.00
   definition result.accounting_record equals Lis_taxable_base.LisAccountingRecord.ProfitAndLossAccount
@@ -2230,7 +2244,7 @@ scope Test_Oracle_W4IS07_Imputation_Item_In_Previous_Period:
    §17.3) y no se puede probar aquí; que el llamador no certifique completo un agregado al que le
    falta una reversión aplicable es un hecho suyo que el `scope` no puede verificar (ADR 038
    §17.9).
-3. **Lo que el contrato no fija del ordinal 2.º en r6.** (a) `lower_taxation_proof` cuando la
+3. **Lo que el contrato no fija del ordinal 2.º en r6 y r7.** (a) `lower_taxation_proof` cuando la
    excepción **no** es material: el contrato dice que no se pide prueba de cuotas y no dice qué valor
    publica el campo, que no es opcional. Aquí se asevera `ProofNotAvailable` —no se ha acreditado
    ninguna comparación, y la enumeración describe ese estado como «no acredita nada» y distinto de la
@@ -2239,13 +2253,16 @@ scope Test_Oracle_W4IS07_Imputation_Item_In_Previous_Period:
    `Imputation_Item_In_Previous_Period`, `Imputation_Expense_Earlier_Record_General_Rule`,
    `Imputation_Income_Later_Record_General_Rule` y los de registro no efectivo. (b) Qué valor publica
    `lower_taxation_proof` y `determination` cuando las fechas son incoherentes: aquí solo se asevera
-   `ImputationDatesIncoherent` y `determination = Absent`. (c) La frase de coherencia de cierres está
-   escrita en una sola dirección (un cierre no posterior al cierre anterior); aplicada al pie de la
-   letra, ninguna fecha posterior al período que se calcula podría declarar cierre, y el art. 11.3.1.º
-   ¶2 contempla por su nombre los «gastos imputados contablemente en dichas cuentas en un período
-   impositivo posterior»: este fichero la lee por ramas —fecha en el período calculado → cierre
-   `period_end_date`; fecha anterior → cierre no posterior a `previous_period_end_date`; fecha
-   posterior → cierre no anterior a la propia fecha— y así lo declara en el cierre del rol.
+   `ImputationDatesIncoherent` y `determination = Absent`. (c) La pertenencia de una fecha a su
+   período: la duda que este fichero declaró con la r6 —la regla se leía como una conjunción que
+   dejaba sin cierre toda fecha posterior al período calculado, contra el art. 11.3.1.º ¶2, que nombra
+   los «gastos imputados contablemente en dichas cuentas en un período impositivo posterior»— quedó
+   **resuelta por el Planner en la r7** (ADR 038 §18.1): la regla se declara por ramas y este fichero
+   ya estaba calculado con esa lectura, así que ningún caso cambia. Los tres casos de incoherencia lo
+   son ahora por razones que la r7 escribe: un cierre dentro del período calculado para una fecha que
+   no cae en él (`Imputation_Invalid_Close_Inside_Period`), un cierre anterior a la propia fecha
+   (`Imputation_Invalid_Close_Before_Date`) y los cierres del período calculado invertidos
+   (`Imputation_Dates_Incoherent`).
 4. **Ningún caso se ha ajustado a una ejecución.** Las cifras están calculadas a mano con las reglas
    del apartado 0; si al cruzarlas con la implementación discrepan, el hallazgo se escala con el
    cierre del rol.
