@@ -73,11 +73,9 @@ def _copy_suite(root: Path) -> Path:
 def _partial_target(root: Path, packages: tuple[str, ...]) -> None:
     """`_target/python` con enlaces a los paquetes pedidos del build real, y solo a ellos."""
     missing = [
-        package
-        for package in packages
-        if not _bridge.package_available(package)
+        package for package in packages if not _bridge.package_available(package)
     ]
-    if _bridge.runtime_available() is False:
+    if not _bridge.runtime_available():
         missing.append("libcatala")
     if missing:
         pytest.skip(
@@ -188,11 +186,7 @@ def test_shard_collection_isd_shard_collects_every_property_with_the_isd_package
 
     assert result.returncode == 0, result.stdout + result.stderr
     collected = _collected(result)
-    declared = {
-        name
-        for tests in conftest._TESTS_BY_SHARD["isd"]
-        for name in [tests]
-    }
+    declared = set(conftest._TESTS_BY_SHARD["isd"])
     assert declared <= collected
     # Nada del shard histórico se recoge en esta selección.
     assert "test_minimo_personal_allowances" not in collected
