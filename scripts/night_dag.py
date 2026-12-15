@@ -244,6 +244,8 @@ def capacity(plan: Mapping[str, Any], state: Mapping[str, Any],
         # "útil" = trabaja de verdad: ni el hilo que instaló la noche, ni uno en `waiting` sin respuesta.
         "useful": useful,
         "useful_n": len(useful),
+        "parents_n": len(useful),
+        "children_n": sum(len(rows) for rows in children.values()),
         "supervisor_cap": cap,
         "children": {key: len(value) for key, value in children.items()},
         "children_over_limit": {key: rows for key, rows in children.items()
@@ -805,6 +807,8 @@ class NightDag:
             "supervisors": cap["supervisors"],
             "useful": cap["useful"],
             "useful_n": cap["useful_n"],
+            "parents_n": cap["useful_n"],
+            "children_n": sum(cap["children"].values()),
             "target_useful_agents": int(self.plan.get("target_useful_agents", 0) or 0),
             "relaxed_streak": int(self.state.get("relaxed_streak", 0)), "halt": self.state["halt"],
             "tasks": {task_id: task["status"] for task_id, task in sorted(self.state["tasks"].items())},

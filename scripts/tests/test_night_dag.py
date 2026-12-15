@@ -343,6 +343,46 @@ class DagTests(unittest.TestCase):
         self.assertEqual(summary["target_useful_agents"], 6)
         self.assertEqual(dag.state["launches_total"], 4)
 
+    def test_children_count_apart_and_fill_the_global_agent_cap(self):
+        plan = make_plan()
+        plan["limits"]["supervisors"] = 6
+        plan["limits"]["supervisors_relaxed"] = 6
+        plan["limits"]["agents_total"] = 12
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = night_dag.NightDag(plan, launcher, state_dir=Path(tempfile.mkdtemp(prefix="night-kids-")),
+                                 clock=lambda: T0)
+        dag.tick()  # 4 raíces + 2 adoptados = 6 responsables
+        parents = [row["threadId"] for row in adopted_rows()]
+        parents += [task["thread"] for task in dag.state["tasks"].values() if task.get("thread")][:1]
+        index = 0
+        for parent in parents:
+            for _ in range(2):  # el máximo por responsable
+                launcher.rows[f"kid-{index}"] = {"threadId": f"kid-{index}", "status": "running",
+                                                 "parentThreadId": parent,
+                                                 "updatedAt": night_dag.iso(T0)}
+                index += 1
+        summary = dag.tick()
+        self.assertEqual(summary["children_n"], 6)
+        self.assertEqual(summary["parents_n"], 6)
+        self.assertEqual(summary["useful_n"], 6, "los hijos no cuentan como responsables")
+        self.assertEqual(summary["capacity"]["agents_n"], 12)
+        self.assertEqual(summary["launched_now"], 0)
+        self.assertTrue(any(item.startswith("agents:12/12") for item in summary["blockers"]))
+
+    def test_three_children_of_one_parent_exceed_the_budget(self):
+        plan = make_plan()
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = night_dag.NightDag(plan, launcher, state_dir=Path(tempfile.mkdtemp(prefix="night-kids2-")),
+                                 clock=lambda: T0)
+        dag.tick()
+        parent = adopted_rows()[0]["threadId"]
+        for index in range(3):
+            launcher.rows[f"k-{index}"] = {"threadId": f"k-{index}", "status": "running",
+                                           "parentThreadId": parent,
+                                           "updatedAt": night_dag.iso(T0)}
+        summary = dag.tick()
+        self.assertIn("children-over-limit", summary["blockers"])
+
     def test_useful_agents_exclude_installer_and_waiting_threads(self):
         plan = make_plan()
         launcher = FakeLauncher(threads=adopted_rows())

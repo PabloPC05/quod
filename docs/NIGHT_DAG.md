@@ -28,12 +28,27 @@ antes de lanzar nada. Claves:
 | `base_sha`, `base_branch` | Commit exacto de `main` sobre el que se crean los worktrees. |
 | `project_id`, `provider`, `model`, `model_options`, `thinking` | Destino T3 y opciones del modelo. |
 | `expected_runtime_mode` | `full-access` por defecto; si un hilo sale con otro modo, **fail closed**. |
-| `limits` | `supervisors` (objetivo de responsables), `supervisors_relaxed`, `agents_total`, `children_per_lead`, `new_launches`, `fix_rounds_per_task`, `launch_attempts_per_task`. |
+| `limits` | `supervisors` (responsables), `supervisors_relaxed`, `agents_total` (responsables + hijos), `children_per_lead`, `new_launches`, `fix_rounds_per_task`, `launch_attempts_per_task`. |
+| `delegation` | `required`, `max_children_per_parent`, `max_simultaneous_children`, `max_depth`, `second_child_needs_free_global_slot`. |
 | `target_useful_agents` | Objetivo sostenido de agentes **útiles** (6 en la noche de Pazos). |
 | `resources` + `resources.relaxed` | Guardas de carga, memoria y disco; `relaxed.sustained_ticks` habilita el cupo ampliado. |
 | `phases[]` | Raíces independientes: `id`, `branch`, `phase`, `independent`. |
 | `prompts` | `preamble`, `work[<id>]`, `audit`, `fix`, `wrap_warning`, `wrap_stop`. |
 | `adopted[]` | Hilos que ya existían y se **vigilan**, nunca se relanzan. |
+
+Los prompts deben llevar siempre este bloque (adaptado del plan de Pazos), porque es lo que hace
+que seis responsables quepan sin saturar su contexto:
+
+```
+Delegación obligatoria con presupuesto. Plan breve y al menos un trabajo acotado y separable
+(fuente/contrato, código, Oracle ciego, adversarios o revisión) delegado a un subagente; si no hay
+ninguno separable, dilo en el JSON final. Hasta 2 hijos, profundidad 1 (los hijos no delegan), mismo
+modelo y permisos, worktrees y contratos disjuntos; el segundo hijo solo si queda plaza global
+(6 responsables + 6 hijos) y los recursos lo permiten. Conserva el contexto principal como
+integrador; del hijo acepta solo un informe compacto con rutas, SHAs y resultados. El Oracle nunca
+lee la implementación ni los esperados del Coder. Un auditor subordinado del mismo autor no es el
+auditor independiente de aceptación.
+```
 
 Ejemplo mínimo (una raíz y su auditoría implícita):
 
@@ -66,24 +81,40 @@ está aquí y el contenido concreto de cada noche es configuración.
 1. **Raíces independientes, no fases seriales.** Cada tick rellena todos los huecos que queden: si
    quedan plazas, entran varias raíces en el mismo tick (con `launch_stagger_seconds` entre ellas,
    no 50 s por cada una).
-2. **Cupos.** `supervisors` responsables (adoptados + nuestros), `agents_total` contando hijos, y el
-   tope de `children_per_lead`. El cupo ampliado (`supervisors_relaxed`) solo se activa con holgura
-   sostenida; el cupo normal es el objetivo, no una obligación de lanzar.
-3. **Agentes útiles.** `useful_n` cuenta los que trabajan de verdad: ni el hilo que instaló la
+2. **Cupos, contados por separado.** `supervisors` responsables (adoptados + nuestros) y
+   `agents_total` que incluye hijos: 6 responsables + 6 hijos = 12 activos con el plan de Pazos. El
+   objetivo de agentes útiles cuenta **solo responsables**: un hijo no sustituye a un padre. El
+   cupo ampliado (`supervisors_relaxed`) solo se activa con holgura sostenida; el cupo es un objetivo,
+   no una obligación de lanzar cuando los recursos o la cuota no acompañan.
+3. **Delegación con presupuesto (obligatoria en los prompts).** Cada responsable hace un plan breve y
+   delega al menos un trabajo acotado y separable (fuente/contrato, código, Oracle ciego, adversarios
+   o revisión) a un subagente; si no hay ninguno separable, lo dice en su JSON final. Límites: hasta
+   2 hijos por responsable, profundidad 1 (los hijos no delegan), mismo modelo y permisos,
+   worktrees y contratos disjuntos. El segundo hijo solo si queda plaza global y los recursos lo
+   permiten. El padre conserva el contexto principal como integrador y del hijo acepta solo un
+   informe compacto con rutas, SHAs y resultados. El Oracle nunca lee la implementación ni los
+   esperados del Coder, y un auditor subordinado del mismo autor no es el auditor independiente de
+   aceptación.
+4. **Cómo se cuentan los hijos.** `t3 thread list --json` trae `parentThreadId`, así que el cupo de
+   hijos y la profundidad se miden sobre el estado real, no sobre lo que diga un agente: un hijo es
+   un hilo con `parentThreadId` de un responsable y estado activo. Si esa lectura no estuviera
+   disponible, el adaptador mantiene el cupo conservador y lo reporta en `blockers` en vez de
+   suponer que no hay hijos.
+5. **Agentes útiles.** `useful_n` cuenta los que trabajan de verdad: ni el hilo que instaló la
    noche, ni los que están en `waiting` esperando una respuesta que este proceso no da (cuestiones
    jurídicas o secretos no se contestan nunca desde aquí). Si `useful_n` queda por debajo del
    objetivo, el resumen trae el motivo en `blockers`.
-4. **Deadline.** Desde `deadline - stop_new_task_minutes_before_deadline` no se lanza nada; al
+6. **Deadline.** Desde `deadline - stop_new_task_minutes_before_deadline` no se lanza nada; al
    llegar, se avisa a los hilos propios para que cierren y guarden, y el bucle termina.
-5. **Entrega y auditoría.** Una entrega es una PR real: se detecta con `gh pr list --head <rama>` y
+7. **Entrega y auditoría.** Una entrega es una PR real: se detecta con `gh pr list --head <rama>` y
    se toma el `headRefOid`. Después se lanza un `AUD-*` en un worktree sobre ese SHA exacto, que
    devuelve `{"verdict": "PASS|BLOCK", "sha": "<40 hex>", "paths": […], "reparable": bool}`. Solo un
    `PASS` con el SHA exacto verifica. `BLOCK` reparable abre una corrección en la misma rama; como
    máximo `fix_rounds_per_task` rondas. Nada de merge automático a `main`.
-6. **Tope de lanzamientos.** `new_launches` cuenta todo lo lanzado, incluidas auditorías y
+8. **Tope de lanzamientos.** `new_launches` cuenta todo lo lanzado, incluidas auditorías y
    correcciones. Nada de reintentos infinitos: `launch_attempts_per_task` y, si el camino de
    lanzamiento falla tres veces seguidas, `halt=launch-path-unsupported`.
-7. **Fail closed.** Sin lectura de `t3 thread list` no se lanza. Si `state.json` no se puede
+9. **Fail closed.** Sin lectura de `t3 thread list` no se lanza. Si `state.json` no se puede
    interpretar, el proceso muere en vez de pisarlo. Si un hilo no sale con el `expected_runtime_mode`,
    el lanzamiento no se cuenta y el bucle se para.
 
