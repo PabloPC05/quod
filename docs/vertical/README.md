@@ -114,6 +114,8 @@ hechos no son equivalentes y se publica el Δ de cuota sin ordenar.
 La matriz completa, con estado de la fuente y desbloqueo, está en
 [`GAP_MATRIX.md`](GAP_MATRIX.md). Los contratos de los dos puertos que faltan, en
 [`IS07_PORT_CONTRACT.md`](IS07_PORT_CONTRACT.md) y [`ISD_PORT_CONTRACT.md`](ISD_PORT_CONTRACT.md).
+El registro del smoke sintético de Catala, con el SHA de cada dependencia ejecutada, en
+[`SMOKE_CATALA.md`](SMOKE_CATALA.md).
 
 ## 8. Canal factura y renta de actividad
 
