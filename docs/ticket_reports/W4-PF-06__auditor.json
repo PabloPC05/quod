@@ -1,0 +1,149 @@
+{
+  "ticket_id": "W4-PF-06",
+  "role": "auditor",
+  "module": "Pf_payments_in_kind_on_account",
+  "thresholds_verified": [
+    "20 %",
+    "19 %",
+    "15 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": null,
+      "summary": "La spec congelada está intacta. El bloque ```catala-metadata del módulo (/home/pablo/.t3/worktrees/quod/coverage-next-ss-pf-nex-dc94b0a72c15965e/src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md:113-147) es byte a byte el `catala_metadata` del ticket W4-PF-06 en /home/pablo/.t3/worktrees/quod/coverage-next-ss-pf-nex-dc94b0a72c15965e/docs/wave4_backlog/pagos_a_cuenta.json (2223 bytes, un único bloque), y su SHA-256 recomputado es d68b63a937be894a0e358562e814e312e1d0800c67e35755bcebce818699b28a, igual al `catala_metadata_sha256` declarado. Es la huella NUEVA de la recongelación de ADR 028 (docs/ADR/028-arbitraje-ss-pf-is.md:880, columna «Huella nueva»), y la unión del fragmento es 55a400ecde8142644b2edacbc8ff53938c147c6d022a89913886b8ff1474b409, también la de ADR 028. Los tres `input`, el `internal` y los dos `output` del scope del trabajo y los cinco `input`, el `internal` y el `output` del capital mobiliario son exactamente los congelados; no hay sub-scopes ni nombres nuevos.",
+      "adr": "028"
+    },
+    {
+      "article": "102.1, 102.2, 103.1 y 103.2",
+      "summary": "Literalidad: los cuatro párrafos transcritos en el módulo son idénticos byte a byte al texto fijado. :28 == /home/pablo/.t3/worktrees/quod/coverage-next-ss-pf-nex-dc94b0a72c15965e/sources/lirpf_35_2006/2026/BOE-A-2007-6820.md:3182; :30 == :3184; :34 == :3188; :36 == :3190. No hay resumen, paráfrasis ni nota editorial de consolidación (las de :3192-3194 quedan fuera, como declara el módulo en :17-18). `python3 scripts/check_legal_text.py --file src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` devuelve OK: 16 párrafos revisados, 6 idénticos byte a byte, 0 avisos. El valor del art. 43.1 LIRPF entra como dato y su párrafo primero se transcribe literal (:40 == BOE-A-2006-20764.md:1738), que es lo que la spec acota en `source_lines` (:1736-1738).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Devengo: no entra ninguna redacción con efectos 2027. Los arts. 102 y 103 son idénticos byte a byte entre el fichero fijado (sources/lirpf_35_2006/2026/BOE-A-2007-6820.md) y su instantánea pre2027 (sources/lirpf_35_2006/2026/pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md), comprobado artículo a artículo; coincide con lo que ya decía ADR 017 (docs/ADR/017-dudas-planner-pagos-a-cuenta.md:103). Los dos ficheros citados llevan el SHA-256 del /home/pablo/.t3/worktrees/quod/coverage-next-ss-pf-nex-dc94b0a72c15965e/sources/MANIFEST.json (475b41ff1678c27a334e833ac2afcb607addb961c059aa5b2d6eb177bd3b48d6 el principal y f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2 la instantánea LIRPF) y el módulo no recibe fechas, edades ni circunstancias personales, así que no hay `boundary_dates` ni fecha de corte que fijar.",
+      "adr": null
+    },
+    {
+      "article": "103.1",
+      "summary": "Redondeo único, que es el punto que ADR 028 §6.1 impone: `internal payment_on_account_base content decimal` (:145) y la cadena completa en `decimal` — (decimal del valor) * 120% en :209-210 y $1.00 * (payment_on_account_base * movable_capital_withholding_rate) en :228-229, con una sola conversión a `money`. Ningún producto ni división encadenados sobre `money`. He recomputado a mano los discriminantes del ADR, no los he copiado de la salida: 100,11 × 1,2 × 0,19 = 22,82508 -> $22.83 (redondear la base a $120.13 daría $22.82); 100,08 × 1,2 × 0,15 = 18,0144 -> $18.01 (base $120.10 daría $18.02); 250,11 × 1,2 × 0,19 = 57,02508 -> $57.03 (base $300.13 daría $57.02). Los tres están en los dos ficheros de tests (coder :154, :171; oracle :479, :502, :522).",
+      "adr": "028"
+    },
+    {
+      "article": "102.1",
+      "summary": "En el trabajo la cuantía es un único producto `money * decimal` — `payment_in_kind_value * employment_withholding_rate` (:182-183) —, sin interno intermedio, así que el redondeo al céntimo es único y al más próximo (ADR 003 §3.c.1 y §3.d). Los tests separan redondear de truncar: 1.000,00 × 0,19 = 190,00; 99,99 × 0,19 = 18,9981 -> $19.00; 1.234,57 × 0,19 = 234,5683 -> $234.57 (coder :31, :46; oracle :188, :206, :224). El tipo no se reconstruye: entra de W1-18, como fija el `consumes` del backlog.",
+      "adr": "003"
+    },
+    {
+      "article": "102.2",
+      "summary": "La exclusión entra como `label` + `exception` positiva sobre la regla del art. 102.1 (:172-176) y no como negación de la condición base: en los tres bloques ```catala``` del ticket (módulo y los dos ficheros de tests) hay cero ocurrencias de `not ` y cero `Money.max`/`Money.min`. La regla general publica `definition payment_on_account_required equals true` (:163-164) y la única excepción es el hecho del promotor, así que no hay dos reglas hermanas ni `Conflict` silenciado (AGENTS.md §1.2, ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "102.2",
+      "summary": "`payment_on_account_required` no depende del importe (ADR 028 §6.2): con `payment_in_kind_value` de $0 y de $0.01 la obligación subsiste y lo que vale cero es la cuantía. El módulo no deriva el booleano del importe, y la cuantía de la exclusión se publica como $0 (:188-192) en vez de como resta del valor, de modo que `required = false` y `amount = $0` se leen juntos y no se confunde la ausencia de obligación con una retribución negativa. Cubierto en coder :86-92 y :101-107 y en oracle §5.1 y §5.2 (:393-395, :411-413).",
+      "adr": "028"
+    },
+    {
+      "article": "103.2",
+      "summary": "La base del ajuste secundario es excepción etiquetada de la del art. 103.1 (:217-222) y conserva el signo: se compone entre `decimal` como (decimal del valor convenido) - (decimal del valor de mercado), sin acotar en $0, porque el precepto no la acota y no es una deducción en cuota (ADR 028 §6.3, ADR 003 §4.1). Comprobado a mano: (1.162,00 - 1.200,00) × 0,19 = -$7.22 (coder :204); (1.000,00 - 1.200,00) × 0,19 = -$38.00 y (750,00 - 1.500,00) × 0,15 = -$112.50 (oracle :648, :667); (1.000,00 - 1.234,57) × 0,19 = -$44.57 (oracle :725); y con los dos importes negativos, (-1.200,00) - (-1.000,00) = -200,00 -> -$38.00 (oracle :790).",
+      "adr": "028"
+    },
+    {
+      "article": "103.1",
+      "summary": "El 20 por ciento no es un umbral con banda sino un factor del precepto que el módulo aplica por dentro, y los tipos del 19 y del 15 por ciento son entradas del llamador: `python3 scripts/check_boundaries.py` solo exige los tres puntos de los umbrales que empiezan por «$» (scripts/check_boundaries.py:231-232) y su ejecución sale OK con 238/244 tickets con las tres fronteras y 301/301 con sus clases de entrada, sin ningún aviso de W4-PF-06. El 1,20 se aísla con valores redondos: $1.000,00 da $228.00 y no $190.00; $500,00 da $114.00 y no $95.00 (oracle :542, :600).",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Fronteras 0 / u-0,01 / u / u+0,01 y clase `negative_money`. El único umbral en dinero es $0 y sus puntos útiles son $0.00 y $0.01, presentes en los dos scopes: $0 y $0.01 en el trabajo (coder :87 y :102, oracle :391 y :411) y $0 y $0.01 en el capital mobiliario (coder :215 y :232, oracle :430 y :449). `negative_money` está cubierta con importe negativo literal en los dos scopes: -$1.234,56 -> -$234.57 (coder :117-121; oracle :764 afirma solo `required`) y la diferencia negativa del art. 103.2 (oracle :787-790). El ticket declara `edge_classes_strict: true` y `zero_divisor_fields: []`, y el módulo no tiene ningún cociente.",
+      "adr": "028"
+    },
+    {
+      "article": null,
+      "summary": "Ejecución (evidencia del cruce ciego, no mía): /tmp/quod-evidence/cross_W4-PF-06.json trae `ok: true`, `problems: []`, `contract_problems: []`, `boundaries.problems: []`, `typecheck` con exit_code 0 y «Typechecking successful!», y los seis resúmenes de backend con `failed: 0` y `total` distinto de cero — coder 15/15 y oracle 30/30 en ocaml, python y c (135 casos-backend en total). El worktree temporal se creó y se borró. Es lo que cubre el `clerk test: skipped` del cierre del Oracle, que por sí solo habría dejado los 30 casos sin ejecutar por ninguna de las dos partes: el Coder solo corrió `--backend interpret`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Contrato de ficheros por rol (AGENTS.md §5.8): `git show --name-only` del commit del Coder (94cee516) da exactamente su módulo, su test y su cierre (src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md, src/lirpf/tests/test_pf_payments_in_kind_on_account.catala_en.md, docs/ticket_reports/W4-PF-06__coder.json), y el del Oracle (8326cd69) exactamente su test y su cierre (src/lirpf/tests/test_pf_payments_in_kind_on_account_oracle.catala_en.md, docs/ticket_reports/W4-PF-06__oracle.json). Ninguno toca clerk.toml, docs/COVERAGE.md, el fragmento del backlog ni el fichero del otro. Los dos tips son ancestros de origin/main, como se avisó.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Registro y estado: el módulo está en el target `lirpf_2026` de /home/pablo/.t3/worktrees/quod/coverage-next-ss-pf-nex-dc94b0a72c15965e/clerk.toml:10 y en el índice autogenerado (docs/SYMBOLS_INDEX.md:349, :9555 y :9558, con sus dos scopes), de modo que el `--skip-symbol-index` del Coder no escondía ningún hueco. En docs/COVERAGE.md:547 la fila de W4-PF-06 sigue en `pendiente` y no en `auditado` ni `validado_aeat`, que es lo correcto: ningún módulo PF está validado y este ticket tampoco tiene golden ni casillas del Manual.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Recuento y aritmética: 15 bloques ```catala con `#[test]` exacto y 22 aserciones en el fichero del Coder, 30 y 42 en el del Oracle, todas dentro de valla ```catala (el Oracle usa ```text solo para las citas literales). He recalculado por separado, desde el texto del BOE y con decimal propio, 37 importes esperados —14 del Coder y 23 del Oracle— más los siete casos de cuantía cero, sin mirar la salida del módulo: coinciden todos al céntimo, así que ningún esperado está ajustado a lo que el módulo publica.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "101.4",
+      "summary": "Cita de la cabecera inexacta, sin efecto en el texto legal. src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md:14-17 dice que el art. 101.4 LIRPF se toma de la instantánea pre2027 y que esa es la redacción vigente «campo `use_for` del MANIFEST», pero el `use_for` de `LIRPF_35_2006_PRE2027_A` en sources/MANIFEST.json es solo [LIRPF art. 24, LIRPF art. 85 (apartado 1), LIRPF art. 101.11, LIRPF DA 61.ª] y no incluye el 101.4. Además:24 etiqueta ese fichero LIRPF como `[RIRPF_439_2007_PRE2027_A]` y le asigna el commit 42269705b9fe77b1a0287b361335ad251c6f0702, que es el de la instantánea del RIRPF, cuando el path es el de la LIRPF y su commit es dd330ae0614f9cf0baed9f67923437b00efbd706 (el que lleva el propio nombre del fichero). El texto es idéntico en las dos redacciones (sources/.../pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md:3826 frente a sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:3839), así que no hay divergencia legal ni cambia ningún resultado: se cierra citando el fichero principal. `check_legal_text.py` no lo detecta porque compara texto, no atribuciones.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "103.2",
+      "summary": "La `rounding_notes` congelada del art. 103.2 describe la base como «una diferencia de dos importes legales en `money`», pero el módulo la compone en `decimal` (:219-222) porque `internal payment_on_account_base` es `decimal` por ADR 028 §6.1. Numéricamente es lo mismo: la diferencia de dos importes con dos decimales es exacta en `decimal` y el producto se redondea una sola vez, así que no hay céntimo de diferencia en ningún caso del ticket. Queda como inconsistencia entre la nota recongelada y la interfaz, no como defecto del módulo; si se quiere, se corrige la nota al reabrir el fragmento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "102.1 y 102.2",
+      "summary": "Proceso, no resultado: el cierre del Oracle deja `clerk test` en `skipped` (docs/ticket_reports/W4-PF-06__oracle.json, último elemento de `checks_run`) y el Coder solo ejecutó `clerk test --backend interpret`, nunca ocaml/python/c. Eso NO afecta a la puerta `collect_reports.py --strict`: el script solo convierte en error las comprobaciones con estado `fail` (scripts/collect_reports.py:213 y :287-292) y trata `skipped` como ausencia de check, y la ejecución real sale rc=0 con 0 errores y 0 avisos teniendo W4-PF-06 dentro del corpus. Tampoco impide el cierre aquí, porque el cruce ciego aporta la ejecución que el DoD de AGENTS.md §3 exige (45 casos × 3 backends, 0 fallos, typecheck 0). Lo que sí queda dicho sin adornos: la puerta estricta es ciega a un rol que no ejecuta, y este ticket se salvó por el cruce, no por el gate.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "102.1",
+      "summary": "La duda del Oracle sobre el empate exacto de medio céntimo ($1.000,50 × 0,19 = 190,095) está ya contestada por la convención vigente, no hace falta spec nueva: ADR 003 §3.d punto 4 fija que el comportamiento nativo de `money` —céntimo más próximo, mitad al alza— es correcto como último paso (docs/ADR/003-convenciones-de-modelado.md:138-141). Dejarla abierta como «la spec no elige entre redondeo y truncamiento» se queda corta: el ADR sí elige. No cambia ningún esperado del ticket, porque ningún caso cae en el empate.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 -c \"json.load(open('docs/wave4_backlog/pagos_a_cuenta.json'))\" + hashlib.sha256 del catala_metadata del ticket W4-PF-06 y del bloque ```catala-metadata del módulo",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.72
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.99
+    },
+    {
+      "command": "recomputo a mano con decimal de 37 importes esperados (14 del Coder y 23 del Oracle) y de los casos de cuantía cero, desde el texto del BOE",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git show --name-only 94cee516 y 8326cd69 (contrato de ficheros por rol) y git merge-base contra origin/main",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "lectura de /tmp/quod-evidence/cross_W4-PF-06.json (cruce ciego lanzado por el mantenedor; devShell banner + JSON, ok=true, 6 backends con failed=0 y total>0)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
