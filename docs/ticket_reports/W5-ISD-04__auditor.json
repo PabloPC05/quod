@@ -1,0 +1,178 @@
+{
+  "ticket_id": "W5-ISD-04",
+  "role": "auditor",
+  "module": "Isd_donation_reductions",
+  "thresholds_verified": ["$0", "$0.01", "95%", "65 años", "64 años", "66 años", "10 años"],
+  "edge_classes_verified": ["negative_money", "empty_and_singleton_list"],
+  "decisions": [
+    {
+      "article": "ISD 20.6 y la catala-metadata recongelada",
+      "summary": "El bloque del módulo es el congelado del ticket: sha256 del texto del ticket 0f94ab2c065df5f3809afdc33bd841ff1228e223955645ff29b3970325c262d0 y cuerpo del módulo idéntico byte a byte salvo el salto de línea que impone la valla. El puerto donee_relationship_within_allowed_degrees content boolean está donde manda ADR 031 §3.2.1 (antes de donated_business_acquisition_value, con el comentario del precepto) y con el nombre del art. 20.7.",
+      "adr": "031"
+    },
+    {
+      "article": "ISD 20.6",
+      "summary": "El parentesco entra como supuesto y no como excepción: conditions_met lo encadena con and junto a la exención del art. 4.8 de la Ley 19/1991, la letra a) disyuntiva por dentro, la letra b) y la letra c), sin label ni exception. Un donatario fuera de los grados deja family_business_reduction_applies en false y la reducción en $0.00, y el caso existe en los dos ficheros de tests (Test_Empresa_Familiar_Sin_Parentesco y §1.17).",
+      "adr": "031"
+    },
+    {
+      "article": "ISD 20.6 y 20.7",
+      "summary": "Los dos importes de reducción conservan el suelo $0 con Money.max (ADR 031 §3.2.5) y el producto del 95 por 100 es único sobre money. El suelo se prueba por los dos lados: valor de adquisición negativo ($0.00) y valor $0.00/$0.01.",
+      "adr": "031"
+    },
+    {
+      "article": "ISD 20.1, 20.5 y 48.1.a) de la Ley 22/2009",
+      "summary": "No se ha tocado nada del scope de la base liquidable con el recongelado: orden Estado y después Comunidad, cada reducción aplicada limitada a la parte positiva de la base, sustitución de la mejora autonómica por el importe estatal declarado en replaced_state_reduction_amount, y solo las autonómicas desactivadas si la Comunidad no regula o su normativa no aplica. Los esperados del Oracle de §3 no se han movido: el diff contra la rama del Oracle no elimina ninguna aserción.",
+      "adr": "031"
+    },
+    {
+      "article": "Arts. 20.5, 20.6, 20.7 ISD y 48.1 Ley 22/2009",
+      "summary": "Texto literal: 21 de los 21 párrafos legales del módulo son idénticos byte a byte a su párrafo de sources/ (contraste manual párrafo a párrafo, además del check_legal_text --file, verde). No hay paráfrasis en el art. 20.6 ni en su remisión del 20.7.",
+      "adr": null
+    },
+    {
+      "article": "ISD 20.6.c) y 20.7",
+      "summary": "El umbral de los diez años se verifica por los dos lados del booleano donee_keeps_assets_and_wealth_tax_exemption, que es como la spec congelada recibe el hecho: no hay entrada de fecha en ninguno de los tres scopes y la clase boundary_dates no aplica. check_boundaries.py deja el ticket sin aviso.",
+      "adr": "003"
+    },
+    {
+      "article": "Cruce de roles",
+      "summary": "El módulo y el test del Coder son byte a byte los de ce59cf34 (su diff solo añade la definición de la entrada en 13 escenarios y el caso con parentesco en false, más la prosa de cobertura); el fichero del Oracle es byte a byte el de wave-2c/W5-ISD-04/oracle (d9032ca0), cuya revisión de ADR 031 solo añade la definición de la entrada en 17 escenarios y §1.17, sin eliminar ninguna aserción ni definición de importe.",
+      "adr": "031"
+    },
+    {
+      "article": "Recuentos de tests",
+      "summary": "Medidos por el Auditor: 40/40 en interpret, ocaml, python y c del fichero del Coder, y 46/46 en los cuatro backends del fichero del Oracle, cero fallos. Los #[test] de los ficheros son 40 y 46 y la tabla de cobertura del Oracle suma 17 + 13 + 16 = 46. La afirmación del cierre queda confirmada.",
+      "adr": null
+    },
+    {
+      "article": "Independencia del Oracle",
+      "summary": "El fichero del Oracle solo usa identificadores declarados en la catala-metadata congelada y deduce sus cifras del BOE y de la spec; sus importes de prueba no coinciden con los del Coder salvo en $200,000.00 y $0.00, y no hay comentario sobre la implementación. Se sostiene contra el BOE en el 95 por 100, la frontera de 65 años, la remisión del 20.7 a las letras a) y c), la sustitución del 48.1.a) y las dos hipótesis del 20.5.",
+      "adr": "031"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "ISD 20.6 y la catala-metadata recongelada",
+      "summary": "El comentario del bloque congelado (y la nota del consumes) atribuye el puerto del parentesco a «ADR 031 §4», que es la tarifa de W5-ISD-05; la decisión está en §3.1. El Coder no puede corregirlo porque reproduce el bloque byte a byte: lo cierra el Planner al recongelar, o no se cierra. No afecta a ningún resultado ni a la interfaz.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 20 y 20.5",
+      "summary": "El suelo $0 de la base liquidable no está en el texto (el art. 20 no contiene cláusula de no negatividad) y la habilitación real es ADR 012 §11.3, no el ADR 003 §4.1 que citan el módulo y el Oracle; ADR 031 §1.3 lo limita a las deducciones en cuota y a los importes que el texto declara no negativos. La decisión ya está tomada por el Planner y los dos roles la cumplen, así que el defecto es de cita. Efecto observable: una base imponible negativa (fuera de dominio, ADR 003 §4.4) sale como $0.00, y los dos ficheros de tests lo fijan así.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 20 y 20.1",
+      "summary": "Tres sitios presentan como literal una inferencia: «sin que el texto permita que resulte negativa» (comentario del output taxable_base y bloque congelado) y «art. 20, línea 326: la base liquidable no puede quedar por debajo de cero» (Oracle §0.3, donde la línea 326 es el art. 20.1). Conviendría reformularlas como lectura del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Wave Gate 3: fuzzing de invariantes",
+      "summary": "tests/fuzzing/ no tiene shard, estrategias ni invariantes para isd_2026 (58 tests, todos lirpf/ccaa), así que la Wave Gate 3 no cubre Isd_donation_reductions. El Auditor ha ejecutado un invariante mínimo ad-hoc fuera del repo (3 propiedades × 200 ejemplos con QUOD_FUZZ_PROFILE=fast y -n auto, verde) que no sustituye a un shard del repo. Coincide con la duda que ya cerró el Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 20.6 y el glosario del fragmento",
+      "summary": "docs/glossary_proposals/W5-ISD.md sigue atribuyendo donee_relationship_within_allowed_degrees solo al art. 20.7 y no al 20.6, que ahora comparte el puerto. ADR 031 §Consecuencias.8 difiere expresamente la actualización del glosario al Integrador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sha256 del texto congelado y del bloque catala-metadata del módulo (python) — ticket 0f94ab2c…, bloque idéntico byte a byte salvo el salto de línea de la valla",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_reductions.catala_en.md — 28 párrafos, 18 idénticos byte a byte, 0 avisos",
+      "status": "ok",
+      "duration_seconds": 1.86
+    },
+    {
+      "command": "contraste manual párrafo a párrafo del módulo contra BOE-A-1987-28141.md y BOE-A-2009-20375.md — 21/21 párrafos legales idénticos byte a byte, 0 paráfrasis",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/isd/tests/test_isd_donation_reductions.catala_en.md — 40/40, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/isd/tests/test_isd_donation_reductions.catala_en.md — 40/40, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/isd/tests/test_isd_donation_reductions.catala_en.md — 40/40, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c src/isd/tests/test_isd_donation_reductions.catala_en.md — 40/40, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/isd/tests/test_isd_donation_reductions_oracle.catala_en.md — 46/46, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/isd/tests/test_isd_donation_reductions_oracle.catala_en.md — 46/46, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/isd/tests/test_isd_donation_reductions_oracle.catala_en.md — 46/46, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c src/isd/tests/test_isd_donation_reductions_oracle.catala_en.md — 46/46, 0 fallos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git diff bf66ee8e..f5620d23 -- src/isd/ — 3 ficheros, ningún otro módulo ISD tocado; git diff wave-2c/W5-ISD-04/{oracle,coder} f5620d23 vacíos en el fichero del Oracle y en el módulo y test del Coder",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git diff archive/adr031/wave-2c/W5-ISD-04/oracle wave-2c/W5-ISD-04/oracle — solo altas: definición de la entrada en 17 escenarios y §1.17; 0 aserciones eliminadas",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py — estructura, texto legal, fronteras, índice de símbolos y cierres de ticket en regla; 47 avisos, ninguno de W5-ISD-04",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py — 237/243 con las tres fronteras y 300/300 con las clases de entrada, sin aviso de W5-ISD-04",
+      "status": "ok",
+      "duration_seconds": 0.59
+    },
+    {
+      "command": "grep -rn -i isd tests/fuzzing/ — 0 invariantes y 0 estrategias para isd_2026 (58 tests, todos lirpf/ccaa)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk build — necesario para el fuzzing; escribe solo en _target/ (ignorado), árbol limpio",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "invariante mínimo ad-hoc en /tmp (importa tests/fuzzing/strategies.py sin modificarlo), QUOD_FUZZ_PROFILE=fast, pytest -n auto — 3 propiedades × 200 ejemplos, 3 passed",
+      "status": "ok",
+      "duration_seconds": 7.7
+    }
+  ]
+}
