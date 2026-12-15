@@ -1,0 +1,2358 @@
+{
+ "contract": "ART-14-2-D",
+ "contract_document": "docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md",
+ "contract_revision": "r2.3 (r2.1 recongeló `tax_year` como entrada en lugar de `context period`; r2.2 aclaró que `ElectionNotAccredited` solo se nombra si la operación es a plazo; r2.3 fijó que `IncomeNotDetermined` no depende del plazo, que con `instalments` vacía no se comprueba la coherencia con `TemporalImputation` y el orden de las tres exclusiones del §9; r2.4 limita las exclusiones del art. 14.2.d a las operaciones a plazo y publica la caja en los dos estados con importe)",
+ "metadata_sha256": "2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53",
+ "source": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md, art. 14.1.c) (línea 548), art. 14.2.d), párrafos primero a tercero (líneas 560, 562 y 564) y art. 14.3 (línea 622)",
+ "status": "casos ciegos calculados a mano desde el ADR 060 r2.1 y el BOE; el scope DeferredPriceIncomeAllocation todavía no existe en esta rama, así que el fichero de tests no se puede compilar hasta que el Coder registre el módulo",
+ "units": "céntimos de euro",
+ "test_file": "src/lirpf/tests/test_deferred_price_allocation_oracle.catala_en.md",
+ "cases": [
+  {
+   "id": "E1",
+   "edge_class": "E1",
+   "description": "Último plazo exactamente a un año de la entrega",
+   "r1_scenario": "O5",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2025,
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-06-30",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2025,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 0,
+      "income_pending_after_period_cents": 3000000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Entrega |2026-06-30| + 1 año = |2027-06-30|; |2027-06-30| > |2027-06-30| es falso → no es operación a plazo, aunque el contribuyente haya ejercido la opción. Renta entera al año de la alteración: $30,000.00."
+  },
+  {
+   "id": "E1b",
+   "edge_class": "E1/E13",
+   "description": "Año exacto con la opción no acreditada: la opción no se consulta",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionNotAccredited",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-06-30",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Recálculo de la condición: |2027-06-30| > |2027-06-30| es falso → no es operación a plazo, así que `ElectionNotAccredited` no se nombra y la renta entera va a 2026: $30,000.00, con 2027 a $0.00 (I2)."
+  },
+  {
+   "id": "E6b",
+   "edge_class": "E6/E13",
+   "description": "Contado con la opción no acreditada: la opción no se consulta",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionNotAccredited",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Un único vencimiento igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a $0.00."
+  },
+  {
+   "id": "E2",
+   "edge_class": "E2",
+   "description": "Último plazo a un año y un día",
+   "r1_scenario": "O1/O6",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 1500000,
+      "income_pending_after_period_cents": 1500000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "|2027-07-01| > |2027-06-30| → condición verdadera.\n2026: exigible 50.000 de 100.000 = 1/2; 30.000 × 0,5 = $15,000.00 (exacto).\n2027: exigible 100.000 → 30.000 × 1 = $30,000.00; importe del año = 30.000 − 15.000 = $15,000.00.\nI1: 15.000 + 15.000 = 30.000."
+  },
+  {
+   "id": "E3",
+   "edge_class": "E3",
+   "description": "Residuo de un céntimo entre tres años",
+   "r1_scenario": "O3/O12",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027,
+     2028
+    ],
+    "total_income_cents": 200000,
+    "total_price_cents": 70000,
+    "delivery_date": "2026-01-15",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-03-31",
+      "amount_cents": 10000
+     },
+     {
+      "due_date": "2027-03-31",
+      "amount_cents": 20000
+     },
+     {
+      "due_date": "2028-03-31",
+      "amount_cents": 40000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 28571,
+      "income_imputable_through_period_cents": 28571,
+      "income_pending_after_period_cents": 171429,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 57143,
+      "income_imputable_through_period_cents": 85714,
+      "income_pending_after_period_cents": 114286,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2028,
+      "income_imputable_to_period_cents": 114286,
+      "income_imputable_through_period_cents": 200000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 200000
+   },
+   "hand_arithmetic": "2026: 2.000 × 100/700 = 200.000/700 = 285,714285… → $285.71\n2027: 2.000 × 300/700 = 600.000/700 = 857,142857… → $857.14; importe = 857,14 − 285,71 = $571.43\n2028: 2.000 × 700/700 = $2,000.00; importe = 2.000,00 − 857,14 = $1,142.86\nI1: 285,71 + 571,43 + 1.142,86 = $2,000.00. I5: |285,71 − 285,714285…| = 0,004285… ≤ 0,01."
+  },
+  {
+   "id": "E4",
+   "edge_class": "E4",
+   "description": "Renta total de cero con reparto aplicable",
+   "r1_scenario": "O7",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 0,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 0,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 0,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 0
+   },
+   "hand_arithmetic": "Cualquier producto 0,00 × cuota = $0.00; importes del año 0,00 − 0,00 = $0.00 y pendiente 0,00 − 0,00 = $0.00 en los dos años. I1: 0 + 0 = 0."
+  },
+  {
+   "id": "E5",
+   "edge_class": "E5",
+   "description": "Renta total negativa (pérdida)",
+   "r1_scenario": "O8",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": -3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-02-10",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-09-30",
+      "amount_cents": 4000000
+     },
+     {
+      "due_date": "2027-09-30",
+      "amount_cents": 6000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": -1200000,
+      "income_imputable_through_period_cents": -1200000,
+      "income_pending_after_period_cents": -1800000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": -1800000,
+      "income_imputable_through_period_cents": -3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": -3000000
+   },
+   "hand_arithmetic": "2026: −30.000 × 40.000/100.000 = −30.000 × 0,4 = −$12,000.00\n2027: −30.000 × 1 = −$30,000.00; importe = −30.000 − (−12.000) = −$18,000.00\nI3: |−12.000| y |−18.000| ≤ |−30.000|, signo negativo en los dos años. I1: −12.000 + (−18.000) = −30.000."
+  },
+  {
+   "id": "E5b",
+   "edge_class": "E5/E9",
+   "description": "Pérdida con medio céntimo exacto: redondeo alejándose de cero",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": -1001,
+    "total_price_cents": 20000,
+    "delivery_date": "2026-02-10",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-09-30",
+      "amount_cents": 10000
+     },
+     {
+      "due_date": "2027-09-30",
+      "amount_cents": 10000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": -501,
+      "income_imputable_through_period_cents": -501,
+      "income_pending_after_period_cents": -500,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": -500,
+      "income_imputable_through_period_cents": -1001,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": -1001
+   },
+   "hand_arithmetic": "2026: −10,01 × 0,5 = −5,005 → −$5.01\n2027: −10,01 × 1 = −$10,011 → −$10.01; importe = −10,01 − (−5,01) = −$5.00\nI1: −5,01 + (−5,00) = −10,01. I3: |−5,01| ≤ |−10,01|."
+  },
+  {
+   "id": "E6",
+   "edge_class": "E6",
+   "description": "Un solo plazo: contado",
+   "r1_scenario": "O10",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Último (y único) vencimiento |2026-06-30| = entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 no imputa nada."
+  },
+  {
+   "id": "E7",
+   "edge_class": "E7",
+   "description": "Año intermedio sin ningún vencimiento",
+   "r1_scenario": "O9",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027,
+     2028
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-01-20",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-03-31",
+      "amount_cents": 3000000
+     },
+     {
+      "due_date": "2028-03-31",
+      "amount_cents": 7000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 900000,
+      "income_imputable_through_period_cents": 900000,
+      "income_pending_after_period_cents": 2100000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 900000,
+      "income_pending_after_period_cents": 2100000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2028,
+      "income_imputable_to_period_cents": 2100000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "2026: 30.000 × 3/10 = $9,000.00\n2027: exigible igual que a cierre de 2026 → acumulado $9,000.00; importe = 9.000 − 9.000 = $0.00 (I4)\n2028: 30.000 × 1 = $30,000.00; importe = 30.000 − 9.000 = $21,000.00\nI1: 9.000 + 0 + 21.000 = 30.000."
+  },
+  {
+   "id": "E8",
+   "edge_class": "E8",
+   "description": "Los plazos no suman el precio",
+   "r1_scenario": "O11",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-09-30",
+      "amount_cents": 3000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 6000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "TotalPriceMismatch",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Σ plazos = $90,000.00 ≠ $100,000.00 de precio pactado → TotalPriceMismatch, sin importes."
+  },
+  {
+   "id": "E9",
+   "edge_class": "E9",
+   "description": "Medio céntimo exacto al alza",
+   "r1_scenario": "O13",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 1001,
+    "total_price_cents": 20000,
+    "delivery_date": "2026-01-15",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-03-31",
+      "amount_cents": 10000
+     },
+     {
+      "due_date": "2027-03-31",
+      "amount_cents": 10000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 501,
+      "income_imputable_through_period_cents": 501,
+      "income_pending_after_period_cents": 500,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 500,
+      "income_imputable_through_period_cents": 1001,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 1001
+   },
+   "hand_arithmetic": "2026: 10,01 × 0,5 = 5,005 → $5.01\n2027: 10,01 × 1 = $10.01; importe = 10,01 − 5,01 = $5.00\nI1: 5,01 + 5,00 = 10,01."
+  },
+  {
+   "id": "E10",
+   "edge_class": "E10",
+   "description": "Renta 0,02 con cuatro plazos iguales de precio 0,01",
+   "r1_scenario": "— (nuevo en r2)",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027,
+     2028,
+     2029
+    ],
+    "total_income_cents": 2,
+    "total_price_cents": 4,
+    "delivery_date": "2026-01-15",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-03-31",
+      "amount_cents": 1
+     },
+     {
+      "due_date": "2027-03-31",
+      "amount_cents": 1
+     },
+     {
+      "due_date": "2028-03-31",
+      "amount_cents": 1
+     },
+     {
+      "due_date": "2029-03-31",
+      "amount_cents": 1
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 1,
+      "income_imputable_through_period_cents": 1,
+      "income_pending_after_period_cents": 1,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 1,
+      "income_pending_after_period_cents": 1,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2028,
+      "income_imputable_to_period_cents": 1,
+      "income_imputable_through_period_cents": 2,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2029,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 2,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 2
+   },
+   "hand_arithmetic": "Cuotas 1/4, 2/4, 3/4, 4/4.\n2026: 0,02 × 0,25 = 0,005 → $0.01\n2027: 0,02 × 0,50 = $0.01; importe = 0,01 − 0,01 = $0.00\n2028: 0,02 × 0,75 = 0,015 → $0.02; importe = 0,02 − 0,01 = $0.01\n2029: 0,02 × 1 = $0.02; importe = 0,02 − 0,02 = $0.00\nI1: 0,01 + 0 + 0,01 + 0 = 0,02. I3: máximo 0,01 ≤ 0,02 y ningún negativo. I6: pendientes 0,01; 0,01; 0,00; 0,00."
+  },
+  {
+   "id": "E11a",
+   "edge_class": "E11",
+   "description": "Año de la alteración sin vencimiento, con opción ejercida",
+   "r1_scenario": "— (nuevo en r2)",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027,
+     2028
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2027-06-30",
+      "amount_cents": 4000000
+     },
+     {
+      "due_date": "2028-03-31",
+      "amount_cents": 6000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 0,
+      "income_pending_after_period_cents": 3000000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 1200000,
+      "income_imputable_through_period_cents": 1200000,
+      "income_pending_after_period_cents": 1800000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2028,
+      "income_imputable_to_period_cents": 1800000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "2026: exigible 0 → 30.000 × 0 = $0.00\n2027: 30.000 × 4/10 = $12,000.00; importe = 12.000 − 0 = $12,000.00\n2028: 30.000 × 1 = $30,000.00; importe = 30.000 − 12.000 = $18,000.00\nI1: 0 + 12.000 + 18.000 = 30.000 (el año de la alteración entra aunque no tenga vencimiento)."
+  },
+  {
+   "id": "E11b",
+   "edge_class": "E11",
+   "description": "Año de la alteración sin vencimiento, sin opción",
+   "r1_scenario": "O4",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionNotExercised",
+    "instalments": [
+     {
+      "due_date": "2027-06-30",
+      "amount_cents": 4000000
+     },
+     {
+      "due_date": "2028-03-31",
+      "amount_cents": 6000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "2026: $30,000.00 (el año de la alteración, aunque no venza ningún plazo); pendiente $0.00\n2027: $0.00; acumulado $30,000.00 y pendiente $0.00"
+  },
+  {
+   "id": "E12",
+   "edge_class": "E12",
+   "description": "Último vencimiento de importe cero",
+   "r1_scenario": "— (nuevo en r2)",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027,
+     2028
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-01-20",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-03-31",
+      "amount_cents": 4000000
+     },
+     {
+      "due_date": "2027-01-15",
+      "amount_cents": 6000000
+     },
+     {
+      "due_date": "2028-03-31",
+      "amount_cents": 0
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 1200000,
+      "income_imputable_through_period_cents": 1200000,
+      "income_pending_after_period_cents": 1800000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 1800000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2028,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Entrega |2026-01-20| + 1 año = |2027-01-20|. El último vencimiento con importe es |2027-01-15|, que NO supera esa fecha; el que la supera es el plazo de importe cero de |2028-03-31|: por eso la operación es a plazo (ADR 060 §5.5), no por el importe de ese plazo sino por su vencimiento.\n2026: exigible 40.000 de 100.000 = 0,4; 30.000 × 0,4 = $12,000.00\n2027: exigible 100.000 → 30.000 × 1 = $30,000.00; importe = 30.000 − 12.000 = $18,000.00\n2028: exigible igual que a cierre de 2027 → acumulado $30,000.00; importe = 30.000 − 30.000 = $0.00 (I4)\nI1: 12.000 + 18.000 + 0 = 30.000. I6: pendientes 18.000; 0; 0."
+  },
+  {
+   "id": "E13",
+   "edge_class": "E13",
+   "description": "Opción no acreditada",
+   "r1_scenario": "— (nuevo en r2)",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionNotAccredited",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "ElectionNotAccredited",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica cifra."
+  },
+  {
+   "id": "E13b",
+   "edge_class": "E13",
+   "description": "Opción no acreditada con la renta ausente: manda la opción",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": null,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionNotAccredited",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "ElectionNotAccredited",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "E13c",
+   "edge_class": "E13",
+   "description": "Opción no acreditada con precio nulo: mandan las guardas",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 0,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionNotAccredited",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 0
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 0
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "PriceNotPositive",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica cifra."
+  },
+  {
+   "id": "E14",
+   "edge_class": "E14",
+   "description": "Precio no positivo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 0,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 0
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "PriceNotPositive",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Precio $0.00 ≤ $0.00 → PriceNotPositive."
+  },
+  {
+   "id": "E15",
+   "edge_class": "E15",
+   "description": "Lista de plazos vacía",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "NoInstalment",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin plazos: no hay reparto posible → NoInstalment."
+  },
+  {
+   "id": "E16",
+   "edge_class": "E16",
+   "description": "Importe de plazo negativo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-09-30",
+      "amount_cents": 12000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": -2000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "InstalmentAmountNegative",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "120.000 + (−20.000) = 100.000 = precio, pero −$20,000.00 < $0.00 → InstalmentAmountNegative."
+  },
+  {
+   "id": "E17",
+   "edge_class": "E17",
+   "description": "Vencimiento anterior a la entrega",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-05-31",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeliveryNotCoherent",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "|2026-05-31| < |2026-06-30| → DeliveryNotCoherent."
+  },
+  {
+   "id": "E18",
+   "edge_class": "E18",
+   "description": "Vencimientos desordenados",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2026-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "CalendarNotOrdered",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "|2027-07-01| seguido de |2026-07-01| → CalendarNotOrdered (el máximo no cambia, así que la condición de plazo cuadra)."
+  },
+  {
+   "id": "E19a",
+   "edge_class": "E19",
+   "description": "Condición de TemporalImputation incoherente",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "TemporalImputationFactsIncoherent",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Recálculo: |2027-12-31| > |2027-06-30| = true ≠ false publicado → TemporalImputationFactsIncoherent."
+  },
+  {
+   "id": "E19b",
+   "edge_class": "E19",
+   "description": "Año de la alteración incoherente",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2025,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "TemporalImputationFactsIncoherent",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Date.get_year |2026-06-30| = 2026 ≠ 2025 publicado → TemporalImputationFactsIncoherent."
+  },
+  {
+   "id": "E19c",
+   "edge_class": "E19",
+   "description": "Incoherencia con TemporalImputation junto a un precio nulo: manda la incoherencia",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 0,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "TemporalImputationFactsIncoherent",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "G_Precio0_ListaVacia",
+   "edge_class": "Guarda (orden)",
+   "description": "Precio nulo con lista vacía: manda el precio",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 0,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "PriceNotPositive",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "G_Negativo_SumaDistinta",
+   "edge_class": "Guarda (orden)",
+   "description": "Importe negativo y suma distinta: manda el importe negativo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-09-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": -1000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "InstalmentAmountNegative",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Σ = $40,000.00 ≠ $100,000.00, pero el importe negativo se nombra primero."
+  },
+  {
+   "id": "E21",
+   "edge_class": "E21",
+   "description": "Renta ausente",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": null,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeNotDetermined",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "E21b",
+   "edge_class": "E21",
+   "description": "Renta ausente con efectos cambiarios: manda la renta",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": null,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": true,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeNotDetermined",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "E21c",
+   "edge_class": "E21",
+   "description": "Renta ausente en una operación que no es a plazo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": null,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeNotDetermined",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica cifra."
+  },
+  {
+   "id": "E21d",
+   "edge_class": "E21/E13",
+   "description": "Renta ausente y opción no acreditada en una operación que no es a plazo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": null,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionNotAccredited",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeNotDetermined",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica cifra."
+  },
+  {
+   "id": "E22",
+   "edge_class": "E22",
+   "description": "Efectos cambiarios transmitidos antes del vencimiento",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": true,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "BillsOfExchangeRuleNotModeled",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "E23",
+   "edge_class": "E23",
+   "description": "Contraprestación en renta vitalicia o temporal",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": true,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "LifeAnnuityConsiderationNotModeled",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "E24",
+   "edge_class": "E24",
+   "description": "Pérdida de residencia antes de imputar todo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-12-31",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": true
+   },
+   "expected": {
+    "allocation_status": "ResidencyChangeNotModeled",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica ninguna cifra."
+  },
+  {
+   "id": "E22b",
+   "edge_class": "E22",
+   "description": "Efectos cambiarios en una operación que no es a plazo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": true,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Único vencimiento igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a $0.00 (I2)."
+  },
+  {
+   "id": "E23b",
+   "edge_class": "E23",
+   "description": "Renta vitalicia en una operación que no es a plazo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": true,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Un solo plazo igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a $0.00."
+  },
+  {
+   "id": "E24b",
+   "edge_class": "E24",
+   "description": "Pérdida de residencia en una operación que no es a plazo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": true
+   },
+   "expected": {
+    "allocation_status": "ResidencyChangeNotModeled",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Sin aritmética: el estado no publica cifra."
+  },
+  {
+   "id": "E6c",
+   "edge_class": "E6/I7",
+   "description": "Contado con el calendario de caja acreditado y un impago",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": false,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 10000000
+     }
+    ],
+    "cash_calendar": "CashCalendarAccredited",
+    "collections": [
+     {
+      "collection_date": "2026-12-20",
+      "amount_cents": 4000000
+     }
+    ],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "IncomeImputedAtAlterationYear",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 3000000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": 4000000,
+      "cash_gap_through_period_cents": 6000000
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 0,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": 0,
+      "cash_gap_through_period_cents": 6000000
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Renta: 2026 $30,000.00 y 2027 $0.00 (I2). Caja: en 2026 se cobran $40,000.00 y lo exigible a |2026-12-31| es el precio entero ($100,000.00), así que la diferencia es +$60,000.00 (impago); en 2027 no hay cobros y la diferencia sigue en +$60,000.00."
+  },
+  {
+   "id": "E20a",
+   "edge_class": "E20/I7",
+   "description": "Caja no acreditada: no se publica ningún cero",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarNotAccredited",
+    "collections": [],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 1500000,
+      "income_pending_after_period_cents": 1500000,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Reparto idéntico a E2: 2026 $15,000.00 / acumulado $15,000.00 / pendiente $15,000.00; caja Absent."
+  },
+  {
+   "id": "E20b",
+   "edge_class": "E20/I7",
+   "description": "Impago: exigible vencido y no cobrado",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarAccredited",
+    "collections": [
+     {
+      "collection_date": "2026-12-20",
+      "amount_cents": 2000000
+     }
+    ],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 1500000,
+      "income_pending_after_period_cents": 1500000,
+      "cash_collected_in_period_cents": 2000000,
+      "cash_gap_through_period_cents": 3000000
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": 0,
+      "cash_gap_through_period_cents": 8000000
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Renta de 2026 idéntica a E2 ($15,000.00). Caja del período $20,000.00; diferencia = exigible a |2026-12-31| ($50,000.00) − caja hasta |2026-12-31| ($20,000.00) = +$30,000.00 (impago, no se acota a cero)."
+  },
+  {
+   "id": "E20c",
+   "edge_class": "E20/I7",
+   "description": "Anticipo: caja por delante del vencimiento",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026,
+     2027
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarAccredited",
+    "collections": [
+     {
+      "collection_date": "2026-03-15",
+      "amount_cents": 8000000
+     }
+    ],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "DeferredAllocationComputed",
+    "amounts": "Present",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 1500000,
+      "income_pending_after_period_cents": 1500000,
+      "cash_collected_in_period_cents": 8000000,
+      "cash_gap_through_period_cents": -3000000
+     },
+     {
+      "tax_year": 2027,
+      "income_imputable_to_period_cents": 1500000,
+      "income_imputable_through_period_cents": 3000000,
+      "income_pending_after_period_cents": 0,
+      "cash_collected_in_period_cents": 0,
+      "cash_gap_through_period_cents": 2000000
+     }
+    ],
+    "sum_income_imputable_cents": 3000000
+   },
+   "hand_arithmetic": "Renta de 2026 idéntica a E2 ($15,000.00). Caja del período $80,000.00; diferencia = $50,000.00 − $80,000.00 = −$30,000.00 (anticipo)."
+  },
+  {
+   "id": "E25",
+   "edge_class": "Guarda (caja)",
+   "description": "Importe cobrado negativo",
+   "r1_scenario": "—",
+   "inputs": {
+    "tax_year_to_liquidate": [
+     2026
+    ],
+    "total_income_cents": 3000000,
+    "total_price_cents": 10000000,
+    "delivery_date": "2026-06-30",
+    "temporal_imputation_imputed_tax_year": 2026,
+    "temporal_imputation_deferral_exceeds_one_year": true,
+    "election": "ElectionExercised",
+    "instalments": [
+     {
+      "due_date": "2026-06-30",
+      "amount_cents": 5000000
+     },
+     {
+      "due_date": "2027-07-01",
+      "amount_cents": 5000000
+     }
+    ],
+    "cash_calendar": "CashCalendarAccredited",
+    "collections": [
+     {
+      "collection_date": "2026-12-20",
+      "amount_cents": -1000000
+     }
+    ],
+    "bills_of_exchange_transmitted_before_maturity": false,
+    "consideration_is_life_or_temporary_annuity": false,
+    "loses_residence_before_full_imputation": false
+   },
+   "expected": {
+    "allocation_status": "CashCalendarAmountNegative",
+    "amounts": "Absent",
+    "periods": [
+     {
+      "tax_year": 2026,
+      "income_imputable_to_period_cents": null,
+      "income_imputable_through_period_cents": null,
+      "income_pending_after_period_cents": null,
+      "cash_collected_in_period_cents": null,
+      "cash_gap_through_period_cents": null
+     }
+    ],
+    "sum_income_imputable_cents": null
+   },
+   "hand_arithmetic": "Caja acreditada con −$10,000.00 < $0.00 → CashCalendarAmountNegative."
+  }
+ ]
+}
