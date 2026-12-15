@@ -1,4 +1,4 @@
-# ADR-057: recongelado de `W4-IS-05` — dominio estrecho por ejercicio acreditado y bloque de cuantías opcional
+# ADR-059: recongelado de `W4-IS-05` — dominio estrecho por ejercicio acreditado y bloque de cuantías opcional
 
 - **Fecha:** 2026-12-15
 - **Estado:** **Aceptado por el Planner como recongelado del contrato.** Lo motiva la revisión
@@ -51,7 +51,7 @@ Planner, no la rama del Coder.
 ## 2. Decisión: el resultado se discrimina y el bloque de cuantías es opcional
 
 La `catala-metadata` recongelada (huella
-`81cc838343ef1f4a47a0548d41b29c97a5e3df845bc6c2d8c1e6899c73cf4ee7`) sustituye las tres salidas por
+`349faf62c47426d5026f35f2a5ff878776faceb93320b439ca2259740026b7e5`) sustituye las tres salidas por
 una estructura y una salida opcional, y añade la acreditación del dominio como `internal`:
 
 ```catala-metadata

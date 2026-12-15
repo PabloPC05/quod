@@ -67,7 +67,7 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    `applied_loss_offset` es `$0`, el límite aplicable es `$0` y el saldo devuelto es el de entrada,
    sin cuantificar nada. La lectura del apartado cuatro es de todo o nada: el precepto no reparte la
    no compensabilidad entre ejercicios.
-9. **Orden de aplicación y forma del saldo** (ADR 011 §5, ADR 025 §2.4 y ADR 057 §2): primero las
+9. **Orden de aplicación y forma del saldo** (ADR 011 §5, ADR 025 §2.4 y ADR 059 §2): primero las
    bases de generación más antigua, por año de generación, que es el único criterio que evita un
    resultado arbitrario y el que el contribuyente necesita para acreditar la antigüedad que el art.
    26.5 le exige. El saldo se devuelve con una entrada por cada elemento de la lista de entrada, en
@@ -94,7 +94,7 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
 13. **El art. 25 no se modela.** La reserva de capitalización es otro *scope* de la oleada: aquí
     solo se usa su mención para fijar el contrato de `prior_taxable_base`, que es la base previa a
     esa reserva y a la compensación, tal como dice el art. 26.1.
-14. **El dominio se acredita antes de publicar cuantías** (ADR 057 §2). El contrato del campo
+14. **El dominio se acredita antes de publicar cuantías** (ADR 059 §2). El contrato del campo
     `pending_negative_bases` es «saldo pendiente de compensación **por ejercicio de generación**», y
     el módulo solo publica cifras cuando la lista lo cumple: una sola entrada por
     `generation_tax_year` y ningún `pending_amount` negativo. Fuera de ese dominio la salida
@@ -105,7 +105,7 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
     `6360049927` rechazó: una aserción que aborta no deja leer ninguna salida y no dice qué entrada
     la provoca.
 15. **El reparto multientrada no se certifica: queda como fragmento bloqueado** (ADR 025 §2.4.3 y
-    ADR 057 §3). Una lista con dos o más entradas del mismo ejercicio obligaría a repartir la
+    ADR 059 §3). Una lista con dos o más entradas del mismo ejercicio obligaría a repartir la
     compensación entre ellas, y ese reparto —la prorrata por importe o el orden de la lista— **no
     está aprobado**: el lenguaje no expone la posición del elemento (`AGENTS.md` §1.2 prohíbe
     inventar un orden que la entrada no lleva) y conservar la suma no es criterio de corrección. El
@@ -117,9 +117,9 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
     no se arbitre con un Oracle nuevo.
 
 Esta es la `catala-metadata` **recongelada por el Planner** el 2026-12-15 (`docs/wave4_backlog/sociedades.json`,
-ticket `W4-IS-05`, ADR 057 §1): sustituye a la de huella
+ticket `W4-IS-05`, ADR 059 §1): sustituye a la de huella
 `203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9` y su huella es
-`81cc838343ef1f4a47a0548d41b29c97a5e3df845bc6c2d8c1e6899c73cf4ee7`. No se modifica sin pasar por el Planner.
+`349faf62c47426d5026f35f2a5ff878776faceb93320b439ca2259740026b7e5`. No se modifica sin pasar por el Planner.
 
 ```catala-metadata
 declaration structure LisNegativeBaseCarryforward:
@@ -130,7 +130,7 @@ declaration structure LisNegativeBaseCarryforward:
 declaration structure LisLossOffsetAmounts:
   # Art. 26.1 a 26.4: cuantías del período. Solo existen con el dominio acreditado —una entrada
   # por ejercicio de generación y ningún importe negativo—; fuera de él no hay bloque de cuantías
-  # y el consumidor no puede leer ninguna cifra (ADR 057 §2).
+  # y el consumidor no puede leer ninguna cifra (ADR 059 §2).
   data offset_limit_applies content boolean
   data applied_loss_offset content money
   data remaining_negative_bases content list of LisNegativeBaseCarryforward
@@ -218,7 +218,7 @@ el saldo se imputa por año y se descuenta una sola vez (nota 9), tal como arbit
 Una lista con un ejercicio repetido o con un importe negativo no publica cuantías: `outcome` es
 `Absent` y el consumidor no tiene ninguna cifra que leer. El reparto entre entradas del mismo
 ejercicio queda como fragmento explícitamente bloqueado —duda `alta`/`needs_adr`, ADR 025 §2.4.3 y
-ADR 057 §3—, y el contraejemplo de las dos entradas de `$400,000.00` se prueba como rechazo, no como
+ADR 059 §3—, y el contraejemplo de las dos entradas de `$400,000.00` se prueba como rechazo, no como
 conservación de la suma.
 
 ```catala
@@ -274,7 +274,7 @@ scope LisLossOffset:
         Money.max of $0, (carryforward.pending_amount))
 
   # Art. 26.1 y art. 26.5, con el contrato congelado del campo «saldo pendiente de compensación por
-  # ejercicio de generación» (ADR 057 §2): el dominio se acredita con dos hechos comprobables en la
+  # ejercicio de generación» (ADR 059 §2): el dominio se acredita con dos hechos comprobables en la
   # lista —una sola entrada por ejercicio de generación y ningún importe negativo—. `false` no
   # devuelve un `$0.00` ni un importe recortado: deja la salida `outcome` en `Absent`. El impuesto
   # se comprueba sumando incidencias, sin `List.any` ni orden inventado, y el ejercicio duplicado se

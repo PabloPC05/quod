@@ -3,7 +3,7 @@
 # Tests (Oracle) — W4-IS-05 Compensación de bases imponibles negativas: el dominio estrecho del art. 26
 
 Oracle ciego del ticket `W4-IS-05` (art. 26 LIS). Este fichero se ha reescrito entero sobre el
-contrato **recongelado** por el Planner (ADR 057, dominio estrecho) y sustituye a todas las
+contrato **recongelado** por el Planner (ADR 059, dominio estrecho) y sustituye a todas las
 revisiones anteriores, que estaban escritas contra una interfaz más ancha: la salida `outcome` es
 ahora `optional of LisLossOffsetAmounts` y **no existe bloque de cuantías fuera del dominio**, de
 modo que un llamador no puede leer ninguna cifra cuando la entrada no está acreditada. Por eso cada
@@ -35,16 +35,16 @@ cierre JSON; **no se ajusta el caso para obtener verde**.
 | `:1492`-`:1506` | ap. 4: letras a), b) y c) 1.º a 4.º, las circunstancias concurrentes que impiden compensar |
 | `:1508`-`:1510` | ap. 5: acreditación de las bases «cuya compensación pretenda», que es la razón de que el saldo se publique por ejercicio |
 
-## 1. El contrato congelado (ADR 057, dominio estrecho)
+## 1. El contrato congelado (ADR 059, dominio estrecho)
 
 La `catala-metadata` recongelada del ticket **no se transcribe aquí**: el barrido de
 `scripts/check_repo.py` busca declaraciones en todo el texto de un fichero de pruebas —sin mirar el
 lenguaje del bloque cercado— y una copia literal del contrato se lee como una declaración duplicada
 de las dos estructuras y del `scope` del módulo. Se resume en las dos tablas siguientes, que dicen
 la misma interfaz; la huella congelada es la
-`81cc838343ef1f4a47a0548d41b29c97a5e3df845bc6c2d8c1e6899c73cf4ee7`, tomada de
+`349faf62c47426d5026f35f2a5ff878776faceb93320b439ca2259740026b7e5`, tomada de
 `docs/wave4_backlog/sociedades.json` (ticket `W4-IS-05`, `catala_metadata_sha256`) y coincidente con
-la que cita el ADR 057 §2.
+la que cita el ADR 059 §2.
 
 **Estructuras.** `LisNegativeBaseCarryforward` es la base imponible negativa de un período anterior
 pendiente de compensación (art. 26.1) y tiene dos campos: `generation_tax_year` (`integer`) y
@@ -105,7 +105,7 @@ y, con el dominio acreditado (una entrada por ejercicio de generación y ningún
 - `remaining_negative_bases` es una entrada por elemento, en el orden de la entrada, con el saldo
   acotado en `$0.00`; la compensación se imputa por año de generación, del más antiguo al más
   reciente, y se descuenta una sola vez (ADR 025 §2.4).
-- Fuera de dominio, `outcome` es `Absent` y **no se asevera ninguna cuantía** (ADR 057 §2).
+- Fuera de dominio, `outcome` es `Absent` y **no se asevera ninguna cuantía** (ADR 059 §2).
 
 Dos precondiciones del llamador que este fichero no puede ni debe probar (ADR 003 §4.4): los
 umbrales cualitativos y cuantitativos del art. 26.4 —«más» del 25 por ciento de la letra b),
@@ -134,7 +134,7 @@ completa, para que el auditor pueda rehacerla sin ejecutar nada.
 | Art. 26.4 (`:1492`-`:1506`) | `Article_26_4_Inactivity` · `Article_26_4_Asset_Holding` · `Article_26_4_Without_Letter_C` |
 | Antigüedad y una entrada por elemento | `Two_Years_Oldest_First` |
 | Lista vacía | `Empty_Pending_List` |
-| Rechazo de dominio (ADR 057 §2) | `Rejected_Duplicate_Generation_Year` · `Rejected_Negative_Pending_Amount` (+ control `Accepted_Two_Distinct_Years`) |
+| Rechazo de dominio (ADR 059 §2) | `Rejected_Duplicate_Generation_Year` · `Rejected_Negative_Pending_Amount` (+ control `Accepted_Two_Distinct_Years`) |
 
 ## 3. Frontera del 70 por ciento
 
@@ -884,7 +884,7 @@ scope Test_Oracle_W4IS05_Empty_Pending_List:
     -- remaining_negative_bases: [] })
 ```
 
-## 13. Rechazo de dominio (ADR 057 §2)
+## 13. Rechazo de dominio (ADR 059 §2)
 
 El dominio acreditado es «una entrada por ejercicio de generación y ningún importe negativo». Fuera
 de él no hay bloque de cuantías: `outcome` es `Absent` y el consumidor no puede leer ni el límite, ni

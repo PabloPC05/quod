@@ -63,12 +63,12 @@
     },
     {
       "article": "26.1 y 26.5",
-      "summary": "Las bases de generación más antigua se compensan primero y el saldo se devuelve con una entrada por cada elemento de entrada, en el mismo orden. Con una entrada por ejercicio —el dominio que el contrato del campo acredita— el saldo del ejercicio es la resta exacta «pendiente − compensado del ejercicio», sin reparto ni división (ADR 057 §2). Dos o más entradas del mismo ejercicio quedan fuera de dominio y no se publican.",
+      "summary": "Las bases de generación más antigua se compensan primero y el saldo se devuelve con una entrada por cada elemento de entrada, en el mismo orden. Con una entrada por ejercicio —el dominio que el contrato del campo acredita— el saldo del ejercicio es la resta exacta «pendiente − compensado del ejercicio», sin reparto ni división (ADR 059 §2). Dos o más entradas del mismo ejercicio quedan fuera de dominio y no se publican.",
       "adr": "057"
     },
     {
       "article": "26 (dominio multientrada)",
-      "summary": "Una lista con un ejercicio repetido o con un importe negativo no publica cuantías: `outcome` es `Absent`. El reparto entre entradas del mismo ejercicio no está arbitrado (ADR 025 §2.4.3) y el módulo no certifica la prorrata por conservar la suma; el contraejemplo [$400,000.00; $400,000.00] contra $400,000.00 compensados está en el fichero de pruebas como rechazo (ADR 057 §3 y duda D-14).",
+      "summary": "Una lista con un ejercicio repetido o con un importe negativo no publica cuantías: `outcome` es `Absent`. El reparto entre entradas del mismo ejercicio no está arbitrado (ADR 025 §2.4.3) y el módulo no certifica la prorrata por conservar la suma; el contraejemplo [$400,000.00; $400,000.00] contra $400,000.00 compensados está en el fichero de pruebas como rechazo (ADR 059 §3 y duda D-14).",
       "adr": "057"
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "article": "26 (outcome opcional)",
-      "summary": "Las tres cuantías —`offset_limit_applies`, `applied_loss_offset` y `remaining_negative_bases`— viajan en un bloque `LisLossOffsetAmounts` dentro de `outcome: optional of LisLossOffsetAmounts`. Fuera de dominio la salida es `Absent`, así que un consumidor no puede leer un importe sin abrir el bloque; el bloqueo es de tipo y sustituye a la `assertion` de la ronda anterior (ADR 057 §2).",
+      "summary": "Las tres cuantías —`offset_limit_applies`, `applied_loss_offset` y `remaining_negative_bases`— viajan en un bloque `LisLossOffsetAmounts` dentro de `outcome: optional of LisLossOffsetAmounts`. Fuera de dominio la salida es `Absent`, así que un consumidor no puede leer un importe sin abrir el bloque; el bloqueo es de tipo y sustituye a la `assertion` de la ronda anterior (ADR 059 §2).",
       "adr": "057"
     },
     {

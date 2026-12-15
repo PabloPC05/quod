@@ -3,7 +3,7 @@
 # Tests (Coder) — W4-IS-05 Compensación de bases imponibles negativas: el techo del art. 26 y la renta disponible
 
 Cubre el único `scope` del módulo, `Lis_loss_offset.LisLossOffset`, con el contrato **recongelado**
-por el Planner (ADR 057, huella `81cc838343ef1f4a47a0548d41b29c97a5e3df845bc6c2d8c1e6899c73cf4ee7`):
+por el Planner (ADR 059, huella `349faf62c47426d5026f35f2a5ff878776faceb93320b439ca2259740026b7e5`):
 el recorte del importe compensado por la base imponible previa positiva (ADR 025 §2.1), el tramo de
 quitas y esperas y el techo del 70 por ciento y del millón del art. 26.1 (ADR 025 §2.2), el prorrateo
 del art. 26.2, la exención del período de extinción del párrafo cuarto, la exención del 70 por ciento
@@ -1017,7 +1017,7 @@ declaration scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Rechazo_Par
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Rechazo_Parcial:
-  # ADR 025 §2.4.3 y ADR 057 §3 (duda D-14): con [$400,000.00; $400,000.00] y $400,000.00 compensados,
+  # ADR 025 §2.4.3 y ADR 059 §3 (duda D-14): con [$400,000.00; $400,000.00] y $400,000.00 compensados,
   # el reparto por orden daría $0.00/$400,000.00 y la prorrata $200,000.00/$200,000.00. Las dos conservan
   # la suma y el texto no elige, así que no se publica ninguna de las dos: `outcome` = `Absent`.
   definition result.prior_taxable_base equals $400,000.00
@@ -1116,7 +1116,7 @@ scope Test_Lis_Loss_Offset_Una_Sola_Base_Pendiente:
       -- remaining_negative_bases: [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 }] })
 ```
 
-## 10. Dominio multientrada — bloqueo explícito y contraejemplo (ADR 025 §2.4.3 y ADR 057 §3)
+## 10. Dominio multientrada — bloqueo explícito y contraejemplo (ADR 025 §2.4.3 y ADR 059 §3)
 
 El contrato del campo exige una entrada por ejercicio de generación. Estas pruebas fijan **lo que el
 módulo rechaza**, no una tercera lectura del reparto: el mismo importe total entra una vez (dominio
@@ -1158,7 +1158,7 @@ declaration scope Test_Lis_Loss_Offset_Mismo_Importe_Dos_Entradas_Rechazo:
 
 scope Test_Lis_Loss_Offset_Mismo_Importe_Dos_Entradas_Rechazo:
   # El mismo $800,000.00 partido en dos entradas del mismo ejercicio no publica cuantías: el reparto
-  # entre ellas no está arbitrado y la suma no distingue las dos lecturas (ADR 057 §3).
+  # entre ellas no está arbitrado y la suma no distingue las dos lecturas (ADR 059 §3).
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -1204,7 +1204,7 @@ declaration scope Test_Lis_Loss_Offset_Tres_Entradas_Mismo_Ejercicio_Contraejemp
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Lis_Loss_Offset_Tres_Entradas_Mismo_Ejercicio_Contraejemplo:
-  # Contraejemplo de los céntimos (ADR 055 §1 y ADR 057 §3): tres entradas de un céntimo del mismo
+  # Contraejemplo de los céntimos (ADR 055 §1 y ADR 059 §3): tres entradas de un céntimo del mismo
   # ejercicio con dos céntimos compensados. El saldo por entrada no está determinado —la prorrata por
   # importe redondea cada entrada a $0.00 y el reparto por orden deja el céntimo en la última— y conservar
   # la suma no acredita ninguna de las dos lecturas. Se rechaza.
