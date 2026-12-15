@@ -379,10 +379,13 @@ art. 28 (ADR 038 §2).
 11. **Ordinal 2.º del art. 11.3.1.º (§8).** El registro en la cuenta de pérdidas y ganancias o en una
     cuenta de reservas amparada por norma legal o reglamentaria es requisito del gasto, con la
     excepción del elemento amortizable libre o aceleradamente; un ingreso no registrado se imputa por
-    su devengo. La excepción del párrafo segundo es asimétrica: alcanza al gasto contabilizado después
-    de su devengo y al ingreso contabilizado antes, y solo si de seguir el registro contable no resulta
-    una tributación inferior. Aportar el registro contable el ingreso es imputarlo en ese período;
-    adelantarlo no lo es.
+    su devengo. La excepción del párrafo segundo es asimétrica: alcanza al gasto contabilizado en un
+    período impositivo posterior al del devengo y al ingreso contabilizado en uno anterior, y solo si de
+    seguir el registro contable no resulta una tributación inferior. Aportar el registro contable el
+    ingreso es imputarlo en ese período; adelantarlo no lo es. La comparación es de período impositivo
+    y no de fecha: dos fechas distintas dentro del período que se calcula —el intervalo
+    `(previous_period_end_date, period_end_date]`— no son un período distinto, y ahí manda la regla
+    general del apartado 1 sin exigir la prueba de cuotas de dos períodos.
 12. **La prueba de no tributación inferior se deriva de cuotas comparadas, no de fechas (§8.c).**
     `no_lower_taxation_evidence` trae, por período comparado, las dos cuotas completas. Con alguna
     cuota inferior siguiendo el registro contable el estado es `ProvenLowerTaxation` (la prueba
@@ -650,12 +653,36 @@ scope LisAccountingImputation:
     and not freely_or_accelerated_depreciable_asset
     and not accounting_record_is_effective
 
-  # §8.b: las dos direcciones del párrafo segundo, que son asimétricas.
+  # §8.b: las dos direcciones del párrafo segundo, que son asimétricas, y con la magnitud que el
+  # precepto compara: el PERÍODO IMPOSITIVO, no la fecha. El párrafo segundo del art. 11.3.1.º
+  # (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:410`) dice «tratándose de gastos imputados
+  # contablemente en dichas cuentas en un período impositivo posterior a aquel en el que proceda su
+  # imputación temporal o de ingresos imputados en las mismas en un período impositivo anterior»,
+  # y ADR 038 §17.9.3 lo recoge igual: «gasto contabilizado en un período posterior al del devengo o
+  # ingreso contabilizado en uno anterior, con registro contable efectivo». Dos fechas distintas
+  # dentro del MISMO período impositivo no son un período distinto: cuando el devengo y el registro
+  # contable caen los dos en el período que se está calculando —el intervalo
+  # (previous_period_end_date, period_end_date], con el cierre actual incluido—, no hay excepción del
+  # párrafo segundo que aplicar y el ítem se imputa a ese período por la regla general del apartado 1.
+  # Sin esta guarda el par asimétrico se disparaba con dos fechas del mismo ejercicio (un gasto
+  # devengado en marzo y contabilizado en noviembre) y exigía una prueba de cuotas de dos períodos
+  # que el llamador no puede aportar, porque el mismo período no se puede declarar dos veces
+  # (§17.9.2) y declarando uno solo la cobertura tampoco se completa.
+  # Lo que la guarda NO puede decidir, y por eso conserva la comparación de fechas como lectura por
+  # defecto: si las dos fechas caen fuera de los dos cierres que el scope recibe, el módulo no sabe
+  # dónde empieza ni dónde acaba el período de cada una —solo conoce los dos cierres del período que
+  # calcula— y no puede afirmar que sean el mismo período. Ahí la fecha es el único dato disponible.
   definition accounting_record_later_than_accrual equals
     accounting_record_date > accrual_date
+    and not (imputation_period_is_accounting_record_period
+             and previous_period_end_date < accrual_date
+             and accrual_date <= period_end_date)
 
   definition accounting_record_earlier_than_accrual equals
     accounting_record_date < accrual_date
+    and not (imputation_period_is_accounting_record_period
+             and previous_period_end_date < accrual_date
+             and accrual_date <= period_end_date)
 
   # ADR 038 §17.9: los períodos afectados comparecen una sola vez. Un período repetido no es una
   # comparación más.
@@ -686,7 +713,9 @@ scope LisAccountingImputation:
   # ADR 038 §17.9: la excepción es material solo en el par asimétrico del párrafo segundo —gasto
   # contabilizado en un período posterior al del devengo o ingreso contabilizado en uno anterior— y
   # con registro contable efectivo. Fuera de ese par no hay excepción que acreditar y la falta de
-  # evidencia no impide determinar el período.
+  # evidencia no impide determinar el período. La comparación es de período impositivo y no de fecha
+  # suelta, que es lo que el precepto escribe y lo que ya decía el comentario congelado de
+  # `affected_period_ends`; la guarda del mismo período vive en las dos direcciones de arriba.
   definition exception_is_material equals
     accounting_record_is_effective
     and ((item_is_expense and accounting_record_later_than_accrual)

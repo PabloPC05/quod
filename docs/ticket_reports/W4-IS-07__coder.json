@@ -98,6 +98,11 @@
       "article": "10.1 y 10.3",
       "summary": "El signo se conserva en las tres magnitudes: una base imponible negativa no se acota en cero (el art. 26.1 habla de «bases imponibles negativas»), una renta negativa se imputa negativa y el delta fiscal-contable conserva el signo que resulte (ADR 003 §4.1).",
       "adr": "003"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "La materialidad del par asimétrico se decide por PERÍODO IMPOSITIVO y no por fecha: el texto fijado dice «gastos imputados contablemente en dichas cuentas en un período impositivo posterior … o de ingresos imputados en las mismas en un período impositivo anterior» (sources/lis_27_2014/2026/BOE-A-2014-12328.md:410) y ADR 038 §17.9.3 lo recoge en los mismos términos. Si el devengo y el registro contable caen los dos en el período que se calcula —(previous_period_end_date, period_end_date]—, no hay excepción del párrafo segundo que aplicar y la regla general del apartado 1 imputa el ítem a ese período, sin prueba de cuotas que aportar. Con la comparación de fechas suelta el módulo declaraba material el caso ordinario de gasto devengado en marzo y contabilizado en noviembre del mismo ejercicio, exigía la evidencia de dos períodos afectados y devolvía ImputationEvidenceIncomplete con determination Absent: un bloqueo estructural que el llamador no podía satisfacer, porque el mismo período no se puede declarar dos veces (§17.9.2) y declarando uno solo la cobertura tampoco se completa.",
+      "adr": "038"
     }
   ],
   "open_doubts": [
@@ -112,43 +117,64 @@
       "summary": "`dates_are_coherent` se limita al orden de los dos cierres de período (el anterior estrictamente anterior al actual), que es la única incoherencia que el contrato puede detectar con las fechas que recibe: una fecha de devengo o de registro contable fuera de su período no es un dato incoherente, sino la descripción de un ítem que se imputa en otro período, y el estado la publica como `ImputedInAnotherPeriod`.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Queda un resto de la misma clase, fuera del caso demostrado y fuera de lo que se puede cerrar con las entradas congeladas: cuando el devengo y el registro contable caen los DOS fuera del período que se calcula, el módulo solo conoce los dos cierres de ese período y no puede afirmar si las dos fechas están en el mismo período anterior —o futuro— o en dos distintos; ahí conserva la comparación de fechas como lectura por defecto y puede declarar material un ítem que en realidad se devengó y se contabilizó en el mismo ejercicio anterior. En ese rincón el ítem acaba en ImputedInAnotherPeriod con $0.00 si la excepción no opera y en el mismo ImputedInAnotherPeriod con $0.00 si opera —la calificación no cambia—, pero el estado publicado sí: ImputationEvidenceIncomplete con determination Absent en vez de ImputationDetermined. Cerrarlo exige un dato más en el contrato (el cierre del período vecino, no solo el que se calcula), que es una decisión del Planner sobre la metadata congelada y no una interpretación legal nueva: el ADR 038 §17.9 ya fija que la materialidad es por período. No se toca la metadata en esta entrega.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck src/lis/2026/lis_taxable_base.catala_en.md src/lis/tests/test_lis_taxable_base.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck --color=never src/lis/2026/lis_taxable_base.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lis/tests/test_lis_taxable_base.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lis/tests/test_lis_taxable_base.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lis/tests/test_lis_taxable_base.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret --color=never src/lis/tests/test_lis_taxable_base.catala_en.md' con el módulo de HEAD (demostración del defecto: 45 pasadas y 2 fallidas, exactamente Gasto_Mismo_Periodo e Ingreso_Mismo_Periodo, con «ImputationEvidenceIncomplete ≠ ImputationDetermined» y «Absent ≠ Present …»; el módulo se restauró byte a byte después y el estado 'ok' se refiere a la demostración, no a que ese run esté en verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck --color=never'",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md",
       "status": "ok",
-      "duration_seconds": 3.3
+      "duration_seconds": 2.09
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.67
+      "duration_seconds": 0.88
     },
     {
       "command": "python3 scripts/check_repo.py",
@@ -156,8 +182,8 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role coder --base f65583416c9bafbf475933447e632c4f1f9a8518",
-      "status": "ok",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role coder --base d3aea436 — no registrado en verde: señala docs/reports/W4-IS-07_revision_independiente_casos_20261215.catala_en.md, un fichero sin seguimiento que ya estaba en el worktree antes de esta sesión (revisión del Integrador) y que este rol no crea ni borra; con --base a8471d18 señala además los dos ficheros del Oracle ya fusionados en la rama. Los cambios de esta sesión son exactamente los tres ficheros del contrato del rol.",
+      "status": "skipped",
       "duration_seconds": null
     }
   ]
