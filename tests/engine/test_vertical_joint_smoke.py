@@ -2,13 +2,15 @@
 
 Lo que se comprueba, y por qué importa:
 
-1. **Los módulos se ejecutan de verdad.** `Lis_taxable_base`, `Lis_tax_rate` y
-   `Galicia_isd_ordinary_liquidation` salen de `_target/python`; el `sha256` registrado en
-   `MODULE_SHA256` se compara con el del `.catala_en.md` real, de modo que una cifra del registro no
-   se hereda de una ejecución anterior a un cambio del módulo.
-2. **Una base no es una cuota y una ausencia no es un cero.** El término del IS está `unavailable`
-   con la base y el tipo determinados; el ISD de la alternativa sin donación es `not_applicable` sin
-   importe; el de la donación genuina es la cuota del adaptador.
+1. **Los módulos se ejecutan de verdad.** `Lis_taxable_base`, `Lis_tax_rate`, `Lis_gross_tax`,
+   `Lis_net_tax` y `Galicia_isd_ordinary_liquidation` salen de `_target/python`; el `sha256`
+   registrado en `MODULE_SHA256` se compara con el del `.catala_en.md` real, de modo que una cifra
+   del registro no se hereda de una ejecución anterior a un cambio del módulo.
+2. **Una base no es una cuota y una cuota líquida no es la cuota a ingresar.** El término del IS es
+   la cuota líquida ordinaria del art. 30.2 —el hecho sintético acredita el caso nulo— con la íntegra
+   y la base publicadas aparte y con nombre propio; el ISD de la alternativa sin donación es
+   `not_applicable` sin importe; el de la donación genuina es la cuota del adaptador. El total es
+   `None` aunque todos los términos estén determinados, porque el perímetro es parcial.
 3. **La equivalencia no se fuerza.** Las dos alternativas se comparan por hechos y el resultado es
    que no son equivalentes, con sus motivos; el orden no procede.
 4. **El perímetro se publica entero.** Un par (actor, ejercicio, impuesto) omitido no se lee como
@@ -68,35 +70,111 @@ def test_el_documento_es_la_render_de_la_ejecucion_real(joint: smoke.JointSmoke)
 
 
 # --------------------------------------------------------------------------- #
-# IS: la base y el tipo salen de Catala; la cuota sigue sin cifra
+# IS: íntegra y líquida salen de Catala, por separado y con nombre propio
 # --------------------------------------------------------------------------- #
 
 
 @BACKEND_TESTS
-def test_el_is_publica_base_y_regimen_de_tipos_y_deja_la_cuota_sin_cifra(joint: smoke.JointSmoke):
-    for run, expected_base in (
-        (joint.baseline(), 9_500_000),
-        (joint.candidate(), 13_500_000),
+def test_el_is_publica_integra_y_liquida_separadas_de_la_base(joint: smoke.JointSmoke):
+    for run, expected_base, expected_tax in (
+        (joint.baseline(), 9_500_000, 2_375_000),
+        (joint.candidate(), 13_500_000, 3_375_000),
     ):
         term = next(t for t in joint.terms_of(run, "sociedad_x") if t.tax == "impuesto_sociedades")
-        assert term.state is states.State.UNAVAILABLE
-        assert term.amount_cents is None
-        # La cuota íntegra no es W4-IS-07: es una pieza declarada sin *scope* propio todavía.
-        assert term.blocked_by == ("cuota_integra_is",)
-        assert "cuota_integra_is" in term.reason
         determinations = {item.name: item for item in run.determinations}
+        # La base no es la cuota: cada magnitud lleva su nombre.
         assert determinations["impuesto_sociedades.taxable_base"].amount_cents == expected_base
-        # Con 1.200.000,00 de cifra de negocios rige el tipo único del art. 29.1 y la escala no entra.
+        assert determinations["impuesto_sociedades.cuota_integra"].amount_cents == expected_tax
+        assert determinations["impuesto_sociedades.cuota_liquida"].amount_cents == expected_tax
+        # Con 1.200.000,00 de cifra de negocios rige el tipo único del art. 29.1: 25 % de la base.
         assert determinations["impuesto_sociedades.single_tax_rate"].rate_text == "1/4"
         assert not [
             name for name in determinations if name.startswith("impuesto_sociedades.applicable_scale")
         ]
-        # La evidencia del término cita los dos *scope* ejecutados y su estado de cobertura leído.
+        # El término es la cuota líquida —el hecho acredita el caso nulo del art. 30.2— y no la
+        # cuota a ingresar: la diferencial y los pagos a cuenta siguen sin publicar.
+        assert term.state is states.State.DETERMINED
+        assert term.amount_cents == expected_tax
+        assert term.blocked_by == ("cuota_diferencial_is",)
+        # La evidencia del término cita los cuatro *scope* ejecutados y su estado de cobertura.
         references = {item.reference for item in term.evidence}
         assert "Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base" in references
         assert "Lis_tax_rate.LisTaxRate.single_tax_rate" in references
+        assert "Lis_gross_tax.LisGrossTax.outcome.gross_tax" in references
+        assert "Lis_net_tax.LisNetTax.outcome.net_tax" in references
         coverage = {item.coverage_state for item in term.evidence if item.kind == "catala"}
         assert "pendiente" in coverage, "la base está `pendiente` y el estado no se puede subir"
+
+
+@BACKEND_TESTS
+def test_la_liquida_no_se_publica_sin_la_acreditacion_del_caso_nulo():
+    """Sin el caso nulo acreditado, la íntegra se publica y la líquida no: no se rellena."""
+    facts = _company_facts(net_tax_adjustments_certified_nil=None)
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.amount_cents is None
+    assert result.blocked_by == ("cuota_liquida_is",)
+    names = {item.name: item for item in result.determinations}
+    assert names["impuesto_sociedades.taxable_base"].amount_cents == 1_000_000
+    assert names["impuesto_sociedades.cuota_integra"].amount_cents == 190_000
+    assert "impuesto_sociedades.cuota_liquida" not in names
+    assert "net_tax_adjustments_certified_nil" in result.reason
+
+
+@BACKEND_TESTS
+def test_el_art_30_bis_deja_la_liquida_fuera_y_la_integra_publicada():
+    facts = _company_facts(entity_subject_to_article_30_bis=True)
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.blocked_by == ("cuota_liquida_is",)
+    names = {item.name: item for item in result.determinations}
+    assert names["impuesto_sociedades.cuota_integra"].amount_cents == 190_000
+    assert "impuesto_sociedades.cuota_liquida" not in names
+    assert "Article30BisNotModeled" in result.reason
+
+
+@BACKEND_TESTS
+def test_la_base_negativa_no_es_una_base_desconocida():
+    """Base negativa: base publicada con su importe y sin cuota; ningún hecho falta."""
+    facts = _company_facts(accounting_result_cents=-500_000)
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.amount_cents is None
+    # No falta ningún hecho: la ausencia de cuota es la del art. 26, no la de un dato.
+    assert result.blocked_by == ()
+    assert "art. 26" in result.reason or "arts. 10.1 y 26" in result.reason
+    names = {item.name: item for item in result.determinations}
+    assert names["impuesto_sociedades.taxable_base"].amount_cents == -500_000
+    assert "impuesto_sociedades.cuota_integra" not in names
+    # Y una base sin determinar sí nombra hechos y no publica ninguna magnitud.
+    unknown = ports.CatalaCompanyTaxPort(
+        _company_facts(adjustments_certified_complete=None)
+    ).company_tax(ports.PortRequest(actor="sociedad_x", exercise=2026))
+    assert unknown.blocked_by and unknown.determinations == ()
+
+
+@BACKEND_TESTS
+def test_la_cuota_cero_por_perdida_acreditada_es_una_cuota_determinada():
+    """Resultado 10.000,00 compensado con 10.000,00 acreditados: base 0,00 y cuota 0,00."""
+    facts = _company_facts(accounting_result_cents=1_000_000, prior_period_loss_offset_cents=1_000_000)
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.DETERMINED
+    assert result.amount_cents == 0
+    names = {item.name: item for item in result.determinations}
+    assert names["impuesto_sociedades.taxable_base"].amount_cents == 0
+    assert names["impuesto_sociedades.cuota_integra"].amount_cents == 0
+    assert names["impuesto_sociedades.cuota_liquida"].amount_cents == 0
+    # La evidencia de la base cita la renta del período y la compensación del art. 26.1.
+    detail = names["impuesto_sociedades.taxable_base"].evidence[0].detail
+    assert "10,000.00" in detail and "compensación" in detail
 
 
 @BACKEND_TESTS
@@ -145,8 +223,16 @@ def test_la_donacion_genuina_se_liquida_con_el_adaptador_gallego(joint: smoke.Jo
 @BACKEND_TESTS
 def test_el_total_es_ausente_y_el_subtotal_solo_suma_lo_determinado(joint: smoke.JointSmoke):
     for run in joint.alternatives:
+        # El perímetro no está cerrado: el total es `Absent` aunque todos los términos estén
+        # determinados, y el bloqueo lo dice con las piezas que faltan.
         assert run.total_cents() is None
-        assert run.total_blockers() == ("impuesto_sociedades de sociedad_x en 2026: unavailable",)
+        # Y no es porque falte una cifra: todos los términos presentes están cerrados.
+        assert all(
+            term.state in (states.State.DETERMINED, states.State.NOT_APPLICABLE)
+            for term in run.terms
+        )
+        blockers = run.total_blockers()
+        assert any("el perímetro es parcial" in blocker for blocker in blockers)
         determined = sum(
             term.amount_cents or 0 for term in run.terms if term.state is states.State.DETERMINED
         )
@@ -207,6 +293,9 @@ def _company_facts(**overrides) -> ports.CompanyTaxFacts:
         entity_is_asset_holding=False,
         tax_period_start_date=date(2026, 1, 1),
         tax_period_end_date=date(2026, 12, 31),
+        entity_applies_article_105=False,
+        net_tax_adjustments_certified_nil=True,
+        entity_subject_to_article_30_bis=False,
     )
     base.update(overrides)
     return ports.CompanyTaxFacts(**base)  # type: ignore[arg-type]
@@ -353,7 +442,6 @@ def test_el_regimen_de_escala_no_publica_el_tipo_unico_testigo():
     result = ports.CatalaCompanyTaxPort(facts).company_tax(
         ports.PortRequest(actor="sociedad_x", exercise=2026)
     )
-    assert result.state is states.State.UNAVAILABLE
     names = {item.name: item for item in result.determinations}
     assert "impuesto_sociedades.single_tax_rate" not in names
     limit = names["impuesto_sociedades.applicable_scale.first_bracket_limit"]
@@ -362,7 +450,14 @@ def test_el_regimen_de_escala_no_publica_el_tipo_unico_testigo():
     assert names["impuesto_sociedades.applicable_scale.second_bracket_rate"].rate_text == "21/100"
     # El último tramo es «en adelante»: no se publica un límite que la escala no fija.
     assert "impuesto_sociedades.applicable_scale.second_bracket_limit" not in names
-    assert "escala" in result.reason
+    # Con base 10.000,00 y la escala de micropymes, la cuota es 10.000,00 × 19 % = 1.900,00: el
+    # tipo del ejercicio no es el 25 por ciento testigo de `LisTaxRate`.
+    assert names["impuesto_sociedades.cuota_integra"].amount_cents == 190_000
+    assert result.state is states.State.DETERMINED
+    assert result.amount_cents == 190_000
+    # La evidencia de la cuota íntegra dice que el régimen aplicado fue la escala.
+    gross = names["impuesto_sociedades.cuota_integra"].evidence[0]
+    assert "escala del art. 29.1" in gross.detail
 
 
 @BACKEND_TESTS
@@ -383,8 +478,9 @@ def test_la_cotizacion_se_cuenta_una_sola_vez(joint: smoke.JointSmoke):
     assert subtotal == sum(
         term.amount_cents or 0 for term in salary_run.terms if term.state is states.State.DETERMINED
     )
-    # Ni el flujo de cotización ni la cuota del IS entran en el subtotal.
-    assert subtotal == 7_825_65
+    # El flujo de cotización no entra en el subtotal (no es carga) y la cuota líquida del IS sí,
+    # porque es un término determinado del perímetro: 3.983,50 + 3.842,15 + 23.750,00.
+    assert subtotal == 3_157_565
     # B no tiene salario ni cotización: su caja no incluye la sociedad.
     gift_cash = dict(
         ((actor, exercise), cents)

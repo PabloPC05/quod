@@ -8,8 +8,10 @@ una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en
 
 | Módulo | `sha256` del `.catala_en.md` |
 | :--- | :--- |
-| `Lis_taxable_base` | `fc358a99464bc72c5d4c4f16e58d49ea99e5dc241ff8bd18c60ba9831141a774` |
+| `Lis_taxable_base` | `92917b7e9450eb6cde8c70af68bcf8a6e8f51f8dd1765b9d134f18a33fc2317a` |
 | `Lis_tax_rate` | `557d75c876354f969cd64edbd45e81d26eec51544c626457f0e377641f5e77ad` |
+| `Lis_gross_tax` | `2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf` |
+| `Lis_net_tax` | `d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e` |
 | `Galicia_isd_ordinary_liquidation` | `1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1` |
 
 Backend: `python` del build de Catala (`_target/python`). Comandos:
@@ -20,8 +22,9 @@ LD_LIBRARY_PATH= nix develop --command python3 engine/vertical_joint_smoke.py do
 ```
 
 Módulos que la ejecución toca: `Lis_taxable_base` (`LisTaxableBase`), `Lis_tax_rate`
-(`LisTaxRate`) y `Galicia_isd_ordinary_liquidation` (`GaliciaIsdOrdinaryLiquidation`), que a
-su vez encadena los *scope* del ISD estatal y gallego ya fusionados.
+(`LisTaxRate`), `Lis_gross_tax` (`LisGrossTax`) y `Lis_net_tax` (`LisNetTax`) en el IS, y
+`Galicia_isd_ordinary_liquidation` (`GaliciaIsdOrdinaryLiquidation`), que a su vez encadena
+los *scope* del ISD estatal y gallego ya fusionados.
 
 ## 2. Dos hechos distintos, no dos opciones del mismo hecho
 
@@ -42,11 +45,11 @@ recomendación: el registro no ordena y no emite `Recommendation`.
 
 | Alternativa | Actor | Ejercicio | Impuesto | Estado | Importe | Evidencia |
 | :--- | :--- | :---: | :--- | :--- | ---: | :--- |
-| A | sociedad_x | 2026 | impuesto_sociedades | `unavailable` | — | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado) |
+| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
 | A | socio_a | 2026 | irpf_autonomico | `determined` | 3.842,15 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | irpf_estatal | `determined` | 3.983,50 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | isd | `not_applicable` | — | hechos del caso: retribución del trabajo, sin liberalidad (hecho) |
-| B | sociedad_x | 2026 | impuesto_sociedades | `unavailable` | — | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado) |
+| B | sociedad_x | 2026 | impuesto_sociedades | `determined` | 33.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
 | B | socio_a | 2026 | irpf_autonomico | `determined` | 0,00 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | B | socio_a | 2026 | irpf_estatal | `determined` | 0,00 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | B | socio_a | 2026 | isd | `determined` | 2.000,00 | `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base_after_reductions` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.gross_tax` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.tax_liability` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.multiplier_coefficient` (pendiente) |
@@ -66,8 +69,12 @@ existe para que la caja se vea, no para sumarse otra vez.
 
 | Alternativa | Magnitud | Estado | Importe o tasa |
 | :--- | :--- | :--- | ---: |
+| A | impuesto_sociedades.cuota_integra | `determined` | 23.750,00 |
+| A | impuesto_sociedades.cuota_liquida | `determined` | 23.750,00 |
 | A | impuesto_sociedades.single_tax_rate | `determined` | 1/4 |
 | A | impuesto_sociedades.taxable_base | `determined` | 95.000,00 |
+| B | impuesto_sociedades.cuota_integra | `determined` | 33.750,00 |
+| B | impuesto_sociedades.cuota_liquida | `determined` | 33.750,00 |
 | B | impuesto_sociedades.single_tax_rate | `determined` | 1/4 |
 | B | impuesto_sociedades.taxable_base | `determined` | 135.000,00 |
 | B | isd.gross_tax | `determined` | 2.000,00 |
@@ -76,9 +83,11 @@ existe para que la caja se vea, no para sumarse otra vez.
 | B | isd.taxable_base | `determined` | 40.000,00 |
 | B | isd.taxable_base_after_reductions | `determined` | 40.000,00 |
 
-La base imponible del IS está determinada; la cuota íntegra del art. 30.1 no, porque todavía
-no tiene un `scope` propio (va en una PR aparte) y aquí no se multiplica en Python. Sumar
-estas magnitudes a una carga sería contar una base como si fuera un impuesto. Las tasas de la
+La base imponible, la cuota íntegra del art. 30.1 y la cuota líquida ordinaria del art. 30.2
+están determinadas en las dos alternativas, porque el hecho sintético acredita el caso nulo de
+bonificaciones y deducciones. Sumar estas magnitudes a una carga sería contar una base como si
+fuera un impuesto, y contar la líquida ordinaria como la cuota a ingresar: la diferencial y los
+pagos a cuenta no están publicados. Las tasas de la
 tabla (`*.single_tax_rate`, `*.applicable_scale.*_rate` y `*.multiplier_coefficient`) son
 fracciones: no tienen Δ en céntimos y por eso no aparecen en la comparación de magnitudes.
 Con una cifra de negocios de 1.200.000,00 la escala del art. 29.1 no entra
@@ -89,13 +98,14 @@ un valor testigo.
 
 | Alternativa | Subtotal (solo lo determinado) | Total | Motivos de la ausencia de total |
 | :--- | ---: | ---: | :--- |
-| A | 7.825,65 | — | impuesto_sociedades de sociedad_x en 2026: unavailable |
-| B | 2.000,00 | — | impuesto_sociedades de sociedad_x en 2026: unavailable |
+| A | 31.575,65 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
+| B | 35.750,00 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
 
-El **total** es `Absent` (`None`) mientras quede un término sin cifra: un hueco no es un
-cero. El **subtotal** suma solo lo determinado, se llama subtotal y **no es comparable entre
-alternativas**: cada una determina un impuesto distinto (el IRPF en A, el ISD en B) y la
-cuota íntegra del IS falta en las dos.
+El **total** es `Absent` (`None`) mientras el perímetro no esté cerrado o quede un término
+sin cifra: un hueco no es un cero y una suma de lo presente no es la carga total. El
+**subtotal** suma solo lo determinado, se llama subtotal y **no es comparable
+entre alternativas**: cada una determina un impuesto distinto (el IRPF en A, el ISD en B) y
+la cuota diferencial del IS falta en las dos.
 
 ## 6. Perímetro: parcial a propósito
 
@@ -104,8 +114,8 @@ queda fuera, y por qué el total no se publica:
 
 | Pieza fuera del perímetro | Por qué no está |
 | :--- | :--- |
-| cuota íntegra del IS (art. 30.1) | no tiene todavía un *scope* propio: la base y el régimen de tipos están determinados y la cuota no; su *scope* va en una PR aparte y aquí no se multiplica en Python |
-| cuota líquida y cuota diferencial del IS | fuera de la base del art. 10 y del régimen del art. 29: el smoke no las calcula |
+| cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2 | la ruta solo publica la líquida ordinaria cuando el hecho acredita que no procede ninguna bonificación ni deducción y que la entidad no tributa al art. 30 bis; el resto del art. 30.2 no está modelado |
+| cuota diferencial del IS, pagos a cuenta y retenciones | arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
 | cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja |
 | IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los módulos de deducción siguen en esqueleto |
 | el donante como contribuyente | el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni declara por él |
@@ -121,13 +131,15 @@ Equivalencia económica **por hechos**: no.
 
 | Impuesto | Actor | Ejercicio | A | B | Δ | Estado | Motivo cuando no hay Δ |
 | :--- | :--- | :---: | ---: | ---: | ---: | :--- | :--- |
-| impuesto_sociedades | sociedad_x | 2026 | — | — | — | `unavailable` | sin Δ de cuota porque falta un importe en A: unavailable; B: unavailable; una ausencia no se lee como cero |
+| impuesto_sociedades | sociedad_x | 2026 | 23.750,00 | 33.750,00 | 10.000,00 | `determined` |  |
 | irpf_autonomico | socio_a | 2026 | 3.842,15 | 0,00 | -3.842,15 | `determined` |  |
 | irpf_estatal | socio_a | 2026 | 3.983,50 | 0,00 | -3.983,50 | `determined` |  |
 | isd | socio_a | 2026 | — | 2.000,00 | — | `unavailable` | sin Δ de cuota porque falta un importe en A: not_applicable; una ausencia no se lee como cero |
 
 | Magnitud determinada | A | B | Δ |
 | :--- | ---: | ---: | ---: |
+| impuesto_sociedades.cuota_integra | 23.750,00 | 33.750,00 | 10.000,00 |
+| impuesto_sociedades.cuota_liquida | 23.750,00 | 33.750,00 | 10.000,00 |
 | impuesto_sociedades.taxable_base | 95.000,00 | 135.000,00 | 40.000,00 |
 | isd.gross_tax | — | 2.000,00 | — |
 | isd.tax_liability | — | 2.000,00 | — |
@@ -140,8 +152,8 @@ no declara equivalencia entre dos hechos distintos.
 ## 8. Límites
 
 - ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual
-- la cuota íntegra del IS (art. 30.1) no se calcula: no tiene todavía un *scope* propio, su *scope* va en una PR aparte y aquí no se multiplica en Python (`cuota_integra_is` queda como hueco declarado); la cuota líquida y la diferencial tampoco se publican
-- el perímetro es **deliberadamente parcial**: faltan la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` y el subtotal no es la carga completa
+- la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la cuota líquida mínima del art. 30 bis, la cuota diferencial y los pagos a cuenta no están modelados, así que la líquida publicada no es la cuota a ingresar
+- el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los términos presentes estén determinados, y el subtotal no es la carga completa
 - la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; `W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente
 - la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`
 - el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni como flujo contado

@@ -35,7 +35,7 @@ scope Test_Case_A_Day_After_Filing_Deadline:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-04-21|
+  assertion result.prescription_start_date = Present content |2026-04-21|
 ```
 
 ```catala
@@ -53,7 +53,7 @@ scope Test_Case_A_Filing_Deadline_At_Year_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -70,7 +70,7 @@ scope Test_Case_A_Filing_Deadline_At_Month_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-02-01|
+  assertion result.prescription_start_date = Present content |2026-02-01|
 ```
 
 ```catala
@@ -88,7 +88,7 @@ scope Test_Case_A_Filing_Deadline_Last_Day_Of_February_Non_Leap:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-03-01|
+  assertion result.prescription_start_date = Present content |2026-03-01|
 ```
 
 ```catala
@@ -106,7 +106,7 @@ scope Test_Case_A_Filing_Deadline_Leap_Year_February_Twenty_Ninth:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ```catala
@@ -125,7 +125,7 @@ scope Test_Periodic_Receipt_Starts_On_The_Accrual_Day:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-03-31|
+  assertion result.prescription_start_date = Present content |2026-03-31|
 ```
 
 ```catala
@@ -143,7 +143,7 @@ scope Test_Periodic_Receipt_Accrual_At_Year_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-12-31|
+  assertion result.prescription_start_date = Present content |2026-12-31|
 ```
 
 ```catala
@@ -161,7 +161,7 @@ scope Test_Periodic_Receipt_Accrual_At_Month_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-01-31|
+  assertion result.prescription_start_date = Present content |2026-01-31|
 ```
 
 ```catala
@@ -179,7 +179,7 @@ scope Test_Periodic_Receipt_Accrual_Leap_Year_Twenty_Ninth:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-02-29|
+  assertion result.prescription_start_date = Present content |2024-02-29|
 ```
 
 ```catala
@@ -198,7 +198,7 @@ scope Test_Same_Date_Case_A_And_Periodic_Receipt_Differ_By_One_Day:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -216,7 +216,7 @@ scope Test_Case_B_Day_After_Voluntary_Period_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-07-01|
+  assertion result.prescription_start_date = Present content |2026-07-01|
 ```
 
 ```catala
@@ -235,7 +235,7 @@ scope Test_Case_C_Day_After_Refund_Request_Deadline:
   definition result.refund_deadline_date equals Present content |2026-09-30|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-10-01|
+  assertion result.prescription_start_date = Present content |2026-10-01|
 ```
 
 ```catala
@@ -254,7 +254,7 @@ scope Test_Case_D_Day_After_Refund_Period_End:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ## 2. Reglas de los responsables (art. 67.2 LGT)
@@ -274,7 +274,7 @@ scope Test_Secondary_Liability_Main_Debtor_Voluntary_Period_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -294,7 +294,7 @@ scope Test_Secondary_Liability_Responsibility_Facts:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Present content |2026-05-15|
-  assertion result.prescription_start_date = |2026-05-16|
+  assertion result.prescription_start_date = Present content |2026-05-16|
 ```
 
 ```catala
@@ -312,7 +312,7 @@ scope Test_Secondary_Liability_Responsibility_Facts_Leap_Year:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Present content |2024-02-29|
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ```catala
@@ -330,7 +330,7 @@ scope Test_Secondary_Liability_Responsibility_Facts_At_Year_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -349,7 +349,7 @@ scope Test_Secondary_Liability_Latest_Collection_Action:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2026-02-28|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-03-01|
+  assertion result.prescription_start_date = Present content |2026-03-01|
 ```
 
 ```catala
@@ -366,7 +366,7 @@ scope Test_Secondary_Liability_Latest_Collection_Action_At_Month_End:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2026-01-31|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-02-01|
+  assertion result.prescription_start_date = Present content |2026-02-01|
 ```
 
 ## 3. Fechas irrelevantes y frontera del devengo
@@ -387,7 +387,7 @@ scope Test_Irrelevant_Dates_Do_Not_Change_The_Result:
   definition result.refund_deadline_date equals Present content |2025-01-31|
   definition result.latest_collection_action_notice_date equals Present content |2025-12-31|
   definition result.responsibility_facts_date equals Present content |2025-06-30|
-  assertion result.prescription_start_date = |2026-07-16|
+  assertion result.prescription_start_date = Present content |2026-07-16|
 ```
 
 ```catala
@@ -406,5 +406,47 @@ scope Test_Devengo_Ignores_Every_Other_Date:
   definition result.refund_deadline_date equals Present content |2026-01-31|
   definition result.latest_collection_action_notice_date equals Present content |2025-12-31|
   definition result.responsibility_facts_date equals Present content |2025-02-28|
-  assertion result.prescription_start_date = |2026-06-30|
+  assertion result.prescription_start_date = Present content |2026-06-30|
+```
+
+## Sin el hecho que la regla consume no hay día inicial (ADR 043 §2)
+
+Los dos casos siguientes prueban la rama que antes se rellenaba con `filing_deadline_date`. La regla
+del llamador consume una fecha que no consta: el módulo no publica día inicial (`Absent`) en lugar de
+publicar una fecha que el art. 67 no fija para esa regla.
+
+```catala
+#[test]
+declaration scope Test_Case_C_Refund_Deadline_Absent_No_Start_Date:
+  output result scope Lgt_prescription_computation.LgtPrescriptionStartDate
+
+scope Test_Case_C_Refund_Deadline_Absent_No_Start_Date:
+  # Art. 67.1, caso c): el día inicial es el siguiente al fin del plazo para solicitar la devolución.
+  # Sin esa fecha no hay día inicial; `filing_deadline_date` es el hecho del caso a) y no lo sustituye.
+  definition result.start_rule equals RequestRefundFromRefundDeadline
+  definition result.filing_deadline_date equals |2026-04-20|
+  definition result.voluntary_period_end_date equals |2026-05-20|
+  definition result.accrual_date equals Absent
+  definition result.refund_deadline_date equals Absent
+  definition result.latest_collection_action_notice_date equals Absent
+  definition result.responsibility_facts_date equals Absent
+  assertion result.prescription_start_date = Absent
+```
+
+```catala
+#[test]
+declaration scope Test_Periodic_Receipt_Accrual_Absent_No_Start_Date:
+  output result scope Lgt_prescription_computation.LgtPrescriptionStartDate
+
+scope Test_Periodic_Receipt_Accrual_Absent_No_Start_Date:
+  # Art. 67.1, párrafo segundo: el día inicial es el de devengo del tributo. Sin devengo no hay día
+  # inicial, y el plazo de pago en período voluntario no es el devengo.
+  definition result.start_rule equals AssessmentFromAccrualForPeriodicReceiptTaxes
+  definition result.filing_deadline_date equals |2026-04-20|
+  definition result.voluntary_period_end_date equals |2026-05-20|
+  definition result.accrual_date equals Absent
+  definition result.refund_deadline_date equals Present content |2026-09-30|
+  definition result.latest_collection_action_notice_date equals Absent
+  definition result.responsibility_facts_date equals Absent
+  assertion result.prescription_start_date = Absent
 ```

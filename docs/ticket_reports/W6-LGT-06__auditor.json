@@ -1,0 +1,56 @@
+{
+  "ticket_id": "W6-LGT-06",
+  "role": "auditor",
+  "module": "Lgt_prescription_computation",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "67 completo",
+      "summary": "La sustitución que la revisión 6355466491 señaló como material ya no existe: ninguna rama Absent devuelve filing_deadline_date y las dos que lo hacían tienen caso propio (23 escenarios del Coder, 39 del Oracle).",
+      "adr": "043"
+    },
+    {
+      "article": "67.1, párrafo segundo",
+      "summary": "El devengo no suma día y las otras siete reglas sí: verificado regla por regla contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1346-1362.",
+      "adr": "029"
+    },
+    {
+      "article": "67.2",
+      "summary": "Los hechos del presupuesto de la responsabilidad entran por su propio campo y no por el devengo: sin esa separación el día inicial sería el de otro hecho.",
+      "adr": "029"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "67.1, párrafo quinto",
+      "summary": "El supuesto de los tributos incompatibles se transcribe y no se modela, como fijó el ADR 029 §1.6: la fecha es de un procedimiento que sources/ no fija.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

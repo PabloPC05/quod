@@ -1,0 +1,171 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "oracle",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68.2.b), 68.3.b) y 68.4.c)",
+      "summary": "El recurso ante la jurisdicción contencioso-administrativa interrumpe los cuatro derechos del art. 66, porque los tres apartados que gobiernan b), c) y d) admiten «reclamaciones o recursos de cualquier clase». La tabla del §1 pasa a marcarlo en las cuatro columnas y los recuentos de la lista entera quedan en 8 (a), 8 (b), 5 (c) y 5 (d); las listas completas del 68.2, el 68.3 y el 68.4 incorporan un acto de esa clase y sus recuentos pasan de 7 a 8, de 4 a 5 y de 4 a 5.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo tercero",
+      "summary": "La excepción del párrafo tercero alcanza solo al plazo «para exigir el pago» (derecho b) del art. 66) y solo cuando no se acordó la suspensión en vía contencioso-administrativa; a), c) y d) difieren siempre. Se añaden cuatro escenarios calculados a mano con el mismo acto (recurso del 30-04-2026) y la misma resolución firme (30-06-2026): derecho b) con suspensión → 01-07-2026 y `restart_waits_for_firm_resolution` en true; derecho b) sin suspensión → 01-05-2026 (art. 68.6) con el booleano en false; derechos c) y d) sin suspensión → 01-07-2026, porque el párrafo tercero no los nombra.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "El recurso ante la jurisdicción contencioso-administrativa tiene clase propia (`ContentiousAdministrativeAppealFiled`) y difiere el reinicio a la notificación de la resolución firme. Tres escenarios en el derecho a): con la resolución firme notificada el 30-06-2026 el reinicio es el 01-07-2026 y no el 01-05-2026; sin ella no hay fecha y el estado es `AwaitingFirmResolutionNotice`; y `ClaimOrAppealFiled` con la misma resolución firme acreditada reinicia el 01-05-2026, porque el apartado 7 no alcanza a la reclamación del 68.1.b).",
+      "adr": "044"
+    },
+    {
+      "article": "68.1.b y 68.7, párrafo primero",
+      "summary": "La clase agrupada `CriminalReferralOrProsecutorComplaint` se sustituye por dos clases y cada escenario usa la que describe su causa: la remisión del tanto de culpa (`CriminalReferralToCriminalJurisdiction`) espera la notificación de la resolución firme y la denuncia ante el Ministerio Fiscal (`ProsecutorComplaintFiled`) espera la notificación del Fiscal devolviendo el expediente. Se conservan los seis escenarios que citaban la clase agrupada y se añaden dos cruzados: denuncia con una resolución firme de otro proceso acreditada y tanto de culpa con la notificación del Fiscal acreditada.",
+      "adr": "044"
+    },
+    {
+      "article": "68.1.b y 68.7, párrafo primero",
+      "summary": "El día del reinicio es el siguiente al hito, no al acto: el art. 67.1 dice que el plazo «comenzará a contarse» en cada caso «desde el día siguiente a aquel en que…» y el art. 5.1 del Código Civil excluye el día inicial. Así, resolución firme 31-05-2026 da 01-06-2026, devolución del Fiscal 31-08-2026 da 01-09-2026 y resolución firme del contencioso 30-06-2026 da 01-07-2026.",
+      "adr": "003"
+    },
+    {
+      "article": "68.6 y 66",
+      "summary": "Todos los escenarios que esperan `prescription_restart_date = Present content |…|` declaran un vencimiento acreditado posterior al último acto de la lista, fijado a mano en el último acto más los cuatro años del art. 66 (salvo los dos de frontera, que lo llevan anterior o el mismo día). El valor lo aporta el llamador —el módulo no compone la cifra— y deja el acto dentro del plazo, que es la condición que el ADR 044 §3 exige para publicar fecha.",
+      "adr": "044"
+    },
+    {
+      "article": "68.6 y 66",
+      "summary": "El vencimiento `Absent` deja de leerse como plazo vivo: el escenario del §15 con un acto del 68.1.a del 31-01-2026 y `prescription_expiry_date` `Absent` espera `AwaitingExpiryAccreditation` y ninguna fecha, con `interruption_occurred` en `true` (lo que falta es el vencimiento, no el acto).",
+      "adr": "044"
+    },
+    {
+      "article": "68.6",
+      "summary": "El orden se comprueba en la lista entera: la lista 2023, 2021, 2024 tiene el máximo en el último lugar y aun así no está ordenada, así que `acts_chronologically_ordered` es `false`, no hay fecha y el estado es `NoChronologicalOrder`. El módulo no reordena el expediente.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "Un hito acreditado anterior al acto no reinicia: remisión del tanto de culpa del 30-09-2026 con resolución firme notificada el 31-05-2026 espera `MilestoneBeforeAccreditedAct` y ninguna fecha, con el vencimiento acreditado para que el único defecto del caso sea el hito.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo segundo",
+      "summary": "Se conservan los tres escenarios del convenio: la aprobación reinicia para las deudas no sometidas, la exigibilidad para las sometidas y la falta de exigibilidad no admite sustituto. Declaran vencimiento acreditado para que la espera del hito del convenio sea el único motivo de la ausencia de fecha.",
+      "adr": "043"
+    },
+    {
+      "article": "68.1.b, 68.2.b, 68.3.b y 68.4.c",
+      "summary": "Los cuatro escenarios de la reclamación afirman el reinicio al día siguiente (01-02-2026), `restart_waits_for_firm_resolution` en `false` y estado `Restarted` para los cuatro derechos: con el recurso contencioso-administrativo en clase propia, `ClaimOrAppealFiled` ya no admite dos lecturas.",
+      "adr": "044"
+    },
+    {
+      "article": "68.8 y 68.9",
+      "summary": "La extensión a los demás obligados y a las obligaciones conexas se prueba con los hechos del llamador, sin ampliarla: mancomunada con reclamación de una sola parte no extiende, obligación solidaria sí, y el 68.9 solo cuelga del derecho a) con tributación distinta.",
+      "adr": "029"
+    },
+    {
+      "article": "68.5",
+      "summary": "La actuación realizada en otro Estado en el marco de la asistencia mutua interrumpe aunque no lo haga en ese Estado: el escenario la usa aislada y espera el día siguiente al acto, sin mirar las fechas del 68.7.",
+      "adr": "029"
+    },
+    {
+      "article": "66 con el 68",
+      "summary": "Se conservan las dos fronteras del vencimiento: acto posterior al vencimiento no revive el derecho (`PrescriptionAlreadyExpired`) y acto el mismo día del vencimiento sí interrumpe y reinicia al día siguiente.",
+      "adr": "043"
+    },
+    {
+      "article": "68",
+      "summary": "La lista vacía no interrumpe y no se inventa una: cero actos, `interruption_occurred` en `false`, estado `NoInterruption` y ninguna fecha, sin mirar el vencimiento.",
+      "adr": null
+    },
+    {
+      "article": "68.1 a 68.9",
+      "summary": "El contrato sigue siendo la `catala_metadata` con `catala_metadata_sha256 = 83189addd110379d3f74342ea42dfc262f18d774313fe452ddfb24d13fd205af` (16 clases, 13 entradas y 8 salidas); esta iteración no cambia la interfaz, solo la lectura de dos apartados. El fichero oracle pasa de 58 a 62 escenarios y de 268 a 292 aserciones, y las referencias al ADR 044 quedan en su numeración vigente (§1 orden, §2 hito de la causa, §3 vencimiento acreditado, §4 dominio, §5 recurso contencioso-administrativo).",
+      "adr": "044"
+    },
+    {
+      "article": "68.8 y 68.9",
+      "summary": "Cinco escenarios adversarios nuevos, calculados desde el ADR 054 y el art. 68 sin leer el módulo: acto posterior a un vencimiento acreditado (`DoesNotExtend` y `PrescriptionAlreadyExpired`), vencimiento sin acreditar (`IndeterminateNotAccredited` en el 68.8 y no determinado en las conexas cuando el supuesto del 68.9 no concurre), excepción mancomunada sin vencimiento (no se indetermina), actos desordenados con tributación distinta (indeterminado en las dos) y derecho b) con tributación distinta (extiende a obligados y no a conexas). El caso del vencimiento sin acreditar y el de la excepción mancomunada obligaron a fijar el orden entre el supuesto del apartado y la acreditación; se resolvió en el ADR 054, no en el caso.",
+      "adr": "054"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.6, 68.7 y 66",
+      "summary": "El ADR 044 fija cinco guardas del reinicio (sin acto, sin orden, sin vencimiento acreditado, vencimiento superado e hito anterior al acto) pero no dice cuál prevalece cuando coinciden dos. Cada escenario del fichero declara un solo defecto para no inventar la precedencia —y así pasan los 62 en los cuatro backends—; queda por decidir, si se quiere probar, qué estado publica una lista desordenada con el vencimiento `Absent` o un hito anterior al acto con el plazo ya vencido.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.2.b) frente a 68.3.b) y 68.4.c)",
+      "summary": "El 68.2.b) llama a la interrupción del derecho a exigir el pago también por «el ejercicio de acciones civiles o penales dirigidas al cobro», mientras el 68.3.b) y el 68.4.c) solo nombran «reclamaciones o recursos». Leo por eso que `CivilOrCriminalCollectionAction` no interrumpe los derechos c) y d) y la tabla del §1 la deja solo en la columna b); si el integrador quiere extenderla, hace falta decirlo en la spec, porque el texto no lo dice.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.7, párrafo segundo",
+      "summary": "El ADR 044 §2 enuncia la regla «un hito acreditado anterior al acto no reinicia» al hablar de las causas judiciales; el fichero no prueba si la misma guarda vale para la firmeza de la conclusión del concurso, la aprobación del convenio o la exigibilidad de la deuda sometida cuando son anteriores a la declaración del concurso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.8, párrafo segundo",
+      "summary": "El reparto de la interrupción entre varias deudas liquidadas de un mismo obligado sigue sin prueba posible: la interfaz no recibe las deudas ni un identificador de deuda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.8, párrafo tercero",
+      "summary": "La suspensión del plazo del derecho b) por litigio, concurso u otras causas legales, que se comunica a los demás sujetos solidariamente obligados, habla de suspensión y no de interrupción y no tiene campo en el scope: queda fuera del fichero.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk typecheck' (exit 0, 0 ERROR, «Typechecking successful!»)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret lgt_2026 (905/905 ALL TESTS PASSED)",
+      "status": "ok",
+      "duration_seconds": 4.43
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026 (905/905 ALL TESTS PASSED)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026 (905/905 ALL TESTS PASSED)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026 (905/905 ALL TESTS PASSED)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md (62/62 ALL TESTS PASSED)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comprobación estructural de mi propio fichero: los 62 scopes definen las 13 entradas congeladas y no hay aserciones duplicadas)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comprobación estructural del propio fichero: los 67 scopes declaran las 13 entradas congeladas y las aserciones usan los tres constructores de LgtInterruptionExtension",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

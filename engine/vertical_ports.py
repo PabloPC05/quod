@@ -8,9 +8,10 @@ un tipo fijo para «parecer» completo:
   bloquean la pieza. Son las implementaciones por defecto de la ruta.
 - `CatalaCompanyTaxPort` y `CatalaGiftTaxPort` ejecutan los módulos ya fusionados y devuelven, con
   evidencia de cada *scope* (huella, estado de cobertura y *commit*), lo que **sí** está determinado:
-  la base del art. 10 y el régimen de tipos del art. 29 en el IS, y la liquidación ordinaria gallega
-  en el ISD. Cuando la cadena no llega a la cuota, el importe no se fabrica y la magnitud que sí
-  existe se publica con su nombre en `determinations`.
+  la base del art. 10, el régimen de tipos del art. 29, la cuota íntegra del art. 30.1 y la cuota
+  líquida ordinaria del art. 30.2 en el caso acreditado nulo en el IS, y la liquidación ordinaria
+  gallega en el ISD. Cuando la cadena no llega a la cuota, el importe no se fabrica y la magnitud que
+  sí existe se publica con su nombre en `determinations`.
 
 **Los hechos no se presumen.** Todos los campos que declara el llamador admiten `None` = «no consta»:
 ninguna certificación es verdadera por defecto, no hay reversión ausente por defecto, no hay grupo de
@@ -23,8 +24,13 @@ hecho ausente no es un cero y el puerto no lo convierte en uno.
 rige es la escala del art. 29.1, y ese valor es el 25 por ciento testigo. El puerto certifica el tipo
 único solo con `single_tax_rate_applies`; con `scale_applies` publica la escala real tramo a tramo
 (`impuesto_sociedades.applicable_scale.first_bracket_limit`, `...first_bracket_rate`…) y deja el tipo
-único sin publicar. La cuota íntegra del art. 30.1 no se multiplica en Python: `cuota_integra_is` es
-el hueco declarado y su *scope* propio va en una PR aparte.
+único sin publicar.
+
+**La íntegra y la líquida se publican por separado.** La cuota íntegra del art. 30.1 la calcula
+`LisGrossTax` y la líquida ordinaria del art. 30.2 la calcula `LisNetTax` solo en el caso acreditado
+nulo de bonificaciones y deducciones; ninguna se multiplica ni se minora en Python. La líquida
+publicada tampoco es la cuota a ingresar: la diferencial, los pagos a cuenta y las retenciones no
+tienen *scope*.
 
 Los contratos `IS07_CONTRACT` y `ISD_CONTRACT` de este módulo no son documentación suelta: son la
 lista de entradas y salidas que la ruta necesita, y `vertical_gaps` los publica tal cual en
@@ -258,6 +264,13 @@ COMPANY_FACT_TICKETS: dict[str, tuple[str, ...]] = {
     "entity_is_asset_holding": ("W4-IS-06",),
     "tax_period_start_date": ("W4-IS-06",),
     "tax_period_end_date": ("W4-IS-06",),
+    # Art. 30.1, párrafo segundo: ningún *scope* publica las cantidades del art. 105, así que el hecho
+    # del llamador es el que decide si la base de la cuota es la del art. 10.
+    "entity_applies_article_105": ("art105_reserva_nivelacion",),
+    # Art. 30.2 y art. 30 bis: no los publica ningún ticket, son hechos del llamador; el hueco que
+    # dejan es la cuota líquida y su nombre es el de la pieza que falta.
+    "net_tax_adjustments_certified_nil": ("cuota_liquida_is",),
+    "entity_subject_to_article_30_bis": ("cuota_liquida_is",),
 }
 
 
@@ -281,6 +294,12 @@ class CompanyTaxFacts:
     `tax_period_end_date`), no con un número de días: `tax_period_days` los cuenta inclusive y
     rechaza lo que excede de doce meses (art. 27 LIS). Ese techo admite 366 días cuando el ejercicio
     contiene el 29 de febrero.
+
+    Los tres hechos de la cuota —`entity_applies_article_105` (art. 30.1, párrafo segundo),
+    `net_tax_adjustments_certified_nil` (art. 30.2) y `entity_subject_to_article_30_bis`
+    (art. 30 bis)— siguen la misma regla. El del art. 105 entra en `missing_facts()` porque cambia la
+    base de la cuota íntegra; los dos del art. 30.2 y del art. 30 bis entran en
+    `missing_net_tax_facts()` porque solo afectan a la cuota líquida.
     """
 
     accounting_result_cents: int | None = None
@@ -296,6 +315,18 @@ class CompanyTaxFacts:
     entity_is_asset_holding: bool | None = None
     tax_period_start_date: date | None = None
     tax_period_end_date: date | None = None
+    # Art. 30.1, párrafo segundo, y art. 105: la entidad aplica la reserva de nivelación y la base de
+    # la cuota no es la del art. 10. `None` es «no consta»: sin declararlo, la cuota íntegra no se
+    # determina, porque suponer que no aplica sería certificar un hecho del llamador.
+    entity_applies_article_105: bool | None = None
+    # Art. 30.2: acreditación explícita de que sobre la cuota íntegra no procede ninguna bonificación
+    # ni deducción. `None` es «no consta» y entonces no hay cuota líquida; `False` declara que sí
+    # proceden y el hueco tiene otro nombre. No entra en `missing_facts()`: la base y la cuota
+    # íntegra del art. 30.1 se publican sin ella.
+    net_tax_adjustments_certified_nil: bool | None = None
+    # Art. 30 bis: la entidad está obligada a la tributación mínima. `None` es «no consta» y no
+    # autoriza a publicar la líquida ordinaria como cuota del ejercicio.
+    entity_subject_to_article_30_bis: bool | None = None
 
     def __post_init__(self) -> None:
         # Solo contradicciones: dos hechos que no pueden ser verdad a la vez, o un importe que no
@@ -343,6 +374,7 @@ class CompanyTaxFacts:
             ("entity_is_asset_holding", self.entity_is_asset_holding),
             ("tax_period_start_date", self.tax_period_start_date),
             ("tax_period_end_date", self.tax_period_end_date),
+            ("entity_applies_article_105", self.entity_applies_article_105),
         ):
             if value is None:
                 out.append(name)
@@ -353,6 +385,21 @@ class CompanyTaxFacts:
         ):
             # El ordinal solo se exige cuando la entidad es de nueva creación (art. 29.1).
             out.append("positive_base_period_ordinal_as_new_entity")
+        return tuple(out)
+
+    def missing_net_tax_facts(self) -> tuple[str, ...]:
+        """Hechos sin los que la cuota líquida del art. 30.2 no se publica.
+
+        No están en `missing_facts()` a propósito: la base del art. 10 y la cuota íntegra del
+        art. 30.1 se determinan sin ellos, y fundir las dos listas obligaría a renunciar a la íntegra
+        por no tener la acreditación de la líquida. La ausencia de estos dos hechos deja la cuota
+        líquida `unavailable` con su nombre y no toca las magnitudes del art. 30.1.
+        """
+        out: list[str] = []
+        if self.net_tax_adjustments_certified_nil is None:
+            out.append("net_tax_adjustments_certified_nil")
+        if self.entity_subject_to_article_30_bis is None:
+            out.append("entity_subject_to_article_30_bis")
         return tuple(out)
 
 
@@ -517,16 +564,19 @@ def _required_bool(value: bool | None, name: str) -> bool:
 
 @dataclass(frozen=True)
 class CatalaCompanyTaxPort:
-    """IS de un ejercicio con la base del art. 10 y el régimen del art. 29 ejecutados en Catala.
+    """IS de un ejercicio con la base, el tipo, la cuota íntegra y la líquida ejecutados en Catala.
 
-    Lo que este puerto **sí** determina: la base imponible (`LisTaxableBase`) y el régimen de tipos
-    (`LisTaxRate`), cada uno con la huella de su módulo y el estado de `docs/COVERAGE.md`. Lo que
-    **no** determina: la cuota íntegra del art. 30.1. Ningún *scope* de `src/lis/` multiplica la
-    base por el tipo —`LisTaxRate` publica el tipo y la escala, no la cuota—, y este puerto no hace
-    esa multiplicación en Python: la cuota íntegra tendrá su propio *scope* en una PR aparte y el
-    término se publica `unavailable` con `cuota_integra_is` como hueco declarado y con las
-    magnitudes determinadas como `determinations`, para que el hueco quede acotado a la pieza que
-    falta y no a todo el impuesto.
+    Lo que este puerto **sí** determina: la base imponible (`LisTaxableBase`), el régimen de tipos
+    (`LisTaxRate`) y la cuota íntegra del art. 30.1 (`LisGrossTax`), cada uno con la huella de su
+    módulo y el estado de `docs/COVERAGE.md`. La cuota **líquida** del art. 30.2 solo se determina en
+    el caso acreditado nulo de bonificaciones y deducciones (`LisNetTax`); fuera de él el término se
+    publica `unavailable` con `cuota_liquida_is` y la íntegra sigue publicada como `determinations`.
+    El puerto no multiplica ni minora nada en Python: cada magnitud sale de su *scope*.
+
+    **La íntegra no es la líquida.** La cuota del art. 30.1 se publica con nombre propio
+    (`impuesto_sociedades.cuota_integra`) y **nunca** como importe del término mientras falte la
+    líquida: un consumidor que sume la íntegra como carga del ejercicio está publicando una magnitud
+    intermedia. Lo mismo vale para la líquida ordinaria, que tampoco es la cuota a ingresar.
 
     **Régimen de tipos, distinguido.** `LisTaxRate` publica *siempre* un `single_tax_rate`, y con la
     escala aplicable ese valor es el 25 por ciento testigo, no el tipo del ejercicio. Por eso, cuando
@@ -535,14 +585,21 @@ class CatalaCompanyTaxPort:
     propio (`...applicable_scale.first_bracket_limit` y `...first_bracket_rate`). Solo cuando
     `single_tax_rate_applies` es cierto el tipo único es una determinación del ejercicio.
 
+    **Base negativa y base desconocida son estados distintos.** Con base negativa la base se publica
+    con su importe negativo y la cuota no existe (art. 26: se compensa en períodos siguientes), con
+    `blocked_by` vacío: no falta ningún hecho. Con la base sin determinar no se publica ninguna
+    magnitud y `blocked_by` nombra los hechos y los tickets que los publican.
+
     **Hechos explícitos.** Si `missing_facts()` no está vacío, no se ejecuta ningún *scope*: el
-    puerto devuelve `unavailable` nombrando los hechos que faltan y los tickets que los publican.
+    puerto devuelve `unavailable` nombrando los hechos que faltan y los tickets que los publican. Los
+    dos hechos del art. 30.2 y del art. 30 bis viven en `missing_net_tax_facts()` y no bloquean la
+    cadena hasta la cuota íntegra.
     """
 
     facts: CompanyTaxFacts
-    # La cuota íntegra del art. 30.1 no es un ticket de la base: es una pieza declarada que todavía
-    # no tiene *scope* propio (PR aparte) y que este puerto no reimplementa en Python.
-    blocked_by: tuple[str, ...] = ("cuota_integra_is",)
+    # La cuota líquida del art. 30.2 no es un ticket: es la pieza que falta cuando el llamador no
+    # acredita el caso nulo de bonificaciones y deducciones o cuando la entidad tributa al art. 30 bis.
+    blocked_by: tuple[str, ...] = ("cuota_liquida_is",)
 
     def company_tax(self, request: PortRequest) -> PortResult:
         missing = self.facts.missing_facts()
@@ -721,17 +778,167 @@ class CatalaCompanyTaxPort:
                 determinations=(base_determination,),
             )
 
-        return PortResult(
-            state=states.State.UNAVAILABLE,
-            reason=(
-                f"la base imponible ({_eur(base_cents)}) y {regime_text} están determinados por "
-                "*scope* ejecutado, pero la cuota íntegra del art. 30.1 no tiene todavía un *scope* "
-                "propio (PR aparte) y este puerto no multiplica en Python: `cuota_integra_is` sigue "
-                "sin cifra"
+        determinations_before_gross = (base_determination,) + regime_determinations
+        evidence_before_gross = (status_evidence, base_evidence) + regime_evidence
+
+        try:
+            gross = _lis_gross_tax(self.facts)
+        except (vc.BridgeUnavailable, vc.ScopeError) as error:
+            return PortResult(
+                state=states.State.UNAVAILABLE,
+                reason=(
+                    f"la base imponible ({_eur(base_cents)}) y {regime_text} están determinados, pero "
+                    f"la cuota íntegra del art. 30.1 no se pudo ejecutar: {error}"
+                ),
+                blocked_by=("W4-IS-30",),
+                evidence=evidence_before_gross,
+                determinations=determinations_before_gross,
+            )
+
+        gross_status = str(gross.outcome.gross_tax_status.code)
+        gross_cents = (
+            None if gross.outcome.gross_tax.value is None else int(gross.outcome.gross_tax.value)
+        )
+        gross_status_evidence = vc.evidence(
+            "Lis_gross_tax",
+            "LisGrossTax",
+            "outcome.gross_tax_status",
+            f"art. 30.1: estado de la cuota íntegra ({gross_status})",
+        )
+
+        if gross_status == "TaxableBaseNotPositive":
+            # Art. 26: la base negativa no se grava y se compensa en períodos siguientes. La base es
+            # un hecho determinado —se publica con su importe negativo— y lo que falta no es un dato:
+            # por eso `blocked_by` va vacío y este estado no se confunde con el de la base sin
+            # determinar, que sí nombra hechos y tickets.
+            return PortResult(
+                state=states.State.UNAVAILABLE,
+                reason=(
+                    f"arts. 10.1 y 26: la base imponible es negativa ({_eur(base_cents)}) y no se "
+                    "grava; se compensa en los períodos impositivos siguientes, así que no hay cuota "
+                    "íntegra del art. 30.1 ni líquida del art. 30.2. No es una cuota cero —la base "
+                    "está determinada— ni un importe desconocido"
+                ),
+                blocked_by=(),
+                evidence=evidence_before_gross + (gross_status_evidence,),
+                determinations=determinations_before_gross,
+            )
+
+        if gross_status != "GrossTaxDetermined" or gross_cents is None:
+            return PortResult(
+                state=states.State.UNAVAILABLE,
+                reason=(
+                    f"la base imponible ({_eur(base_cents)}) y {regime_text} están determinados, pero "
+                    f"la cuota íntegra del art. 30.1 no se publica con el estado {gross_status}: la "
+                    "cuota líquida del art. 30.2 opera sobre una cuota íntegra que no existe y no se "
+                    "sustituye por cero"
+                ),
+                blocked_by=("cuota_integra_is",),
+                evidence=evidence_before_gross + (gross_status_evidence,),
+                determinations=determinations_before_gross,
+            )
+
+        gross_evidence = vc.evidence(
+            "Lis_gross_tax",
+            "LisGrossTax",
+            "outcome.gross_tax",
+            (
+                f"art. 30.1: cuota íntegra del período sobre una base de {_eur(base_cents)} con "
+                f"{regime_text}"
             ),
-            blocked_by=self.blocked_by,
-            evidence=(status_evidence, base_evidence) + regime_evidence,
-            determinations=(base_determination,) + regime_determinations,
+            value_cents=gross_cents,
+        )
+        gross_determination = Determination(
+            "impuesto_sociedades.cuota_integra",
+            states.State.DETERMINED,
+            gross_cents,
+            evidence=(gross_evidence,),
+        )
+        determinations_with_gross = determinations_before_gross + (gross_determination,)
+        evidence_with_gross = evidence_before_gross + (gross_evidence,)
+
+        missing_net = self.facts.missing_net_tax_facts()
+        if missing_net:
+            tickets = tuple(
+                dict.fromkeys(
+                    ticket for name in missing_net for ticket in COMPANY_FACT_TICKETS.get(name, ())
+                )
+            )
+            return PortResult(
+                state=states.State.UNAVAILABLE,
+                reason=(
+                    f"la cuota íntegra del art. 30.1 está determinada ({_eur(gross_cents)}) y se "
+                    f"publica aparte, pero la cuota líquida del art. 30.2 no: falta "
+                    f"{', '.join(missing_net)}. La líquida exige acreditar que no procede ninguna "
+                    "bonificación ni deducción y que la entidad no tributa al art. 30 bis, y la "
+                    "íntegra no la sustituye"
+                ),
+                blocked_by=tickets or self.blocked_by,
+                evidence=evidence_with_gross,
+                determinations=determinations_with_gross,
+            )
+
+        try:
+            net = _lis_net_tax(self.facts)
+        except (vc.BridgeUnavailable, vc.ScopeError) as error:
+            return PortResult(
+                state=states.State.UNAVAILABLE,
+                reason=(
+                    f"la cuota íntegra del art. 30.1 está determinada ({_eur(gross_cents)}), pero el "
+                    f"*scope* de la cuota líquida del art. 30.2 no se pudo ejecutar: {error}"
+                ),
+                blocked_by=("cuota_liquida_is",),
+                evidence=evidence_with_gross,
+                determinations=determinations_with_gross,
+            )
+
+        net_status = str(net.outcome.net_tax_status.code)
+        net_cents = None if net.outcome.net_tax.value is None else int(net.outcome.net_tax.value)
+        net_status_evidence = vc.evidence(
+            "Lis_net_tax",
+            "LisNetTax",
+            "outcome.net_tax_status",
+            f"art. 30.2: estado de la cuota líquida ({net_status})",
+        )
+        if net_status != "NetTaxDetermined" or net_cents is None:
+            return PortResult(
+                state=states.State.UNAVAILABLE,
+                reason=(
+                    f"la cuota íntegra del art. 30.1 está determinada ({_eur(gross_cents)}), pero la "
+                    f"cuota líquida del art. 30.2 no se publica con el estado {net_status}: "
+                    "hay bonificaciones o deducciones aplicables, su ausencia no consta, la entidad "
+                    "tributa al art. 30 bis o el caso nulo no está acreditado. Ningún módulo modela "
+                    "esos ajustes, así que no hay cifra"
+                ),
+                blocked_by=self.blocked_by,
+                evidence=evidence_with_gross + (net_status_evidence,),
+                determinations=determinations_with_gross,
+            )
+
+        net_evidence = vc.evidence(
+            "Lis_net_tax",
+            "LisNetTax",
+            "outcome.net_tax",
+            (
+                "art. 30.2: cuota líquida ordinaria con el caso acreditado nulo de bonificaciones y "
+                f"deducciones sobre la cuota íntegra de {_eur(gross_cents)}; no es la cuota a ingresar"
+            ),
+            value_cents=net_cents,
+        )
+        net_determination = Determination(
+            "impuesto_sociedades.cuota_liquida",
+            states.State.DETERMINED,
+            net_cents,
+            evidence=(net_evidence,),
+        )
+        return PortResult(
+            state=states.State.DETERMINED,
+            amount_cents=net_cents,
+            # La cuota diferencial y los pagos a cuenta siguen sin *scope*: la líquida publicada no
+            # es la cuota a ingresar y el término lo dice con la pieza que falta.
+            blocked_by=("cuota_diferencial_is",),
+            evidence=evidence_with_gross + (net_evidence,),
+            determinations=determinations_with_gross + (net_determination,),
         )
 
 
@@ -930,6 +1137,98 @@ def _lis_tax_rate(facts: CompanyTaxFacts) -> Any:
     )
 
 
+def _gross_tax_inputs(facts: CompanyTaxFacts) -> dict[str, Any]:
+    """Las trece entradas del adaptador de la cuota íntegra, tal cual las declaran los hechos.
+
+    Las comparten `Lis_gross_tax` y `Lis_net_tax`: la cuota líquida del art. 30.2 encadena la íntegra
+    con el mismo contrato, así que la lista se escribe una sola vez y ningún puerto la reinterpreta.
+    """
+    days = facts.tax_period_days
+    if days is None:
+        raise PortIncoherent(
+            "el período impositivo necesita sus dos fechas acreditadas: sin cierre no hay días del "
+            "art. 27 LIS y no se supone un ejercicio natural"
+        )
+    base_module = vc.module("Lis_taxable_base", LIS_PACKAGE)
+    return {
+        "accounting_result": vc.money(
+            _required_money(facts.accounting_result_cents, "accounting_result_cents")
+        ),
+        "tax_adjustments": vc.array(
+            [
+                base_module.LisTaxAdjustment(adjustment_amount=vc.money(cents))
+                for _, cents in facts.adjustments
+            ]
+        ),
+        "adjustments_certification": vc.enum(
+            base_module.LisAdjustmentsCertification,
+            "AdjustmentsCertifiedComplete"
+            if _required_bool(facts.adjustments_certified_complete, "adjustments_certified_complete")
+            else "AdjustmentsCertifiedIncomplete",
+        ),
+        "prior_period_loss_offset": vc.money(
+            _required_money(facts.prior_period_loss_offset_cents, "prior_period_loss_offset_cents")
+        ),
+        "loss_offset_limit_certification": vc.enum(
+            base_module.LisLossOffsetLimitCertification,
+            "LossOffsetLimitCertified"
+            if _required_bool(facts.loss_offset_limit_certified, "loss_offset_limit_certified")
+            else "LossOffsetLimitNotCertified",
+        ),
+        "net_turnover_previous_period": vc.money(
+            _required_money(
+                facts.net_turnover_previous_period_cents, "net_turnover_previous_period_cents"
+            )
+        ),
+        "entity_meets_article_101": vc.boolean(
+            _required_bool(facts.entity_meets_article_101, "entity_meets_article_101")
+        ),
+        "entity_is_newly_created": vc.boolean(
+            _required_bool(facts.entity_is_newly_created, "entity_is_newly_created")
+        ),
+        "positive_base_period_ordinal_as_new_entity": vc.integer(
+            _required_money(
+                facts.positive_base_period_ordinal_as_new_entity,
+                "positive_base_period_ordinal_as_new_entity",
+            )
+        ),
+        "entity_is_asset_holding_entity": vc.boolean(
+            _required_bool(facts.entity_is_asset_holding, "entity_is_asset_holding")
+        ),
+        "tax_period_days": vc.integer(days),
+        "entity_applies_article_105": vc.boolean(
+            _required_bool(facts.entity_applies_article_105, "entity_applies_article_105")
+        ),
+    }
+
+
+def _lis_gross_tax(facts: CompanyTaxFacts) -> Any:
+    """Ejecuta `LisGrossTax` (art. 30.1) con el contrato del art. 10 y del art. 29."""
+    return vc.run("Lis_gross_tax", "LisGrossTax", LIS_PACKAGE, **_gross_tax_inputs(facts))
+
+
+def _lis_net_tax(facts: CompanyTaxFacts) -> Any:
+    """Ejecuta `LisNetTax` (art. 30.2) con el caso acreditado nulo y el hecho del art. 30 bis."""
+    module = vc.module("Lis_net_tax", LIS_PACKAGE)
+    return vc.run(
+        "Lis_net_tax",
+        "LisNetTax",
+        LIS_PACKAGE,
+        **_gross_tax_inputs(facts),
+        net_tax_adjustments_certification=vc.enum(
+            module.LisNetTaxAdjustmentsCertification,
+            "NetTaxAdjustmentsCertifiedNil"
+            if _required_bool(
+                facts.net_tax_adjustments_certified_nil, "net_tax_adjustments_certified_nil"
+            )
+            else "NetTaxAdjustmentsPresentOrNotCertified",
+        ),
+        entity_subject_to_article_30_bis=vc.boolean(
+            _required_bool(facts.entity_subject_to_article_30_bis, "entity_subject_to_article_30_bis")
+        ),
+    )
+
+
 # Nombres de los tramos: los del *scope* son una lista, y el nombre propio de cada determinación
 # dice en qué tramo está (`first_bracket_limit`, `second_bracket_rate`…).
 _SCALE_ORDINALS = (
@@ -1104,11 +1403,20 @@ IS07_CONTRACT: dict[str, object] = {
     "title": "Contrato del puerto del Impuesto sobre Sociedades (W4-IS-07)",
     "ticket": "W4-IS-07",
     "module": "src/lis/2026/lis_taxable_base.catala_en.md",
-    "scopes": ("LisTaxableBase", "LisDeferredPriceOperation", "LisAccountingImputation", "LisTaxRate"),
+    "scopes": (
+        "LisTaxableBase",
+        "LisDeferredPriceOperation",
+        "LisAccountingImputation",
+        "LisTaxRate",
+        "LisGrossTax",
+        "LisNetTax",
+    ),
     "status": (
-        "módulo fusionado en `main` y ejecutado por `CatalaCompanyTaxPort`: publica la base del "
-        "art. 10 y el régimen de tipos del art. 29 (W4-IS-06), con los hechos declarados uno a uno "
-        "(`None` es «no consta»); la cuota íntegra del art. 30.1 sigue sin *scope* propio"
+        "módulos fusionados en `main` y ejecutados por `CatalaCompanyTaxPort`: la base del art. 10 "
+        "(W4-IS-07), el régimen de tipos del art. 29 (W4-IS-06), la cuota íntegra del art. 30.1 "
+        "(W4-IS-30) y la cuota líquida ordinaria del art. 30.2 en el caso acreditado nulo "
+        "(`Lis_net_tax`), con los hechos declarados uno a uno (`None` es «no consta»); la cuota "
+        "diferencial y los pagos a cuenta siguen sin *scope*"
     ),
     "required_inputs": (
         "resultado contable del ejercicio y agregado de correcciones con su procedencia: sin ellos "
@@ -1124,6 +1432,12 @@ IS07_CONTRACT: dict[str, object] = {
         "cierre e inicio del período impositivo acreditados, no un número de días tecleado: "
         "`tax_period_days` los cuenta inclusive y el art. 27 LIS admite 366 días si el período "
         "contiene el 29 de febrero",
+        "art. 30.1, párrafo segundo: si la entidad aplica la reserva de nivelación del art. 105 "
+        "declarada por los hechos; `None` impide la cuota íntegra, porque la base de la cuota no "
+        "sería la del art. 10",
+        "art. 30.2 y art. 30 bis: acreditación declarada de que no procede ninguna bonificación ni "
+        "deducción sobre la cuota íntegra y de que la entidad no está obligada a la tributación "
+        "mínima; sin esos dos hechos la cuota líquida no se publica y la íntegra sí",
     ),
     "required_outputs": (
         "renta del período antes de compensar: la publica `LisTaxableBase` como "
@@ -1132,32 +1446,43 @@ IS07_CONTRACT: dict[str, object] = {
         "régimen de tipos del ejercicio, distinguido: cuando `single_tax_rate_applies` es cierto, el "
         "tipo único del art. 29.1 (`single_tax_rate`); cuando `scale_applies` es cierto, la escala "
         "real de `applicable_scale` tramo a tramo, y **no** el `single_tax_rate` testigo del 25 %",
-        "cuota íntegra del art. 30.1 y cuota diferencial del IS: ningún *scope* las publica todavía",
+        "cuota íntegra del art. 30.1: la publica `LisGrossTax` como "
+        "`impuesto_sociedades.cuota_integra`, con la base negativa, la base no determinada, el "
+        "art. 105 y el régimen de tipos indeterminado distinguidos por estado",
+        "cuota líquida ordinaria del art. 30.2: la publica `LisNetTax` como "
+        "`impuesto_sociedades.cuota_liquida` y es el importe del término, solo en el caso acreditado "
+        "nulo de bonificaciones y deducciones y con la entidad no sujeta al art. 30 bis",
+        "cuota diferencial, pagos a cuenta y retenciones del IS: ningún *scope* las publica todavía",
     ),
     "current_gap": (
-        "ningún *scope* de `src/lis/` multiplica la base por el tipo para publicar la cuota íntegra "
-        "del art. 30.1, y el puerto no hace esa multiplicación en Python: el término del IS se "
-        "publica `unavailable` con `cuota_integra_is` como hueco declarado y con la base y el régimen "
-        "de tipos determinados. Ese *scope* propio va en una PR aparte y no se reimplementa aquí"
+        "la cuota diferencial del IS y sus pagos a cuenta no tienen *scope* propio: la cuota líquida "
+        "ordinaria que publica `Lis_net_tax` no es la cuota a ingresar y el puerto no la presenta "
+        "como tal. Fuera del caso acreditado nulo, el resto del art. 30.2 (bonificaciones y "
+        "deducciones) y la tributación mínima del art. 30 bis siguen sin módulo, y la líquida se "
+        "declara ausente con su nombre en vez de aproximarse"
     ),
     "unlocked_by": (
-        "un *scope* propio que publique la cuota íntegra del art. 30.1 (y después la diferencial) a "
-        "partir de la base y el régimen de tipos, con su recongelado y su Oracle ciego; no se "
-        "cablea desde este puerto ni en Python"
+        "un *scope* de la cuota diferencial y de los pagos a cuenta (arts. 17, 40 y 41) y, para el "
+        "resto del art. 30.2, los módulos de bonificaciones y deducciones y el de la tributación "
+        "mínima; la líquida ordinaria no se sustituye por la íntegra ni al revés"
     ),
     "route_behaviour": (
-        "El término `impuesto_sociedades` se publica `unavailable` con `cuota_integra_is` en "
-        "`blocked_by` y **con** las magnitudes determinadas en `determinations`: `taxable_base` y, "
-        "según el régimen, `single_tax_rate` (tipo único) o la escala real "
-        "(`applicable_scale.first_bracket_limit`, `...first_bracket_rate`, `...second_bracket_rate`…), "
-        "cada una con su `sha256` y el estado de `docs/COVERAGE.md`. Cuando la escala aplica, el "
-        "`single_tax_rate` del *scope* es el 25 por ciento testigo y **no** se publica como tipo del "
-        "ejercicio. Si `missing_facts()` no está vacío, el término es `unavailable` nombrando los "
-        "hechos que faltan (y W4-IS-03, W4-IS-05, W4-IS-06 o W4-IS-11 en `blocked_by`) y no se "
-        "publica ninguna magnitud. El total de la ruta es `Absent`; el subtotal no incluye ninguna de "
-        "esas magnitudes. El adaptador de `engine/vertical_total_burden.py` no convierte el término "
-        "en `parametrico` ni sube su estado de cobertura: si el módulo está en `auditado`, la puerta "
-        "de ADR 010 §6 sigue cerrada."
+        "El término `impuesto_sociedades` es `determined` con la cuota líquida ordinaria cuando el "
+        "llamador acredita el caso nulo del art. 30.2 y la entidad no tributa al art. 30 bis, con "
+        "`cuota_diferencial_is` en `blocked_by` porque la líquida no es la cuota a ingresar. Cuando "
+        "la cuota íntegra está determinada y la líquida no (ajustes presentes o no acreditados, "
+        "art. 30 bis o falta `missing_net_tax_facts()`), el término es `unavailable` con "
+        "`cuota_liquida_is` y **con** las magnitudes determinadas en `determinations`: "
+        "`taxable_base`, el régimen de tipos y `cuota_integra`. Con base negativa la base se publica "
+        "con su importe negativo, la cuota no existe (art. 26) y `blocked_by` va vacío: no falta "
+        "ningún hecho, y ese estado no se confunde con la base sin determinar. Si "
+        "`missing_facts()` no está vacío, el término es `unavailable` nombrando los hechos que "
+        "faltan (y W4-IS-03, W4-IS-05, W4-IS-06, W4-IS-11 o el art. 105 en `blocked_by`) y no se "
+        "publica ninguna magnitud. Cada magnitud lleva su `sha256` y el estado de "
+        "`docs/COVERAGE.md`. El total de la ruta es `Absent`; el subtotal no incluye ninguna de esas "
+        "magnitudes. El adaptador de `engine/vertical_total_burden.py` no convierte el término en "
+        "`parametrico` ni sube su estado de cobertura: si el módulo está en `auditado`, la puerta de "
+        "ADR 010 §6 sigue cerrada."
     ),
 }
 

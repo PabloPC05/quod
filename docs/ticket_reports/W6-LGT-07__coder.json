@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "coder",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68.6",
+      "summary": "acts_chronologically_ordered comprueba el orden de la lista entera por pares consecutivos con List.sequence y List.nth_element: que el último sea un máximo no acredita el orden (la lista 2023, 2021, 2024 lo pasa sin estar ordenada). El módulo no reordena el expediente y, si la comprobación falla, no publica fecha (NoChronologicalOrder).",
+      "adr": "044"
+    },
+    {
+      "article": "66 con el 68",
+      "summary": "prescription_expiry_date Absent ya no significa plazo vivo: prescription_expiry_accredited publica que el vencimiento no consta y el estado es AwaitingExpiryAccreditation sin fecha, para no resucitar una deuda cuya extinción se desconoce.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "La clase agrupada CriminalReferralOrProsecutorComplaint se sustituye por CriminalReferralToCriminalJurisdiction (hito: resolución firme que pone fin al proceso judicial) y ProsecutorComplaintFiled (hito: notificación del Ministerio Fiscal devolviendo el expediente). Cada causa toma su fecha y solo la suya, así que una notificación del Fiscal de otro expediente no se convierte en el hito de una remisión del tanto de culpa.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "milestone_before_accredited_act bloquea el reinicio cuando el hito acreditado es anterior al acto que cierra la interrupción: un hito anterior no puede ser el día desde el que vuelve a contarse un plazo que empieza después de él (MilestoneBeforeAccreditedAct, sin fecha).",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafos primero a tercero",
+      "summary": "El dominio judicial y concursal queda delimitado y bloqueado: mientras el hito de su causa no conste el módulo no publica fecha y lo dice con el estado (cuatro Awaiting), de modo que un caso con litigio o insolvencia no recibe el tratamiento del art. 68.6 por parecerse.",
+      "adr": "044"
+    },
+    {
+      "article": "68 completo",
+      "summary": "Se conservan las decisiones del ADR 043: prescription_restart_date sigue siendo optional of date, las tres ramas del párrafo segundo del 68.7 (conclusión del concurso, convenio para deudas no sometidas y exigibilidad de la deuda sometida) siguen separadas y la extensión del 68.8 mantiene su excepción con label/exception.",
+      "adr": "043"
+    },
+    {
+      "article": "68.8 y 68.9",
+      "summary": "Sin cambios en esta pasada: la extensión a los demás obligados con su excepción mancomunada y la extensión a obligaciones conexas del derecho a) siguen como en el ADR 029.",
+      "adr": "029"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "El recurso ante la jurisdicción contencioso-administrativa tiene clase propia, ContentiousAdministrativeAppealFiled: interrumpe los cuatro derechos del art. 66 (68.1.b, 68.2.b, 68.3.b y 68.4.c dicen «recursos de cualquier clase») y difiere el reinicio al hito del párrafo primero. El párrafo tercero exceptúa solo el plazo para exigir el pago sin suspensión: con b) el diferimiento exige la suspensión acordada y con a), c) y d) rige siempre. ClaimOrAppealFiled sigue reiniciando al día siguiente. Cierra el hallazgo del auditor independiente y enmienda la premisa del ADR 029 §2.4.",
+      "adr": "044"
+    },
+    {
+      "article": "68.8 y 68.9",
+      "summary": "El alcance del efecto deja de deducirse de `interruption_occurred` (que solo cuenta actos acreditados) y pasa a deducirse de `interruption_accredited`: acto aplicable, lista ordenada, vencimiento del plazo acreditado y último acto no posterior a él. Las dos salidas publican `LgtInterruptionExtension` (`Extends`, `DoesNotExtend`, `IndeterminateNotAccredited`) y la excepción del 68.8 responde `DoesNotExtend`. El supuesto del 68.9 se decide antes que la acreditación: si el derecho computado no es la letra a) o no hay tributación distinta, la respuesta es un no determinado. Recongelado acotado del ADR 054.",
+      "adr": "054"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.7, párrafo segundo",
+      "summary": "La guarda de hito anterior al acto se aplica a las cuatro causas judiciales y a la concursal, pero la prueba solo ejercita la resolución firme: no hay escenario con conclusión de concurso, aprobación de convenio o exigibilidad anteriores a la declaración de concurso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.6",
+      "summary": "El contrato exige que la lista llegue en el orden en que los actos constan: un expediente que la entregue desordenada no recibe fecha. Es la lectura de la revisión (no inventar orden), pero traslada al llamador la carga de ordenar y no hay campo para declarar que el expediente carece de orden por una causa legítima.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.8, párrafo segundo",
+      "summary": "Que la interrupción solo afecte a la deuda a la que se refiera cuando hay varias liquidadas de un mismo obligado no se modela: la interfaz no recibe la lista de deudas.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret lgt_2026 (910/910)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

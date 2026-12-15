@@ -37,6 +37,11 @@
       "article": "66 y 68",
       "adr": "018",
       "summary": "La fecha final de prescripción no se compone en este ticket: el fragmento publica el reinicio y el plazo por separado y la composición se hace en el cierre de la oleada con la ventana del ADR 003 §2.1 (ADR 018 §14)."
+    },
+    {
+      "article": "art. 68",
+      "summary": "Recongelado por el ADR 043 §1 y §2: prescription_restart_date a optional, restart_state, acts_chronologically_ordered, prescription_expiry_date y las fechas del convenio y del Ministerio Fiscal; se retira initial_prescription_start_date. Huella cc7cac19018c90287e6c27fad834e24b15133d523890878c01c323220ddf36e7.",
+      "adr": "043"
     }
   ],
   "open_doubts": [
