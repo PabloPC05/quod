@@ -67,68 +67,64 @@
       "article": "15.j)",
       "summary": "La letra j) está derogada por el Real Decreto-ley 4/2021 y por la Ley 5/2022, de modo que la enumeración congelada no tiene constructor para ella y ningún gasto puede entrar con esa clase.",
       "adr": null
+    },
+    {
+      "article": "15.e), párrafo cuarto",
+      "summary": "La excepción del párrafo cuarto no la activa la condición de administrador sino el hecho de que la retribución retribuya funciones de alta dirección o derive de un contrato laboral; ese hecho lo califica el llamador (`is_high_management_director_remuneration`, ADR 020 §7). Dos casos nuevos fijan las dos orillas: sin la función, la retribución sigue en la letra e) y es no deducible; con la función, el art. 15 no la excluye. «Deducible» aquí significa «no excluido por el art. 15» (decisión 11): la deducibilidad en la base exige además el art. 11.3.1.º (`W4-IS-07`) y la calificación de la LSC (`W4-LSC-05` y `W4-LSC-06`), que no se aseveran.",
+      "adr": "020"
     }
   ],
   "open_doubts": [
     {
+      "article": "15.l), reversión de la disminución de valor",
+      "summary": "La reversión de una disminución de valor razonable (importe negativo de `FairValueDecreases`) no es una disminución y la gobierna el art. 11.5 («No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles»), que no está entre los artículos congelados de `W4-IS-03`. El reparto entre la parte deducida en origen y la no deducida no está cerrado y puede cambiar un resultado: la fórmula de la letra l) aplicada al importe de la reversión devuelve la reversión entera como deducible y minoraría la base. El contrato está bloqueado en `W4-IS-11`, sin congelar (ADR 039 §1 y §3). Este ticket no ejercita el supuesto ni asevera su reparto; la evidencia histórica del Oracle sobre él se conserva en su fichero.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "15.e), párrafo tercero",
+      "summary": "Con cifra de negocios negativa el texto no dice qué es el «límite del 1 por ciento». El módulo acota el techo en $0 (lectura A: 500,00 de atención con -50.000,00 de INCN dan 0,00 / 500,00); arrastrar el techo con su signo daría un deducible negativo mayor en magnitud que el gasto y dejar el límite sin efecto son las otras dos lecturas. No hay fuente —ni el art. 15.e), ni el art. 101, ni el Manual Práctico fijado—, la severidad es alta porque la elección cambia el resultado y ADR 039 §2 deja el caso bloqueado hasta que haya arbitraje o fuente.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
       "article": "15.i), párrafo primero",
-      "summary": "La letra limita la deducción de los gastos de extinción «aun cuando se satisfagan en varios períodos impositivos», es decir, el umbral es único por perceptor y extinción. El módulo aplica el límite a los importes del período que entrega el llamador, porque la estructura congelada no lleva el año de cada pago; si un mismo despido se paga en dos ejercicios, el llamador debe entregar la suma acumulada para que el umbral no se aplique dos veces.",
+      "summary": "La letra limita la deducción de los gastos de extinción «aun cuando se satisfagan en varios períodos impositivos», es decir, el umbral es único por perceptor y extinción. El módulo aplica el límite a cada lista de importes del período; si el llamador entrega dos pagos del mismo perceptor en períodos distintos, cada uno recibe el umbral.",
       "severity": "media",
       "needs_adr": false
     },
     {
       "article": "15.i), ordinal 2.º",
-      "summary": "La spec congelada declara una sola cuantía obligatoria del Estatuto (mandatory_employment_statute_amount) para todos los perceptores. Si en el mismo período dos perceptores tienen cuantías obligatorias distintas (antigüedades o causas de extinción distintas), el llamador no puede expresarlo; habría que pasar la cuantía por perceptor.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "15.i)",
-      "summary": "El `clerk typecheck` global de esta rama a solas tiene un único ERROR y no es del módulo: `src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:480` sigue escribiendo `-- expense_class: SeverancePayments`, constructor que ADR 028 §7.1 retira, y su actualización es del retry del Oracle (ADR 028 §7.7), que este rol no puede tocar. En un worktree temporal de esta rama sin ese fichero, `clerk typecheck` del proyecto entero está en verde (115 s); la fusión de las dos ramas deja el typecheck en verde y lo verifica `cross_check_wave2.py`.",
+      "summary": "La spec congelada declara una sola cuantía obligatoria del Estatuto (`mandatory_employment_statute_amount`) para todos los perceptores. Si en el mismo período dos perceptores tienen cuantías obligatorias distintas, el módulo aplica la misma a los dos.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en un worktree temporal de esta rama (mktemp -d) sin src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md, el fichero del Oracle que ADR 028 §7.7 relanza: 0 ERROR y «Typechecking successful!» sobre el proyecto entero, con el módulo y los tests del Coder dentro",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml lis_2026'",
       "status": "ok",
-      "duration_seconds": 115.0
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en la rama tal cual: 1 solo ERROR, el esperado del reparto de ADR 028 §7.1 en el fichero del Oracle (src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:480, «The name of this constructor has not been defined before» sobre -- expense_class: SeverancePayments), que este rol no puede tocar y cuyo retry lo retira; el módulo y los tests del Coder tipan sin error",
-      "status": "skipped",
-      "duration_seconds": 103.0
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md' (ALL TESTS PASSED, 33/33 interpretados)",
-      "status": "ok",
-      "duration_seconds": 2.0
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md",
       "status": "ok",
-      "duration_seconds": 6.49
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 6.82
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 0.97
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 0.97
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

@@ -572,6 +572,16 @@ scope Test_W4IS03_Coder_Financiacion_Intragrupo_Sin_Motivos:
 
 ## 5. Art. 15.l) — la disminución deducible hasta el incremento previo
 
+Los casos de esta sección ejercitan **solo disminuciones positivas**. La **reversión** de una
+disminución de valor razonable —el mismo hecho con importe negativo— no es una disminución: la
+gobierna el art. 11.5 («No se integrará en la base imponible la reversión de gastos que no hayan sido
+fiscalmente deducibles»), que no está entre los artículos congelados de `W4-IS-03` y cuyo contrato
+está **bloqueado en `W4-IS-11`** (`docs/ADR/039-propuesta-techo-y-reversion.md` §1 y §3). Este fichero
+no entrega ningún importe negativo de `FairValueDecreases` ni asevera su reparto, y la duda queda
+registrada en el cierre del ticket con la severidad que fija el ADR 039 §1 (puede cambiar un
+resultado). La evidencia histórica del Oracle sobre ese supuesto se conserva tal cual en su fichero:
+no la retoca el Coder.
+
 ```catala
 #[test]
 declaration scope Test_W4IS03_Coder_Disminucion_Con_Incremento_Igual:
@@ -901,4 +911,73 @@ scope Test_W4IS03_Coder_Indemnizacion_Negativa:
   definition result.mandatory_employment_statute_amount equals $0.00
   assertion result.deductible_severance_payments = $0.00
   assertion result.non_deductible_severance_payments = -$1,234.56
+```
+
+## 8. Art. 15.e), párrafo cuarto — el estado válido de la excepción del administrador
+
+El párrafo cuarto exceptúa de la letra e) «las retribuciones a los administradores por el desempeño
+de funciones de alta dirección, u otras funciones derivadas de un contrato de carácter laboral con la
+entidad». La excepción no la activa la condición de administrador: la activa el hecho de que la
+retribución retribuya funciones de alta dirección o derive de un contrato laboral, y ese hecho lo
+califica el llamador (`is_high_management_director_remuneration`, ADR 020 §7). Los dos casos de esta
+sección fijan las dos orillas del estado válido.
+
+**Lo que estos casos no dicen.** «Deducible» en este `scope` significa «no excluido por el art. 15»
+(decisión 11 del módulo), no «gasto deducible en la base imponible». Que la retribución del
+administrador sea además deducible exige los requisitos generales —la inscripción contable del
+art. 11.3.1.º, que el Planner asigna a `LisAccountingImputation` (`W4-IS-07`), y la calificación
+estatutaria y el límite de la LSC, que publican `W4-LSC-05` y `W4-LSC-06`— y la correlación con los
+ingresos cuando el llamador no la aporte como hecho. Nada de eso se asevera aquí.
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Delimitacion_Remuneracion_Sin_Funcion_De_Alta_Direccion:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Delimitacion_Remuneracion_Sin_Funcion_De_Alta_Direccion:
+  # Orilla de no deducibilidad del art. 15: una retribución de 60.000,00 que no retribuye funciones
+  # de alta dirección ni deriva de un contrato laboral (el hecho llega a false) sigue dentro de la
+  # letra e) como donativo o liberalidad. Ser administrador no la saca de la letra por sí solo.
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: $60,000.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $0.00
+  assertion result.non_deductible_expenses = $60,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Delimitacion_Remuneracion_Alta_Direccion_Estado_Valido:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Delimitacion_Remuneracion_Alta_Direccion_Estado_Valido:
+  # Orilla opuesta: 80.000,00 que sí retribuyen funciones de alta dirección (el hecho llega a true)
+  # quedan fuera de la letra e) y el art. 15 no las excluye; el `scope` publica 80.000,00 como no
+  # excluidas. No se asevera que sean deducibles en la base imponible: eso depende del art. 11.3.1.º
+  # (W4-IS-07) y de la calificación de la LSC (W4-LSC-05 y W4-LSC-06), que este módulo no calcula.
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: $80,000.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: true
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $80,000.00
+  assertion result.non_deductible_expenses = $0.00
 ```
