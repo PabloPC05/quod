@@ -38,10 +38,10 @@ Catala 1.3.2 del entorno. GitHub Actions sigue bloqueado por facturación: **no 
 | `clerk test --backend ocaml` · los 6 ficheros | 103/103 | 0 |
 | `clerk test --backend python` · los 6 ficheros | 103/103 | 0 |
 | `clerk test --backend c` · los 6 ficheros | 103/103 | 0 |
-| `python3 scripts/check_repo.py` | OK, 50 avisos (ninguno nuevo salvo la condición negativa del art. 3.2, razonada) | 0 |
-| `python3 scripts/check_contracts.py` | OK (105 `mismatch` y 709 `pending` ya registrados) | 0 |
-| `python3 scripts/check_boundaries.py` | 238/244 con tres fronteras, 302/302 con clases de entrada | 0 |
-| `python3 scripts/collect_reports.py --strict` | 793 informes, 2338 dudas (alta 0), 0 errores | 0 |
+| `python3 scripts/check_repo.py` | OK, 59 avisos (9 más que la base de la rama, todos de la fusión de `origin/main`; el de la condición negativa del art. 3.2 ya estaba razonado) | 0 |
+| `python3 scripts/check_contracts.py` | OK (105 `mismatch` y 733 `pending` ya registrados) | 0 |
+| `python3 scripts/check_boundaries.py` | 238/244 con tres fronteras, 303/303 con clases de entrada | 0 |
+| `python3 scripts/collect_reports.py --strict` | 797 informes, 2358 dudas (alta 0), 0 errores | 0 |
 | `check_legal_text.py` · `Isd_donation_taxpayer` | 18 párrafos, 9 idénticos, 1 aviso (la condición negativa del art. 3.2) | 0 |
 | `check_legal_text.py` · `Galicia_isd_donation_reduction_rules` | 31 párrafos, 22 idénticos, 0 avisos | 0 |
 | `check_legal_text.py` · `Galicia_isd_ordinary_liquidation` | 20 párrafos, 0 idénticos, 0 avisos (no transcribe preceptos) | 0 |
