@@ -22,10 +22,13 @@ ordena y no emite ninguna `Recommendation`.
 
 Tres reglas que el código hace mecánicas:
 
-1. **Una base no es una cuota.** El IS publica `taxable_base` y el régimen de tipos determinado y el
-   término `impuesto_sociedades` sigue `unavailable` porque la cuota íntegra del art. 30.1 no tiene
-   todavía un *scope* propio: va en una PR aparte y aquí no se multiplica en Python. El total es
-   `None`; el subtotal suma solo lo determinado y se llama subtotal.
+1. **Una base no es una cuota, y una cuota líquida no es la cuota a ingresar.** El IS publica
+   `taxable_base`, el régimen de tipos, la cuota íntegra del art. 30.1 (`cuota_integra`) y la líquida
+   ordinaria del art. 30.2 (`cuota_liquida`) cuando el hecho sintético acredita el caso nulo de
+   bonificaciones y deducciones. Las tres magnitudes llevan nombre propio y ninguna se suma como
+   carga: la diferencial, los pagos a cuenta y las retenciones no están publicados. El total es
+   `None` aunque todos los términos estén determinados —el perímetro no está cerrado—; el subtotal
+   suma solo lo determinado y se llama subtotal.
 2. **Una ausencia no es un cero.** El ISD de A es `not_applicable` (no hay acto gratuito), no `$0`;
    el de B es la cuota que devuelve el adaptador, con el sujeto pasivo del art. 5.b) como hecho y
    `W5-ISD-02` todavía `pendiente`.
@@ -34,14 +37,16 @@ Tres reglas que el código hace mecánicas:
    `MODULE_SHA256` registra para que la prueba lo verifique contra el fichero real.
 
 Los hechos que el smoke pasa van **explícitos uno a uno** (certificación del agregado, ausencia
-declarada de reversión, límite del art. 26.1 acreditado, cierres del período, parentesco del art.
-20.2, patrimonio preexistente, competencia gallega): declararlos no es presumirlos, y un campo en
-`None` —«no consta»— haría que el puerto no ejecutara la cadena.
+declarada de reversión, límite del art. 26.1 acreditado, cierres del período, no aplicación del
+art. 105, caso nulo del art. 30.2, no sujeción al art. 30 bis, parentesco del art. 20.2, patrimonio
+preexistente, competencia gallega): declararlos no es presumirlos, y un campo en `None` —«no
+consta»— haría que el puerto no ejecutara la cadena.
 
-El perímetro es **deliberadamente parcial** (`OUTSIDE_PERIMETER`): no mide la cuota íntegra del IS, ni
-la cuota líquida, ni la cuota marginal de Seguridad Social, ni el IVA, ni al donante como
-contribuyente. Por eso el total de cada alternativa es siempre `Absent` y el subtotal nunca se
-presenta como carga completa.
+El perímetro es **deliberadamente parcial** (`OUTSIDE_PERIMETER`): no mide la cuota diferencial del
+IS ni sus pagos a cuenta, ni las bonificaciones y deducciones del art. 30.2, ni la cuota líquida
+mínima del art. 30 bis, ni la cuota marginal de Seguridad Social, ni el IVA, ni al donante como
+contribuyente. Por eso el total de cada alternativa es siempre `Absent` —también cuando todos los
+términos presentes están determinados— y el subtotal nunca se presenta como carga completa.
 
 Nada de esto es una declaración ante la AEAT: el perfil es sintético, ninguna cifra es de un cliente
 y ningún módulo de la ruta está en `validado_aeat`.
@@ -78,6 +83,8 @@ RUN_COMMAND = "LD_LIBRARY_PATH= nix develop --command python3 engine/vertical_jo
 MODULE_SHA256: dict[str, str] = {
     "Lis_taxable_base": "fc358a99464bc72c5d4c4f16e58d49ea99e5dc241ff8bd18c60ba9831141a774",
     "Lis_tax_rate": "557d75c876354f969cd64edbd45e81d26eec51544c626457f0e377641f5e77ad",
+    "Lis_gross_tax": "2bea872f634c741e67512c1f9901e4539aa48f7412fa18eaf57f3daacd184fcf",
+    "Lis_net_tax": "d7a5059f24710ab64cb5cc3d262408f59db4aaf04e369266988965d7daca5d7e",
     "Galicia_isd_ordinary_liquidation": "1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1",
 }
 
@@ -94,13 +101,15 @@ SMOKE_PERIMETER: dict[str, tuple[str, ...]] = {
 # `Absent` (el subtotal se llama subtotal y no se compara entre alternativas).
 OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
     (
-        "cuota íntegra del IS (art. 30.1)",
-        "no tiene todavía un *scope* propio: la base y el régimen de tipos están determinados y la "
-        "cuota no; su *scope* va en una PR aparte y aquí no se multiplica en Python",
+        "cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2",
+        "la ruta solo publica la líquida ordinaria cuando el hecho acredita que no procede ninguna "
+        "bonificación ni deducción y que la entidad no tributa al art. 30 bis; el resto del "
+        "art. 30.2 no está modelado",
     ),
     (
-        "cuota líquida y cuota diferencial del IS",
-        "fuera de la base del art. 10 y del régimen del art. 29: el smoke no las calcula",
+        "cuota diferencial del IS, pagos a cuenta y retenciones",
+        "arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es "
+        "la cuota a ingresar y no se suma como si lo fuera",
     ),
     (
         "cuota marginal de Seguridad Social (RETA y Régimen General)",
@@ -127,6 +136,11 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
     ),
 )
 
+# El total de una alternativa se publica solo con el perímetro cerrado. Hoy no lo está
+# (`OUTSIDE_PERIMETER`), así que `total_cents()` es `None` **aunque** todos los términos presentes
+# estén determinados: una suma de las piezas que sí están es un subtotal, no una carga total.
+PERIMETER_COMPLETE = False
+
 EXERCISE = 2026
 SALARY_CENTS = 4_000_000
 # Coste real de la Seguridad Social del hecho sintético: la sociedad lo paga **además** del salario
@@ -147,12 +161,14 @@ TAX_PERIOD_END = date(EXERCISE, 12, 31)
 
 LIMITS: tuple[str, ...] = (
     "ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual",
-    "la cuota íntegra del IS (art. 30.1) no se calcula: no tiene todavía un *scope* propio, su "
-    "*scope* va en una PR aparte y aquí no se multiplica en Python (`cuota_integra_is` queda como "
-    "hueco declarado); la cuota líquida y la diferencial tampoco se publican",
-    "el perímetro es **deliberadamente parcial**: faltan la cuota marginal de Seguridad Social, el "
-    "IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada "
-    "alternativa es `Absent` y el subtotal no es la carga completa",
+    "la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el "
+    "caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la "
+    "cuota líquida mínima del art. 30 bis, la cuota diferencial y los pagos a cuenta no están "
+    "modelados, así que la líquida publicada no es la cuota a ingresar",
+    "el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a "
+    "cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y "
+    "la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los "
+    "términos presentes estén determinados, y el subtotal no es la carga completa",
     "la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; "
     "`W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente",
     "la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`",
@@ -194,15 +210,27 @@ class AlternativeRun:
         return sum(term.amount_cents or 0 for term in self.terms if term.state is states.State.DETERMINED)
 
     def total_blockers(self) -> tuple[str, ...]:
-        """Términos que impiden publicar un total: los que no tienen cifra ni son una ausencia."""
-        return tuple(
+        """Lo que impide publicar un total: términos sin cifra y el perímetro sin cerrar.
+
+        Un término `not_applicable` no bloquea nada —es una ausencia afirmada, no un hueco—, pero el
+        perímetro parcial sí: mientras `OUTSIDE_PERIMETER` tenga piezas, la suma de los términos
+        presentes es un subtotal y el total no se publica.
+        """
+        out = [
             f"{term.tax} de {term.actor} en {term.exercise}: {term.state.value}"
             for term in self.terms
             if term.state in (states.State.UNAVAILABLE, states.State.CONDITIONAL)
-        )
+        ]
+        if not PERIMETER_COMPLETE:
+            out.append(
+                "el perímetro es parcial: faltan "
+                + ", ".join(item for item, _ in OUTSIDE_PERIMETER)
+                + "; el subtotal no es la carga total"
+            )
+        return tuple(out)
 
     def total_cents(self) -> int | None:
-        """Total de la alternativa, o `None` si algún término del perímetro no está determinado."""
+        """Total de la alternativa, o `None` si el perímetro no está cerrado o falta un término."""
         if self.total_blockers():
             return None
         return self.subtotal_cents()
@@ -352,9 +380,10 @@ def _company_facts(accounting_result_cents: int) -> ports.CompanyTaxFacts:
     """Hechos del IS de la sociedad, **todos explícitos**.
 
     Que estén explícitos no es presumirlos: la certificación del agregado, la ausencia de reversión
-    de los arts. 11.5 y 11.6, la acreditación del límite del art. 26.1 y los dos cierres del período
-    los declara el hecho sintético. Un campo en `None` sería «no consta» y el puerto no ejecutaría la
-    cadena, que es justo lo que este smoke quiere ejercitar.
+    de los arts. 11.5 y 11.6, la acreditación del límite del art. 26.1, los dos cierres del período,
+    la no aplicación del art. 105 y el caso nulo del art. 30.2 los declara el hecho sintético. Un
+    campo en `None` sería «no consta» y el puerto no ejecutaría la cadena hasta la cuota íntegra (o
+    no publicaría la líquida), que es justo lo que este smoke quiere ejercitar.
     """
     return ports.CompanyTaxFacts(
         accounting_result_cents=accounting_result_cents,
@@ -370,6 +399,13 @@ def _company_facts(accounting_result_cents: int) -> ports.CompanyTaxFacts:
         entity_is_asset_holding=False,
         tax_period_start_date=TAX_PERIOD_START,
         tax_period_end_date=TAX_PERIOD_END,
+        # Art. 30.1, párrafo segundo: la sociedad del hecho no aplica la reserva de nivelación.
+        entity_applies_article_105=False,
+        # Art. 30.2: el hecho sintético acredita que sobre la cuota íntegra no procede ninguna
+        # bonificación ni deducción, y que la entidad no tributa al art. 30 bis. La liquida del
+        # art. 30.2 se publica por esta acreditación, no porque el puerto la presuma.
+        net_tax_adjustments_certified_nil=True,
+        entity_subject_to_article_30_bis=False,
     )
 
 
@@ -559,7 +595,8 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
             "impuesto_sociedades",
             alternative.case.company.id,
             alternative.case.exercise,
-            "Impuesto sobre Sociedades del ejercicio (base y régimen de tipos; cuota sin cifra)",
+            "Impuesto sobre Sociedades del ejercicio (base, régimen de tipos, cuota íntegra y cuota "
+            "líquida ordinaria; no es la cuota a ingresar)",
         )
     )
     determinations.extend(company_result.determinations)
@@ -685,8 +722,9 @@ def build() -> JointSmoke:
     notes = (
         "las dos alternativas son comparables, no equivalentes: se ejecuta el mismo perímetro y se "
         "publica el Δ por actor, ejercicio e impuesto",
-        "el total de cada alternativa es `Absent` porque la cuota del IS no está publicada; el "
-        "subtotal solo suma lo determinado",
+        "el total de cada alternativa es `Absent` porque el perímetro no está cerrado (cuota "
+        "diferencial y pagos a cuenta del IS, cuota marginal de Seguridad Social, IVA y cuota líquida "
+        "del ISD); el subtotal solo suma lo determinado",
     )
     return JointSmoke(
         alternatives=(baseline_run, candidate_run),
@@ -786,8 +824,9 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         "```",
         "",
         "Módulos que la ejecución toca: `Lis_taxable_base` (`LisTaxableBase`), `Lis_tax_rate`",
-        "(`LisTaxRate`) y `Galicia_isd_ordinary_liquidation` (`GaliciaIsdOrdinaryLiquidation`), que a",
-        "su vez encadena los *scope* del ISD estatal y gallego ya fusionados.",
+        "(`LisTaxRate`), `Lis_gross_tax` (`LisGrossTax`) y `Lis_net_tax` (`LisNetTax`) en el IS, y",
+        "`Galicia_isd_ordinary_liquidation` (`GaliciaIsdOrdinaryLiquidation`), que a su vez encadena",
+        "los *scope* del ISD estatal y gallego ya fusionados.",
         "",
         "## 2. Dos hechos distintos, no dos opciones del mismo hecho",
         "",
@@ -856,9 +895,11 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
             )
     lines += [
         "",
-        "La base imponible del IS está determinada; la cuota íntegra del art. 30.1 no, porque todavía",
-        "no tiene un `scope` propio (va en una PR aparte) y aquí no se multiplica en Python. Sumar",
-        "estas magnitudes a una carga sería contar una base como si fuera un impuesto. Las tasas de la",
+        "La base imponible, la cuota íntegra del art. 30.1 y la cuota líquida ordinaria del art. 30.2",
+        "están determinadas en las dos alternativas, porque el hecho sintético acredita el caso nulo de",
+        "bonificaciones y deducciones. Sumar estas magnitudes a una carga sería contar una base como si",
+        "fuera un impuesto, y contar la líquida ordinaria como la cuota a ingresar: la diferencial y los",
+        "pagos a cuenta no están publicados. Las tasas de la",
         "tabla (`*.single_tax_rate`, `*.applicable_scale.*_rate` y `*.multiplier_coefficient`) son",
         "fracciones: no tienen Δ en céntimos y por eso no aparecen en la comparación de magnitudes.",
         f"Con una cifra de negocios de {_eur(NET_TURNOVER_CENTS)} la escala del art. 29.1 no entra",
@@ -879,10 +920,11 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         )
     lines += [
         "",
-        "El **total** es `Absent` (`None`) mientras quede un término sin cifra: un hueco no es un",
-        "cero. El **subtotal** suma solo lo determinado, se llama subtotal y **no es comparable entre",
-        "alternativas**: cada una determina un impuesto distinto (el IRPF en A, el ISD en B) y la",
-        "cuota íntegra del IS falta en las dos.",
+        "El **total** es `Absent` (`None`) mientras el perímetro no esté cerrado o quede un término",
+        "sin cifra: un hueco no es un cero y una suma de lo presente no es la carga total. El",
+        "**subtotal** suma solo lo determinado, se llama subtotal y **no es comparable",
+        "entre alternativas**: cada una determina un impuesto distinto (el IRPF en A, el ISD en B) y",
+        "la cuota diferencial del IS falta en las dos.",
         "",
         "## 6. Perímetro: parcial a propósito",
         "",
