@@ -205,20 +205,20 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W2-IB-01 | `BalearicIslands_scale` | `src/ccaa/2026/illes_balears/balearicislands_scale.catala_en.md` | `pendiente` |
-| W2-IB-02 | `BalearicIslands_minimum` | `src/ccaa/2026/illes_balears/balearicislands_minimum.catala_en.md` | `pendiente` |
+| W2-IB-01 | `BalearicIslands_scale` | `src/ccaa/2026/illes_balears/balearicislands_scale.catala_en.md` | `auditado` |
+| W2-IB-02 | `BalearicIslands_minimum` | `src/ccaa/2026/illes_balears/balearicislands_minimum.catala_en.md` | `auditado` |
 | W2-IB-03 | `BalearicIslands_home_sustainability_and_mortgage_deductions` | `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md` | `pendiente` |
-| W2-IB-04 | `BalearicIslands_rent_deductions` | `src/ccaa/2026/illes_balears/balearicislands_rent_deductions.catala_en.md` | `pendiente` |
-| W2-IB-05 | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` | `auditado` |
+| W2-IB-04 | `BalearicIslands_rent_deductions` | `src/ccaa/2026/illes_balears/balearicislands_rent_deductions.catala_en.md` | `auditado` |
+| W2-IB-05 | `BalearicIslands_landlord_and_occupied_home_deductions` | `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md` | `pendiente` |
 | W2-IB-06 | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` | `pendiente` |
 | W2-IB-07 | `BalearicIslands_education_deductions` | `src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md` | `pendiente` |
 | W2-IB-08 | `BalearicIslands_cultural_and_research_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md` | `pendiente` |
 | W2-IB-09 | `BalearicIslands_language_and_third_sector_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md` | `pendiente` |
 | W2-IB-10 | `BalearicIslands_disability_and_ela_deductions` | `src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md` | `pendiente` |
-| W2-IB-11 | `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` | `auditado` |
+| W2-IB-11 | `BalearicIslands_care_deductions` | `src/ccaa/2026/illes_balears/balearicislands_care_deductions.catala_en.md` | `pendiente` |
 | W2-IB-12 | `BalearicIslands_birth_and_adoption_deductions` | `src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md` | `pendiente` |
 | W2-IB-13 | `BalearicIslands_company_investment_deduction` | `src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md` | `pendiente` |
-| W2-IB-14 | `BalearicIslands_selfemployment_and_hard_to_fill_deductions` | `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md` | `pendiente` |
+| W2-IB-14 | `BalearicIslands_selfemployment_and_hard_to_fill_deductions` | `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md` | `auditado` |
 | W2-IB-15 | `BalearicIslands_tax_liability` | `src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md` | `auditado` |
 
 ## Oleada 2 — asturias (esqueletos con la spec congelada del Planner)
@@ -355,15 +355,15 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W2-LR-01 | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` | `pendiente` |
-| W2-LR-02 | `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` | `pendiente` |
-| W2-LR-03 | `LaRioja_deduction_limits` | `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md` | `pendiente` |
+| W2-LR-02 | `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` | `auditado` |
+| W2-LR-03 | `LaRioja_deduction_limits` | `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md` | `auditado` |
 | W2-LR-04 | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` | `pendiente` |
 | W2-LR-05 | `LaRioja_small_municipality_home_deduction` | `src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md` | `auditado` |
 | W2-LR-06 | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` | `pendiente` |
-| W2-LR-07 | `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` | `pendiente` |
+| W2-LR-07 | `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` | `auditado` |
 | W2-LR-08 | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` | `auditado` |
 | W2-LR-09 | `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` | `pendiente` |
-| W2-LR-10 | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | `pendiente` |
+| W2-LR-10 | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | `auditado` |
 | W2-LR-11 | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` | `pendiente` |
 | W2-LR-12 | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` | `pendiente` |
 | W2-LR-13 | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` | `pendiente` |
@@ -391,68 +391,76 @@ validado, y el lanzamiento sigue parado hasta la revisión personal del diff.
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
-| W4-IS-02 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | `pendiente` |
+| W4-IS-02 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | `auditado` |
 | W4-IS-03 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | `pendiente` |
 | W4-IS-04 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | `pendiente` |
 | W4-IS-05 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | `pendiente` |
-| W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `pendiente` |
+| W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `auditado` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |
 | W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
 | W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
 | W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
 
-## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones (spec congelada, sin módulo)
+## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 
-Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024) y las decisiones de modelado en `docs/ADR/012-dudas-planner-isd-donaciones.md` y `docs/ADR/024-dudas-oracle-isd-donaciones.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024) y las decisiones de modelado en `docs/ADR/012-dudas-planner-isd-donaciones.md` y `docs/ADR/024-dudas-oracle-isd-donaciones.md`. Los once ficheros existen en `src/` y están cableados en los targets `isd_2026` y `ccaa_2026` de `clerk.toml`. La evidencia ejecutada de cada fila y el motivo de lo que sigue `pendiente` están en `docs/AUDIT_W5_ISD_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W5-ISD-01 | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` | `pendiente` |
+| W5-ISD-01 | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` | `auditado` |
 | W5-ISD-02 | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | `pendiente` |
-| W5-ISD-03 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | `pendiente` |
+| W5-ISD-03 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | `auditado` |
 | W5-ISD-04 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | `auditado` |
-| W5-ISD-05 | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | `pendiente` |
+| W5-ISD-05 | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | `auditado` |
 | W5-ISD-GA-01 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | `pendiente` |
 | W5-ISD-GA-02 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-03 | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-04 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | `pendiente` |
-| W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `pendiente` |
-| W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `pendiente` |
+| W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `auditado` |
+| W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `auditado` |
 
-## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (spec congelada, sin módulo)
+## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
 Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
-`catala-metadata` `65d9b2b41fc2f7dfc38a3b61f8b7c33acdbbf5405b5c01c9d0fe6e170966200b`) y las decisiones
-de modelado, con la tabla «artículo LSC → norma fiscal con la que se encadena», en
-`docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos calculables con efecto directo en la
-carga fiscal (ADR 013 §3). Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el
-Integrador al cablear la tanda.
+`catala-metadata` `46615805a2c091e495c550d80fc0f0f375262e706d1021a0c4236b3e1482545e`, recongelada el
+2026-12-13 por el ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
+con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos
+calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
+`src/` y están registrados en el target `lsc_2026` de `clerk.toml`.
+
+Cinco pasan a `auditado` con la auditoría del 2026-12-15 (`docs/AUDIT_W4-LSC_2026-12-15.md`): texto
+literal verificado contra `sources/`, lógica derivada del precepto, y los 548 casos de
+`src/lsc/tests/` en verde en los backends `ocaml`, `python` y `c`. Los otros tres siguen en
+`pendiente` con el defecto localizado y documentado en el mismo informe (§3): W4-LSC-05 por dos citas
+que no son el BOE y un `input` sin consecuencia, W4-LSC-06 por una doble detracción de la reserva
+legal en el art. 218.3 y W4-LSC-08 porque el test del Oracle llama «mínimo legal» a los tres mil
+euros. **Ninguno es `validado_aeat`.**
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-LSC-01 | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | `pendiente` |
+| W4-LSC-01 | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | `auditado` |
 | W4-LSC-02 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | `pendiente` |
-| W4-LSC-03 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | `pendiente` |
-| W4-LSC-04 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | `pendiente` |
+| W4-LSC-03 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | `auditado` |
+| W4-LSC-04 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | `auditado` |
 | W4-LSC-05 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
-| W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `pendiente` |
+| W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
 | W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
 
-## Oleada 4C — IVA, núcleo (spec congelada, sin módulo)
+## Oleada 4C — IVA, núcleo
 
-Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVA-01, 02, 04, 06, 07 y 09) y ocho siguen esqueleto con la `catala-metadata` congelada. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `pendiente` |
-| W4-IVA-02 | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | `pendiente` |
+| W4-IVA-02 | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | `auditado` |
 | W4-IVA-03 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | `pendiente` |
-| W4-IVA-04 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | `pendiente` |
+| W4-IVA-04 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | `auditado` |
 | W4-IVA-05 | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` | `pendiente` |
-| W4-IVA-06 | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` | `pendiente` |
-| W4-IVA-07 | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` | `pendiente` |
+| W4-IVA-06 | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` | `auditado` |
+| W4-IVA-07 | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` | `auditado` |
 | W4-IVA-08 | `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` | `pendiente` |
 | W4-IVA-09 | `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` | `pendiente` |
 | W4-IVA-10 | `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` | `pendiente` |
@@ -461,12 +469,13 @@ Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (
 | W4-IVA-13 | `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` | `pendiente` |
 | W4-IVA-14 | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` | `pendiente` |
 
-## Oleada 4C — IVA, regímenes especiales (spec congelada, sin módulo)
+## Oleada 4C — IVA, regímenes especiales
 
 Los nueve módulos están congelados en `docs/wave4_backlog/iva_regimenes.json` (spec del Planner, huella
 `71ebc9d612610ff1a95e96e5e44d2f3ef98b2b3456ed3770d933bf24c29fe48f`) y las decisiones de modelado en
-`docs/ADR/015-dudas-planner-iva-regimenes.md`. Todavía no hay fichero en `src/` ni entrada en
-`clerk.toml`: los crea el Integrador al cablear la tanda. El núcleo del IVA es otro fragmento
+`docs/ADR/015-dudas-planner-iva-regimenes.md`. Los nueve ficheros existen en `src/iva/2026/` y están
+cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVR-01, 02, 04, 06, 07
+y 08) y tres siguen esqueleto (W4-IVR-03, 05 y 09). El núcleo del IVA es otro fragmento
 (`docs/wave4_backlog/iva_nucleo.json`, tickets `W4-IVA-*`) y no aparece en esta tabla.
 
 | Ticket | Módulo Catala | Archivo | Estado |
@@ -478,39 +487,69 @@ Los nueve módulos están congelados en `docs/wave4_backlog/iva_regimenes.json` 
 | W4-IVR-05 | `Iva_retail_trader` | `src/iva/2026/iva_retail_trader.catala_en.md` | `pendiente` |
 | W4-IVR-06 | `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` | `pendiente` |
 | W4-IVR-07 | `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` | `pendiente` |
-| W4-IVR-08 | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | `pendiente` |
+| W4-IVR-08 | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | `auditado` |
 | W4-IVR-09 | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` | `pendiente` |
 
-## Oleada 6A — LGT, deuda tributaria (spec congelada, sin módulo)
+## Oleada 6A — LGT, deuda tributaria (módulos cableados; cuatro auditados)
 
-Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Los catorce módulos de la oleada 6 están cableados: hay fichero en `src/lgt/2026/`, target `lgt_2026` en `clerk.toml` con `tests = ["src/lgt/tests/"]` y sus dos ficheros de test por ticket. La evidencia de la revisión de esta tanda está en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W6-LGT-01 | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | `pendiente` |
-| W6-LGT-02 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | `pendiente` |
-| W6-LGT-03 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | `pendiente` |
-| W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `pendiente` |
-| W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `pendiente` |
+| W6-LGT-02 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | `auditado` |
+| W6-LGT-03 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | `auditado` |
+| W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `auditado` |
+| W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `auditado` |
 | W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `pendiente` |
 | W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `pendiente` |
 
-## Oleada 6A — LGT, sanciones y calificación (spec congelada, sin módulo)
+- **W6-LGT-02 a W6-LGT-05 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`: texto literal byte a byte
+  contra `sources/lgt_58_2003/2026/` (`check_legal_text.py`), sin condiciones negativas artificiales, cierres de
+  Coder, Oracle y Auditor presentes y posteriores al código, y suite `lgt_2026` en verde en interpret, OCaml,
+  Python y C (741/741 en cada uno). **No es `validado_aeat`**: no hay ningún caso de `tests/golden_aeat/` que
+  recorra un módulo de LGT, ni perfiles de fuzzing sobre él.
+- **W6-LGT-01** sigue `pendiente` y su fichero es un esqueleto sin código Catala: el art. 26.2.b) se calcula sobre
+  la deuda del art. 68 y `W6-LGT-07` no está fusionado, así que no hay contrato que consumir.
+- **W6-LGT-06** tiene Coder y Oracle cerrados y módulo con código, pero le falta el cierre de auditoría; la puerta
+  de `collect_reports.py --strict` no lo exige para el conjunto, pero sin auditor no se declara `auditado`.
+- **W6-LGT-07** tiene implementación (504 líneas) y Oracle (36 escenarios) en las ramas archivadas
+  `archive/adr029/wave-2c/W6-LGT-07/{coder,oracle}`, **no fusionadas** y sin auditoría: es el trabajo pendiente que
+  hay que recuperar antes de tocar `W6-LGT-01`.
+
+## Oleada 6A — LGT, sanciones y calificación (módulos cableados; dos auditados)
 
 Los siete módulos están congelados en `docs/wave6_backlog/lgt_sanciones.json` (spec del Planner,
 huella `fd7982fb48664a171794606f1fcb07391f3895b321ee124fb32615790733f8e8`) y las decisiones de modelado en
-`docs/ADR/019-dudas-planner-lgt-sanciones.md`. Todavía no hay fichero en `src/` ni entrada en
-`clerk.toml`: los crea el Integrador al cablear la tanda W6-A y, después, la W6-B.
+`docs/ADR/019-dudas-planner-lgt-sanciones.md`. Los siete están cableados en `src/lgt/2026/` y en el target
+`lgt_2026` de `clerk.toml`. La evidencia de la revisión de esta tanda está en
+`docs/AUDIT_W6_LGT_SAN_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W6-SAN-01 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | `pendiente` |
-| W6-SAN-02 | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` | `pendiente` |
+| W6-SAN-01 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | `auditado` |
+| W6-SAN-02 | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` | `auditado` |
 | W6-SAN-03 | `Lgt_penalty_failure_to_pay` | `src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md` | `pendiente` |
 | W6-SAN-04 | `Lgt_penalty_assessment_and_refunds` | `src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md` | `pendiente` |
 | W6-SAN-05 | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` | `pendiente` |
 | W6-SAN-06 | `Lgt_penalty_norm_conflict` | `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md` | `pendiente` |
 | W6-SAN-07 | `Lgt_penalty_gradation_and_reductions` | `src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md` | `pendiente` |
+
+- **W6-SAN-01 y W6-SAN-02 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`, con el mismo criterio que
+  los cuatro de deuda: literalidad byte a byte, sin hacks anti-conflicto, los tres cierres presentes y posteriores
+  al código, y la suite `lgt_2026` en verde en interpret, OCaml, Python y C. **Tampoco aquí hay AEAT**: los dos
+  módulos publican clasificación y reglas comunes, no cuotas contrastadas con Renta WEB.
+- **W6-SAN-02 deja una duda de severidad `media`** abierta y documentada en su cierre: la enumeración
+  `LgtInfringementClass` se declara pero ningún scope la publica, así que `unitary_classification` es una salida
+  constante y la clase concreta de cada infracción la fijan los arts. 191 a 206 (`W6-SAN-03` a `W6-SAN-07`). No
+  exige ADR ni invierte el veredicto, pero el Integrador que necesite publicar la clase tiene que recongelar la
+  spec.
+- **W6-SAN-03, W6-SAN-05, W6-SAN-06 y W6-SAN-07** tienen sus cuatro cierres, pero esta revisión no los audita: se
+  quedan `pendiente` para una tanda posterior. `W6-SAN-03` arrastra además la única condición negativa avisada por
+  `check_legal_text.py` en `src/lgt/` (`lgt_penalty_failure_to_pay.catala_en.md:320`), que hay que confirmar literal
+  contra el art. 191 antes de auditarlo.
+- **W6-SAN-04** tiene Coder y Oracle y módulo con código, pero le falta el cierre de auditoría, igual que
+  `W6-LGT-06`.
 
 ## Oleada 4A — Pagos fraccionados y retenciones (spec congelada, sin módulo)
 
