@@ -402,22 +402,25 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 | W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `auditado` |
 | W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `auditado` |
 
-## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
+## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; seis auditados)
 
 Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
-`catala-metadata` `46615805a2c091e495c550d80fc0f0f375262e706d1021a0c4236b3e1482545e`, recongelada el
-2026-12-13 por el ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
-con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos
-calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
-`src/` y están registrados en el target `lsc_2026` de `clerk.toml`.
+`catala-metadata` `1abe22c5ca66b3bf27071fb83038133fbeaef290125ad8177a408cee5737a185`: la recongeló el
+ADR 030 el 2026-12-13 y la enmendaron los ADR 044 y 045 el 2026-12-15) y las decisiones de modelado,
+con la tabla «artículo LSC → norma fiscal con la que se encadena», en
+`docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos calculables con efecto directo en la
+carga fiscal (ADR 013 §3). Los ocho ficheros existen en `src/` y están registrados en el target
+`lsc_2026` de `clerk.toml`.
 
-Cinco pasan a `auditado` con la auditoría del 2026-12-15 (`docs/AUDIT_W4-LSC_2026-12-15.md`): texto
-literal verificado contra `sources/`, lógica derivada del precepto, y los 548 casos de
-`src/lsc/tests/` en verde en los backends `ocaml`, `python` y `c`. Los otros tres siguen en
-`pendiente` con el defecto localizado y documentado en el mismo informe (§3): W4-LSC-05 por dos citas
-que no son el BOE y un `input` sin consecuencia, W4-LSC-06 por una doble detracción de la reserva
-legal en el art. 218.3 y W4-LSC-08 porque el test del Oracle llama «mínimo legal» a los tres mil
-euros. **Ninguno es `validado_aeat`.**
+Seis pasan a `auditado` con la auditoría del 2026-12-15 (`docs/AUDIT_W4-LSC_2026-12-15.md`): los cinco
+del §2 (texto literal verificado contra `sources/`, lógica derivada del precepto y los 548 casos de
+`src/lsc/tests/` en verde en los backends `ocaml`, `python` y `c`) y W4-LSC-05 y W4-LSC-06, que se
+reparan en la segunda pasada del §9 de ese mismo informe (dos citas que no eran el BOE y un `input`
+inerte en el art. 249.4, y una doble detracción de la reserva legal en el art. 218.3) y cuyos 122 casos
+pasan en `interpret`, `ocaml`, `python` y `c`. La recongelación de esos dos tickets está en los ADR 044
+y 045. Siguen en `pendiente` W4-LSC-02 (el techo monetario de la reserva legal, §4.1 y la decisión de
+integración) y W4-LSC-08 (el Oracle llama «mínimo legal» a los tres mil euros, §3.3).
+**Ninguno es `validado_aeat`.**
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -425,8 +428,8 @@ euros. **Ninguno es `validado_aeat`.**
 | W4-LSC-02 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | `pendiente` |
 | W4-LSC-03 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | `auditado` |
 | W4-LSC-04 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | `auditado` |
-| W4-LSC-05 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | `pendiente` |
-| W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
+| W4-LSC-05 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | `auditado` |
+| W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `auditado` |
 | W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
 | W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
 

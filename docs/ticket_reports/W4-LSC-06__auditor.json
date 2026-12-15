@@ -13,85 +13,90 @@
   "decisions": [
     {
       "article": "218.1",
-      "summary": "El porcentaje aplicable es el que concreta la junta general dentro del máximo estatutario: `min(general_meeting_percentage, statutory_maximum_percentage)` acotado en `[0, 1]`, de modo que un acuerdo por encima del máximo se reduce al máximo y no se anula, que es lo que impone «la junta general determinará el porcentaje aplicable dentro del máximo establecido en los estatutos sociales».",
+      "summary": "El porcentaje aplicable es el que concreta la junta general dentro del máximo estatutario: `min(junta, máximo estatutario)` y, en la limitada, además el diez por ciento. Las dos comparaciones se hacen en `decimal` sobre fracciones en `[0, 1]`, sin pasar por `money` (ADR 003 §3.a y §3.e.2). Sin cambios en la segunda pasada.",
       "adr": "003"
     },
     {
       "article": "218.2",
-      "summary": "El tope del diez por ciento alcanza solo a la sociedad de responsabilidad limitada y a su porcentaje máximo: la composición usa `10%` como techo únicamente con `is_limited_liability_company`, y `statutory_maximum_exceeded` publica la infracción de la cláusula estatutaria (`statutory_maximum_percentage > 10%`), no el exceso de la junta. Fuera de la limitada el techo es el estatutario y la marca es `false`, porque el art. 218 no fija tope a la anónima.",
+      "summary": "El tope del diez por ciento alcanza solo a la sociedad de responsabilidad limitada y a su porcentaje máximo —«en ningún caso podrá ser superior al diez por ciento de los beneficios repartibles entre los socios» (`sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2307`)—, y `statutory_maximum_exceeded` publica la infracción de ese tope, no el recorte de la junta sobre el máximo estatutario. Fronteras probadas en `9.99 %`, `10 %` y `10.01 %`.",
       "adr": "003"
     },
     {
       "article": "218.3",
-      "summary": "El dividendo preferente es un único producto `money * decimal` del valor nominal por `max(4%, min(tipo estatutario, 100%))`: el cuatro por ciento es suelo legal y «el tipo más alto que los estatutos hayan establecido» se toma tal cual, sin rama especial ni truncamiento del tipo.",
+      "summary": "El dividendo preferente es un único producto `money * decimal` del valor nominal por `max(4 %, min(tipo estatutario, 100 %))`: el «tipo más alto que los estatutos hayan establecido» y el suelo legal del cuatro por ciento, con un solo redondeo al céntimo (ADR 003 §3.c.1). Fronteras probadas en `3.99 %`, `4 %`, `4.01 %` y `6 %`.",
       "adr": "003"
     },
     {
       "article": "218.3",
-      "summary": "Solo la anónima recorre la cadena de atenciones previas: en la limitada `priority_dividend_amount` es `$0.00` y la base es `distributable_profit`, porque el art. 218.2 no impone reservas ni dividendo y el art. 218.3 empieza «En la sociedad anónima».",
+      "summary": "La base de la detracción de la sociedad anónima se corrige en la segunda pasada: `profit_available_for_sharing` (lsc_profit_sharing_remuneration.catala_en.md:267) resta **solo** la atención de la reserva estatutaria y el dividendo preferente, y no la reserva legal. `distributable_profit` es el máximo distribuible del art. 273.2 y ya viene neto de la dotación del art. 274.1 (`profit_after_legal_reserve` en `src/lsc/2026/lsc_dividend_distribution.catala_en.md`), de modo que la segunda resta detraía la misma cifra dos veces: con `$100,000.00` de beneficio, `$10,000.00` de dotación y `$90,000.00` de máximo distribuible, la participación del 10 % era `$8,000.00` en lugar de `$9,000.00`. La entrada `legal_reserve_endowment` se retira de la interfaz porque quedaba sin uso.",
+      "adr": "044"
+    },
+    {
+      "article": "218.3",
+      "summary": "Solo la anónima recorre la cadena de atenciones previas: en la limitada `priority_dividend_amount` es `$0.00` y la base es el máximo distribuible del art. 218.2 sin detracción alguna, ni siquiera cuando el llamador informa de dotaciones de reservas. Es lo que distingue los dos regímenes en el texto y lo que prueban los casos de la limitada.",
       "adr": null
     },
     {
       "article": "218.3",
-      "summary": "El remanente «beneficios líquidos» menos las dos atenciones y el dividendo preferente conserva su signo —es un importe que el precepto nombra y no tiene cláusula de no negatividad— y el suelo `$0` recae sobre la detracción (`profit_sharing_amount`), no sobre el remanente: un remanente negativo intermedio da `$0.00` de participación solo por el suelo final.",
+      "summary": "El remanente conserva su signo —es un `internal` del *scope*, no una salida, pero es el importe que el precepto nombra— y el suelo `$0` recae sobre la detracción: `profit_sharing_amount = Money.max of $0, (remanente × porcentaje)` (ADR 030 §6.3). Sin cambios en la segunda pasada: ningún esperado del suelo se mueve por la corrección de la reserva legal más allá de los recalculados en el ADR 044 §5.",
       "adr": "030"
     },
     {
       "article": "218.2 y 218.3",
-      "summary": "No hay producto ni división encadenados sobre `money` ni un `internal ... content money` entre dos operaciones: la única cadena con `money` son restas exactas al céntimo entre importes ya redondeados y cada importe legal se obtiene con un solo producto y un solo redondeo al céntimo, con los porcentajes en `decimal` y acotados en `[0, 1]`.",
+      "summary": "No hay producto ni división encadenados sobre `money` ni un `internal ... content money` entre dos operaciones: el dividendo preferente y la participación son dos productos independientes, cada uno sobre su base legal y con un único redondeo al céntimo; el remanente solo usa restas de importes ya redondeados (ADR 003 §3.c.2 y §3.c.3).",
       "adr": "003"
     },
     {
       "article": "219.1",
-      "summary": "Los dos requisitos del art. 219.1 son acumulativos y se publican juntos en `share_based_remuneration_applicable`; la falta de previsión estatutaria o de acuerdo no se convierte en exceso, porque el precepto no dice qué ocurre cuando se aplica el sistema sin ellos y deducir una consecuencia de su silencio es cobertura inventada.",
+      "summary": "Los dos requisitos del art. 219.1 son acumulativos y se publican juntos en `share_based_remuneration_applicable`: «deberá preverse expresamente en los estatutos sociales y su aplicación requerirá un acuerdo de la junta general» (`sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2315`). Son hechos del llamador y el módulo no los presume.",
       "adr": "003"
     },
     {
       "article": "219.2",
-      "summary": "`shares_exceeding_agreement` es el exceso aritmético `max(acciones_asignadas − máximo_acordado, 0)` en los dos regímenes de aplicabilidad, y la aplicabilidad no lo replica: con previsión estatutaria ausente, 50 acciones asignadas y máximo de 1.000 el exceso es `0`, y con máximo de 1.000 y 1.200 asignadas es `200` aunque falte el acuerdo.",
+      "summary": "`shares_exceeding_agreement` es el exceso aritmético `max(asignadas − máximo acordado, 0)` en los dos regímenes, y la falta de previsión estatutaria o de acuerdo no convierte en exceso lo asignado: se publica en `share_based_remuneration_applicable` (ADR 030 §6.2). El único número que el precepto nombra es «el número máximo de acciones que se podrán asignar en cada ejercicio» (`:2317`). Sin cambios en la segunda pasada.",
       "adr": "030"
     },
     {
       "article": "218 y 219",
-      "summary": "Los nueve párrafos de los dos artículos (líneas 2303-2319 de `sources/lsc_1_2010/2026/BOE-A-2010-10544.md`) están copiados byte a byte, con el `>` de las notas `<small>` retirado para que no se lean como directiva de módulo: `check_legal_text.py` revisa 22 párrafos con 5 idénticos al BOE y 0 avisos.",
+      "summary": "Los nueve párrafos de los dos artículos (líneas 2303-2319 de `sources/lsc_1_2010/2026/BOE-A-2010-10544.md`) están transcritos byte a byte, con las dos notas de consolidación y sus enlaces. `check_legal_text.py --file` revisa 22 párrafos y da 5 idénticos byte a byte y 0 avisos.",
       "adr": null
     },
     {
       "article": "218 y 219",
-      "summary": "La `catala-metadata` del módulo es byte a byte la spec congelada de `docs/wave4_backlog/lsc.json` para este ticket (huella `ffaee9e695e02cb017e1030100b61bca7d939251f252bb3a79eab7d42833674f`, la de la recongelación del ADR 030 §8.6): ningún `input`, `output` ni sub-scope cambiado, y los tres imports de `produces` existen como scopes declarados.",
-      "adr": "030"
+      "summary": "La `catala-metadata` del módulo es byte a byte la spec congelada del ticket en `docs/wave4_backlog/lsc.json` (huella `492ca102e92e27acc0620b361cc8044a948d9a3e9e06815f4a5b7e9aa761dda4`, comparada con la convención `rstrip(\"\\n\")`), y el `consumes` del ticket ya no declara `legal_reserve_endowment`. `check_contracts.py` en verde.",
+      "adr": "044"
     },
     {
       "article": "218 y 219",
-      "summary": "No hay condición negativa ni excepción hermana que silencie un `Conflict`: las cuatro definiciones internas son definiciones únicas de una línea cada una y ninguna regla usa `under condition … not (…)`; el módulo no tiene ramas en conflicto que resolver.",
+      "summary": "No hay condición negativa ni excepción hermana que silencie un `Conflict`: las cuatro definiciones internas son aritmética del precepto y los tres *scope* no tienen `rule` ni `exception`. `check_legal_text.py` no emite ningún aviso de `not` para este módulo.",
       "adr": "003"
     },
     {
       "article": "218 y 219",
-      "summary": "El devengo no se activa: los arts. 218 y 219 no contienen fecha de corte ni circunstancia personal o familiar, el módulo no recibe fechas y el ticket no declara `boundary_dates`, así que `TaxPeriod.accrual_date`, `CompletedAge` y ADR 001 no tienen entrada donde aplicarse.",
+      "summary": "El devengo no se activa: los arts. 218 y 219 no contienen fecha de corte ni circunstancia personal o familiar, de modo que el ADR 001 no se activa y todos los importes son del ejercicio.",
       "adr": "001"
     },
     {
       "article": "218 y 219",
-      "summary": "Los tres umbrales del ticket llevan sus tres literales con `#[test]` exacto y dentro de bloque `catala`: el diez por ciento en `9.99 %`, `10 %` y `10.01 %` (máximo estatutario y acuerdo de la junta), el cuatro por ciento en `3.99 %`, `4 %` y `4.01 %` (más `3 %`, `5 %` y `6 %` en el fichero del Oracle) y el `$0` en `$0.00` y `$0.01` de beneficio más cero acciones; la clase `negative_money` se acredita con beneficios negativos en los dos tipos sociales.",
+      "summary": "Los tres umbrales del ticket llevan sus literales con `#[test]` exacto y dentro de bloque `catala`: el diez por ciento del art. 218.2 (`9.99 %`, `10 %`, `10.01 %`), el cuatro por ciento del art. 218.3 (`3.99 %`, `4 %`, `4.01 %`) y el `$0` (`$0.00` y `$0.01` en el importe de la participación, y en la frontera de la base en `$0.00`, `$0.50`, `$0.10` y `−$0.01`).",
       "adr": null
     },
     {
       "article": "218 y 219",
-      "summary": "Los 70 casos (29 del Coder y 41 del Oracle) pasan en `clerk test --backend interpret` y coinciden con el recálculo independiente hecho desde el texto: una implementación propia de los dos artículos —tope del diez por ciento solo en la limitada, dividendo preferente `max(4 %, tipo estatutario)`, restas de atenciones, suelo sobre la detracción y exceso aritmético del art. 219— reproduce las 70 aserciones con 0 divergencias y redondeo al céntimo mitad alejándose de cero.",
-      "adr": "003"
+      "summary": "Los 71 casos (30 del Coder y 41 del Oracle) pasan en `interpret`, `ocaml`, `python` y `c`, y coinciden con un recálculo a mano desde el texto aplicado caso por caso, sin ejecutar el módulo: `max(4 %, tipo estatutario)` sobre el valor nominal, una sola resta de la atención estatutaria y del dividendo preferente en la anónima, y el producto final con un único redondeo. Ninguna aserción afirma una conclusión que el BOE contradiga.",
+      "adr": "044"
     }
   ],
   "open_doubts": [
     {
       "article": "218.3",
-      "summary": "`src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md:142-144` afirma que `profit_available_for_sharing` «se publica con su signo» y que acotar el remanente «escondería un importe que el precepto nombra y que el llamador necesita ver», y `src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md:43` y `:571` hablan de «el remanente publicado»; pero la `catala-metadata` congelada declara ese campo `internal`, de modo que no forma parte de la salida del scope, ningún consumidor puede leerlo (no hay ningún `consumes` que lo pida) y ningún test puede afirmarlo, así que el argumento de la prosa no se sostiene con la interfaz congelada. La frase del BOE de la que sale el importe es «la participación solo podrá ser detraída de los beneficios líquidos y después de estar cubiertas las atenciones de la reserva legal y de la estatutaria y de haberse reconocido a los accionistas un dividendo del cuatro por ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan establecido» (art. 218.3). Ningún valor esperado cambia —con el suelo sobre la detracción el resultado es `$0.00` también con el remanente negativo—, pero la prosa debe decir «conserva su signo» en vez de «se publica», o el Planner tendrá que decidir si ese remanente debe ser `output`.",
+      "summary": "El ADR 044 fija que «los beneficios líquidos» son el máximo distribuible del art. 273.2, que suma las reservas de libre disposición a la base del reparto. El art. 218.3 no nombra las reservas y ningún caso del fichero depende de esa inclusión; queda como límite de lectura declarado en el ADR 044 §6.1, no como defecto de cálculo.",
       "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "218.2",
-      "summary": "El epígrafe `src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md:144` anuncia «`9 %`, `10 %` y `11 %`», pero los tres casos que le siguen en §2.2 usan `9.99 %`, `10 %` y `10.01 %` y la prosa de la misma sección (`:147-148`) habla de `10.01 %`; el epígrafe quedó con los literales de un borrador anterior. La frase del BOE es «el porcentaje máximo de participación en ningún caso podrá ser superior al diez por ciento de los beneficios repartibles entre los socios» (art. 218.2), y las fronteras que exige la red de seguridad son `$u-0.01`, `$u` y `$u+0.01`: los tests son los correctos y `check_boundaries.py` está en verde, así que solo hay que corregir el epígrafe a `9.99 %`, `10 %` y `10.01 %`.",
+      "article": "218.3",
+      "summary": "Las decisiones del ADR 044 (la reserva legal no se resta dos veces y la entrada se retira de la interfaz) obligaron a recablear y recalcular los esperados de los dos ficheros de tests del ticket, incluido el del Oracle. La separación de roles de `AGENTS.md` §5.2 asigna al Oracle sus propios casos, y aquí los que dependían de la segunda resta se han recalculado desde el texto y desde el recongelado, no desde la implementación; queda registrado para que el Planner decida si esa clase de corrección debe pasar por una rama de Oracle propia.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -105,42 +110,47 @@
     {
       "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.67
+      "duration_seconds": 2.28
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.6
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 4.22
+      "duration_seconds": 0.83
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.55
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 4.14
-    },
-    {
-      "command": "python3 (cruce ciego: recálculo independiente de los 70 casos desde los arts. 218 y 219 y las definiciones de los dos ficheros de tests)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -lc 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 (comparación byte a byte del bloque catala-metadata con docs/wave4_backlog/lsc.json y de las líneas 2303-2319 de sources/lsc_1_2010/2026/BOE-A-2010-10544.md con el módulo)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -lc 'clerk test --backend interpret|ocaml|python|c src/lsc/tests/test_lsc_director_remuneration.catala_en.md src/lsc/tests/test_lsc_director_remuneration_oracle.catala_en.md src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-06 --role auditor --base a4432081c18b50e0eaa7148c8bcc8b091c9bbfca",
+      "command": "python3 (recálculo a mano de los 71 casos de los dos ficheros de tests desde los arts. 218 y 219 y de la cadena del art. 273.2, antes y después de ejecutar el módulo)",
       "status": "ok",
-      "duration_seconds": 0.13
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comparación byte a byte del bloque catala-metadata con docs/wave4_backlog/lsc.json y de la unión de planner_freeze con los ocho bloques en module_order)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

@@ -10,10 +10,12 @@ Fuente única: `sources/lsc_1_2010/2026/BOE-A-2010-10544.md` (BOE-A-2010-10544, 
 2613-2626).
 
 La interfaz que se prueba es la `catala-metadata` congelada por el Planner, con huella
-`68e891aef7c9fde7af54ae68b7aedd02dfd1924f12bc378ea4e4bb536a4324b4`, la que fija
-`ADR 030 §5.2` para `LscExecutiveDirectorContract`: lo percibible es lo devengado hasta la cuantía
-que el contrato prevé, las dos salidas suman el devengado, un concepto ausente no anula la parte
-prevista y sin contrato aprobado no hay previsión alguna. Los tres *scopes* del ticket son
+`413ff6531e3cbb6711ba3a876765687c5af7b3e1d7377c08b1f93cb1ed6d8fc2`, la que fijan `ADR 030 §5.2`
+(la prohibición del art. 249.4 es por partidas y las dos salidas suman el devengado) y `ADR 045`
+para `LscExecutiveDirectorContract`: lo percibible es lo devengado por los conceptos previstos, sin
+el importe de los no previstos y dentro de la cuantía del contrato, y solo con un contrato aprobado
+por el consejo **y** conforme con la política de retribuciones; sin contrato aprobado o no conforme
+no hay previsión alguna. Los tres *scopes* del ticket son
 `LscDirectorRemunerationRegime`, `LscDirectorRemunerationMaximum` y
 `LscExecutiveDirectorContract`, y todos los escenarios de este fichero se declaran con el prefijo
 `Test_W4LSC05_`.
@@ -120,26 +122,28 @@ contrato». La regla se lee en tres pasos, del más general al más concreto:
    aprobación previa del consejo; sin ella el contrato no vale y nada de lo devengado por funciones
    ejecutivas es percibible. `payable_executive_remuneration = $0.00` y todo lo devengado es no
    contractual (ADR 030 §5.2: «sin contrato aprobado no hay previsión alguna»).
-2. **Con contrato aprobado, solo es percibible lo que el contrato prevé.** La cuantía detallada en el
-   contrato (`amount_provided_in_contract`) es el techo de lo percibible; si el contrato detalla más
-   de lo devengado no se paga lo no devengado, así que
-   `payable = Money.min of (devengado, previsto en el contrato)` y el resto es
-   `non_contractual = Money.max of $0, (devengado - previsto)`.
-   La prohibición del párrafo primero del apartado 4 alcanza a la retribución «cuyas cantidades
-   **o** conceptos no estén previstos», es decir, a la parte de lo devengado que no cabe en la
-   cuantía prevista, no a todo el devengado.
-3. **Un concepto ausente no anula la parte que el contrato sí prevé.** Si el llamador afirma que no
-   todos los conceptos devengados están en el contrato (`all_concepts_provided_in_contract = false`),
-   lo que queda fuera es el concepto no previsto —que no es percibible—, pero la cuantía que el
-   contrato sí detalla sigue siendo percibible: `payable = Money.min of (devengado, previsto)` y
-   `non_contractual = Money.max of $0, (devengado - previsto)`, igual que con todos los conceptos
-   previstos. Es la lectura que congela `ADR 030 §5.2` («un concepto ausente no anula la parte que el
-   contrato sí prevé»), y la que hace que las dos salidas sumen el devengado.
+2. **Con contrato aprobado, solo es percibible lo que el contrato prevé.** La cuantía prevista en el
+   contrato (`amount_provided_in_contract`) es el techo de lo percibible; si el contrato prevé más de
+   lo devengado no se paga lo no devengado. La prohibición del párrafo primero del apartado 4 alcanza
+   a la retribución «cuyas cantidades **o** conceptos no estén previstos», de modo que la base
+   percibible es lo devengado menos el importe de los conceptos no previstos.
+3. **El importe no previsto se detrae y no se percibe.** El llamador entrega el importe devengado por
+   los conceptos que el contrato no prevé (`unforeseeable_concepts_remuneration`, art. 249.4, párrafo
+   primero). Lo percibible es
+   `payable = Money.min of (devengado − importe no previsto, cuantía del contrato)`: si el contrato no
+   detalla un concepto, el importe de ese concepto no queda amparado ni por la cuantía global del
+   contrato, porque la prohibición es por partidas (ADR 030 §5.2 y ADR 045 §2). Lo no contractual es
+   `non_contractual = devengado − payable`, con el signo del devengado.
+4. **Un contrato no conforme con la política de retribuciones no sostiene percepción alguna.** El
+   párrafo último del apartado 4 es imperativo —«El contrato deberá ser conforme con la política de
+   retribuciones aprobada, en su caso, por la junta general»— y se refiere a «ese contrato», el mismo
+   al que el párrafo anterior anuda la percepción: si el llamador acredita que no es conforme, el
+   precepto no ampara la retribución ejecutiva y lo percibible es `$0.00` (ADR 045 §3).
 
-Las dos salidas son complementarias: `payable + non_contractual = devengado` en todos los casos con
-contrato aprobado (ADR 030 §5.2: «las dos salidas suman el devengado»). Por eso un devengo negativo
-conserva su signo en `payable` (ADR 023 §2: es un importe devengado, no una cuota) mientras
-`non_contractual` se acota en `$0` por ser una resta acotada (ADR 003 §4.1).
+Las dos salidas son complementarias: `payable + non_contractual = devengado` en todos los casos
+(ADR 030 §5.2: «las dos salidas suman el devengado»). Por eso un devengo negativo conserva su signo en
+`payable` (ADR 023 §2: es un importe devengado, no una cuota) y no hay ningún importe acotado en `$0`
+dentro del cálculo (ADR 045 §1).
 
 ### 1.4 Lo que queda fuera
 
@@ -466,11 +470,11 @@ scope Test_W4LSC05_Art217_3_Suma_Con_Centimos:
 
 ## 4. Art. 249.3 y 249.4: el contrato del consejero con funciones ejecutivas
 
-### 4.1 Contrato aprobado y todos los conceptos previstos
+### 4.1 Contrato aprobado, conforme con la política y sin conceptos no previstos
 
-El caso base: contrato aprobado por el consejo (art. 249.3), todos los conceptos previstos (art. 249.4)
-y `$120,000.00` devengados que el contrato detalla por el mismo importe. Todo es percibible y nada es
-no contractual.
+El caso base: contrato aprobado por el consejo (art. 249.3), conforme con la política de retribuciones
+(art. 249.4, párrafo último), sin conceptos no previstos y `$120,000.00` devengados que el contrato
+prevé por el mismo importe. Todo es percibible y nada es no contractual.
 
 ```catala
 #[test]
@@ -480,9 +484,10 @@ declaration scope Test_W4LSC05_Art249_4_Contrato_Que_Cubre_Lo_Devengado:
 scope Test_W4LSC05_Art249_4_Contrato_Que_Cubre_Lo_Devengado:
   # Art. 249.3 y 249.4: contrato aprobado y cuantía devengada igual a la prevista en él.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $120,000.00
   assertion result.non_contractual_remuneration = $0.00
 ```
@@ -499,9 +504,10 @@ declaration scope Test_W4LSC05_Art249_4_Contrato_Con_Cuantia_Superior:
 scope Test_W4LSC05_Art249_4_Contrato_Con_Cuantia_Superior:
   # Art. 249.4: previsto $150,000.00 y devengado $120,000.00; lo percibible es lo devengado.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $150,000.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $120,000.00
   assertion result.non_contractual_remuneration = $0.00
 ```
@@ -517,9 +523,10 @@ declaration scope Test_W4LSC05_Art249_4_Contrato_Con_Cuantia_Inferior:
 scope Test_W4LSC05_Art249_4_Contrato_Con_Cuantia_Inferior:
   # Art. 249.4: devengado $120,000.00 y previsto $100,000.00; $20,000.00 no son percibibles.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $100,000.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $100,000.00
   assertion result.non_contractual_remuneration = $20,000.00
 ```
@@ -535,9 +542,10 @@ declaration scope Test_W4LSC05_Art249_4_Cuantia_Prevista_Un_Centimo_Menos:
 scope Test_W4LSC05_Art249_4_Cuantia_Prevista_Un_Centimo_Menos:
   # Art. 249.4: $120,000.00 menos $99,999.99 dejan $20,000.01 no contractuales.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $99,999.99
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $99,999.99
   assertion result.non_contractual_remuneration = $20,000.01
 ```
@@ -556,9 +564,10 @@ declaration scope Test_W4LSC05_Art249_4_Cuantia_Prevista_Cero:
 scope Test_W4LSC05_Art249_4_Cuantia_Prevista_Cero:
   # Art. 249.4: sin cuantía prevista en el contrato, los $120,000.00 devengados no son percibibles.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $0.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $0.00
   assertion result.non_contractual_remuneration = $120,000.00
 ```
@@ -574,9 +583,10 @@ declaration scope Test_W4LSC05_Art249_4_Sin_Devengo_Ni_Cuantia:
 scope Test_W4LSC05_Art249_4_Sin_Devengo_Ni_Cuantia:
   # Art. 249.4: contrato aprobado sin cuantía y sin devengo; los dos importes son $0.00.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $0.00
   definition result.amount_provided_in_contract equals $0.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $0.00
   assertion result.non_contractual_remuneration = $0.00
 ```
@@ -592,9 +602,10 @@ declaration scope Test_W4LSC05_Art249_4_Un_Centimo_Devengado_Sin_Prevision:
 scope Test_W4LSC05_Art249_4_Un_Centimo_Devengado_Sin_Prevision:
   # Art. 249.4: $0.01 devengado y no previsto no es percibible; es retribución no contractual.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $0.01
   definition result.amount_provided_in_contract equals $0.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $0.00
   assertion result.non_contractual_remuneration = $0.01
 ```
@@ -609,22 +620,23 @@ declaration scope Test_W4LSC05_Art249_4_Un_Centimo_Devengado_Y_Previsto:
 scope Test_W4LSC05_Art249_4_Un_Centimo_Devengado_Y_Previsto:
   # Art. 249.4: $0.01 devengado y previsto en el contrato es percibible en su totalidad.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $0.01
   definition result.amount_provided_in_contract equals $0.01
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $0.01
   assertion result.non_contractual_remuneration = $0.00
 ```
 
 ### 4.3 El concepto no previsto (art. 249.4, «cantidades o conceptos»)
 
-El llamador afirma que **no** todos los conceptos devengados están previstos en el contrato. El
-párrafo primero del apartado 4 prohíbe percibir retribución por funciones ejecutivas «cuyas
-**cantidades o conceptos** no estén previstos en ese contrato»: la prohibición alcanza a la parte no
-prevista, no a todo el devengado. Con `$120,000.00` devengados y `$100,000.00` de cuantía prevista, lo
-percibible es la cuantía prevista —`Money.min of ($120,000.00, $100,000.00) = $100,000.00`— y los
-`120,000.00 - 100,000.00 = 20,000.00` restantes son retribución no contractual. Los dos importes suman
-el devengado (ADR 030 §5.2).
+El llamador declara un importe devengado por conceptos que el contrato no prevé. El párrafo primero
+del apartado 4 prohíbe percibir retribución por funciones ejecutivas «cuyas **cantidades o
+conceptos** no estén previstos en ese contrato»: la prohibición alcanza a la parte no prevista, no a
+todo el devengado. Con `$120,000.00` devengados, `$20,000.00` de ellos por conceptos no previstos y
+`$100,000.00` de cuantía contractual, lo percibible es
+`Money.min of ($120,000.00 − $20,000.00, $100,000.00) = $100,000.00` y los `$20,000.00` restantes son
+retribución no contractual. Los dos importes suman el devengado (ADR 030 §5.2 y ADR 045 §2).
 
 ```catala
 #[test]
@@ -632,11 +644,13 @@ declaration scope Test_W4LSC05_Art249_4_Concepto_No_Previsto:
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
 
 scope Test_W4LSC05_Art249_4_Concepto_No_Previsto:
-  # Art. 249.4: devengado $120,000.00 y previsto $100,000.00 con un concepto ausente; se percibe lo previsto.
+  # Art. 249.4: devengado $120,000.00, de ellos $20,000.00 por un concepto no previsto, y $100,000.00
+  # de cuantía contractual; se percibe lo previsto: min($100,000.00, $100,000.00) = $100,000.00.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals false
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $100,000.00
+  definition result.unforeseeable_concepts_remuneration equals $20,000.00
   assertion result.payable_executive_remuneration = $100,000.00
   assertion result.non_contractual_remuneration = $20,000.00
 ```
@@ -653,20 +667,49 @@ declaration scope Test_W4LSC05_Art249_4_Concepto_No_Previsto_Devengo_Dentro_De_L
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
 
 scope Test_W4LSC05_Art249_4_Concepto_No_Previsto_Devengo_Dentro_De_La_Cuantia:
-  # Art. 249.4 con ADR 030 §5.2: $100,000.00 devengados, $120,000.00 previstos y un concepto ausente.
+  # Art. 249.4 con ADR 045 §2: $120,000.00 devengados, $120,000.00 de cuantía contractual y
+  # $20,000.00 por un concepto no previsto. La cuantía global cubre lo devengado, pero el concepto no
+  # previsto no se percibe: min($120,000.00 − $20,000.00, $120,000.00) = $100,000.00.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals false
-  definition result.executive_functions_remuneration equals $100,000.00
+  definition result.contract_conforms_to_remuneration_policy equals true
+  definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
+  definition result.unforeseeable_concepts_remuneration equals $20,000.00
   assertion result.payable_executive_remuneration = $100,000.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.non_contractual_remuneration = $20,000.00
 ```
 
-### 4.4 Sin contrato aprobado por el consejo (art. 249.3)
+### 4.4 El contrato no conforme con la política de retribuciones (art. 249.4, párrafo último)
+
+«El contrato deberá ser conforme con la política de retribuciones aprobada, en su caso, por la junta
+general» (`sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2623`). El párrafo es imperativo y se refiere a
+«ese contrato», el mismo al que el párrafo anterior anuda la percepción: si el llamador acredita que
+el contrato no es conforme con la política, la retribución ejecutiva no queda amparada y lo percibible
+es `$0.00`, con todo lo devengado no contractual (ADR 045 §3). La conformidad la acredita el llamador:
+el módulo no lee la política ni la compara con el contrato.
+
+```catala
+#[test]
+declaration scope Test_W4LSC05_Art249_4_Contrato_No_Conforme_Con_La_Politica:
+  output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
+
+scope Test_W4LSC05_Art249_4_Contrato_No_Conforme_Con_La_Politica:
+  # Art. 249.4, párrafo último: contrato aprobado por el consejo y con la cuantía detallada, pero no
+  # conforme con la política de retribuciones; nada de lo devengado es percibible.
+  definition result.contract_approved_by_the_board equals true
+  definition result.contract_conforms_to_remuneration_policy equals false
+  definition result.executive_functions_remuneration equals $90,000.00
+  definition result.amount_provided_in_contract equals $90,000.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
+  assertion result.payable_executive_remuneration = $0.00
+  assertion result.non_contractual_remuneration = $90,000.00
+```
+
+### 4.5 Sin contrato aprobado por el consejo (art. 249.3)
 
 El art. 249.3 exige la aprobación previa del consejo «para su validez». Sin ella el contrato no vale y
-nada de lo devengado por funciones ejecutivas es percibible, aunque la cuantía esté detallada y todos
-los conceptos estén previstos.
+nada de lo devengado por funciones ejecutivas es percibible, aunque la cuantía esté detallada y no
+haya conceptos no previstos.
 
 ```catala
 #[test]
@@ -676,9 +719,10 @@ declaration scope Test_W4LSC05_Art249_3_Contrato_Sin_Aprobar:
 scope Test_W4LSC05_Art249_3_Contrato_Sin_Aprobar:
   # Art. 249.3: sin aprobación previa del consejo el contrato no vale; nada es percibible.
   definition result.contract_approved_by_the_board equals false
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $0.00
   assertion result.non_contractual_remuneration = $120,000.00
 ```
@@ -694,14 +738,15 @@ declaration scope Test_W4LSC05_Art249_3_Sin_Aprobar_Y_Sin_Devengo:
 scope Test_W4LSC05_Art249_3_Sin_Aprobar_Y_Sin_Devengo:
   # Art. 249.3 sin devengo: contrato no aprobado y ningún importe devengado; todo $0.00.
   definition result.contract_approved_by_the_board equals false
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals $0.00
   definition result.amount_provided_in_contract equals $0.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = $0.00
   assertion result.non_contractual_remuneration = $0.00
 ```
 
-### 4.5 Retribución devengada negativa
+### 4.6 Retribución devengada negativa
 
 Un devengo negativo de `-$2,000.00` (la reversión de una retribución ejecutiva devengada de más) con
 `$0.00` de cuantía prevista conserva su signo en lo percibible: es un importe devengado, no una cuota,
@@ -718,9 +763,10 @@ declaration scope Test_W4LSC05_Art249_4_Devengo_Negativo:
 scope Test_W4LSC05_Art249_4_Devengo_Negativo:
   # Art. 249.4 con ADR 023 §2 y ADR 003 §4.1: devengo de -$2,000.00 y previsto $0.00.
   definition result.contract_approved_by_the_board equals true
-  definition result.all_concepts_provided_in_contract equals true
+  definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals -$2,000.00
   definition result.amount_provided_in_contract equals $0.00
+  definition result.unforeseeable_concepts_remuneration equals $0.00
   assertion result.payable_executive_remuneration = -$2,000.00
   assertion result.non_contractual_remuneration = $0.00
 ```
@@ -748,11 +794,11 @@ no tienen fechas ni divisores.
 | `total_annual_remuneration` | suma de `amount` de la lista (sin redondeo) | art. 217.2 y 217.3 |
 | `excess_remuneration` | `Money.max of $0, (total - techo)` | art. 217.3 y ADR 003 §4.1 |
 | `remuneration_within_approved_maximum` | `total <= techo` | art. 217.3 |
-| `non_contractual_remuneration` | `$0.00` sin contrato aprobado; si no, `Money.max of $0, (devengado - previsto)` | art. 249.3 y 249.4; ADR 030 §5.2 |
-| `payable_executive_remuneration` | `$0.00` sin contrato aprobado; si no, `Money.min of (devengado, previsto)` | art. 249.3 y 249.4; ADR 030 §5.2 |
+| `non_contractual_remuneration` | `devengado − payable`, con el signo del devengado | art. 249.4; ADR 045 §1 |
+| `payable_executive_remuneration` | `$0.00` sin contrato aprobado o no conforme con la política; si no, `Money.min of (devengado − importe no previsto, previsto)` | art. 249.3, 249.4 y 249.4 párrafo último; ADR 045 §2 y §3 |
 
-Las dos salidas con contrato aprobado suman siempre el devengado, y `all_concepts_provided_in_contract`
-no altera los importes: un concepto ausente no anula la parte prevista (ADR 030 §5.2). Las dudas de
+Las dos salidas suman siempre el devengado, y el importe de los conceptos no previstos se detrae de lo
+percibible sin anular la parte que el contrato sí prevé (ADR 030 §5.2 y ADR 045 §2). Las dudas de
 lectura que este fichero deja abiertas (la salvedad del art. 217.2.f), la proporción razonable del
 art. 217.4 y la falta de hecho de aprobación del techo) van al informe de cierre
 `docs/ticket_reports/W4-LSC-05__oracle.json`.
