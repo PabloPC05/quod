@@ -395,6 +395,19 @@ reservado a las cuestiones del art. 11.4 y `W4-IS-09` al art. 11.3.2.º. Las ent
 siguen anuladas por el recongelado y sus dos PR abiertas como evidencia. Ningún ticket de esta tanda se
 declara auditado ni validado, y el lanzamiento sigue parado hasta la revisión personal del diff.
 
+El 2026-12-15 se recuperaron sobre `origin/main` los dos commits de rol de la r5 (`bd4d8e50` del Coder y
+`7d46fff9` del Oracle) en un worktree aislado. El cruce ciego da 44 casos del Coder y 54 del Oracle en
+verde en `interpret`, `ocaml`, `python` y `c`, y la revisión independiente del Integrador —21 casos
+calculados desde el BOE— demostró un defecto material que el rol Coder corrigió: la materialidad del
+ordinal 2.º del art. 11.3.1.º se decidía por fecha y no por período impositivo, de modo que el caso
+ordinario de un gasto devengado y contabilizado en el mismo ejercicio devolvía
+`ImputationEvidenceIncomplete` sin cifra. Tras la corrección son 47 del Coder (44 originales intactas más
+tres de la frontera corregida) y 54 del Oracle, en los cuatro backends. La fila de `W4-IS-07` **sigue en
+`pendiente`**: implementar y cruzar no es auditar, no hay golden AEAT ni fuzzing, y la duda residual de la
+materialidad cuando las dos fechas caen fuera del período calculado necesita un dato más en el contrato,
+que es decisión del Planner. Evidencia en `docs/reports/W4-IS-07_cruce_ciego_20261215.md` e interfaz de
+consumo en `docs/W4-IS-07_INTERFAZ_VERTICAL.md`.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
