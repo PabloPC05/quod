@@ -69,7 +69,7 @@ RATE_RE = re.compile(r"\b429\b|rate[ _-]?limit|too many requests|quota|overloade
 SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
 VERDICTS = ("PASS", "BLOCK")
 STOP_STATES = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BLOCKED_LAUNCH",
-               "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED")
+               "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED", "AUDITED_PASS", "AUDITED_BLOCK")
 MAX_FINDINGS = 8
 MAX_FINDING_CHARS = 160
 CLEAN_FINDING_RE = re.compile(r"[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ .,;:()/%§#\-+]")
@@ -620,7 +620,7 @@ class NightDag:
                  reparable=verdict.get("reparable"))
         if task["verdict"] == "PASS" and verdict.get("sha") == task.get("sha"):
             work.update(status="VERIFIED", sha=verdict["sha"], notes=f"auditoría PASS sobre {verdict['sha']}")
-            task["status"] = "VERIFIED"
+            task["status"] = "AUDITED_PASS"
             self.log("verified", work=work["id"], sha=verdict["sha"], pr=work.get("pr"))
             return
         if task["verdict"] == "BLOCK":
@@ -638,6 +638,7 @@ class NightDag:
             else:
                 work.update(status="BLOCKED", notes="BLOCK no reparable o sin rondas")
                 self.log("blocked", work=work["id"])
+            task["status"] = "AUDITED_BLOCK"
             return
         task["status"] = "BLOCKED_UNVERIFIED"
         task["notes"] = one_line(verdict.get("error", "veredicto ilegible"), 200)

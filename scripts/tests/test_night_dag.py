@@ -293,6 +293,10 @@ class DagTests(unittest.TestCase):
         dag.tick()
         self.assertEqual(dag.state["tasks"]["WORK-A"]["rounds"], 1)
         self.assertIn("FIX-WORK-A-r1", dag.state["tasks"])
+        dag.tick()  # releer el mismo veredicto no puede abrir otra ronda
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["rounds"], 1)
+        self.assertEqual(dag.state["tasks"]["AUD-WORK-A"]["status"], "AUDITED_BLOCK")
+        self.assertNotIn("FIX-WORK-A-r2", dag.state["tasks"])
         for _ in range(3):
             dag.tick()
             for task in dag.state["tasks"].values():
