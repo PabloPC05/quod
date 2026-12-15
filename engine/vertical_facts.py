@@ -1,0 +1,276 @@
+"""Hechos del caso vertical: contribuyente, sociedad y ejercicio (solo perfiles sintéticos).
+
+Los hechos son **datos**, no estimaciones: un importe pactado, una fecha, una prueba documental.
+La validación de este módulo no calcula nada: dice qué dato esencial falta y qué términos bloquea,
+para que el escenario se publique incompleto en vez de rellenarse con un cero.
+
+El perfil de `synthetic_case()` es sintético a propósito (AGENTS.md y
+`docs/CASE_JOINT_TAX_OPTIMIZATION.md` §1): nombres genéricos, importes redondos, ninguna persona ni
+sociedad reales, y ningún importe de este módulo es asesoramiento ni ahorro recomendado.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from datetime import date
+
+
+@dataclass(frozen=True)
+class FactGap:
+    """Un dato esencial que falta y lo que bloquea."""
+
+    field: str
+    why: str
+    blocks: tuple[str, ...] = ()
+
+    def as_json(self) -> dict[str, object]:
+        return {"field": self.field, "why": self.why, "blocks": list(self.blocks)}
+
+
+@dataclass(frozen=True)
+class Person:
+    id: str
+    birth_date: date | None
+    residence: str  # "GA" (Galicia) | "comun" | …
+    residence_evidence: str
+    exercise: int
+
+
+@dataclass(frozen=True)
+class Company:
+    id: str
+    unlisted: bool
+    registered_office: str  # "comun" (territorio común) | foral
+    prior_year_net_turnover_cents: int | None
+
+
+@dataclass(frozen=True)
+class ShareTransmission:
+    """Transmisión onerosa de participaciones no cotizadas (arts. 35 y 37.1.b LIRPF)."""
+
+    units: int
+    total_units: int
+    acquisition_date: date | None
+    acquisition_amount_cents: int | None
+    acquisition_expenses_cents: int
+    investment_and_improvement_cents: int
+    transmission_date: date | None
+    price_cents: int | None
+    transmission_expenses_cents: int
+    # Arts. 37.1.b), párrafos tercero y cuarto: ya prorrateados a la parte transmitida. El
+    # llamador entrega la parte que corresponde a los valores vendidos, nunca el total social.
+    net_equity_portion_cents: int | None
+    three_year_average_portion_cents: int | None
+    independent_parties_price_evidence: bool
+
+
+@dataclass(frozen=True)
+class CollectionPlan:
+    """Calendario de cobros del precio (art. 14.2.d) LIRPF)."""
+
+    delivery_date: date | None
+    instalments: tuple[tuple[date, int], ...] = ()
+
+    @property
+    def last_installment_due_date(self) -> date | None:
+        if not self.instalments:
+            return None
+        return max(day for day, _ in self.instalments)
+
+    @property
+    def total_cents(self) -> int:
+        return sum(amount for _, amount in self.instalments)
+
+
+@dataclass(frozen=True)
+class Compensation:
+    """Trabajo ya prestado y su retribución: contrato, funciones, devengo, exigibilidad y pago."""
+
+    contract_kind: str  # "laboral" | "administrador" | "factura"
+    functions: str
+    exclusive: bool | None
+    work_performed: bool
+    accrual_date: date | None
+    exigibility_date: date | None
+    payment_date: date | None
+    gross_cents: int | None
+    withholding_cents: int
+    social_security_cents: int
+    invoice_recoverable_iva_cents: int = 0
+
+
+@dataclass(frozen=True)
+class GiftIntent:
+    """Donación pretendida: solo hay ISD que calcular si el acto es separable del negocio."""
+
+    separable_from_business: bool
+    amount_cents: int | None
+    donee_relationship_degrees: int | None
+    donor_age: int | None
+
+
+@dataclass(frozen=True)
+class Case:
+    exercise: int
+    accrual_date: date
+    person: Person
+    company: Company
+    transmission: ShareTransmission | None = None
+    collections: CollectionPlan | None = None
+    compensation: Compensation | None = None
+    gift: GiftIntent | None = None
+    # El encubrimiento no es una palanca: si los hechos dicen que el trabajo se pagó bajo la
+    # apariencia de venta o donación, el catálogo entero se rechaza (LGT arts. 13, 15 y 16).
+    paid_work_under_sale_or_gift_label: bool = False
+    # Rendimiento del capital mobiliario del ejercicio (intereses, dividendos): es un hecho del
+    # caso, no una estimación, y entra por `Movable_capital_income`.
+    movable_capital_income_cents: int = 0
+    # Art. 14.2.d) LIRPF: la imputación por cobros es una OPCIÓN del contribuyente. `None` es «no
+    # consta si se ejerció» (y entonces la cuota del ejercicio siguiente es condicional), `True` la
+    # ejerce y `False` la descarta (la renta se imputa por la regla general, en la alteración).
+    deferred_price_election: bool | None = None
+    pending_general_capital_losses_cents: int = 0
+    pending_movable_capital_losses_cents: int = 0
+    pending_savings_capital_losses_cents: int = 0
+    notes: tuple[str, ...] = field(default=())
+
+    # ------------------------------------------------------------------ #
+    # Validación de hechos esenciales
+    # ------------------------------------------------------------------ #
+
+    def gaps(self) -> list[FactGap]:
+        """Datos esenciales que faltan. Una lista vacía no significa «caso válido»: significa que
+        no falta ningún hecho de los que este módulo sabe exigir."""
+        out: list[FactGap] = []
+        if self.person.birth_date is None:
+            out.append(FactGap("person.birth_date", "art. 57 y 61.3.ª LIRPF: sin fecha de nacimiento no hay mínimo", ("irpf_estatal", "irpf_autonomico")))
+        if not self.person.residence.strip():
+            out.append(FactGap("person.residence", "art. 4.2 LIRPF: sin residencia no hay normativa autonómica aplicable", ("irpf_autonomico",)))
+        if not self.person.residence_evidence.strip():
+            out.append(FactGap("person.residence_evidence", "la residencia es un hecho con prueba, no una etiqueta", ("irpf_autonomico",)))
+        if self.company.registered_office != "comun":
+            out.append(FactGap("company.registered_office", "el modelo solo cubre territorio común; un domicilio foral no se aproxima", ("impuesto_sociedades",)))
+        if self.company.unlisted and self.transmission is not None:
+            t = self.transmission
+            for name, value in (
+                ("transmission.acquisition_date", t.acquisition_date),
+                ("transmission.transmission_date", t.transmission_date),
+                ("transmission.acquisition_amount_cents", t.acquisition_amount_cents),
+                ("transmission.price_cents", t.price_cents),
+                ("transmission.net_equity_portion_cents", t.net_equity_portion_cents),
+                ("transmission.three_year_average_portion_cents", t.three_year_average_portion_cents),
+            ):
+                if value is None:
+                    out.append(FactGap(name, "art. 37.1.b) LIRPF: sin este dato el mínimo legal y la ganancia no son calculables", ("irpf_estatal", "irpf_autonomico")))
+            if t.total_units and not 0 < t.units <= t.total_units:
+                out.append(FactGap("transmission.units", "la parte transmitida tiene que caber en el capital", ("irpf_estatal",)))
+        if self.compensation is not None:
+            c = self.compensation
+            for name, value in (
+                ("compensation.accrual_date", c.accrual_date),
+                ("compensation.exigibility_date", c.exigibility_date),
+                ("compensation.payment_date", c.payment_date),
+                ("compensation.gross_cents", c.gross_cents),
+            ):
+                if value is None:
+                    out.append(FactGap(name, "arts. 14.1 y 17 LIRPF: sin fecha y sin importe no hay renta imputable", ("irpf_estatal",)))
+            if not c.functions.strip():
+                out.append(FactGap("compensation.functions", "art. 17 LIRPF frente a art. 15.e) LIS: sin funciones no se separa trabajo de retribución de administrador", ("irpf_estatal", "impuesto_sociedades")))
+            if c.contract_kind not in {"laboral", "administrador", "factura"}:
+                out.append(FactGap("compensation.contract_kind", "el canal de pago cambia la calificación y la cotización", ("cotizaciones_ss",)))
+        if self.gift is not None and self.gift.separable_from_business:
+            if self.gift.amount_cents is None or self.gift.donee_relationship_degrees is None or self.gift.donor_age is None:
+                out.append(FactGap("gift", "arts. 3, 20 y 21 ISD: sin importe, parentesco y edad del donante no hay base ni reducción", ("isd",)))
+        if self.collections is not None:
+            if self.collections.delivery_date is None or not self.collections.instalments:
+                out.append(FactGap("collections", "art. 14.2.d) LIRPF: sin entrega y calendario no hay aplazamiento del precio", ("irpf_estatal",)))
+        return out
+
+    # ------------------------------------------------------------------ #
+    # Variantes del caso (mismos hechos, otra fecha o otra etiqueta)
+    # ------------------------------------------------------------------ #
+
+    def with_compensation(self, compensation: Compensation | None) -> "Case":
+        return replace(self, compensation=compensation)
+
+    def with_gift(self, gift: GiftIntent | None) -> "Case":
+        return replace(self, gift=gift)
+
+    def with_collections(self, collections: CollectionPlan | None) -> "Case":
+        return replace(self, collections=collections)
+
+    def with_transmission(self, transmission: ShareTransmission | None) -> "Case":
+        return replace(self, transmission=transmission)
+
+
+# --------------------------------------------------------------------------- #
+# Perfil sintético de la ruta Pazos (ningún dato real)
+# --------------------------------------------------------------------------- #
+
+EUR = 100
+
+
+def synthetic_case() -> Case:
+    """Caso vertical sintético: socio residente en Galicia y sociedad no cotizada en territorio común.
+
+    Cifras redondas y genéricas. El precio pactado (40.000,00) queda **por debajo** del mínimo del
+    art. 37.1.b) (60.000,00), de modo que la ruta ejercita el suelo legal en vez de la simple resta
+    precio − coste; es el punto del caso que no se puede aproximar con un tipo fijo.
+    """
+    person = Person(
+        id="socio_a",
+        birth_date=date(1981, 3, 10),
+        residence="GA",
+        residence_evidence="certificado sintético de residencia fiscal",
+        exercise=2026,
+    )
+    company = Company(
+        id="sociedad_x",
+        unlisted=True,
+        registered_office="comun",
+        prior_year_net_turnover_cents=900_000 * EUR,
+    )
+    transmission = ShareTransmission(
+        units=1_000,
+        total_units=10_000,
+        acquisition_date=date(2019, 5, 2),
+        acquisition_amount_cents=10_000 * EUR,
+        acquisition_expenses_cents=200 * EUR,
+        investment_and_improvement_cents=0,
+        transmission_date=date(2026, 6, 30),
+        price_cents=40_000 * EUR,
+        transmission_expenses_cents=0,
+        net_equity_portion_cents=60_000 * EUR,
+        three_year_average_portion_cents=3_000 * EUR,
+        independent_parties_price_evidence=False,
+    )
+    collections = CollectionPlan(
+        delivery_date=date(2026, 6, 30),
+        instalments=((date(2026, 6, 30), 20_000 * EUR), (date(2027, 12, 31), 20_000 * EUR)),
+    )
+    compensation = Compensation(
+        contract_kind="laboral",
+        functions="dirección de operaciones, jornada completa",
+        exclusive=True,
+        work_performed=True,
+        accrual_date=date(2025, 12, 31),
+        exigibility_date=date(2026, 3, 31),
+        payment_date=date(2026, 3, 31),
+        gross_cents=12_000 * EUR,
+        withholding_cents=1_800 * EUR,
+        social_security_cents=780 * EUR,
+    )
+    return Case(
+        exercise=2026,
+        accrual_date=date(2026, 12, 31),
+        person=person,
+        company=company,
+        transmission=transmission,
+        collections=collections,
+        compensation=compensation,
+        gift=None,
+        notes=(
+            "perfil sintético: no corresponde a ninguna persona ni sociedad real",
+            "el precio pactado queda por debajo del mínimo del art. 37.1.b)",
+        ),
+    )
