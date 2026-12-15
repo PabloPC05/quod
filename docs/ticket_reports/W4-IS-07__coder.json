@@ -106,7 +106,7 @@
     },
     {
       "article": "11.3.1.º, párrafo segundo",
-      "summary": "El conjunto afectado deja de ser una entrada del llamador y pasa a ser el interno derivado `affected_period_ends`: un elemento si los dos cierres coinciden y, si no, los dos cierres en el orden devengo → registro, sin repetir ninguno. `dates_are_coherent` valida además que cada fecha pertenezca de verdad al período que declara: su cierre no puede ser anterior a la propia fecha, ni metido en el hueco entre `previous_period_end_date` y `period_end_date` —donde no cierra ningún período—, ni posterior al que se calcula; y el cierre es `period_end_date` si y solo si la fecha cae en `(previous_period_end_date, period_end_date]`. No se presupone el año natural: solo se comparan fechas entre sí, y el caso de período no anual (cierre `|2027-03-31|` con anterior `|2026-03-31|`) se prueba en `Periodo_No_Anual` (ADR 038 §18.1).",
+      "summary": "El conjunto afectado deja de ser una entrada del llamador y pasa a ser el interno derivado `affected_period_ends`: un elemento si los dos cierres coinciden y, si no, los dos cierres en el orden devengo → registro, sin repetir ninguno. `dates_are_coherent` valida además que cada fecha pertenezca de verdad al período que declara, y desde la r7 lo hace por posición y con las tres ramas posibles, porque del período que se calcula solo se conocen su cierre y el anterior: la fecha que cae en `(previous_period_end_date, period_end_date]` lleva `period_end_date` y solo entonces; la fecha posterior a `period_end_date` lleva un cierre posterior a `period_end_date` y solo entonces —el período en el que el gasto se registra más tarde, el supuesto que el párrafo segundo nombra—; y en el resto el cierre no es posterior a `previous_period_end_date` ni anterior a la propia fecha, porque ningún período impositivo cierra entre el cierre anterior y el que se calcula (ADR 038 §18.1). No se presupone el año natural: solo se comparan cierres y fechas entre sí, y el caso de período no anual (cierre `|2027-03-31|` con anterior `|2026-03-31|`) se prueba en `Periodo_No_Anual`.",
       "adr": "038"
     },
     {
@@ -116,7 +116,12 @@
     },
     {
       "article": "11.3.1.º, párrafos primero y segundo",
-      "summary": "La precedencia del estado discriminado no cambia: primero la incoherencia de fechas (`ImputationDatesIncoherent`), después la evidencia incompleta si la excepción es material (`ImputationEvidenceIncomplete`) y después el determinado. La consecuencia de la guarda de coherencia es que este `scope` evalúa el período que se calcula y los anteriores, nunca uno posterior: el ítem que se devenga en el período y se contabiliza en uno posterior se juzga en el período del registro contable, donde su devengo ya es un período anterior y la excepción material sí se puede acreditar (ADR 038 §18.1 y §18.3).",
+      "summary": "La precedencia del estado discriminado no cambia: primero la incoherencia de fechas (`ImputationDatesIncoherent`), después la evidencia incompleta si la excepción es material (`ImputationEvidenceIncomplete`) y después el determinado. El ítem devengado en el período que se calcula y contabilizado en uno posterior se publica en los dos períodos: en el del devengo, `ImputedInAnotherPeriod` con deducción `$0.00` y la excepción aplicada —lo lleva al período del registro—, y en el del registro contable, `ImputedInPeriodByAccountingRecord` con el importe deducido. La suma de los dos importes es el del ítem y no el doble, que es la prueba de que la excepción no duplica la deducción (ADR 038 §8.d y §18.1).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Revisión r7 (ADR 038 §18.1, segunda redacción de la pertenencia al período). La r6 exigía que el cierre declarado de una fecha que no cae en el período calculado no fuese posterior a `previous_period_end_date`, y esa lectura dejaba sin cierre posible toda fecha posterior al período calculado —justo el supuesto que el párrafo segundo nombra—, de modo que el caso material de dos períodos salía `ImputationDatesIncoherent`. La condición se reescribe como comprobación de posición con las tres ramas y sin cambiar ninguna declaración: ni entradas, ni internos, ni salidas. La regresión A-3 queda en su forma literal —gasto de `$10,000.00` devengado el `|2026-11-30|` (cierre `|2026-12-31|`) y registrado el `|2027-03-31|` (cierre `|2027-12-31|`), período `|2026-12-31|`—: con la evidencia de los dos períodos afectados determina y con una fila de `|2028-12-31|` de cuota inferior el estado es `ImputationEvidenceIncomplete` con `determination` `Absent`.",
       "adr": "038"
     }
   ],
@@ -126,60 +131,43 @@
       "summary": "El orden de prelación del estado discriminado es una decisión de contrato, no del texto: se resuelve primero la calificación de la operación (corte del año y divisor cero), después la coherencia del calendario y después las tres cuestiones interpretativas. Con una entrada que incumpla varias condiciones a la vez el estado publicado es el de la primera de la lista. Es el orden que hace determinista el contrato y está documentado en el propio `scope`; no cambia ningún supuesto en el que la entrada sea coherente.",
       "severity": "baja",
       "needs_adr": false
-    },
-    {
-      "article": "11.3.1.º",
-      "summary": "La guarda de coherencia de la r6 rechaza como incoherente el cierre de un período POSTERIOR al que se calcula, de modo que el ítem se evalúa en el período del registro contable y no en el del devengo: un gasto devengado en el período y contabilizado en uno posterior no se puede juzgar en el período del devengo (allí devuelve `ImputationDatesIncoherent` con `determination` `Absent`, no `ImputedInAnotherPeriod` con `$0.00`). La calificación legal no cambia en ningún período —el ítem se integra en el del registro contable y en el otro no hay importe—, pero la cifra del período del devengo no se publica: hace falta que el llamador evalúe ese período cuando ya conozca el cierre del registro contable. Es una consecuencia de la metadata congelada (ADR 038 §18.1), no una lectura nueva del precepto, y no se relaja la guarda.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "11.3.1.º",
-      "summary": "El encargo de la r6 pedía la regresión A-3 con el gasto devengado el `|2026-11-30|`, registrado el `|2027-03-31|` y período calculado `|2026-12-31|`, y con una fila de evidencia de `|2027-12-31|` como período no afectado. Con la metadata congelada esos datos no son expresables: el cierre del registro (`|2027-12-31|`) es posterior al período calculado y la guarda lo declara incoherente, y `|2027-12-31|` es el cierre del período del registro, no el de un ejercicio ajeno. La regresión se escribe sobre el caso material equivalente —devengo `|2025-11-30|` (cierre `|2025-12-31|`) y registro `|2026-03-31|` (cierre `|2026-12-31|`), período `|2026-12-31|`—, que conserva el hallazgo entero: con la fila de `|2027-12-31|` y cuota inferior el estado es `ImputationEvidenceIncomplete` y sin ella determina. Los datos literales del encargo quedan fijados en `Cierre_Futuro` como `ImputationDatesIncoherent`, para que la divergencia no se pierda.",
-      "severity": "baja",
-      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck --color=never src/lis/2026/lis_taxable_base.catala_en.md && clerk test --backend interpret src/lis/tests/test_lis_taxable_base.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 4
+      "duration_seconds": 5
     },
     {
-      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_taxable_base.catala_en.md' — NO se registra en verde, y no por los ficheros de este rol: el typecheck del proyecto entero para en 1 solo error, `This subscope variable is a mandatory input but no definition was provided`, señalando src/lis/tests/test_lis_taxable_base_oracle.catala_en.md:1183 y la variable `accrual_period_end_date` del módulo. El fichero del Oracle está escrito contra la metadata r5 (declara `affected_period_ends` como entrada y no conoce las dos entradas nuevas de cierre) y la r6 no se la puede dar: es el contrato del rol Oracle, que `verify-scope --role coder` no admite y que este rol no toca. El módulo y el test de este rol sí compilan y pasan (las dos comprobaciones siguientes), y `clerk test` de este fichero es verde aunque se lance después del typecheck.",
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' — NO se registra en verde y no por los ficheros de este rol: el typecheck del proyecto entero incluye src/lis/tests/test_lis_taxable_base_oracle.catala_en.md, que sigue escrito contra la metadata r5 (declara `affected_period_ends` como entrada y no conoce `accrual_period_end_date` ni `accounting_record_period_end_date`), y para en ese error. Ese fichero viaja en la rama del Oracle y es su contrato: `verify-scope --role coder` no lo admite y este rol no lo toca. El módulo y el test de este rol sí compilan y pasan sus 60 casos (comprobación anterior), y el cruce ciego lo ejecuta el Integrador con cross_check_wave2.py",
       "status": "skipped",
-      "duration_seconds": 97
-    },
-    {
-      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck --color=never src/lis/2026/lis_taxable_base.catala_en.md' — «Typechecking successful!»: el módulo del ticket compila contra la metadata r6",
-      "status": "ok",
-      "duration_seconds": 3
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 0
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 1
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 4
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role coder --base c7c058432d787f65535f9efaf0e67e4f8a7d1171",
+      "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role coder --base 7012b4bc",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

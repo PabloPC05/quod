@@ -34,17 +34,27 @@ afectados, para que la cuota de un ejercicio que no es de ninguno de los dos no 
 deducción de período (§18.2). La letra de los arts. 10, 11.3.1.º y 11.4 y el contrato de cuotas no
 cambian.
 
+**Revisión r7 del 2026-12-15 (§18.1, segunda redacción de la pertenencia al período).** La r6 exigía que
+el cierre declarado de una fecha que no cae en el período que se calcula no fuese posterior a
+`previous_period_end_date`, y eso dejaba sin cierre posible toda fecha POSTERIOR al período calculado,
+que es justo el supuesto que el párrafo segundo nombra —gasto contabilizado en un período posterior—:
+el caso material de dos períodos salía `ImputationDatesIncoherent`. La comprobación pasa a ser de
+posición, con las tres ramas posibles, y no cambia ninguna declaración: la fecha dentro del período
+calculado lleva `period_end_date`; la fecha posterior lleva un cierre posterior a `period_end_date`; y
+en el resto el cierre no es posterior a `previous_period_end_date` ni anterior a la propia fecha,
+porque ningún período impositivo cierra entre el cierre anterior y el que se calcula.
+
 El componente financiero, la opción por el devengo, el deterioro del párrafo cuarto y el anticipo parcial
 siguen fuera: el contrato devuelve estado no determinista y `amounts` `Absent`, y su modelado queda en el
 ticket bloqueado `W4-IS-10`. La huella de esta revisión es
-`fdd56383f5cd292fe5d0674db0040c77072b33de6b86f3268b4fff0ca9edddaf`. Una entrega calculada contra una huella anterior no sirve: hay que rehacerla sobre este texto.
+`e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`. Una entrega calculada contra una huella anterior no sirve: hay que rehacerla sobre este texto.
 
 No se lanza Coder ni Oracle de este contrato hasta la revisión personal del diff por ChatGPT
 (ADR 038 §16.6 y §17.6). W4-IS-11 no se lanza hasta que sus tres dudas (D-11 a D-13) tengan fuente fijada
 o firma de revisor jurídico.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin cambios**
-(huella `fdd56383f5cd292fe5d0674db0040c77072b33de6b86f3268b4fff0ca9edddaf`) al implementar el bloque `catala`.
+(huella `e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration structure LisTaxAdjustment:
@@ -254,11 +264,16 @@ declaration scope LisAccountingImputation:
   # `accounting_record_period_end_date`, acreditados por el llamador (ADR 038 §18.1). El conjunto
   # afectado no lo declara el llamador: se deriva de esos dos cierres —uno si son iguales, dos y sin
   # repetir si no lo son— y el contrato publica internamente `affected_period_ends` con él. Una
-  # fecha tiene que pertenecer de verdad al período que declara: su cierre es `period_end_date` si y
-  # solo si la fecha cae en el período que se calcula, `(previous_period_end_date, period_end_date]`,
-  # y si no cae en él su cierre no puede ser posterior a `previous_period_end_date` ni anterior a la
-  # propia fecha. No se presupone que el período impositivo coincida con el año natural: solo se
-  # comparan cierres y fechas entre sí (ADR 038 §18.1).
+  # fecha tiene que pertenecer de verdad al período que declara, y del período que se calcula solo se
+  # conocen su cierre y el anterior: la comprobación es de posición, con las tres ramas posibles. Si
+  # la fecha cae en `(previous_period_end_date, period_end_date]`, su cierre es `period_end_date` y
+  # solo entonces. Si cae después de `period_end_date`, su cierre es posterior a `period_end_date` y
+  # solo entonces —es el período en el que el gasto se registra más tarde, el supuesto que el párrafo
+  # segundo nombra—. Y si no cae ni en el período que se calcula ni después de él, su cierre no es
+  # posterior a `previous_period_end_date` ni anterior a la propia fecha, porque un período
+  # impositivo no puede cerrar entre el cierre anterior y el que se calcula. No se presupone que el
+  # período impositivo coincida con el año natural: solo se comparan cierres y fechas entre sí
+  # (ADR 038 §18.1).
   # Con los dos cierres iguales el ítem está en el mismo período impositivo: no hay excepción del
   # párrafo segundo que acreditar, no se pide prueba de cuotas y decide la regla general del
   # apartado 1 (ADR 038 §18.3). Con cierres distintos y la dirección asimétrica del precepto —gasto
@@ -432,13 +447,19 @@ art. 28 (ADR 038 §2).
     ejercicio ajeno no puede mover la deducción de período: la prueba se calcula solo sobre las
     comparaciones de los períodos afectados. Con los dos cierres iguales la excepción no es material y
     no se pide prueba alguna (§18.3).
-14. **El cierre declarado tiene que ser el del período de su fecha (§18.1).** Un cierre anterior a la
-    propia fecha, un cierre que se cuele entre el cierre anterior y el que se calcula —donde no cierra
-    ningún período— o un cierre posterior al que se calcula no describen un período real, y el contrato
-    los rechaza con `ImputationDatesIncoherent` y `determination` `Absent` en vez de derivar de ellos un
-    conjunto afectado inventado. La consecuencia es que este `scope` evalúa el período que se calcula y
-    los anteriores, nunca uno posterior: el ítem que se devenga en el período y se contabiliza en uno
-    posterior se evalúa en el período del registro contable, no en el del devengo.
+14. **El cierre declarado tiene que ser el del período de su fecha, en las tres ramas (§18.1, r7).** Del
+    período que se calcula solo se conocen su cierre y el anterior, y por eso la pertenencia se comprueba
+    por posición: la fecha que cae en `(previous_period_end_date, period_end_date]` lleva
+    `period_end_date` y solo entonces; la fecha posterior al período calculado lleva un cierre posterior
+    a `period_end_date` y solo entonces —es el período en el que el gasto se registra más tarde, el
+    supuesto que el párrafo segundo nombra—; y en el resto el cierre no es posterior a
+    `previous_period_end_date` ni anterior a la propia fecha. Un cierre anterior a su propia fecha, uno
+    que se cuele entre el cierre anterior y el que se calcula —donde no cierra ningún período— o uno que
+    no guarde correspondencia con la posición de la fecha los rechaza el contrato con
+    `ImputationDatesIncoherent` y `determination` `Absent`, en vez de derivar de ellos un conjunto
+    afectado inventado. El ítem devengado en el período que se calcula y contabilizado en uno posterior
+    publica aquí `ImputedInAnotherPeriod` con deducción `$0.00` —la excepción lo lleva al período del
+    registro— y el importe aparece en el período del registro contable.
 15. **La reversión del art. 11.5 no entra en este contrato (§17.3 y ADR 039 §5).** El scope imputa y
     califica; la reversión de gastos no deducibles la posee y la publica `W4-IS-11`, bloqueado. Aquí no
     se recibe su importe ni un booleano que la describa, para que la misma reversión no pueda contarse
@@ -447,7 +468,7 @@ art. 28 (ADR 038 §2).
 ## 3. Los tres `scope` del ticket
 
 La `catala-metadata` de arriba es la congelada por el Planner (huella
-`fdd56383f5cd292fe5d0674db0040c77072b33de6b86f3268b4fff0ca9edddaf`): el código de abajo la
+`e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`): el código de abajo la
 implementa sin renombrar campos, sin añadir salidas y sin tocar el bloque.
 
 ```catala
@@ -680,23 +701,26 @@ scope LisAccountingImputation:
       [accrual_period_end_date]
     else [accrual_period_end_date; accounting_record_period_end_date]
 
-  # ADR 038 §10.8, §17.9 y §18.1: los dos cierres que el scope maneja son períodos consecutivos. Si se
-  # solapan, la fecha del registro contable no determina un período y no hay calificación que publicar.
-  # Además, cada fecha tiene que pertenecer de verdad al período que declara: su cierre no puede ser
-  # anterior a la propia fecha y, como entre el cierre anterior y el que se calcula no cierra ningún
-  # período, su cierre es `period_end_date` si y solo si la fecha cae en
-  # `(previous_period_end_date, period_end_date]`; si no cae en él, no puede ser posterior a
-  # `previous_period_end_date`. Así se rechaza el cierre que se cuela en el hueco, el cierre futuro y
-  # el cierre anterior a su propia fecha. No se presupone que el período impositivo sea el año natural:
-  # solo se comparan fechas entre sí.
+  # ADR 038 §10.8, §17.9 y §18.1 (revisión r7): los dos cierres que el scope maneja son períodos
+  # consecutivos. Si se solapan, la fecha del registro contable no determina un período y no hay
+  # calificación que publicar. Además, cada fecha tiene que pertenecer de verdad al período que declara,
+  # y del período que se calcula solo se conocen su cierre y el anterior: la comprobación es de posición
+  # y tiene las tres ramas posibles. Si la fecha cae en `(previous_period_end_date, period_end_date]`,
+  # su cierre es `period_end_date` y solo entonces. Si cae después de `period_end_date`, su cierre es
+  # posterior a `period_end_date` y solo entonces: es el período en el que el gasto se registra más
+  # tarde, el supuesto que el párrafo segundo nombra, y sin esta rama se quedaba sin cierre posible. Y
+  # si no cae ni en el período que se calcula ni después de él, su cierre no es posterior a
+  # `previous_period_end_date` ni anterior a la propia fecha, porque un período impositivo no puede
+  # cerrar entre el cierre anterior y el que se calcula. Se rechazan así el cierre anterior a su propia
+  # fecha, el cierre que se cuela en el hueco, el cierre posterior a `period_end_date` de una fecha que
+  # no lo es, y el cierre que no es posterior a `period_end_date` cuando la fecha sí lo es. No se
+  # presupone que el período impositivo sea el año natural: solo se comparan cierres y fechas entre sí.
   definition dates_are_coherent equals
     previous_period_end_date < period_end_date
+    # La fecha no puede ser posterior al cierre del período que declara.
     and accrual_date <= accrual_period_end_date
     and accounting_record_date <= accounting_record_period_end_date
-    and (accrual_period_end_date = period_end_date
-         or accrual_period_end_date <= previous_period_end_date)
-    and (accounting_record_period_end_date = period_end_date
-         or accounting_record_period_end_date <= previous_period_end_date)
+    # Rama primera: cierre del período que se calcula si y solo si la fecha cae en él.
     and (if accrual_period_end_date = period_end_date then
            (previous_period_end_date < accrual_date
             and accrual_date <= period_end_date)
@@ -707,6 +731,18 @@ scope LisAccountingImputation:
             and accounting_record_date <= period_end_date)
          else not (previous_period_end_date < accounting_record_date
                    and accounting_record_date <= period_end_date))
+    # Rama segunda: cierre posterior al período que se calcula si y solo si la fecha es posterior a él.
+    and (if accrual_period_end_date > period_end_date then
+           accrual_date > period_end_date
+         else not (accrual_date > period_end_date))
+    and (if accounting_record_period_end_date > period_end_date then
+           accounting_record_date > period_end_date
+         else not (accounting_record_date > period_end_date))
+    # Rama tercera: ningún período impositivo cierra entre el cierre anterior y el que se calcula.
+    and not (previous_period_end_date < accrual_period_end_date
+             and accrual_period_end_date < period_end_date)
+    and not (previous_period_end_date < accounting_record_period_end_date
+             and accounting_record_period_end_date < period_end_date)
 
   # Art. 11.3.1.º, párrafo primero, y §8.a: el requisito de registro contable lo impone el precepto a
   # los gastos, y lo cumplen la cuenta de pérdidas y ganancias y la cuenta de reservas dotada al
