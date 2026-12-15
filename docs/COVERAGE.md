@@ -583,12 +583,21 @@ Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spe
   ADR 054 entran en `main`: la interrupción se filtra por derecho, el reinicio espera al hito del art. 68.7, no
   se publica fecha sin el vencimiento acreditado y el alcance del efecto del art. 68.8 y 68.9 se deduce de una
   interrupción **acreditada** (`LgtInterruptionExtension`: `Extends`, `DoesNotExtend` o
-  `IndeterminateNotAccredited`). **No se declara `auditado`** porque el cierre de
-  `docs/ticket_reports/W6-LGT-07__auditor.json` está firmado sobre la instantánea anterior del módulo
-  (`9501b7ba…`) y sobre la huella de `catala_metadata` del ADR 044 (`83189add…`), y la decisión que añade
-  sobre el ADR 054 se apoya en esas mismas ejecuciones, no en una prueba de rol posterior al recongelado
-  (huella vigente `39472eae3c7a250bbd042960afbaa2e0379469629dfb43fba4277ca44cecd861`). Falta un auditor
-  independiente acreditado sobre `docs/ADR/054-recongelado-lgt07-alcance-del-efecto.md` y sobre esta rama.
+  `IndeterminateNotAccredited`). **No se declara `auditado`**. El cierre de
+  `docs/ticket_reports/W6-LGT-07__auditor.json` se ha vuelto a firmar el 2026-12-15 sobre la instantánea
+  vigente del módulo (fichero `4980e6706049efb9e643538b7b1344e426a74771696cf6af68acf3c1531675f3`, bloque
+  `catala-metadata` `39472eae3c7a250bbd042960afbaa2e0379469629dfb43fba4277ca44cecd861`, la declarada en
+  `docs/wave6_backlog/lgt_deuda.json`) y sustituye al que estaba firmado sobre `9501b7ba…` / `83189add…`;
+  el cierre anterior queda en el historial de git (commit `1d4a8ba5`). La auditoría independiente sobre
+  `docs/ADR/054-recongelado-lgt07-alcance-del-efecto.md` y sobre esa instantánea está en
+  `docs/AUDIT_W6_LGT07_ADR054_2026-12-15.md`, con veredicto **conforme con hallazgos menores** (no
+  `CONFORME` en sentido estricto) y **tres hallazgos documentales o de cobertura de pruebas, ninguno de
+  comportamiento**: H1 `media`, el ADR 054 no fija la lectura del acto que cae en el día del vencimiento
+  (el módulo usa el límite inclusivo); H2 `media`, el fichero de tests del Coder no asierta nunca
+  `IndeterminateNotAccredited` en el escenario del vencimiento no acreditado, contra lo que afirma el ADR;
+  H3 `baja`, `interruption_extends_to_connected_obligations` no recibe el derecho de la obligación conexa.
+  La fila sigue en `pendiente` hasta que H1 y H2 se cierren con revisión del ADR y del fichero de pruebas,
+  que no se tocan desde aquí.
   **No se certifica la prescripción completa**: el módulo publica el reinicio y el alcance del efecto, no la
   composición del período final, y no hay caso del Manual Práctico AEAT ni de Renta WEB Open sobre la LGT.
 
