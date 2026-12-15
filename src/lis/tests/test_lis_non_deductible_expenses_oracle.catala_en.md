@@ -145,9 +145,15 @@ Notas de consolidación del BOE sobre el art. 15, copiadas sin el `>` inicial po
    `deductible_threshold_per_recipient` no son salidas declaradas del *scope* y un test de Catala no
    puede asertarlos ni definirlos; por eso el límite del 1 por ciento, el del millón y el del
    Estatuto se fijan por la salida, con el producto o el máximo escrito al lado.
-6. **El suelo `$0` se aplica a cada sumando** (ADR 003 §4.1) y los importes negativos no son gastos
-   del art. 15: en esos casos solo se aserta el suelo del deducible, porque el texto legal no dice
-   qué signo tiene la salida no deducible.
+6. **El suelo `$0` no alcanza a un gasto de la base ni a sus componentes.** El suelo de ADR 003
+   §4.1 es el de la deducción **en cuota** y el de cada sumando de esa deducción, y no se extiende a
+   una base, a un gasto ni a un sumando suyo (ADR 023 §2.2 y la tabla de ADR 028 §0.2): el importe
+   de un gasto **conserva su signo y se ve**. La clase de entrada `negative_money` es obligatoria en
+   este ticket, así que un importe negativo es un dato en dominio y no un supuesto fuera de la ley.
+   El reparto de cada ítem es el del precepto —`deducible` = lo que la letra declara deducible y
+   `no deducible = importe − deducible`—, de modo que las dos salidas suman siempre el importe
+   entregado. El `$0.00` que aparece en los casos corregidos como deducible **no es un suelo**: es
+   la calificación de la letra, que declara el gasto no deducible en su totalidad.
 7. **Redondeo único** (ADR 003 §3.d): el único producto del ticket es el 1 por ciento de la cifra de
    negocios, que se lleva en `decimal` (nunca `money × money`) y se convierte a `money` una sola vez,
    al céntimo más próximo y mitad al alza (§3, casos del límite no exacto). La suma de los
@@ -169,7 +175,7 @@ declaration scope Test_Oracle_W4IS03_Class_OwnFundsRemuneration:
 scope Test_Oracle_W4IS03_Class_OwnFundsRemuneration:
   # Art. 15.a): «Los que representen una retribución de los fondos propios».
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $10,000.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $10,000.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $10,000.00
@@ -195,7 +201,7 @@ declaration scope Test_Oracle_W4IS03_Class_CorporateIncomeTaxAccounting:
 scope Test_Oracle_W4IS03_Class_CorporateIncomeTaxAccounting:
   # Art. 15.b): «Los derivados de la contabilización del Impuesto sobre Sociedades».
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $25,000.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $25,000.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $25,000.00
@@ -221,7 +227,7 @@ declaration scope Test_Oracle_W4IS03_Class_FinesAndPenalties:
 scope Test_Oracle_W4IS03_Class_FinesAndPenalties:
   # Art. 15.c): «Las multas y sanciones penales y administrativas».
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $1,500.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $1,500.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $1,500.00
@@ -247,7 +253,7 @@ declaration scope Test_Oracle_W4IS03_Class_GamblingLosses:
 scope Test_Oracle_W4IS03_Class_GamblingLosses:
   # Art. 15.d): «Las pérdidas del juego».
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $750.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $750.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $750.00
@@ -273,7 +279,7 @@ declaration scope Test_Oracle_W4IS03_Class_GiftsAndLiberalities:
 scope Test_Oracle_W4IS03_Class_GiftsAndLiberalities:
   # Art. 15.e): «Los donativos y liberalidades», sin ninguno de los hechos de los párrafos 2 y 4.
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $2,000.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $2,000.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $2,000.00
@@ -299,7 +305,7 @@ declaration scope Test_Oracle_W4IS03_Class_ActsContraryToLegalOrder:
 scope Test_Oracle_W4IS03_Class_ActsContraryToLegalOrder:
   # Art. 15.f): «Los gastos de actuaciones contrarias al ordenamiento jurídico».
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $3,300.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $3,300.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $3,300.00
@@ -325,7 +331,7 @@ declaration scope Test_Oracle_W4IS03_Class_TaxHavenServices:
 scope Test_Oracle_W4IS03_Class_TaxHavenServices:
   # Art. 15.g): servicios con residentes en paraísos fiscales sin probar la operación efectiva.
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $4,400.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $4,400.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $4,400.00
@@ -351,7 +357,7 @@ declaration scope Test_Oracle_W4IS03_Class_IntragroupAcquisitionFinancingExpense
 scope Test_Oracle_W4IS03_Class_IntragroupAcquisitionFinancingExpenses:
   # Art. 15.h): gastos financieros intragrupo de adquisición, sin acreditar motivos económicos.
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $5,500.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $5,500.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $5,500.00
@@ -377,7 +383,7 @@ declaration scope Test_Oracle_W4IS03_Class_EquityImpairmentLosses:
 scope Test_Oracle_W4IS03_Class_EquityImpairmentLosses:
   # Art. 15.k): «Las pérdidas por deterioro de los valores representativos de la participación».
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $6,600.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $6,600.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $6,600.00
@@ -403,7 +409,7 @@ declaration scope Test_Oracle_W4IS03_Class_FairValueDecreases:
 scope Test_Oracle_W4IS03_Class_FairValueDecreases:
   # Art. 15.l): disminución de valor razonable sin incremento previo integrado en la base.
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $7,700.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $7,700.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $7,700.00
@@ -429,7 +435,7 @@ declaration scope Test_Oracle_W4IS03_Class_DocumentedLegalActsDuty:
 scope Test_Oracle_W4IS03_Class_DocumentedLegalActsDuty:
   # Art. 15.m): deuda tributaria del ITPAJD, modalidad Actos Jurídicos Documentados.
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $8,800.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $8,800.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $8,800.00
@@ -455,7 +461,7 @@ declaration scope Test_Oracle_W4IS03_Class_Article38BisDeductedExpenses:
 scope Test_Oracle_W4IS03_Class_Article38BisDeductedExpenses:
   # Art. 15.n): gastos objeto de la deducción del art. 38 bis.
   # Ningún hecho del ítem abre una excepción: el gasto es no deducible en su totalidad.
-  # $9,900.00 no deducible; el deducible se queda en el suelo $0.00 (ADR 003 §4.1).
+  # $9,900.00 no deducible; el deducible es $0.00 por calificación, no por suelo.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $9,900.00
@@ -928,6 +934,86 @@ scope Test_Oracle_W4IS03_Mixed_Period_Sums_Per_Item:
 
 ```catala
 #[test]
+declaration scope Test_Oracle_W4IS03_Entertainment_Mixed_Signs_Below_The_Aggregate_Limit:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Entertainment_Mixed_Signs_Below_The_Aggregate_Limit:
+  # El párrafo 3 de la letra e) topa «los gastos por atenciones a clientes o proveedores», es decir
+  # la suma de la partida, y no cada factura por separado. Cifra de negocios $100,000.00 -> límite
+  # $1,000.00. Dos atenciones, una positiva de $1,400.00 y una negativa de -$500.00 (la reversión de
+  # una atención del período): suma = 1.400,00 - 500,00 = $900.00, que cabe entera bajo el límite,
+  # así que deducible $900.00 y no deducible 900,00 - 900,00 = $0.00. Si el tope se aplicara por
+  # partida saldría deducible 1.000,00 - 500,00 = $500.00 y no deducible $400.00, que es lo que este
+  # caso descarta. Conservación: 900,00 + 0,00 = 900,00.
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $1,400.00
+        -- expense_class: GiftsAndLiberalities
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: true
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$500.00
+        -- expense_class: GiftsAndLiberalities
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: true
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $900.00
+  assertion result.non_deductible_expenses = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Entertainment_Mixed_Signs_Above_The_Aggregate_Limit:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Entertainment_Mixed_Signs_Above_The_Aggregate_Limit:
+  # Mismo límite de $1,000.00 (cifra de negocios $100,000.00) con la suma por encima: atención de
+  # $1,500.00 y reversión de -$300.00 -> suma = 1.500,00 - 300,00 = $1,200.00. El tope recae sobre
+  # la suma: deducible $1,000.00 y no deducible 1.200,00 - 1.000,00 = $200.00. Por partida saldría
+  # deducible 1.000,00 - 300,00 = $700.00 y no deducible $500.00, que es la lectura descartada.
+  # Conservación: 1.000,00 + 200,00 = 1.200,00.
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $1,500.00
+        -- expense_class: GiftsAndLiberalities
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: true
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$300.00
+        -- expense_class: GiftsAndLiberalities
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: true
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $1,000.00
+  assertion result.non_deductible_expenses = $200.00
+```
+
+```catala
+#[test]
 declaration scope Test_Oracle_W4IS03_Gifts_Entertainment_And_Correlated_Both_True:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
@@ -1011,6 +1097,34 @@ scope Test_Oracle_W4IS03_Tax_Haven_Effective_Transaction_Not_Proven:
 
 ```catala
 #[test]
+declaration scope Test_Oracle_W4IS03_Tax_Haven_Negative_Amount_With_The_Proof:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Tax_Haven_Negative_Amount_With_The_Proof:
+  # Reversión con la prueba de la letra g): -$2,500.00 de servicios a través de un paraíso fiscal
+  # con «effective_transaction_proven» a true. La no deducibilidad cede y el gasto queda deducible
+  # entero con su signo (ADR 023 §2 y ADR 028 §0.2: la deducción de un gasto no se acota en $0.00):
+  # deducible -$2,500.00 y no deducible -2.500,00 - (-2.500,00) = $0.00. Conservación:
+  # -2.500,00 + 0,00 = -2.500,00, el importe entregado.
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$2,500.00
+        -- expense_class: TaxHavenServices
+        -- effective_transaction_proven: true
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = -$2,500.00
+  assertion result.non_deductible_expenses = $0.00
+```
+
+```catala
+#[test]
 declaration scope Test_Oracle_W4IS03_Intragroup_Financing_Valid_Economic_Reasons_Proven:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
@@ -1041,7 +1155,8 @@ declaration scope Test_Oracle_W4IS03_Intragroup_Financing_Valid_Economic_Reasons
 
 scope Test_Oracle_W4IS03_Intragroup_Financing_Valid_Economic_Reasons_Not_Proven:
   # Art. 15.h) sin acreditación de motivos económicos válidos: $45,678.90 no deducibles.
-  # El suelo $0.00 del deducible se aplica al sumando y no al total (ADR 003 §4.1).
+  # El deducible es $0.00 porque la letra declara el gasto no deducible en su totalidad, no por un
+  # suelo aplicado al gasto (ADR 023 §2).
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: $45,678.90
@@ -1057,6 +1172,33 @@ scope Test_Oracle_W4IS03_Intragroup_Financing_Valid_Economic_Reasons_Not_Proven:
   definition result.net_turnover_amount equals $100,000.00
   assertion result.deductible_expenses = $0.00
   assertion result.non_deductible_expenses = $45,678.90
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Intragroup_Negative_Amount_With_Valid_Economic_Reasons:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Intragroup_Negative_Amount_With_Valid_Economic_Reasons:
+  # Reversión con motivos económicos válidos de la letra h): -$7,500.00 de gastos financieros
+  # intragrupo con «valid_economic_reasons_proven» a true. La excepción de la letra h) deja el gasto
+  # deducible entero y el signo se conserva (ADR 023 §2 y ADR 028 §0.2): deducible -$7,500.00 y no
+  # deducible -7.500,00 - (-7.500,00) = $0.00. Conservación: -7.500,00 + 0,00 = -7.500,00.
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$7,500.00
+        -- expense_class: IntragroupAcquisitionFinancingExpenses
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: true
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = -$7,500.00
+  assertion result.non_deductible_expenses = $0.00
 ```
 
 ```catala
@@ -1225,6 +1367,36 @@ scope Test_Oracle_W4IS03_Fair_Value_Prior_Increase_Covers_Only_Its_Amount:
   assertion result.non_deductible_expenses = $300.00
 ```
 
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Fair_Value_Reversal_Conserves_The_Amount:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Fair_Value_Reversal_Conserves_The_Amount:
+  # Reversión de una disminución de valor razonable: -$800.00 con $500.00 integrados con carácter
+  # previo en la base imponible. De este caso solo se aserta la conservación, que es lo que ADR 023
+  # §2.1 fija con independencia de la clase: deducible + no deducible = -800,00 + 0,00 (o el reparto
+  # que resulte), es decir, el importe entregado. El reparto deducible/no deducible de una reversión
+  # no se aserta porque está abierto: la fórmula de ADR 028 §7.2 (mínimo del mayor de cero de la
+  # disminución y del mayor de cero del incremento previo) se escribió para disminuciones positivas
+  # y su acotación en $0.00 choca con la regla de ADR 028 §0.2 sobre un gasto negativo. Queda como
+  # duda del cierre (§10), no como caso ajustado.
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$800.00
+        -- expense_class: FairValueDecreases
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $500.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion (result.deductible_expenses + result.non_deductible_expenses) = -$800.00
+```
+
 ## 6. Los dos extremos de la lista de gastos (empty_and_singleton_list)
 
 La entrada `expenses` es una `list of LisExpenseItem`: los dos extremos del recorrido son la
@@ -1311,8 +1483,14 @@ scope Test_Oracle_W4IS03_Expenses_Singleton_List_Deductible:
 
 ## 7. Importes negativos (negative_money) en LisNonDeductibleExpenses
 
-Un gasto negativo no es un gasto del art. 15 y ninguna deducción puede bajar de `$0.00`
-(ADR 003 §4.1), que es lo único que el texto legal permite afirmar en estos tres casos.
+Un importe negativo no saca el gasto del art. 15: es la reversión de un gasto del período, y el
+llamador necesita verla con su signo para aplicar el art. 11.5 y para no perder la magnitud de la
+reversión (ADR 023 §2.3, con el mismo razonamiento). El suelo `$0` de ADR 003 §4.1 es el de la
+deducción **en cuota** y el de cada sumando suyo, y no alcanza a un gasto de la base ni a sus
+componentes (ADR 023 §2.2 y la tabla de ADR 028 §0.2), de modo que aquí el reparto de cada ítem
+conserva el signo: `no deducible = importe − deducible`, y las dos salidas suman el importe
+entregado. Cuando el deducible sale `$0.00` no es por un suelo, sino porque la letra declara el
+gasto no deducible en su totalidad.
 
 ```catala
 #[test]
@@ -1320,9 +1498,11 @@ declaration scope Test_Oracle_W4IS03_Negative_Non_Deductible_Expense:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_Oracle_W4IS03_Negative_Non_Deductible_Expense:
-  # negative_money: importe negativo literal en un gasto no deducible. Una multa de -$1,500.00 no
-  # es un gasto del art. 15.c) y ninguna deducción puede bajar de $0.00 (ADR 003 §4.1), así que el
-  # deducible se queda en el suelo y no se aserta el signo de la salida no deducible.
+  # negative_money: multa de -$1,500.00, es decir la reversión de una multa del período. El art.
+  # 15.c) declara no deducible el gasto íntegro, así que el deducible es $0.00 por calificación y
+  # no por suelo, y la salida no deducible conserva el signo (ADR 003 §4.1 y ADR 023 §2):
+  # no deducible = -1.500,00 - 0,00 = -$1,500.00. Conservación: 0,00 + (-1.500,00) = -1.500,00, el
+  # importe entregado.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: -$1,500.00
@@ -1337,6 +1517,7 @@ scope Test_Oracle_W4IS03_Negative_Non_Deductible_Expense:
         -- prior_increase_in_taxable_base: $0.00 }]
   definition result.net_turnover_amount equals $100,000.00
   assertion result.deductible_expenses = $0.00
+  assertion result.non_deductible_expenses = -$1,500.00
 ```
 
 ```catala
@@ -1345,8 +1526,10 @@ declaration scope Test_Oracle_W4IS03_Negative_Own_Funds_Remuneration_One_Cent:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_Oracle_W4IS03_Negative_Own_Funds_Remuneration_One_Cent:
-  # negative_money: el negativo más pequeño, -$0.01, en una retribución de fondos propios.
-  # Art. 15.a): no deducible; el deducible cae al suelo $0.00.
+  # negative_money: el negativo más pequeño, -$0.01, en una retribución de fondos propios. Art.
+  # 15.a): el gasto es no deducible por calificación, así que el deducible es $0.00, y el importe
+  # negativo se ve en la salida no deducible: no deducible = -0,01 - 0,00 = -$0.01. Conservación:
+  # 0,00 + (-0,01) = -0,01, el importe entregado.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: -$0.01
@@ -1361,16 +1544,21 @@ scope Test_Oracle_W4IS03_Negative_Own_Funds_Remuneration_One_Cent:
         -- prior_increase_in_taxable_base: $0.00 }]
   definition result.net_turnover_amount equals $100,000.00
   assertion result.deductible_expenses = $0.00
+  assertion result.non_deductible_expenses = -$0.01
 ```
 
 ```catala
 #[test]
-declaration scope Test_Oracle_W4IS03_Negative_Entertainment_Keeps_The_Floor:
+declaration scope Test_Oracle_W4IS03_Negative_Entertainment_Keeps_Its_Sign:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
-scope Test_Oracle_W4IS03_Negative_Entertainment_Keeps_The_Floor:
-  # negative_money: atención a clientes de -$500.00 con límite $1,000.00. El mínimo entre el gasto y
-  # el límite es negativo y la deducción tiene suelo $0.00 en cada sumando (ADR 003 §4.1).
+scope Test_Oracle_W4IS03_Negative_Entertainment_Keeps_Its_Sign:
+  # negative_money: atención a clientes de -$500.00 con un límite agregado del 1 por ciento de
+  # $1,000.00 (cifra de negocios $100,000.00). La atención negativa es la reversión de una atención
+  # del período; el párrafo 3 de la letra e) fija un tope a la suma de las atenciones y no acota en
+  # $0.00 la parte deducible de un gasto (ADR 023 §2 y ADR 028 §0.2), de modo que deducible =
+  # min(-500,00; 1.000,00) = -$500.00 y no deducible = -500,00 - (-500,00) = $0.00. Conservación:
+  # -500,00 + 0,00 = -500,00, el importe entregado.
   definition result.expenses equals
       [Lis_non_deductible_expenses.LisExpenseItem {
         -- expense_amount: -$500.00
@@ -1384,7 +1572,99 @@ scope Test_Oracle_W4IS03_Negative_Entertainment_Keeps_The_Floor:
         -- is_high_management_director_remuneration: false
         -- prior_increase_in_taxable_base: $0.00 }]
   definition result.net_turnover_amount equals $100,000.00
-  assertion result.deductible_expenses = $0.00
+  assertion result.deductible_expenses = -$500.00
+  assertion result.non_deductible_expenses = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W4IS03_Mixed_Classes_And_Signs_Conserve_The_Total:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_Oracle_W4IS03_Mixed_Classes_And_Signs_Conserve_The_Total:
+  # Conservación global del período con seis partidas de cuatro letras y los dos signos. Cifra de
+  # negocios $100,000.00 -> límite del 1 por ciento $1,000.00. Cálculo a mano, partida a partida:
+  #   c) multa de $300.00          -> deducible $0.00, no deducible $300.00 (no deducible entera).
+  #   g) servicios de paraíso de -$1,000.00 sin prueba -> deducible $0.00, no deducible -$1,000.00.
+  #   e) atención a clientes de $1,500.00 -> tope $1,000.00: deducible $1,000.00, no deducible $500.00.
+  #   a) retribución de fondos propios de -$250.00 -> deducible $0.00, no deducible -$250.00.
+  #   e) gasto correlacionado con los ingresos de $200.00 -> deducible $200.00, no deducible $0.00.
+  #   f) gasto contrario al ordenamiento de $0.50 -> deducible $0.00, no deducible $0.50.
+  # Deducible = 1.000,00 + 200,00 = $1,200.00. No deducible = 300,00 - 1.000,00 + 500,00 - 250,00 +
+  # 0,50 = -$449.50. Suma de las dos salidas = 1.200,00 - 449,50 = $750.50, que cierra con la suma de
+  # los importes entregados: 300,00 - 1.000,00 + 1.500,00 - 250,00 + 200,00 + 0,50 = $750.50. Las dos
+  # salidas conservan el signo de cada partida y no se acotan en $0.00 (ADR 023 §2, ADR 028 §0.2).
+  definition result.expenses equals
+      [Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $300.00
+        -- expense_class: FinesAndPenalties
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$1,000.00
+        -- expense_class: TaxHavenServices
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $1,500.00
+        -- expense_class: GiftsAndLiberalities
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: true
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: -$250.00
+        -- expense_class: OwnFundsRemuneration
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $200.00
+        -- expense_class: GiftsAndLiberalities
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: true
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 };
+       Lis_non_deductible_expenses.LisExpenseItem {
+        -- expense_amount: $0.50
+        -- expense_class: ActsContraryToLegalOrder
+        -- effective_transaction_proven: false
+        -- valid_economic_reasons_proven: false
+        -- is_customer_or_supplier_entertainment: false
+        -- is_customary_personnel_expense: false
+        -- is_sales_promotion_expense: false
+        -- is_correlated_with_income: false
+        -- is_high_management_director_remuneration: false
+        -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $1,200.00
+  assertion result.non_deductible_expenses = -$449.50
+  assertion (result.deductible_expenses + result.non_deductible_expenses) = $750.50
 ```
 
 ## 8. `LisSeverancePaymentDeduction` — art. 15.i): el mayor del millón y del Estatuto
@@ -1631,6 +1911,29 @@ scope Test_Oracle_W4IS03_Severance_Recipients_On_Both_Edges_Of_The_Limit:
 
 ```catala
 #[test]
+declaration scope Test_Oracle_W4IS03_Severance_Mixed_Signs_Above_The_Limit_And_A_Refund:
+  output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
+
+scope Test_Oracle_W4IS03_Severance_Mixed_Signs_Above_The_Limit_And_A_Refund:
+  # Lista de perceptores con los dos signos: un importe por encima del umbral y una devolución.
+  # Estatuto $33,000.00 -> umbral = mayor de 1.000.000,00 y 33.000,00 = $1,000,000.00, por perceptor.
+  #   Perceptor 1, $1,400,000.00 -> deducible = min(1.400.000,00; 1.000.000,00) = $1,000,000.00 y no
+  #     deducible = 1.400.000,00 - 1.000.000,00 = $400,000.00 (el exceso del art. 15.i)).
+  #   Perceptor 2, -$50,000.00 (devolución de una indemnización ya satisfecha) -> deducible =
+  #     min(-50.000,00; 1.000.000,00) = -$50,000.00 y no deducible = 0,00.
+  # Deducible = 1.000.000,00 - 50.000,00 = $950,000.00. No deducible = $400,000.00. Conservación:
+  # 950.000,00 + 400.000,00 = 1.350.000,00 = 1.400.000,00 - 50.000,00, la suma entregada.
+  definition result.severance_payment_for_each_recipient equals
+      [$1,400,000.00;
+       -$50,000.00]
+  definition result.mandatory_employment_statute_amount equals $33,000.00
+  assertion result.deductible_severance_payments = $950,000.00
+  assertion result.non_deductible_severance_payments = $400,000.00
+  assertion (result.deductible_severance_payments + result.non_deductible_severance_payments) = $1,350,000.00
+```
+
+```catala
+#[test]
 declaration scope Test_Oracle_W4IS03_Severance_Empty_List:
   output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
 
@@ -1680,13 +1983,17 @@ declaration scope Test_Oracle_W4IS03_Severance_Negative_Payment:
   output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
 
 scope Test_Oracle_W4IS03_Severance_Negative_Payment:
-  # negative_money: indemnización negativa literal (-$1,000.00). La deducción tiene suelo $0.00
-  # (ADR 003 §4.1) y el texto legal no dice qué es un pago negativo, así que solo se aserta el
-  # suelo del deducible.
+  # negative_money: indemnización negativa literal (-$1,000.00), es decir la reversión de una
+  # indemnización satisfecha en un período anterior («aun cuando se satisfagan en varios períodos
+  # impositivos», :700). El art. 15.i) solo declara no deducible el exceso sobre el umbral, y una
+  # reversión no excede nada: deducible = min(-1.000,00; 1.000.000,00) = -$1,000.00 y no deducible =
+  # -1.000,00 - (-1.000,00) = $0.00. El importe conserva el signo (ADR 023 §2 y ADR 028 §0.2) y las
+  # dos salidas suman la indemnización entregada.
   definition result.severance_payment_for_each_recipient equals
       [-$1,000.00]
   definition result.mandatory_employment_statute_amount equals $1,000,000.00
-  assertion result.deductible_severance_payments = $0.00
+  assertion result.deductible_severance_payments = -$1,000.00
+  assertion result.non_deductible_severance_payments = $0.00
 ```
 
 
@@ -1694,20 +2001,28 @@ scope Test_Oracle_W4IS03_Severance_Negative_Payment:
 
 | Umbral | Texto | `u − 0,01` | `u` | `u + 0,01` | Escenarios |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `$0` | art. 15.e) párrafo 3, art. 15.l) (incremento previo nulo) y suelo de toda deducción (ADR 003 §4.1) | — (el punto inferior sería negativo, y el negativo se prueba aparte en §7) | `$0.00` de gasto y de atención, `$0.00` de cifra de negocios, `$0.00` de incremento previo | `$0.01` de atención, `$0.01` de gasto no deducible y `$0.01` de incremento previo | §2, §3, §5, §6, §7 |
-| `$1,000,000.00` | art. 15.i) 1.º, «1 millón de euros» | `$999,999.99` como indemnización y como importe del Estatuto | `$1,000,000.00` en las dos entradas | `$1,000,000.01` en las dos entradas | §8, dieciocho casos |
-| 1 % | art. 15.e) párrafo 3, límite del 1 por ciento de la cifra de negocios | atención `$999.99` con límite `$1,000.00`; y el céntimo del límite redondeado (`$123.46` frente a `$123.45` si se truncara) | atención `$1,000.00`, igual al límite, cabe entera | atención `$1,000.01` deja `$0.01` fuera | §3, doce casos |
+| `$0` | art. 15.e) párrafo 3, art. 15.l) (incremento previo nulo) y suelo de la deducción **en cuota** y de cada sumando suyo (ADR 003 §4.1, ADR 028 §0.2), que no alcanza a un gasto ni a sus componentes | — (el punto inferior sería negativo, y el negativo se prueba aparte en §7) | `$0.00` de gasto y de atención, `$0.00` de cifra de negocios, `$0.00` de incremento previo | `$0.01` de atención, `$0.01` de gasto no deducible y `$0.01` de incremento previo | §2, §3, §5, §6, §7 |
+| `$1,000,000.00` | art. 15.i) 1.º, «1 millón de euros» | `$999,999.99` como indemnización y como importe del Estatuto | `$1,000,000.00` en las dos entradas | `$1,000,000.01` en las dos entradas | §8, veinte casos |
+| 1 % | art. 15.e) párrafo 3, límite del 1 por ciento de la cifra de negocios | atención `$999.99` con límite `$1,000.00`; y el céntimo del límite redondeado (`$123.46` frente a `$123.45` si se truncara) | atención `$1,000.00`, igual al límite, cabe entera | atención `$1,000.01` deja `$0.01` fuera | §3, catorce casos |
+
+El tope del 1 por ciento recae sobre la **suma** de las atenciones del período y no sobre cada
+partida: con `$1,400.00` y `-$500.00` la suma de `$900.00` cabe entera bajo el límite de `$1,000.00`
+(`$900.00` deducibles y `$0.00` no deducibles) y con `$1,500.00` y `-$300.00` la suma de `$1,200.00`
+deja `$1,000.00` deducibles y `$200.00` no deducibles (§3); por partida saldrían `$500.00`/`$400.00`
+y `$700.00`/`$500.00`, que es la lectura que esos casos descartan.
 
 Además, la letra l) tiene su propia frontera de importe integrado (ADR 028 §7.2): con una
 disminución de `$500.00`, el incremento previo de `$200.00` deja `$200.00` deducibles y `$300.00` no
-deducibles (§5), y con una disminución de `$5,000.00`, el de `$0.01` deja `$0.01` y `$4,999.99`.
+deducibles (§5), y con una disminución de `$5,000.00`, el de `$0.01` deja `$0.01` y `$4,999.99`. La
+reversión de la letra l) (`-$800.00`) se aserta solo por conservación (§5), porque su reparto está
+abierto.
 
 Clases de entrada declaradas por el ticket y su evidencia:
 
 | Clase | Evidencia |
 | :--- | :--- |
 | `empty_and_singleton_list` | `[]` en `LisNonDeductibleExpenses` (§6) y en `LisSeverancePaymentDeduction` (§8); listas de un solo elemento `[$0.00]` y `[$0.01]` en §6 y en §8, y `[$250.00]`, `[$999,999.99]`, `[$1,000,000.01]`, `[$1,400,000.00]` y `[$2,500,000.00]` en §8 |
-| `negative_money` | `-$1,500.00`, `-$0.01`, `-$500.00` y `-$1,000.00` en §7 y §8 |
+| `negative_money` | `-$1,500.00` (multa), `-$0.01` (fondos propios), `-$500.00` y `-$300.00` (atenciones), `-$250.00` y `-$1,000.00` (lista mixta de §7), `-$2,500.00` (letra g), `-$7,500.00` (letra h), `-$800.00` (letra l) y `-$1,000.00` y `-$50,000.00` (perceptores de §8) |
 
 `zero_divisor` no se declara en el ticket: el único producto del módulo es el 1 por ciento de la
 cifra de negocios, que no divide, y el caso de cifra de negocios `$0.00` (§3) prueba que un
@@ -1715,17 +2030,25 @@ denominador nulo no rompe el cálculo.
 
 ## 10. Dudas abiertas que estos casos no asertan
 
-Dos entradas se dejan montadas sin aserción —y una tercera asertada solo en su suelo— porque la spec
-congelada no fija la regla y el texto legal admite más de una lectura; van al `open_doubts` del cierre
-JSON (`docs/ticket_reports/W4-IS-03__oracle.json`), no a un caso ajustado:
+Una entrada se deja montada **sin aserción** y otra se aserta **solo por conservación**, porque ni la
+spec congelada ni el texto fijado cierran la regla; van al `open_doubts` del cierre JSON
+(`docs/ticket_reports/W4-IS-03__oracle.json`), no a un caso ajustado:
 
-1. `is_customer_or_supplier_entertainment` y `is_correlated_with_income` a la vez (§3): excepción
-   plena del párrafo 2 o límite del párrafo 3.
-2. Signo de `non_deductible_expenses` con importes negativos (§7 y §8): el suelo `$0` fija el
-   deducible, pero el texto legal no dice qué es un gasto negativo.
+1. `is_customer_or_supplier_entertainment` y `is_correlated_with_income` a la vez (§3, caso sin
+   aserción): excepción plena del párrafo 2 de la letra e) o límite del párrafo 3.
+2. Reparto de una **reversión** de `FairValueDecreases` (§5, asertado solo por conservación): la
+   fórmula de ADR 028 §7.2 acota en `$0.00` la disminución y el incremento previo, y esa acotación
+   choca con ADR 028 §0.2 sobre un gasto negativo; el importe entregado se conserva en cualquier
+   lectura, el reparto no.
 
-Dos dudas de la entrega anterior quedan **cerradas** por `docs/ADR/028-arbitraje-ss-pf-is.md` y sus
-casos pasan a asertarse: la letra i) ya no está en la enumeración —sale de
-`LisNonDeductibleExpenses` y vive en `LisSeverancePaymentDeduction`, §7.1— y la letra l) deduce
-hasta el importe integrado, de modo que un incremento previo de `$200.00` sobre una disminución de
-`$500.00` deja `$200.00` deducibles y `$300.00` no deducibles (§7.2, §5).
+Quedan **cerradas** por los ADR vigentes, y sus casos pasan a asertarse con el signo del importe:
+
+- El signo de las dos salidas con importes negativos (§7 y §8). El suelo `$0` de ADR 003 §4.1 es el de
+  la deducción **en cuota** y el de cada sumando suyo, y no alcanza a un gasto de la base ni a sus
+  componentes (ADR 023 §2.2 y la tabla de ADR 028 §0.2): el importe de un gasto conserva su signo y se
+  ve, y `no deducible = importe − deducible`. Los cuatro casos negativos se asertan ahora con las dos
+  salidas y con la conservación comprobada al lado.
+- La letra i) no está en la enumeración —sale de `LisNonDeductibleExpenses` y vive en
+  `LisSeverancePaymentDeduction`, ADR 028 §7.1— y la letra l) deduce hasta el importe integrado, de
+  modo que un incremento previo de `$200.00` sobre una disminución de `$500.00` deja `$200.00`
+  deducibles y `$300.00` no deducibles (§7.2, §5).
