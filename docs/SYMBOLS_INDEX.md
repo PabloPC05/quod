@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 78 |
 | Enumeraciones | 92 |
 | Variantes de enumeración | 433 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7394 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7395 |
 
 ## 1. Resumen por módulo
 
@@ -8810,7 +8810,7 @@ Dependencias: `Fiscal_types`
 
 **`LscDirectorProfitSharingAmount`**
 
-- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
+- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `profit_for_the_year` (money), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
 - internos: `priority_dividend_percentage` (decimal), `profit_available_for_sharing` (money)
 - sub-scopes: —
 - salidas: `priority_dividend_amount` (money), `profit_sharing_amount` (money)
