@@ -2146,6 +2146,10 @@ class Scheduler:
         La tarea pudo sembrarse antes de que el fragmento declarara el bloqueo, o entrar a mano con
         `tasks add`: la ejecución vuelve a preguntar en vez de fiarse de la expansión. El caché se
         vacía en cada ciclo, así que levantar `launch: false` no exige reiniciar el *scheduler*.
+
+        Si el ticket no se localiza en ningún fragmento, la puerta **se cierra**: no hay contrato que
+        leer y la ausencia del dato no puede leerse como permiso (ADR 038 §17.10). Una tarea sin
+        ticket —mantenimiento, `general`— no pasa por aquí.
         """
         if not task.ticket:
             return ""
@@ -2153,8 +2157,8 @@ class Scheduler:
             return self._launch_gates[task.ticket]
         try:
             ticket, backlog = find_ticket(self.root, task.ticket)
-        except RuntimeError:
-            reason = ""
+        except RuntimeError as error:
+            reason = f"la puerta de lanzamiento no se puede leer: {error}"
         else:
             reason = "; ".join(orchestrate_wave2.launch_gate_problems(ticket, backlog))
         self._launch_gates[task.ticket] = reason
