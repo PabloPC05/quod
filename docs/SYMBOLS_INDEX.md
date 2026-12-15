@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 352 |
-| Scopes | 777 |
-| Estructuras | 79 |
-| Enumeraciones | 95 |
-| Variantes de enumeración | 445 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7433 |
+| Módulos | 353 |
+| Scopes | 778 |
+| Estructuras | 80 |
+| Enumeraciones | 96 |
+| Variantes de enumeración | 448 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7445 |
 
 ## 1. Resumen por módulo
 
@@ -359,6 +359,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` | 1 | 1 | 1 | `Lis_non_deductible_expenses` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
@@ -8340,6 +8341,31 @@ Dependencias: `Fiscal_types`
 
 - datos: `generation_tax_year` (integer), `pending_amount` (money)
 
+### `Lis_non_deductible_consumer_gate` — `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md`
+
+Dependencias: `Lis_non_deductible_expenses`
+
+#### Scopes
+
+**`LisNonDeductibleConsumerGate`**
+
+- entradas: `expenses` (list of Lis_non_deductible_expenses.LisExpenseItem), `fair_value_reversal_absent` (LisConsumerAccreditation), `general_deductibility_requirements_accredited` (LisConsumerAccreditation), `net_turnover_accredited` (LisConsumerAccreditation), `net_turnover_amount` (money)
+- internos: `expense_amounts_are_not_negative` (boolean), `facts_are_accredited` (boolean), `total_expense_is_positive` (boolean)
+- sub-scopes: `non_deductible_scope` (scope `Lis_non_deductible_expenses.LisNonDeductibleExpenses`)
+- salidas: `outcome` (optional of LisNonDeductibleConsumerAmounts)
+
+#### Estructuras
+
+**`LisNonDeductibleConsumerAmounts`**
+
+- datos: `expenses_excluded_by_article_15` (money), `expenses_not_excluded_by_article_15` (money)
+
+#### Enumeraciones
+
+**`LisConsumerAccreditation`**
+
+- variantes: `Accredited`, `NotAccredited`, `Unknown`
+
 ### `Lis_non_deductible_expenses` — `src/lis/2026/lis_non_deductible_expenses.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -9538,6 +9564,7 @@ Dependencias: `Fiscal_types`
 | `LisAssetImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisCapitalReductionIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisConstantPercentageDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisConsumerAccreditation` | enumeration | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
 | `LisCreditImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisDeferredInstalment` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDeferredPriceOperation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
@@ -9561,6 +9588,8 @@ Dependencias: `Fiscal_types`
 | `LisMarketValueIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisNegativeBaseCarryforward` | structure | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
 | `LisNetFinancialExpensesDeduction` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisNonDeductibleConsumerAmounts` | structure | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
+| `LisNonDeductibleConsumerGate` | scope | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
 | `LisNonDeductibleExpenseClass` | enumeration | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisNonDeductibleExpenses` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
