@@ -72,18 +72,23 @@
       "article": "15.e), párrafo cuarto",
       "summary": "La excepción del párrafo cuarto no la activa la condición de administrador sino el hecho de que la retribución retribuya funciones de alta dirección o derive de un contrato laboral; ese hecho lo califica el llamador (`is_high_management_director_remuneration`, ADR 020 §7). Dos casos nuevos fijan las dos orillas: sin la función, la retribución sigue en la letra e) y es no deducible; con la función, el art. 15 no la excluye. «Deducible» aquí significa «no excluido por el art. 15» (decisión 11): la deducibilidad en la base exige además el art. 11.3.1.º (`W4-IS-07`) y la calificación de la LSC (`W4-LSC-05` y `W4-LSC-06`), que no se aseveran.",
       "adr": "020"
+    },
+    {
+      "article": "15",
+      "summary": "El contrato del consumidor se fija en cuatro hechos acreditados: gasto devengado positivo (`expense_amount` ≥ `$0`), cifra de negocios no negativa (`net_turnover_amount` ≥ `$0`), ausencia de reversión (ninguna entrada de `FairValueDecreases` con importe negativo) y `deductible_expenses` como «no excluido por el art. 15», no como gasto deducible en la base imponible, que exige además el art. 11.3.1.º (`W4-IS-07`) y la calificación de la LSC (`W4-LSC-05` y `W4-LSC-06`). Se documenta en §9 del fichero de pruebas y no cambia el módulo ni su metadata (ADR 056).",
+      "adr": "056"
     }
   ],
   "open_doubts": [
     {
       "article": "15.l), reversión de la disminución de valor",
-      "summary": "La reversión de una disminución de valor razonable (importe negativo de `FairValueDecreases`) no es una disminución y la gobierna el art. 11.5 («No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles»), que no está entre los artículos congelados de `W4-IS-03`. El reparto entre la parte deducida en origen y la no deducida no está cerrado y puede cambiar un resultado: la fórmula de la letra l) aplicada al importe de la reversión devuelve la reversión entera como deducible y minoraría la base. El contrato está bloqueado en `W4-IS-11`, sin congelar (ADR 039 §1 y §3). Este ticket no ejercita el supuesto ni asevera su reparto. Este rol no toca el fichero ni el cierre del Oracle: la evidencia de la reversión que la PR #47 borró de su propio diff vive hoy solo en la rama del Oracle `review-fix/is03-oracle-r2-20261215`, no fusionada, y reponerla en `main` es paso del Oracle y del Planner.",
+      "summary": "La reversión de una disminución de valor razonable (importe negativo de `FairValueDecreases`) no es una disminución y la gobierna el art. 11.5 («No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles»), que no está entre los artículos congelados de `W4-IS-03`. El reparto entre la parte deducida en origen y la no deducida no está cerrado y puede cambiar un resultado: la fórmula de la letra l) aplicada al importe de la reversión devuelve la reversión entera como deducible y minoraría la base. El contrato está bloqueado en `W4-IS-11`, sin congelar (ADR 039 §1 y §3). Este ticket no ejercita el supuesto ni asevera su reparto. Este rol no toca el fichero ni el cierre del Oracle: la evidencia de la reversión que la PR #47 borró de su propio diff vive hoy solo en la rama del Oracle `review-fix/is03-oracle-r2-20261215`, no fusionada, y reponerla en `main` es paso del Oracle y del Planner. Mientras siga abierta, la puerta de cierres (`collect_reports.py --strict`) y `check_repo.py` quedan en rojo por esta duda y el ticket no puede pasar de `pendiente`.",
       "severity": "alta",
       "needs_adr": true
     },
     {
       "article": "15.e), párrafo tercero",
-      "summary": "Con cifra de negocios negativa el texto no dice qué es el «límite del 1 por ciento». El módulo acota el techo en $0 (lectura A: 500,00 de atención con -50.000,00 de INCN dan 0,00 / 500,00); arrastrar el techo con su signo daría un deducible negativo mayor en magnitud que el gasto y dejar el límite sin efecto son las otras dos lecturas. No hay fuente —ni el art. 15.e), ni el art. 101, ni el Manual Práctico fijado—, la severidad es alta porque la elección cambia el resultado y ADR 039 §2 deja el caso bloqueado hasta que haya arbitraje o fuente. El caso `Test_W4IS03_Coder_Cifra_De_Negocios_Negativa` deja de aseverar el reparto y solo conserva la suma, como exige ADR 039 §2.",
+      "summary": "Con cifra de negocios negativa el texto no dice qué es el «límite del 1 por ciento». El módulo acota el techo en $0 (lectura A: 500,00 de atención con -50.000,00 de INCN dan 0,00 / 500,00); arrastrar el techo con su signo daría un deducible negativo mayor en magnitud que el gasto y dejar el límite sin efecto son las otras dos lecturas. No hay fuente —ni el art. 15.e), ni el art. 101, ni el Manual Práctico fijado—, la severidad es alta porque la elección cambia el resultado y ADR 039 §2 deja el caso bloqueado hasta que haya arbitraje o fuente. El caso `Test_W4IS03_Coder_Cifra_De_Negocios_Negativa` deja de aseverar el reparto y solo conserva la suma, como exige ADR 039 §2. Mientras siga abierta, la puerta de cierres (`collect_reports.py --strict`) y `check_repo.py` quedan en rojo por esta duda y el ticket no puede pasar de `pendiente`.",
       "severity": "alta",
       "needs_adr": true
     },
@@ -102,22 +107,22 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml lis_2026'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python lis_2026",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml lis_2026'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python lis_2026'",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder --base a8471d18",
       "status": "ok",
       "duration_seconds": null
     },

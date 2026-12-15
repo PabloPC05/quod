@@ -664,6 +664,12 @@ scope Test_W4IS03_Coder_Disminucion_Con_Incremento_Parcial:
 
 ## 6. Clase `negative_money` — importes fuera de dominio
 
+Los casos de esta sección son el límite declarado de la clase de entrada `negative_money`, no el
+contrato del consumidor: un gasto del período llega con importe positivo (§9.1). Aquí se fija lo que
+el módulo hace con un importe negativo —acotarlo en `$0` al deducir y conservar el signo en la
+partida no deducible— para que las dos salidas sigan sumando lo entregado, sin acreditar su
+calificación.
+
 ```catala
 #[test]
 declaration scope Test_W4IS03_Coder_Gasto_Negativo:
@@ -985,3 +991,54 @@ scope Test_W4IS03_Delimitacion_Remuneracion_Alta_Direccion_Estado_Valido:
   assertion result.deductible_expenses = $80,000.00
   assertion result.non_deductible_expenses = $0.00
 ```
+
+## 9. Contrato del consumidor: los hechos que hacen determinista la base
+
+El módulo no reclasifica gastos ni valora pruebas (decisión 1 del módulo): recibe, por cada gasto del
+período, su importe, su clase y los hechos que el precepto exige. De ahí que la base solo sea
+determinista si el llamador **acredita** cuatro hechos. Esta sección los fija como contrato del
+consumidor y **no cambia el módulo**: no hay salida nueva, ni estado, ni recongelado de la metadata
+(ADR 056). Lo que se delimita son los hechos que el llamador entrega, no lo que el `scope` calcula.
+
+1. **Gasto devengado positivo.** `LisExpenseItem.expense_amount` llega con el importe del gasto
+   devengado en el período, que es positivo en el caso normal («Los que representen una retribución
+   de los fondos propios», art. 15.a) y ss.). Un importe negativo no es un gasto: es una reversión o
+   un ingreso, y su integración la gobierna el art. 11.5, que no está entre los artículos congelados
+   de `W4-IS-03` y cuyo contrato está bloqueado en `W4-IS-11`
+   (`docs/ADR/039-propuesta-techo-y-reversion.md` §1 y §3). Los casos de §6 conservan la clase de
+   entrada `negative_money` como **límite declarado**: el módulo acota en `$0` lo que deduce y
+   conserva el signo en la partida no deducible para que las dos salidas sigan sumando el importe
+   entregado, pero no acredita la calificación de un importe negativo ni la ruta puede consumirlo
+   como gasto del período.
+2. **Cifra de negocios no negativa.** `net_turnover_amount` es «el importe neto de la cifra de
+   negocios del período impositivo» (art. 15.e), párrafo tercero), una magnitud no negativa. Con una
+   cifra negativa el «límite del 1 por ciento» no tiene lectura única —acotarlo en `$0`, arrastrar su
+   signo o dejarlo sin efecto dan importes distintos y ninguna es texto legal—, así que
+   `Test_W4IS03_Coder_Cifra_De_Negocios_Negativa` (§3) se queda como duda `alta` con `needs_adr` en
+   el cierre (ADR 039 §2) y no como contrato: solo asevera la suma de las dos salidas, no el reparto.
+3. **Sin reversión.** Ninguna entrada de `FairValueDecreases` con importe negativo. La disminución de
+   valor del art. 15.l) es deducible hasta el incremento previo ya integrado en la base; la
+   **reversión** del art. 11.5 («No se integrará en la base imponible la reversión de gastos que no
+   hayan sido fiscalmente deducibles») es otro hecho, con un reparto propio entre la parte deducida en
+   origen y la no deducida, y está bloqueada en `W4-IS-11` (ADR 039 §1 y §3). Los casos de §5
+   entregan solo disminuciones positivas y así lo declaran.
+4. **«No excluido por el art. 15» no es «deducible en la base imponible».** `deductible_expenses` es
+   el importe que el art. 15 **no excluye** (decisión 11 del módulo). Que ese gasto sea además
+   deducible exige los requisitos generales: la inscripción contable del art. 11.3.1.º, que el
+   Planner asigna a `LisAccountingImputation` (`W4-IS-07`); la calificación estatutaria y el límite
+   de la LSC, que publican `W4-LSC-05` y `W4-LSC-06`; y la correlación con los ingresos cuando el
+   llamador no la aporte como hecho (`is_correlated_with_income`). Nada de eso se asevera aquí, y el
+   nombre de la salida no lo insinúa: es el resto de la lista del art. 15, no una base certificada.
+
+| Hecho que el consumidor acredita | Campo | Si falta | Dónde queda |
+| :--- | :--- | :--- | :--- |
+| Gasto devengado positivo | `expense_amount` | el suelo de `$0` y la conservación del signo evitan que reste, y la calificación no se acredita | §6 y ADR 056 §2 |
+| Cifra de negocios no negativa | `net_turnover_amount` | el techo del 1 por 100 no tiene lectura única | duda `alta`/`needs_adr`, ADR 039 §2 |
+| Sin reversión de valor razonable | `FairValueDecreases` con importe positivo | el reparto de la reversión no está modelado | `W4-IS-11`, ADR 039 §1 y §3 |
+| Requisitos generales de deducibilidad | art. 11.3.1.º y calificación de la LSC | el importe sigue siendo «no excluido» por el art. 15 | `W4-IS-07`, `W4-LSC-05` y `W4-LSC-06` |
+
+Ningún caso de este fichero asevera la base imponible del período ni la deducibilidad completa de un
+gasto: la ruta que compone el actor sociedad recibe `deductible_expenses` como una partida de la lista
+del art. 15, y la base del art. 10 la publica `Lis_taxable_base` con su propia certificación de
+correcciones completas (ADR 038 §13 bis y §17.2). Que el art. 15 no excluya un gasto no completa esa
+certificación.
