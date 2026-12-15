@@ -297,6 +297,16 @@ conservadora; `ProofNotAvailable` no se confunde con `ProvenLowerTaxation`, y
 cálculo de cada cuota sigue fuera del módulo —exige la liquidación completa—, pero la **evidencia que
 se aporta es el cálculo**, no una fecha suelta.
 
+**Supersedido por §17.9 (revisión r5).** Lo que este apartado llamaba «lectura conservadora» deja de
+valer cuando la excepción es material y la evidencia está incompleta: con
+`ImputationEvidenceIncomplete` el contrato publica `determination` **`Absent`** —sin importe, sin
+calificación y sin `$0.00` que consumir—, porque sin la comparación de **todos** los períodos afectados
+no se sabe si la excepción del párrafo segundo opera y la regla general no se presume. `ProofNotAvailable`
+sigue siendo un estado propio y distinto de `ProvenLowerTaxation`, pero ya no decide por sí solo: lo que
+decide es el estado del contrato. De este apartado sigue vigente lo que la revisión no discute —la
+evidencia es el cálculo de las cuotas de al menos dos períodos, no una lista de fechas, y el estado se
+**deriva** de ella—, y su reproducción literal no se toca.
+
 **(d) El ejercicio correcto.** «se imputarán en el período impositivo que corresponda» y «en el período
 impositivo en el que se haya realizado la imputación contable» son dos períodos determinables con las
 fechas que entran y los dos cierres. Cada evaluación responde **para un período**. Recorriendo los
@@ -831,6 +841,15 @@ lecturas distintas de «esto no se lanza» es la forma de que una de las dos se 
 regresión están en `scripts/tests/test_contract_states.py`, `test_run_wave2_queue.py`,
 `test_orchestrate_wave2.py` y `test_wave2c_scheduler.py`; ninguna lanza un agente ni escribe estado
 persistente (runner, verificación, cruce y reloj se inyectan).
+
+**La puerta falla cerrada.** Si el *scheduler* recibe una tarea con ticket y no lo encuentra en ningún
+fragmento —`find_ticket` levanta `RuntimeError`—, la puerta **se cierra** con ese motivo: la tarea no entra
+en `launchable()` y, si llegara a `launch()`, se escala sin arrancar el proceso. La ausencia del fragmento
+no es un permiso: sin contrato que leer no puede demostrarse que el ticket sea lanzable, y dejar pasar la
+tarea convertiría un backlog borrado o un id mal escrito en un lanzamiento. La misma regla no alcanza a las
+tareas sin ticket —mantenimiento y rol `general`—, que no tienen fragmento que consultar. La regresión está
+en `test_wave2c_scheduler.py` (`test_un_ticket_que_no_esta_en_ningun_fragmento_no_se_lanza` y
+`test_la_puerta_cerrada_por_falta_de_fragmento_tambien_sale_de_la_lista`).
 
 Lo que sigue sin poder afirmarse: un `launch: false` no impide que un humano emita el prompt a mano con
 `clerk` o `t3`; la guarda cierra las rutas automáticas, no la voluntad del revisor.
