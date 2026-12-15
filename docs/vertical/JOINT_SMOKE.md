@@ -1,4 +1,4 @@
-# Smoke conjunto de dos alternativas sintéticas (IS-07 y donación gallega)
+# Smoke conjunto de dos hechos sintéticos (IS-07 y donación gallega)
 
 Registro generado por `engine/vertical_joint_smoke.py`. **Nada de esto es evidencia fiscal ni
 una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en `pendiente` o
@@ -23,7 +23,15 @@ Módulos que la ejecución toca: `Lis_taxable_base` (`LisTaxableBase`), `Lis_tax
 (`LisTaxRate`) y `Galicia_isd_ordinary_liquidation` (`GaliciaIsdOrdinaryLiquidation`), que a
 su vez encadena los *scope* del ISD estatal y gallego ya fusionados.
 
-## 2. Alternativas
+## 2. Dos hechos distintos, no dos opciones del mismo hecho
+
+A y B **no** son alternativas equivalentes ni opciones recomendadas: son dos hechos distintos
+que este registro compara para publicar qué determina cada uno. En A la sociedad retribuye
+trabajo real (canal nómina): paga salario y cotización, y el socio declara rendimiento del
+trabajo en el IRPF. En B hay una liberalidad de un ascendiente (canal donación): la sociedad
+no paga nada y el socio tributa por el ISD de la donación. Cambia quién entrega el dinero,
+cambia la caja de la sociedad y cambia el impuesto que grava la renta. Nada de esto es una
+recomendación: el registro no ordena y no emite `Recommendation`.
 
 | Id | Nombre | Vehículo | Hecho que cambia |
 | :--- | :--- | :--- | :--- |
@@ -43,6 +51,17 @@ su vez encadena los *scope* del ISD estatal y gallego ya fusionados.
 | B | socio_a | 2026 | irpf_estatal | `determined` | 0,00 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | B | socio_a | 2026 | isd | `determined` | 2.000,00 | `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.taxable_base_after_reductions` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.gross_tax` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.tax_liability` (pendiente); `Galicia_isd_ordinary_liquidation.GaliciaIsdOrdinaryLiquidation.multiplier_coefficient` (pendiente) |
 
+Flujos de caja que **no** se suman a la carga (`counted_in_burden = False`):
+
+| Alternativa | Actor | Ejercicio | Concepto | Importe | Detalle |
+| :--- | :--- | :---: | :--- | ---: | :--- |
+| A | sociedad_x | 2026 | cotizacion_ss | 2.000,00 | coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez junto al salario y no se vuelve a sumar como término ni como carga; su cuota marginal (RETA/Régimen General, W4-SS-02/03/07) no está implementada |
+
+El coste real de la Seguridad Social se cuenta **una sola vez**: en A forma parte de la
+caja de la sociedad (`-(salario + cotización) = -42.000,00`)
+y la cotización del trabajador ya está dentro del rendimiento neto del trabajo. El flujo
+existe para que la caja se vea, no para sumarse otra vez.
+
 ## 4. Magnitudes determinadas que no son una cuota
 
 | Alternativa | Magnitud | Estado | Importe o tasa |
@@ -57,27 +76,47 @@ su vez encadena los *scope* del ISD estatal y gallego ya fusionados.
 | B | isd.taxable_base | `determined` | 40.000,00 |
 | B | isd.taxable_base_after_reductions | `determined` | 40.000,00 |
 
-La base y el tipo del IS están determinados; la cuota no, porque ningún *scope* la publica.
-Sumar estas magnitudes a una carga sería contar una base como si fuera un impuesto. Las dos
-tasas de la tabla (`*.single_tax_rate` y `*.multiplier_coefficient`) son fracciones: no
-tienen Δ en céntimos y por eso no aparecen en la comparación de magnitudes.
+La base imponible del IS está determinada; la cuota íntegra del art. 30.1 no, porque todavía
+no tiene un `scope` propio (va en una PR aparte) y aquí no se multiplica en Python. Sumar
+estas magnitudes a una carga sería contar una base como si fuera un impuesto. Las tasas de la
+tabla (`*.single_tax_rate`, `*.applicable_scale.*_rate` y `*.multiplier_coefficient`) son
+fracciones: no tienen Δ en céntimos y por eso no aparecen en la comparación de magnitudes.
+Con una cifra de negocios de 1.200.000,00 la escala del art. 29.1 no entra
+(el umbral del millón es estricto) y el tipo único del 25 por ciento es el del ejercicio, no
+un valor testigo.
 
-## 5. Totales
+## 5. Subtotal y total
 
 | Alternativa | Subtotal (solo lo determinado) | Total | Motivos de la ausencia de total |
 | :--- | ---: | ---: | :--- |
 | A | 7.825,65 | — | impuesto_sociedades de sociedad_x en 2026: unavailable |
 | B | 2.000,00 | — | impuesto_sociedades de sociedad_x en 2026: unavailable |
 
-`Total` es `Absent` mientras quede un término sin cifra: el subtotal suma solo lo
-determinado y **no es comparable entre alternativas**, porque cada una determina un impuesto
-distinto (el IRPF en A, el ISD en B) y la cuota del IS falta en las dos.
+El **total** es `Absent` (`None`) mientras quede un término sin cifra: un hueco no es un
+cero. El **subtotal** suma solo lo determinado, se llama subtotal y **no es comparable entre
+alternativas**: cada una determina un impuesto distinto (el IRPF en A, el ISD en B) y la
+cuota íntegra del IS falta en las dos.
 
-## 6. Comparación
+## 6. Perímetro: parcial a propósito
+
+Este smoke **no** mide la carga completa del caso y no la presenta como si lo fuera. Lo que
+queda fuera, y por qué el total no se publica:
+
+| Pieza fuera del perímetro | Por qué no está |
+| :--- | :--- |
+| cuota íntegra del IS (art. 30.1) | no tiene todavía un *scope* propio: la base y el régimen de tipos están determinados y la cuota no; su *scope* va en una PR aparte y aquí no se multiplica en Python |
+| cuota líquida y cuota diferencial del IS | fuera de la base del art. 10 y del régimen del art. 29: el smoke no las calcula |
+| cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja |
+| IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los módulos de deducción siguen en esqueleto |
+| el donante como contribuyente | el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni declara por él |
+| cuota líquida y cuota diferencial del ISD | el adaptador gallego no aplica deducciones ni retenciones propias del impuesto |
+| IP/ITSGF, ITPAJD y tributos locales | los hechos no acreditan patrimonio, inmuebles ni actividad sujeta a esos tributos |
+
+## 7. Comparación
 
 Equivalencia económica **por hechos**: no.
 
-- caja de sociedad_x en 2026: -40.000,00 en A frente a 0,00 en B
+- caja de sociedad_x en 2026: -42.000,00 en A frente a 0,00 en B
 - el canal del dinero no coincide: nomina frente a donacion
 
 | Impuesto | Actor | Ejercicio | A | B | Δ | Estado | Motivo cuando no hay Δ |
@@ -95,13 +134,16 @@ Equivalencia económica **por hechos**: no.
 | isd.taxable_base | — | 40.000,00 | — |
 | isd.taxable_base_after_reductions | — | 40.000,00 | — |
 
-El orden no procede: `Ordering.allowed` es `False` en las dos alternativas.
+El orden no procede: `Ordering.allowed` es `False` en las dos alternativas, y la comparación
+no declara equivalencia entre dos hechos distintos.
 
-## 7. Límites
+## 8. Límites
 
 - ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual
-- la cuota del IS no se calcula: no hay *scope* que multiplique la base por el tipo y aquí no se hace en Python
+- la cuota íntegra del IS (art. 30.1) no se calcula: no tiene todavía un *scope* propio, su *scope* va en una PR aparte y aquí no se multiplica en Python (`cuota_integra_is` queda como hueco declarado); la cuota líquida y la diferencial tampoco se publican
+- el perímetro es **deliberadamente parcial**: faltan la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` y el subtotal no es la carga completa
 - la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; `W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente
 - la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`
+- el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni como flujo contado
 - el perfil es sintético y genérico; no hay datos de personas ni sociedades reales
-- el smoke no emite una `Recommendation` ni ordena las dos alternativas
+- el smoke no emite una `Recommendation`, no ordena y no presenta A y B como alternativas equivalentes: son dos hechos distintos (retribución de trabajo frente a liberalidad de un ascendiente), con caja y canal distintos

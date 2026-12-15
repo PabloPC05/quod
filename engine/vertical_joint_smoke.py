@@ -6,7 +6,7 @@ ticket. Los módulos de `LisTaxableBase` (W4-IS-07) y de `Galicia_isd_ordinary_l
 backend Python de `clerk build` y publica, por actor y ejercicio, qué está determinado y qué sigue
 sin cifra.
 
-Dos alternativas, y ninguna equivalencia declarada de antemano:
+Dos hechos distintos, y **ninguna** equivalencia ni recomendación:
 
 - **A — retribución real del trabajo**: la sociedad paga `40.000,00` al socio por trabajo prestado.
   Es gasto deducible en el IS (baja la base del art. 10) y rendimiento del trabajo en el IRPF. No
@@ -15,21 +15,33 @@ Dos alternativas, y ninguna equivalencia declarada de antemano:
   `40.000,00` en escritura pública, con competencia gallega acreditada. El ISD se liquida con el
   adaptador gallego; la sociedad tributa por una base mayor.
 
-Las dos alternativas son comparables porque se ejecutan sobre el mismo perímetro (actor, ejercicio e
-impuesto), pero **no** son económicamente equivalentes: cambia la caja de la sociedad y cambia quién
-entrega el dinero al socio. El módulo lo publica con sus motivos y no ordena.
+A y B son **dos hechos distintos**, no dos formas alternativas de hacer lo mismo ni dos opciones que
+este módulo proponga: cambia quién paga, cambia la caja de la sociedad, cambia el canal del dinero y
+cambia el impuesto que grava la renta (IRPF frente a ISD). El documento lo dice con sus motivos, no
+ordena y no emite ninguna `Recommendation`.
 
 Tres reglas que el código hace mecánicas:
 
-1. **Una base no es una cuota.** El IS publica `taxable_base` y `single_tax_rate` determinados, y el
-   término `impuesto_sociedades` sigue `unavailable` porque ningún *scope* multiplica base por tipo.
-   El total es `Absent`; el subtotal suma solo lo determinado y se llama subtotal.
+1. **Una base no es una cuota.** El IS publica `taxable_base` y el régimen de tipos determinado y el
+   término `impuesto_sociedades` sigue `unavailable` porque la cuota íntegra del art. 30.1 no tiene
+   todavía un *scope* propio: va en una PR aparte y aquí no se multiplica en Python. El total es
+   `None`; el subtotal suma solo lo determinado y se llama subtotal.
 2. **Una ausencia no es un cero.** El ISD de A es `not_applicable` (no hay acto gratuito), no `$0`;
    el de B es la cuota que devuelve el adaptador, con el sujeto pasivo del art. 5.b) como hecho y
    `W5-ISD-02` todavía `pendiente`.
 3. **Las etiquetas de cobertura se leen, no se suben.** La evidencia de cada *scope* cita el estado
    de `docs/COVERAGE.md` tal cual (`pendiente` en los módulos que lo están) y su `sha256`, que
    `MODULE_SHA256` registra para que la prueba lo verifique contra el fichero real.
+
+Los hechos que el smoke pasa van **explícitos uno a uno** (certificación del agregado, ausencia
+declarada de reversión, límite del art. 26.1 acreditado, cierres del período, parentesco del art.
+20.2, patrimonio preexistente, competencia gallega): declararlos no es presumirlos, y un campo en
+`None` —«no consta»— haría que el puerto no ejecutara la cadena.
+
+El perímetro es **deliberadamente parcial** (`OUTSIDE_PERIMETER`): no mide la cuota íntegra del IS, ni
+la cuota líquida, ni la cuota marginal de Seguridad Social, ni el IVA, ni al donante como
+contribuyente. Por eso el total de cada alternativa es siempre `Absent` y el subtotal nunca se
+presenta como carga completa.
 
 Nada de esto es una declaración ante la AEAT: el perfil es sintético, ninguna cifra es de un cliente
 y ningún módulo de la ruta está en `validado_aeat`.
@@ -77,8 +89,50 @@ SMOKE_PERIMETER: dict[str, tuple[str, ...]] = {
     "sociedad_x": ("impuesto_sociedades",),
 }
 
+# Perímetro **deliberadamente parcial**: esto no es la carga total del caso y no se publica como si
+# lo fuera. Cada línea dice qué falta y por qué, y mientras falte una el total de cada alternativa es
+# `Absent` (el subtotal se llama subtotal y no se compara entre alternativas).
+OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
+    (
+        "cuota íntegra del IS (art. 30.1)",
+        "no tiene todavía un *scope* propio: la base y el régimen de tipos están determinados y la "
+        "cuota no; su *scope* va en una PR aparte y aquí no se multiplica en Python",
+    ),
+    (
+        "cuota líquida y cuota diferencial del IS",
+        "fuera de la base del art. 10 y del régimen del art. 29: el smoke no las calcula",
+    ),
+    (
+        "cuota marginal de Seguridad Social (RETA y Régimen General)",
+        "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro "
+        "del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja",
+    ),
+    (
+        "IVA",
+        "el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los "
+        "módulos de deducción siguen en esqueleto",
+    ),
+    (
+        "el donante como contribuyente",
+        "el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni "
+        "declara por él",
+    ),
+    (
+        "cuota líquida y cuota diferencial del ISD",
+        "el adaptador gallego no aplica deducciones ni retenciones propias del impuesto",
+    ),
+    (
+        "IP/ITSGF, ITPAJD y tributos locales",
+        "los hechos no acreditan patrimonio, inmuebles ni actividad sujeta a esos tributos",
+    ),
+)
+
 EXERCISE = 2026
 SALARY_CENTS = 4_000_000
+# Coste real de la Seguridad Social del hecho sintético: la sociedad lo paga **además** del salario
+# y la cotización del trabajador queda dentro del rendimiento neto del trabajo. Se cuenta una sola
+# vez: ni se añade otra vez como término ni se publica como flujo sumado a la carga.
+SS_CENTS = 200_000
 GIFT_CENTS = 4_000_000
 ACCOUNTING_RESULT_CENTS = 9_000_000
 ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS = 13_000_000
@@ -86,16 +140,29 @@ ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS = 13_000_000
 # `pendiente`; no se presenta como una corrección calculada por un módulo fusionado.
 TEST_ADJUSTMENT = ("W4-IS-03 (entrada de prueba sintética)", 500_000)
 NET_TURNOVER_CENTS = 120_000_000
+# Período impositivo de los hechos sintéticos: un ejercicio natural, con sus dos cierres acreditados
+# y contado inclusive (365 días en 2026).
+TAX_PERIOD_START = date(EXERCISE, 1, 1)
+TAX_PERIOD_END = date(EXERCISE, 12, 31)
 
 LIMITS: tuple[str, ...] = (
     "ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual",
-    "la cuota del IS no se calcula: no hay *scope* que multiplique la base por el tipo y aquí no se "
-    "hace en Python",
+    "la cuota íntegra del IS (art. 30.1) no se calcula: no tiene todavía un *scope* propio, su "
+    "*scope* va en una PR aparte y aquí no se multiplica en Python (`cuota_integra_is` queda como "
+    "hueco declarado); la cuota líquida y la diferencial tampoco se publican",
+    "el perímetro es **deliberadamente parcial**: faltan la cuota marginal de Seguridad Social, el "
+    "IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada "
+    "alternativa es `Absent` y el subtotal no es la carga completa",
     "la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; "
     "`W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente",
     "la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`",
+    "el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y "
+    "la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni "
+    "como flujo contado",
     "el perfil es sintético y genérico; no hay datos de personas ni sociedades reales",
-    "el smoke no emite una `Recommendation` ni ordena las dos alternativas",
+    "el smoke no emite una `Recommendation`, no ordena y no presenta A y B como alternativas "
+    "equivalentes: son dos hechos distintos (retribución de trabajo frente a liberalidad de un "
+    "ascendiente), con caja y canal distintos",
 )
 
 
@@ -120,6 +187,7 @@ class AlternativeRun:
     terms: tuple[states.Term, ...]
     determinations: tuple[ports.Determination, ...]
     notes: tuple[str, ...]
+    flows: tuple[states.Flow, ...] = ()
 
     def subtotal_cents(self) -> int:
         """Suma de los términos determinados. `subtotal` y no `total`: no es la carga completa."""
@@ -220,6 +288,7 @@ class JointSmoke:
                         for term in run.terms
                     ],
                     "determinations": [item.as_json() for item in run.determinations],
+                    "flows": [item.as_json() for item in run.flows],
                     "subtotal_cents": run.subtotal_cents(),
                     "total_cents": run.total_cents(),
                     "total_blockers": list(run.total_blockers()),
@@ -227,6 +296,11 @@ class JointSmoke:
                 }
                 for run in self.alternatives
             ],
+            "perimeter": {
+                "taxes_by_actor": {actor: list(taxes) for actor, taxes in SMOKE_PERIMETER.items()},
+                "complete": False,
+                "outside": [{"item": item, "why": why} for item, why in OUTSIDE_PERIMETER],
+            },
             "comparison": {
                 "baseline": self.baseline().alternative.id,
                 "candidate": self.candidate().alternative.id,
@@ -274,8 +348,38 @@ def _base_case() -> case_facts.Case:
     )
 
 
+def _company_facts(accounting_result_cents: int) -> ports.CompanyTaxFacts:
+    """Hechos del IS de la sociedad, **todos explícitos**.
+
+    Que estén explícitos no es presumirlos: la certificación del agregado, la ausencia de reversión
+    de los arts. 11.5 y 11.6, la acreditación del límite del art. 26.1 y los dos cierres del período
+    los declara el hecho sintético. Un campo en `None` sería «no consta» y el puerto no ejecutaría la
+    cadena, que es justo lo que este smoke quiere ejercitar.
+    """
+    return ports.CompanyTaxFacts(
+        accounting_result_cents=accounting_result_cents,
+        net_turnover_previous_period_cents=NET_TURNOVER_CENTS,
+        adjustments=(TEST_ADJUSTMENT,),
+        adjustments_certified_complete=True,
+        reversal_of_non_deductible_expense_applies=False,
+        prior_period_loss_offset_cents=0,
+        loss_offset_limit_certified=True,
+        entity_meets_article_101=False,
+        entity_is_newly_created=False,
+        positive_base_period_ordinal_as_new_entity=0,
+        entity_is_asset_holding=False,
+        tax_period_start_date=TAX_PERIOD_START,
+        tax_period_end_date=TAX_PERIOD_END,
+    )
+
+
 def salary_alternative() -> Alternative:
-    """A: la sociedad retribuye trabajo real; el socio cobra un rendimiento del trabajo."""
+    """A: la sociedad retribuye trabajo real; el socio cobra un rendimiento del trabajo.
+
+    La caja de la sociedad incluye el coste real del hecho **una sola vez** —salario y cotización—:
+    `-(SALARY_CENTS + SS_CENTS)`. La cotización no se vuelve a sumar como término ni como flujo
+    contado; su cuota marginal (RETA/Régimen General) no está implementada y el documento lo dice.
+    """
     compensation = case_facts.Compensation(
         contract_kind="laboral",
         functions="dirección financiera de la sociedad",
@@ -286,7 +390,7 @@ def salary_alternative() -> Alternative:
         payment_date=date(EXERCISE, 6, 30),
         gross_cents=SALARY_CENTS,
         withholding_cents=800_000,
-        social_security_cents=200_000,
+        social_security_cents=SS_CENTS,
     )
     return Alternative(
         id="A",
@@ -294,40 +398,41 @@ def salary_alternative() -> Alternative:
         vehicle="la sociedad paga al socio un rendimiento del trabajo por funciones efectivas",
         change=f"retribución del trabajo de {_eur(SALARY_CENTS)}",
         case=_base_case().with_compensation(compensation),
-        company=ports.CompanyTaxFacts(
-            accounting_result_cents=ACCOUNTING_RESULT_CENTS,
-            net_turnover_previous_period_cents=NET_TURNOVER_CENTS,
-            adjustments=(TEST_ADJUSTMENT,),
-            adjustments_certified_complete=True,
-            reversal_of_non_deductible_expense_applies=False,
-            prior_period_loss_offset_cents=0,
-            loss_offset_limit_certified=True,
-        ),
+        company=_company_facts(ACCOUNTING_RESULT_CENTS),
         gift=None,
         signature=scenarios.EconomicSignature(
             cash=(
                 ("socio_a", EXERCISE, SALARY_CENTS),
-                ("sociedad_x", EXERCISE, -SALARY_CENTS),
+                ("sociedad_x", EXERCISE, -(SALARY_CENTS + SS_CENTS)),
             ),
             end_units=(("socio_a", 1_000),),
             channels=("nomina",),
         ),
         notes=(
             "la retención de 8.000,00 es un flujo: minora la cuota diferencial y no se suma a la carga",
-            "la cotización de 2.000,00 ya está dentro del rendimiento neto del trabajo; no se añade "
-            "otra vez como carga ni como flujo excluido",
+            "la cotización de 2.000,00 se cuenta una sola vez: está dentro del rendimiento neto del "
+            "trabajo y dentro de la caja de la sociedad (salario + cotización), y no se añade otra "
+            "vez como término ni como flujo contado",
         ),
     )
 
 
 def gift_alternative() -> Alternative:
-    """B: donación genuina y separable del ascendiente, con competencia gallega acreditada."""
+    """B: donación genuina y separable del ascendiente, con competencia gallega acreditada.
+
+    Todos los hechos de calificación van declarados uno a uno: liberalidad, aceptación, ausencia de
+    méritos o servicios retribuidos, ausencia de contraprestación onerosa, título que no es sucesorio
+    ni de seguro de vida, destinatario persona física, parentesco del art. 20.2 y patrimonio
+    preexistente. Ninguno se presume: `None` sería «no consta» y el puerto no liquidaría.
+    """
     gift = ports.GiftTaxFacts(
         asset_value_cents=GIFT_CENTS,
         deductible_charges_cents=0,
         deductible_debts_cents=0,
         relationship_group="GroupII",
         preexisting_wealth_cents=0,
+        state_reductions=(),
+        regional_reductions=(),
         regional_reductions_regulated=True,
         regional_regulation_applicable=True,
         regional_scale_approved=True,
@@ -335,7 +440,17 @@ def gift_alternative() -> Alternative:
         donation_formalized_in_public_deed=True,
         liberality_proven=True,
         donee_acceptance_proven=True,
+        merit_or_service_rendered_to_donor=False,
+        service_constitutes_payable_debt=False,
+        donee_bears_charge_below_value=False,
+        onerous_consideration_paid=False,
+        title_is_succession_or_life_insurance=False,
+        assets_covered_by_article_20_6=False,
+        recipient_is_legal_person=False,
         recipient_is_physical_person=True,
+        real_obligation_to_contribute=False,
+        real_estate_located_abroad=False,
+        taxpayer_or_donor_not_resident=False,
     )
     return Alternative(
         id="B",
@@ -343,15 +458,7 @@ def gift_alternative() -> Alternative:
         vehicle="el ascendiente del socio le dona el mismo importe en escritura pública",
         change=f"donación genuina de {_eur(GIFT_CENTS)}",
         case=_base_case(),
-        company=ports.CompanyTaxFacts(
-            accounting_result_cents=ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS,
-            net_turnover_previous_period_cents=NET_TURNOVER_CENTS,
-            adjustments=(TEST_ADJUSTMENT,),
-            adjustments_certified_complete=True,
-            reversal_of_non_deductible_expense_applies=False,
-            prior_period_loss_offset_cents=0,
-            loss_offset_limit_certified=True,
-        ),
+        company=_company_facts(ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS),
         gift=gift,
         signature=scenarios.EconomicSignature(
             cash=(("socio_a", EXERCISE, GIFT_CENTS),),
@@ -362,7 +469,7 @@ def gift_alternative() -> Alternative:
             "la donación no es renta del IRPF: su gravamen es el ISD del art. 3.1.b), y por eso el "
             "IRPF del socio se publica con cero acreditado y no con un hueco",
             "el donante es un tercero ajeno a la sociedad: no hay negocio del que la liberalidad "
-            "pueda no ser separable",
+            "pueda no ser separable, pero tampoco es actor de este perímetro y no se le liquida nada",
         ),
     )
 
@@ -452,13 +559,35 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
             "impuesto_sociedades",
             alternative.case.company.id,
             alternative.case.exercise,
-            "Impuesto sobre Sociedades del ejercicio (base y tipo; cuota sin cifra)",
+            "Impuesto sobre Sociedades del ejercicio (base y régimen de tipos; cuota sin cifra)",
         )
     )
     determinations.extend(company_result.determinations)
 
+    flows: list[states.Flow] = []
+    if alternative.id == "A":
+        # El coste real de la Seguridad Social del hecho, publicado como caja y **nunca** como carga:
+        # ya está dentro de la caja de la sociedad y la cotización del trabajador dentro del
+        # rendimiento neto del trabajo. Un solo cómputo del coste real.
+        flows.append(
+            states.Flow(
+                actor=alternative.case.company.id,
+                exercise=alternative.case.exercise,
+                concept="cotizacion_ss",
+                amount_cents=SS_CENTS,
+                counted_in_burden=False,
+                detail=(
+                    "coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez "
+                    "junto al salario y no se vuelve a sumar como término ni como carga; su cuota "
+                    "marginal (RETA/Régimen General, W4-SS-02/03/07) no está implementada"
+                ),
+            )
+        )
+
     _check_perimeter(tuple(terms))
-    return AlternativeRun(alternative, tuple(terms), tuple(determinations), tuple(notes))
+    return AlternativeRun(
+        alternative, tuple(terms), tuple(determinations), tuple(notes), tuple(flows)
+    )
 
 
 def _check_perimeter(terms: tuple[states.Term, ...]) -> None:
@@ -628,10 +757,14 @@ def _determination_cell(item: ports.Determination) -> str:
 
 
 def render_markdown(smoke: JointSmoke | None = None) -> str:
-    """Registro del smoke: salidas, huellas y lo que queda sin cifra. Sin marcas de tiempo."""
+    """Registro del smoke: salidas, huellas, subtotal frente a total y lo que queda sin cifra.
+
+    Sin marcas de tiempo: el documento es el render de la ejecución y la prueba lo compara carácter
+    a carácter con `render_markdown(build())`.
+    """
     smoke = smoke or build()
     lines = [
-        "# Smoke conjunto de dos alternativas sintéticas (IS-07 y donación gallega)",
+        "# Smoke conjunto de dos hechos sintéticos (IS-07 y donación gallega)",
         "",
         "Registro generado por `engine/vertical_joint_smoke.py`. **Nada de esto es evidencia fiscal ni",
         "una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en `pendiente` o",
@@ -656,7 +789,15 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         "(`LisTaxRate`) y `Galicia_isd_ordinary_liquidation` (`GaliciaIsdOrdinaryLiquidation`), que a",
         "su vez encadena los *scope* del ISD estatal y gallego ya fusionados.",
         "",
-        "## 2. Alternativas",
+        "## 2. Dos hechos distintos, no dos opciones del mismo hecho",
+        "",
+        "A y B **no** son alternativas equivalentes ni opciones recomendadas: son dos hechos distintos",
+        "que este registro compara para publicar qué determina cada uno. En A la sociedad retribuye",
+        "trabajo real (canal nómina): paga salario y cotización, y el socio declara rendimiento del",
+        "trabajo en el IRPF. En B hay una liberalidad de un ascendiente (canal donación): la sociedad",
+        "no paga nada y el socio tributa por el ISD de la donación. Cambia quién entrega el dinero,",
+        "cambia la caja de la sociedad y cambia el impuesto que grava la renta. Nada de esto es una",
+        "recomendación: el registro no ordena y no emite `Recommendation`.",
         "",
         "| Id | Nombre | Vehículo | Hecho que cambia |",
         "| :--- | :--- | :--- | :--- |",
@@ -677,6 +818,27 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
                 f"| {run.alternative.id} | {term.actor} | {term.exercise} | {term.tax} | "
                 f"`{term.state.value}` | {_eur(term.amount_cents)} | {_evidence_cell(term)} |"
             )
+    flows = [(run.alternative.id, item) for run in smoke.alternatives for item in run.flows]
+    if flows:
+        lines += [
+            "",
+            "Flujos de caja que **no** se suman a la carga (`counted_in_burden = False`):",
+            "",
+            "| Alternativa | Actor | Ejercicio | Concepto | Importe | Detalle |",
+            "| :--- | :--- | :---: | :--- | ---: | :--- |",
+        ]
+        for alternative_id, flow in flows:
+            lines.append(
+                f"| {alternative_id} | {flow.actor} | {flow.exercise} | {flow.concept} | "
+                f"{_eur(flow.amount_cents)} | {flow.detail} |"
+            )
+        lines += [
+            "",
+            "El coste real de la Seguridad Social se cuenta **una sola vez**: en A forma parte de la",
+            f"caja de la sociedad (`-(salario + cotización) = {_eur(-(SALARY_CENTS + SS_CENTS))}`)",
+            "y la cotización del trabajador ya está dentro del rendimiento neto del trabajo. El flujo",
+            "existe para que la caja se vea, no para sumarse otra vez.",
+        ]
     lines += [
         "",
         "## 4. Magnitudes determinadas que no son una cuota",
@@ -694,12 +856,16 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
             )
     lines += [
         "",
-        "La base y el tipo del IS están determinados; la cuota no, porque ningún *scope* la publica.",
-        "Sumar estas magnitudes a una carga sería contar una base como si fuera un impuesto. Las dos",
-        "tasas de la tabla (`*.single_tax_rate` y `*.multiplier_coefficient`) son fracciones: no",
-        "tienen Δ en céntimos y por eso no aparecen en la comparación de magnitudes.",
+        "La base imponible del IS está determinada; la cuota íntegra del art. 30.1 no, porque todavía",
+        "no tiene un `scope` propio (va en una PR aparte) y aquí no se multiplica en Python. Sumar",
+        "estas magnitudes a una carga sería contar una base como si fuera un impuesto. Las tasas de la",
+        "tabla (`*.single_tax_rate`, `*.applicable_scale.*_rate` y `*.multiplier_coefficient`) son",
+        "fracciones: no tienen Δ en céntimos y por eso no aparecen en la comparación de magnitudes.",
+        f"Con una cifra de negocios de {_eur(NET_TURNOVER_CENTS)} la escala del art. 29.1 no entra",
+        "(el umbral del millón es estricto) y el tipo único del 25 por ciento es el del ejercicio, no",
+        "un valor testigo.",
         "",
-        "## 5. Totales",
+        "## 5. Subtotal y total",
         "",
         "| Alternativa | Subtotal (solo lo determinado) | Total | Motivos de la ausencia de total |",
         "| :--- | ---: | ---: | :--- |",
@@ -713,11 +879,23 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         )
     lines += [
         "",
-        "`Total` es `Absent` mientras quede un término sin cifra: el subtotal suma solo lo",
-        "determinado y **no es comparable entre alternativas**, porque cada una determina un impuesto",
-        "distinto (el IRPF en A, el ISD en B) y la cuota del IS falta en las dos.",
+        "El **total** es `Absent` (`None`) mientras quede un término sin cifra: un hueco no es un",
+        "cero. El **subtotal** suma solo lo determinado, se llama subtotal y **no es comparable entre",
+        "alternativas**: cada una determina un impuesto distinto (el IRPF en A, el ISD en B) y la",
+        "cuota íntegra del IS falta en las dos.",
         "",
-        "## 6. Comparación",
+        "## 6. Perímetro: parcial a propósito",
+        "",
+        "Este smoke **no** mide la carga completa del caso y no la presenta como si lo fuera. Lo que",
+        "queda fuera, y por qué el total no se publica:",
+        "",
+        "| Pieza fuera del perímetro | Por qué no está |",
+        "| :--- | :--- |",
+    ]
+    lines += [f"| {item} | {why} |" for item, why in OUTSIDE_PERIMETER]
+    lines += [
+        "",
+        "## 7. Comparación",
         "",
         "Equivalencia económica **por hechos**: " + ("sí" if smoke.equivalent else "no") + ".",
         "",
@@ -745,8 +923,13 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
             f"| {item.name} | {_eur(item.baseline_cents)} | {_eur(item.candidate_cents)} | "
             f"{_eur(item.delta_cents)} |"
         )
-    lines += ["", "El orden no procede: `Ordering.allowed` es `False` en las dos alternativas.", ""]
-    lines += ["## 7. Límites", ""]
+    lines += [
+        "",
+        "El orden no procede: `Ordering.allowed` es `False` en las dos alternativas, y la comparación",
+        "no declara equivalencia entre dos hechos distintos.",
+        "",
+    ]
+    lines += ["## 8. Límites", ""]
     lines += [f"- {limit}" for limit in smoke.limits]
     lines += [""]
     return "\n".join(lines)

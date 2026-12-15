@@ -39,7 +39,12 @@ def test_terminos_del_socio_en_el_ejercicio(report):
     assert terms["irpf_autonomico"].amount_cents == 4_801_25
     assert terms["irpf_estatal"].state is states.State.DETERMINED
     assert terms["irpf_autonomico"].state is states.State.DETERMINED
-    assert report.total_cents(actor=person, exercise=2026) == 4_823_96 + 4_801_25
+    # El subtotal suma lo cuantificado; el total es `None` porque el perímetro no está completo.
+    assert report.subtotal_cents(actor=person, exercise=2026) == 4_823_96 + 4_801_25
+    assert report.total_or_none(actor=person, exercise=2026) is None
+    assert report.total_cents(actor=person, exercise=2026) is None
+    assert report.complete(actor=person, exercise=2026) is False
+    assert report.blocking_taxes(actor=person, exercise=2026)
     assert report.state_of(actor=person, exercise=2026) is states.State.UNAVAILABLE
 
 
@@ -68,7 +73,9 @@ def test_perimetro_completo_por_par_actor_ejercicio(report):
 def test_la_retencion_no_entra_en_la_carga(report):
     assert [f.concept for f in report.flows] == ["retencion"]
     assert report.flows[0].counted_in_burden is False
-    assert report.total_cents() == sum(t.amount_cents or 0 for t in report.terms if t.counted)
+    assert report.subtotal_cents() == sum(t.amount_cents or 0 for t in report.terms if t.counted)
+    # La cuota del IS y los huecos del perímetro impiden publicar un total.
+    assert report.total_cents() is None
 
 
 def test_la_sociedad_no_se_estima_con_un_tipo_fijo(report):
@@ -109,6 +116,69 @@ def test_invariantes_de_la_cadena(report):
     assert any("art. 62" in text for text in report.invariants)
     assert any("art. 79" in text for text in report.invariants)
     assert any("art. 14.2.d" in text for text in report.invariants)
+
+
+def test_el_total_es_none_con_un_termino_sin_cifra_y_el_subtotal_suma_lo_determinado(report):
+    """Un subtotal parcial no es un total: nadie puede leerlo como la carga del actor."""
+    payload = {f"{t['actor']}/{t['exercise']}": t for t in report.as_json()["totals"]}
+    persona = payload[f"{report.case.person.id}/2026"]
+    assert persona["total_cents"] is None
+    assert persona["complete"] is False
+    assert persona["subtotal_cents"] == 4_823_96 + 4_801_25
+    assert any("cotizaciones_ss" in item for item in persona["blocking_taxes"])
+    # La sociedad tampoco cierra: la cuota íntegra del IS no tiene *scope* propio.
+    sociedad = payload[f"{report.case.company.id}/2026"]
+    assert sociedad["total_cents"] is None
+    assert sociedad["subtotal_cents"] == 0
+    assert any("impuesto_sociedades" in item for item in sociedad["blocking_taxes"])
+
+    # El total solo aparece cuando todos los términos del par están determinados o son ausencias.
+    completo = report_module.Report(
+        case=report.case,
+        terms=(
+            _determined_term("irpf_estatal", cents=100),
+            states.Term(
+                tax="isd",
+                actor="socio_a",
+                exercise=2026,
+                state=states.State.NOT_APPLICABLE,
+                amount_cents=None,
+                evidence=(states.Evidence(kind="hecho", reference="hechos del caso"),),
+                reason="no hay acto gratuito en los hechos",
+            ),
+        ),
+        flows=(),
+        scenarios=(),
+        comparisons=(),
+        marginal=(),
+        ordering=report_module.Ordering(allowed=False, reasons=("incompleto",)),
+    )
+    assert completo.total_or_none(actor="socio_a", exercise=2026) == 100
+    assert completo.subtotal_cents(actor="socio_a", exercise=2026) == 100
+    assert completo.complete(actor="socio_a", exercise=2026) is True
+    assert completo.blocking_taxes(actor="socio_a", exercise=2026) == ()
+
+
+def test_la_cotizacion_del_trabajo_se_cuenta_una_sola_vez(report):
+    """El término sigue `unavailable` y su motivo dice que la cotización ya está dentro del neto."""
+    person = report.case.person.id
+    term = next(
+        t
+        for t in report.terms_of(actor=person, exercise=2026)
+        if t.tax == "cotizaciones_ss"
+    )
+    assert term.state is states.State.UNAVAILABLE
+    assert term.amount_cents is None
+    assert "dentro" in term.reason
+    assert "no se suma otra vez" in term.reason
+    assert "cuota marginal" in term.reason
+    # No se publica dos veces: ni como término cuantificado ni como flujo sumado.
+    assert not [f for f in report.flows if f.concept == "cotizacion_ss" and f.counted_in_burden]
+    assert all(
+        f.counted_in_burden is False
+        for f in report.flows
+        if f.concept in states.Flow.NON_BURDEN_CONCEPTS
+    )
 
 
 def test_json_del_informe(report):
@@ -198,6 +268,42 @@ def test_el_validador_rechaza_perimetro_incompleto(synthetic_case):
     )
     errors = report_module.validate(fake).errors
     assert any("faltan términos del perímetro" in e for e in errors)
+
+
+def test_el_validador_exige_la_sociedad_aunque_el_constructor_la_olvide(synthetic_case):
+    """El perímetro no se deduce de lo publicado: si falta la sociedad, `validate` falla."""
+    solo_socio = tuple(_determined_term(tax) for tax in report_module.PERSON_TAXES)
+    fake = report_module.Report(
+        case=synthetic_case,
+        terms=solo_socio,
+        flows=(),
+        scenarios=(),
+        comparisons=(),
+        marginal=(),
+        ordering=report_module.Ordering(allowed=False, reasons=("incompleto",)),
+    )
+    errors = report_module.validate(fake).errors
+    assert any(
+        f"{synthetic_case.company.id} en {synthetic_case.exercise}: faltan términos del perímetro" in e
+        for e in errors
+    )
+    # La persona del caso tampoco se acredita con términos de otro actor.
+    ajeno = report_module.Report(
+        case=synthetic_case,
+        terms=tuple(
+            _determined_term(tax, actor="sociedad_y") for tax in report_module.COMPANY_TAXES
+        ),
+        flows=(),
+        scenarios=(),
+        comparisons=(),
+        marginal=(),
+        ordering=report_module.Ordering(allowed=False, reasons=("incompleto",)),
+    )
+    errors = report_module.validate(ajeno).errors
+    assert any(
+        f"{synthetic_case.person.id} en {synthetic_case.exercise}: faltan términos del perímetro" in e
+        for e in errors
+    )
 
 
 def test_el_validador_rechaza_ordenar_incompleto(synthetic_case):

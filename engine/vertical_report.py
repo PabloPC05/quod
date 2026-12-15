@@ -10,6 +10,10 @@ calificados y **no ordena nada que esté incompleto**:
   tiempo, se publica la diferencia y el orden queda pendiente del coste de caja.
 - `Ordering.allowed` es `False` en cuanto un término del perímetro no está `determined`, con la lista
   de motivos. Un total incompleto nunca se presenta como el menor.
+- **Subtotal no es total.** `subtotal_cents` suma lo cuantificado y se llama subtotal;
+  `total_or_none` (y `total_cents`, su alias) devuelven `None` mientras quede un término
+  `unavailable` o `conditional`. En `totals` del JSON los dos campos viajan juntos con `complete` y
+  `blocking_taxes`, para que nadie lea una suma parcial como la carga del actor.
 
 Este módulo no calcula impuestos: reúne lo que `vertical_irpf` ejecutó, lo que los puertos
 declararon y lo que los hechos dicen, y aplica las reglas de publicación.
@@ -113,12 +117,50 @@ class Report:
             if (actor is None or t.actor == actor) and (exercise is None or t.exercise == exercise)
         )
 
-    def total_cents(self, *, actor: str | None = None, exercise: int | None = None) -> int:
-        """Suma de los términos cuantificados. Un `unavailable` no suma y nunca se lee como menor."""
+    def total_cents(self, *, actor: str | None = None, exercise: int | None = None) -> int | None:
+        """Total del par: **`None`** si algún término no está determinado ni es una ausencia.
+
+        Un subtotal parcial no es un total. Este método (y `total_or_none`, que es el mismo) devuelve
+        `None` mientras quede un término `unavailable` o `conditional`: nadie puede leer una suma
+        incompleta como la carga del actor. La suma de lo determinado se publica aparte, con el
+        nombre que le corresponde, en `subtotal_cents`.
+        """
+        return self.total_or_none(actor=actor, exercise=exercise)
+
+    def total_or_none(self, *, actor: str | None = None, exercise: int | None = None) -> int | None:
+        """Total de la carga del par, o `None` si el perímetro no está completo."""
+        terms = self.terms_of(actor=actor, exercise=exercise)
+        if not terms:
+            return None
+        if any(t.state not in (states.State.DETERMINED, states.State.NOT_APPLICABLE) for t in terms):
+            return None
+        return self.subtotal_cents(actor=actor, exercise=exercise)
+
+    def subtotal_cents(self, *, actor: str | None = None, exercise: int | None = None) -> int:
+        """Suma de los términos **cuantificados** (parcial a propósito): no es el total.
+
+        Se llama subtotal en todos los documentos y en el JSON, y no se suma a ninguna comparación
+        como si fuera la carga completa: un `unavailable` no aporta cero, aporta un hueco.
+        """
         return sum(
             t.amount_cents or 0
             for t in self.terms_of(actor=actor, exercise=exercise)
             if t.counted
+        )
+
+    def complete(self, *, actor: str, exercise: int) -> bool:
+        """Si el perímetro del par está cerrado: todo `determined` o `not_applicable`."""
+        terms = self.terms_of(actor=actor, exercise=exercise)
+        return bool(terms) and all(
+            t.state in (states.State.DETERMINED, states.State.NOT_APPLICABLE) for t in terms
+        )
+
+    def blocking_taxes(self, *, actor: str, exercise: int) -> tuple[str, ...]:
+        """Los impuestos del par que impiden publicar un total, con su estado."""
+        return tuple(
+            f"{t.tax} ({t.state.value})"
+            for t in self.terms_of(actor=actor, exercise=exercise)
+            if t.state in (states.State.UNAVAILABLE, states.State.CONDITIONAL)
         )
 
     def state_of(self, *, actor: str | None = None, exercise: int | None = None) -> states.State:
@@ -153,7 +195,10 @@ class Report:
                     "actor": actor,
                     "exercise": exercise,
                     "state": self.state_of(actor=actor, exercise=exercise).value,
-                    "cents": self.total_cents(actor=actor, exercise=exercise),
+                    "subtotal_cents": self.subtotal_cents(actor=actor, exercise=exercise),
+                    "total_cents": self.total_or_none(actor=actor, exercise=exercise),
+                    "complete": self.complete(actor=actor, exercise=exercise),
+                    "blocking_taxes": list(self.blocking_taxes(actor=actor, exercise=exercise)),
                 }
                 for actor, exercise in self.actor_exercise_pairs()
             ],
@@ -363,8 +408,11 @@ def build(
             "cotizaciones_ss",
             case.person.id,
             case.exercise,
-            "la cotización del trabajo ya está como gasto dentro del rendimiento neto; la cuota "
-            "marginal de RETA o Régimen General no está implementada",
+            "la cotización empresarial acreditada por los hechos ya está **dentro** del rendimiento "
+            "neto del trabajo (art. 19.2.a LIRPF para la del trabajador) y del gasto de la sociedad: "
+            "no se suma otra vez como término ni como flujo contado, se cuenta una sola vez; la "
+            "cuota marginal de RETA o Régimen General no está implementada, y una cuota marginal "
+            "ausente no es cero",
             blocked_by=("W4-SS-02", "W4-SS-03", "W4-SS-07"),
         )
     )
@@ -771,12 +819,26 @@ def _module_name(module_path: str) -> str:
 
 
 def _perimeter(report: Report) -> list[tuple[str, int, tuple[str, ...]]]:
-    """Perímetro exigido a cada par (actor, ejercicio) que el informe publica."""
-    pairs = report.actor_exercise_pairs()
+    """Perímetro exigido a cada par (actor, ejercicio).
+
+    No se deduce de los términos publicados: los pares que **los hechos mandan** —la persona y la
+    sociedad del caso en `case.exercise`— se exigen siempre, y además el perímetro completo de cada
+    par extra que el informe publique. Si un constructor se olvida de la sociedad, o del ejercicio,
+    `validate` lo dice en vez de darlo por bueno por vacuidad.
+    """
+    person = report.case.person.id
+    company = report.case.company.id
+    pairs: list[tuple[str, int]] = [
+        (person, report.case.exercise),
+        (company, report.case.exercise),
+    ]
+    for pair in report.actor_exercise_pairs():
+        if pair not in pairs:
+            pairs.append(pair)
     out: list[tuple[str, int, tuple[str, ...]]] = []
     for actor, exercise in pairs:
-        is_person = actor == report.case.person.id
-        out.append((actor, exercise, PERSON_TAXES if is_person else COMPANY_TAXES))
+        taxes = PERSON_TAXES if actor == person else COMPANY_TAXES
+        out.append((actor, exercise, taxes))
     return out
 
 

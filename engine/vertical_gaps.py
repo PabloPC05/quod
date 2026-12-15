@@ -51,8 +51,10 @@ GAPS: tuple[Gap, ...] = (
         blocks=("impuesto_sociedades",),
         route_behaviour=(
             "la ruta por defecto entra por `UnavailableCompanyTaxPort`; el smoke conjunto ejecuta "
-            "`CatalaCompanyTaxPort`, que publica la base del art. 10 y el tipo del art. 29 y deja la "
-            "cuota `unavailable` porque ningún *scope* la multiplica; nunca como un tipo fijo del 25 %"
+            "`CatalaCompanyTaxPort`, que publica la base del art. 10 y el régimen de tipos del art. 29 "
+            "—tipo único cuando `single_tax_rate_applies`, escala real tramo a tramo cuando "
+            "`scale_applies`, nunca el 25 % testigo— y deja la cuota íntegra `unavailable` con "
+            "`cuota_integra_is` como hueco declarado, porque su *scope* propio va en una PR aparte"
         ),
         unlocks=(
             "un *scope* que publique la cuota íntegra y diferencial del IS a partir de la base y el "
