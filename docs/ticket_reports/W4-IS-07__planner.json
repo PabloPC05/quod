@@ -122,8 +122,18 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml|python|c lis_2026' (no ejecutado: el recongelado no toca ni una línea de código Catala y la entrega de Coder y Oracle no existe)",
-      "status": "skipped",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml lis_2026'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python lis_2026'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c lis_2026'",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
