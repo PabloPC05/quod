@@ -1010,8 +1010,9 @@ Prueba separada de la corrección de las notas 4 y 9 del módulo. El contrato de
 `pending_negative_bases` es «saldo pendiente de compensación por ejercicio de generación»: con un
 elemento por ejercicio el saldo no lleva producto ni división y se obtiene con la resta
 `pendiente − compensado del ejercicio`, que es lo que la nota de redondeo congelada del ticket
-describe como «solo suma y resta: no añade redondeos». Los tres casos de abajo son de una entrada
-por ejercicio y de céntimos, donde la resta se lee a mano.
+describe como «solo suma y resta: no añade redondeos». Los dos primeros casos son de una entrada por
+ejercicio y de céntimos, donde la resta se lee a mano; el tercero es el contraejemplo controlado de
+dos entradas del mismo año que sí caben en céntimos enteros.
 
 **Límite declarado, no asertado.** Cuando el llamador entrega varias entradas del mismo ejercicio, el
 importe del año se reparte a prorrata y ese reparto puede redondear por elemento, de modo que el

@@ -39,13 +39,10 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    supuesto de compensación incondicional, no una ampliación del techo porcentual: acumular los dos
    importes dejaría el «en todo caso» sin efecto. Los dos son importes legales ya redondeados, así que
    el máximo no añade ningún redondeo (ADR 003 §3.c.2).
-4. **El 70 por ciento se compone en `decimal` y se convierte a `money` una sola vez.** La base sujeta
-   al límite es la base previa menos las rentas de quitas y esperas del párrafo tercero, acotada en
-   `$0`, y el producto se compone como `$1.00 × (70% × decimal de la base sujeta)`: el porcentaje se
-   aplica en `decimal` y la conversión a `money` es única (ADR 003 §3.d), que es la forma que fija la
-   nota de redondeo congelada del ticket («no con `money * decimal`»). El importe coincide al céntimo
-   con `sujeta × 70%` porque la resta previa es exacta y el producto redondea una sola vez; el caso
-   de `$1,428,571.44` de base (`70 por ciento = $1,000,000.01`) lo discrimina.
+4. **El 70 por ciento se compone en una sola conversión a `money`.** La base sujeta al límite es la
+   base previa menos las rentas de quitas y esperas del párrafo tercero, acotada en `$0`, y el
+   producto por el 70 por ciento se hace en `decimal` con una única conversión al final (ADR 003
+   §3.d), sin encadenar dos operaciones sobre `money`.
 5. **El millón se prorratea con 365 días de denominador** (ADR 011 §7): el art. 26.2 dice «la
    proporción existente entre la duración del período impositivo respecto del año» y el
    art. 29.1 de la misma Ley declara ese denominador expresamente. La proporción se acota en
@@ -87,8 +84,18 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    siempre conserva el total del ejercicio**, así que el módulo **valida la conservación antes de
    publicar** y falla en lugar de devolver un saldo que no cuadra: con tres bases de `$0.01` del
    mismo año y `$0.01` compensado el saldo exacto del año es `$0.02`, mientras que las tres entradas
-   redondeadas a prorrata suman `$0.03`. El caso queda declarado como duda del cierre y bloqueado,
-   no asertado como conservación.
+   redondeadas a prorrata suman `$0.03`.
+
+   **Divergencia declarada con ADR 025 §2.4.3.** El ADR fija que, dentro de un mismo año, la
+   compensación se imputa «en el orden de la lista», mientras que este módulo reparte a prorrata y no
+   puede hacer otra cosa: la posición del elemento no es expresable con las operaciones de lista de
+   Catala 1.3.2. Las dos lecturas dan importes distintos en cuanto el año tiene dos entradas
+   desiguales y la compensación no agota el año (con `[$400,000.00; $400,000.00]` y `$400,000.00`
+   compensados, el ADR manda `$0.00` y `$400,000.00` y el módulo da `$200,000.00` y `$200,000.00`), y
+   las expectativas del Oracle del ticket asertan hoy la prorrata. Reconciliar las tres piezas —ADR,
+   lenguaje y esperados del Oracle— no es de este rol: queda como duda de severidad `alta` con
+   `needs_adr` en el cierre, y ni el caso de las tres entradas ni el de las dos entradas desiguales
+   se asertan como conservación.
 10. **Suelo de `$0` en cada sumando y en el resultado** (ADR 003 §4.1): cada base pendiente entra
    acotada en `$0` antes de sumar, la base sujeta al límite porcentual se acota en `$0`, el importe
    compensado se acota en `$0` y el saldo de cada ejercicio se acota en `$0` para que una base
@@ -247,15 +254,13 @@ scope LisLossOffset:
   # Art. 26.1, párrafo primero: «el límite del 70 por ciento de la base imponible previa a la
   # aplicación de la reserva de capitalización … y a su compensación», sin las rentas de quitas y
   # esperas del párrafo tercero (nota 2): la base sujeta es el resto que deja el tramo de quita,
-  # acotado en `$0`. El porcentaje se compone en `decimal` y se convierte a `money` una sola vez
-  # (`$1.00 * (70% * decimal de la base)`), que es la forma de la nota de redondeo congelada —«no con
-  # `money * decimal`»— y de ADR 003 §3.a y §3.d.1 (nota 4).
+  # acotado en `$0`, y el producto se hace con una sola conversión a `money` (nota 4 y ADR 003 §3.d).
   definition seventy_percent_limit equals
     let positive_base equals Money.max of $0, prior_taxable_base in
     let debt_waiver_tranche equals
       Money.min of (positive_base, (Money.max of $0, debt_waiver_income))
     in
-    $1.00 * (70% * (decimal of (positive_base - debt_waiver_tranche)))
+    (positive_base - debt_waiver_tranche) * 70%
 
   # Art. 26.1, párrafo segundo, y art. 26.2: «hasta el importe de 1 millón de euros», multiplicado
   # «por la proporción existente entre la duración del período impositivo respecto del año». La
@@ -371,7 +376,9 @@ scope LisLossOffset:
   # puede no conservar el total del ejercicio: con tres bases de `$0.01` y `$0.01` compensado el saldo
   # exacto del año es `$0.02` y las tres entradas redondeadas suman `$0.03`. En ese caso el módulo no
   # publica una cifra que no cuadra: falla y el llamador debe agrupar las bases por año antes de
-  # consumirlas (duda registrada en el cierre de `W4-IS-05`).
+  # consumirlas (duda de severidad alta con `needs_adr` en el cierre de `W4-IS-05`). La aserción
+  # estrecha el dominio de un `input` de la metadata congelada y por eso el cierre pide también la
+  # recongelación del Planner: es una precondición declarada, no una regla del art. 26.
   #[error.message = "LisLossOffset: el saldo por ejercicio no se conserva al repartir varias entradas del mismo ejercicio en céntimos enteros; el contrato de pending_negative_bases es una entrada por ejercicio de generación (nota 9). Agrupe las bases por año antes de consumirlas."]
   assertion Money.sum of
       (map each remaining among remaining_negative_bases to remaining.pending_amount)
