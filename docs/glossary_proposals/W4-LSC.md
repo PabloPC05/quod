@@ -160,13 +160,20 @@ esta oleada: la LSC no tiene devengo propio ni escalas de gravamen.
 | Retribuciones devengadas por cada administrador en su condición de tal | `directors_remuneration` | `list of LscDirectorRemunerationItem` | art. 217.2 |
 | Contrato aprobado previamente por el consejo | `contract_approved_by_the_board` | `boolean` | art. 249.3 |
 | Retribución por el desempeño de funciones ejecutivas | `executive_functions_remuneration` | `money` | art. 249.4 |
-| Cuantía detallada en el contrato de funciones ejecutivas | `amount_provided_in_contract` | `money` | art. 249.4 |
-| Todos los conceptos retributivos previstos en el contrato | `all_concepts_provided_in_contract` | `boolean` | art. 249.4 |
+| Cuantía prevista en el contrato de funciones ejecutivas | `amount_provided_in_contract` | `money` | art. 249.4 |
+| Importe devengado por los conceptos que el contrato no prevé | `unforeseeable_concepts_remuneration` | `money` | art. 249.4, párrafo primero |
+| Conformidad del contrato con la política de retribuciones | `contract_conforms_to_remuneration_policy` | `boolean` | art. 249.4, párrafo último |
 
 Campos de la estructura (`data`), que no son entradas ni salidas de ningún scope:
 
 - `concept` (`LscDirectorRemunerationConcept`) — art. 217.2.
 - `amount` (`money`) — art. 217.2.
+
+> **Recongelación del 2026-12-15 (ADR 045).** `all_concepts_provided_in_contract` sale de esta lista:
+> el booleano no tenía consecuencia aritmética y su lugar lo ocupa el importe devengado por los
+> conceptos no previstos (`unforeseeable_concepts_remuneration`), que es el hecho del art. 249.4 con
+> cifra. Entra además `contract_conforms_to_remuneration_policy`, la conformidad con la política de
+> retribuciones. Se retira el `internal non_contractual_amount`, que ninguna salida leía.
 
 ## W4-LSC-06 — `Lsc_profit_sharing_remuneration` (arts. 218 y 219 LSC)
 
