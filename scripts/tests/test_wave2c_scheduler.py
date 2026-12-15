@@ -1308,6 +1308,126 @@ class GitMergerTest(RealGitTestCase):
         self.assertNotIn(self.ticket["target_file"], feedback["W2-NA-01:oracle"])
 
 
+class PuertaDeLanzamientoTest(SchedulerTestCase):
+    """`launch: false` y contrato bloqueado no generan tareas ni arrancan agentes (ADR 038 §17.10).
+
+    La expansión y la ejecución leen la misma puerta que la cola y los prompts. Nada de esto lanza un
+    agente: el runner es `MockPoolRunner` y el reloj es falso.
+    """
+
+    def repo(self, **overrides) -> None:
+        tickets = [
+            state_ticket_payload("W4-IS-01", "Lis_value_corrections", "sociedades"),
+            state_ticket_payload("W4-IS-07", "Lis_taxable_base", "sociedades"),
+        ]
+        for ticket in tickets:
+            ticket.update(overrides.get(ticket["id"], {}))
+        build_repo(
+            self.root,
+            {"sociedades": state_fragment_payload("sociedades", tickets)},
+            fragment_dir="docs/wave4_backlog",
+        )
+
+    def test_la_expansion_no_crea_tareas_del_ticket_no_lanzable(self) -> None:
+        self.repo(
+            **{
+                "W4-IS-07": {
+                    "launch": False,
+                    "launch_gate": "No se lanza hasta la revisión personal",
+                }
+            }
+        )
+        gated: list[str] = []
+        planner = ws.Task(id="F0-sociedades:planner", role="planner", ccaa="sociedades", phase="F0")
+        created = ws.expand_planner(self.root, planner, [], "main", skipped_out=gated)
+        ids = sorted(task.id for task in created)
+        self.assertEqual(ids, ["W4-IS-01:coder", "W4-IS-01:oracle"])
+        self.assertEqual(gated, ["W4-IS-07"])
+
+    def test_la_expansion_no_crea_tareas_del_contrato_bloqueado(self) -> None:
+        self.repo(
+            **{
+                "W4-IS-07": {
+                    "contract_state": "bloqueado",
+                    "scope_states": [
+                        {"scope": "Lis_taxable_base", "state": "bloqueado", "blocked_by": ["D-1"]}
+                    ],
+                }
+            }
+        )
+        gated: list[str] = []
+        planner = ws.Task(id="F0-sociedades:planner", role="planner", ccaa="sociedades", phase="F0")
+        created = ws.expand_planner(self.root, planner, [], "main", skipped_out=gated)
+        self.assertNotIn("W4-IS-07:coder", [task.id for task in created])
+        self.assertEqual(gated, ["W4-IS-07"])
+
+    def test_la_expansion_sin_puerta_cerrada_crea_las_dos_tareas(self) -> None:
+        self.repo()
+        gated: list[str] = []
+        planner = ws.Task(id="F0-sociedades:planner", role="planner", ccaa="sociedades", phase="F0")
+        created = ws.expand_planner(self.root, planner, [], "main", skipped_out=gated)
+        self.assertEqual(
+            sorted(task.id for task in created),
+            ["W4-IS-01:coder", "W4-IS-01:oracle", "W4-IS-07:coder", "W4-IS-07:oracle"],
+        )
+        self.assertEqual(gated, [])
+
+    def test_tasks_seed_dice_que_el_ticket_no_es_lanzable(self) -> None:
+        self.repo(
+            **{
+                "W4-IS-07": {
+                    "launch": False,
+                    "launch_gate": "No se lanza hasta la revisión personal",
+                }
+            }
+        )
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = rq.main(["--root", str(self.root), "tasks", "seed", "sociedades"])
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertIn("no lanzables (`launch: false` o contrato bloqueado): W4-IS-07", out.getvalue())
+        self.assertNotIn("W4-IS-07:coder", {task.id for task in self.store.load()})
+
+    def test_la_cola_no_pone_en_ready_una_tarea_de_ticket_no_lanzable(self) -> None:
+        self.repo(
+            **{
+                "W4-IS-07": {
+                    "launch": False,
+                    "launch_gate": "No se lanza hasta la revisión personal",
+                }
+            }
+        )
+        self.add(self.coder("W4-IS-07", ccaa="sociedades", target_branch="main"))
+        scheduler = self.make(max_workers=2)
+        snapshot = self.cycles(scheduler, 3)
+        self.assertEqual(self.runner.started, [])
+        self.assertEqual([task.state for task in snapshot], ["READY"])
+
+    def test_launch_se_niega_y_escala_si_se_llega_con_la_puerta_cerrada(self) -> None:
+        self.repo(
+            **{
+                "W4-IS-07": {
+                    "contract_state": "bloqueado",
+                    "scope_states": [
+                        {"scope": "Lis_taxable_base", "state": "bloqueado", "blocked_by": ["D-1"]}
+                    ],
+                }
+            }
+        )
+        scheduler = self.make(max_workers=2)
+        task = self.coder("W4-IS-07", ccaa="sociedades", target_branch="main")
+        self.assertFalse(scheduler.launch(task, [task]))
+        self.assertEqual(self.runner.started, [])
+        self.assertEqual(scheduler.pool.busy() if hasattr(scheduler.pool, "busy") else 0, 0)
+
+    def test_un_ticket_sin_puerta_cerrada_se_lanza_como_siempre(self) -> None:
+        self.repo()
+        scheduler = self.make(max_workers=2)
+        task = self.coder("W4-IS-01", ccaa="sociedades", target_branch="main")
+        self.assertTrue(scheduler.launch(task, [task]))
+        self.assertEqual(len(self.runner.started), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
 

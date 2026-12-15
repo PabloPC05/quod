@@ -1459,12 +1459,18 @@ def expand_planner(
     targets: Mapping[str, str] | None = None,
     skip_tickets: Collection[str] = (),
     allowed: Collection[str] = (),
+    skipped_out: list[str] | None = None,
 ) -> list[Task]:
     """Tareas F1 (Coder + Oracle por ticket) del fragmento recién fusionado del Planner.
 
     Es la única fuente de tareas `F1`: la llama el `merge_worker` al fusionar un Planner aprobado y
     `tasks seed` para sembrar en caliente la cola de un fragmento ya congelado (ahí `skip_tickets`
     deja fuera los tickets que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat`).
+
+    Un ticket con `launch: false` o el contrato bloqueado **no genera tareas**: la expansión es una
+    de las cuatro rutas que pueden arrancar un agente y las cuatro leen la misma puerta
+    (`orchestrate_wave2.launch_gate_problems`, ADR 038 §17.10). Su id se apunta en `skipped_out` para
+    que `tasks seed` lo diga en vez de omitirlo en silencio.
 
     `files_owned` sale de `orchestrate_wave2.allowed_files` (el contrato de `verify-scope`) y tiene
     que ser disjunto entre todas las tareas; ninguna puede tocar `clerk.toml` ni los índices.
@@ -1498,6 +1504,11 @@ def expand_planner(
             continue
         if any(ticket_id.startswith(prefix) for prefix in FOREIGN_TICKET_PREFIXES):
             raise ValueError(f"{ticket_id}: ticket de Gipuzkoa/Álava en el fragmento de {ccaa}")
+        if orchestrate_wave2.launch_gate_problems(ticket, backlog):
+            # `launch: false` o contrato bloqueado: no se expande (ADR 038 §17.10).
+            if skipped_out is not None:
+                skipped_out.append(ticket_id)
+            continue
         # Solo dependencias de este fragmento: las de fuera ya están en el target (o no son tareas).
         # Una dependencia que ya está auditada no bloquea (no va a tener tareas en esta cola).
         deps = [
@@ -1693,6 +1704,9 @@ class Scheduler:
         self.pid = pid if pid is not None else os.getpid()
         self.last_launch = -1e18
         self.last_poll = -1e18
+        # Motivo de la puerta de lanzamiento por ticket, refrescado en cada ciclo: levantar
+        # `launch: false` en el fragmento surte efecto sin reiniciar el scheduler (ADR 038 §17.10).
+        self._launch_gates: dict[str, str] = {}
         self.merging: set[str] = set()
         self.merge_active = 0
         self.merge_max_concurrency = 0
@@ -2126,6 +2140,26 @@ class Scheduler:
             self.pool.release(task.pool_slot)
             task.pool_slot = ""
 
+    def launch_gate(self, task: Task) -> str:
+        """Motivo por el que la tarea no se arranca, o `""` si puede lanzarse (ADR 038 §17.10).
+
+        La tarea pudo sembrarse antes de que el fragmento declarara el bloqueo, o entrar a mano con
+        `tasks add`: la ejecución vuelve a preguntar en vez de fiarse de la expansión. El caché se
+        vacía en cada ciclo, así que levantar `launch: false` no exige reiniciar el *scheduler*.
+        """
+        if not task.ticket:
+            return ""
+        if task.ticket in self._launch_gates:
+            return self._launch_gates[task.ticket]
+        try:
+            ticket, backlog = find_ticket(self.root, task.ticket)
+        except RuntimeError:
+            reason = ""
+        else:
+            reason = "; ".join(orchestrate_wave2.launch_gate_problems(ticket, backlog))
+        self._launch_gates[task.ticket] = reason
+        return reason
+
     def launchable(self, tasks: Sequence[Task]) -> list[Task]:
         if not self.launch_enabled:
             return []
@@ -2133,7 +2167,10 @@ class Scheduler:
         ready = [
             task
             for task in tasks
-            if task.is_agent and task.state == "READY" and task.not_before <= now
+            if task.is_agent
+            and task.state == "READY"
+            and task.not_before <= now
+            and not self.launch_gate(task)
         ]
         return sorted(ready, key=lambda task: (0 if task.rebase_only else task.priority, task.seq))
 
@@ -2155,6 +2192,12 @@ class Scheduler:
 
     def launch(self, task: Task, tasks: Sequence[Task]) -> bool | None:
         """True si arrancó; False si la tarea falló al arrancar; None si no hay worktree."""
+        reason = self.launch_gate(task)
+        if reason:
+            # Última línea: `launchable()` ya filtra, pero nadie más puede arrancar el proceso de un
+            # contrato bloqueado ni de un ticket con `launch: false` (ADR 038 §17.10).
+            self.escalate(task, f"no se lanza: {reason}", reason="launch")
+            return False
         if not task.branch:
             scope = task.ticket or task.ccaa or task.id
             task.branch = f"wave-2c/{scope}/{task.role}"
@@ -2272,15 +2315,23 @@ class Scheduler:
             result = MergeResult("escalate", f"excepción en el merge_worker: {error}")
         expansion: list[Task] = []
         expansion_error = ""
+        gated: list[str] = []
         if result.status == "merged" and unit.tasks[0].role == "planner":
             try:
                 expansion = expand_planner(
                     self.pool.path_of(slot), unit.tasks[0], self.store.load(), self.base,
                     priorities=self.priorities, targets=self.targets,
-                    allowed=self.allow_slugs,
+                    allowed=self.allow_slugs, skipped_out=gated,
                 )
             except (ValueError, OSError, json.JSONDecodeError) as error:
                 expansion_error = str(error)
+        if gated:
+            # Un ticket con `launch: false` o el contrato bloqueado no genera tareas: se dice en el
+            # log para que su ausencia no parezca un descuido del Planner (ADR 038 §17.10).
+            self.log(
+                f"merge_worker: {unit.key} sin expandir por la puerta de lanzamiento: "
+                + ", ".join(sorted(gated))
+            )
         self.pool.release(slot)
         self._merge_slots = set()
         with self.store.edit() as tasks:
@@ -2402,6 +2453,7 @@ class Scheduler:
         consultas no pueden bloquear al merge_worker ni a un `tasks approve` de Opus.
         """
         now = self.clock()
+        self._launch_gates.clear()
         due = now - self.last_poll >= self.poll_every
         late: dict[str, str] = {}
         with self.store.edit() as tasks:
@@ -2674,13 +2726,14 @@ def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task
 
 def seed_slug(
     root: Path, slug: str, tasks: Sequence[Task], base: str, options: dict
-) -> tuple[list[Task], list[str]]:
-    """(tareas `F1` que faltan del fragmento, tickets ya cerrados que se han dejado fuera).
+) -> tuple[list[Task], list[str], list[str]]:
+    """(tareas nuevas, tickets ya cerrados fuera, tickets no lanzables fuera).
 
     Es la expansión de un Planner aprobado (`expand_planner`) sin Planner de por medio: los tickets
-    que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat` no se siembran, las dependencias
-    del fragmento se respetan (`depends_on` → `BLOCKED` hasta que se fusione la dependencia) y lo
-    que ya está en el fichero de tareas no se duplica.
+    que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat` no se siembran, los que declaran
+    `launch: false` o el contrato bloqueado tampoco (ADR 038 §17.10), las dependencias del fragmento
+    se respetan (`depends_on` → `BLOCKED` hasta que se fusione la dependencia) y lo que ya está en
+    el fichero de tareas no se duplica.
     """
     rel = backlog_fragments.fragment_rel(root, slug)
     path = root / rel
@@ -2693,13 +2746,14 @@ def seed_slug(
         if isinstance(ticket, dict) and ticket.get("id")
     }
     skipped = sorted(ids & covered_tickets(root))
+    gated: list[str] = []
     planner = Task(id=f"seed-{slug}", role="planner", ccaa=slug, phase="F0")
     created = expand_planner(
         root, planner, tasks, base,
         priorities=options["priorities"], targets=options["targets"],
-        skip_tickets=skipped, allowed=options["allowed"],
+        skip_tickets=skipped, allowed=options["allowed"], skipped_out=gated,
     )
-    return created, skipped
+    return created, skipped, sorted(gated)
 
 
 def cmd_tasks(args: argparse.Namespace) -> int:
@@ -2722,30 +2776,37 @@ def cmd_tasks(args: argparse.Namespace) -> int:
         except ValueError as error:
             print(f"ERROR: {error}", file=sys.stderr)
             return 2
-        seeded: dict[str, tuple[int, list[str]]] = {}
+        seeded: dict[str, tuple[int, list[str], list[str]]] = {}
         errors: list[str] = []
         # Una sola edición del fichero vivo: o entran todos los slugs o no entra ninguno, y el
         # scheduler que está corriendo no ve un estado a medias.
         with store.edit() as tasks:
             for slug in args.slugs:
                 try:
-                    created, skipped = seed_slug(args.root, slug, tasks, args.base, options)
+                    created, skipped, gated = seed_slug(
+                        args.root, slug, tasks, args.base, options
+                    )
                 except (ValueError, OSError, json.JSONDecodeError) as error:
                     errors.append(f"{slug}: {error}")
                     continue
                 for task in created:
                     tasks.add(task)
-                seeded[slug] = (len(created), skipped)
+                seeded[slug] = (len(created), skipped, gated)
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         if errors:
             return 2
-        for slug, (count, skipped) in seeded.items():
+        for slug, (count, skipped, gated) in seeded.items():
             print(
                 f"{slug}: {count} tarea(s) nuevas"
                 + (f"; ya cerradas en docs/COVERAGE.md: {', '.join(skipped)}" if skipped else "")
+                + (
+                    f"; no lanzables (`launch: false` o contrato bloqueado): {', '.join(gated)}"
+                    if gated
+                    else ""
+                )
             )
-        total = sum(count for count, _skipped in seeded.values())
+        total = sum(count for count, _skipped, _gated in seeded.values())
         print(
             f"tasks seed: {total} tarea(s) en {tasks_path(args)}"
             if total
