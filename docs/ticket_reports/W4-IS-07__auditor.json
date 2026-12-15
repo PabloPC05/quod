@@ -1,0 +1,161 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "auditor",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "11.3.1.º, párrafos primero y segundo",
+      "summary": "Literalidad: los once bloques «Texto literal:» del §1 son byte a byte la línea correspondiente de sources/lis_27_2014/2026/BOE-A-2014-12328.md (10.1:392, 10.3:396, 11.3.1.º ¶1:406, ¶2:408, 11.4 ¶1-¶4:414/416/418/420, 11.5:422, 26.1:1480, 28:1538), con la barra invertida de «1\\.» y el ordinal U+00BA incluidos. check_legal_text.py da 22 párrafos revisados, 11 idénticos, 0 avisos; la huella del fichero fuente coincide con MANIFEST (6c1ea52f…).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Materialidad entre PERÍODOS y no entre fechas: exception_is_material (src/lis/2026/lis_taxable_base.catala_en.md:812-818) exige cierres desiguales y el par asimétrico del precepto —gasto registrado en un período posterior o ingreso registrado en uno anterior—, con registro contable efectivo. Con los dos cierres iguales la excepción no es material, no se pide prueba de cuotas y decide la regla general del apartado 1: los casos Gasto_Mismo_Periodo (test_lis_taxable_base.catala_en.md:1738) e Ingreso_Mismo_Periodo (:1771) lo fijan con el mismo cierre y sin evidencia.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Período de destino: cuando la excepción opera, imputation_period_is_accounting_record_period (:849-852) solo es cierto si la fecha del registro cae en (previous_period_end_date, period_end_date], pertenencia que ya fuerza dates_are_coherent; en el período del devengo se publica ImputedInAnotherPeriod con $0.00 y en el del registro ImputedInPeriodByAccountingRecord con el importe. El par Gasto_Registrado_En_Periodo_Posterior (:1549) / Gasto_En_El_Periodo_Del_Registro (:1617) recorre los dos períodos y su suma es el importe del ítem, no el doble.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "summary": "Evidencia igual al conjunto afectado: no_lower_taxation_proof_is_complete (:821-825) exige períodos distintos, cobertura de cada período afectado y ningún período ajeno; la prueba (:831-841) solo recorre las comparaciones de los dos cierres afectados. La fila de un ejercicio ajeno con cuota inferior no mueve la deducción: Evidencia_Con_Periodo_Aliado (:1027) y Gasto_Registrado_En_Periodo_Posterior_Con_Periodo_Aliado (:1583) devuelven ImputationEvidenceIncomplete con determination Absent. Es el cierre de A-3 de la revisión #66.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Pertenencia al período por posición y con las tres ramas (r7): dates_are_coherent (:718-745) exige una fecha no posterior a su cierre; si la fecha cae en el período calculado, cierre = period_end_date y solo entonces; si es posterior, cierre > period_end_date y solo entonces; en el resto, cierre <= previous_period_end_date y >= la fecha, porque entre los dos cierres conocidos no cierra ningún período. Rechaza el cierre anterior a su fecha, el cierre metido en el hueco, el cierre futuro con fecha pasada y el cierre del período calculado para una fecha que no cae en él, sin presuponer el año natural. Verificado con los casos Cierre_Anterior_A_Su_Fecha (:1487), Cierre_Dentro_Del_Periodo_Calculado (:1518), Cierre_Futuro_Con_Fecha_Pasada (:1649), Cierre_Intermedio_Imposible (:1679) y Periodo_No_Anual (:1835), y con una sonda propia de fronteras (fecha exactamente en period_end_date y exactamente en previous_period_end_date).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo primero",
+      "summary": "Requisito de registro contable solo para los gastos: accounting_record_is_effective (:750-753) admite la cuenta de pérdidas y ganancias y la cuenta de reservas amparada por norma; expense_recording_requirement_not_met (:756-759) hace no deducible el gasto no registrado salvo el elemento amortizable libre o aceleradamente. Un ingreso no registrado se imputa por su devengo. Casos Gasto_No_Registrado (:1341), Gasto_En_Reservas_Sin_Norma (:1370), Gasto_En_Reservas_Con_Norma (:1398) y Amortizable_Libremente (:1428).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Anti-conflicto: el módulo no contiene ninguna construcción `label`, `exception`, `under condition` ni `Conflict`; las negaciones del scope son validaciones de hechos (coherencia de fechas, requisito de registro, completitud de la prueba) y estados publicados, no condiciones negativas artificiales que silencien una excepción. La ausencia de prueba se publica como ProofNotAvailable y no se sustituye por la prueba negativa ni por un cero.",
+      "adr": "038"
+    },
+    {
+      "article": "10.1, 10.3 y 26.1",
+      "summary": "La base imponible solo publica cifra con AdjustmentsCertifiedComplete y LossOffsetLimitCertified; en los otros dos estados LisTaxableBaseOutcome.amounts es Absent, sin ceros que hagan de cifra. income_before_loss_offset es una suma de money y taxable_base una resta exacta: no hay producto ni división que redondear. El límite del art. 26.1 lo aplica su dueño (W4-IS-05) y este scope no lo recalcula.",
+      "adr": "025"
+    },
+    {
+      "article": "11.4",
+      "summary": "Redondeo único (ADR 003 §3.c): la renta a plazos separa operation_rent de total_consideration, compone la proporción en decimal y hace un solo producto money × decimal sobre la renta (rent_imputable_through_period_end / …previous…), con la proporción acotada al 100 % y división protegida por total_consideration > $0. El importe del período es la diferencia de dos acumulados ya redondeados, y el delta fiscal-contable una resta de money: la serie telescopa sin doble redondeo. Comprobado en Deferred_Period_One_Half_Share, Deferred_Third_Share_* y Deferred_Loss_Whole_Rent_Imputed del Oracle.",
+      "adr": "003"
+    },
+    {
+      "article": "11.3.1.º y 11.4",
+      "summary": "La spec congelada está intacta: el bloque `catala-metadata` del módulo es byte a byte el `catala_metadata` del ticket W4-IS-07 y su SHA-256 es e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4, el declarado. clerk typecheck termina en «Typechecking successful!»; el fichero del Coder pasa 60/60 en ocaml y el del Oracle 62/62 en ocaml.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Alcance del encargo: el ticket W4-IS-07 son LIS 10 y 11 (adicionales 26 y 28). Los arts. 24 y 25 no son de este ticket: el 25 aparece solo dentro de la cita literal del art. 26.1 y el 24 no aparece en el módulo; el rango 1422-1476 es del ticket W4-IS-05. La auditoría se ha hecho sobre lo que hay en main para W4-IS-07, que es el ordinal 2.º del art. 11.3.1.º.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Abstención conocida y conforme a §18.2: si la excepción es material y el período calculado no es ninguno de los dos afectados, el contrato publica ImputationEvidenceIncomplete con determination Absent aunque el ítem no pueda integrarse en este período con ninguna de las dos lecturas. No publica una cifra falsa ni un cero; cambiarlo exigiría reabrir ADR 038 §18.2 y no forma parte de esta auditoría.",
+      "adr": "038"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Cita de línea desviada: src/lis/2026/lis_taxable_base.catala_en.md:764 atribuye al párrafo segundo del art. 11.3.1.º el pasaje «gastos imputados contablemente en dichas cuentas en un período impositivo posterior…», que está en sources/lis_27_2014/2026/BOE-A-2014-12328.md:408, no en :410 (línea 410 = ordinal 2.º, cambios de criterio contable). El texto entrecomillado es literal y correcto; solo el puntero está mal. Es la única cita en línea del módulo y contradice su propia regla de §1 («cada cita del código va por línea del fichero fijado»).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafos primero y segundo",
+      "summary": "Un ingreso registrado en una cuenta de reservas SIN norma legal o reglamentaria se trata como registro efectivo por el disyunto `or not item_is_expense` (src/lis/2026/lis_taxable_base.catala_en.md:750-753), mientras el comentario de :746-748 habla de la reserva «dotada al amparo de una norma legal o reglamentaria». La condición de la norma está en la frase de los gastos del párrafo primero y el segundo no la repite, así que la lectura del módulo es defendible; pero es una decisión no declarada y sin test (ningún caso usa ReserveAccount con item_is_expense = false). Sonda de esta auditoría: ingreso de $1,000.00 devengado el |2026-01-01| (cierre |2026-12-31|) y registrado el |2024-06-30| (cierre |2024-12-31|), con evidencia exacta y sin cuota inferior, devuelve ImputationDetermined, AccountingRecordExceptionApplied e integrable_income $0.00 en el período calculado; con la lectura estricta (reserva inhábil) sería ImputedInPeriodByAccrual e integrable_income $1,000.00. Conviene declarar la lectura en ADR 038 §8.a y añadir el caso; no se propone cambiar el criterio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "Salida declarada inalcanzable: AccountingRecordExceptionRejectedProofNotAvailable (metadata :231, producción en :874) no se puede observar nunca, porque determination solo existe con dates_are_coherent y, si la excepción es material, con no_lower_taxation_proof_is_complete, y en ese caso la prueba es ProvenNoLowerTaxation o ProvenLowerTaxation. La ausencia de prueba termina en ImputationEvidenceIncomplete con determination Absent. No oculta ningún conflicto, pero es un valor del contrato muerto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "lower_taxation_proof se publica siempre (:890), también con fechas incoherentes: con accrual_date |2026-06-30| y accrual_period_end_date |2025-12-31| más una comparación con cuota inferior, el outcome es ImputationDatesIncoherent, determination Absent y lower_taxation_proof = ProvenLowerTaxation, mientras el comentario de :883-884 dice que sin período no hay nada que comparar. No altera ninguna cifra; publicar ProofNotAvailable fuera del caso material-y-completo sería más coherente sin tocar la metadata (el campo solo fija el tipo).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "La spec congelada conserva la redacción de la r5 «al menos dos períodos» en docs/wave4_backlog/sociedades.json (decisions y notes[9] del ticket), que ADR 038 §18.3 retira; el módulo no la exige (correcto), pero el fragmento contiene las dos reglas a la vez y puede confundir a un Coder futuro. Es documental y del Planner, no del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.6
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.63
+    },
+    {
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml src/lis/tests/test_lis_taxable_base_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "cp /tmp/probe_is07_audit.catala_en.md src/lis/tests/test_probe_is07_audit_tmp.catala_en.md && env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lis/tests/test_probe_is07_audit_tmp.catala_en.md'; rm -f src/lis/tests/test_probe_is07_audit_tmp.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role auditor --base 6a076f2ffcbe2ed5121dc0840d36d3fdd8596275",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
