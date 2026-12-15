@@ -130,12 +130,18 @@ Oracle no tengan que leer el ADR entero:
 | TC2 | parcial trazada a lo deducido | −120,00 | parte deducida | 0,00 | −120,00 | `ReversalDetermined` |
 | TC3 | parcial trazada a lo no deducido | −120,00 | parte no deducida | **+120,00** | 0,00 | `ReversalDetermined` |
 | TC4 | parcial sin traza | −120,00 | no trazable | — | — | `…BlockedByUntraceableAttribution` |
-| TC5 | total con 50,00 ya revertidos de lo deducido | −500,00 | ambas partes | **+350,00** | −150,00 | `ReversalDetermined` |
+| TC5 | total de lo que queda, con 150,00 ya revertidos de lo deducido | −350,00 | ambas partes | **+300,00** | −50,00 | `ReversalDetermined` |
 | TC6 | excede el gasto de origen | −600,00 | ambas partes | — | — | `…BlockedByInconsistentAmounts` |
 | TC7 | sin evidencia | −500,00 | ambas partes | — | — | `…BlockedByMissingOriginEvidence` |
 | TC8 | atención con techo y devolución posterior | −500,00 | ambas partes | **+300,00** | −200,00 | `ReversalDetermined` |
 | TC9 | indemnización con umbral y devolución parcial | −120,00 | parte no deducida | **+120,00** | 0,00 | `ReversalDetermined` |
-| TC10 | letra l) con techo 500,00 y disminución imputada 120,00 | −120,00 | parte deducida | 0,00 | −120,00 | `ReversalDetermined` |
+| TC10 | letra l) con techo 500,00 no agotado y disminución imputada 120,00 (control) | −120,00 | parte deducida | 0,00 | −120,00 | `ReversalDetermined` |
+
+TC5 y TC8 son los **discriminantes** frente a la lectura B (acotar por `prior_increase_in_taxable_base`): en
+TC5 B integraría 200,00 cuando solo quedaban 50,00 por revertir de lo deducido; en TC8 no hay incremento
+previo que acotar y B declararía no integrable la reversión entera, aunque 200,00 sí se dedujeron. TC10 es
+un **control**: fija que lo deducido es 120,00 y no el techo de 500,00, y en ese caso A, B y C coinciden,
+así que no sirve para discriminar y el test no debe presentarlo como si discriminara.
 
 Más las fronteras del §2 y las clases de entrada: lista vacía, lista de un elemento, `$0` de reversión,
 saldo de origen agotado (TC2 llevado a saldo 0), importe con signo contrario al esperado (una reversión

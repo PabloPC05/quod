@@ -99,11 +99,14 @@ reversión, que es como aplicar el tope de la ida al viaje de vuelta.
   importe efectivamente deducido. No lo es, por tres motivos que el texto permite construir sin salir de
   él:
   1. **El techo puede no haberse agotado.** Con un incremento previo de 500,00 y una disminución
-     imputada de solo 120,00, la deducción del período de origen fue 120,00, no 500,00: B acotaría una
-     reversión de 300,00 contra 500,00 y la declararía deducible entera, cuando solo 120,00 lo fueron.
+     imputada de solo 120,00, la deducción del período de origen fue 120,00 y no 500,00. Mientras la
+     reversión no pase de esos 120,00 los dos caminos dan el mismo importe —no hay nada más que
+     integrar—, pero la magnitud con la que mide B no es la deducción, y el error se ve en cuanto hay una
+     reversión anterior (TC5 del §6).
   2. **Puede haber reversiones anteriores.** Si de los 200,00 deducidos ya se revirtieron e integraron
-     50,00, el saldo deducible que queda es 150,00; B sigue acotando contra el incremento previo de
-     200,00 y vuelve a integrar de más.
+     150,00, el saldo deducible que queda es 50,00; B sigue acotando contra el incremento previo de
+     200,00 y vuelve a integrar 200,00 de una reversión de 350,00 (TC5 del §6): integra 150,00 que en su
+     día no se dedujeron.
   3. **El incremento previo no existe en las clases que no son la letra l).** Una atención a clientes por
      encima del 1 por 100, una indemnización por encima del umbral del art. 15.i) o un gasto de la letra
      e) que el llamador no correlacionó con ingresos se dedujeron **en parte** sin que haya ningún
@@ -272,6 +275,10 @@ Un importe incoherente no se corrige: se rechaza y se bloquea el cálculo.
 | # | Invariante | Si no se cumple |
 | :-: | :--- | :--- |
 | R1 | `origin_expense_amount > $0.00`, `reversal_amount` con el signo contrario al del gasto de origen y `abs(reversal_amount) ≤ origin_expense_amount − already_reversed_total` | `ReversalBlockedByInconsistentAmounts` |
+
+La cota de R1 es una **decisión de contrato y no una cita**: un abono mayor que el gasto que revierte no es
+la reversión de ese gasto —es un ingreso de valoración del elemento, que no pertenece al art. 11.5— y por
+eso el contrato lo rechaza en vez de repartirlo. Queda como pregunta al Planner (§9.6).
 | R2 | `origin_deducted_amount + origin_non_deducted_amount = origin_expense_amount`, y las dos ≥ `$0.00` | idem |
 | R3 | `0 ≤ already_reversed_deducted_amount ≤ origin_deducted_amount` y lo mismo en la parte no deducida | idem |
 | R4 | `origin_deducted_amount ≤ origin_deduction_cap` cuando la clase es `FairValueDecreases` y el techo se conoce | idem |
@@ -410,19 +417,34 @@ columna «integrable» es `integrable_reversal_amount`.
 | TC2 | **parcial** trazada a la parte deducida | −120,00 | `AttributedToDeductedPart` | 0,00 | −120,00 | determinado |
 | TC3 | **parcial** trazada a la parte no deducida | −120,00 | `AttributedToNonDeductedPart` | **+120,00** | 0,00 | determinado |
 | TC4 | **parcial** sin traza | −120,00 | `AttributionNotTraceable` | — | — | `…UntraceableAttribution` |
-| TC5 | total con **reversión previa** de 50,00 ya integrada de la parte deducida | −500,00 | `AttributedToBothParts` | **+350,00** | −150,00 | determinado |
+| TC5 | total de **lo que queda**, con 150,00 ya revertidos de la parte deducida | −350,00 | `AttributedToBothParts` | **+300,00** | −50,00 | determinado |
 | TC6 | importe que excede el gasto de origen | −600,00 | `AttributedToBothParts` | — | — | `…InconsistentAmounts` |
 | TC7 | **sin evidencia** de origen | −500,00 | `AttributedToBothParts` | — | — | `…MissingOriginEvidence` |
 | TC8 | atención de 500,00 con techo de 200,00 y devolución en el período siguiente | −500,00 | `AttributedToBothParts` | **+300,00** | −200,00 | determinado; el agregado del período **no** la recibe |
 | TC9 | indemnización de 500,00 con umbral de 200,00 y devolución de 120,00 de la parte no deducida | −120,00 | `AttributedToNonDeductedPart` | **+120,00** | 0,00 | determinado |
-| TC10 | letra l): disminución de 500,00, incremento previo de 500,00 y solo 120,00 imputados como disminución | −120,00 | `AttributedToDeductedPart` | 0,00 | −120,00 | determinado; B daría −300,00 porque acota contra 500,00 |
+| TC10 | letra l): disminución imputada de 120,00 con incremento previo de 500,00 (techo no agotado) | −120,00 | `AttributedToDeductedPart` | 0,00 | −120,00 | determinado; caso de control, A, B y C coinciden |
 
 **Cómo se leen los casos contra las lecturas de §1.** TC1 es el caso de la tabla de §1: A da
 `−500,00 / 0,00`, B da `−200,00 / −300,00` y C da `+300,00` de ajuste con `−200,00` integrables, que es el
-mismo reparto que B **solo porque** en TC1 el techo y lo deducido coinciden. TC5 y TC10 son los casos que
-separan B de C: en TC5 B integra 200,00 cuando solo quedaban 150,00; en TC10 B acota contra el incremento
-previo de 500,00 cuando la deducción fue de 120,00. TC8 y TC9 son las devoluciones de atenciones e
-indemnizaciones del §4.
+mismo reparto que B **solo porque** en TC1 lo deducido iguala al techo y no hay reversiones previas; esa
+coincidencia es la razón de que B parezca razonable en los casos fáciles.
+
+Los casos que **separan B de C** son otros dos, y por dos motivos distintos:
+
+- **TC5, por las reversiones previas.** Con 150,00 ya revertidos de la parte deducida solo quedaban
+  50,00 por revertir de ella, y la reversión de −350,00 se reparte en 300,00 no integrables y 50,00
+  integrables. B acota por el incremento previo de 200,00 e integra 200,00: **integra 150,00 de un gasto
+  que en su día no se dedujo**.
+- **TC8, porque en las demás clases no hay incremento previo que acotar.** Una atención con techo del
+  1 por 100 no tiene `prior_increase_in_taxable_base`; B acota contra `$0.00` y declara no integrable la
+  reversión entera, aunque 200,00 sí se dedujeron. Es el caso que demuestra que B no es una regla general
+  del art. 11.5 sino un uso del techo de la letra l) fuera de su sitio.
+
+TC10 es un **caso de control**, y se dice para que no se lea como discriminante: con una disminución
+imputada de 120,00 y un incremento previo de 500,00, lo deducido es 120,00 y no 500,00, pero como la
+reversión no puede pasar de 120,00, A, B y C dan el mismo importe. El caso existe para fijar la evidencia
+—el techo **no** es el importe deducido— y para que la implementación no sustituya un dato por el otro.
+TC9 y TC8 son las devoluciones de indemnizaciones y de atenciones del §4.
 
 **Las dos identidades que los tests deben poder aseverar sin conocer el reparto:**
 `integrable_reversal_amount = reversal_amount + non_integrated_reversal_amount` y, en el caso total,
@@ -472,6 +494,9 @@ irá con la implementación, cuando la haya.
    ampliación de `W4-IS-03` (a)?
 5. **§3 y §5, nombres:** ¿la enumeración del art. 15 se reutiliza desde `Lis_non_deductible_expenses` o
    sube a `Fiscal_types`?
+6. **§3.2, R1:** ¿se acepta que una reversión no pueda exceder el gasto de origen —un abono mayor es un
+   ingreso de valoración y no una reversión del art. 11.5—, o se prefiere admitir el exceso y repartirlo
+   también por evidencia?
 
 Ninguna de las cinco se cierra por silencio ni por conveniencia de una suite en verde. Mientras estén
 abiertas, `W4-IS-03` no pasa de `pendiente` y el contrato del art. 11.5 no se implementa.
