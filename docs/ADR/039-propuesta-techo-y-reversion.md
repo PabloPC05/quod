@@ -83,7 +83,7 @@ reversión, que es como aplicar el tope de la ida al viaje de vuelta.
 
 **Las dos lecturas en liza, y por qué ninguna se puede aprobar.**
 
-| | Fórmula | Reversión de 500,00 con 200,00 integrados antes | Reparto |
+| | Fórmula | Reversión de 500,00 con 200,00 integrados antes | Integrable / no integrado |
 | :--- | :--- | :--- | :--- |
 | **A (implementada)** | `min(importe, mayor(0, incremento previo))` | `-500,00 / 0,00` | no mira el origen: deduce la reversión entera |
 | **B (acotar en valor absoluto)** | `signo(importe) × min(abs(importe), mayor(0, incremento previo))` | `-200,00 / -300,00` | usa el incremento previo **como si fuera** el importe deducido |
@@ -250,11 +250,15 @@ que es donde viven los tipos compartidos. Es una decisión suya y está abierta.
 **Semántica de los importes, en el signo del art. 10.3:**
 
 - `reversal_amount` llega **con el signo del abono**: −500,00 para la reversión de un gasto de 500,00.
-- `non_integrated_reversal_amount` es el **ajuste extracontable** que se añade al resultado contable
-  (positivo = aumenta la base): +300,00 en el caso de la tabla. Es la cifra del art. 11.5.
-- `integrable_reversal_amount` es la parte que **sí** queda en el resultado contable y por tanto minora la
-  base: −200,00. No es una salida de conveniencia: es la reconciliación, y su invariante es
-  `integrable_reversal_amount = reversal_amount + non_integrated_reversal_amount`.
+- `non_integrated_reversal_amount` es la parte del abono que **no** se integra en la base, **con el signo
+  del abono**: −300,00 en el caso de la tabla. El signo sale de la aritmética del art. 10.3: el abono de
+  500,00 ya está en el resultado contable —como ingreso de +500,00—, y la base solo puede bajar 200,00, así
+  que la parte no integrada se le suma al resultado contable con el signo del gasto, −300,00 (+500,00 −
+  300,00 deja 200,00 de renta). Se publica con signo y no en valor absoluto para que la suma con la parte
+  integrable devuelva el importe de la reversión y ninguna parte se pierda ni se cuente dos veces.
+- `integrable_reversal_amount` es la parte que **sí** queda integrada: −200,00. No es una salida de
+  conveniencia: es la reconciliación, y su invariante es
+  `integrable_reversal_amount + non_integrated_reversal_amount = reversal_amount`.
 
 **Estados, no importes por defecto.** `ReversalBlockedByMissingOriginEvidence`,
 `ReversalBlockedByUntraceableAttribution` y `ReversalBlockedByInconsistentAmounts` se publican **con las
@@ -284,7 +288,7 @@ eso el contrato lo rechaza en vez de repartirlo. Queda como pregunta al Planner 
 | R4 | `origin_deducted_amount ≤ origin_deduction_cap` cuando la clase es `FairValueDecreases` y el techo se conoce | idem |
 | R5 | `AttributedToDeductedPart` exige `abs(reversal_amount) ≤ origin_deducted_amount − already_reversed_deducted_amount`; `AttributedToNonDeductedPart`, lo mismo sobre la parte no deducida; `AttributedToBothParts` exige `abs(reversal_amount)` igual al saldo total y las dos partes con saldo | idem |
 | R6 | `ReversalOriginNotAvailable` o `AttributionNotTraceable` ⇒ bloqueo | `ReversalBlockedByMissingOriginEvidence` / `…ByUntraceableAttribution` |
-| R7 | La clase sola determina el gasto no deducible (§3) ⇒ `ReversalOriginDeterminedByExpenseClass`, `non_integrated_reversal_amount = abs(reversal_amount)` y no se leen los importes de origen | `ReversalBlockedByInconsistentAmounts` si trae un reparto de origen contradictorio |
+| R7 | La clase sola determina el gasto no deducible (§3) ⇒ `ReversalOriginDeterminedByExpenseClass`, `non_integrated_reversal_amount = reversal_amount` y no se leen los importes de origen | `ReversalBlockedByInconsistentAmounts` si trae un reparto de origen contradictorio |
 
 **Prohibiciones explícitas, que son el corazón del punto:**
 
@@ -321,9 +325,9 @@ período anterior entra así en el agregado del período y **libera techo**: si 
 500,00 con un techo de 200,00, sus 300,00 no deducidos volvieron al llamador como no deducibles, y al
 devolverse reducen el agregado y permiten deducir otras atenciones del período. El art. 11.5 prohíbe
 integrar esa reversión, y el techo del período no se recalcula por una devolución que no fue gasto del
-período. **Qué hay que hacer:** la devolución se entrega al scope del art. 11.5 —que publica +300,00 de
-ajuste— y **no** se entrega a `LisNonDeductibleExpenses`; el agregado de atenciones del período queda con
-las atenciones del período. Es la prohibición 5 del §3.2 y es lo que evita que el techo se libere por un
+período. **Qué hay que hacer:** la devolución se entrega al scope del art. 11.5 —que publica −300,00 de
+parte no integrada, con el signo del abono— y **no** se entrega a `LisNonDeductibleExpenses`; el agregado
+de atenciones del período queda con las atenciones del período. Es la prohibición 5 del §3.2 y es lo que evita que el techo se libere por un
 camino que el precepto no abre.
 
 **Indemnizaciones por extinción (art. 15.i)).** Hoy una indemnización negativa de −1.000,00 pasa por
@@ -408,25 +412,26 @@ un período cerrado.
 ## 6. Casos sintéticos que fijan el reparto
 
 Gasto de origen 500,00 con **200,00 deducidos** y **300,00 no deducidos** —el caso que pide la revisión—,
-en todas sus formas. La columna «ajuste» es `non_integrated_reversal_amount` (signo del art. 10.3) y la
-columna «integrable» es `integrable_reversal_amount`.
+en todas sus formas. La columna «no integrado» es `non_integrated_reversal_amount` **con el signo del
+abono** (negativo, porque la reversión es un abono) y la columna «integrable» es
+`integrable_reversal_amount`; las dos suman el importe de la reversión.
 
-| # | Caso | Reversión | Atribución | Ajuste 11.5 | Integrable | Estado |
+| # | Caso | Reversión | Atribución | No integrado | Integrable | Estado |
 | :-: | :--- | ---: | :--- | ---: | ---: | :--- |
-| TC1 | reversión **total** | −500,00 | `AttributedToBothParts` | **+300,00** | −200,00 | determinado |
+| TC1 | reversión **total** | −500,00 | `AttributedToBothParts` | **−300,00** | −200,00 | determinado |
 | TC2 | **parcial** trazada a la parte deducida | −120,00 | `AttributedToDeductedPart` | 0,00 | −120,00 | determinado |
-| TC3 | **parcial** trazada a la parte no deducida | −120,00 | `AttributedToNonDeductedPart` | **+120,00** | 0,00 | determinado |
+| TC3 | **parcial** trazada a la parte no deducida | −120,00 | `AttributedToNonDeductedPart` | **−120,00** | 0,00 | determinado |
 | TC4 | **parcial** sin traza | −120,00 | `AttributionNotTraceable` | — | — | `…UntraceableAttribution` |
-| TC5 | total de **lo que queda**, con 150,00 ya revertidos de la parte deducida | −350,00 | `AttributedToBothParts` | **+300,00** | −50,00 | determinado |
+| TC5 | total de **lo que queda**, con 150,00 ya revertidos de la parte deducida | −350,00 | `AttributedToBothParts` | **−300,00** | −50,00 | determinado |
 | TC6 | importe que excede el gasto de origen | −600,00 | `AttributedToBothParts` | — | — | `…InconsistentAmounts` |
 | TC7 | **sin evidencia** de origen | −500,00 | `AttributedToBothParts` | — | — | `…MissingOriginEvidence` |
-| TC8 | atención de 500,00 con techo de 200,00 y devolución en el período siguiente | −500,00 | `AttributedToBothParts` | **+300,00** | −200,00 | determinado; el agregado del período **no** la recibe |
-| TC9 | indemnización de 500,00 con umbral de 200,00 y devolución de 120,00 de la parte no deducida | −120,00 | `AttributedToNonDeductedPart` | **+120,00** | 0,00 | determinado |
+| TC8 | atención de 500,00 con techo de 200,00 y devolución en el período siguiente | −500,00 | `AttributedToBothParts` | **−300,00** | −200,00 | determinado; el agregado del período **no** la recibe |
+| TC9 | indemnización de 500,00 con umbral de 200,00 y devolución de 120,00 de la parte no deducida | −120,00 | `AttributedToNonDeductedPart` | **−120,00** | 0,00 | determinado |
 | TC10 | letra l): disminución imputada de 120,00 con incremento previo de 500,00 (techo no agotado) | −120,00 | `AttributedToDeductedPart` | 0,00 | −120,00 | determinado; caso de control, A, B y C coinciden |
 
 **Cómo se leen los casos contra las lecturas de §1.** TC1 es el caso de la tabla de §1: A da
-`−500,00 / 0,00`, B da `−200,00 / −300,00` y C da `+300,00` de ajuste con `−200,00` integrables, que es el
-mismo reparto que B **solo porque** en TC1 lo deducido iguala al techo y no hay reversiones previas; esa
+`−500,00 / 0,00`, B da `−200,00 / −300,00` y C da `−200,00` integrables y `−300,00` no integrados, que es
+el mismo reparto que B **solo porque** en TC1 lo deducido iguala al techo y no hay reversiones previas; esa
 coincidencia es la razón de que B parezca razonable en los casos fáciles.
 
 Los casos que **separan B de C** son otros dos, y por dos motivos distintos:
@@ -447,9 +452,9 @@ reversión no puede pasar de 120,00, A, B y C dan el mismo importe. El caso exis
 TC9 y TC8 son las devoluciones de indemnizaciones y de atenciones del §4.
 
 **Las dos identidades que los tests deben poder aseverar sin conocer el reparto:**
-`integrable_reversal_amount = reversal_amount + non_integrated_reversal_amount` y, en el caso total,
-`non_integrated_reversal_amount = origin_non_deducted_amount`. La segunda es el 11.5 escrito como
-ecuación.
+`integrable_reversal_amount + non_integrated_reversal_amount = reversal_amount` y, en el caso total,
+`abs(non_integrated_reversal_amount) = origin_non_deducted_amount`. La segunda es el 11.5 escrito como
+ecuación; la primera es la reconciliación que impide que una parte se pierda o se cuente dos veces.
 
 ## 7. Qué no se ha tocado
 

@@ -124,17 +124,17 @@ limpio— están en ADR 039 §5, con lo que cuesta cada una en los casos de #14/
 Los diez casos sintéticos de ADR 039 §6, que se repiten aquí con su esperado para que el Coder y el
 Oracle no tengan que leer el ADR entero:
 
-| # | Escenario | Reversión | Atribución | Ajuste 11.5 | Integrable | Estado |
+| # | Escenario | Reversión | Atribución | No integrado | Integrable | Estado |
 | :-: | :--- | ---: | :--- | ---: | ---: | :--- |
-| TC1 | total: 500,00 de origen, 200,00 deducidos, 300,00 no | −500,00 | ambas partes | **+300,00** | −200,00 | `ReversalDetermined` |
+| TC1 | total: 500,00 de origen, 200,00 deducidos, 300,00 no | −500,00 | ambas partes | **−300,00** | −200,00 | `ReversalDetermined` |
 | TC2 | parcial trazada a lo deducido | −120,00 | parte deducida | 0,00 | −120,00 | `ReversalDetermined` |
-| TC3 | parcial trazada a lo no deducido | −120,00 | parte no deducida | **+120,00** | 0,00 | `ReversalDetermined` |
+| TC3 | parcial trazada a lo no deducido | −120,00 | parte no deducida | **−120,00** | 0,00 | `ReversalDetermined` |
 | TC4 | parcial sin traza | −120,00 | no trazable | — | — | `…BlockedByUntraceableAttribution` |
-| TC5 | total de lo que queda, con 150,00 ya revertidos de lo deducido | −350,00 | ambas partes | **+300,00** | −50,00 | `ReversalDetermined` |
+| TC5 | total de lo que queda, con 150,00 ya revertidos de lo deducido | −350,00 | ambas partes | **−300,00** | −50,00 | `ReversalDetermined` |
 | TC6 | excede el gasto de origen | −600,00 | ambas partes | — | — | `…BlockedByInconsistentAmounts` |
 | TC7 | sin evidencia | −500,00 | ambas partes | — | — | `…BlockedByMissingOriginEvidence` |
-| TC8 | atención con techo y devolución posterior | −500,00 | ambas partes | **+300,00** | −200,00 | `ReversalDetermined` |
-| TC9 | indemnización con umbral y devolución parcial | −120,00 | parte no deducida | **+120,00** | 0,00 | `ReversalDetermined` |
+| TC8 | atención con techo y devolución posterior | −500,00 | ambas partes | **−300,00** | −200,00 | `ReversalDetermined` |
+| TC9 | indemnización con umbral y devolución parcial | −120,00 | parte no deducida | **−120,00** | 0,00 | `ReversalDetermined` |
 | TC10 | letra l) con techo 500,00 no agotado y disminución imputada 120,00 (control) | −120,00 | parte deducida | 0,00 | −120,00 | `ReversalDetermined` |
 
 TC5 y TC8 son los **discriminantes** frente a la lectura B (acotar por `prior_increase_in_taxable_base`): en
@@ -148,9 +148,11 @@ saldo de origen agotado (TC2 llevado a saldo 0), importe con signo contrario al 
 positiva, que es una anotación de gasto y no de abono → `…BlockedByInconsistentAmounts`).
 
 **Las dos identidades que se aseveran siempre, incluso en los casos bloqueados:**
-`integrable_reversal_amount = reversal_amount + non_integrated_reversal_amount` y, en el caso total,
-`non_integrated_reversal_amount = origin_non_deducted_amount`. En los casos bloqueados las dos cifras son
-`$0.00` y lo que informa es el estado: **el test no puede presentar el cero como reparto**.
+`integrable_reversal_amount + non_integrated_reversal_amount = reversal_amount` y, en el caso total,
+`abs(non_integrated_reversal_amount) = origin_non_deducted_amount`. En los casos bloqueados las dos cifras
+son `$0.00` y lo que informa es el estado: **el test no puede presentar el cero como reparto**. La columna
+«no integrado» va con el signo del abono (negativo), que es a la vez el signo del ajuste del art. 10.3: el
+abono ya está en el resultado contable y la parte excluida se le suma con el signo del gasto.
 
 ## 4. Encargo del Coder nuevo
 
