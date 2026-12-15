@@ -14,7 +14,10 @@ aunque falte `_target/python` tienen que ejecutarse y decir qué falta.
   `isd_2026`, el shard **falla** con `QUOD_FUZZ_REQUIRE_TARGET=1` y, sin esa
   variable, el mensaje del `skip` dice qué comando ejecutar: no hay skip que no
   deje rastro. Las dos carencias se prueban por separado, porque
-  `_bridge.target_available()` no mira el paquete del target estatal.
+  `_bridge.runtime_available()` no mira el paquete del target estatal.
+- El requisito se evalúa **por shard**: con `QUOD_FUZZ_SHARD=lirpf` el módulo se
+  salta sin mirar el artefacto, así que un build sin `isd_2026` no tumba la
+  recogida de otro shard antes de la deselección.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ import pytest
 
 import conftest
 import isd_shard
+import shard_selection
 
 FUZZING_DIR = Path(__file__).resolve().parent
 REPO_ROOT = FUZZING_DIR.parents[1]
@@ -81,6 +85,8 @@ def test_isd_shard_covers_every_module_of_the_isd_target():
         *(test for tests in isd_shard.ISD_MODULES.values() for test in tests),
         *isd_shard.VERTICAL_TESTS,
         *isd_shard.INFRA_TESTS,
+        *isd_shard.NON_VACUITY_TESTS,
+        *isd_shard.COLLECTION_TESTS,
     }
     assert set(isd_shard.shard_tests()) == attributed
 
@@ -104,7 +110,8 @@ def test_isd_shard_properties_are_not_empty_stubs():
 
 def test_isd_shard_fails_instead_of_skipping_without_the_target(monkeypatch):
     """Con `QUOD_FUZZ_REQUIRE_TARGET` el backend ausente es un fallo, no un skip."""
-    monkeypatch.setattr(isd_shard._bridge, "target_available", lambda: False)
+    monkeypatch.delenv(shard_selection.SHARD_ENV, raising=False)
+    monkeypatch.setattr(isd_shard._bridge, "runtime_available", lambda: False)
     monkeypatch.setattr(isd_shard._bridge, "package_available", lambda name: False)
     monkeypatch.setenv("QUOD_FUZZ_REQUIRE_TARGET", "1")
 
@@ -116,7 +123,8 @@ def test_isd_shard_fails_instead_of_skipping_without_the_target(monkeypatch):
 
 def test_isd_shard_fails_when_only_the_isd_package_is_missing(monkeypatch):
     """Un `_target/python` viejo sin `isd_2026` no se salta: falla con el comando."""
-    monkeypatch.setattr(isd_shard._bridge, "target_available", lambda: True)
+    monkeypatch.delenv(shard_selection.SHARD_ENV, raising=False)
+    monkeypatch.setattr(isd_shard._bridge, "runtime_available", lambda: True)
     monkeypatch.setattr(isd_shard._bridge, "package_available", lambda name: False)
     monkeypatch.setenv("QUOD_FUZZ_REQUIRE_TARGET", "1")
 
@@ -129,7 +137,8 @@ def test_isd_shard_fails_when_only_the_isd_package_is_missing(monkeypatch):
 
 def test_isd_shard_skip_message_names_the_build_command(monkeypatch):
     """Sin la variable, el skip dice qué ejecutar: no hay verde silencioso."""
-    monkeypatch.setattr(isd_shard._bridge, "target_available", lambda: False)
+    monkeypatch.delenv(shard_selection.SHARD_ENV, raising=False)
+    monkeypatch.setattr(isd_shard._bridge, "runtime_available", lambda: False)
     monkeypatch.setattr(isd_shard._bridge, "package_available", lambda name: False)
     monkeypatch.delenv("QUOD_FUZZ_REQUIRE_TARGET", raising=False)
 
@@ -139,6 +148,22 @@ def test_isd_shard_skip_message_names_the_build_command(monkeypatch):
     message = str(skipped.value)
     assert "clerk build" in message
     assert isd_shard._bridge.ISD_PACKAGE in message
+
+
+def test_isd_shard_skips_when_the_selection_is_another_shard(monkeypatch):
+    """Con `QUOD_FUZZ_SHARD=lirpf` el requisito del ISD no se evalúa siquiera."""
+    monkeypatch.setenv(shard_selection.SHARD_ENV, "lirpf")
+    monkeypatch.setenv("QUOD_FUZZ_REQUIRE_TARGET", "1")
+    monkeypatch.setattr(isd_shard._bridge, "runtime_available", lambda: False)
+    monkeypatch.setattr(isd_shard._bridge, "package_available", lambda name: False)
+
+    with pytest.raises(pytest.skip.Exception) as skipped:
+        isd_shard.require_target()
+
+    message = str(skipped.value)
+    assert "lirpf" in message
+    # El mensaje no habla del artefacto del ISD: no ha llegado a mirarlo.
+    assert isd_shard._bridge.ISD_PACKAGE not in message
 
 
 def _module_tests() -> tuple[str, ...]:

@@ -8,9 +8,9 @@ producir un verde honesto.
 
 Fronteras. `ISD_THRESHOLDS_CENTS` reúne los importes que el texto usa como
 corte y `ISD_BOUNDARIES` los abre en los tres puntos de `AGENTS.md` §3.3 que
-dependen del umbral —`u-0.01`, `u` y `u+0.01`—; el cuarto, `$0`, es un umbral
-más de la lista y lo aporta `LEGAL_THRESHOLDS_CENTS`. Es la misma convención que
-aplica `strategies._boundaries` a los umbrales de la Oleada 1:
+dependen del umbral —`u-0.01`, `u` y `u+0.01`—; el cuarto, `$0`, ya está en
+`ISD_THRESHOLDS_CENTS`. Es la misma convención que aplica
+`strategies._boundaries` a los umbrales de la Oleada 1:
 
 - art. 21.2 ISD: límite inferior de cada uno de los 16 tramos de la tarifa
   estatal (7.993,46 … 797.555,08), que es donde la escala cambia de tipo;
@@ -21,7 +21,9 @@ aplica `strategies._boundaries` a los umbrales de la Oleada 1:
   entero (`completed_age`) con 64, 65 y 66 pegados al umbral.
 
 Los importes se sortean con un solo `integer` mapeado —el truco de
-`strategies._sample`—, así que cada perfil cuesta un sorteo por importe.
+`strategies._sample`, repetido aquí en `_sample` para no arrastrar el paquete
+`lirpf_2026`—, así que cada perfil cuesta un sorteo por importe, y las
+fronteras que se mezclan son solo las del ISD (más las que pida cada `scope`).
 
 Dominios. Los *scope* del ISD reciben hechos del llamador (booleanos), importes
 con signo y listas de reducciones. Los importes entran con signo a propósito
@@ -37,9 +39,10 @@ from hypothesis import strategies as st
 
 import _bridge
 
-_bridge.bootstrap()
+# Solo el paquete del shard: deja `catala_runtime` y `isd_2026` importables sin
+# exigir los artefactos de las otras oleadas (ver `_bridge.ensure`).
+_bridge.ensure(_bridge.ISD_PACKAGE)
 
-import strategies as gen  # noqa: E402
 from catala_runtime import Array, Bool, Integer, Money, Option, Unit  # noqa: E402
 
 transfer_module = _bridge.isd_module("Isd_transfer_and_taxable_event")
@@ -127,18 +130,50 @@ DONATION_NATURES: tuple[str, ...] = ("LucrativeInterVivos", "RemuneratoryInterVi
 MAX_CENTS = 1_000_000_000
 
 
+def _sample(
+    offset: int, span: int, special: tuple[int, ...], convert
+) -> st.SearchStrategy:
+    """Un solo sorteo de `integer` que cubre las fronteras y el resto del rango.
+
+    Es el mismo truco que `strategies._sample` de la Oleada 1 —un `integer`
+    mapeado en vez de `one_of`—, pero se implementa aquí a propósito: importar
+    `strategies` arrastraría el paquete `lirpf_2026` al shard `isd`, que solo
+    debe exigir `isd_2026` (más el runtime). Hypothesis gasta un sorteo por
+    estrategia encadenada y con `one_of` cada importe costaba dos.
+    """
+
+    def convert_raw(value: int):
+        if value < len(special):
+            return convert(special[value])
+        return convert(offset + value - len(special))
+
+    return st.integers(min_value=0, max_value=len(special) + span - 1).map(convert_raw)
+
+
 def isd_money(
     min_cents: int = 0, max_cents: int = MAX_CENTS, extra: tuple[int, ...] = ()
 ) -> st.SearchStrategy:
-    """`money` del runtime con las fronteras del ISD mezcladas con las de la Oleada 1."""
-    return gen.money(min_cents, max_cents, extra=(*ISD_BOUNDARIES, *extra))
+    """Importe en céntimos con las fronteras del ISD (y las que pida el *scope*)."""
+    thresholds = sorted(
+        {
+            value
+            for value in (*ISD_BOUNDARIES, *extra)
+            if min_cents <= value <= max_cents
+        }
+    )
+    return _sample(min_cents, max_cents - min_cents + 1, tuple(thresholds), Money)
 
 
 def isd_signed_money(
     max_cents: int = MAX_CENTS, extra: tuple[int, ...] = ()
 ) -> st.SearchStrategy:
     """Importe con signo: el ISD conserva el signo de las cargas, deudas y bases."""
-    return gen.signed_money(max_cents, extra=(*ISD_BOUNDARIES, *extra))
+    return isd_money(-max_cents, max_cents, extra)
+
+
+def isd_option(strategy: st.SearchStrategy) -> st.SearchStrategy:
+    """`optional of t` de Catala: `Option(valor)` o `Option(None)`."""
+    return st.one_of(st.none(), strategy).map(Option)
 
 
 def boolean() -> st.SearchStrategy:
@@ -227,12 +262,12 @@ def donation_taxpayer_inputs(draw):
 
 def declared_value() -> st.SearchStrategy:
     """`optional of money` del art. 9.2: el valor declarado, presente o no."""
-    return gen.option(isd_signed_money())
+    return isd_option(isd_signed_money())
 
 
 def cadastral_reference_value() -> st.SearchStrategy:
     """`optional of money` del art. 9.3: el valor de referencia catastral certificado."""
-    return gen.option(isd_signed_money())
+    return isd_option(isd_signed_money())
 
 
 @st.composite
@@ -292,7 +327,7 @@ def reduction(
             else origin
         ),
         replaced_state_reduction_amount=(
-            gen.option(isd_signed_money(max_cents=200_000_000))
+            isd_option(isd_signed_money(max_cents=200_000_000))
             if replaced is None
             else replaced
         ),
@@ -369,6 +404,36 @@ def historical_heritage_reduction_inputs(draw):
         donee_keeps_assets_and_wealth_tax_exemption_in=draw(boolean()),
         donee_relationship_within_allowed_degrees_in=draw(boolean()),
         assets_covered_by_historical_heritage_protection_in=draw(boolean()),
+    )
+
+
+@st.composite
+def family_business_reduction_pair_inputs(draw):
+    """Dos hechos del art. 20.6 ISD con los mismos requisitos y más valor donado.
+
+    Para la monotonía del 95 por 100: los dos escenarios comparten los cinco
+    hechos del llamador (parentesco, exención del art. 4.8 de la Ley 19/1991,
+    edad o incapacidad, cese y mantenimiento) y solo cambia el valor de
+    adquisición, que en el segundo es igual o mayor. Así la propiedad compara la
+    reducción de los dos sin que la calificación pueda cambiar por el importe.
+    """
+    facts = {
+        "donee_relationship_within_allowed_degrees_in": draw(boolean()),
+        "donor_completed_age_in": draw(completed_age()),
+        "donor_permanent_absolute_or_greater_disability_in": draw(boolean()),
+        "donor_ceased_director_functions_and_remuneration_in": draw(boolean()),
+        "donee_keeps_assets_and_wealth_tax_exemption_in": draw(boolean()),
+        "assets_covered_by_wealth_tax_business_exemption_in": draw(boolean()),
+    }
+    value = draw(isd_signed_money(max_cents=200_000_000))
+    delta = draw(st.integers(min_value=0, max_value=200_000_000))
+    return (
+        reductions_module.IsdFamilyBusinessDonationReductionIn(
+            donated_business_acquisition_value_in=value, **facts
+        ),
+        reductions_module.IsdFamilyBusinessDonationReductionIn(
+            donated_business_acquisition_value_in=Money(int(value) + delta), **facts
+        ),
     )
 
 

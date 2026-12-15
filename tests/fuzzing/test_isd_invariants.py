@@ -33,13 +33,17 @@ Lo que este shard **no** hace, a propósito:
   deuda exigible no son donación ni hecho imponible) y la cadena de liquidación
   solo se evalúa sobre títulos lucrativos.
 
-Ejecución. El `clerk build` previo es obligatorio. Con
-`QUOD_FUZZ_REQUIRE_TARGET=1` (lo que usa CI y lo que debe usar cualquier cierre)
-la falta de `_target/python` **o** del paquete `isd_2026` es un fallo, no un
-`skip`; sin la variable el módulo se salta con el comando de build en el
-mensaje, y la propia clasificación de shards de `conftest.py` falla en voz alta
-porque los tests de un módulo saltado no se recogen. Por eso el shard no puede
-quedar verde sin haber fuzzeado.
+Ejecución. El `clerk build` previo es obligatorio *cuando la ejecución pide el
+shard `isd`*. Con `QUOD_FUZZ_REQUIRE_TARGET=1` (lo que debe usar cualquier
+cierre) la falta del paquete `isd_2026` —o del runtime `libcatala`— es un fallo,
+no un `skip`; sin la variable el módulo se salta con el comando de build en el
+mensaje. Si `QUOD_FUZZ_SHARD` pide otro shard, el módulo se salta sin mirar el
+artefacto: la deselección de `conftest.py` ocurre después de importar los
+módulos, así que un requisito evaluado siempre tumbaba la recogida de `lirpf`
+en un `_target/python` viejo sin `isd_2026`. El módulo saltado **no** cuenta
+como obsoleto en la clasificación de shards (se contrasta con las funciones
+`test_*` del AST, no solo con las recogidas), así que la suite no puede quedar
+verde por un skip que oculte un test borrado.
 
     LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c \\
         'clerk build && QUOD_FUZZ_SHARD=isd QUOD_FUZZ_PROFILE=fast \\
@@ -62,10 +66,15 @@ del repositorio):
 Las tres que agotan el dominio son las de entrada discreta pura —6 naturalezas
 × 2 perceptores, 2⁸ combinaciones de calificación y 2⁹ con el perceptor—, así
 que en los tres perfiles se cubren **todos** sus casos y no una muestra; las
-otras 22 propiedades consumen los 200, 1.500 y 10.000 ejemplos íntegros. Son 31
-tests: 25 propiedades fuzzeadas y 6 de infraestructura, que no sortean datos. La
-suite entera (todos los shards) tarda 51 s en `fast` con 89 tests, así que lo
-que añade el shard `isd` es lo que mide su fila.
+otras propiedades consumen los 200, 1.500 y 10.000 ejemplos íntegros. El shard
+son 26 propiedades fuzzeadas —las 25 de la primera tanda más la monotonía del
+valor donado en el art. 20.6—, 7 pruebas de infraestructura, 5 de no vacuidad y
+5 de recogida, que no sortean datos.
+
+CI. La matriz de `.github/workflows/ci.yml` reparte solo `lirpf` y `ccaa`: este
+shard **no** se ejecuta en CI y se lanza a mano con `scripts/clerk_slot.sh`. La
+capa autonómica del impuesto (`Galicia_isd_*`, `Isd_madrid_*`) tampoco la ejerce
+ningún shard todavía. Las dos cosas son límites, no coberturas.
 
 Reproducibilidad. Hypothesis guarda los contraejemplos en
 `_target/hypothesis-examples` (base de ejemplos compartida y protegida con
@@ -155,6 +164,32 @@ def rebuild(instance, **overrides):
     fields = {name: getattr(instance, name) for name in instance.fields}
     fields.update(overrides)
     return type(instance)(**fields)
+
+
+# Art. 20.6 y 20.7 ISD: «una reducción [...] del 95 por 100 del valor de
+# adquisición». El porcentaje es del texto, no del motor: se recalcula aquí con
+# aritmética entera y el redondeo al céntimo se hace en este fichero.
+LEGAL_REDUCTION_PERCENT = 95
+
+
+def legal_95(value_cents: int) -> int:
+    """Reducción del 95 por 100 de un valor, en céntimos, con redondeo independiente.
+
+    Implementación propia de la regla del precepto: el producto `valor * 95 %` se
+    lleva a céntimos y se redondea **al más próximo, con el empate hacia arriba
+    en valor absoluto**, que es el redondeo de `money * decimal` en el runtime de
+    Catala 1.3.2 (`round` de `catala_runtime`) y la convención que `ADR 003 §3.d`
+    deja como hipótesis del motor. El empate exacto de medio céntimo aparece en
+    valores como 10, 30 o 50 céntimos, cuyo noventa y cinco por ciento cae en
+    `x,5` (10 → 9,5 → 10; 30 → 28,5 → 29): ahí el texto legal no decide y la
+    prueba fija la convención del motor para que un cambio de redondeo sea
+    deliberado y no silencioso.
+
+    El suelo del art. 20.6 (`Money.max of $0, …`) no es una regla de redondeo:
+    un valor donado negativo deja la reducción en `$0`.
+    """
+    magnitude = (abs(value_cents) * LEGAL_REDUCTION_PERCENT + 50) // 100
+    return 0 if value_cents < 0 else magnitude
 
 
 # --------------------------------------------------------------------------- #
@@ -523,9 +558,11 @@ def test_isd_family_business_reduction_requires_every_condition_of_article_20_6(
     """Art. 20.6 ISD: la reducción del 95 por 100 exige el parentesco y las tres letras.
 
     Se comprueban los requisitos como frontera —todas las condiciones concurren
-    («siempre que concurran las condiciones siguientes»)— y el importe solo por
-    sus cotas: una reducción de un bien donado no puede ser negativa ni superar
-    lo donado, sin recalcular el porcentaje del precepto (ADR 003 §3.c.2 y §4.1).
+    («siempre que concurran las condiciones siguientes»)— y el importe **al
+    céntimo**: el 95 por 100 del valor de adquisición se recalcula en
+    `legal_95()` con aritmética entera y el redondeo al céntimo se hace aquí, no
+    se toma del motor. Una banda del 90 al 100 por 100 dejaba pasar los mutantes
+    del 94, del 96 y del 100 por 100.
     """
     result = reductions_module.isd_family_business_donation_reduction(inputs)
     applies = flag(result.family_business_reduction_applies)
@@ -566,13 +603,12 @@ def test_isd_family_business_reduction_requires_every_condition_of_article_20_6(
     if not wealth_tax_exemption or not ceased or not keeps:
         assert reduction == 0
 
-    # Art. 20.6 ISD: el 95 por 100 deja la reducción dentro de [0, valor de adquisición].
-    # La banda del 90 por 100 es la cota que este shard se permite: no recalcula el
-    # porcentaje del precepto, pero una reducción del 10 o del 50 por 100 —el mutante
-    # que un `0 <= r <= valor` deja pasar— cae fuera.
-    assert 0 <= reduction <= max(0, value)
-    if applies:
-        assert reduction >= value * 9 // 10
+    # Art. 20.6 ISD: «una reducción [...] del 95 por 100 del valor de adquisición».
+    # Con las condiciones cumplidas el importe es ese producto al céntimo; sin
+    # ellas, cero. El valor legal exacto —no una banda— es lo que descarta los
+    # porcentajes vecinos.
+    expected = legal_95(value)
+    assert reduction == (expected if applies else 0)
 
 
 @given(isd.historical_heritage_reduction_inputs())
@@ -583,7 +619,8 @@ def test_isd_historical_heritage_reduction_requires_the_conditions_of_article_20
 
     El apartado 7 no exige el cese en las funciones de dirección del 20.6.b) —no lo
     nombra— y añade el parentesco del donatario y que los bienes estén integrados
-    en el Patrimonio Histórico. El importe se comprueba solo por sus cotas.
+    en el Patrimonio Histórico. El importe se recalcula al céntimo con el mismo
+    95 por 100 del apartado 6 (`legal_95`), que el precepto extiende a estos bienes.
     """
     result = reductions_module.isd_historical_heritage_donation_reduction(inputs)
     applies = flag(result.historical_heritage_reduction_applies)
@@ -610,11 +647,36 @@ def test_isd_historical_heritage_reduction_requires_the_conditions_of_article_20
         assert not applies
         assert reduction == 0
 
-    # Art. 20.7 ISD: la reducción es un porcentaje del valor donado, nunca negativo ni
-    # superior a ese valor, y la misma banda del 90 por 100 que el apartado 6.
-    assert 0 <= reduction <= max(0, value)
-    if applies:
-        assert reduction >= value * 9 // 10
+    # Art. 20.7 ISD: el 95 por 100 del valor de los bienes culturales, al céntimo
+    # (misma regla de redondeo que el apartado 6); sin condiciones, cero.
+    assert reduction == (legal_95(value) if applies else 0)
+
+
+@given(isd.family_business_reduction_pair_inputs())
+def test_isd_family_business_reduction_is_monotone_in_the_donated_value(inputs):
+    """Art. 20.6 ISD: con los mismos hechos, un valor mayor nunca reduce menos.
+
+    Invariante metamórfico: el 95 por 100 es creciente en el valor de
+    adquisición, así que duplicar el hecho y subir el importe no puede rebajar
+    la reducción —y el redondeo al céntimo no puede moverla en más de un
+    céntimo por cada céntimo de valor añadido—. La calificación (`applies`) no
+    depende del importe: solo de los hechos del llamador.
+    """
+    lower, higher = inputs
+    lower_result = reductions_module.isd_family_business_donation_reduction(lower)
+    higher_result = reductions_module.isd_family_business_donation_reduction(higher)
+    lower_reduction = cents(lower_result.family_business_reduction)
+    higher_reduction = cents(higher_result.family_business_reduction)
+    lower_value = cents(lower.donated_business_acquisition_value_in)
+    higher_value = cents(higher.donated_business_acquisition_value_in)
+
+    assert flag(lower_result.family_business_reduction_applies) == flag(
+        higher_result.family_business_reduction_applies
+    )
+    assert lower_value <= higher_value
+    assert lower_reduction <= higher_reduction
+    # Un céntimo más de valor añade como mucho un céntimo de reducción (95 %).
+    assert higher_reduction - lower_reduction <= higher_value - lower_value
 
 
 @given(isd.donation_base_reductions_inputs())
