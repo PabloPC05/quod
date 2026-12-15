@@ -56,12 +56,12 @@
     {
       "article": "LIS 11.3.1.º, párrafo segundo, in fine",
       "adr": "038",
-      "summary": "La prueba de no tributación inferior se deriva de `no_lower_taxation_evidence`: al menos dos comparaciones con las dos cuotas completas de cada período. `ProofNotAvailable` no acredita nada y no se confunde con `ProvenLowerTaxation`; una lista de fechas no acredita la prueba (ADR 038 §8.c y §16.3)."
+      "summary": "La prueba de no tributación inferior se deriva de `no_lower_taxation_evidence` y cubre **todos** los períodos que declara `affected_period_ends`, cada uno una sola vez: sin duplicados ni ausencias. Si la excepción es material —gasto contabilizado en un período posterior al del devengo o ingreso contabilizado en uno anterior— y la evidencia no está completa, el estado es `ImputationEvidenceIncomplete` y `determination` es `Absent`: falta la prueba y no se presume la regla general. `ProvenLowerTaxation` es la prueba negativa y no se confunde con `ProofNotAvailable` (ADR 038 §8.c, §16.3 y §17.9)."
     },
     {
       "article": "LIS 11.3.1.º, 11.5 y 11.6",
       "adr": "038",
-      "summary": "Se modelan los dos párrafos del ordinal con tres registros contables, las dos direcciones asimétricas de la excepción y la reversión. Cada evaluación responde para un período y el importe aparece en uno solo (ADR 038 §8)."
+      "summary": "Se modelan los dos párrafos del ordinal con tres registros contables y las dos direcciones asimétricas de la excepción. Cada evaluación responde para un período y el importe aparece en uno solo (ADR 038 §8). La reversión de los arts. 11.5 y 11.6 **no** se modela aquí desde la r4: su dueño único es `W4-IS-11` y este ticket no la recibe (ADR 038 §17.3 y ADR 039 §3 y §5)."
     },
     {
       "article": "LIS 11.4",

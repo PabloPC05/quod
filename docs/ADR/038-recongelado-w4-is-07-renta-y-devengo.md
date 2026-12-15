@@ -716,8 +716,9 @@ revisión cambia la puerta y añade los casos que faltaban:
 Los casos nuevos están en `scripts/tests/test_contract_states.py` (35 pruebas, todas en verde) y cubren
 además el `produces` de un scope bloqueado, el ticket bloqueado que no se lanza y el productor bloqueado.
 
-El *scheduler* y la cola **no se modifican**: la revisión pide verificar el bloqueo, no cambiar la cola.
-La verificación dio un resultado que hay que decir sin adornos y que se detalla en §17.8.
+En la r4 el *scheduler* y la cola **no se modificaron**: esa revisión pedía verificar el bloqueo, no cambiar
+la cola. La verificación dio un resultado que hay que decir sin adornos y que se detalla en §17.8; la
+revisión `6354542133` (r5) pide cerrarlo y §17.10 hace efectivas las guardas en las cuatro rutas.
 
 ### 17.6 Sin lanzamiento
 
@@ -757,10 +758,79 @@ verificó, con su sitio:
 - La puerta de cierre (`collect_reports.py --strict` dentro de `check_repo.py`) **sí** bloquea una duda
   `alta`, una con `needs_adr` y un `check` en `fail`.
 
-No se toca ninguno de los tres scripts: la instrucción de esta revisión es verificar, no cambiar la cola ni
-el *scheduler*, y hacerlo sería un cambio de comportamiento compartido que no corresponde a una PR de
-spec. Lo que se declara es el riesgo, para que la revisión personal decida: **mientras `launch` no se lea
-aguas abajo, el único freno real de `W4-IS-07` es su `launch_gate` documentado y el `needs_adr` de los
-sucesores, no una puerta ejecutable**. Y se deja escrito lo que sí queda cerrado: `launch: true` con
-contrato bloqueado es error, `auditado` exige fila en COVERAGE y un `consumes` no puede colgar de un
-productor bloqueado.
+En r4 no se tocó ninguno de los tres scripts: la instrucción de esa revisión era verificar, no cambiar la
+cola ni el *scheduler*. Lo que se declara es el riesgo: **mientras `launch` no se lea aguas abajo, el único
+freno real de `W4-IS-07` es su `launch_gate` documentado y el `needs_adr` de los sucesores, no una puerta
+ejecutable**. Y se deja escrito lo que sí queda cerrado: `launch: true` con contrato bloqueado es error,
+`auditado` exige fila en COVERAGE y un `consumes` no puede colgar de un productor bloqueado.
+
+**La revisión r5 (GitHub `6354542133`) pide cerrar exactamente ese hueco** y lo cierra: §17.10 sustituye
+este párrafo por tres guardas efectivas, una por ruta, con pruebas de regresión que no lanzan procesos.
+
+### 17.9 La evidencia del ordinal 2.º: estado propio y comparación de todos los períodos (r5)
+
+La revisión `6354542133` señala un defecto de contrato, no de redacción: con `ProofNotAvailable` el
+contrato de la r4 seguía publicando `determination` y se apoyaba en la «lectura conservadora» de §8.c. Eso
+convierte la ausencia de prueba en una prueba: sin la comparación de cuotas de los períodos afectados no
+se sabe si la excepción del párrafo segundo opera, y la regla general no se puede presumir. Los tres
+cambios del contrato:
+
+1. **Estado propio.** `LisAccountingImputationStatus` añade `ImputationEvidenceIncomplete`. Con ese estado
+   `determination` es `Absent`: no hay importe, ni calificación, ni `$0.00` que consumir. `LisLowerTaxationProof`
+   no cambia —`ProofNotAvailable` sigue siendo un estado propio—, pero deja de ser inocuo: lo que decide es
+   el estado del contrato.
+2. **La evidencia se compara período a período.** Entra `affected_period_ends` (el período del devengo y el
+   del registro contable, al menos dos) y la evidencia tiene que traer **una comparación por cada período
+   afectado**: `affected_periods_are_distinct`, `evidence_periods_are_distinct` y
+   `evidence_covers_every_affected_period` son las tres condiciones de la completitud. Un período repetido
+   no es una comparación más y un período ausente no se suple con otro: las dos cosas son el mismo defecto
+   que la revisión pide cerrar.
+3. **Excepción material, prueba negativa y ausencia de prueba son tres cosas distintas.** El estado
+   `ImputationEvidenceIncomplete` solo aparece cuando la excepción es material —gasto contabilizado en un
+   período posterior al del devengo o ingreso contabilizado en uno anterior, con registro contable
+   efectivo— (`exception_is_material`) y la evidencia no está completa. Fuera de ese par asimétrico no hay
+   excepción que acreditar y la falta de evidencia no impide determinar el período. `ProvenLowerTaxation`
+   es la **prueba negativa**: se acreditó que seguir el registro contable tributa menos, la excepción no se
+   aplica y el período se determina por la regla general. `ProofNotAvailable` no acredita nada y no se
+   confunde con ella.
+
+**Base certificada y reversión aplicable.** `LisAdjustmentsCertification` no puede declararse
+`AdjustmentsCertifiedComplete` si al período le corresponde una reversión de los arts. 11.5 o 11.6 y su
+dueño único (`W4-IS-11`, bloqueado por D-11 a D-13) no la ha publicado: omitir una reversión aplicable no
+es una base certificada. Se dice en el propio contrato y no se resuelve cableando la reversión en este
+ticket, que es lo que la contaría dos veces (§17.3). **El art. 11.6 tiene dueño declarado** —`W4-IS-11`,
+`additional_articles: ["LIS 11.6", "LIS 11.7", "LIS 15"]`, con su nota «se modela en este mismo ticket y no
+en W4-IS-07»— y su contrato no está congelado; `W4-IS-07` lo excluye de forma explícita en el comentario de
+`LisAccountingImputation`. No se añade `W4-IS-11` a `depends_on` de `W4-IS-07`: bloquear el núcleo
+determinista por una duda de la reversión pararía el único ticket que hoy puede entregarse.
+
+**Huellas.** `W4-IS-07` pasa a `81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89` (era
+`09e9e24…` en la r4) y el `planner_freeze` del fragmento a
+`a783659cf50119ac8c14814ca7833ea6af0f35154378fa862643bf6bfc2ae668`. Cualquier entrega calculada contra
+las huellas anteriores hay que rehacerla.
+
+**Lo que esta revisión no hace.** No crea ADR nuevos, no reabre §1 a §16, no cambia la lectura del art.
+11.3.1.º que fijó la r3 y no implementa `W4-IS-07`: la huella nueva no se lanza hasta la aprobación
+personal.
+
+### 17.10 Guardas efectivas de `launch` y `contract_state` (r5)
+
+Las tres rutas que §17.8 declaraba abiertas quedan cerradas con una guarda por ruta. No se toca el estado
+operativo de la cola, ni `PLAN.md`, ni el pool, ni las protecciones: solo el código que decide si se emite
+un encargo.
+
+| Ruta | Guarda | Efecto |
+| :--- | :--- | :--- |
+| Planificación (`run_wave2_queue.plan_of`) | `Ticket.launch_problems` | Un ticket con `launch: false`, `contract_state` bloqueado o un scope bloqueado sale `NOT_LAUNCHABLE`, nunca `READY`, y no entra en la lista que se drena. El estado nuevo está en la tabla de estados del módulo. |
+| Prompt (`orchestrate_wave2.build_coder_prompt`, `build_oracle_prompt`, `prompt-coder`, `prompt-oracle`) | `require_launchable` | Los dos constructores lanzan `ValueError` y los dos comandos devuelven código 1 con el motivo: el rol `auditor` no se bloquea, porque audita lo entregado y su puerta es `verify-scope`. |
+| Expansión (`wave2c_scheduler.expand_planner`) | `launch_gate_of` | El ticket bloqueado no genera tareas `coder`/`oracle`; el id sale en la lista de omitidos que ya usa `tasks seed`. |
+| Ejecución (cola `_launch`, *scheduler* `launchable`/`launch`) | `Ticket.launch_problems` y `launch_gate_of` | La cola levanta `RuntimeError` antes de tocar el runner y el *scheduler* no pone la tarea en `launchable()`; si llegara al constructor del prompt, el error se escala en vez de arrancar el proceso. |
+
+`launch_gate_problems` es una sola función en `orchestrate_wave2` y las cuatro rutas la comparten: dos
+lecturas distintas de «esto no se lanza» es la forma de que una de las dos se olvide. Las pruebas de
+regresión están en `scripts/tests/test_contract_states.py`, `test_run_wave2_queue.py`,
+`test_orchestrate_wave2.py` y `test_wave2c_scheduler.py`; ninguna lanza un agente ni escribe estado
+persistente (runner, verificación, cruce y reloj se inyectan).
+
+Lo que sigue sin poder afirmarse: un `launch: false` no impide que un humano emita el prompt a mano con
+`clerk` o `t3`; la guarda cierra las rutas automáticas, no la voluntad del revisor.

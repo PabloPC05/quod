@@ -24,14 +24,14 @@ dos veces (ADR 038 §17.3).
 El componente financiero, la opción por el devengo, el deterioro del párrafo cuarto y el anticipo parcial
 siguen fuera: el contrato devuelve estado no determinista y `amounts` `Absent`, y su modelado queda en el
 ticket bloqueado `W4-IS-10`. La huella de esta revisión es
-`09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5`. Una entrega calculada contra una huella anterior no sirve: hay que rehacerla sobre este texto.
+`81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`. Una entrega calculada contra una huella anterior no sirve: hay que rehacerla sobre este texto.
 
 No se lanza Coder ni Oracle de este contrato hasta la revisión personal del diff por ChatGPT
 (ADR 038 §16.6 y §17.6). W4-IS-11 no se lanza hasta que sus tres dudas (D-11 a D-13) tengan fuente fijada
 o firma de revisor jurídico.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin cambios**
-(huella `09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5`) al implementar el bloque `catala`.
+(huella `81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration structure LisTaxAdjustment:
@@ -42,7 +42,9 @@ declaration structure LisTaxAdjustment:
 declaration enumeration LisAdjustmentsCertification:
   # Art. 10.3: certificación del agregado de correcciones. Cada corrección la publica el ticket que
   # la posee (W4-IS-01 a W4-IS-04); el llamador no puede declarar completo un agregado al que le
-  # falta una (ADR 038 §13 bis y §17.2).
+  # falta una (ADR 038 §13 bis y §17.2). Tampoco puede declararlo completo si al período le
+  # corresponde una reversión de los arts. 11.5 o 11.6 y su dueño único (`W4-IS-11`) no la ha
+  # publicado: la omisión de la reversión aplicable no es una base certificada (ADR 038 §17.9).
   -- AdjustmentsCertifiedComplete
   -- AdjustmentsCertifiedIncomplete
 
@@ -180,7 +182,10 @@ declaration enumeration LisImputationOutcome:
 declaration structure LisLowerTaxationComparison:
   # Art. 11.3.1.º, párrafo segundo, in fine: la prueba se refiere al cálculo real de las dos
   # liquidaciones del período —cuota por los apartados anteriores y cuota siguiendo el registro
-  # contable—, no a una fecha ni a un importe aislado (ADR 038 §8.c y §16.3).
+  # contable—, no a una fecha ni a un importe aislado (ADR 038 §8.c y §16.3). `evidence_period_end`
+  # es el cierre del período comparado: cada período afectado comparece una sola vez y ninguno
+  # puede faltar. Un período repetido no es una comparación más, y una lista a la que le falta el
+  # período del devengo o el del registro contable no acredita nada (ADR 038 §17.9).
   data evidence_period_end content date
   data quota_under_preceding_apartados content money
   data quota_under_accounting_record content money
@@ -211,12 +216,18 @@ declaration structure LisAccountingImputationDetermination:
   data exception_status content LisAccountingRecordExceptionStatus
 
 declaration enumeration LisAccountingImputationStatus:
-  # Art. 11.3.1.º: estado del contrato del ordinal 2.º. Con las fechas incoherentes no se publica
-  # importe; el estado no se sustituye por un cero (ADR 038 §10.8 y §16.2).
+  # Art. 11.3.1.º: estado del contrato del ordinal 2.º. Con las fechas incoherentes o con la
+  # evidencia de cuotas incompleta no se publica importe; el estado no se sustituye por un cero
+  # (ADR 038 §10.8, §16.2 y §17.9).
   -- ImputationDetermined
   -- ImputationDatesIncoherent
+  -- ImputationEvidenceIncomplete
 
 declaration structure LisAccountingImputationOutcome:
+  # Art. 11.3.1.º: resultado discriminado. `determination` es `Absent` en todo estado distinto de
+  # ImputationDetermined, también en ImputationEvidenceIncomplete: sin la prueba del párrafo
+  # segundo no se sabe en qué período se integra el ítem y no hay calificación que publicar
+  # (ADR 038 §17.9).
   data outcome_status content LisAccountingImputationStatus
   data lower_taxation_proof content LisLowerTaxationProof
   data determination content optional of LisAccountingImputationDetermination
@@ -224,6 +235,15 @@ declaration structure LisAccountingImputationOutcome:
 declaration scope LisAccountingImputation:
   # Art. 11.3.1.º, párrafos primero y segundo: registro contable y período correcto de imputación
   # (ADR 038 §8). La prueba de no tributación inferior se deriva de cuotas comparadas, no de fechas.
+  # `affected_period_ends` declara los períodos que la excepción alcanza —el del devengo y el del
+  # registro contable, al menos dos y sin repetir— y `no_lower_taxation_evidence` tiene que traer
+  # una comparación por cada uno, sin duplicados ni ausencias. Si la excepción es material —gasto
+  # contabilizado en un período posterior al del devengo o ingreso contabilizado en uno anterior— y
+  # la evidencia no cubre todos los períodos afectados, el estado es `ImputationEvidenceIncomplete`
+  # y `determination` es `Absent`: falta la prueba, y no se presume la regla general ni se publica
+  # una cifra (ADR 038 §17.9). `ProvenLowerTaxation` es la prueba negativa —se acreditó que seguir
+  # el registro contable tributa menos y la excepción no se aplica— y no se confunde con
+  # `ProofNotAvailable`, que es la ausencia de prueba (ADR 038 §8.c).
   # La reversión del art. 11.5 y 11.6 no entra en este contrato: la posee y la publica
   # LisNonDeductibleExpenseReversal (W4-IS-11), y aquí no se recibe su importe para que la misma
   # reversión no pueda contarse dos veces (ADR 039 §5 y ADR 038 §17.3).
@@ -236,12 +256,17 @@ declaration scope LisAccountingImputation:
   input accounting_record_date content date
   input period_end_date content date
   input previous_period_end_date content date
+  input affected_period_ends content list of date
   input no_lower_taxation_evidence content list of LisLowerTaxationComparison
   internal dates_are_coherent content boolean
   internal accounting_record_is_effective content boolean
   internal expense_recording_requirement_not_met content boolean
   internal accounting_record_later_than_accrual content boolean
   internal accounting_record_earlier_than_accrual content boolean
+  internal affected_periods_are_distinct content boolean
+  internal evidence_periods_are_distinct content boolean
+  internal evidence_covers_every_affected_period content boolean
+  internal exception_is_material content boolean
   internal no_lower_taxation_proof_is_complete content boolean
   internal no_lower_taxation_proof_from_evidence content LisLowerTaxationProof
   internal exception_applies_to_accounting_record_period content boolean

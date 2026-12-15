@@ -1,12 +1,13 @@
 # W4-IS-07 — Migración de las entregas #14/#15, encargo de las dos suites y exclusiones exigibles
 
-Estado: **el recongelado r4 está hecho y las dos entregas anteriores quedan anuladas por la spec**. Este
+Estado: **el recongelado r5 está hecho y las dos entregas anteriores quedan anuladas por la spec**. Este
 documento es el puente entre lo entregado y lo que hay que volver a hacer. No implementa nada, no fusiona
 nada y no marca ningún ticket como validado.
 
 - Spec vigente: `docs/wave4_backlog/sociedades.json`, ticket `W4-IS-07`, huella
-  `09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5` (revisión r4 del 2026-12-15, coordinada con las revisiones
-  `6353590828` de #29, `6353591405` de #28 y `6353591963` de #26; sobre la r3 `6352541136`).
+  `81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89` (revisión r5 del 2026-12-15, sobre
+  la r4 `09e9e24…`, que coordinó las revisiones `6353590828` de #29, `6353591405` de #28 y `6353591963` de
+  #26; la r5 incorpora la revisión principal `6354542133` de #31).
 - Razón y decisiones: `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §1 a §17.
 - Entregas afectadas: PR #14 (Coder, borrador) y PR #15 (Oracle, borrador). **Siguen abiertas.**
 - Tickets bloqueados que nacen de este recongelado: `W4-IS-09` (art. 11.3.2.º), `W4-IS-10` (O-1 a O-4) y
@@ -36,7 +37,7 @@ Las dos PR quedan como **evidencia del defecto** y como registro de la revisión
 | `LisTaxableBase` (`accounting_result`, `tax_adjustments`, `prior_period_loss_offset`, `taxable_base`) | **Cambia la salida**: entra `adjustments_certification` y `loss_offset_limit_certification`, y `taxable_base` desaparece como cifra suelta: la salida es `outcome` con `base_status` y `amounts` `optional` (ADR 038 §17.2) | Casos **nuevos** de los tres estados: base determinada, agregado sin certificar y compensación sin límite acreditado. Los de base negativa y signo se rehacen leyendo `amounts` |
 | Bloque de reversión (`reversal_amount`, `reversal_of_non_deductible_expense`, `imputable_reversal_income`) | **Sale de este ticket**: no hay nombres que conservar. La reversión del art. 11.5 es `W4-IS-11` y este contrato no la recibe (ADR 038 §17.3) | Sus casos **no** se migran aquí: se recalcularán contra el contrato de `W4-IS-11` cuando se congele. Ninguno se conserva como «sin cambios» |
 | `LisDeferredPriceOperation` | Cambia el cuerpo y la salida: entran `operation_rent`, `instalments`, las dos fechas de cierre, el hecho del componente financiero, la opción y el suceso; sale `outcome` discriminado y desaparecen `imputable_income`, `pending_rent_not_integrated`, `tax_adjustment_amount`, `deferred_price_input_status`, `imputation_criterion` y `deferral_applies` como salidas sueltas | Casos **nuevos**, calculados desde el BOE, con coste distinto de cero, varios períodos y los estados no deterministas |
-| `LisAccountingImputation` | La prueba de no tributación inferior pasa de fechas a cuotas comparadas; la salida es `outcome` discriminado con `determination` opcional | Casos **nuevos** del ordinal 2.º, con los tres desenlaces de la prueba |
+| `LisAccountingImputation` | La prueba de no tributación inferior pasa de fechas a cuotas comparadas; la salida es `outcome` discriminado con `determination` opcional y, desde la r5, el estado `ImputationEvidenceIncomplete` cuando la excepción es material y la evidencia no cubre todos los períodos afectados (ADR 038 §17.9) | Casos **nuevos** del ordinal 2.º, con los tres desenlaces de la prueba y los de la evidencia incompleta: período ausente, período repetido y prueba negativa |
 | `LisDeferredInstalmentCreditImpairment` | **Sale de este ticket**: se modela en `W4-IS-10`, bloqueado, con salida discriminada | No se implementa hasta que O-2 se cierre |
 | Componente financiero (O-1), opción por el devengo (O-3) y anticipo parcial (O-4) | **Excluidos**: el núcleo devuelve estado no determinista y `amounts` `Absent` | No se implementan hasta que se cierren las dudas; su contrato vive en `W4-IS-10` |
 
@@ -67,11 +68,11 @@ hueco marcado `fuera_de_alcance`**, sin orden óptimo y sin carga cero inventada
 
 ## 4. Encargo del Coder nuevo
 
-Se lanzará sobre la spec r3 **solo después de la revisión personal del diff por ChatGPT**, sin ver el
+Se lanzará sobre la spec r5 **solo después de la revisión personal del diff por ChatGPT**, sin ver el
 trabajo de #14 (esa rama está anulada) y sin ver los casos del Oracle nuevo.
 
 1. **Pega la `catala-metadata` completa y sin cambios** desde `docs/wave4_backlog/sociedades.json`
-   (huella `09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5`). Prohibido renombrar campos, reordenar salidas o
+   (huella `81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`). Prohibido renombrar campos, reordenar salidas o
    añadir entradas que la spec no tenga. Si el tipo no compila, se escala: no se toca la spec.
 2. **Separación renta / contraprestación (ADR 038 §1).** `total_consideration` es el denominador y
    `operation_rent` lo que se imputa. Si aparece `total_consideration * algo` como renta, es la
@@ -84,8 +85,11 @@ trabajo de #14 (esa rama está anulada) y sin ver los casos del Oracle nuevo.
 5. **Corte del año (§2).** `last_or_only_instalment_due_date > (Date.add_round_down of
    operation_accrual_date, 1 year)`, con la comparación estricta de ADR 003 §2.1. El art. 28 no
    interviene en la imputación.
-6. **Estados (§10.8 y §16.2).** Los seis estados del contrato de renta y los dos del contable se
-   publican siempre. Con estado no determinista, `amounts` es `Absent`: prohibido rellenarlo con `$0.00`.
+6. **Estados (§10.8, §16.2 y §17.9).** Los seis estados del contrato de renta y los tres del contable
+   —`ImputationDetermined`, `ImputationDatesIncoherent` e `ImputationEvidenceIncomplete`— se publican
+   siempre. Con estado no determinista o con la evidencia de cuotas incompleta, `amounts`/`determination`
+   son `Absent`: prohibido rellenarlos con `$0.00`. La comparación de cuotas cubre todos los períodos que
+   declare `affected_period_ends`, sin duplicados ni ausencias (ADR 038 §17.9).
 7. **Delta fiscal-contable (§4 bis).** `tax_adjustment_amount = period_rent − accounting_rent_in_period`,
    con el signo que resulte. Prohibido pasar `period_rent` como corrección.
 8. **Divisores blindados (§10.5).** `total_consideration` nunca se usa sin guarda. Con `$0.00` no hay
