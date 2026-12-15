@@ -85,8 +85,8 @@ diferencia.
 | :--- | :--- | :--- |
 | **S1 · Venta de participaciones con precio al contado** | Transmisión onerosa; ganancia o pérdida patrimonial en el socio y, en su caso, renta en la sociedad si hay vinculación | W1-08 (art. 37.1.b), W1-13, W1-15, W1-16, W2-GA-01/02/15, W4-IS-04 (valor de mercado arts. 16-18) |
 | **S2 · Remuneración del trabajo pasado, cobrada en el ejercicio** | Rendimiento del trabajo (o retribución de administrador si procede) en el socio; gasto deducible en la sociedad si cumple art. 15 y art. 10.3 | W1-02, W1-03, W1-18, W4-IS-03 (art. 15), W4-PF-03 si la retención es profesional, W4-LSC-05/06 (arts. 217, 218, 219 LSC) |
-| **S3 · Pago diferido del precio de la venta** | El hecho sigue siendo la transmisión; lo que cambia es cuándo se imputa la renta, si se opta | W1-01 `TemporalImputation` (art. 14.2.d); en la sociedad, W4-IS-07 `LisDeferredPriceOperation` (art. 11.4) — **entregado y bloqueado por contrato** (ver §5.6.1) |
-| **S4 · Deuda remuneratoria aplazada y pagada después** | Igual que S2, con devengo y exigibilidad en fechas distintas; el gasto de la sociedad y la renta del socio no tienen por qué coincidir en el ejercicio | W1-01, W1-02, W4-IS-07 `LisAccountingImputation` (art. 11.3 y 11.5) — **entregado; el ordinal 2.º del art. 11.3.1 no cabe en el contrato** (ver §5.6.1) |
+| **S3 · Pago diferido del precio de la venta** | El hecho sigue siendo la transmisión; lo que cambia es cuándo se imputa la renta, si se opta | W1-01 `TemporalImputation` (art. 14.2.d); en la sociedad, W4-IS-07 `LisDeferredPriceOperation` (art. 11.4) — **spec recongelada r4 (ADR 038 §17): núcleo determinista sin componente financiero, sin opción y sin anticipo parcial; las entregas de #14/#15 siguen anuladas** (ver §5.6.1) |
+| **S4 · Deuda remuneratoria aplazada y pagada después** | Igual que S2, con devengo y exigibilidad en fechas distintas; el gasto de la sociedad y la renta del socio no tienen por qué coincidir en el ejercicio | W1-01, W1-02, W4-IS-07 `LisAccountingImputation` (art. 11.3.1.º) — **spec recongelada r4: ordinal 2.º dentro del contrato, prueba de no tributación inferior por cuotas y reversión fuera del contrato (W4-IS-11)** (ver §5.6.1) |
 | **S5 · Donación genuina, si es jurídicamente separable** | Solo si hay acto gratuito distinto del negocio: base, reducciones estatales y gallegas, tarifa y coeficiente | W5-ISD-01/02/03/04/05 y W5-ISD-GA-01/05/06; W5-ISD-04 fusionado y `auditado` el 2026-12-15 (ver §5.2) |
 | **S6 · Regularización** | El hecho ya realizado con calificación discutible: cuota, recargo por declaración extemporánea (art. 27 LGT), intereses de demora (art. 26 LGT) y, si procede, sanción | W6-LGT-02 (art. 27), W6-LGT-01 (art. 26, **sin implementar**), W6-SAN-* |
 | **S7 · Reparto de dividendos / reducción de capital / autocartera** | Solo si el resultado económico es equivalente a la disposición de caja que se busca | W1-05 (art. 25), W4-LSC-03/04/07, W4-IS-07 (carga de la sociedad) |
@@ -113,11 +113,13 @@ diferencial). Integrar no es validar.
 | W4-IS-06 | `LisTaxRate` (art. 29 y DT 44.ª) | implementado, `pendiente` | Tipos del ejercicio: 25 % general, escala del 19 %/21 % por cifra de negocios, 23 % art. 101 y 15 % de nueva creación. **La DT 44.ª es transitoria**: en 2027 y 2028 cambia, y no se puede extrapolar |
 | W4-IS-02 | `LisProvisionDeduction`, `LisWarrantyProvisionLimit` (art. 14) | implementado, `pendiente` | Provisiones y gastos del art. 14; solo entra si el caso las tiene |
 | W4-IS-01 | `LisStraightLineDepreciation`, `LisConstantPercentageDepreciation`, `LisSumOfDigitsDepreciation`, `LisIntangibleDepreciationLimit`, `LisFreeDepreciation`, `LisCreditImpairmentDeduction`, `LisAssetImpairmentDeduction` (arts. 12 y 13) | implementado y fusionado el 2026-12-15, `pendiente` | Amortizaciones y deterioros: sin ellos no se cierra la base imponible. El plazo de seis meses del art. 13.1.a) queda con el operador estricto (`>`, ADR 011 §11): 119 casos del Oracle y 64 del Coder en verde. Su cierre de auditor lo firma el mismo agente que corrigió el módulo, así que **no cuenta como auditoría independiente** y el ticket sigue en `pendiente` |
-| W4-IS-07 | `LisTaxableBase`, `LisDeferredPriceOperation`, `LisDeferredInstalmentCreditImpairment`, `LisAccountingImputation` (arts. 10 y 11) | entregado en rama (Coder 26 casos, Oracle 42) y **bloqueado**: no se fusiona | **Bloqueante del caso y no resuelto**: el contrato congelado de `LisDeferredPriceOperation` no expresa la base de renta ni los importes por período (ver §5.6). Fusionarlo tal cual publicaría cifras fiscales engañosas bajo un contrato general |
+| W4-IS-07 | `LisTaxableBase`, `LisDeferredPriceOperation`, `LisAccountingImputation` (arts. 10, 11 y 28) | **spec recongelada r4 el 2026-12-15**; las entregas de #14 (Coder 26 casos) y #15 (Oracle 42) siguen **anuladas** y las dos PR abiertas como evidencia | El bloqueo de contrato ya no existe: la renta va separada de la contraprestación, se imputa por vencimientos y por período y el resultado es discriminado. Lo que falta es la implementación nueva y un Oracle ciego nuevo, y no se arranca sin la revisión personal del diff (§5.6.1) |
+| W4-IS-09 | `LisAccountingPolicyChange` (art. 11.3.2.º) | spec congelada, `contract_state: bloqueado`, `needs_adr: true`, sin fichero en `src/` | Sucesor del recongelado: cargos y abonos a reservas por cambios de criterio contable. No se lanza |
+| W4-IS-10 | cuatro scopes de las cuestiones O-1 a O-4 (art. 11.4) | spec **bloqueada y sin `catala_metadata`**: no hay contrato que congelar sin fuente o firma jurídica | Componente financiero (O-1), medición del «importe no integrado» y deterioro (O-2), opción por el devengo (O-3) y anticipo parcial (O-4). El núcleo devuelve estado no determinista en esos casos |
 
 El ahorro marginal real en la sociedad **no** es un tipo fijo: es el resultado de componer la base
 (arts. 10 y 11), el BIN disponible (art. 26), los límites de los arts. 16 y 26 y los tipos del art. 29
-con la DT 44.ª. Por eso no se puede modelar como parámetro mientras W4-IS-07 esté bloqueado, y
+con la DT 44.ª. Por eso no se puede modelar como parámetro mientras W4-IS-07 no esté implementado, y
 por eso el contrato de carga total exige que Impuesto sobre Sociedades entre como `parametrico` y no
 como `catala`.
 
@@ -205,9 +207,11 @@ Lo que falta, y es el encargo real de P2:
    presentes; falta que impuestos, cotizaciones, recargos e intereses no se agreguen en un único
    número sin desglose, y que el esfuerzo de gestión se publique como **ordinal** (coste de
    cumplimiento relativo), nunca como euros inventados.
-6. **Procedencia honesta.** Mientras W4-IS-07 y el cierre de W5-ISD-04 no estén integrados,
-   Impuesto sobre Sociedades e ISD entran como `parametrico` o `fuera_de_alcance`; el validador ya
-   rechaza `catala` para ellos (`CATALA_AVAILABLE` solo tiene IRPF estatal y autonómico).
+6. **Procedencia honesta.** Impuesto sobre Sociedades e ISD entran hoy como `parametrico` o
+   `fuera_de_alcance`, y no por el estado de fusión: `engine/total_burden.py` solo admite procedencia
+   `catala` para el IRPF estatal y autonómico (`CATALA_AVAILABLE`) y, además, un término `catala` exige
+   `validado_aeat` y casos de contraste al céntimo, que hoy no tiene **ningún** módulo. Que W5-ISD-04
+   esté fusionado y `auditado` no mueve esa puerta: integrar no es validar.
 
 ### 5.6 Piezas que faltan para comparar la carga marginal de la sociedad y de la persona física
 
@@ -216,12 +220,11 @@ de los dos contribuyentes por la última unidad de renta, por ejercicio y por ac
 publicar ese número. Lo que falta, en orden:
 
 1. **Base imponible y devengo del Impuesto sobre Sociedades.** Sin W4-IS-07 no hay base del art. 10
-   ni imputación del art. 11, y su contrato congelado no permite calcular la renta imputable por
-   período: `LisDeferredPriceOperation` publica `total_consideration * collected_share`, que
-   algebraicamente es la suma de cobros exigibles. Con coste distinto de cero eso no es la renta
-   fiscal proporcional, y al ser acumulado se duplica si se suma ejercicio a ejercicio. Mientras no
-   se recongele con una base de renta separada y una entrada por período, el Impuesto sobre Sociedades
-   entra como `parametrico` y el motor no puede dar la cifra marginal.
+   ni imputación del art. 11. El contrato que lo impedía está corregido desde el 2026-12-15 (ADR 038 y
+   §5.6.1): la renta entra separada de la contraprestación, la imputación se ancla en los vencimientos
+   y el importe que se publica es el del período. Lo que falta ahora es la **implementación**: mientras
+   no esté, el Impuesto sobre Sociedades sigue entrando como `parametrico` y el motor no puede dar la
+   cifra marginal.
 2. **Tipo marginal efectivo de la sociedad.** No es el 25 %: depende de la escala del art. 29 y su
    DT 44.ª, del art. 101, del BIN disponible del art. 26 y de los límites de los arts. 16 y 26. Con
    el tipo como parámetro se puede **declarar** un escenario, no calcularlo.
@@ -249,6 +252,82 @@ publicar ese número. Lo que falta, en orden:
 Ninguna de estas piezas se sustituye por una estimación: mientras falte una, el escenario se publica
 desglosado y con el hueco marcado `fuera_de_alcance`, sin orden óptimo.
 
+### 5.6.1 El contrato de W4-IS-07: qué estaba mal, qué se recongeló y qué queda
+
+El 2026-12-15, el Planner, en papel independiente y sobre el texto fijado de los arts. 10, 11 y 28 LIS,
+recongeló la spec de `W4-IS-07` en `docs/wave4_backlog/sociedades.json` con la huella
+`09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5` y razonó la decisión en
+`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`. La huella vigente es
+`09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5`: incorpora la revisión r4 del mismo día, que coordina las revisiones
+`6353590828` (#29), `6353591405` (#28) y `6353591963` (#26) sobre la r3 `6352541136`. El diagnóstico, en
+corto:
+
+| Defecto | Por qué importaba |
+| :--- | :--- |
+| `imputable_income = total_consideration × collected_share` y `collected_share = Σ cobros ÷ total_consideration` | Los factores se cancelan: el contrato publicaba **la suma de cobros**, no la renta. Solo coincidía con coste cero, que es el caso que ninguna prueba de las entregas cubría |
+| Importe acumulado sin período | Sumado ejercicio a ejercicio **duplica** la renta |
+| Entrada `collected_instalments: list of money` | Ni siquiera era lo que el precepto manda —«sean **exigibles** los correspondientes cobros»— y, sin fechas, no permitía repartir por períodos |
+| Una sola fecha (`accrual_date`) | Confundía el devengo de la operación (art. 11.4, párrafo segundo) con el devengo del impuesto (art. 28) |
+| El ordinal 2.º del art. 11.3.1.º, fuera | Gasto devengado antes y contabilizado después, ingreso al revés, cuentas de reservas, prueba de no tributación inferior y período correcto no cabían |
+| Deterioro como resta y `money` sin estado | Restaba un importe de crédito a un importe de deterioro y publicaba una cifra de una lectura no aprobada |
+| La renta se sumaba al resultado contable | La renta a plazos ya está contabilizada: sumarla la duplica |
+
+Lo que se recongeló: la renta entra por `operation_rent` separada de `total_consideration`; la
+imputación se ancla en los vencimientos (`instalments` con importe y fecha); el importe publicado es el
+del período, calculado como diferencia de dos acumulados; el ajuste que entra en la base es el **delta
+fiscal-contable** (`tax_adjustment_amount` = renta fiscal del período − renta ya contabilizada), de modo
+que con resultado contable de 400 en Y y 0 en Y+1 y renta fiscal de 200 + 200 los ajustes son −200 y
++200, no +200 y +200. El ordinal 2.º entra con tres registros contables, las dos direcciones asimétricas
+de la excepción y la prueba de no tributación inferior **derivada de cuotas comparadas**. La r4 añade dos
+cosas y no reabre ninguna lectura del BOE: `LisTaxableBase` deja de publicar una cifra suelta —wrapper de
+completitud y de límite de bases negativas, ADR 038 §17.2— y la reversión del art. 11.5 sale del contrato
+con propietario único en `W4-IS-11`, que retira el booleano y la salida `imputable_reversal_income`
+(ADR 038 §17.3).
+
+Las revisiones r3 y r4 separan el **núcleo determinista** de las decisiones pendientes:
+
+| Contrato | Estado | Qué publica |
+| :--- | :--- | :--- |
+| `LisTaxableBase` (art. 10) | determinista, con completitud certificada | `LisTaxableBaseOutcome` con `base_status` y `amounts` opcional: solo hay base con `AdjustmentsCertifiedComplete` y `LossOffsetLimitCertified` (ADR 038 §17.2) |
+| `LisDeferredPriceOperation` (art. 11.4, párrafos primero a tercero) | determinista, sin componente financiero, sin opción por el devengo y sin anticipo parcial | `LisDeferredRentOutcome` con estado y `amounts` opcional |
+| `LisAccountingImputation` (art. 11.3.1.º) | determinista, **solo imputación temporal**: sin reversión | `LisAccountingImputationOutcome` con estado y `determination` opcional: la calificación (`imputation_outcome`, `exception_status`) y los importes van juntos o no van |
+| Reversión del art. 11.5 y 11.6 | **fuera de este contrato**: propietario único `W4-IS-11`, bloqueado | Contrato escrito con estado obligatorio y bloque de importes `optional`; sin cifra mientras D-11 a D-13 no se arbitren (ADR 039 §3 y §5) |
+| Deterioro del párrafo cuarto (O-2), componente financiero (O-1), opción por el devengo (O-3) y anticipo parcial (O-4) | **excluido y bloqueado** | `W4-IS-10`, sin `catala_metadata`; el núcleo devuelve estado no determinista y `amounts` `Absent` |
+
+La consecuencia para este caso es explícita: **una cifra no determinista no es una cifra**. El
+optimizador no puede leer `$0.00` como «renta cero», «deducción cero» ni «base cero»; si el estado no es
+determinista, si la base no llega con el agregado de correcciones certificado completo, si la compensación
+de bases negativas no llega con su límite acreditado, o si falta un productor de `tax_adjustments`, el
+escenario se publica desglosado con el hueco marcado `fuera_de_alcance`, sin orden óptimo. El
+`closing_interface` de la oleada y `W4-IS-08` (`partial_period_taxable_base`) tienen la misma obligación:
+leer `amounts.taxable_base` solo con `base_status` = `BaseDeterminedFromCertifiedInputs`. Las exclusiones no son una nota: `scope_states`,
+`exclusions` y `validation_blockers` del ticket las declaran, y `scripts/check_repo.py` comprueba que cada
+scope bloqueado cite una duda abierta de severidad `alta` o con `needs_adr`, que un `produces` no publique
+un scope bloqueado, que una duda abierta no quede sin efecto y que el módulo no esté `validado_aeat`
+mientras tenga dudas bloqueantes.
+
+Lo que **no** está resuelto, y este documento no disimula:
+
+1. **La implementación.** No hay módulo: el fichero de `src/` sigue siendo el esqueleto con la spec r3.
+   Las entregas de #14 y #15 están anuladas por la spec y las dos PR siguen abiertas. El ticket está con
+   `launch: false`: no se lanza Coder ni Oracle hasta la revisión personal del diff por ChatGPT.
+2. **Cuatro cuestiones interpretativas abiertas**, que el ADR 038 §12 documenta y **no aprueba**: el
+   alcance de la proporcionalidad sobre el componente financiero (D-7, O-1, severidad `alta`), la
+   magnitud del «importe no integrado» del párrafo cuarto (D-8, O-2, `alta`), la forma y la
+   irrevocabilidad de la opción por el devengo (D-9, O-3, `media`) y la renta de un anticipo parcial
+   (D-10, O-4, `media`). Las cuatro exigen ADR o fuente fijada y firma de revisor jurídico; bloquean
+   `W4-IS-10` y `validado_aeat`, no el modelado del núcleo. **No se ha rebajado ninguna severidad ni se ha
+   puesto `needs_adr: false` para que una puerta salga en verde.**
+3. **Los efectos de las dependencias.** `W4-IS-04` está en `depends_on` y su ajuste de valoración no se
+   mezcla con el delta (la prueba de integración exige que el residuo sea exactamente ese ajuste). Las
+   correcciones de IS-01 y IS-03 entran como datos de `tax_adjustments`: el módulo no las calcula ni las
+   presume. Mientras sus contratos no estén cerrados, la base compuesta no se cita como final.
+4. **Dos tickets sucesores bloqueados**, `W4-IS-09` (art. 11.3.2.º) y `W4-IS-10` (O-1 a O-4), congelados
+   para que no se pierdan y sin lanzar. El alta en la cola es del Integrador.
+
+El plan de migración de las dos entregas y los encargos separados del Coder nuevo y del Oracle ciego
+nuevo están en `docs/reports/W4-IS-07_recongelado_migracion.md`.
+
 ## 6. Dependencias de la ruta vertical
 
 ```
@@ -257,10 +336,10 @@ desglosado y con el hueco marcado `fuera_de_alcance`, sin orden óptimo.
 W4-IS-01 (arts. 12-13) ──┐         │
 W4-IS-02 (art. 14)     ──┤         │
 W4-IS-03 (art. 15)     ──┼──► W4-IS-07 (arts. 10 y 11) ──► base imponible del IS
-W4-IS-05 (art. 26)     ──┤            │
-W4-IS-06 (art. 29)     ──┘            │
+W4-IS-04 (arts. 16-18) ──┤            │
+W4-IS-05 (art. 26)     ──┘            │
                                       ▼
-W4-IS-04 (arts. 16-18) ──► límites y valor de mercado ──► cuota del IS
+W4-IS-06 (art. 29) ──► tipo de gravamen ──► cuota del IS
                                       │
                                       ▼
 W5-ISD-01 ─► W5-ISD-02 ─► W5-ISD-03 ─► W5-ISD-04 ─► W5-ISD-05 ─► W5-ISD-GA-05 ─► W5-ISD-GA-06
@@ -272,12 +351,12 @@ W6-LGT-07 (art. 68) ─► W6-LGT-01 (art. 26) ─► escenario de regularizaci�
 
 Consecuencias prácticas:
 
-- **W4-IS-07 es el cuello de botella del caso y sigue bloqueado.** Sin él no hay base imponible ni
-  imputación temporal en la sociedad, así que ni el ahorro marginal ni el pago diferido son
-  calculables. Sus dependencias (IS-01, IS-02, IS-03, IS-05) están implementadas y **las cuatro
-  cuentan**: el backlog fija `depends_on: ["W4-IS-01", "W4-IS-02", "W4-IS-03", "W4-IS-05"]` y no
-  hay ninguna lectura en la que IS-07 sea independiente de IS-01. Lo que bloquea la fusión no es la
-  dependencia sino el contrato congelado (§5.6.1).
+- **W4-IS-07 es el cuello de botella del caso y sigue sin implementar.** Sin él no hay base imponible
+  ni imputación temporal en la sociedad, así que ni el ahorro marginal ni el pago diferido son
+  calculables. Sus dependencias son IS-01, IS-02, IS-03, IS-04 e IS-05: el backlog fija
+  `depends_on: ["W4-IS-01", "W4-IS-02", "W4-IS-03", "W4-IS-04", "W4-IS-05"]` y sus correcciones
+  entran como entradas de `tax_adjustments`. El contrato ya no bloquea el modelado; lo que falta es la
+  implementación y, para las cuatro lecturas interpretativas, el cierre de O-1 a O-4 (§5.6.1).
 - **W5-ISD-04 está fusionado**, no escalado: el recongelado de ADR 031 ya está en `main` con el
   parentesco del art. 20.6 como entrada y las dos entregas cruzadas en verde. Su estado sigue en
   `pendiente` porque el último veredicto de auditor es un rechazo anterior al ADR y exige una pasada
@@ -348,7 +427,7 @@ Resultado de la tanda del 2026-12-15, por ticket:
 | Ticket | Entrega | PR | Estado tras la tanda |
 | :--- | :--- | :-: | :--- |
 | W4-IS-01 | Coder 64 y Oracle 119, operador estricto del art. 13.1.a) | #17 | fusionado; sigue `pendiente` porque la auditoría no es independiente |
-| W4-IS-07 | Coder 26 y Oracle 42 | #14, #15 | **bloqueado**: el contrato congelado no expresa la renta y hay que recongelar con ADR |
+| W4-IS-07 | Coder 26 y Oracle 42 | #14, #15 | **anulado por la spec r3**: el contrato se recongeló (ADR 038) y las dos entregas se rehacen sobre el núcleo determinista |
 | W5-ISD-04 | Coder 40 y Oracle 46 sobre el puerto de ADR 031 | #16 | fusionado y `auditado` con auditoría independiente nueva; sin shard de fuzzing para la Wave Gate 3 |
 
 Las prioridades de la cola no cambian de orden por esta tanda. Lo que cambia son las causas de
@@ -356,8 +435,8 @@ bloqueo:
 
 | Causa | Tarea | Qué la desbloquea |
 | :--- | :--- | :--- |
-| Contrato de `LisDeferredPriceOperation` sin base de renta ni importes por período | `W4-IS-07:coder/oracle` | ADR del Planner y recongelado de la `catala-metadata`, más un Oracle nuevo ciego |
-| Art. 11.3.1.º, párrafo segundo, sin entradas de período contable, reservas ni juicio de tributación inferior | `W4-IS-07:coder/oracle` | El mismo recongelado o tickets sucesores con su propia spec |
+| Implementación del núcleo determinista de `W4-IS-07` sobre la spec r4 | `W4-IS-07:coder/oracle` | Revisión personal del diff (ChatGPT) y después Coder nuevo y Oracle ciego nuevo; `launch: false` hasta entonces |
+| Cuatro lecturas interpretativas del art. 11.4 sin fuente fijada ni firma jurídica (O-1 a O-4) | `W4-IS-10:planner` | Fuente fijada o ADR con revisión jurídica; el ticket está `bloqueado` y sin `catala_metadata` |
 | Auditoría de W4-IS-01 firmada por el mismo agente que corrigió el módulo | `W4-IS-01:auditor` | Pasada nueva de un auditor que no haya escrito ni corregido el módulo |
 | `tests/fuzzing/` sin shard ni invariantes para `isd_2026` | `W5-ISD-04:fuzz` | Escribir el shard; sin él no hay Wave Gate 3 para ISD |
 

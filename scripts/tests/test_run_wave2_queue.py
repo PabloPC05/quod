@@ -2483,5 +2483,69 @@ class ArgumentosTest(QueueTestCase):
         self.assertEqual((parsed.cmd, parsed.max_workers, parsed.confirm), ("run", 8, True))
 
 
+class PuertaDeLanzamientoTest(QueueTestCase):
+    """`launch: false` y contrato bloqueado no llegan a `READY` ni arrancan un proceso.
+
+    Guarda de las rutas de planificación y ejecución (ADR 038 §17.10). El runner es de mentira y el
+    estado vive en memoria: ningún test arranca un agente ni escribe estado persistente.
+    """
+
+    def gated_repo(self, **overrides) -> None:
+        ticket = ticket_payload("W2-GA-01", "Galicia_scale")
+        ticket.update(overrides)
+        self.repo({CCAA: fragment_payload(CCAA, [ticket])})
+
+    def test_launch_false_no_entra_en_la_cola_lista(self) -> None:
+        self.gated_repo(launch=False, launch_gate="No se lanza hasta la revisión personal")
+        plan = rq.plan_of(rq.discover(self.root))
+        self.assertEqual([row.status for row in plan.rows], ["NOT_LAUNCHABLE"])
+        self.assertEqual(plan.ready, [])
+        self.assertIn("'launch' es false", " ".join(plan.rows[0].reasons))
+        self.assertIn("revisión personal", " ".join(plan.rows[0].reasons))
+
+    def test_contrato_bloqueado_no_entra_en_la_cola_lista(self) -> None:
+        self.gated_repo(
+            contract_state="bloqueado",
+            scope_states=[{"scope": "Galicia_scale", "state": "bloqueado", "blocked_by": ["D-1"]}],
+        )
+        plan = rq.plan_of(rq.discover(self.root))
+        self.assertEqual([row.status for row in plan.rows], ["NOT_LAUNCHABLE"])
+        self.assertEqual(plan.ready, [])
+        reasons = " ".join(plan.rows[0].reasons)
+        self.assertIn("'contract_state' es 'bloqueado'", reasons)
+        self.assertIn("Galicia_scale", reasons)
+
+    def test_el_ticket_lanzable_sigue_listo(self) -> None:
+        self.gated_repo()
+        plan = rq.plan_of(rq.discover(self.root))
+        self.assertEqual([row.status for row in plan.rows], ["READY"])
+        self.assertEqual([ticket.id for ticket in plan.ready], ["W2-GA-01"])
+
+    def test_el_plan_de_texto_dice_que_no_es_lanzable(self) -> None:
+        self.gated_repo(launch=False, launch_gate="revisión personal")
+        plan = rq.plan_of(rq.discover(self.root))
+        lines = "\n".join(rq.format_plan(plan, limit=5))
+        self.assertIn("No lanzables hasta que la revisión lo levante", lines)
+        self.assertIn("W2-GA-01", lines)
+        self.assertIn("no lanzables (`launch: false` o contrato bloqueado): 1", lines)
+
+    def test_launch_se_niega_a_arrancar_el_runner(self) -> None:
+        self.gated_repo(launch=False, launch_gate="revisión personal")
+        queue = self.make_queue()
+        ticket = self.ticket_of("W2-GA-01")
+        with self.assertRaises(RuntimeError) as error:
+            queue._launch(ticket, "coder", "prompt", branch="wave2/W2-GA-01/coder")
+        self.assertIn("no se lanza", str(error.exception))
+        self.assertEqual(self.runner.kinds, [])
+        self.assertEqual(self.runner.calls, [])
+
+    def test_el_bucle_no_lanza_el_ticket_bloqueado(self) -> None:
+        self.gated_repo(launch=False, launch_gate="revisión personal")
+        queue = self.make_queue()
+        queue.run_queue()
+        self.assertEqual(self.runner.kinds, [])
+        self.assertEqual(self.worktrees.created, [])
+
+
 if __name__ == "__main__":
     unittest.main()

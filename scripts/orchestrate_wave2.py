@@ -434,6 +434,58 @@ def require_frozen(ticket: dict, backlog: dict, *, role: str) -> list[str]:
     return [f"[{role}] {problem}" for problem in freeze_problems(ticket, backlog)]
 
 
+# Estados de contrato que impiden lanzar: el contrato no está decidido y un prompt convertiría una
+# propuesta en código (ADR 038 §17.5 y §17.10).
+LAUNCH_BLOCKING_CONTRACT_STATES = ("bloqueado", "dependencia_pendiente")
+
+
+def launch_gate_problems(ticket: dict, backlog: dict) -> list[str]:
+    """Por qué no se puede lanzar Coder ni Oracle sobre este ticket (ADR 038 §17.10).
+
+    `launch: false` no es una nota al margen: es la decisión del Planner de que el ticket no se
+    lanza hasta que la revisión personal la levante. Un `contract_state` bloqueado —o un scope
+    bloqueado dentro de un ticket que publica otros— tampoco se lanza.
+
+    Es la **única** lectura de la puerta: la comparten la planificación de la cola
+    (`run_wave2_queue.plan_of`), la emisión de prompts (`build_coder_prompt`,
+    `build_oracle_prompt` y `prompt-coder`/`prompt-oracle`), la expansión del *scheduler*
+    (`wave2c_scheduler.expand_planner`) y la ejecución (`_launch` y `launchable`). Dos lecturas
+    distintas de «esto no se lanza» es la forma de que una de las dos se olvide.
+    """
+    problems: list[str] = []
+    identifier = str(ticket.get("id") or "?")
+    if ticket.get("launch") is False:
+        gate = " ".join(str(ticket.get("launch_gate") or "").split())
+        problems.append(
+            f"{identifier}: 'launch' es false"
+            + (f" (condición de lanzamiento: {gate})" if gate else "; no declara 'launch_gate'")
+        )
+    state = str(ticket.get("contract_state") or "").strip()
+    if state in LAUNCH_BLOCKING_CONTRACT_STATES:
+        problems.append(f"{identifier}: 'contract_state' es '{state}' y el contrato no está decidido")
+    blocked = [
+        str(entry.get("scope"))
+        for entry in ticket.get("scope_states") or []
+        if isinstance(entry, dict) and entry.get("state") == "bloqueado"
+    ]
+    if blocked:
+        problems.append(
+            f"{identifier}: scope(s) bloqueado(s) en 'scope_states': {', '.join(blocked)}"
+        )
+    return problems
+
+
+def require_launchable(ticket: dict, backlog: dict, *, role: str) -> list[str]:
+    """Problemas de lanzamiento con el rol delante.
+
+    El rol `auditor` queda fuera: audita lo ya entregado y su puerta es `verify-scope`. El Planner
+    tampoco se bloquea aquí: no implementa el contrato, lo congela.
+    """
+    if role not in ("coder", "oracle"):
+        return []
+    return [f"[{role}] {problem}" for problem in launch_gate_problems(ticket, backlog)]
+
+
 # --------------------------------------------------------------------------------------------
 # Contrato de archivos por rol
 # --------------------------------------------------------------------------------------------
@@ -1565,6 +1617,11 @@ no escribes el ADR del territorio (lo redacta el Opus de esta máquina con tus d
 
 def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
     ticket_id = str(ticket["id"])
+    problems = require_launchable(ticket, backlog, role="coder")
+    if problems:
+        raise ValueError(
+            f"{ticket_id}: no se emite prompt de Coder: " + "; ".join(problems)
+        )
     scope = prompt_scope(root, ticket, backlog)
     metadata = catala_metadata_of(ticket, backlog).strip()
     scopes = "\n".join(f"- {scope_name}" for scope_name in ticket.get("scopes") or []) or "- (los de la spec)"
@@ -1650,6 +1707,11 @@ Commits en español en la rama del worktree; sin push ni PR."""
 
 def build_oracle_prompt(root: Path, ticket: dict, backlog: dict) -> str:
     ticket_id = str(ticket["id"])
+    problems = require_launchable(ticket, backlog, role="oracle")
+    if problems:
+        raise ValueError(
+            f"{ticket_id}: no se emite prompt de Oracle: " + "; ".join(problems)
+        )
     scope = prompt_scope(root, ticket, backlog)
     metadata = catala_metadata_of(ticket, backlog).strip()
     articles = ", ".join(str(a) for a in ticket.get("articles") or [])
@@ -2033,6 +2095,16 @@ def _resolve(args: argparse.Namespace, *, role: str) -> tuple[dict, dict] | None
             file=sys.stderr,
         )
         for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return None
+    blocked = require_launchable(ticket, backlog, role=role)
+    if blocked:
+        print(
+            f"ERROR [{args.ticket_id}]: el ticket no se lanza: 'launch' es false o su contrato "
+            "está bloqueado (ADR 038 §17.10):",
+            file=sys.stderr,
+        )
+        for problem in blocked:
             print(f"  - {problem}", file=sys.stderr)
         return None
     return ticket, backlog

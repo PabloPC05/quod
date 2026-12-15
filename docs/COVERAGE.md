@@ -373,6 +373,28 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
+`W4-IS-07` está **recongelado en su revisión r5** el 2026-12-15, coordinada con la revisión de las PR
+#29, #28 y #26 y con la revisión principal `6354542133` de #31 por
+`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §17 (huella
+`81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`). Sobre el núcleo determinista de la
+r4, la r5 no cambia ninguna lectura del BOE y corrige tres cosas de contrato: el ordinal 2.º del art.
+11.3.1.º gana el estado `ImputationEvidenceIncomplete` —con la excepción material y la evidencia de cuotas
+incompleta la determinación es `Absent`, y la evidencia tiene que comparar todos los períodos afectados,
+sin duplicados ni ausencias—, la certificación del agregado de correcciones no puede declararse completa si
+al período le corresponde una reversión de los arts. 11.5 o 11.6 que su dueño único no ha publicado, y las
+rutas de planificación, prompt, expansión y ejecución pasan a leer `launch` y `contract_state` (ADR 038
+§17.9 y §17.10). Sigue en pie lo de la r4: la base del art. 10 no publica una cifra suelta sino
+`LisTaxableBaseOutcome` con estado y bloque opcional —solo hay base con el agregado de correcciones
+certificado completo y la compensación de bases imponibles negativas con su límite acreditado—, y el
+ordinal 2.º no recibe ni publica la reversión del art. 11.5 (ADR 038 §17.2 y §17.3). La reversión mantiene
+**propietario único** en `W4-IS-11`, con el contrato escrito en
+`docs/ADR/039-propuesta-techo-y-reversion.md` y sin congelar: `contract_state: bloqueado`, `launch: false`
+y tres dudas abiertas (D-11 a D-13, severidad `alta` y `needs_adr: true`) que bloquean su validación. El
+art. 11.6 tiene dueño declarado en `W4-IS-11` y su contrato tampoco está congelado. `W4-IS-10` queda
+reservado a las cuestiones del art. 11.4 y `W4-IS-09` al art. 11.3.2.º. Las entregas de las PR #14 y #15
+siguen anuladas por el recongelado y sus dos PR abiertas como evidencia. Ningún ticket de esta tanda se
+declara auditado ni validado, y el lanzamiento sigue parado hasta la revisión personal del diff.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -383,6 +405,9 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `auditado` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |
+| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
+| W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
+| W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 
@@ -433,11 +458,11 @@ euros. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 
-Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVA-01, 02, 04, 06, 07 y 09) y ocho siguen esqueleto con la `catala-metadata` congelada. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`).
+Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVA-01, 02, 04, 06, 07 y 09) y ocho siguen esqueleto con la `catala-metadata` congelada. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`). W4-IVA-01 se cierra en su propia auditoría del 2026-12-15 (`docs/AUDIT_W4-IVA-01_2026-12-15.md`): base imponible del art. 78 en la prestación de servicios con devengo ordinario y deducción de la cuota solo en el caso ordinario, sin regímenes especiales, sin modificación de base (W4-IVA-03) y sin prorrata. Los 67 casos de sus dos ficheros pasan en `interpret`, `ocaml`, `python` y `c`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `pendiente` |
+| W4-IVA-01 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | `auditado` |
 | W4-IVA-02 | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | `auditado` |
 | W4-IVA-03 | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | `pendiente` |
 | W4-IVA-04 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | `auditado` |
@@ -536,13 +561,13 @@ huella `fd7982fb48664a171794606f1fcb07391f3895b321ee124fb32615790733f8e8`) y las
 
 ## Oleada 4A — Pagos fraccionados y retenciones
 
-Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` (spec del Planner, huella `55a400ecde8142644b2edacbc8ff53938c147c6d022a89913886b8ff1474b409`) y las decisiones de modelado en `docs/ADR/017-dudas-planner-pagos-a-cuenta.md`. Cinco tienen módulo con código registrado en el target `lirpf_2026` de `clerk.toml` (W4-PF-01, PF-02, PF-04, PF-05 y PF-06); `W4-PF-03` sigue con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código): sus ramas de Coder y Oracle existen en local pero no se integran, por el cierre caduco de su Oracle (`docs/AUDIT_W4_SS_PF_2026-12-15.md` §4). La retención del trabajo, los tipos fijos del art. 101 LIRPF y el pago fraccionado del Modelo 130 siguen en `src/lirpf/2026/withholdings.catala_en.md` (W1-18) y no se repiten aquí.
+Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` (spec del Planner, huella `55a400ecde8142644b2edacbc8ff53938c147c6d022a89913886b8ff1474b409`) y las decisiones de modelado en `docs/ADR/017-dudas-planner-pagos-a-cuenta.md`. Los seis tienen módulo con código registrado en el target `lirpf_2026` de `clerk.toml` (W4-PF-01 a PF-06). `W4-PF-03` se recupera en `docs/AUDIT_W4_SS_PF_2026-12-15.md` §10: sus ramas de Coder y Oracle están en `main` y el ticket cierra con la reparación del tipo de `withholding_rate` (0,06 y 0,028, no 0,076, que es 0,19 × 0,40 de otras clases de renta) y un cierre de auditor nuevo. La retención del trabajo, los tipos fijos del art. 101 LIRPF y el pago fraccionado del Modelo 130 siguen en `src/lirpf/2026/withholdings.catala_en.md` (W1-18) y no se repiten aquí.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-PF-01 | `Pf_objective_estimation_installment` | `src/lirpf/2026/pf_objective_estimation_installment.catala_en.md` | `pendiente` |
 | W4-PF-02 | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` | `auditado` |
-| W4-PF-03 | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | `pendiente` |
+| W4-PF-03 | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | `auditado` |
 | W4-PF-04 | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` | `pendiente` |
 | W4-PF-05 | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | `pendiente` |
 | W4-PF-06 | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | `auditado` |

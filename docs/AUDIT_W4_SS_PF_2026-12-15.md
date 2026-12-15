@@ -203,3 +203,50 @@ modifica aquí**: `W1-18` es de la Oleada 1, está `auditado` y su corrección v
   serializados) y con el cruce ciego en worktrees temporales que se borran.
 - No se ha hecho `merge` a `main`, ni `force push`, ni se ha tocado el pool, la cola, el scheduler,
   `docs/PLAN.md`, billing ni las protecciones.
+
+## 10. `W4-PF-03` recuperado (segunda pasada, rama `review/pf03-recovery-20261215`)
+
+El ticket se dio por bloqueado en §4 por un cierre caduco, no por un defecto del modelo. Esta pasada
+recupera las dos ramas tal como estaban (`wave-2c/W4-PF-03/coder` `aa5d5344` y `…/oracle` `d633c335`) y
+repara lo que impedía integrarlo.
+
+### 10.1. El tipo de las actividades profesionales era el de otra clase de renta
+
+El contrato de `withholding_rate` decía que W1-18 entrega «0,076 y 0,028» para una actividad
+profesional en Ceuta y Melilla, y el fichero del Coder repetía el `0.076` en su cabecera y en dos casos.
+Para `ProfessionalActivity`, el art. 95.1 da el 15 por ciento en el párrafo primero (`:2997`) y el 7 por
+ciento en el párrafo cuarto (`:3003-3011`), y la reducción del 60 por ciento del párrafo final (`:3013`)
+los deja en **0,06** y **0,028**. El 0,076 es 0,19 × 0,40: el 19 por ciento de otras clases de renta de
+`Withholdings.FixedWithholdings` (W1-18), que publica justo eso para `ProfessionalActivity` —`if
+professional_seven_percent_rate_applies then 7% else 15%` (`src/lirpf/2026/withholdings.catala_en.md:527-528`)
+y `statutory_rate * 40%` (`:574-576`)—. Corregido el contrato del módulo con la línea del BOE de cada
+porcentaje, la cabecera del test del Coder y sus dos casos de Ceuta y Melilla, con las aserciones
+recalculadas a mano: 1.000,00 × 0,028 = 28,00 (el tramo de inicio prevalece) y 1.000,00 × 0,06 = 60,00
+(fuera del tramo, el tipo de W1-18 se consume tal cual).
+
+### 10.2. Cierre del Oracle y citas
+
+- La duda `alta` con `needs_adr: true` sobre la base negativa **desaparece**: su premisa la resolvió
+  ADR 028 §5.1, el módulo publica `withholding_base = gross_income_paid` con su signo y los dos esperados
+  del Oracle (−$185,18 al 15 por ciento y −$86,42 al 7 por ciento de inicio) son los que el ADR manda.
+- Huella congelada: de `f5fed69e…` a la vigente `03eaecf5…`, que es la del texto congelado con su salto
+  de línea final; el bloque de la valla del módulo es byte a byte ese texto con `rstrip("\n")` (§2).
+- Instantánea: `pre2027/BOE-A-2006-20764.pre2027-42269705b9fe.md` no existe —ese sufijo es el del RIRPF—
+  y pasa a `pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md`, comprobado con `ls` sobre el directorio.
+
+### 10.3. Ejecuciones
+
+| Puerta | Resultado real |
+| :--- | :--- |
+| `clerk typecheck` | `Typechecking successful!`, rc 0 |
+| `clerk test --backend interpret` (2 ficheros) | 41/41 (21 + 20), rc 0 |
+| `clerk test --backend ocaml` | 41/41, rc 0 |
+| `clerk test --backend python` | 41/41, rc 0 |
+| `clerk test --backend c` | 41/41, rc 0 |
+| `check_legal_text.py --file` | 0 avisos (28 párrafos revisados, 22 idénticos byte a byte); los 23 párrafos legales del módulo son idénticos byte a byte a las dos instantáneas citadas |
+| `check_contracts.py`, `check_boundaries.py`, `check_repo.py` | rc 0 |
+| `collect_reports.py --strict` | rc 0 |
+
+Límite: `auditado` no es `validado_aeat`. El Modelo 111 se aprueba por Orden, fuera de `sources/`, y no
+hay casilla del Manual Práctico ni caso de `tests/golden_aeat/` que recorra este módulo: no hay contraste
+con la AEAT ni conformidad declarada.
