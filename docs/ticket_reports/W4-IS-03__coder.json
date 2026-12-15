@@ -65,7 +65,7 @@
     },
     {
       "article": "15.e), párrafo tercero",
-      "summary": "El suelo que queda en el límite del 1 por 100 es del techo y no del gasto: con una cifra de negocios negativa el 1 por 100 es negativo y un techo negativo dejaría a las atenciones con un deducible negativo mayor que su importe, así que el límite vale $0 y no hay atención deducible. No lo manda ningún precepto: es una lectura del módulo (decisión 13) y queda abierta en la propuesta de ADR 038 §2.",
+      "summary": "El suelo que queda en el límite del 1 por 100 es del techo y no del gasto: con una cifra de negocios negativa el 1 por 100 es negativo y un techo negativo dejaría a las atenciones con un deducible negativo mayor que su importe, así que el límite vale $0 y no hay atención deducible. No lo manda ningún precepto: es una lectura del módulo (decisión 13) y queda abierta en la propuesta de ADR 039 §2.",
       "adr": null
     },
     {
@@ -94,13 +94,13 @@
     },
     {
       "article": "15.l), reversión de la disminución de valor",
-      "summary": "El reparto deducible/no deducible de una reversión de `FairValueDecreases` (importe negativo) no está cerrado: la fórmula implementada, `min(importe, mayor(0, incremento previo))`, da -500,00 / 0,00 con 200,00 integrados antes, y la lectura que acota la reversión por el incremento en valor absoluto daría -200,00 / -300,00. El art. 11.5 («no se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles») favorece la segunda, pero la interfaz congelada no lleva el importe deducido en el período anterior. Queda abierto en la propuesta de ADR 038 §1 y el reparto no se asevera en ningún test mientras no se arbitre: el cálculo afectado no se declara validado. Mientras no se arbitre, `collect_reports.py --strict` (y con él `check_repo.py`) queda en rojo con esta única duda.",
+      "summary": "El reparto deducible/no deducible de una reversión de `FairValueDecreases` (importe negativo) no está cerrado: la fórmula implementada, `min(importe, mayor(0, incremento previo))`, da -500,00 / 0,00 con 200,00 integrados antes, y la lectura que acota la reversión por el incremento en valor absoluto daría -200,00 / -300,00. El art. 11.5 («no se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles») favorece la segunda, pero la interfaz congelada no lleva el importe deducido en el período anterior. Queda abierto en la propuesta de ADR 039 §1 y el reparto no se asevera en ningún test mientras no se arbitre: el cálculo afectado no se declara validado. Mientras no se arbitre, `collect_reports.py --strict` (y con él `check_repo.py`) queda en rojo con esta única duda.",
       "severity": "media",
       "needs_adr": true
     },
     {
       "article": "15.e), párrafo tercero",
-      "summary": "Con cifra de negocios negativa el texto no dice qué es el «límite del 1 por ciento». El módulo acota el techo en $0 (lectura A: 500,00 de atención con -50.000,00 de INCN dan 0,00 / 500,00); arrastrar el techo con su signo daría un deducible negativo mayor que el gasto y no aplicar límite dejaría la atención entera deducible. Es una lectura del módulo y no una cita: queda en la propuesta de ADR 038 §2.",
+      "summary": "Con cifra de negocios negativa el texto no dice qué es el «límite del 1 por ciento». El módulo acota el techo en $0 (lectura A: 500,00 de atención con -50.000,00 de INCN dan 0,00 / 500,00); arrastrar el techo con su signo daría un deducible negativo mayor que el gasto y no aplicar límite dejaría la atención entera deducible. Es una lectura del módulo y no una cita: queda en la propuesta de ADR 039 §2.",
       "severity": "media",
       "needs_adr": false
     }
@@ -142,9 +142,9 @@
       "duration_seconds": 0.93
     },
     {
-      "command": "python3 scripts/check_repo.py",
-      "status": "ok",
-      "duration_seconds": 167.0
+      "command": "python3 scripts/check_repo.py (exit 1: único error de cierre, la duda de severidad media con needs_adr de este informe sobre el art. 15.l); la estructura, el texto legal, las fronteras, los contratos y el índice de símbolos, en orden",
+      "status": "fail",
+      "duration_seconds": null
     },
     {
       "command": "python3 -m unittest discover -s scripts/tests (OK, 6 saltados)",

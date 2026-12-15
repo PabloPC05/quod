@@ -1,6 +1,11 @@
-# ADR-038: **Propuesta** — el techo del 1 por 100 con cifra de negocios negativa y el signo de la reversión en la letra l) del art. 15
+# ADR-039: **Propuesta** — el techo del 1 por 100 y la reversión de la letra l) del art. 15
 
 - **Fecha:** 2026-12-15
+- **Numeración:** este documento se numeró **038** en la primera redacción del 2026-12-15 y pasa a
+  **039**; el **038 queda reservado** al recongelado de `W4-IS-07` (`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`,
+  PR #20). El cambio es de número y de título, no de contenido: las dos lecturas abiertas y sus
+  importes son los mismos. Las referencias del módulo, de los tests y de los cierres se actualizan a
+  `039` en el mismo cambio.
 - **Estado:** **Propuesta, sin arbitrar.** Este documento **no decide**: deja por escrito las dos
   lecturas que el texto fijado no cierra, la que el módulo implementa hoy y la que se recomienda, para
   que el orquestador (revisión personal de ChatGPT) arbitre antes de fusionar la rama

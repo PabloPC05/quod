@@ -187,7 +187,7 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
     que su importe, que el párrafo tercero no autoriza (una minoración no puede exceder de lo minorado). El módulo
     acota el **límite** en `$0` y no el gasto, de modo que con cifra de negocios negativa no hay atención deducible
     y la partida completa se queda en lo no deducible. Esta acotación no la manda ningún precepto: es una lectura
-    del módulo y queda abierta, con su alternativa —arrastrar el techo con su signo—, en la propuesta de ADR 038 §2
+    del módulo y queda abierta, con su alternativa —arrastrar el techo con su signo—, en la propuesta de ADR 039 §2
     y en la duda del cierre del ticket.
 14. **El suelo del `prior_increase_in_taxable_base` es del importe integrado, no de la disminución.** La letra l)
     nombra dos magnitudes: la disminución de valor del período y el incremento de valor «que con carácter previo se
@@ -195,7 +195,7 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
     mayor(0, incremento previo))`: el suelo del incremento previo se queda —un incremento negativo sería una
     disminución ya integrada, que no ampara nada— y el de la disminución se retira por la decisión 9, porque es el
     importe de un gasto de la base. Que una reversión de la disminución (importe negativo) deba acotarse además por
-    el incremento previo en valor absoluto es una duda abierta: se registra en la propuesta de ADR 038 §1 y no se
+    el incremento previo en valor absoluto es una duda abierta: se registra en la propuesta de ADR 039 §1 y no se
     asevera ningún reparto en ese caso.
 
 ## 4. El `scope` del ticket

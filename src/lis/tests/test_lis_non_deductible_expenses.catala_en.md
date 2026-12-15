@@ -406,7 +406,7 @@ scope Test_W4IS03_Coder_Cifra_De_Negocios_Negativa:
   # Una cifra de negocios negativa no habilita límite alguno: el 1 por 100 sería negativo y el suelo del
   # techo lo lleva a cero (decisión 13), de modo que la atención no se deduce. El suelo es del límite y no
   # del gasto: lo que se acota es el techo, que no puede ser negativo, y el importe de la atención conserva
-  # su valor. La lectura del techo queda abierta en la propuesta de ADR 038 §2.
+  # su valor. La lectura del techo queda abierta en la propuesta de ADR 039 §2.
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
       -- expense_amount: $500.00
@@ -908,7 +908,7 @@ scope Test_W4IS03_Coder_Reversion_Disminucion_Valor_Solo_Conservacion:
   # asevera la conservación de las dos salidas —que suman el importe entregado—, que es cierta con las dos
   # lecturas en liza: repartir -500,00 / 0,00 (el importe con su signo, el tope del incremento no muerde
   # porque el importe es negativo) o -200,00 / -300,00 (acotar la reversión por el incremento en valor
-  # absoluto). El reparto no se asevera: queda abierto en la propuesta de ADR 038 §1 y en la duda del
+  # absoluto). El reparto no se asevera: queda abierto en la propuesta de ADR 039 §1 y en la duda del
   # cierre del ticket (decisión 14).
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
