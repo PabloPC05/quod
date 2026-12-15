@@ -81,10 +81,10 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    mismo ejercicio (fuera de ese contrato) el importe del año se reparte a prorrata de su importe,
    porque el lenguaje no expone la posición del elemento en la lista (`AGENTS.md` §1.2 prohíbe
    inventar un orden que la entrada no lleva); ese reparto **sí puede redondear por elemento y no
-   siempre conserva el total del ejercicio**, así que el módulo **valida la conservación antes de
-   publicar** y falla en lugar de devolver un saldo que no cuadra: con tres bases de `$0.01` del
-   mismo año y `$0.01` compensado el saldo exacto del año es `$0.02`, mientras que las tres entradas
-   redondeadas a prorrata suman `$0.03`.
+   siempre conserva el total del ejercicio**: con tres bases de `$0.01` del mismo año y `$0.01`
+   compensado el saldo exacto del año es `$0.02`, mientras que las tres entradas redondeadas a
+   prorrata suman `$0.03`. Ese supuesto no se publica como cifra acreditada: el estado
+   `pending_base_defect` de la nota 14 lo declara antes de consumir la lista.
 
    **Divergencia declarada con ADR 025 §2.4.3.** El ADR fija que, dentro de un mismo año, la
    compensación se imputa «en el orden de la lista», mientras que este módulo reparte a prorrata y no
@@ -95,7 +95,8 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    las expectativas del Oracle del ticket asertan hoy la prorrata. Reconciliar las tres piezas —ADR,
    lenguaje y esperados del Oracle— no es de este rol: queda como duda de severidad `alta` con
    `needs_adr` en el cierre, y ni el caso de las tres entradas ni el de las dos entradas desiguales
-   se asertan como conservación.
+   se asertan como conservación: los dos quedan rechazados por `pending_base_defect` y el de las tres
+   entradas se asevera como rechazo en §10 del fichero de pruebas.
 10. **Suelo de `$0` en cada sumando y en el resultado** (ADR 003 §4.1): cada base pendiente entra
    acotada en `$0` antes de sumar, la base sujeta al límite porcentual se acota en `$0`, el importe
    compensado se acota en `$0` y el saldo de cada ejercicio se acota en `$0` para que una base
@@ -112,6 +113,25 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
 13. **El art. 25 no se modela.** La reserva de capitalización es otro *scope* de la oleada: aquí
     solo se usa su mención para fijar el contrato de `prior_taxable_base`, que es la base previa a
     esa reserva y a la compensación, tal como dice el art. 26.1.
+14. **El saldo por ejercicio se acredita antes de consumirlo, y el módulo no aborta** (ADR 055):
+    `pending_base_defect` publica `Absent` cuando la lista cumple el contrato del campo —una entrada
+    por ejercicio de generación, con importe no negativo— y `Present` con el defecto cuando no. El
+    orden del estado es: primero el importe negativo, porque un saldo negativo no es una base
+    pendiente acreditable y el suelo de `$0` de la nota 10 lo dejaría en cero sin decirlo; después el
+    ejercicio duplicado, que es el dominio no modelado de la nota 9. El módulo **no asevera**: la
+    `assertion` de conservación que cerraba el `scope` abortaba la ejecución y un aborto no deja leer
+    ninguna salida ni distingue el defecto que lo provoca, así que no servía ni de prueba ni de
+    contrato. Con `Present`, `applied_loss_offset` sigue siendo el importe compensado —no depende de
+    cómo se reparte el saldo del año entre sus elementos— pero **el saldo por elemento no está
+    acreditado** y ningún consumidor puede tomarlo como cifra: el reparto a prorrata de la nota 9 y el
+    orden «en el orden de la lista» de ADR 025 §2.4.3 siguen sin conciliarse, y esa duda sigue siendo
+    `alta` con `needs_adr`. Bloquear el saldo en el tipo (`optional of`) exige recongelar la metadata
+    y un Oracle nuevo, que no son de este rol: el estado lo declara y el llamador agrupa las bases por
+    año antes de consumirlas.
+15. **El estado no recorta la lista de entrada.** `remaining_negative_bases` conserva su forma —una
+    entrada por elemento entregado, en el mismo orden— para no perder la correspondencia con la
+    entrada (nota 9) y para que el Oracle del ticket siga leyendo el mismo contrato. La acreditación
+    viaja en `pending_base_defect`, no en un cambio de tipo de las salidas de importe.
 
 Esta es la `catala-metadata` congelada por el Planner (`docs/wave4_backlog/sociedades.json`, ticket
 `W4-IS-05`, huella `203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9`). No se
@@ -122,6 +142,17 @@ declaration structure LisNegativeBaseCarryforward:
   # Art. 26.1: base imponible negativa de un período anterior pendiente de compensación.
   data generation_tax_year content integer
   data pending_amount content money
+
+declaration enumeration LisPendingBaseDefect:
+  # Art. 26.1 y 26.5: defecto del saldo por ejercicio que entrega el llamador, declarado antes de
+  # consumirlo (nota 14). El contrato de `pending_negative_bases` es «saldo pendiente de compensación
+  # por ejercicio de generación»: una entrada por ejercicio con un importe no negativo.
+  # Dos o más entradas del mismo ejercicio: el reparto del saldo del ejercicio entre sus elementos no
+  # está modelado y ADR 025 §2.4.3 fija el orden «de la lista», que Catala 1.3.2 no expone (nota 9).
+  -- DuplicatedGenerationYear
+  # Un importe pendiente negativo no es una base imponible negativa pendiente de compensación: el dato
+  # no sirve para el cálculo (nota 10).
+  -- NegativePendingAmount
 
 declaration scope LisLossOffset:
   # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.
@@ -140,6 +171,7 @@ declaration scope LisLossOffset:
   internal seventy_percent_limit content money
   internal million_euro_limit content money
   internal applicable_offset_limit content money
+  output pending_base_defect content optional of LisPendingBaseDefect
   output offset_limit_applies content boolean
   output applied_loss_offset content money
   output remaining_negative_bases content list of LisNegativeBaseCarryforward
@@ -244,6 +276,23 @@ scope LisLossOffset:
   # entidad patrimonial».
   # -- entity_is_asset_holding: la entidad adquirida es patrimonial.
 
+  # Art. 26.1 y 26.5 (nota 14): defecto del saldo entregado, calculado antes de consumir nada y sin
+  # abortar la ejecución. El contrato del campo `pending_negative_bases` es «saldo pendiente de
+  # compensación por ejercicio de generación»: una entrada por ejercicio con un importe no negativo.
+  # `Absent` es la lista acreditada; `Present` nombra el defecto, primero el importe negativo —un saldo
+  # negativo no es una base pendiente y el suelo de `$0` de la nota 10 lo dejaría en cero sin decirlo—
+  # y después el ejercicio duplicado, cuyo reparto entre elementos no está modelado (nota 9).
+  definition pending_base_defect equals
+    if exists carryforward among pending_negative_bases such that
+         carryforward.pending_amount < $0
+    then Present content NegativePendingAmount
+    else
+      (if exists carryforward among pending_negative_bases such that
+            (number of (list of sibling among pending_negative_bases such that
+               sibling.generation_tax_year = carryforward.generation_tax_year)) > 1
+       then Present content DuplicatedGenerationYear
+       else Absent)
+
   # Art. 26.1: total de las bases negativas pendientes. Cada sumando entra acotado en `$0` para que
   # un saldo negativo de entrada no reste del resto (nota 10 y ADR 003 §4.1).
   definition total_pending_negative_bases equals
@@ -326,8 +375,8 @@ scope LisLossOffset:
   # contrato del campo —una entrada por ejercicio de generación— el saldo es la resta exacta
   # `pendiente − compensado del ejercicio`, sin producto ni división. Solo si el llamador entrega
   # varias entradas del mismo ejercicio se reparte el importe del año a prorrata; ese reparto puede
-  # redondear por elemento, y por eso la conservación del total se comprueba en la aserción que sigue
-  # a la definición. El suelo de `$0` impide un saldo negativo (nota 10).
+  # redondear por elemento y no está acreditado: lo declara `pending_base_defect` antes del consumo
+  # (nota 14), sin abortar la ejecución. El suelo de `$0` impide un saldo negativo (nota 10).
   definition remaining_negative_bases equals
     map each carryforward among pending_negative_bases to
       LisNegativeBaseCarryforward {
@@ -367,22 +416,6 @@ scope LisLossOffset:
                   (pending_amount * ((year_total - applied_to_this_year) / year_total)))
            else $0)
       }
-
-  # Precondición del *scope*, no regla de derecho (ADR 003 §4): el contrato de
-  # `pending_negative_bases` es «saldo pendiente de compensación por ejercicio de generación» y la
-  # nota de redondeo congelada exige que el reparto por años «opere sobre `money` y solo suma y
-  # resta: no añade redondeos». Con una entrada por ejercicio la resta es exacta y esta aserción es
-  # trivial. Con varias entradas del mismo ejercicio el reparto a prorrata redondea por elemento y
-  # puede no conservar el total del ejercicio: con tres bases de `$0.01` y `$0.01` compensado el saldo
-  # exacto del año es `$0.02` y las tres entradas redondeadas suman `$0.03`. En ese caso el módulo no
-  # publica una cifra que no cuadra: falla y el llamador debe agrupar las bases por año antes de
-  # consumirlas (duda de severidad alta con `needs_adr` en el cierre de `W4-IS-05`). La aserción
-  # estrecha el dominio de un `input` de la metadata congelada y por eso el cierre pide también la
-  # recongelación del Planner: es una precondición declarada, no una regla del art. 26.
-  #[error.message = "LisLossOffset: el saldo por ejercicio no se conserva al repartir varias entradas del mismo ejercicio en céntimos enteros; el contrato de pending_negative_bases es una entrada por ejercicio de generación (nota 9). Agrupe las bases por año antes de consumirlas."]
-  assertion Money.sum of
-      (map each remaining among remaining_negative_bases to remaining.pending_amount)
-    = Money.max of $0, (total_pending_negative_bases - applied_loss_offset)
 ```
 
 ## Artículo 25. Reserva de capitalización

@@ -875,6 +875,10 @@ scope Test_Lis_Loss_Offset_Saldo_Negativo_En_La_Lista:
     [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: -$500,000.00 }
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2021 -- pending_amount: $1,000,000.00 }]
+  # El saldo negativo entra acotado en `$0` (nota 10) y el cálculo sigue leyéndose, pero el dato es
+  # incoherente y el módulo lo declara antes del consumo (nota 14): con `Present`, el saldo por
+  # elemento no es una cifra acreditada y el llamador debe corregir el importe entregado.
+  assertion result.pending_base_defect = Present content NegativePendingAmount
   assertion result.applied_loss_offset = $1,000,000.00
   assertion result.remaining_negative_bases = [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 }
@@ -899,6 +903,10 @@ scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacion_Total:
     [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 }
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 }]
+  # Dos entradas del mismo ejercicio: el reparto del saldo del año entre sus elementos no está
+  # modelado y el estado lo declara aunque aquí el año quede consumido y las dos entradas valgan
+  # `$0.00` (nota 14).
+  assertion result.pending_base_defect = Present content DuplicatedGenerationYear
   assertion result.applied_loss_offset = $800,000.00
   assertion result.remaining_negative_bases = [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 }
@@ -910,7 +918,10 @@ declaration scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacio
 
 scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacion_Parcial:
   # ADR 025 §2.4: con [$400,000.00; $400,000.00] y $400,000.00 compensados, el saldo total es $400,000.00,
-  # no $0.00: el importe compensado se descuenta una sola vez.
+  # no $0.00: el importe compensado se descuenta una sola vez. El reparto de ese saldo entre las dos
+  # entradas del mismo ejercicio es el dominio no modelado y el estado lo declara antes del consumo
+  # (nota 14); las dos cifras de `remaining_negative_bases` son la prorrata de la nota 9, que ADR 025
+  # §2.4.3 no confirma (con `$0.00` y `$400,000.00` mandaría el ADR) y que por eso no se acredita.
   definition result.prior_taxable_base equals $400,000.00
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -925,6 +936,7 @@ scope Test_Lis_Loss_Offset_Dos_Bases_Del_Mismo_Ejercicio_Compensacion_Parcial:
     [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 }
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 }]
+  assertion result.pending_base_defect = Present content DuplicatedGenerationYear
   assertion result.applied_loss_offset = $400,000.00
   assertion result.remaining_negative_bases = [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $200,000.00 }
@@ -1014,14 +1026,19 @@ describe como «solo suma y resta: no añade redondeos». Los dos primeros casos
 ejercicio y de céntimos, donde la resta se lee a mano; el tercero es el contraejemplo controlado de
 dos entradas del mismo año que sí caben en céntimos enteros.
 
-**Límite declarado, no asertado.** Cuando el llamador entrega varias entradas del mismo ejercicio, el
-importe del año se reparte a prorrata y ese reparto puede redondear por elemento, de modo que el
-total del ejercicio **no siempre se conserva**. El contraejemplo que fija el límite: tres bases de
-`$0.01` del mismo año y `$0.01` compensado dejan un saldo exacto de `$0.02`, mientras que las tres
-entradas redondeadas a prorrata suman `$0.03` (`0,01 × 0,666… = 0,0066…` en cada una). El módulo
-**no publica ese saldo**: la aserción de conservación del `scope` falla y el llamador tiene que
-agrupar las bases por año de generación antes de consumirlas. Ningún caso de este fichero asevera la
-conservación en ese supuesto, y la duda queda registrada en el cierre del ticket.
+**Límite declarado, rechazado antes del consumo.** Cuando el llamador entrega varias entradas del
+mismo ejercicio, el importe del año se reparte a prorrata y ese reparto puede redondear por elemento,
+de modo que el total del ejercicio **no siempre se conserva**. El contraejemplo que fija el límite:
+tres bases de `$0.01` del mismo año y `$0.01` compensado dejan un saldo exacto de `$0.02`, mientras
+que las tres entradas redondeadas a prorrata suman `$0.03` (`0,01 × 0,666… = 0,0066…` en cada una).
+Ese saldo **no se acredita**: el módulo no aborta —una `assertion` no deja leer ninguna salida ni dice
+qué defecto la provoca— y publica `pending_base_defect = Present content DuplicatedGenerationYear`
+antes de consumir la lista (nota 14 del módulo), de modo que el llamador agrupa las bases por año de
+generación antes de consumirlas. La duda sigue en el cierre con severidad `alta` y `needs_adr`: el
+reparto a prorrata de la nota 9 no es el orden «de la lista» que fija ADR 025 §2.4.3, y mientras no se
+reconcilien ADR, lenguaje y esperados del Oracle, el saldo multientrada no es una cifra acreditada.
+Los casos de esta sección aseveran el estado; solo los dos de una entrada por ejercicio aseveran el
+saldo.
 
 ```catala
 #[test]
@@ -1031,7 +1048,8 @@ declaration scope Test_Lis_Loss_Offset_Correccion_Saldo_Por_Ejercicio_Con_Centim
 scope Test_Lis_Loss_Offset_Correccion_Saldo_Por_Ejercicio_Con_Centimos:
   # Período de extinción: el techo es la base previa positiva. Con base de `$3.33` y un saldo de
   # `$10.00` del ejercicio 2020 se compensan `$3.33` y el saldo es `10,00 − 3,33 = $6.67`, una resta
-  # exacta sobre `money`, sin producto ni división (nota 9).
+  # exacta sobre `money`, sin producto ni división (nota 9). Una entrada por ejercicio: la lista está
+  # acreditada y `pending_base_defect` es `Absent` (nota 14).
   definition result.prior_taxable_base equals $3.33
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -1044,6 +1062,7 @@ scope Test_Lis_Loss_Offset_Correccion_Saldo_Por_Ejercicio_Con_Centimos:
   definition result.entity_is_asset_holding equals false
   definition result.pending_negative_bases equals
     [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $10.00 }]
+  assertion result.pending_base_defect = Absent
   assertion result.applied_loss_offset = $3.33
   assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $6.67 }]
 ```
@@ -1068,20 +1087,23 @@ scope Test_Lis_Loss_Offset_Correccion_Saldo_De_Un_Centimo_Por_Ejercicio:
   definition result.entity_is_asset_holding equals false
   definition result.pending_negative_bases equals
     [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.03 }]
+  assertion result.pending_base_defect = Absent
   assertion result.applied_loss_offset = $0.01
   assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.02 }]
 ```
 
 ```catala
 #[test]
-declaration scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_Que_Conservan:
+declaration scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_No_Acreditadas:
   output result scope Lis_loss_offset.LisLossOffset
 
-scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_Que_Conservan:
-  # Fuera del contrato de una entrada por ejercicio, pero con un reparto que sí cabe en céntimos
-  # enteros: `[$0.01; $0.02]` con `$0.01` compensado deja un saldo de `$0.02` repartido en
-  # `$0.01 + $0.01`, que suma exactamente el saldo del ejercicio. La aserción de conservación del
-  # módulo se cumple y el caso se puede asertar.
+scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_No_Acreditadas:
+  # Dos entradas del mismo ejercicio: fuera del contrato del campo, y el estado lo declara antes del
+  # consumo aunque el reparto de este caso sí quepa en céntimos enteros. `[$0.01; $0.02]` con `$0.01`
+  # compensado deja un saldo de `$0.02` que se reparte en `$0.01 + $0.01`. La cifra no queda
+  # acreditada: si las dos entradas fueran desiguales y la compensación no agotara el año, el reparto
+  # de ADR 025 §2.4.3 («en el orden de la lista») y el de la nota 9 (a prorrata) darían importes
+  # distintos, y esa conciliación es la duda `alta` del cierre.
   definition result.prior_taxable_base equals $0.01
   definition result.tax_period_days equals 365
   definition result.entity_is_newly_created equals false
@@ -1096,8 +1118,66 @@ scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_Que_Conse
     [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.02 }]
+  assertion result.pending_base_defect = Present content DuplicatedGenerationYear
   assertion result.applied_loss_offset = $0.01
   assertion result.remaining_negative_bases = [
       Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }
     ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }]
 ```
+
+```catala
+#[test]
+declaration scope Test_Lis_Loss_Offset_Correccion_Tres_Entradas_Del_Mismo_Ejercicio:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Correccion_Tres_Entradas_Del_Mismo_Ejercicio:
+  # El contraejemplo de la nota 9, ahora como caso del fichero en lugar de control negativo retirado:
+  # tres bases de `$0.01` del mismo ejercicio con `$0.01` compensado dejan un saldo exacto del año de
+  # `$0.02`, pero las tres entradas redondeadas a prorrata suman `$0.03`. El caso asevera el rechazo
+  # —`DuplicatedGenerationYear`— y el importe compensado, que no depende del reparto; **no** asevera
+  # `remaining_negative_bases`, porque el reparto no está modelado y aseverarlo sería certificar la
+  # prorrata que ADR 025 §2.4.3 no admite.
+  definition result.prior_taxable_base equals $0.01
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals true
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }]
+  assertion result.pending_base_defect = Present content DuplicatedGenerationYear
+  assertion result.applied_loss_offset = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_Lis_Loss_Offset_Correccion_Saldo_Negativo_No_Acreditado:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Correccion_Saldo_Negativo_No_Acreditado:
+  # Importe incoherente: un saldo negativo no es una base imponible negativa pendiente de
+  # compensación. El suelo de `$0` de la nota 10 lo dejaría en cero sin decirlo, así que el estado lo
+  # declara antes de consumir la lista y tiene precedencia sobre el ejercicio duplicado (nota 14).
+  definition result.prior_taxable_base equals $100,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: -$1,000.00 }]
+  assertion result.pending_base_defect = Present content NegativePendingAmount
+  assertion result.applied_loss_offset = $0.00
+```
+

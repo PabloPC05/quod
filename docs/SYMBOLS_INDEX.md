@@ -13,9 +13,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Módulos | 352 |
 | Scopes | 777 |
 | Estructuras | 79 |
-| Enumeraciones | 94 |
-| Variantes de enumeración | 441 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7420 |
+| Enumeraciones | 95 |
+| Variantes de enumeración | 443 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7421 |
 
 ## 1. Resumen por módulo
 
@@ -358,7 +358,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | 4 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
 | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
-| `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 1 | `Fiscal_types` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
@@ -8332,13 +8332,19 @@ Dependencias: `Fiscal_types`
 - entradas: `acquirer_prior_participation_below_25_percent` (boolean), `debt_waiver_income` (money), `entity_inactive_three_months_before_acquisition` (boolean), `entity_is_asset_holding` (boolean), `entity_is_newly_created` (boolean), `ownership_acquired_after_period_end` (boolean), `pending_negative_bases` (list of LisNegativeBaseCarryforward), `period_is_entity_extinction` (boolean), `positive_base_periods_as_new_entity` (integer), `prior_taxable_base` (money), `tax_period_days` (integer)
 - internos: `applicable_offset_limit` (money), `million_euro_limit` (money), `seventy_percent_limit` (money), `total_pending_negative_bases` (money)
 - sub-scopes: —
-- salidas: `applied_loss_offset` (money), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of LisNegativeBaseCarryforward)
+- salidas: `applied_loss_offset` (money), `offset_limit_applies` (boolean), `pending_base_defect` (optional of LisPendingBaseDefect), `remaining_negative_bases` (list of LisNegativeBaseCarryforward)
 
 #### Estructuras
 
 **`LisNegativeBaseCarryforward`**
 
 - datos: `generation_tax_year` (integer), `pending_amount` (money)
+
+#### Enumeraciones
+
+**`LisPendingBaseDefect`**
+
+- variantes: `DuplicatedGenerationYear`, `NegativePendingAmount`
 
 ### `Lis_non_deductible_expenses` — `src/lis/2026/lis_non_deductible_expenses.catala_en.md`
 
@@ -9559,6 +9565,7 @@ Dependencias: `Fiscal_types`
 | `LisNetFinancialExpensesDeduction` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisNonDeductibleExpenseClass` | enumeration | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisNonDeductibleExpenses` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisPendingBaseDefect` | enumeration | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
 | `LisPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
 | `LisPriorPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
 | `LisProvisionClass` | enumeration | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` |
