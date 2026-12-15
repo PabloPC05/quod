@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 353 |
-| Scopes | 778 |
-| Estructuras | 80 |
-| Enumeraciones | 99 |
-| Variantes de enumeración | 466 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7469 |
+| Módulos | 354 |
+| Scopes | 779 |
+| Estructuras | 84 |
+| Enumeraciones | 102 |
+| Variantes de enumeración | 486 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7494 |
 
 ## 1. Resumen por módulo
 
@@ -335,6 +335,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` | 5 | 0 | 1 | `Fiscal_types` |
 | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` | 3 | 0 | 3 | `Fiscal_types` |
+| `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` | 1 | 4 | 3 | `Fiscal_types` |
 | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` | 6 | 4 | 1 | `Fiscal_types` |
 | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
@@ -7640,6 +7641,51 @@ Dependencias: `Fiscal_types`
 
 - variantes: `Onerous`, `Lucrative`
 
+### `Deferred_price_allocation` — `src/lirpf/2026/deferred_price_allocation.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`DeferredPriceIncomeAllocation`**
+
+- entradas: `bills_of_exchange_transmitted_before_maturity` (boolean), `cash_calendar` (CashCalendarAccreditation), `collections` (list of PriceCollection), `consideration_is_life_or_temporary_annuity` (boolean), `delivery_date` (date), `election` (DeferredAllocationElection), `instalments` (list of PriceInstalment), `loses_residence_before_full_imputation` (boolean), `tax_year` (integer), `temporal_imputation_deferral_exceeds_one_year` (boolean), `temporal_imputation_imputed_tax_year` (integer), `total_income` (optional of money), `total_price` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `outcome` (DeferredAllocationOutcome)
+
+#### Estructuras
+
+**`DeferredAllocationAmounts`**
+
+- datos: `cash_collected_in_period` (optional of money), `cash_gap_through_period` (optional of money), `income_imputable_through_period` (money), `income_imputable_to_period` (money), `income_pending_after_period` (money)
+
+**`DeferredAllocationOutcome`**
+
+- datos: `allocation_status` (DeferredAllocationStatus), `amounts` (optional of DeferredAllocationAmounts)
+
+**`PriceCollection`**
+
+- datos: `collected_amount` (money), `collection_date` (date)
+
+**`PriceInstalment`**
+
+- datos: `due_date` (date), `instalment_amount` (money)
+
+#### Enumeraciones
+
+**`CashCalendarAccreditation`**
+
+- variantes: `CashCalendarAccredited`, `CashCalendarNotAccredited`
+
+**`DeferredAllocationElection`**
+
+- variantes: `ElectionExercised`, `ElectionNotExercised`, `ElectionNotAccredited`
+
+**`DeferredAllocationStatus`**
+
+- variantes: `DeferredAllocationComputed`, `IncomeImputedAtAlterationYear`, `IncomeNotDetermined`, `ElectionNotAccredited`, `PriceNotPositive`, `NoInstalment`, `InstalmentAmountNegative`, `TotalPriceMismatch`, `DeliveryNotCoherent`, `CalendarNotOrdered`, `CashCalendarAmountNegative`, `TemporalImputationFactsIncoherent`, `BillsOfExchangeRuleNotModeled`, `LifeAnnuityConsiderationNotModeled`, `ResidencyChangeNotModeled`
+
 ### `Differential_deductions` — `src/lirpf/2026/differential_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -9151,6 +9197,7 @@ Dependencias: `Fiscal_types`
 | `CantabriaYoungHomeDepositDeduction` | scope | `Cantabria_young_home_acquisition_deduction` | `src/ccaa/2026/cantabria/cantabria_young_home_acquisition_deduction.catala_en.md` |
 | `CapitalAssetKind` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `CapitalGainOrLoss` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
+| `CashCalendarAccreditation` | enumeration | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
 | `CastileAndLeonAdoptionExpensesDeduction` | scope | `CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md` |
 | `CastileAndLeonAscendantsAllowance` | scope | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` |
 | `CastileAndLeonBirthOrAdoptionDeduction` | scope | `CastileAndLeon_birth_and_adoption_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md` |
@@ -9240,6 +9287,11 @@ Dependencias: `Fiscal_types`
 | `CompletedAge` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `DT9AssetType` | enumeration | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `DeductibleEmploymentExpenses` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
+| `DeferredAllocationAmounts` | structure | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
+| `DeferredAllocationElection` | enumeration | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
+| `DeferredAllocationOutcome` | structure | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
+| `DeferredAllocationStatus` | enumeration | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
+| `DeferredPriceIncomeAllocation` | scope | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
 | `DependencySituation` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `Descendant` | structure | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `DescendantsAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
@@ -9756,6 +9808,8 @@ Dependencias: `Fiscal_types`
 | `PfProfessionalActivityWithholding` | scope | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` |
 | `PfSubscriptionRightsWithholding` | scope | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` |
 | `PfUrbanLeaseWithholding` | scope | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` |
+| `PriceCollection` | structure | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
+| `PriceInstalment` | structure | `Deferred_price_allocation` | `src/lirpf/2026/deferred_price_allocation.catala_en.md` |
 | `PrimaryResidenceReinvestment` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `PrimaryResidenceTransitionalDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `ProgressiveScale` | scope | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
