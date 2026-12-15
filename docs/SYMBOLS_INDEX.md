@@ -13,9 +13,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Módulos | 351 |
 | Scopes | 776 |
 | Estructuras | 78 |
-| Enumeraciones | 93 |
-| Variantes de enumeración | 436 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7395 |
+| Enumeraciones | 94 |
+| Variantes de enumeración | 438 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7403 |
 
 ## 1. Resumen por módulo
 
@@ -364,7 +364,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | 3 | 9 | 10 | `Fiscal_types` |
 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | 7 | 0 | 1 | `Fiscal_types` |
-| `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | 3 | 1 | 1 | `Fiscal_types` |
+| `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | 3 | 1 | 2 | `Fiscal_types` |
 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
@@ -8623,10 +8623,10 @@ Dependencias: `Fiscal_types`
 
 **`LscExecutiveDirectorContract`**
 
-- entradas: `all_concepts_provided_in_contract` (boolean), `amount_provided_in_contract` (money), `contract_approved_by_the_board` (boolean), `executive_functions_remuneration` (money)
-- internos: `non_contractual_amount` (money)
+- entradas: `amount_provided_in_contract` (money), `contract_approved_by_the_board` (boolean), `contract_conforms_to_remuneration_policy` (boolean), `executive_functions_remuneration` (money), `unforeseeable_concepts_remuneration` (money)
+- internos: `accrued_executive_remuneration` (money), `contractual_amount_applied` (money), `foreseeable_executive_remuneration` (money), `payable_determined` (money), `remuneration_input_out_of_domain` (boolean), `unforeseeable_concepts_applied` (money)
 - sub-scopes: —
-- salidas: `non_contractual_remuneration` (money), `payable_executive_remuneration` (money)
+- salidas: `non_contractual_remuneration` (optional of money), `payable_executive_remuneration` (optional of money), `remuneration_status` (LscExecutiveRemunerationStatus)
 
 #### Estructuras
 
@@ -8639,6 +8639,10 @@ Dependencias: `Fiscal_types`
 **`LscDirectorRemunerationConcept`**
 
 - variantes: `FixedAllowance`, `AttendanceFees`, `ProfitParticipation`, `VariableRemunerationWithIndicators`, `SharesOrShareLinkedRemuneration`, `SeveranceIndemnities`, `SavingsOrPensionSchemes`
+
+**`LscExecutiveRemunerationStatus`**
+
+- variantes: `RemunerationDetermined`, `InputOutOfDomain`
 
 ### `Lsc_dividend_distribution` — `src/lsc/2026/lsc_dividend_distribution.catala_en.md`
 
@@ -8816,7 +8820,7 @@ Dependencias: `Fiscal_types`
 
 **`LscDirectorProfitSharingAmount`**
 
-- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
+- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `profit_for_the_year` (money), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
 - internos: `priority_dividend_percentage` (decimal), `profit_available_for_sharing` (money)
 - sub-scopes: —
 - salidas: `priority_dividend_amount` (money), `profit_sharing_amount` (money)
@@ -9559,6 +9563,7 @@ Dependencias: `Fiscal_types`
 | `LscDividendDistribution` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
 | `LscDividendDistributionLimit` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
 | `LscExecutiveDirectorContract` | scope | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscExecutiveRemunerationStatus` | enumeration | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
 | `LscInterimDividendMaximum` | scope | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` |
 | `LscInterimDividendRequirement` | scope | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` |
 | `LscLegalReserveAfterCapitalReduction` | scope | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` |

@@ -444,8 +444,8 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
 Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
-`catala-metadata` `46615805a2c091e495c550d80fc0f0f375262e706d1021a0c4236b3e1482545e`, recongelada el
-2026-12-13 por el ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
+`catala-metadata` `c3d15015e0187d1126390b43d39f13afc1d5ec145f73192b13f1bd2c42d9e3fb`, recongelada el
+2026-12-15 por los ADR 048 y 049 sobre la del ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
 con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos
 calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
 `src/` y están registrados en el target `lsc_2026` de `clerk.toml`.
@@ -468,6 +468,25 @@ euros. **Ninguno es `validado_aeat`.**
 | W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
 | W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
+
+- **W4-LSC-05 no pasa a `auditado`** en la segunda pasada
+  (`docs/ADR/049-remuneracion-lsc-05-por-conceptos-y-estado-de-validez.md`). El art. 249.4 se modela por
+  conceptos y **sin acotar los datos inválidos**: un devengo negativo, unos conceptos no previstos mayores que
+  lo devengado o una cuantía contractual negativa ya no se convierten en `$0,00`; se publican como
+  `InputOutOfDomain` y las dos cuantías del art. 249.4 (`payable_executive_remuneration` y
+  `non_contractual_remuneration`) quedan `Absent`, con una salida nueva `remuneration_status`. Los esperados de
+  los casos válidos conservan su importe y los cuatro de magnitud inválida pasan a esperar `Absent`. **Falta la
+  auditoría independiente del contrato recongelado.** El art. 218.3 de `W4-LSC-06` se corrige en la misma
+  entrega consolidada pero con su propio ADR (`ADR 048`). **Ninguno es `validado_aeat`.**
+- **W4-LSC-06 no pasa a `auditado`** en la segunda pasada
+  (`docs/ADR/048-base-del-art-218-3-beneficios-liquidos-del-ejercicio.md`). El art. 218.3 pasa a detraerse
+  de los beneficios líquidos del ejercicio (`profit_for_the_year`) y no del máximo distribuible del art.
+  273.2, que incluye reservas de libre disposición: con beneficio cero y reservas positivas la
+  participación es `$0,00`. Ningún esperado anterior cambia de valor; los casos nuevos son el de beneficio
+  cero con reservas de libre disposición y su gemelo del Oracle. `W4-LSC-05` se corrige en la misma entrega
+  consolidada con su propio ADR (`ADR 049`). **Falta la auditoría independiente de los contratos recongelados**
+  y, en el art. 218.2, la decisión del Planner sobre si «beneficios repartibles» incluye también las reservas
+  de libre disposición en la limitada. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 
@@ -587,7 +606,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 
 ## Oleada 4A — Cotizaciones a la Seguridad Social
 
-Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `5d37151139aeb5ad174d121ca5f29b493f68fe930459799e310de380bb5ceb23`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `e92fab89489371c188b41620ce88479cd78879af2d5d219bfe77ab5f7a85483a`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -609,15 +628,9 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
   cuatro `clerk test` dan 100/100 y el recálculo independiente de las 179 aserciones desde el texto no
   encuentra ninguna divergencia. **No es `validado_aeat`**: el Modelo 111 se aprueba por Orden y no hay
   casilla del Manual Práctico en `tests/golden_aeat/`.
-- **W4-SS-07 sigue `pendiente`** aunque su contrato se recongela en
-  `docs/ADR/046-base-elegida-negativa-w4-ss-07.md`. Una base de cotización elegida negativa deja de
-  convertirse en cuantía: `definitive_base_status` la publica como `ChosenBaseOutOfDomain` y
-  `definitive_base` queda `Absent`, con cota del grupo 7 y sin ella, porque elevar a la cota una base
-  negativa fabricaba una cotización válida sobre un dato inválido. El consumidor recibe el resultado como
-  `optional` y debe desenvolverlo y rechazarlo en vez de tratarlo como cuantía. El cierre de auditor
-  anterior y los esperados ciegos de las entradas válidas se conservan como evidencia. La fila espera la
-  auditoría independiente del contrato nuevo y el cruce de sus expectativas ciegas; **no es**
-  `validado_aeat`.
+- **W4-SS-07 sigue `pendiente`**: la base elegida negativa se publica con su signo, pero el consumidor
+  todavía puede recibirla como si fuera una cuantía. Su contrato se rehace en su propia rama y no se
+  marca `auditado` hasta que un Oracle ciego cruce las expectativas del contrato nuevo.
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
 
