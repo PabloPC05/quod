@@ -25,12 +25,16 @@ elemento de cada causa aislada.
 Los importes esperados están calculados a mano desde los arts. 122 LIVA y 34 a 36 RIVA, sin ejecutar
 el módulo.
 
-La causa de otras actividades (art. 122.dos.1.º y RIVA 36.1.e)) se prueba en sus dos lados: el sujeto
-que realiza otras actividades no comprendidas en el régimen y no acogidas a los regímenes especiales
-queda excluido, y el que solo realiza actividades exceptuadas —las acogidas al régimen agrario o al
-recargo de equivalencia y las del párrafo segundo de RIVA 36.1.e), que en su desarrollo solo efectúan
-operaciones exentas del art. 20 LIVA o arrendamientos que no son actividad económica— no lo queda,
-porque el llamador entrega esa entrada ya depurada.
+La causa de otras actividades (art. 122.dos.1.º y RIVA 36.1.e)) se prueba en sus dos lados y con el
+reparto de excepciones que fija el ADR 038: el sujeto que realiza otras actividades no comprendidas en
+el régimen y no acogidas a los regímenes especiales queda excluido; el que las realiza acogido al
+régimen agrario o al recargo de equivalencia no lo queda, y esa salvedad la aplica el `scope` con
+`other_activities_under_agriculture_or_retail_surcharge` —el llamador entrega `true` en las dos
+entradas—; y el que solo realiza las actividades del párrafo segundo de RIVA 36.1.e), que en su
+desarrollo solo efectúan operaciones exentas del art. 20 LIVA o arrendamientos que no son actividad
+económica, no lo queda porque el llamador entrega `other_activities_outside_the_simplified_regime` ya
+depurada de esa excepción, que no tiene campo propio. La salvedad agraria no se deja al llamador: si la
+depurara él, un valor mal puesto en el campo sería indistinguible de una causa real.
 
 ## $0 y $0.01 en los tres importes
 
@@ -657,6 +661,35 @@ scope Test_W4IVR01_Caso_Base_Sin_Ninguna_Causa:
   # Persona física con las tres magnitudes por debajo de sus umbrales: el régimen se aplica y no
   # hay ninguna causa de exclusión que publicar.
   assertion (number of result.exclusion_causes) = 0
+  assertion result.exclusion_causes = []
+  assertion result.applicable = true
+```
+
+La salvedad agraria no es una causa por sí misma (ADR 038): un sujeto sin otras actividades no
+comprendidas en el régimen —`other_activities_outside_the_simplified_regime` a `false`— y con la
+salvedad de los regímenes especiales de la agricultura, ganadería y pesca o del recargo de
+equivalencia a `true` no queda excluido. El «salvo que» del art. 122.dos.1.º solo desactiva la causa
+cuando concurre, y aquí no concurre, de modo que el campo de la salvedad no puede leerse como una
+causa de exclusión.
+
+```catala
+#[test]
+declaration scope Test_W4IVR01_Otras_Actividades_Salvedad_Agraria_No_Es_Causa:
+  output result scope Iva_simplified_scope.IvaSimplifiedApplicability
+
+scope Test_W4IVR01_Otras_Actividades_Salvedad_Agraria_No_Es_Causa:
+  definition result.is_individual_or_income_attribution_entity equals true
+  definition result.all_members_are_individuals equals true
+  definition result.carries_out_activities_listed_by_the_ministerial_order equals true
+  definition result.activity_limits_fixed_by_the_minister_exceeded equals false
+  definition result.prior_year_income_from_general_activities equals $100,000.00
+  definition result.prior_year_income_from_agricultural_activities equals $200,000.00
+  definition result.prior_year_acquisitions_and_imports_excluding_fixed_assets equals $120,000.00
+  definition result.other_activities_outside_the_simplified_regime equals false
+  definition result.other_activities_under_agriculture_or_retail_surcharge equals true
+  definition result.renounced_or_excluded_from_the_objective_estimate_regime equals false
+  definition result.renounced_the_simplified_regime equals false
+  definition result.objective_scope_amended_by_regulation equals false
   assertion result.exclusion_causes = []
   assertion result.applicable = true
 ```
