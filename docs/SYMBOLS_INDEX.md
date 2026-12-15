@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 350 |
-| Scopes | 776 |
-| Estructuras | 70 |
-| Enumeraciones | 80 |
-| Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7278 |
+| Scopes | 775 |
+| Estructuras | 78 |
+| Enumeraciones | 90 |
+| Variantes de enumeración | 426 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7338 |
 
 ## 1. Resumen por módulo
 
@@ -361,7 +361,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
-| `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | 4 | 1 | 0 | `Fiscal_types` |
+| `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | 3 | 9 | 10 | `Fiscal_types` |
 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | 7 | 0 | 1 | `Fiscal_types` |
 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | 3 | 1 | 1 | `Fiscal_types` |
 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
@@ -8411,37 +8411,104 @@ Dependencias: `Fiscal_types`
 
 **`LisAccountingImputation`**
 
-- entradas: `expense_amount` (money), `expense_recorded_in_profit_and_loss_account` (boolean), `freely_or_accelerated_depreciable_asset` (boolean), `reversal_amount` (money), `reversal_of_non_deductible_expense` (boolean)
-- internos: —
+- entradas: `accounting_record` (LisAccountingRecord), `accounting_record_date` (date), `accrual_date` (date), `freely_or_accelerated_depreciable_asset` (boolean), `item_amount` (money), `item_is_expense` (boolean), `no_lower_taxation_evidence` (list of LisLowerTaxationComparison), `period_end_date` (date), `previous_period_end_date` (date), `reserve_account_backed_by_legal_or_regulatory_norm` (boolean)
+- internos: `accounting_record_earlier_than_accrual` (boolean), `accounting_record_is_effective` (boolean), `accounting_record_later_than_accrual` (boolean), `dates_are_coherent` (boolean), `exception_applies_to_accounting_record_period` (boolean), `exception_status_when_determined` (LisAccountingRecordExceptionStatus), `expense_recording_requirement_not_met` (boolean), `imputation_outcome_when_determined` (LisImputationOutcome), `imputation_period_is_accounting_record_period` (boolean), `no_lower_taxation_proof_from_evidence` (LisLowerTaxationProof), `no_lower_taxation_proof_is_complete` (boolean)
 - sub-scopes: —
-- salidas: `deductible_expense` (money), `imputable_reversal_income` (money)
-
-**`LisDeferredInstalmentCreditImpairment`**
-
-- entradas: `impairment_loss_amount` (money), `income_not_yet_integrated` (money)
-- internos: —
-- sub-scopes: —
-- salidas: `deductible_impairment_loss` (money)
+- salidas: `outcome` (LisAccountingImputationOutcome)
 
 **`LisDeferredPriceOperation`**
 
-- entradas: `accrual_date` (date), `collected_instalments` (list of money), `entity_applies_accrual_criterion` (boolean), `last_or_only_instalment_due_date` (date), `total_consideration` (money)
-- internos: `collected_share` (decimal), `deferred_price_period_exceeds_one_year` (boolean)
+- entradas: `accounting_rent_in_period` (money), `deferred_price_has_financial_component` (boolean), `early_realisation_covers_all_deferred_amounts` (boolean), `early_realisation_date` (optional of date), `entity_applies_accrual_criterion` (boolean), `instalments` (list of LisDeferredInstalment), `last_or_only_instalment_due_date` (date), `operation_accrual_date` (date), `operation_rent` (money), `period_end_date` (date), `previous_period_end_date` (date), `total_consideration` (money)
+- internos: `amounts_are_not_negative` (boolean), `deferred_price_inputs_are_coherent` (boolean), `deferred_price_period_exceeds_one_year` (boolean), `due_instalments_through_period_end` (money), `due_instalments_through_previous_period_end` (money), `early_realisation_not_before_operation_accrual` (boolean), `instalments_are_ordered_and_not_before_operation_accrual` (boolean), `instalments_sum_matches_total_consideration` (boolean), `last_instalment_matches_maximum_due_date` (boolean), `outcome_status` (LisDeferredRentStatus), `payable_share_through_period_end` (decimal), `payable_share_through_previous_period_end` (decimal), `pending_rent_amount` (money), `period_closes_are_ordered` (boolean), `period_rent_amount` (money), `rent_imputable_through_period_end` (money), `rent_imputable_through_previous_period_end` (money), `tax_adjustment_delta` (money)
 - sub-scopes: —
-- salidas: `deferral_applies` (boolean), `imputable_income` (money)
+- salidas: `outcome` (LisDeferredRentOutcome)
 
 **`LisTaxableBase`**
 
-- entradas: `accounting_result` (money), `prior_period_loss_offset` (money), `tax_adjustments` (list of LisTaxAdjustment)
-- internos: `income_before_loss_offset` (money)
+- entradas: `accounting_result` (money), `adjustments_certification` (LisAdjustmentsCertification), `loss_offset_limit_certification` (LisLossOffsetLimitCertification), `prior_period_loss_offset` (money), `tax_adjustments` (list of LisTaxAdjustment)
+- internos: `amounts_when_determined` (LisTaxableBaseAmounts), `base_status_when_determined` (LisTaxableBaseStatus), `income_before_loss_offset` (money)
 - sub-scopes: —
-- salidas: `taxable_base` (money)
+- salidas: `outcome` (LisTaxableBaseOutcome)
 
 #### Estructuras
+
+**`LisAccountingImputationDetermination`**
+
+- datos: `deductible_expense` (money), `exception_status` (LisAccountingRecordExceptionStatus), `imputation_outcome` (LisImputationOutcome), `integrable_income` (money)
+
+**`LisAccountingImputationOutcome`**
+
+- datos: `determination` (optional of LisAccountingImputationDetermination), `lower_taxation_proof` (LisLowerTaxationProof), `outcome_status` (LisAccountingImputationStatus)
+
+**`LisDeferredInstalment`**
+
+- datos: `instalment_amount` (money), `instalment_due_date` (date)
+
+**`LisDeferredRentAmounts`**
+
+- datos: `pending_rent_not_integrated` (money), `period_rent` (money), `tax_adjustment_amount` (money)
+
+**`LisDeferredRentOutcome`**
+
+- datos: `amounts` (optional of LisDeferredRentAmounts), `imputation_criterion` (LisImputationCriterion), `outcome_status` (LisDeferredRentStatus)
+
+**`LisLowerTaxationComparison`**
+
+- datos: `evidence_period_end` (date), `quota_under_accounting_record` (money), `quota_under_preceding_apartados` (money)
 
 **`LisTaxAdjustment`**
 
 - datos: `adjustment_amount` (money)
+
+**`LisTaxableBaseAmounts`**
+
+- datos: `income_before_loss_offset` (money), `taxable_base` (money)
+
+**`LisTaxableBaseOutcome`**
+
+- datos: `amounts` (optional of LisTaxableBaseAmounts), `base_status` (LisTaxableBaseStatus)
+
+#### Enumeraciones
+
+**`LisAccountingImputationStatus`**
+
+- variantes: `ImputationDetermined`, `ImputationDatesIncoherent`
+
+**`LisAccountingRecord`**
+
+- variantes: `ProfitAndLossAccount`, `ReserveAccount`, `NotRecordedInAccounts`
+
+**`LisAccountingRecordExceptionStatus`**
+
+- variantes: `AccountingRecordExceptionNotApplicable`, `AccountingRecordExceptionApplied`, `AccountingRecordExceptionRejectedLowerTaxation`, `AccountingRecordExceptionRejectedProofNotAvailable`
+
+**`LisAdjustmentsCertification`**
+
+- variantes: `AdjustmentsCertifiedComplete`, `AdjustmentsCertifiedIncomplete`
+
+**`LisDeferredRentStatus`**
+
+- variantes: `DeterministicRentComputed`, `DeferredPriceInputsIncoherent`, `NotADeferredPriceOperation`, `FinancialComponentNotSeparable`, `AccrualElectionNotAccredited`, `PartialEarlyRealisationNotDeterminable`
+
+**`LisImputationCriterion`**
+
+- variantes: `DueInstalmentsOfDeferredPrice`, `AccrualNotADeferredOperation`
+
+**`LisImputationOutcome`**
+
+- variantes: `ImputedInPeriodByAccrual`, `ImputedInPeriodByAccountingRecord`, `ImputedInAnotherPeriod`, `ExpenseNotDeductible`
+
+**`LisLossOffsetLimitCertification`**
+
+- variantes: `LossOffsetLimitCertified`, `LossOffsetLimitNotCertified`
+
+**`LisLowerTaxationProof`**
+
+- variantes: `ProvenNoLowerTaxation`, `ProvenLowerTaxation`, `ProofNotAvailable`
+
+**`LisTaxableBaseStatus`**
+
+- variantes: `BaseDeterminedFromCertifiedInputs`, `AdjustmentsNotCertifiedComplete`, `LossOffsetLimitNotCertified`
 
 ### `Lis_value_corrections` — `src/lis/2026/lis_value_corrections.catala_en.md`
 
@@ -9399,18 +9466,32 @@ Dependencias: `Fiscal_types`
 | `LgtSimulation` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LgtTaxationRegime` | enumeration | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LisAccountingImputation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAccountingImputationDetermination` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAccountingImputationOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAccountingImputationStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAccountingRecord` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAccountingRecordExceptionStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAdjustmentsCertification` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAssetImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisCapitalReductionIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisConstantPercentageDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisCreditImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
-| `LisDeferredInstalmentCreditImpairment` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredInstalment` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDeferredPriceOperation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredRentAmounts` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredRentOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredRentStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDepreciationAssetClass` | enumeration | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisExpenseItem` | structure | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisFreeDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisImputationCriterion` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisImputationOutcome` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisInstalmentPaymentObligation` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
 | `LisIntangibleDepreciationLimit` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisLossOffset` | scope | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
+| `LisLossOffsetLimitCertification` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisLowerTaxationComparison` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisLowerTaxationProof` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisMarketValueIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisNegativeBaseCarryforward` | structure | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
 | `LisNetFinancialExpensesDeduction` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
@@ -9429,6 +9510,9 @@ Dependencias: `Fiscal_types`
 | `LisTaxAdjustment` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisTaxRate` | scope | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` |
 | `LisTaxableBase` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisTaxableBaseAmounts` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisTaxableBaseOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisTaxableBaseStatus` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisWarrantyProvisionLimit` | scope | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` |
 | `LscCapitalBelowLegalMinimum` | scope | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` |
 | `LscDirectorProfitSharingAmount` | scope | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` |
