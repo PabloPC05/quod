@@ -4,10 +4,11 @@
 # ART-14-2-D — Reparto por exigibilidad del precio aplazado (art. 14.2.d) LIRPF)
 
 - Fuente: `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` (LIRPF, art. 14), fijada en `sources/MANIFEST.json`.
-- Contrato: `docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md`, recongelado **r2.3** (r2.1 pasó
-  el ejercicio de contexto a `input tax_year`, r2.2 limitó `ElectionNotAccredited` a las operaciones a plazo y r2.3
-  precisó `IncomeNotDetermined`, la lista vacía y el orden de las exclusiones; ninguna de las tres tocó el bloque). El
-  bloque `catala-metadata` de §2 es copia byte a byte del que congela ese ADR (`sha256`
+- Contrato: `docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md`, recongelado **r2.4** (r2.1 pasó
+  el ejercicio de contexto a `input tax_year`, r2.2 limitó `ElectionNotAccredited` a las operaciones a plazo, r2.3
+  precisó `IncomeNotDetermined`, la lista vacía y el orden de las exclusiones, y r2.4 limitó del mismo modo los dos
+  supuestos del art. 14.2.d; ninguna de las cuatro tocó el bloque). El bloque `catala-metadata` de §2 es copia byte a
+  byte del que congela ese ADR (`sha256`
   `2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`) y no se edita.
 - Todo el texto en español de §1 es copia literal del BOE: no se resume ni se parafrasea (`AGENTS.md` §1.1). Las
   explicaciones propias van como viñetas.
@@ -35,7 +36,7 @@ En ningún caso tendrán este tratamiento, para el transmitente, las operaciones
 
 Cuando el traslado de residencia se produzca a otro Estado miembro de la Unión Europea, el contribuyente podrá optar por imputar las rentas pendientes conforme a lo dispuesto en el párrafo anterior, o por presentar a medida en que se vayan obteniendo cada una de las rentas pendientes de imputación, una autoliquidación complementaria sin sanción, ni intereses de demora ni recargo alguno, correspondiente al último período que deba declararse por este Impuesto. La autoliquidación se presentará en el plazo de declaración del período impositivo en el que hubiera correspondido imputar dichas rentas en caso de no haberse producido la pérdida de la condición de contribuyente.
 
-## 2. La `catala-metadata` congelada por el ADR 060 (r2.3)
+## 2. La `catala-metadata` congelada por el ADR 060 (r2.4)
 
 - Se reproduce tal cual. El ejercicio que se liquida entra como `input tax_year content integer`: el período impositivo
   no se redeclara aquí, igual que en `Exemptions_and_accrual.TemporalImputation`.
@@ -134,9 +135,11 @@ declaration scope DeferredPriceIncomeAllocation:
   `PriceNotPositive`, `NoInstalment`, `InstalmentAmountNegative`, `TotalPriceMismatch`, `DeliveryNotCoherent`,
   `CalendarNotOrdered`, `CashCalendarAmountNegative`—; (3) `ElectionNotAccredited`, **solo si la operación es a plazo**
   (ADR 060 r2.2: sin plazo superior al año, el art. 14.2.d no llega a aplicarse, no hay opción que ejercer y manda el
-  art. 14.1.c con independencia de la opción); (4) `IncomeNotDetermined`;
-  (5) supuestos excluidos (`BillsOfExchangeRuleNotModeled`, `LifeAnnuityConsiderationNotModeled`,
-  `ResidencyChangeNotModeled`); (6) desenlace `IncomeImputedAtAlterationYear` o `DeferredAllocationComputed`.
+  art. 14.1.c con independencia de la opción); (4) `IncomeNotDetermined`; (5) supuestos excluidos:
+  `BillsOfExchangeRuleNotModeled` y `LifeAnnuityConsiderationNotModeled`, **solo si la operación es a plazo** (ADR 060
+  r2.4: los dos son párrafos del art. 14.2.d y sin plazo superior al año no hay tratamiento especial que excluir), y
+  `ResidencyChangeNotModeled`, que es del art. 14.3 y no depende de esa condición; (6) desenlace
+  `IncomeImputedAtAlterationYear` o `DeferredAllocationComputed`.
 - **Ningún estado inventa un importe.** `amounts` es `Absent` en los trece estados que no publican cifra (I8); no hay
   `$0` de relleno, ni `assertion` que sustituya un estado, ni reparto a partes iguales por número de plazos.
 - **Sin vencimientos no hay condición que recalcular.** La condición del art. 14.2.d) se recalcula con
@@ -147,12 +150,16 @@ declaration scope DeferredPriceIncomeAllocation:
   imputación en la alteración que publicar, así que el estado es el mismo en una operación a plazo y fuera de ella
   (ADR §3.3 r2.3).
 - **Caja acreditada, caja publicada.** Con `CashCalendarAccredited` se publican los dos importes de caja en los dos
-  estados que llevan importes: `cash_collected_in_period` es la caja del ejercicio y `cash_gap_through_period` es
-  `exigible − cobrado` hasta el cierre, con signo (positivo impago, negativo anticipo) y sin acotar a cero. Con
-  `CashCalendarNotAccredited` los dos campos son `Absent`: no se publica un cero que nadie ha acreditado.
+  estados que llevan importes —`DeferredAllocationComputed` e `IncomeImputedAtAlterationYear`, porque la caja es un
+  hecho del calendario y no un subproducto del reparto (ADR §3.6, aclarado en r2.4)—: `cash_collected_in_period` es la
+  caja del ejercicio y `cash_gap_through_period` es `exigible − cobrado` hasta el cierre, con signo (positivo impago,
+  negativo anticipo) y sin acotar a cero. Con `CashCalendarNotAccredited` los dos campos son `Absent`: no se publica un
+  cero que nadie ha acreditado.
 - **Sin variables `internal`.** El bloque `catala-metadata` congelado no declara ninguna y no se le puede añadir una
   línea, así que la aritmética se encadena con `let … in` dentro de la única definición de `outcome`. Los nombres de los
-  enlaces son los del ADR §3 y del glosario propuesto (`docs/glossary_proposals/ART-14-2-D.md`).
+  enlaces son los del ADR §3 y del glosario propuesto (`docs/glossary_proposals/ART-14-2-D.md`). No es una omisión:
+  añadir un `internal` cambiaría el `sha256` congelado y todo lo que el contrato quiere publicar ya es salida
+  (ADR §3.8, añadido en r2.4).
 - **Invariantes del ADR §4** que la construcción fija: I1 (la serie telescopa: `Σ` sobre los años con vencimiento más el
   año de la alteración es `total_income`), I2, I3 (la diferencia de acumulados no cambia de signo ni supera la renta),
   I4 (año sin vencimiento: acumulados iguales, importe `$0` exacto), I5 (un solo redondeo por año), I6 (la renta
@@ -317,10 +324,15 @@ scope DeferredPriceIncomeAllocation:
               and election = DeferredAllocationElection.ElectionNotAccredited then
         DeferredAllocationStatus.ElectionNotAccredited
       else if total_income = Absent then IncomeNotDetermined
-      else if bills_of_exchange_transmitted_before_maturity then
+      # r2.4 y §9: los dos supuestos del art. 14.2.d solo se nombran si la operación es a plazo.
+      # Sin plazo superior al año no hay tratamiento especial que excluir y manda el art. 14.1.c).
+      else if temporal_imputation_deferral_exceeds_one_year
+              and bills_of_exchange_transmitted_before_maturity then
         BillsOfExchangeRuleNotModeled
-      else if consideration_is_life_or_temporary_annuity then
+      else if temporal_imputation_deferral_exceeds_one_year
+              and consideration_is_life_or_temporary_annuity then
         LifeAnnuityConsiderationNotModeled
+      # El art. 14.3 no depende de la condición de plazo.
       else if loses_residence_before_full_imputation then ResidencyChangeNotModeled
       else if deferred_allocation_applies then DeferredAllocationComputed
       else IncomeImputedAtAlterationYear in
