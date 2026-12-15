@@ -67,19 +67,21 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    `applied_loss_offset` es `$0`, el límite aplicable es `$0` y el saldo devuelto es el de entrada,
    sin cuantificar nada. La lectura del apartado cuatro es de todo o nada: el precepto no reparte la
    no compensabilidad entre ejercicios.
-9. **Orden de aplicación y forma del saldo** (ADR 011 §5 y ADR 025 §2.4): primero las bases de
-   generación más antigua, por año de generación, que es el único criterio que evita un resultado
-   arbitrario y el que el contribuyente necesita para acreditar la antigüedad que el art. 26.5 le
-   exige. El saldo se devuelve con una entrada por cada elemento de la lista de entrada, en el mismo
-   orden, y un ejercicio totalmente consumido aparece con `$0.00` para no perder la correspondencia
-   con la entrada. El importe compensado se descuenta una sola vez por elemento: dentro de un mismo
-   ejercicio los elementos se consumen a prorrata de su importe, que es la imputación que conserva el
-   total del ejercicio sin depender de la posición del elemento en la lista, dato que el lenguaje no
-   expone (`AGENTS.md` §1.2 prohíbe inventar un orden que la entrada no lleva).
+9. **Orden de aplicación y forma del saldo** (ADR 011 §5, ADR 025 §2.4 y ADR 057 §2): primero las
+   bases de generación más antigua, por año de generación, que es el único criterio que evita un
+   resultado arbitrario y el que el contribuyente necesita para acreditar la antigüedad que el art.
+   26.5 le exige. El saldo se devuelve con una entrada por cada elemento de la lista de entrada, en
+   el mismo orden, y un ejercicio totalmente consumido aparece con `$0.00` para no perder la
+   correspondencia con la entrada. El importe compensado se descuenta una sola vez por ejercicio:
+   como el contrato del campo exige una entrada por ejercicio de generación, el saldo de cada
+   elemento es la **resta exacta** `pendiente − compensado del ejercicio`, sin reparto y sin
+   división. La lista con dos o más entradas del mismo ejercicio queda **fuera del dominio** y el
+   `scope` no publica cuantías (nota 15).
 10. **Suelo de `$0` en cada sumando y en el resultado** (ADR 003 §4.1): cada base pendiente entra
-   acotada en `$0` antes de sumar, la base sujeta al límite porcentual se acota en `$0`, el importe
-   compensado se acota en `$0` y el saldo de cada ejercicio se acota en `$0` para que una base
-   negativa de entrada no reste del resto.
+    acotada en `$0` antes de sumar, la base sujeta al límite porcentual se acota en `$0`, el importe
+    compensado se acota en `$0` y el saldo de cada ejercicio se acota en `$0` para que una base
+    negativa de entrada no reste del resto. El suelo sobre la base pendiente es un **límite** de la
+    aritmética, no una acreditación: un importe negativo deja la lista fuera de dominio (nota 14).
 11. **`offset_limit_applies` publica solo la procedencia del límite del primer párrafo** (ADR 025
    §2.5): `false` en los dos supuestos en que la limitación no procede —el período de extinción y los
    tres primeros períodos con base positiva de una entidad de nueva creación— y `true` en el resto,
@@ -92,16 +94,46 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
 13. **El art. 25 no se modela.** La reserva de capitalización es otro *scope* de la oleada: aquí
     solo se usa su mención para fijar el contrato de `prior_taxable_base`, que es la base previa a
     esa reserva y a la compensación, tal como dice el art. 26.1.
+14. **El dominio se acredita antes de publicar cuantías** (ADR 057 §2). El contrato del campo
+    `pending_negative_bases` es «saldo pendiente de compensación **por ejercicio de generación**», y
+    el módulo solo publica cifras cuando la lista lo cumple: una sola entrada por
+    `generation_tax_year` y ningún `pending_amount` negativo. Fuera de ese dominio la salida
+    `outcome` es `Absent`, no un `$0.00` ni un importe recortado: una ausencia no es una cifra cero y
+    el consumidor que necesita compensar tiene que agrupar por ejercicio antes de llamar. La
+    acreditación se calcula **antes** de `total_pending_negative_bases`, `applied_loss_offset` y
+    `remaining_negative_bases`, y sustituye a la `assertion` de conservación que la revisión
+    `6360049927` rechazó: una aserción que aborta no deja leer ninguna salida y no dice qué entrada
+    la provoca.
+15. **El reparto multientrada no se certifica: queda como fragmento bloqueado** (ADR 025 §2.4.3 y
+    ADR 057 §3). Una lista con dos o más entradas del mismo ejercicio obligaría a repartir la
+    compensación entre ellas, y ese reparto —la prorrata por importe o el orden de la lista— **no
+    está aprobado**: el lenguaje no expone la posición del elemento (`AGENTS.md` §1.2 prohíbe
+    inventar un orden que la entrada no lleva) y conservar la suma no es criterio de corrección. El
+    contraejemplo sigue en el fichero de pruebas como caso de **rechazo**: con
+    `[$400,000.00; $400,000.00]` y `$400,000.00` compensados la imputación por orden daría
+    `$0.00`/`$400,000.00` y la prorrata `$200,000.00`/`$200,000.00`; aquí no se pierde ningún
+    céntimo y el resultado sigue siendo indeterminado, que es justo lo que la suma no distingue. La
+    duda conserva su severidad `alta` y su `needs_adr`: el ticket no cierra mientras ADR 025 §2.4.3
+    no se arbitre con un Oracle nuevo.
 
-Esta es la `catala-metadata` congelada por el Planner (`docs/wave4_backlog/sociedades.json`, ticket
-`W4-IS-05`, huella `203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9`). No se
-modifica sin pasar por el Planner.
+Esta es la `catala-metadata` **recongelada por el Planner** el 2026-12-15 (`docs/wave4_backlog/sociedades.json`,
+ticket `W4-IS-05`, ADR 057 §1): sustituye a la de huella
+`203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9` y su huella es
+`81cc838343ef1f4a47a0548d41b29c97a5e3df845bc6c2d8c1e6899c73cf4ee7`. No se modifica sin pasar por el Planner.
 
 ```catala-metadata
 declaration structure LisNegativeBaseCarryforward:
   # Art. 26.1: base imponible negativa de un período anterior pendiente de compensación.
   data generation_tax_year content integer
   data pending_amount content money
+
+declaration structure LisLossOffsetAmounts:
+  # Art. 26.1 a 26.4: cuantías del período. Solo existen con el dominio acreditado —una entrada
+  # por ejercicio de generación y ningún importe negativo—; fuera de él no hay bloque de cuantías
+  # y el consumidor no puede leer ninguna cifra (ADR 057 §2).
+  data offset_limit_applies content boolean
+  data applied_loss_offset content money
+  data remaining_negative_bases content list of LisNegativeBaseCarryforward
 
 declaration scope LisLossOffset:
   # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.
@@ -120,9 +152,11 @@ declaration scope LisLossOffset:
   internal seventy_percent_limit content money
   internal million_euro_limit content money
   internal applicable_offset_limit content money
-  output offset_limit_applies content boolean
-  output applied_loss_offset content money
-  output remaining_negative_bases content list of LisNegativeBaseCarryforward
+  internal offset_limit_applies content boolean
+  internal domain_is_accredited content boolean
+  internal applied_loss_offset content money
+  internal remaining_negative_bases content list of LisNegativeBaseCarryforward
+  output outcome content optional of LisLossOffsetAmounts
 ```
 
 ## Artículo 26. Compensación de bases imponibles negativas (apartados 1 a 3)
@@ -172,14 +206,20 @@ cinco fija el plazo de comprobación y la acreditación de las bases cuya compen
 ### Modelo del art. 26.1 a 26.4
 
 El *scope* recibe el saldo de bases negativas por ejercicio y la base imponible previa, y devuelve el
-importe compensado, si la limitación del 70 por ciento procede y el saldo que queda. Las notas 1 a 13
-de la cabecera fijan las decisiones: el importe compensado se acota por la base previa positiva
-(nota 1), el tramo de quitas y esperas se compensa sin el 70 por ciento y sin el millón (nota 2), el
-techo del resto de la base es el mayor del 70 por ciento y del millón prorrateado (notas 3 a 5), el
-art. 26.3 exime solo el porcentaje (nota 6), el párrafo cuarto del art. 26.1 exime el apartado entero
-pero no la renta disponible (nota 7), el art. 26.4 decide la no compensabilidad sin cuantificarla
-(nota 8) y el saldo se imputa por año y se descuenta una sola vez (nota 9), tal como arbitra el ADR
-025 §2.
+importe compensado, si la limitación del 70 por ciento procede y el saldo que queda, **dentro del
+bloque `outcome` y solo si la lista acredita el dominio** (notas 14 y 15). Las notas 1 a 13 de la
+cabecera fijan las decisiones: el importe compensado se acota por la base previa positiva (nota 1),
+el tramo de quitas y esperas se compensa sin el 70 por ciento y sin el millón (nota 2), el techo del
+resto de la base es el mayor del 70 por ciento y del millón prorrateado (notas 3 a 5), el art. 26.3
+exime solo el porcentaje (nota 6), el párrafo cuarto del art. 26.1 exime el apartado entero pero no
+la renta disponible (nota 7), el art. 26.4 decide la no compensabilidad sin cuantificarla (nota 8) y
+el saldo se imputa por año y se descuenta una sola vez (nota 9), tal como arbitra el ADR 025 §2.
+
+Una lista con un ejercicio repetido o con un importe negativo no publica cuantías: `outcome` es
+`Absent` y el consumidor no tiene ninguna cifra que leer. El reparto entre entradas del mismo
+ejercicio queda como fragmento explícitamente bloqueado —duda `alta`/`needs_adr`, ADR 025 §2.4.3 y
+ADR 057 §3—, y el contraejemplo de las dos entradas de `$400,000.00` se prueba como rechazo, no como
+conservación de la suma.
 
 ```catala
 scope LisLossOffset:
@@ -225,11 +265,38 @@ scope LisLossOffset:
   # -- entity_is_asset_holding: la entidad adquirida es patrimonial.
 
   # Art. 26.1: total de las bases negativas pendientes. Cada sumando entra acotado en `$0` para que
-  # un saldo negativo de entrada no reste del resto (nota 10 y ADR 003 §4.1).
+  # un saldo negativo de entrada no reste del resto (nota 10 y ADR 003 §4.1). El suelo es un límite
+  # de la aritmética: un importe negativo no acredita el dominio y no se publica ninguna cuantía
+  # (notas 10, 14 y 15).
   definition total_pending_negative_bases equals
     Money.sum of
       (map each carryforward among pending_negative_bases to
         Money.max of $0, (carryforward.pending_amount))
+
+  # Art. 26.1 y art. 26.5, con el contrato congelado del campo «saldo pendiente de compensación por
+  # ejercicio de generación» (ADR 057 §2): el dominio se acredita con dos hechos comprobables en la
+  # lista —una sola entrada por ejercicio de generación y ningún importe negativo—. `false` no
+  # devuelve un `$0.00` ni un importe recortado: deja la salida `outcome` en `Absent`. El impuesto
+  # se comprueba sumando incidencias, sin `List.any` ni orden inventado, y el ejercicio duplicado se
+  # detecta contando cuántas entradas comparten el año.
+  definition domain_is_accredited equals
+    let negative_amounts equals
+      Integer.sum of
+        (map each carryforward among pending_negative_bases to
+          (if carryforward.pending_amount < $0 then 1 else 0))
+    in
+    let duplicated_years equals
+      Integer.sum of
+        (map each carryforward among pending_negative_bases to
+          (if (Integer.sum of
+                (map each sibling among pending_negative_bases to
+                  (if sibling.generation_tax_year = carryforward.generation_tax_year
+                   then 1
+                   else 0))) > 1
+           then 1
+           else 0))
+    in
+    (negative_amounts = 0) and (duplicated_years = 0)
 
   # Art. 26.1, párrafo primero: «el límite del 70 por ciento de la base imponible previa a la
   # aplicación de la reserva de capitalización … y a su compensación», sin las rentas de quitas y
@@ -305,19 +372,15 @@ scope LisLossOffset:
   # consumido los ejercicios anteriores, y el que alcanza a cada elemento es el del ejercicio repartido
   # a prorrata de su importe: así el importe compensado se descuenta una sola vez por elemento y el
   # total del ejercicio no depende de la posición en la lista (nota 9). El suelo de `$0` impide un
-  # saldo negativo (nota 10).
+  # saldo negativo (nota 10). Con una entrada por ejercicio —el dominio que la lista acredita— el
+  # saldo del ejercicio es la resta exacta `pendiente − compensado del ejercicio`: no hay reparto
+  # entre elementos, ni producto, ni división (notas 9, 14 y 15).
   definition remaining_negative_bases equals
     map each carryforward among pending_negative_bases to
       LisNegativeBaseCarryforward {
         -- generation_tax_year: carryforward.generation_tax_year
         -- pending_amount:
-          (let year_total equals
-             Money.sum of
-               (map each sibling among pending_negative_bases to
-                  (if sibling.generation_tax_year = carryforward.generation_tax_year
-                   then Money.max of $0, (sibling.pending_amount)
-                   else $0))
-           in
+          (let year_pending equals Money.max of $0, (carryforward.pending_amount) in
            let applied_to_older_years equals
              Money.min of (applied_loss_offset,
                (Money.sum of
@@ -328,16 +391,26 @@ scope LisLossOffset:
            in
            let applied_to_this_year equals
              Money.max of $0,
-               (Money.min of (year_total,
+               (Money.min of (year_pending,
                  (applied_loss_offset - applied_to_older_years)))
            in
-           if year_total > $0
-           then
-             Money.max of $0,
-               ((Money.max of $0, (carryforward.pending_amount))
-                 * ((year_total - applied_to_this_year) / year_total))
-           else $0)
+           year_pending - applied_to_this_year)
       }
+
+  # Art. 26.1 a 26.4: el resultado es discrimina por el dominio, no por el importe. Con la lista
+  # acreditada se publica el bloque de cuantías; con un ejercicio duplicado o un importe negativo
+  # la salida es `Absent` y ningún consumidor puede leer una cifra como compensación del período
+  # (notas 14 y 15). No hay `assertion`: un contrato que aborta no deja leer sus salidas ni dice
+  # qué entrada lo provoca.
+  definition outcome equals
+    if domain_is_accredited
+    then
+      Present content (LisLossOffsetAmounts {
+        -- offset_limit_applies: offset_limit_applies
+        -- applied_loss_offset: applied_loss_offset
+        -- remaining_negative_bases: remaining_negative_bases
+      })
+    else Absent
 ```
 
 ## Artículo 25. Reserva de capitalización

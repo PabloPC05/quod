@@ -63,13 +63,13 @@
     },
     {
       "article": "26.1 y 26.5",
-      "summary": "Las bases de generación más antigua se compensan primero y el saldo se devuelve con una entrada por cada elemento de entrada, en el mismo orden, acotado en `$0.00`; el importe compensado se descuenta una sola vez por elemento, también con dos bases del mismo ejercicio, de modo que una compensación parcial no resta dos veces (ADR 011 §5 y ADR 025 §2.4).",
-      "adr": "025"
+      "summary": "Las bases de generación más antigua se compensan primero y el saldo se devuelve con una entrada por cada elemento de entrada, en el mismo orden. Con una entrada por ejercicio —el dominio que el contrato del campo acredita— el saldo del ejercicio es la resta exacta «pendiente − compensado del ejercicio», sin reparto ni división (ADR 057 §2). Dos o más entradas del mismo ejercicio quedan fuera de dominio y no se publican.",
+      "adr": "057"
     },
     {
-      "article": "26 (reparto dentro de un mismo ejercicio)",
-      "summary": "Dentro de un mismo ejercicio los elementos se consumen a prorrata de su importe: es la única imputación que conserva el total del ejercicio sin depender de la posición del elemento, dato que Catala no expone en `map each … among … to`. Con un elemento por ejercicio —el contrato del llamador— el resultado es el mismo que la imputación en orden de lista; con dos bases del mismo ejercicio de importes distintos el reparto es proporcional y no secuencial.",
-      "adr": "025"
+      "article": "26 (dominio multientrada)",
+      "summary": "Una lista con un ejercicio repetido o con un importe negativo no publica cuantías: `outcome` es `Absent`. El reparto entre entradas del mismo ejercicio no está arbitrado (ADR 025 §2.4.3) y el módulo no certifica la prorrata por conservar la suma; el contraejemplo [$400,000.00; $400,000.00] contra $400,000.00 compensados está en el fichero de pruebas como rechazo (ADR 057 §3 y duda D-14).",
+      "adr": "057"
     },
     {
       "article": "26.1",
@@ -77,9 +77,9 @@
       "adr": "003"
     },
     {
-      "article": "26 (offset_limit_applies)",
-      "summary": "La salida publica solo la procedencia del límite del primer párrafo: `false` en el período de extinción y en los tres primeros períodos con base positiva de una entidad de nueva creación, `true` en el resto, incluso cuando el saldo pendiente ya cabe bajo el techo; no publica si el techo llegó a recortar, que se lee en `applied_loss_offset` (ADR 025 §2.5).",
-      "adr": "025"
+      "article": "26 (outcome opcional)",
+      "summary": "Las tres cuantías —`offset_limit_applies`, `applied_loss_offset` y `remaining_negative_bases`— viajan en un bloque `LisLossOffsetAmounts` dentro de `outcome: optional of LisLossOffsetAmounts`. Fuera de dominio la salida es `Absent`, así que un consumidor no puede leer un importe sin abrir el bloque; el bloqueo es de tipo y sustituye a la `assertion` de la ronda anterior (ADR 057 §2).",
+      "adr": "057"
     },
     {
       "article": "26.5",
@@ -90,67 +90,79 @@
       "article": "25",
       "summary": "No se modela la reserva de capitalización: se transcribe porque el art. 26.1 la nombra, y su única consecuencia aquí es el contrato de `prior_taxable_base`, que es la base previa a esa reserva y a esta compensación.",
       "adr": null
+    },
+    {
+      "article": "26 (offset_limit_applies, contenido)",
+      "summary": "La cuantía publica solo la procedencia del límite del primer párrafo: `false` en el período de extinción y en los tres primeros períodos con base positiva de una entidad de nueva creación, `true` en el resto, incluso cuando el saldo pendiente ya cabe bajo el techo; no publica si el techo llegó a recortar, que se lee en `applied_loss_offset` (ADR 025 §2.5).",
+      "adr": "025"
     }
   ],
   "open_doubts": [
     {
       "article": "26.1 con 26.5 (reparto dentro de un mismo ejercicio)",
-      "summary": "El ADR 025 §2.4 pide imputar, dentro de un mismo año de generación, en el orden de la lista. Catala no expone la posición del elemento en `map each … among … to` ni admite recursión sobre la lista, así que dos bases del mismo ejercicio se consumen a prorrata de su importe: el total del ejercicio es el correcto —con `[$400,000.00; $400,000.00]` y `$400,000.00` compensados el saldo total es `$400,000.00`—, pero con importes distintos el reparto por elemento difiere del secuencial. Cerrarlo exige un cambio de lenguaje o que el llamador entregue una entrada por ejercicio.",
+      "summary": "D-14. El reparto de la compensación entre varias bases del mismo ejercicio de generación no está arbitrado: con [$400,000.00; $400,000.00] y $400,000.00 compensados, la imputación por orden da $0.00/$400,000.00 y la prorrata por importe $200,000.00/$200,000.00, y las dos conservan la suma. Con tres entradas de un céntimo y dos céntimos compensados el saldo por entrada tampoco queda determinado. El módulo no elige lectura: rechaza la lista (`outcome` = `Absent`) y el caso queda como fragmento bloqueado hasta que ADR 025 §2.4.3 se arbitre con un Oracle nuevo.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "26.3",
+      "summary": "`offset_limit_applies` exime el 70 por ciento cuando el ordinal de períodos con base positiva es 1, 2 o 3 sin mirar la base del período que se liquida: el contrato de `positive_base_periods_as_new_entity` declara que el período cuenta solo si su base previa es positiva, así que un llamador que envíe 0 (período sin base positiva) también queda exento. El resultado material del límite no cambia (el 70 por ciento de una base nula es `$0.00`, y la compensación ya es `$0.00` por el recorte en la base previa), pero sí el valor de la cuantía booleana en ese supuesto.",
       "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "26.3",
-      "summary": "`offset_limit_applies` exime el 70 por ciento cuando el ordinal de períodos con base positiva es 1, 2 o 3 sin mirar la base del período que se liquida: el contrato de `positive_base_periods_as_new_entity` declara que el período cuenta solo si su base previa es positiva, así que un llamador que envíe 0 (período sin base positiva) también queda exento. El resultado material del límite no cambia (el 70 por ciento de una base nula es `$0.00`, y la compensación ya es `$0.00` por el recorte en la base previa), pero sí el valor de la salida booleana en ese supuesto.",
+      "article": "26.1 y 26.5 (orden de la lista de saldos)",
+      "summary": "El contrato dice que `remaining_negative_bases` se devuelve «en el mismo orden» que la entrada, y no distingue si es el orden de la lista del llamador o el de aplicación por antigüedad. El módulo devuelve el orden de entrada (ADR 025 §2.4.1) y las pruebas del Coder y del Oracle usan entradas cronológicas, donde las dos lecturas coinciden; probar la antigüedad con una entrada desordenada exigiría fijar esa lectura en el contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "27.1 y 26.2 (períodos de más de 365 días)",
+      "summary": "El millón prorrateado se acota en `[0, 1]`, así que un período de más de 365 días no amplía el techo. El art. 27.1 limita el período impositivo a doce meses, de modo que el caso es dato fuera de dominio del llamador y no se prueba; la cota queda como defensa aritmética y no como lectura del art. 26.2.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command bash -c 'scripts/clerk_slot.sh clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 1094.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command bash -c 'scripts/clerk_slot.sh clerk test --backend ocaml lis_2026'",
       "status": "ok",
-      "duration_seconds": 7.0
+      "duration_seconds": 7.8
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command bash -c 'scripts/clerk_slot.sh clerk test --backend python lis_2026'",
       "status": "ok",
-      "duration_seconds": 10.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "env -u LD_LIBRARY_PATH nix develop --command bash -c 'scripts/clerk_slot.sh clerk test --backend c lis_2026'",
       "status": "ok",
-      "duration_seconds": 5.0
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md",
       "status": "ok",
-      "duration_seconds": 8.57
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 16.2
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.93
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 3.43
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role coder",
+      "command": "python3 scripts/generate_symbol_index.py",
       "status": "ok",
-      "duration_seconds": 0.43
+      "duration_seconds": null
     }
   ]
 }
