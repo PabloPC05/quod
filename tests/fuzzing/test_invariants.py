@@ -108,6 +108,19 @@ from fractions import Fraction
 import pytest
 
 import _bridge
+import shard_selection
+
+# Un shard que no incluye `lirpf` ni `ccaa` (por ejemplo `isd`) no tiene por qué
+# arrastrar el artefacto de las dos capas históricas: el módulo se salta antes de
+# mirarlo, igual que `test_isd_invariants.py` se salta cuando la ejecución no
+# pide `isd`. La deselección de `conftest.py` llega después de importar los
+# módulos, así que el requisito se evalúa aquí y por shard.
+if not (shard_selection.includes("lirpf") or shard_selection.includes("ccaa")):
+    pytest.skip(
+        f"`{shard_selection.SHARD_ENV}={shard_selection.requested()}` no incluye "
+        "`lirpf` ni `ccaa`: sus propiedades no se ejecutan en esta selección.",
+        allow_module_level=True,
+    )
 
 if not _bridge.target_available():
     _MISSING_TARGET = (

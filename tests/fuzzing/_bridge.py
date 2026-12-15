@@ -1,16 +1,23 @@
 """Acceso al backend Python que genera `clerk build` en `_target/python`.
 
 `clerk build` deja un paquete por cada `[[target]]` de `clerk.toml` en
-`_target/python` —`lirpf_2026` (Oleada 1) y `ccaa_2026` (Oleada 2)— más
-`libcatala` (el runtime de Catala 1.3.2). Los módulos generados importan el
-runtime con imports relativos a su propio paquete (`from . import Stdlib_en`),
-pero `clerk` solo copia el runtime dentro del paquete en los artefactos de
-`clerk test`, no en los de `clerk build`. Este módulo resuelve esa diferencia
-registrando cada módulo de `libcatala` como submódulo de `lirpf_2026` y de
-`ccaa_2026`, sin tocar los artefactos generados.
+`_target/python` —`lirpf_2026` (Oleada 1), `ccaa_2026` (Oleada 2) e `isd_2026`
+(Oleada 5), entre otros— más `libcatala` (el runtime de Catala 1.3.2). Los
+módulos generados importan el runtime con imports relativos a su propio paquete
+(`from . import Stdlib_en`), pero `clerk` solo copia el runtime dentro del
+paquete en los artefactos de `clerk test`, no en los de `clerk build`. Este
+módulo resuelve esa diferencia registrando los módulos de `libcatala` como
+submódulos del paquete del target que se va a importar, sin tocar los artefactos
+generados.
 
-El runtime usa además `import dates` en términos absolutos, así que
-`_target/python/libcatala` debe estar en `sys.path`.
+El registro es **por target y bajo demanda**: `ensure(package)` deja importable
+un paquete (runtime + ese paquete) y nada más. Antes se registraban todos los
+paquetes de `_target/python` de golpe, lo que acoplaba cada shard a los demás
+artefactos: un `_target/python` generado antes de existir `isd_2026` —o un build
+parcial que solo trae el target que se quiere probar— hacía fallar la recogida
+de un shard que no tenía nada que ver. `bootstrap()` se conserva para los
+llamadores históricos y solo registra los dos paquetes de la Oleada 1 y 2 si
+están presentes.
 """
 
 from __future__ import annotations
@@ -24,53 +31,83 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 TARGET_DIR = REPO_ROOT / "_target" / "python"
 PACKAGE = "lirpf_2026"
 CCAA_PACKAGE = "ccaa_2026"
+ISD_PACKAGE = "isd_2026"
 
-# Los dos `[[target]]` de `clerk.toml` (`default_targets`) generan un paquete
-# cada uno, y cada uno lleva su propia copia de `libcatala` y de los módulos
-# compartidos (`Fiscal_types`, `Fiscal_math`, `Minimo_personal`…). Son clases
-# distintas: el `DisabilityLevel` de `ccaa_2026` no es el de `lirpf_2026`.
+# Los `[[target]]` de `clerk.toml` generan un paquete cada uno, y cada uno lleva
+# su propia copia de `libcatala` y de los módulos compartidos (`Fiscal_types`,
+# `Fiscal_math`, `Minimo_personal`…). Son clases distintas: el
+# `DisabilityLevel` de `ccaa_2026` no es el de `lirpf_2026`. Por eso el registro
+# se lleva por paquete y no en bloque.
 _loaded: set[str] = set()
 
 
 class TargetUnavailable(RuntimeError):
-    """`clerk build` no ha generado todavía `_target/python`."""
-
-
-def target_available() -> bool:
-    return all(
-        (TARGET_DIR / package / "__init__.py").is_file()
-        for package in (PACKAGE, CCAA_PACKAGE)
-    ) and (TARGET_DIR / "libcatala" / "catala_runtime.py").is_file()
+    """`clerk build` no ha generado todavía el artefacto que se pide."""
 
 
 def build_command() -> str:
     return "LD_LIBRARY_PATH= nix develop --command clerk build"
 
 
-def bootstrap() -> None:
-    """Deja importables el runtime y todos los paquetes de `clerk build`. Idempotente.
+def runtime_available() -> bool:
+    """Si existe el runtime de Catala (`libcatala`) del build."""
+    return (TARGET_DIR / "libcatala" / "catala_runtime.py").is_file()
 
-    Además de `lirpf_2026` y `ccaa_2026`, cada `[[target]]` estatal de `clerk.toml`
-    (`lis_2026`, `iva_2026`, `isd_2026`…) genera su propio paquete con el mismo
-    `from . import Stdlib_en`; sin registrarlos, su fuzzing no llega ni a importar.
+
+def package_available(package: str) -> bool:
+    """Si `clerk build` generó el paquete de un `[[target]]` concreto.
+
+    `target_available()` cubre los dos paquetes históricos (`lirpf_2026` y
+    `ccaa_2026`); un shard de otro target mira solo el suyo, porque un
+    `_target/python` viejo sin él revienta al importar en vez de avisar.
     """
-    _register(PACKAGE)
-    _register(CCAA_PACKAGE)
-    for path in sorted(TARGET_DIR.iterdir()) if TARGET_DIR.is_dir() else ():
-        if path.name != "libcatala" and (path / "__init__.py").is_file():
-            _register(path.name)
+    return (TARGET_DIR / package / "__init__.py").is_file()
 
 
-def _register(package: str) -> None:
-    """Registra los módulos de `libcatala` como submódulos del paquete dado."""
+def target_available() -> bool:
+    """El runtime y los dos paquetes históricos (`lirpf_2026` y `ccaa_2026`).
+
+    Es la puerta de `tests/fuzzing/test_invariants.py`, que ejercita las dos
+    capas a la vez (la mitad del art. 68 se contrasta entre las tres). Un shard
+    de otro target no usa esta función: pide su paquete con `ensure()`.
+    """
+    return runtime_available() and all(
+        package_available(package) for package in (PACKAGE, CCAA_PACKAGE)
+    )
+
+
+def missing_artifact(package: str) -> str:
+    """Mensaje único de artefacto ausente, con el comando que lo genera."""
+    return (
+        f"Falta `{TARGET_DIR / package}` o el runtime `{TARGET_DIR / 'libcatala'}`; "
+        f"ejecuta `{build_command()}` antes del fuzzing."
+    )
+
+
+def bootstrap() -> None:
+    """Deja importables el runtime y los paquetes históricos que existan.
+
+    Idempotente y **sin exigir los paquetes de otros targets**: cada shard pide
+    el suyo con `ensure()` en el momento de importarlo. Así un `_target/python`
+    viejo sin `isd_2026` no rompe el shard `lirpf`, y uno que solo trae
+    `isd_2026` no rompe el shard `isd`.
+    """
+    for package in (PACKAGE, CCAA_PACKAGE):
+        if runtime_available() and package_available(package):
+            ensure(package)
+
+
+def ensure(package: str) -> None:
+    """Registra el runtime y el paquete del target pedido, y solo ese. Idempotente.
+
+    Falla con `TargetUnavailable` si falta el runtime o el paquete: es la única
+    comprobación de artefacto del shard que lo pide, y por eso cada `*_module()`
+    la hace sobre su propio target.
+    """
     if package in _loaded:
         return
-    if not target_available():
-        raise TargetUnavailable(
-            f"No existe {TARGET_DIR / PACKAGE} ni {TARGET_DIR / CCAA_PACKAGE} "
-            f"con {TARGET_DIR / 'libcatala'}; "
-            f"ejecuta `{build_command()}` antes del fuzzing."
-        )
+    if not (runtime_available() and package_available(package)):
+        raise TargetUnavailable(missing_artifact(package))
     for path in (TARGET_DIR / "libcatala", TARGET_DIR):
         entry = str(path)
         if entry not in sys.path:
@@ -112,7 +149,7 @@ def _install_readable_repr(runtime: ModuleType) -> None:
 
 def module(name: str) -> ModuleType:
     """Módulo generado del proyecto (`Tax_bases_integration`, `Minimo_personal`…)."""
-    bootstrap()
+    ensure(PACKAGE)
     return importlib.import_module(f"{PACKAGE}.{name}")
 
 
@@ -123,5 +160,18 @@ def ccaa_module(name: str) -> ModuleType:
     así que las enumeraciones y estructuras que reciben estos *scope* son las de
     este paquete y no las de `lirpf_2026`.
     """
-    bootstrap()
+    ensure(CCAA_PACKAGE)
     return importlib.import_module(f"{CCAA_PACKAGE}.{name}")
+
+
+def isd_module(name: str) -> ModuleType:
+    """Módulo generado del ISD estatal (`Isd_donation_reductions`, `Isd_state_tariff_and_tax`…).
+
+    La Oleada 5 fija sus tipos en el propio paquete `isd_2026` (no en
+    `Fiscal_types`), así que sus enumeraciones —`IsdTransferNature`,
+    `IsdRelationshipGroup`…— son clases distintas de las de `lirpf_2026` y de las
+    de `ccaa_2026`: el shard `isd` las toma siempre de aquí. Pide solo `isd_2026`
+    (más el runtime), no los paquetes de las otras oleadas.
+    """
+    ensure(ISD_PACKAGE)
+    return importlib.import_module(f"{ISD_PACKAGE}.{name}")

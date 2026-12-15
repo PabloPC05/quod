@@ -30,7 +30,9 @@ from hypothesis import strategies as st
 
 import _bridge
 
-_bridge.bootstrap()
+# Las estrategias compartidas de la Oleada 1 y 2 viven en `lirpf_2026`; se
+# registra ese paquete (y el runtime) y no los de los shards que no los usan.
+_bridge.ensure(_bridge.PACKAGE)
 
 from catala_runtime import (  # noqa: E402
     Array,

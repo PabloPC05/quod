@@ -20,30 +20,48 @@ esos ejemplos.
 
 Reparto por shard (`QUOD_FUZZ_SHARD`): la suite se corta por el **target de
 `clerk.toml` que ejercita cada test** —`lirpf` para la Oleada 1 (`lirpf_2026`) y
-`ccaa.<ccaa>` para cada comunidad de la Oleada 2 (`ccaa_2026`)—, con la tabla
-`_TESTS_BY_SHARD` de este fichero como única fuente. Sin `QUOD_FUZZ_SHARD` se
-ejecuta la suite entera (uso local); con un shard, solo los tests que declara ese
-shard o sus descendientes (`ccaa` cubre `ccaa.galicia` y `ccaa.madrid`), de modo
-que la Oleada 2B solo añade comunidades a la tabla y a la matriz de CI. La
-clasificación se valida en cada recogida **de esta suite**: un test de `tests/fuzzing/`
-sin shard o un nombre que ya no existe fallan la sesión en lugar de quedar sin
-fuzzear en silencio. Los demás directorios de `tests/` (los pilotos de auditoría)
-no pertenecen a ningún shard de fuzzing y no se clasifican aquí, de modo que
-`pytest tests/` sigue funcionando.
+`ccaa.<ccaa>` para cada comunidad de la Oleada 2 (`ccaa_2026`)—, más `isd` para
+los cinco módulos estatales del Impuesto sobre Sucesiones y Donaciones
+(`isd_2026`, Oleada 5), con la tabla `_TESTS_BY_SHARD` de este fichero como única
+fuente. Sin `QUOD_FUZZ_SHARD` se ejecuta la suite entera (uso local); con un
+shard, solo los tests que declara ese shard o sus descendientes (`ccaa` cubre
+`ccaa.galicia` y `ccaa.madrid`), de modo que la Oleada 2B solo añade comunidades
+a la tabla y a la matriz de CI. `shard_selection.py` es la única regla de
+emparejamiento de ids.
+
+La matriz de `.github/workflows/ci.yml` reparte **solo `lirpf` y `ccaa`**: el
+shard `isd` no se ejecuta en CI y se lanza a mano con `scripts/clerk_slot.sh`, y
+la capa autonómica del impuesto (`Galicia_isd_*`, `Isd_madrid_*`) no la ejerce
+ningún shard. Las dos cosas son límites declarados, no coberturas.
+
+La clasificación se valida en cada recogida **de esta suite** y distingue dos
+fallos: un test recogido sin shard (huérfano) y un nombre de la tabla que ya no
+existe (obsoleto). El segundo se mide contra las funciones `test_*`
+**definidas** en `tests/fuzzing/`, no solo contra las recogidas, porque un
+módulo que se salta entero —sin `clerk build`, o porque la ejecución pidió otro
+shard— deja de producir items sin que sus tests hayan desaparecido: sin esta
+distinción, `pytest tests/` fallaba por «obsoleto» en vez de omitir las
+propiedades. Dentro de un módulo que sí se recoge, un test que no aparece sigue
+siendo obsoleto, así que un `@given` desactivado no se cuela. Los demás
+directorios de `tests/` (los pilotos de auditoría) no pertenecen a ningún shard
+de fuzzing y no se clasifican aquí, de modo que `pytest tests/` sigue
+funcionando.
 
 `QUOD_FUZZ_EXAMPLES` redefine el techo de ejemplos de cualquier perfil, sin
 tocar los invariantes ni las estrategias, y `HYPOTHESIS_PROFILE` funciona como
 alias de `QUOD_FUZZ_PROFILE`.
 
 Paralelismo (`pytest -n auto`, ver `flake.nix`): cada worker es un proceso con su
-propia copia de este `conftest.py`, así que los perfiles y el bootstrap del
-backend se registran una vez por worker. La base de ejemplos de Hypothesis sí es
+propia copia de este `conftest.py`, así que los perfiles y el registro del
+backend se resuelven una vez por worker, y cada módulo de test registra solo el
+paquete de su target (`_bridge.ensure`). La base de ejemplos de Hypothesis sí es
 compartida y va protegida con un `flock`, porque su implementación de directorio
 no bloquea y varios procesos sobre el mismo árbol se pisan.
 """
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import fcntl
 import os
@@ -55,6 +73,9 @@ from hypothesis import HealthCheck, settings
 from hypothesis.database import DirectoryBasedExampleDatabase
 
 import _bridge
+import shard_selection
+
+FUZZING_DIR = Path(__file__).resolve().parent
 
 DEFAULT_EXAMPLES = 10_000
 CI_EXAMPLES = 1_500
@@ -173,7 +194,8 @@ settings.load_profile(_PROFILE if _PROFILE in _PROFILES else "default")
 # va, en vez de quedarse sin fuzzear en un shard que nadie mira. Los ids son
 # jerárquicos: `ccaa` ejecuta todos los `ccaa.*`, de modo que la Oleada 2B solo
 # añade comunidades a esta tabla y a la matriz de `.github/workflows/ci.yml`.
-SHARD_ENV = "QUOD_FUZZ_SHARD"
+# La variable de entorno y el emparejamiento jerárquico de ids viven en
+# `shard_selection.py`, que comparten `isd_shard.py` y los módulos de invariantes.
 
 _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
     "lirpf": (
@@ -203,6 +225,15 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         # ADR 004 §9: contrasta la mitad del art. 68 en las tres capas
         # (`State_deductions` de `lirpf_2026` y el cierre de Galicia y Madrid).
         "test_adr_004_9_article_68_halves_agree_across_layers",
+        # Las pruebas de la recogida por shard (`test_shard_collection_*`) no
+        # ejercitan ningún target: se declaran en `lirpf` —el shard que sí corre
+        # en CI— y en `isd`, para que la regresión no dependa de lanzar a mano el
+        # shard del ISD.
+        "test_shard_collection_without_the_backend_skips_instead_of_failing",
+        "test_shard_collection_historical_shard_is_strict_without_the_isd_package",
+        "test_shard_collection_isd_shard_fails_without_the_isd_package",
+        "test_shard_collection_isd_shard_collects_every_property_with_the_isd_package",
+        "test_shard_classification_flags_orphans_and_stale_names",
     ),
     "ccaa.galicia": (
         "test_galicia_minimum_allocation_never_exceeds_each_taxable_base",
@@ -249,6 +280,62 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_regional_deductions_are_not_negative_with_out_of_domain_inputs",
         "test_adr_004_9_article_68_halves_agree_across_layers",
     ),
+    # Oleada 5: los cinco módulos estatales del ISD con implementación
+    # (`W5-ISD-01` a `W5-ISD-05`, target `isd_2026` de `clerk.toml`; en
+    # `docs/COVERAGE.md` solo el -04 está `auditado`, el resto sigue
+    # `pendiente`). La capa autonómica del impuesto (`Galicia_isd_*`,
+    # `Isd_madrid_*`) está implementada y hoy no la ejerce ningún shard, así que
+    # no entra aquí. El reparto por módulo y las pruebas de infraestructura del
+    # shard están en `isd_shard.py`, que declara esta lista completa.
+    "isd": (
+        "test_isd_transfer_classification_does_not_treat_every_transfer_as_a_donation",
+        "test_isd_transfer_classification_income_and_gain_follow_the_subjection",
+        "test_isd_donation_taxable_event_never_charges_both_taxes",
+        "test_isd_classification_and_taxable_event_agree_on_the_subjection",
+        "test_isd_donation_taxpayer_contributor_and_the_two_presumptions",
+        "test_isd_donation_asset_value_respects_the_valuation_rules",
+        "test_isd_donation_asset_value_is_monotone_in_the_market_value",
+        "test_isd_donation_deductible_amounts_require_article_12_and_article_17",
+        "test_isd_donation_taxable_base_is_the_net_value_and_keeps_its_sign",
+        "test_isd_donation_taxable_base_never_grows_with_the_deductible_amounts",
+        "test_isd_family_business_reduction_requires_every_condition_of_article_20_6",
+        "test_isd_family_business_reduction_is_monotone_in_the_donated_value",
+        "test_isd_historical_heritage_reduction_requires_the_conditions_of_article_20_7",
+        "test_isd_donation_reductions_never_make_the_liquidable_base_negative",
+        "test_isd_donation_reductions_ignore_regional_lists_that_do_not_apply",
+        "test_isd_donation_reductions_add_up_regardless_of_the_article_20_1_order",
+        "test_isd_regional_improvement_replaces_the_state_reduction_of_the_community",
+        "test_isd_state_tariff_only_applies_in_the_cases_of_articles_21_2_and_21_3",
+        "test_isd_state_tariff_is_monotone_in_the_taxable_base",
+        "test_isd_multiplier_coefficient_grows_with_the_distance_of_the_relationship",
+        "test_isd_multiplier_coefficient_never_decreases_with_preexisting_wealth",
+        "test_isd_multiplier_liability_bounds_and_the_excess_of_the_state_table",
+        "test_isd_multiplier_liability_never_drops_when_the_gross_tax_grows",
+        "test_isd_multiplier_excess_reduction_keeps_the_liability_continuous",
+        "test_isd_vertical_route_is_monotone_from_the_net_value_to_the_liability",
+        "test_isd_scopes_are_deterministic_and_reproducible",
+        "test_isd_shard_is_registered_in_the_single_source_of_truth",
+        "test_isd_shard_covers_every_module_of_the_isd_target",
+        "test_isd_shard_properties_are_not_empty_stubs",
+        "test_isd_shard_fails_instead_of_skipping_without_the_target",
+        "test_isd_shard_fails_when_only_the_isd_package_is_missing",
+        "test_isd_shard_skip_message_names_the_build_command",
+        "test_isd_shard_skips_when_the_selection_is_another_shard",
+        # No-vacuidad versionada: mutantes en proceso del 95 por 100 del art. 20.6
+        # y del 20.7 (`test_isd_non_vacuity.py`). No fuzzean: comprueban que las
+        # propiedades del shard muerden cuando el motor devuelve otro porcentaje.
+        "test_isd_non_vacuity_accepts_the_engine_reduction",
+        "test_isd_non_vacuity_rejects_a_94_percent_reduction",
+        "test_isd_non_vacuity_rejects_a_96_percent_reduction",
+        "test_isd_non_vacuity_rejects_a_100_percent_reduction",
+        "test_isd_non_vacuity_rejects_a_reduction_above_the_donated_value",
+        # Recogida por shard (ver la nota del shard `lirpf`).
+        "test_shard_collection_without_the_backend_skips_instead_of_failing",
+        "test_shard_collection_historical_shard_is_strict_without_the_isd_package",
+        "test_shard_collection_isd_shard_fails_without_the_isd_package",
+        "test_shard_collection_isd_shard_collects_every_property_with_the_isd_package",
+        "test_shard_classification_flags_orphans_and_stale_names",
+    ),
 }
 
 
@@ -268,14 +355,14 @@ def _test_name(item) -> str:
 
 def _requested_shard(declared: dict[str, frozenset[str]]) -> str | None:
     """Shard pedido por `QUOD_FUZZ_SHARD`, validado contra la tabla."""
-    shard = os.environ.get(SHARD_ENV, "").strip()
-    if not shard:
+    shard = shard_selection.requested()
+    if shard is None:
         return None
     known = sorted({name for shards in declared.values() for name in shards})
-    if not any(k == shard or k.startswith(f"{shard}.") for k in known):
+    if not any(shard_selection.matches(shard, k) for k in known):
         raise pytest.UsageError(
-            f"{SHARD_ENV}={shard!r} no es un shard conocido. Usa uno de "
-            f"{known} o un prefijo suyo (p. ej. 'ccaa')."
+            f"{shard_selection.SHARD_ENV}={shard!r} no es un shard conocido. Usa "
+            f"uno de {known} o un prefijo suyo (p. ej. 'ccaa')."
         )
     return shard
 
@@ -286,8 +373,9 @@ def _classification_error(orphans: list[str], stale: list[str]) -> str:
         lines.append(
             "Tests sin shard en _TESTS_BY_SHARD (tests/fuzzing/conftest.py): "
             + ", ".join(orphans)
-            + ". Añádelos a `lirpf` si ejercitan `lirpf_2026`, o a "
-            "`ccaa.<ccaa>` si ejercitan un módulo de `src/ccaa/2026/<ccaa>/`."
+            + ". Añádelos a `lirpf` si ejercitan `lirpf_2026`, a "
+            "`ccaa.<ccaa>` si ejercitan un módulo de `src/ccaa/2026/<ccaa>/`, o a "
+            "`isd` si ejercitan `isd_2026`."
         )
     if stale:
         lines.append(
@@ -297,7 +385,47 @@ def _classification_error(orphans: list[str], stale: list[str]) -> str:
     return "\n".join(lines)
 
 
-FUZZING_DIR = Path(__file__).resolve().parent
+def _declared_tests_by_file() -> dict[str, Path]:
+    """Nombre de test -> fichero que lo define, leído del AST de `tests/fuzzing/`.
+
+    La tabla se contrasta con lo que los ficheros **declaran**, no solo con lo
+    que pytest ha recogido: un módulo que se salta entero —sin `clerk build`, o
+    deseleccionado por otro shard— deja de producir items sin que sus tests hayan
+    desaparecido. Un nombre renombrado o borrado sí deja de estar en el AST y
+    sigue siendo obsoleto.
+    """
+    declared: dict[str, Path] = {}
+    for path in sorted(FUZZING_DIR.glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and (
+                node.name.startswith("test_")
+            ):
+                declared[node.name] = path.resolve()
+    return declared
+
+
+def _classify(
+    table: set[str],
+    collected: set[str],
+    defined: dict[str, Path],
+    live_files: set[Path],
+) -> tuple[list[str], list[str]]:
+    """Huérfanos (recogidos sin shard) y obsoletos (en la tabla y ya no existen).
+
+    Un nombre de la tabla es obsoleto si ningún fichero lo define —renombrado o
+    borrado— o si su fichero sí ha producido items y aun así no ha recogido ese
+    test (`@given` desactivado dentro de un módulo vivo). Los nombres de un
+    fichero que no ha producido ningún item se toleran: el módulo se ha saltado
+    y el `skip` con su motivo es la evidencia, no un verde silencioso.
+    """
+    orphans = sorted(collected - table)
+    stale = sorted(
+        name
+        for name in table
+        if name not in defined or (defined[name] in live_files and name not in collected)
+    )
+    return orphans, stale
 
 
 def _is_fuzzing_item(item) -> bool:
@@ -316,9 +444,12 @@ def pytest_collection_modifyitems(config, items):
     by_test = _shards_by_test()
     own = [item for item in items if _is_fuzzing_item(item)]
     if own:
-        collected = {_test_name(item) for item in own}
-        orphans = sorted(collected - set(by_test))
-        stale = sorted(set(by_test) - collected)
+        orphans, stale = _classify(
+            set(by_test),
+            {_test_name(item) for item in own},
+            _declared_tests_by_file(),
+            {Path(str(getattr(item, "path", item.fspath))).resolve() for item in own},
+        )
         if orphans or stale:
             raise pytest.UsageError(_classification_error(orphans, stale))
     shard = _requested_shard(by_test)
@@ -330,18 +461,10 @@ def pytest_collection_modifyitems(config, items):
             selected.append(item)
             continue
         shards = by_test[_test_name(item)]
-        if any(name == shard or name.startswith(f"{shard}.") for name in shards):
+        if any(shard_selection.matches(shard, name) for name in shards):
             selected.append(item)
         else:
             deselected.append(item)
     items[:] = selected
     config.hook.pytest_deselected(items=deselected)
 
-
-def pytest_configure(config):
-    # Solo toca estado del proceso (sys.path, sys.modules y las `__repr__`): cada
-    # worker de `pytest -n auto` lo hace sobre el suyo y no hay ficheros en juego.
-    try:
-        _bridge.bootstrap()
-    except _bridge.TargetUnavailable:
-        pass
