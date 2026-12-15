@@ -1009,8 +1009,10 @@ tributación individual y un declarante con derecho.
 | :--- | :--- | ---: |
 | `[$700.00]` | 15 % × 700,00 = 105,00 | `$105.00` |
 | `[$730.00]` | 15 % × 730,00 = 109,50 | `$109.50` |
+| `[$733.29]` | 15 % × 733,29 = 109,9935 → 109,99, un céntimo por debajo del tope (no muerde) | `$109.99` |
 | `[$733.33]` | 15 % × 733,33 = 109,9995 → 110,00 | `$110.00` |
 | `[$733.34]` | 15 % × 733,34 = 110,001 → tope | `$110.00` |
+| `[$733.40]` | 15 % × 733,40 = 110,010 → 110,01 antes del tope, recortado a 110,00 | `$110.00` |
 | `[$740.00]` | 15 % × 740,00 = 111,00 → tope | `$110.00` |
 | `[$0.00]` | 0,00 | `$0.00` |
 | `[$0.01]` | 15 % × 0,01 = 0,0015 → 0,00 | `$0.00` |
@@ -1077,6 +1079,47 @@ declaration scope Test_Oracle_W2IB07_Language_Cap_110_Above:
 scope Test_Oracle_W2IB07_Language_Cap_110_Above:
   # Art. 4 bis.1: u + 0,01 del gasto. 15 % × 733,34 = 110,001, recortado al límite de 110,00.
   definition result.language_expenses equals [$733.34]
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.foreign_language_learning_deduction = $110.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2IB07_Language_Cap_110_PreCap_109_99:
+  output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
+scope Test_Oracle_W2IB07_Language_Cap_110_PreCap_109_99:
+  # Art. 4 bis.1: «se deducirá el 15 % de los importes destinados a dicho aprendizaje, con el
+  # límite de 110 euros por hijo». Punto u − 0,01 del tope, escrito como el importe PREVIO al
+  # límite: el gasto de un número entero de céntimos cuyo 15 % redondeado a céntimos (una sola
+  # conversión a `money`, ADR 003 §3.d) es exactamente un céntimo menos que el tope.
+  # El 15 % exacto de 109,99 exigiría 109,99 / 0,15 = 733,2666…, que no es un importe en
+  # céntimos; el mayor gasto en céntimos cuyo 15 % queda por debajo de 109,995 es 733,29:
+  # 733,29 × 0,15 = 109,9935 → $109.99. Un céntimo más de gasto (733,30 × 0,15 = 109,9950) ya
+  # redondea a 110,00, de modo que este caso es el último que no toca el tope.
+  # Como el importe previo queda por debajo del límite, el límite no muerde y la deducción es
+  # el propio $109.99: con el tope aplicado a un importe fijo de 110,00 saldría $110.00.
+  definition result.language_expenses equals [$733.29]
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.foreign_language_learning_deduction = $109.99
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2IB07_Language_Cap_110_PreCap_110_01:
+  output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
+scope Test_Oracle_W2IB07_Language_Cap_110_PreCap_110_01:
+  # Art. 4 bis.1: mismo precepto, «con el límite de 110 euros por hijo». Punto u + 0,01 del tope,
+  # escrito como el importe PREVIO al límite: 733,40 × 0,15 = 110,010 → una sola conversión a
+  # `money` (ADR 003 §3.d) → $110.01, exactamente un céntimo por encima del límite. Sin el tope
+  # la deducción sería $110.01 y con el tope es el importe aseverado, $110.00: el céntimo que
+  # separa los dos resultados es el que este caso discrimina.
+  definition result.language_expenses equals [$733.40]
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -1901,7 +1944,6 @@ El backlog declara quince umbrales. Doce están probados arriba: `$220.00`, `$35
 `$33,000.00`, `$39,600.00`, `$42,900.00`, `$52,800.00`, `$63,360.00`, `$68,640.00`, y el 100 %, el
 15 % y el 50 % como tipos de la deducción con su tope. Los tres restantes son hechos del llamador y no
 tienen caso posible desde la interfaz congelada:
-
 1. **«30 años»** (art. 4.4) y las demás circunstancias del apartado 4 —el 33 % de discapacidad, el
    mínimo por discapacidad de ascendientes o descendientes, la familia monoparental del art. 7.7 de
    la Ley 8/2018 y los 183 días de alta como autónomo— llegan resueltas en la única entrada booleana
@@ -1914,3 +1956,22 @@ tienen caso posible desde la interfaz congelada:
 3. El **art. 4.2, el 4 bis.2 y el 4 ter.2** exigen además que los hijos den derecho al mínimo por
    descendientes del art. 58 de la Ley 35/2006: también es un hecho del llamador, que entrega la lista
    ya depurada.
+
+Los tres puntos de cada umbral en dinero que sí atraviesan la interfaz están en este fichero como
+importe literal del `definition` que mueve la entrada, no solo como cifra de la prosa:
+
+| Umbral | u − 0,01 | u | u + 0,01 |
+| ---: | :--- | :--- | :--- |
+| `$220.00` (art. 4.1) | `Textbooks_Cap_220_Below` | `Textbooks_Cap_220_At` | `Textbooks_Cap_220_Above` |
+| `$350.00` (art. 4.4) | `Textbooks_Cap_350_Below` | `Textbooks_Cap_350_At` | `Textbooks_Cap_350_Above` |
+| `$110.00` (art. 4 bis.1) | `Language_Cap_110_PreCap_109_99` (previo al tope, 109,99) | `Language_Cap_110_At` (previo 110,00) | `Language_Cap_110_PreCap_110_01` (previo 110,01) y `Language_Cap_110_Above` (previo 110,001) |
+| `$33,000.00` (art. 4.3, 4 bis.3 y 4 ter.3.b) | `Textbooks_Income_Individual_Below`, `Language_Income_Individual_Below`, `Higher_Education_Income_Individual_Below` | `…_Individual_At` (los tres) | `…_Individual_Above` (los tres) |
+| `$39,600.00` (art. 4.4, +20 % individual) | `Textbooks_Large_Family_20_Individual_Below` | `Textbooks_Large_Family_20_Individual_At` | `Textbooks_Large_Family_20_Individual_Above` |
+| `$42,900.00` (art. 4.4, +30 % individual) | `Textbooks_Large_Family_30_Individual_Below` | `Textbooks_Large_Family_30_Individual_At` | `Textbooks_Large_Family_30_Individual_Above` |
+| `$52,800.00` (art. 4.3, 4 bis.3 y 4 ter.3.b) | `Textbooks_Income_Joint_Below`, `Language_Income_Joint_Below`, `Higher_Education_Income_Joint_Below` | `…_Joint_At` (los tres) | `…_Joint_Above` (los tres) |
+| `$63,360.00` (art. 4.4, +20 % conjunta) | `Textbooks_Large_Family_20_Joint_Below` | `Textbooks_Large_Family_20_Joint_At` | `Textbooks_Large_Family_20_Joint_Above` |
+| `$68,640.00` (art. 4.4, +30 % conjunta) | `Textbooks_Large_Family_30_Joint_Below` | `Textbooks_Large_Family_30_Joint_At` | `Textbooks_Large_Family_30_Joint_Above` |
+
+El tope del 50 % de la cuota íntegra autonómica del art. 4 ter.1 no es un umbral en dinero del backlog
+(el importe lo fija la cuota), y sus tres puntos —cuota 3.599,98 / 3.600,00 / 3.600,02 con un
+descendiente y 7.199,98 / 7.200,00 / 7.200,02 con dos— están probados en §5.2.

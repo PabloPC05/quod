@@ -3,10 +3,10 @@
   "role": "auditor",
   "module": "BalearicIslands_cultural_and_research_donations_deductions",
   "thresholds_verified": [
-    "$660.00",
     "$1,200.00",
     "$33,000.00",
     "$52,800.00",
+    "$660.00",
     "15 %",
     "25 %",
     "365 días"
@@ -80,15 +80,34 @@
       "article": "5, 5 bis, 5 ter",
       "summary": "Los 143 casos de los dos ficheros son #[test] reales dentro de bloques ```catala``` (56 del Coder y 87 del Oracle, uno por declaración) y `clerk test --backend interpret` los ejecuta: 143 pasan y 0 fallan, así que ningún caso del Oracle se ha ajustado a la salida del módulo.",
       "adr": "007 §17"
+    },
+    {
+      "article": "5.1",
+      "summary": "La deducción de investigación es el menor de «25 % de la donación» y «15 % de la cuota íntegra autonómica», cada uno convertido a `money` una sola vez, con la donación a cero si falta el certificado del art. 5.2.",
+      "adr": "003"
+    },
+    {
+      "article": "5 bis.1 y 5 bis.2",
+      "summary": "El tope de 660 euros se aplica al 15 % y la parte del año (días ÷ 365 acotada en `[0, 1]`) escala después el importe ya acotado, de modo que los 660 euros siguen siendo un techo anual que ninguna cesión parcial supera (ADR 007 §12).",
+      "adr": "007"
+    },
+    {
+      "article": "5 bis.4",
+      "summary": "La rama del 25 % de los proyectos propios tiene su propio tope de 1.200 euros, el mismo prorrateo por días y no mira la base imponible del apartado 3: son dos sumandos independientes del scope.",
+      "adr": null
+    },
+    {
+      "article": "5 bis.3 y 5 ter.3",
+      "summary": "El límite de base imponible total es `<=` y depende de la modalidad (33.000,00 individual / 52.800,00 conjunta), con la base general más la del ahorro sumadas en `decimal` (ADR 003 §1.1 y §3.a).",
+      "adr": "003"
+    },
+    {
+      "article": "5 bis.1, 5 bis.3, 5 bis.4 y 5 ter.3 (fronteras)",
+      "summary": "Los ocho puntos que faltaban (`$660.01`, `$1,200.01`, `$32,999.99`, `$33,000.00`, `$33,000.01`, `$52,799.99`, `$52,800.00`, `$52,800.01`) quedan cubiertos con casos que discriminan: los topes por el importe previo al tope y los límites de renta por la base.",
+      "adr": null
     }
   ],
   "open_doubts": [
-    {
-      "article": "5 bis.2 y 5 ter.2",
-      "summary": "src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions_oracle.catala_en.md:1382-1386 (C36), :1407-1411 (C37) y :1949-1950 (D23) conservan la derivación anterior al ADR 007 §12 y contradicen su propia aserción: C36 afirma «el tope queda en `$660.00` … el texto prorratea «esta deducción» sobre las cuantías, no el límite, que es «por ejercicio»» y luego asevera `$329.10`; C37 dice que la rama del 15 % da «`$359.01`» y asevera `$329.10`; D23 dice «Prorratear el tope daría `$329.10`» y asevera `$329.10`. Las tres aserciones son correctas («esta deducción se debe prorratear en función del número de días del periodo anual» y «el límite máximo de la deducción aplicable será de 1.200 euros por ejercicio» escalados por días ÷ 365, ADR 007 §12): lo que sobra es el párrafo caducado, que debe borrarse o reescribirse para que el fichero del Oracle no afirme dos lecturas opuestas en el mismo caso.",
-      "severity": "baja",
-      "needs_adr": false
-    },
     {
       "article": "5 bis.2 y 5 ter.2",
       "summary": "src/ccaa/tests/test_balearicislands_cultural_and_research_donations_deductions_oracle.catala_en.md:20-21 declara las clases de entrada como «`negative_money` (campo `contract_days`) y `zero_divisor` (`contract_days`)»: `contract_days` es un integer y no puede ser negative_money. Los casos sí cubren la clase en los campos monetarios (I19, I20, C38-C40, D24); lo que falta es corregir la cabecera, que hoy atribuye a un entero una clase de importe.",
@@ -98,6 +117,12 @@
     {
       "article": "5 bis.1 y 5 ter.1",
       "summary": "El contrato del llamador no consta en el módulo: en src/ccaa/2026/illes_balears/balearicislands_cultural_and_research_donations_deductions.catala_en.md:239-247 y :308-316 la parte del año es días ÷ 365 acotada en [0, 1], así que una donación pura —que no tiene duración y a la que el artículo no prorratea— solo recibe el 15 % íntegro si el llamador entrega `contract_days ≥ 365`, y con `contract_days = 0` la deducción se anula sin aviso. La convención `contract_days = 365` para las donaciones puras solo está escrita en los dos ficheros de test (preámbulo del Oracle §3 y notas del Coder); la nota 4 del módulo debería declararla junto al scope, porque la interfaz congelada no distingue una donación de una cesión de cero días.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5 bis.2 y 5 ter.2 (prosa superada)",
+      "summary": "El fichero del Oracle conserva la derivación anterior al ADR 007 §12 sobre si el tope se prorratea; queda marcada como lectura superada junto a la corrección, pero conviene retirarla en la próxima pasada para que el fichero no se lea como contradictorio.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -132,6 +157,31 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-08 --role auditor --base d52de3c0405e36ede2a27028e57e763a95156fda",
       "status": "ok",
       "duration_seconds": 0.47
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml (4 ficheros de la tanda: 226/226 en cada backend)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (sin aviso para este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (46 avisos preexistentes, ninguno imputable a este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

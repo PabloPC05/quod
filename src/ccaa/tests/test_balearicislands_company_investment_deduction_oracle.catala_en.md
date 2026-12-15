@@ -8,7 +8,7 @@ ejecución del módulo (`AGENTS.md` §5.2). Texto fijado:
 `sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md` líneas 808–851 (BOE-A-2014-6925, commit
 `7662a9e5c3e3b2220359bd58185c68a1ce678915`), artículo 7 completo. La interfaz que se prueba es la
 `catala-metadata` congelada en `docs/wave2_backlog/illes_balears.json`, con huella
-`71328af346ea6c357f12c5f9e7c575d0fc99729922659f166ec62da0ef0cacc7`.
+`7ed6fab806a4f69017a8dde93fc46e5cd7d4095cdda2a110fbaa616a5e54bb5c`.
 
 No se ha leído ni ejecutado el módulo del Coder ni sus tests: si algún caso falla, el hallazgo es
 que la implementación o la `catala-metadata` congelada no reproducen el BOE, y se escala con el
@@ -149,10 +149,18 @@ Dos precisiones que el texto impone y que la mayoría de los casos prueba:
 | T42 | Redondeo único, cuatro sumandos | 4 × (2026, 1.000,01, G, 0) | 4 × 300,003 = 1.200,012 | 6.000 | 1.200,01 | 7.1 y ADR 003 §3.d.1 |
 | T43 | Redondeo único, tipos mezclados | 2026, 1.000,01, G, 0 **y** 2026, 1.000,00, U, 0 | 300,003 + 500 = 800,003 | 12.000 | 800,00 | 7.1 y ADR 003 §3.d.1 |
 | T44 | Cota superior del tope en la suma convertible | 2026, 20.000,04, G, 0 | 6.000,012 → tope | 6.000 | 6.000,00 | 7.1 |
+| T45 | Tope 6.000, `u + 0,01` medido en el importe previo | 2026, 20.000,03, G, 0 | 6.000,009 → 6.000,01 previo → tope | 6.000 | 6.000,00 | 7.1 |
+| T46 | Tope 12.000, `u + 0,01` medido en el importe previo | 2026, 24.000,02, U, 0 | 12.000,01 exacto → tope | 12.000 | 12.000,00 | 7.1 |
 
-Cada frontera `u` de los dos topes se prueba en `u − 0,01`, `u` y `u + 0,01` (T09–T12 y T14–T17),
-por dos vías distintas en el punto inferior: un importe invertido que deja el producto justo por
-debajo del tope (T09, T14) y un pendiente que deja la deducción justo por debajo (T10, T15). El
+Cada frontera `u` de los dos topes se prueba en `u − 0,01`, `u` y `u + 0,01` (T09–T12, T45 y
+T14–T17, T46),
+con el punto superior medido **en el importe previo al tope**: T45 deja la deducción compuesta en
+`$6,000.01` (6.000,009 con una sola conversión a `money`, ADR 003 §3.d.1) y T46 en `$12,000.01`
+exacto, de modo que sin tope la salida sería `u + 0,01` y con tope es `u`; es la convención de las
+fronteras de un tope (AGENTS.md §3 y `docs/WAVE2C_SAFETY_NET.md` §7) y el caso discrimina porque el
+resultado cambia al mover el tope un céntimo. Por dos vías distintas en el punto inferior: un importe
+invertido que deja el producto justo por debajo del tope (T09, T14) y un pendiente que deja la
+deducción justo por debajo (T10, T15). El
 punto inferior del intervalo de una deducción es `$0`, probado en `$0` (T07) y en `$0.01` (T08,
 T28), y también con el suelo por sumando (T26, T27, T29–T32).
 
@@ -387,6 +395,25 @@ scope Test_Oracle_BalearicIslands_Company_Investment_Deduction_T44_Cap_6000_Sum_
   definition result.tax_year equals 2026
   assertion result.company_investment_deduction = $6,000.00
 ```
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Company_Investment_Deduction_T45_Cap_6000_Above_Exact:
+  output result scope BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestmentDeduction
+scope Test_Oracle_BalearicIslands_Company_Investment_Deduction_T45_Cap_6000_Above_Exact:
+  # T45. `u + 0,01` del tope de 6.000 euros, medido en el importe PREVIO al tope. Art. 7.1, párrafo
+  # primero: «El importe máximo de esta deducción es de 6.000 euros por ejercicio.» Derivación:
+  # 20.000,03 × 30 % = 6.000,009 y, con una sola conversión a `money` al final (ADR 003 §3.d.1,
+  # medio céntimo al alza), el importe previo es $6,000.01 = 6.000,00 + 0,01. Sin tope la salida
+  # sería $6,000.01; con el tope de 6.000 euros la salida es $6,000.00, que es lo que se asevera.
+  definition result.investments equals
+    [BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestment {
+      -- investment_year: 2026
+      -- invested_amount: $20,000.03
+      -- university_or_research_center_participated: false
+      -- deduction_applied_in_prior_years: $0.00 }]
+  definition result.tax_year equals 2026
+  assertion result.company_investment_deduction = $6,000.00
+```
 
 ## 6. Frontera del tope de 12.000 euros (art. 7.1, párrafo cuarto)
 
@@ -466,6 +493,25 @@ scope Test_Oracle_BalearicIslands_Company_Investment_Deduction_T18_Cap_12000_Far
     [BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestment {
       -- investment_year: 2026
       -- invested_amount: $500,000.00
+      -- university_or_research_center_participated: true
+      -- deduction_applied_in_prior_years: $0.00 }]
+  definition result.tax_year equals 2026
+  assertion result.company_investment_deduction = $12,000.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Company_Investment_Deduction_T46_Cap_12000_Above_Exact:
+  output result scope BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestmentDeduction
+scope Test_Oracle_BalearicIslands_Company_Investment_Deduction_T46_Cap_12000_Above_Exact:
+  # T46. `u + 0,01` del tope de 12.000 euros, medido en el importe PREVIO al tope. Art. 7.1,
+  # párrafo cuarto: «la deducción será del 50 % con un importe máximo de 12.000 euros por ejercicio y
+  # por contribuyente». Derivación: 24.000,02 × 50 % = 12.000,01 exacto, sin fracción de céntimo; sin
+  # tope la salida sería $12,000.01 = 12.000,00 + 0,01 y con el tope de 12.000 euros la salida es
+  # $12,000.00, que es lo que se asevera.
+  definition result.investments equals
+    [BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestment {
+      -- investment_year: 2026
+      -- invested_amount: $24,000.02
       -- university_or_research_center_participated: true
       -- deduction_applied_in_prior_years: $0.00 }]
   definition result.tax_year equals 2026

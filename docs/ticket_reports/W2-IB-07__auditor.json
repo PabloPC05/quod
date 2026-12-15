@@ -3,22 +3,24 @@
   "role": "auditor",
   "module": "BalearicIslands_education_deductions",
   "thresholds_verified": [
+    "$110.00",
     "$220.00",
-    "$350.00",
     "$33,000.00",
+    "$350.00",
     "$39,600.00",
     "$42,900.00",
     "$52,800.00",
     "$63,360.00",
     "$68,640.00",
+    "$8,000.00",
     "100 %",
     "15 %",
     "50 %"
   ],
   "edge_classes_verified": [
+    "empty_and_singleton_list",
     "negative_money",
-    "zero_divisor",
-    "empty_and_singleton_list"
+    "zero_divisor"
   ],
   "decisions": [
     {
@@ -80,18 +82,33 @@
       "article": null,
       "summary": "Los 170 casos (73 del Coder y 97 del Oracle) llevan el atributo exacto `#[test]` dentro de bloque ```catala``` con una sola `assertion` cada uno, y `clerk test --backend interpret` pasa los 170 sin un fallo; los esperados del Oracle van con su aritmética escrita al lado y coinciden con el texto del BOE, no con la salida del módulo.",
       "adr": null
+    },
+    {
+      "article": "4.4 y párrafo segundo",
+      "summary": "La categoría especial de familia numerosa lleva el 30 % y sustituye al 20 %, no se le suma; el incremento sube los límites de renta del apartado 3 y no los topes por hijo del apartado 1.",
+      "adr": null
+    },
+    {
+      "article": "4 bis.1",
+      "summary": "El 15 % se compone sobre el gasto y se acota con el tope global de 110 euros por hijo computable, prorrateado por los declarantes con derecho; el `u + 0,01` del tope se fija con un gasto de 733,40 euros, cuyo 15 % son 110,01 antes del límite.",
+      "adr": null
+    },
+    {
+      "article": "4.4 y 4 ter (fronteras delegadas)",
+      "summary": "Los 8.000 euros de rentas del descendiente, los 30 años y los 30 créditos llegan resueltos como hechos del llamador (`enhanced_cap_circumstances_met` y `qualifying_descendants_count`): la interfaz congelada no los recibe y no hay frontera expresable, que es distinto de una frontera sin probar.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
-      "article": "4 bis.1",
-      "summary": "Falta el literal $110.01 del umbral $110.00 que declara boundary_thresholds: src/ccaa/tests/test_balearicislands_education_deductions.catala_en.md:724 fija el u-0,01 ($109.99), :738 y :752 fijan el u ($110.00) y el caso de encima (:745-752, gasto $733.34) también espera $110.00, de modo que el cierre superior no aparece como aserción en ninguno de los dos ficheros de tests. La regla 7 de la red de seguridad (docs/WAVE2C_SAFETY_NET.md §7) pide los tres literales, y check_boundaries.py no lo detecta porque W2-IB-07 no está todavía en docs/WAVE2_BACKLOG.json y el script solo lee docs/WAVE*_BACKLOG.json (scripts/check_boundaries.py:64): ejecutado sobre docs/wave2_backlog/illes_balears.json avisa «falta $110.01». Texto del BOE: «se deducirá el 15 % de los importes destinados a dicho aprendizaje, con el límite de 110 euros por hijo». Basta añadir un caso de dos hijos —[$733.40; $0.00], 15 % = 110,01 < 220,00 de tope global— para que el literal exista como aserción.",
-      "severity": "media",
+      "article": "4 ter.3.c), 4.4, 4 ter.3.a)",
+      "summary": "Los umbrales $8,000.00, «30 años» y «30 créditos» no tienen ningún caso: la catala-metadata congelada los reduce a hechos del llamador (enhanced_cap_circumstances_met y qualifying_descendants_count), así que no hay campo sobre el que escribir la frontera y el módulo no puede reconstruirla. La tripleta de 8.000 aparece solo en la prosa del fichero del Coder (src/ccaa/tests/test_balearicislands_education_deductions.catala_en.md:29-30) y check_boundaries.py la da por cubierta porque cuenta los importes de todo el texto del fichero, no solo los de los bloques `catala`; ese verde no es evidencia de un test. Texto del BOE: «Cuando el descendiente que genera el derecho a la deducción obtenga durante el ejercicio rentas superiores a 8.000 euros». No es un defecto del módulo, pero la frontera queda sin probar en el repo y conviene que el recongelado o un ADR dejen escrito que se prueba en el llamador.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "4 ter.3.c), 4.4, 4 ter.3.a)",
-      "summary": "Los umbrales $8,000.00, «30 años» y «30 créditos» no tienen ningún caso: la catala-metadata congelada los reduce a hechos del llamador (enhanced_cap_circumstances_met y qualifying_descendants_count), así que no hay campo sobre el que escribir la frontera y el módulo no puede reconstruirla. La tripleta de 8.000 aparece solo en la prosa del fichero del Coder (src/ccaa/tests/test_balearicislands_education_deductions.catala_en.md:29-30) y check_boundaries.py la da por cubierta porque cuenta los importes de todo el texto del fichero, no solo los de los bloques `catala`; ese verde no es evidencia de un test. Texto del BOE: «Cuando el descendiente que genera el derecho a la deducción obtenga durante el ejercicio rentas superiores a 8.000 euros». No es un defecto del módulo, pero la frontera queda sin probar en el repo y conviene que el recongelado o un ADR dejen escrito que se prueba en el llamador.",
+      "article": "4 bis.2",
+      "summary": "El tope de 110 euros se aplica de forma global (`min(15 % × gasto; 110 × hijos)`), que es la lectura que congela la spec, y no por hijo con recálculo individual: la diferencia solo aparece cuando un hijo agota el tope y el fichero del Coder la documenta con un caso explícito.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -131,6 +148,31 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-07 --role auditor --base 342d96c178a091bce576fca285008034cce142b3",
       "status": "ok",
       "duration_seconds": 0.15
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml (8 ficheros de la tanda: 410/410 en cada backend)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (sin aviso para este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (46 avisos preexistentes, ninguno imputable a este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

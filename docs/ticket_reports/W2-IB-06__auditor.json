@@ -65,6 +65,21 @@
       "article": "3 ter, 3 quinquies y 3 sexties",
       "summary": "Los 72 casos de los dos ficheros ejecutan con `#[test]` real y pasan (28 del Coder y 44 del Oracle, 75 aserciones). Rederivé las 75 desde el texto fijado con aritmética decimal independiente del módulo y coinciden al céntimo, incluida la mitad de céntimo al alza y la cadena de un solo redondeo de `Oriente_Economica_Un_Solo_Redondeo` ($13.15 y no $13.16).",
       "adr": null
+    },
+    {
+      "article": "3 ter.1",
+      "summary": "La deducción es la ayuda multiplicada por el tipo medio autonómico, que entra del llamador como `Present`/`Absent`; sin base liquidable general no hay tipo medio y la ayuda no deduce (ADR 003 §3.e.4).",
+      "adr": "003"
+    },
+    {
+      "article": "3 quinquies.2",
+      "summary": "La base es la parte proporcional del rendimiento neto reducido que corresponde a la ayuda, con la fracción acotada en `[0, 1]` y el total de ingresos íntegros como denominador; un rendimiento neto negativo se acota en `$0` y no produce deducción negativa (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties (redondeo)",
+      "summary": "La cadena se arrastra en `decimal` y la conversión a `money` es única, con medio céntimo al alza: 50,00 × 0,0973 = 4,865 → 4,87 y 1.234,56 × 0,2081 = 256,911936 → 256,91 (ADR 003 §3.d.1).",
+      "adr": "003"
     }
   ],
   "open_doubts": [
@@ -116,6 +131,26 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-06 --role auditor --base a7d56a08d9f64bded90e6ba15e50a232745ac6d6",
       "status": "ok",
       "duration_seconds": 1.35
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-IB-06 --coder-branch review/W2-IB-06-coder --oracle-branch review/W2-IB-06-oracle --json (cruce ciego sobre main: typecheck global ok; Coder 28/28 y Oracle 44/44 en ocaml, python y c; fronteras y clases de borde sin huecos; worktree temporal creado y eliminado)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (sin aviso para este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (46 avisos preexistentes, ninguno imputable a este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

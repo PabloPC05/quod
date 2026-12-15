@@ -1191,3 +1191,26 @@ scope Test_W2IB07_3_Renta_Conjunta_Mas_Un_Centimo:
   # Art. 4 ter.3.b): 52.800,01 euros superan el límite conjunto y la deducción no es aplicable.
   assertion result.higher_education_away_from_island_deduction = $0.00
 ```
+
+## Fronteras completadas en la revisión de la tanda (art. 4 bis.1, tope de 110 euros por hijo)
+
+El tope de 110 euros por hijo del art. 4 bis.1 estaba probado en `u - 0.01` (109,99), en `u` (110,00)
+y en dos importes por encima cuyo 15 % no llega al céntimo de más. Falta el punto `u + 0.01` del
+tope: el gasto cuyo 15 % son exactamente 110,01 euros. Como en los demás topes de la tanda, el
+`u + 0.01` no se puede aseverar como resultado, pero sí fijar el importe previo al tope, que es el
+que discrimina el céntimo.
+
+```catala
+#[test]
+declaration scope Test_W2IB07_2_Tope_110_Mas_Un_Centimo:
+  output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
+scope Test_W2IB07_2_Tope_110_Mas_Un_Centimo:
+  definition result.language_expenses equals [$733.40]
+  definition result.general_tax_base equals $0
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  # Art. 4 bis.1: el 15 % de 733,40 euros son 110,01 exactos, el punto `u + 0.01` del tope de 110
+  # euros por hijo. Sin tope la deducción sería $110.01 y el límite la deja en $110.00.
+  assertion result.foreign_language_learning_deduction = $110.00
+```

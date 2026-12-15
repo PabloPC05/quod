@@ -452,6 +452,27 @@ scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Individual_General_Over_33_
   assertion result.sustainability_investment_deduction = $0.00
 ```
 
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Individual_General_Under_32_999_99:
+  output result scope BalearicIslands_home_sustainability_and_mortgage_deductions.BalearicIslandsSustainabilityInvestmentDeduction
+scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Individual_General_Under_32_999_99:
+  # Art. 3.4, párrafo primero: «la base imponible total del contribuyente no podrá
+  # superar el importe de 33.000 euros en el caso de tributación individual».
+  # Punto u − 0,01 de ese umbral medido sobre la base general sola:
+  # 32.999,99 + 0,00 = 32.999,99, que no supera el límite → la deducción es
+  # 50 % × min(10.000,00; 10.000,00) = 50 % × 10.000,00 = $5,000.00.
+  # El mismo montaje con 33.000,01 da $0.00 (General_Over_33_000_01): un céntimo
+  # de base decide la deducción entera, que es lo que este caso discrimina.
+  definition result.investment_amount equals $10,000.00
+  definition result.energy_rating_improved equals true
+  definition result.landlord_requirements_met equals true
+  definition result.general_tax_base equals $32,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.sustainability_investment_deduction = $5,000.00
+```
+
 ## 6. Art. 3.4, párrafo primero — frontera de la base imponible total en conjunta: 52.800,00
 
 Mismo bloque con `filing_mode = Joint`.
@@ -517,6 +538,42 @@ scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Joint_General_At_52_800_00:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.sustainability_investment_deduction = $5,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Joint_General_Under_52_799_99:
+  output result scope BalearicIslands_home_sustainability_and_mortgage_deductions.BalearicIslandsSustainabilityInvestmentDeduction
+scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Joint_General_Under_52_799_99:
+  # Art. 3.4, párrafo primero: «ni el importe de 52.800 euros en el caso de
+  # tributación conjunta». Punto u − 0,01 sobre la base general sola:
+  # 52.799,99 + 0,00 = 52.799,99, que no supera el límite → 50 % × 10.000,00 =
+  # $5,000.00. Un céntimo más (52.800,01, caso siguiente) apaga la deducción
+  # entera: el par discrimina el umbral y no solo su entorno.
+  definition result.investment_amount equals $10,000.00
+  definition result.energy_rating_improved equals true
+  definition result.landlord_requirements_met equals true
+  definition result.general_tax_base equals $52,799.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.sustainability_investment_deduction = $5,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Joint_General_Over_52_800_01:
+  output result scope BalearicIslands_home_sustainability_and_mortgage_deductions.BalearicIslandsSustainabilityInvestmentDeduction
+scope Test_Oracle_BalearicIslands_IB03_Art3_4_Income_Joint_General_Over_52_800_01:
+  # Art. 3.4, párrafo primero: punto u + 0,01 del límite conjunto sobre la base
+  # general sola: 52.800,01 + 0,00 = 52.800,01 > 52.800,00 → la deducción no
+  # nace: $0.00 aunque la inversión sea 10.000,00 y el 50 % diera 5.000,00.
+  definition result.investment_amount equals $10,000.00
+  definition result.energy_rating_improved equals true
+  definition result.landlord_requirements_met equals true
+  definition result.general_tax_base equals $52,800.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.sustainability_investment_deduction = $0.00
 ```
 
 ## 7. Art. 3.4 — el modo de tributación decide qué umbral se aplica
@@ -655,8 +712,9 @@ scope Test_Oracle_BalearicIslands_IB03_Negative_Investment_One_Cent_Floor_Zero:
 En todo el bloque: `bank_certificate_available = true`, `general_tax_base = $20,000.00`,
 `savings_tax_base = $0.00`, `filing_mode = Individual` (19.500,00 ≤ 33.000,00: el límite del
 apartado 4 se cumple). Lo único que se mueve son los dos intereses. Se fija siempre el de 2025 en
-4.000,00 para que el caso diga cuál es el sustraendo: invertir el orden daría un negativo y el suelo
-`$0` lo escondería.
+4.000,00 —salvo en `Art3Quater_Cap_PreCap_Exactly_400_01`, que lo fija en 4.100,00 para que el importe
+previo al tope sea exactamente 400,01— para que el caso diga cuál es el sustraendo: invertir el orden
+daría un negativo y el suelo `$0` lo escondería.
 
 ```catala
 #[test]
@@ -699,6 +757,27 @@ scope Test_Oracle_BalearicIslands_IB03_Art3Quater_Cap_Over_400_01:
   # euros»: $400.00, no $400.01.
   definition result.interest_paid_in_tax_year equals $4,400.01
   definition result.interest_paid_in_previous_year equals $4,000.00
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.bank_certificate_available equals true
+  assertion result.variable_mortgage_interest_deduction = $400.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_IB03_Art3Quater_Cap_PreCap_Exactly_400_01:
+  output result scope BalearicIslands_home_sustainability_and_mortgage_deductions.BalearicIslandsVariableMortgageInterestDeduction
+scope Test_Oracle_BalearicIslands_IB03_Art3Quater_Cap_PreCap_Exactly_400_01:
+  # Art. 3 quater.1, condición 2.ª: el importe es «la diferencia entre los intereses
+  # abonados el año 2026 y los intereses abonados el 2025, con el límite máximo de
+  # 400 euros por contribuyente». Punto u + 0,01 escrito como el importe PREVIO al
+  # tope: 4.500,01 − 4.100,00 = 400,01 (la resta es exacta: los dos sumandos son
+  # `money` y no hay fracción de céntimo que redondear). Sin el límite la deducción
+  # sería $400.01 y con el límite el importe aseverado es $400.00: el céntimo que
+  # separa los dos resultados es justo el que este caso discrimina.
+  definition result.interest_paid_in_tax_year equals $4,500.01
+  definition result.interest_paid_in_previous_year equals $4,100.00
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -979,9 +1058,20 @@ scope Test_Oracle_BalearicIslands_IB03_Art3Quater_Income_Individual_Under_32_999
 | `$10,000.00` (art. 3.2) | §2 completo | base = min(inversión; 10.000,00); deducción = 50 % × base: 5.000,00 en 9.999,99 · 10.000,00 · 10.000,01 · 20.000,00 · 25.000,00 |
 | `$33,000.00` (art. 3.4 y 3 quater.4) | §5, §7, §11 | 32.999,99 ≤ 33.000,00 · 33.000,00 ≤ 33.000,00 · 33.000,01 > 33.000,00 |
 | `$52,800.00` (art. 3.4 y 3 quater.4) | §6, §7, §11 | 52.799,99 ≤ 52.800,00 · 52.800,00 ≤ 52.800,00 · 52.800,01 > 52.800,00 |
-| `$400.00` (art. 3 quater.1) | §9 | 399,99 · 400,00 · 400,01 · 9.000,00 → 400,00 cuando el tope muerde |
+| `$400.00` (art. 3 quater.1) | §9 | tope de la diferencia: previa 399,99 → $399.99 · previa 400,00 → $400.00 · previa 400,01 → $400.00 · previa 9.000,00 → $400.00 |
 | `$0` (suelo de la deducción) | §3, §8, §9 | 50 % × 0,00 = 0,00 · 50 % × 0,01 = 0,005 → 0,01 · diferencia 0,00 y 0,01 · diferencia negativa → 0,00 |
 | `50 %` (art. 3.1) | §3 | 50 % × 1.000,00 = 500,00 · 50 % × 3.000,00 = 1.500,00 · 50 % × 8.000,00 = 4.000,00 |
+
+Los tres puntos de cada umbral en dinero están dentro de este fichero como importe literal del
+`definition` que fija la entrada, no solo como cifra de la prosa:
+
+| Umbral | u − 0,01 | u | u + 0,01 |
+| ---: | :--- | :--- | :--- |
+| `$10,000.00` | `Art3_2_Cap_Under_9_999_99` (`investment_amount = $9,999.99`) | `Art3_2_Cap_At_10_000_00` | `Art3_2_Cap_Over_10_000_01` (`investment_amount = $10,000.01`) |
+| `$33,000.00` | `Art3_4_Income_Individual_General_Under_32_999_99` (`general_tax_base = $32,999.99`) y `Art3_4_Income_Individual_Under_32_999_99` (12.999,99 + 20.000,00) | `Art3_4_Income_Individual_At_33_000_00` | `Art3_4_Income_Individual_Over_33_000_01` |
+| `$52,800.00` | `Art3_4_Income_Joint_General_Under_52_799_99` (`general_tax_base = $52,799.99`) y `Art3_4_Income_Joint_Under_52_799_99` (12.799,99 + 40.000,00) | `Art3_4_Income_Joint_At_52_800_00` | `Art3_4_Income_Joint_General_Over_52_800_01` (`general_tax_base = $52,800.01`) y `Art3_4_Income_Joint_Over_52_800_01` (12.800,01 + 40.000,00) |
+| `$400.00` | `Art3Quater_Cap_Under_399_99` (previa 399,99) | `Art3Quater_Cap_At_400_00` (previa 400,00) | `Art3Quater_Cap_PreCap_Exactly_400_01` (previa 400,01) y `Art3Quater_Cap_Over_400_01` (previa 400,01) |
+| `$0` | — (el punto inferior sería un importe negativo; `check_boundaries.py` prueba `$0` en `$0.00` y `$0.01`) | `Art3_1_Rate_0_00` | `Art3_1_Rate_0_01` |
 
 | Clase de entrada | Evidencia |
 | :--- | :--- |

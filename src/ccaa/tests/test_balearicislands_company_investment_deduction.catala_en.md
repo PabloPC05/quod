@@ -376,3 +376,40 @@ scope Test_W2IB13_Negativo_No_Resta_A_Los_Demas_Sumandos:
   definition result.tax_year equals 2026
   assertion result.company_investment_deduction = $300.00
 ```
+
+## Fronteras completadas en la revisión de la tanda (art. 7.1, párrafos primero y cuarto)
+
+Los dos topes del art. 7.1 estaban probados en `u - 0.01`, en `u` y en importes por encima cuyo
+pendiente no llega al céntimo de más. Faltaba el punto `u + 0.01` de cada tope. El tope es un
+importe legal y no se puede aseverar como resultado, así que los dos casos fijan el pendiente
+previo al tope en 6.000,01 y en 12.000,01 euros y comprueban que la deducción del ejercicio queda
+en el tope.
+
+```catala
+#[test]
+declaration scope Test_W2IB13_Tope_Seis_Mas_Un_Centimo:
+  output result scope BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestmentDeduction
+scope Test_W2IB13_Tope_Seis_Mas_Un_Centimo:
+  # Art. 7.1, párrafo primero: el 30 % de 20.000,10 euros son 6.000,03 y, descontados los 0,02 ya
+  # aplicados en ejercicios anteriores, el pendiente del elemento es 6.000,01 —$6,000.01—, el punto `u + 0.01`
+  # del importe máximo de 6.000 euros por ejercicio—, de modo que el tope lo deja en $6,000.00.
+  definition result.investments equals [
+    BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestment { -- investment_year: 2026 -- invested_amount: $20,000.10 -- university_or_research_center_participated: false -- deduction_applied_in_prior_years: $0.02 }]
+  definition result.tax_year equals 2026
+  assertion result.company_investment_deduction = $6,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB13_Tope_Doce_Mas_Un_Centimo:
+  output result scope BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestmentDeduction
+scope Test_W2IB13_Tope_Doce_Mas_Un_Centimo:
+  # Art. 7.1, párrafo cuarto: el 50 % de 24.000,02 euros son 12.000,01 exactos —$12,000.01—, el punto `u + 0.01`
+  # del importe máximo de 12.000 euros por ejercicio y por contribuyente de las inversiones en
+  # sociedades participadas por centros de investigación o universidades, y el tope lo deja en
+  # $12,000.00.
+  definition result.investments equals [
+    BalearicIslands_company_investment_deduction.BalearicIslandsCompanyInvestment { -- investment_year: 2026 -- invested_amount: $24,000.02 -- university_or_research_center_participated: true -- deduction_applied_in_prior_years: $0.00 }]
+  definition result.tax_year equals 2026
+  assertion result.company_investment_deduction = $12,000.00
+```

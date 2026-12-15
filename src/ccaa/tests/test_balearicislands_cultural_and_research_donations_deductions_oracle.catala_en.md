@@ -187,6 +187,10 @@ es una excepción sino un requisito: casos I21 y I22.
 | `25 %` (art. 5.1 y 5 bis.4) | I02 `$0.01 → $0.00` | I05 `$4.00 → $1.00` | I09 `$2,640.00 → $660.00` | C06 (rama del 25 %) `$1,234.50 → $308.63` |
 | `365 días` (art. 5 bis.2 y 5 ter.2) | C31 `0 días → $0.00` | C28 `364 días → $658.19` | C29 `365 días → $660.00` | C30 `366 días → $660.00` |
 
+El tope del 15 % de la cuota (art. 5.1) se mide además sobre cuotas con céntimos, donde el producto
+tiene fracción de céntimo y el redondeo del tope es lo único que decide el importe: I23
+(`0,15 × 10.000,10 = 1.500,015 → $1,500.02`) e I24 (`0,15 × 12.345,67 = 1.851,8505 → $1,851.85`).
+
 `regional_gross_tax` negativo y donaciones negativas cubren `negative_money`; `contract_days` a `0`,
 negativo y por encima de 365 cubre `zero_divisor` y la acotación de la fracción en `[0, 1]`.
 
@@ -596,6 +600,55 @@ scope Test_Oracle_W2IB08_Investigacion_Con_Certificado:
   definition result.regional_gross_tax equals $100,000.00
   definition result.requirements_met equals true
   assertion result.research_donations_deduction = $2,500.00
+```
+
+### 2.6 El tope del 15 % de la cuota se compone en `decimal` y se convierte una sola vez
+
+Art. 5.1: «hasta el límite del 15% de la cuota íntegra autonómica». La cuota llega como
+`regional_gross_tax` y el 15 % de una cuota con céntimos casi nunca es un importe de dos decimales,
+de modo que ADR 003 §3.d.1 manda arrastrar el producto en `decimal` y redondear una sola vez a
+`money`. Los casos de 2.4 usan una cuota entera (`$10,000.00`), cuyo tope `$1,500.00` no tiene
+fracción; los dos siguientes usan cuotas con céntimos, donde redondear o truncar el tope cambia el
+importe esperado y el caso discrimina.
+
+#### I23. Cuota `$10,000.10`: el tope es `$1,500.02`, no `$1,500.01`
+
+`0,15 × 10.000,10 = 1.500,015`, y medio céntimo va al alza (ADR 003 §3.d.1) → tope `$1,500.02`;
+truncar daría `1.500,01`. Donación `$6,000.08`: `0,25 × 6.000,08 = 1.500,02`, exactamente el tope,
+que se aplica íntegro porque «hasta el límite» es `<=` (ADR 003 §1.2) → `$1,500.02`. Con un tope
+truncado el `min` daría `$1,500.01`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2IB08_Investigacion_Cuota_Fraccionaria_Mitad_Al_Alza:
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsResearchDonationsDeduction
+
+scope Test_Oracle_W2IB08_Investigacion_Cuota_Fraccionaria_Mitad_Al_Alza:
+  # 0,15 × 10.000,10 = 1.500,015 → tope $1,500.02 (truncar daría $1,500.01);
+  # 0,25 × 6.000,08 = 1.500,02 = tope → $1,500.02.
+  definition result.research_donations_amount equals $6,000.08
+  definition result.regional_gross_tax equals $10,000.10
+  definition result.requirements_met equals true
+  assertion result.research_donations_deduction = $1,500.02
+```
+
+#### I24. Cuota `$12,345.67`: el tope `$1,851.85` sí muerde
+
+`0,15 × 12.345,67 = 1.851,8505` → `$1,851.85`. Donación `$8,000.00`: `0,25 × 8.000,00 = 2.000,00`,
+por encima del tope → `$1,851.85`. Sin el tope la salida sería `$2,000.00`, así que el caso
+discrimina las dos lecturas.
+
+```catala
+#[test]
+declaration scope Test_Oracle_W2IB08_Investigacion_Cuota_Fraccionaria_Tope_Muerde:
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsResearchDonationsDeduction
+
+scope Test_Oracle_W2IB08_Investigacion_Cuota_Fraccionaria_Tope_Muerde:
+  # Tope 0,15 × 12.345,67 = 1.851,8505 → $1,851.85; 0,25 × 8.000,00 = 2.000,00 → $1,851.85.
+  definition result.research_donations_amount equals $8,000.00
+  definition result.regional_gross_tax equals $12,345.67
+  definition result.requirements_met equals true
+  assertion result.research_donations_deduction = $1,851.85
 ```
 
 ## 3. Art. 5 bis — `BalearicIslandsCulturalPatronageDeduction`
@@ -1380,10 +1433,12 @@ scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Prorrateo_183_Dias:
 
 **Corrección del Integrador (ADR 007 §12):** el Manual práctico de la AEAT prorratea también el límite máximo de 660 euros en las cesiones y comodatos de menos de un año, así que el importe esperado es el del tope prorrateado, `$329.10`, y no la lectura original de abajo.
 
-`0,15 × 30.000,00 = 4.500,00`; `× 182 ÷ 365 = 2.243,8356164…`, muy por encima de 660,00, así que el
+La lectura anterior, que queda superada por la corrección de arriba y se conserva como rastro del
+cambio: `0,15 × 30.000,00 = 4.500,00`; `× 182 ÷ 365 = 2.243,8356164…`, muy por encima de 660,00, así que el
 tope queda en `$660.00`. Si el módulo prorrateara el tope (`660,00 × 182 ÷ 365 = 329,10`) daría
-`$329.10`: es el escenario que discrimina las dos lecturas, y el texto prorratea «esta deducción»
-sobre las cuantías, no el límite, que es «por ejercicio».
+`$329.10`: es el escenario que discrimina las dos lecturas. Frente a ella, el texto prorratea «esta
+deducción» sobre las cuantías, no el límite, que es «por ejercicio»; la lectura que el fichero
+ejecuta —y la que la AEAT publica— es la del tope prorrateado, `$329.10`.
 
 ```catala
 #[test]
@@ -1988,7 +2043,7 @@ scope Test_Oracle_W2IB08_Mecenazgo_Deportivo_Importe_Negativo:
 
 | Artículo | *Scope* | Casos | Umbrales cruzados |
 | :--- | :--- | :--- | :--- |
-| 5 | `BalearicIslandsResearchDonationsDeduction` | I01-I22 (22) | `25 %`, `15 %` de la cuota, `$660.00` (tope del 15 % de `$4,400.00`), `$1,500.00` |
+| 5 | `BalearicIslandsResearchDonationsDeduction` | I01-I24 (24) | `25 %`, `15 %` de la cuota, `$660.00` (tope del 15 % de `$4,400.00`), `$1,500.00`, `$1,500.02` (I23), `$1,851.85` (I24) |
 | 5 bis | `BalearicIslandsCulturalPatronageDeduction` | C01-C40 (40) | `15 %`, `25 %`, `$660.00`, `$1,200.00`, `$33,000.00`, `$52,800.00`, `365 días` |
 | 5 ter | `BalearicIslandsSportsPatronageDeduction` | D01-D24 (25 escenarios; D18 se prueba en las dos modalidades) | `15 %`, `$660.00`, `$33,000.00`, `$52,800.00`, `365 días` |
 

@@ -284,7 +284,8 @@ declaration scope Test_W2IB10_Oracle_Art6_Individual_33000_01:
   output result scope BalearicIslands_disability_and_ela_deductions.BalearicIslandsDisabilityDeduction
 scope Test_W2IB10_Oracle_Art6_Individual_33000_01:
   # u + 0,01 del umbral individual: 20.000,00 + 13.000,01 = 33.000,01 > 33.000,00. Un céntimo de más
-  # deja al contribuyente fuera del art. 6.3 y la deducción es 0,00 aunque tenga tres miembros.
+  # deja al contribuyente fuera del art. 6.3 y la deducción es 0,00 aunque declare dos miembros con
+  # discapacidad (330,00 euros de cuantía legal), que es la minoración que el límite de renta anula.
   definition result.disabled_family_members equals [
     BalearicIslands_disability_and_ela_deductions.BalearicIslandsDisabledFamilyMember { -- disability_type: PhysicalOrSensory -- disability_level: AtLeast65 };
     BalearicIslands_disability_and_ela_deductions.BalearicIslandsDisabledFamilyMember { -- disability_type: Intellectual -- disability_level: AtLeast65 }]

@@ -21,8 +21,9 @@ Refundido de las disposiciones legales de la Comunidad Autónoma de las Illes Ba
 tributos cedidos por el Estado. Se copia la redacción vigente en 2026 y se omiten las notas `<small>`
 de consolidación, que no forman parte del texto articulado y que el intérprete de Catala 1.3.2 no
 admite fuera de los bloques de código porque empiezan por `>`; `sources/README.md` confirma que el
-fichero está consolidado a 2026-01-01 y el `MANIFEST` fija la norma con eficacia 2026-06-14, sin
-redacción con efectos 1 de enero de 2027 en ninguno de los dos preceptos transcritos.
+fichero está consolidado a 2026-06-14 (Ley 4/2026, de 11 de junio, y Decreto-ley 1/2026), que es la
+misma eficacia que fija el `MANIFEST`, sin redacción con efectos 1 de enero de 2027 en ninguno de los
+dos preceptos transcritos.
 
 Los dos *scope* del módulo son la `catala-metadata` congelada por el Planner
 (`docs/wave2_backlog/illes_balears.json`, ticket `W2-IB-10`, huella
@@ -149,6 +150,12 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
     ascendientes «que den derecho a aplicar el mínimo por descendientes o por ascendientes que regulan
     los artículos 58 y 59» de la LIRPF; ninguna de esas dos calificaciones se puede comprobar con los
     datos del contrato congelado (ADR 003 §4.2), de modo que `ela_expenses` es el gasto ya depurado.
+
+    El perímetro temporal es el del precepto: el art. 6 sexties.1 mide «el cien por cien de los
+    gastos satisfechos durante el ejercicio», así que `ela_expenses` es el gasto del ejercicio que
+    se liquida —ni el de ejercicios anteriores ni el previsto para los siguientes— y el llamador no
+    entrega gasto de otro periodo. `ela_expenses` es un `money` sin fecha: el módulo no reconstruye
+    el devengo del gasto ni lo reparte entre ejercicios.
 
 11. **El tope de 3.500 euros es conjunto para todos los contribuyentes con derecho respecto de un
     mismo sujeto.** El Manual de la AEAT lo precisa y el contrato congelado lo recoge: el llamador

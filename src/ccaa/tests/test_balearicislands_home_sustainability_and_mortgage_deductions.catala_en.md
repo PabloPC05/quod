@@ -583,3 +583,27 @@ scope Test_W2IB03_2_Conjunta_Menos_Un_Centimo:
   # Un céntimo por debajo del límite conjunto: la deducción se aplica entera.
   assertion result.variable_mortgage_interest_deduction = $400.00
 ```
+
+## Fronteras completadas en la revisión de la tanda (art. 3 quater.1, condición 2.ª)
+
+El tope de 400 euros por contribuyente del art. 3 quater.1, condición 2.ª, quedaba probado en
+`u - 0.01` y en `u`, pero no en `u + 0.01`. El punto que falta no se puede aseverar como resultado
+—el tope devuelve el importe legal—, así que el caso fija la diferencia de intereses en 400,01
+euros, que es el `u + 0.01` del tope, y comprueba que la deducción queda en 400,00.
+
+```catala
+#[test]
+declaration scope Test_W2IB03_2_Tope_Cuatrocientos_Mas_Un_Centimo:
+  output result scope BalearicIslands_home_sustainability_and_mortgage_deductions.BalearicIslandsVariableMortgageInterestDeduction
+scope Test_W2IB03_2_Tope_Cuatrocientos_Mas_Un_Centimo:
+  definition result.interest_paid_in_tax_year equals $1,400.01
+  definition result.interest_paid_in_previous_year equals $1,000.00
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.bank_certificate_available equals true
+  # Art. 3 quater.1, condición 2.ª: la diferencia es 1.400,01 − 1.000,00 = 400,01 euros, el punto
+  # `u + 0.01` del tope de 400 euros por contribuyente. Sin tope la deducción sería $400.01 y el
+  # límite la deja en $400.00: el caso discrimina el céntimo que el tope recorta.
+  assertion result.variable_mortgage_interest_deduction = $400.00
+```

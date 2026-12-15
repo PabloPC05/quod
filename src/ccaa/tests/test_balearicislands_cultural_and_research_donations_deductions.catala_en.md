@@ -869,3 +869,136 @@ scope Test_W2IB08_Deportivo_Cuantias_Negativas_Sin_Deduccion:
   definition result.filing_mode equals Individual
   assertion result.sports_patronage_deduction = $0.00
 ```
+
+## Fronteras completadas en la revisión de la tanda (arts. 5 bis.1, 5 bis.3, 5 bis.4 y 5 ter.3)
+
+Faltaban el punto `u + 0.01` de los dos topes del art. 5 bis —los 660 euros de la deducción del
+15 por 100 y los 1.200 euros de los proyectos propios del 25 por 100— y los tres puntos de los
+límites de base imponible en la modalidad que cada uno declara. Los topes se fijan por el importe
+previo al tope, que es el que discrimina el céntimo; los límites de base imponible, por la base.
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Tope_660_Mas_Un_Centimo:
+  # Art. 5 bis.1: el 15 % de 4.400,07 euros son 660,0105, que con el redondeo único serían $660.01
+  # sin tope; el límite de 660 euros por ejercicio lo deja en $660.00.
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Tope_660_Mas_Un_Centimo:
+  definition result.cultural_patronage_amount equals $4,400.07
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $660.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Proyecto_Propio_Tope_1200_Mas_Un_Centimo:
+  # Art. 5 bis.4: el 25 % de 4.800,04 euros son 1.200,01 exactos —$1,200.01—, el punto `u + 0.01` del tope de
+  # 1.200 euros de los proyectos propios; el tope lo deja en $1,200.00. El 15 % de la misma cuantía
+  # son 720,006 y su propio tope de 660,00 euros también muerde: las dos ramas del artículo se
+  # separan y la del proyecto propio no mira la base imponible (art. 5 bis.4).
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Proyecto_Propio_Tope_1200_Mas_Un_Centimo:
+  definition result.cultural_patronage_amount equals $4,800.04
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.own_project_of_the_administration equals true
+  assertion result.cultural_patronage_own_project_deduction = $1,200.00
+  assertion result.cultural_patronage_deduction = $660.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Renta_Individual_Menos_Un_Centimo:
+  # Art. 5 bis.3: 32.999,99 euros, el punto `u - 0.01` del límite individual, no lo exceden.
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Renta_Individual_Menos_Un_Centimo:
+  definition result.cultural_patronage_amount equals $1,000.00
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $32,999.99
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Renta_Individual_Exacta:
+  # Art. 5 bis.3: «no exceda» es `<=` (ADR 003 §1.1) y 33.000,00 euros exactos conservan el derecho.
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Renta_Individual_Exacta:
+  definition result.cultural_patronage_amount equals $1,000.00
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $33,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Renta_Individual_Mas_Un_Centimo:
+  # Art. 5 bis.3: 33.000,01 euros exceden el límite individual y la deducción del 15 % no nace.
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Renta_Individual_Mas_Un_Centimo:
+  definition result.cultural_patronage_amount equals $1,000.00
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $33,000.01
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Renta_Conjunta_Menos_Un_Centimo:
+  # Art. 5 bis.3: 52.799,99 euros, el punto `u - 0.01` del límite de la conjunta.
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Renta_Conjunta_Menos_Un_Centimo:
+  definition result.cultural_patronage_amount equals $1,000.00
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $52,799.99
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Renta_Conjunta_Exacta:
+  # Art. 5 bis.3: 52.800,00 euros exactos en conjunta conservan el derecho («no exceda»).
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Renta_Conjunta_Exacta:
+  definition result.cultural_patronage_amount equals $1,000.00
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $52,800.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2IB08_Cultural_Renta_Conjunta_Mas_Un_Centimo:
+  # Art. 5 bis.3: 52.800,01 euros en conjunta exceden el límite y la deducción del 15 % no nace. El
+  # umbral lo elige la modalidad de tributación y no el importe de la base.
+  output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
+scope Test_W2IB08_Cultural_Renta_Conjunta_Mas_Un_Centimo:
+  definition result.cultural_patronage_amount equals $1,000.00
+  definition result.contract_days equals 365
+  definition result.general_tax_base equals $52,800.01
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  definition result.own_project_of_the_administration equals false
+  assertion result.cultural_patronage_deduction = $0.00
+```

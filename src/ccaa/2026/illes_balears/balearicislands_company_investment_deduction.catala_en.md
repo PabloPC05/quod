@@ -115,7 +115,7 @@ f) Los requisitos que establecen los puntos 2.º, 3.º, 4.º, 6.º y 7.º de la 
 ## Interfaz
 
 La `catala-metadata` congelada por el Planner (`docs/wave2_backlog/illes_balears.json`, ticket
-`W2-IB-13`, huella `71328af346ea6c357f12c5f9e7c575d0fc99729922659f166ec62da0ef0cacc7`), sin
+`W2-IB-13`, huella `7ed6fab806a4f69017a8dde93fc46e5cd7d4095cdda2a110fbaa616a5e54bb5c`), sin
 sub-scopes y sin cambios.
 
 ```catala-metadata

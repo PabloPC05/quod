@@ -14,7 +14,11 @@ con la aritmética escrita al lado de cada caso, y no proceden de ninguna ejecuc
 ## 1. El texto que fija las dos deducciones
 
 Artículos 5 quater y 5 quinquies, copiados literalmente del texto fijado
-(`sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md`, líneas 560 a 591):
+(`sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md`, líneas 560 a 591). Se omiten, como en el
+módulo, las cuatro notas `<small>` de consolidación que el fijado intercala (líneas 578, 580, 588 y
+590): son historial de reformas del editor y no texto articulado. En el epígrafe del art. 5 quinquies
+el espacio ancho U+2003 del fijado se transcribe como espacio normal, que es la forma en que el bloque
+`text` se lee sin desplazar los importes; el articulado no cambia una palabra.
 
 ```text
 ###### Artículo 5 quater. Deducción autonómica por donaciones a determinadas entidades que tengan por objeto el fomento de la lengua catalana.

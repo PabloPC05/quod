@@ -3,11 +3,11 @@
   "role": "auditor",
   "module": "BalearicIslands_home_sustainability_and_mortgage_deductions",
   "thresholds_verified": [
+    "$0",
     "$10,000.00",
     "$33,000.00",
-    "$52,800.00",
-    "$0",
     "$400.00",
+    "$52,800.00",
     "50 %"
   ],
   "edge_classes_verified": [
@@ -68,18 +68,37 @@
       "article": "3 y 3 quater (tests)",
       "summary": "Cada umbral del ticket se prueba en sus tres literales y el suelo `$0` en `$0` y `$0.01`, con atributo `#[test]` exacto en bloque `catala`: 37 casos en el fichero del Coder y 48 en el del Oracle, los 85 ejecutados por `clerk test --backend interpret` con 0 fallos. Los esperados del Oracle son calculables a mano desde el BOE y coinciden con los que deduzco yo (revisados uno a uno), incluidos los negativos de la clase `negative_money`.",
       "adr": "003"
+    },
+    {
+      "article": "3.1 y 3.2",
+      "summary": "El 50 % del importe satisfecho se compone en `decimal` sobre la base acotada en 10.000 euros con `Money.min`, y la conversión a `money` es única al final: el tope es un importe legal y por eso se acota en `money` (ADR 003 §3.b y §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "3 quater.1, condición 2.ª",
+      "summary": "La base es la diferencia entre los intereses de 2026 y los de 2025, arrastrada en `decimal`, con el tope de 400 euros por contribuyente y suelo en `$0`: una diferencia negativa es una minoración que no resta cuota (ADR 003 §3.b y §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "3.4 y 3 quater.4",
+      "summary": "«No podrá superar» y «no supere» son `<=` (: 33.000,00 y 52.800,00 exactos dan derecho), el umbral depende de la modalidad de tributación y no se dobla en la conjunta: es un límite del contribuyente (ADR 003 §1.1).",
+      "adr": "003"
+    },
+    {
+      "article": "3.3 y 3 quater.3",
+      "summary": "La mejora de la calificación energética y el certificado bancario son hechos acreditados del llamador; los tres requisitos del art. 3.4 para el arrendador se modelan como una sola condición y no como excepciones hermanas, que harían saltar `Conflict` (ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "3 quater.1, condición 2.ª (frontera u + 0,01)",
+      "summary": "El punto `u + 0.01` del tope de 400 euros se fija con una diferencia de intereses de 400,01 y se asevera el importe topado, 400,00: el caso discrimina el céntimo que el tope recorta y no es un literal suelto (AGENTS.md §3 y WAVE2C_SAFETY_NET §7).",
+      "adr": null
     }
   ],
   "open_doubts": [
     {
       "article": "3 quater.4",
       "summary": "Falta la segunda exigencia del párrafo: «así como la justificación documental, mediante las facturas o los documentos equivalentes correspondientes, los cuales deben mantenerse a disposición de la administración tributaria» (módulo, línea 68; condición implementada en `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md:209`, que solo exige `bank_certificate_available and income_limit_met`). La interfaz congelada no tiene campo para ella —el único booleano de acreditación documental, línea 121, cubre el certificado bancario del art. 3 quater.3— y el contrato del scope tampoco la declara como precondición del llamador, a diferencia del art. 3.3 y del art. 3 quater.3. No cambia ningún resultado con la interfaz congelada; falta documentarla o, si el Planner la quiere modelada, recongelar el fragmento.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "integración del ticket",
-      "summary": "Red 2B, regla 10: el módulo ya está en `main` (commit 22da2982), pero su fila de `docs/COVERAGE.md:210` sigue en `pendiente` y el ticket no aparece en `docs/WAVE2_BACKLOG.json` (0 ocurrencias), aunque `docs/SYMBOLS_INDEX.md` sí lo lista. Queda la integración manual del Integrador —los tres ficheros— para que el ticket fusionado no se quede atrás; no es un defecto del módulo ni de sus tests.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -122,6 +141,31 @@
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-03 --role auditor --base a7d56a08d9f64bded90e6ba15e50a232745ac6d6",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml (8 ficheros de la tanda: 410/410 en cada backend)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (sin aviso para este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (46 avisos preexistentes, ninguno imputable a este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": null
     }
