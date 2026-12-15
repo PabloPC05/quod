@@ -79,7 +79,14 @@ Decisiones de modelado que la letra del precepto no cierra y que se aplican aqu�
 4. **Porcentaje y prorrateo se arrastran en `decimal` y se convierten a `money` una sola vez (ADR 003
    §3.d.1).** El producto del porcentaje, el prorrateo «por partes iguales» del importe y el del
    tope se hacen en `decimal`; encadenarlos sobre `money` redondearía dos veces y se apartaría del
-   céntimo de la AEAT.
+   céntimo de la AEAT. Las dos magnitudes del `Money.min`, el tope de 300 (o 2.000) euros por la
+   fracción de reparto y el importe prorrateado, comparten la misma fracción `share` y cada una se
+   convierte a `money` una sola vez, de modo que el reparto no añade ningún redondeo previo a la
+   comparación. Las dos formulaciones coinciden al céntimo —`Money.min` y el redondeo son monótonos,
+   así que `min(redondeo(T ÷ n); redondeo(D ÷ n))` es `redondeo(min(T; D) ÷ n)`—, como comprueban los
+   casos de reparto entre tres y siete contribuyentes del test del Coder; se adopta esta porque no
+   deja ningún importe intermedio de reparto en `money` y usa la misma fracción `share` para las dos
+   magnitudes.
 
 5. **El tope es un importe legal en `money` y se aplica con `Money.min`, no con una comparación (ADR
    003 §3.b).** Por debajo del tope la deducción es el porcentaje exacto del gasto —el 30 % de 999,90
@@ -185,20 +192,24 @@ scope LaRiojaSportDeduction:
   # `expense_amounts`, prorrateada «por partes iguales» cuando varios contribuyentes tienen derecho a
   # esta misma deducción, y el tope de 300 euros, prorrateado igual y aplicado después del reparto
   # con `Money.min` (ADR 003 §3.b): por debajo del tope se cobra el porcentaje exacto del gasto y a
-  # partir de él la deducción es el tope. El divisor se acota a 1 porque el contrato garantiza
-  # `>= 1` y un cero fuera de dominio no debe dividir por cero (clase `zero_divisor`, ADR 003 §4.4).
-  # El suelo `$0` cubre una cantidad satisfecha negativa (ADR 003 §4.1).
+  # partir de él la deducción es el tope. Las dos magnitudes que se comparan —el tope prorrateado y
+  # el importe prorrateado— se componen en `decimal` sobre la misma fracción de reparto y se
+  # convierten a `money` una sola vez cada una (ADR 003 §3.d.1 y decisión 4): el tope no se reparte en
+  # `money`, porque el producto sobre `money` redondearía a céntimos antes del `Money.min`. El
+  # divisor se acota a 1 porque el contrato garantiza `>= 1` y un cero fuera de dominio no debe
+  # dividir por cero (clase `zero_divisor`, ADR 003 §4.4). El suelo `$0` cubre una cantidad
+  # satisfecha negativa (ADR 003 §4.1).
   label sport_deduction_art_32_17
   exception no_right_to_sport_deduction_before_2023_01_01
   definition sport_deduction
   under condition accrual_date >= |2023-01-01|
   consequence equals
+    let share equals
+      1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1))) in
     Money.max of $0,
       (Money.min of
-        ($300.00 * (1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1))))),
-        ($1.00 *
-          ((Decimal.sum of expense_amounts)
-           * (1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))))))
+        ($1.00 * (300.00 * share)),
+        ($1.00 * ((Decimal.sum of expense_amounts) * share)))
 ```
 
 ## Artículo 32.18. Deducción destinada a los enfermos de ELA.
@@ -243,14 +254,16 @@ scope LaRiojaElaDeduction:
   # Art. 32.18, párrafos primero y segundo: «El límite máximo de esta deducción será 2.000 euros
   # anuales» y «las cantidades satisfechas y el límite de la misma se prorratearán por partes
   # iguales», con el mismo reparto del art. 32.17. El tope es un importe legal en `money` y se
-  # aplica con `Money.min` después del reparto (ADR 003 §3.b); el divisor se acota a 1 porque el
-  # contrato garantiza `>= 1` (clase `zero_divisor`, ADR 003 §4.4) y la salida se acota en `$0`
-  # (ADR 003 §4.1).
+  # aplica con `Money.min` después del reparto (ADR 003 §3.b), con las dos magnitudes —el tope de
+  # 2.000 euros y la mitad de los gastos— compuestas en `decimal` sobre la misma fracción de reparto
+  # y convertidas a `money` una sola vez cada una (ADR 003 §3.d.1 y decisión 4); el divisor se acota
+  # a 1 porque el contrato garantiza `>= 1` (clase `zero_divisor`, ADR 003 §4.4) y la salida se acota
+  # en `$0` (ADR 003 §4.1).
   definition ela_deduction equals
+    let share equals
+      1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1))) in
     Money.max of $0,
       (Money.min of
-        ($2,000.00 * (1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1))))),
-        ($1.00 *
-          (deduction_before_proration
-           * (1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))))))
+        ($1.00 * (2000.00 * share)),
+        ($1.00 * (deduction_before_proration * share)))
 ```

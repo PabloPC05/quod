@@ -104,7 +104,16 @@ declaration scope LaRiojaChildcareDeduction:
    Manual de Renta 2025 precisa que «en caso de fallecimiento del hijo o del progenitor, la deducción
    no resulta aplicable por el mes en el que haya tenido lugar el fallecimiento», y el mismo criterio
    de último día de mes rige para la edad—. El art. 32.6 recibe además el gasto depurado conforme a
-   la regla del Manual para el hijo que cumple tres años durante el ejercicio.
+   la regla del Manual para el hijo que cumple tres años durante el ejercicio. Consecuencia de esta
+   decisión: **la frontera de los tres años no es ejercitable dentro del módulo** y ningún `#[test]`
+   de este ticket la prueba; los casos `Test_W2LR06_325_Tres_Anos_*` fijan la consecuencia sobre
+   `qualifying_months` (12, 11 y 5 meses) y las fechas de nacimiento que los acompañan son
+   documentales, porque `qualifying_months` llega ya contado. `scripts/check_boundaries.py` da la
+   clase `boundary_dates` por cubierta con cualquier fecha literal del fichero, de modo que su verde
+   no acredita nada sobre esta frontera. Hacerla efectiva exige una entrada de fecha en la
+   `catala-metadata` —fecha de nacimiento del hijo y fecha de devengo, con
+   `Fiscal_types.CompletedAge`—, que es cambio de espec del Planner y no del Coder; el ticket queda
+   `pendiente` por esta razón.
 8. **El art. 32.3 y el art. 32.6 son compatibles** (ADR 006 §13). Recaen sobre los mismos gastos y
    ninguno declara la incompatibilidad, así que cada uno conserva su porcentaje y su tope y el
    llamador entrega las mismas cantidades a los dos *scope*; no hay reparto ni elección entre ellos.

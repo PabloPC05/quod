@@ -35,6 +35,19 @@ Las cuatro clases de entrada del ticket se cubren así:
   la fecha de devengo |2026-12-31|— o el |2023-06-15|, y el que los cumple fuera del ejercicio
   (|2024-01-01|).
 
+**Aviso sobre la frontera de los tres años y la clase `boundary_dates`.** Las tres fechas del punto
+anterior viven en los comentarios de los casos `Test_W2LR06_325_Tres_Anos_*` y
+`Test_W2LR06_326_Tres_Anos_Gasto_Hasta_El_Mes_Anterior`, no en una entrada del *scope*: la
+`catala-metadata` congelada de este ticket no declara ninguna fecha, solo `qualifying_months` y
+`deductible_childcare_expenses`, porque el precepto pide que el último día de cada mes concurran la
+residencia y la edad, y la edad la acredita el llamador. Esos tres casos prueban la **consecuencia**
+del cómputo (12, 11 y 5 meses sobre la cuantía de 100,00 euros mensuales) y no la frontera de edad,
+que no es ejercitable dentro del módulo. `scripts/check_boundaries.py` da la clase `boundary_dates`
+por cubierta con cualquier fecha literal del fichero, así que su verde **no** acredita que la frontera
+de los tres años esté probada. Cerrarla de verdad exige una entrada de fecha en la interfaz (fecha de
+nacimiento del hijo y fecha de devengo, con `Fiscal_types.CompletedAge`), que es cambio de espec del
+Planner y no del Coder: queda documentado como duda abierta del ticket `W2-LR-06`.
+
 ## 1. Artículo 32.3 — el 30 % y el tope de 600 euros por menor
 
 ```catala

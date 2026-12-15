@@ -24,7 +24,10 @@ que cada una lleva sus tres puntos y el caso con las dos a la vez.
   general y con el del 100 %, y también en el punto en que el prorrateo del límite deja de morder.
 - **Prorrateo «por partes iguales».** Las cantidades satisfechas y el límite se reparten entre los
   contribuyentes con derecho, así que con dos el límite de 300,00 queda en 150,00 y con tres en
-  100,00; en el art. 32.18 el tope de 2.000,00 entre tres es 666,67.
+  100,00; en el art. 32.18 el tope de 2.000,00 entre tres es 666,67. Los dos topes se prueban además
+  con siete contribuyentes, que es el divisor que lleva la fracción de céntimo al límite mismo
+  —300,00 / 7 = 42,857… da 42,86 y 2.000,00 / 7 = 285,714… da 285,71—, con el tope decidiendo en un
+  caso y por encima de la cantidad en el otro.
 
 `$0` se prueba en `$0.00` y en `$0.01` en las dos deducciones. Clases de entrada del ticket:
 `negative_money` con cantidades satisfechas y gastos negativos; `zero_divisor` con
@@ -304,6 +307,37 @@ scope Test_W2LR12_Art32_17_Proration_And_Cap_Together:
   definition result.accrual_date equals |2026-06-30|
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.sport_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR12_Art32_17_Proration_Seven_Cap_Rounds:
+  output result scope LaRioja_sport_and_ela_deductions.LaRiojaSportDeduction
+scope Test_W2LR12_Art32_17_Proration_Seven_Cap_Rounds:
+  # Caso discriminante del reparto del tope con un divisor que no da un céntimo exacto: siete
+  # contribuyentes con derecho, tope prorrateado 300,00 / 7 = 42,857142…, que se convierte a `money`
+  # una sola vez y da 42,86. El 100 % de 1.000,00 son 1.000,00 de cantidad y su séptima parte
+  # 142,857142…, así que decide el tope. Un tope que no se prorrateara daría 300,00; el valor solo
+  # baja a 42,85 truncando, y ADR 003 §3.e.1 reserva el truncamiento para el art. 80.2 LIRPF
+  # (ADR 003 §3.d.1 y decisión 4).
+  definition result.expenses equals [LaRioja_sport_and_ela_deductions.LaRiojaSportExpense { -- amounts_paid: $1,000.00 -- beneficiary_over_65: true -- beneficiary_disability_level: None }]
+  definition result.accrual_date equals |2026-06-30|
+  definition result.taxpayers_sharing_deduction equals 7
+  assertion result.sport_deduction = $42.86
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR12_Art32_17_Proration_Seven_Below_Cap:
+  output result scope LaRioja_sport_and_ela_deductions.LaRiojaSportDeduction
+scope Test_W2LR12_Art32_17_Proration_Seven_Below_Cap:
+  # El mismo divisor con el tope por encima de la cantidad: 30 % de 701,00 = 210,30 y su séptima
+  # parte 30,042857…, que se convierte a `money` una sola vez y da 30,04, por debajo de los 42,86
+  # del tope prorrateado.
+  definition result.expenses equals [LaRioja_sport_and_ela_deductions.LaRiojaSportExpense { -- amounts_paid: $701.00 -- beneficiary_over_65: false -- beneficiary_disability_level: None }]
+  definition result.accrual_date equals |2026-06-30|
+  definition result.taxpayers_sharing_deduction equals 7
+  assertion result.sport_deduction = $30.04
 ```
 
 ### Art. 32.17 — clases de entrada del ticket
@@ -615,6 +649,33 @@ scope Test_W2LR12_Art32_18_Proration_Four_Cap:
   definition result.amounts_paid equals $8,000.00
   definition result.taxpayers_sharing_deduction equals 4
   assertion result.ela_deduction = $500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR12_Art32_18_Proration_Seven_Cap_Rounds:
+  output result scope LaRioja_sport_and_ela_deductions.LaRiojaElaDeduction
+scope Test_W2LR12_Art32_18_Proration_Seven_Cap_Rounds:
+  # Caso discriminante del tope con un divisor de céntimo inexacto: siete contribuyentes con
+  # derecho, límite prorrateado 2.000,00 / 7 = 285,714285…, que se convierte a `money` una sola vez y
+  # da 285,71. El 50 % de 4.500,00 es 2.250,00 y su séptima parte 321,428571…, así que decide el
+  # tope. Un tope no prorrateado daría 2.000,00 (ADR 003 §3.d.1 y decisión 4).
+  definition result.amounts_paid equals $4,500.00
+  definition result.taxpayers_sharing_deduction equals 7
+  assertion result.ela_deduction = $285.71
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR12_Art32_18_Proration_Seven_Below_Cap:
+  output result scope LaRioja_sport_and_ela_deductions.LaRiojaElaDeduction
+scope Test_W2LR12_Art32_18_Proration_Seven_Below_Cap:
+  # El mismo divisor con el tope por encima: el 50 % de 1.000,00 es 500,00 y su séptima parte
+  # 71,428571…, que se convierte a `money` una sola vez y da 71,43, por debajo de los 285,71 del
+  # límite prorrateado.
+  definition result.amounts_paid equals $1,000.00
+  definition result.taxpayers_sharing_deduction equals 7
+  assertion result.ela_deduction = $71.43
 ```
 
 ```catala

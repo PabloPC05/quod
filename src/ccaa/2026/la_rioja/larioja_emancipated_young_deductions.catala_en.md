@@ -121,7 +121,9 @@ Solo podrán aplicarse esta deducción los contribuyentes cuya base liquidable g
 7. **Suelo en `$0` en la deducción y en cada paso que pueda cambiar de signo (ADR 003 §4.1, regla
    de las deducciones en cuota).** Unos gastos negativos son un dato fuera de contrato del llamador y
    no pueden producir una deducción negativa, que aumentaría indebidamente la cuota: se acotan en
-   `Decimal.max of 0.0` al componer la deducción antes del prorrateo y otra vez en el resultado. La
+   `Decimal.max of 0.0` al componer la deducción antes del prorrateo, y el resultado no necesita una
+   segunda acotación porque `annual_expenses` ya llega acotado, `applicable_rate` es positiva y la
+   fracción de reparto está en `(0, 1]`, de modo que el producto es no negativo por construcción. La
    fracción de reparto se acota en `[0, 1]` (ADR 003 §3.e.2) y el divisor se blinda con
    `Integer.max of (…, 1)`, porque el número de convivientes con derecho tiene la precondición
    «>= 1» y un cero es un error del llamador, no un supuesto regulado (ADR 003 §4.4).
@@ -206,7 +208,7 @@ declaration scope LaRiojaUtilitiesDeduction:
 ## Contrato de las entradas
 
 ```text
--- annual_expenses: gastos anuales facturados y pagados al suministrador por el contrato de acceso a Internet (art. 32.9, primer párrafo) o por el de suministro eléctrico o de gas (art. 32.10, primer párrafo) de la vivienda habitual, ya atribuidos al declarante. El llamador acredita antes de invocar el scope los requisitos de hecho de las letras a) a c) —vivienda en propiedad o arrendamiento, contrato suscrito con una antelación mínima de 6 meses al devengo y mantenido hasta esa fecha, y contrato a nombre del contribuyente con derecho—, el concepto de vivienda habitual de los arts. 68.1.3.º de la Ley 35/2006 y 54 del Real Decreto 439/2007 en su redacción a 31 de diciembre de 2012, la aplicación única por vivienda y por contribuyente y la no vinculación de los titulares y de la vivienda a una actividad económica (decisión 9). Es money y admite dos decimales; un importe negativo es un dato fuera de dominio que el módulo acota en $0 (ADR 003 §4.1).
+-- annual_expenses: gastos anuales facturados y pagados al suministrador por el contrato de acceso a Internet (art. 32.9, primer párrafo) o por el de suministro eléctrico o de gas (art. 32.10, primer párrafo) de la vivienda habitual, **sin prorratear** entre los convivientes con derecho: el reparto «por partes iguales» del párrafo «En el caso de que convivan en la misma vivienda habitual más de un contribuyente con derecho a la deducción, la misma será prorrateada entre todos ellos» lo hace el propio *scope* con `taxpayers_sharing_deduction`, de modo que el llamador entrega el gasto íntegro de la vivienda y no la parte que él haya atribuido al declarante —si la atribuyera, el *scope* volvería a dividirla y dos convivientes cobrarían la mitad de su mitad (150,00 en dos en vez de 300,00)—. El llamador acredita antes de invocar el scope los requisitos de hecho de las letras a) a c) —vivienda en propiedad o arrendamiento, contrato suscrito con una antelación mínima de 6 meses al devengo y mantenido hasta esa fecha, y contrato a nombre del contribuyente con derecho—, el concepto de vivienda habitual de los arts. 68.1.3.º de la Ley 35/2006 y 54 del Real Decreto 439/2007 en su redacción a 31 de diciembre de 2012, la aplicación única por vivienda y por contribuyente y la no vinculación de los titulares y de la vivienda a una actividad económica (decisión 9). Es money y admite dos decimales; un importe negativo es un dato fuera de dominio que el módulo acota en $0 (ADR 003 §4.1).
 -- taxpayer_birth_date: fecha de nacimiento del contribuyente titular del contrato, la que necesita Fiscal_types.CompletedAge para calcular la edad a la fecha de devengo (art. 61.3.ª LIRPF, ADR 002 y ADR 003 §1.3).
 -- accrual_date: fecha de devengo del impuesto del período impositivo, que entrega TaxPeriod (W1-01) y que en La Rioja es el 31 de diciembre del ejercicio; es la fecha de referencia de la edad del art. 32.9, último párrafo del apartado, y del art. 32.10.
 -- single_parent_family_unit: cierto si el contribuyente constituye una unidad familiar monoparental en el sentido del art. 82.1.2.º LIRPF; dato del llamador. En el art. 32.9 lleva al 40 % y en el art. 32.10 al 25 %.
@@ -261,8 +263,9 @@ scope LaRiojaInternetAccessDeduction:
   # producto y la fracción de reparto se arrastran en `decimal` y la conversión a `money` es única,
   # en el producto final (ADR 003 §3.d.1). La fracción de reparto se acota en `[0, 1]`
   # (ADR 003 §3.e.2) y el divisor se blinda con `Integer.max`, porque el número de convivientes con
-  # derecho tiene la precondición «>= 1» (ADR 003 §4.4). El suelo en `$0` repite la acotación sobre
-  # el resultado (ADR 003 §4.1).
+  # derecho tiene la precondición «>= 1» (ADR 003 §4.4). El suelo en `$0` está en los operandos
+  # (ADR 003 §4.1): `deduction_before_proration` es no negativa y la fracción de reparto está en
+  # `(0, 1]`, así que el producto ya no puede cambiar de signo y no lleva una segunda acotación.
   label internet_access_deduction_art_32_9
   exception no_right_to_internet_access_deduction_art_32_9
   definition internet_access_deduction
@@ -311,8 +314,9 @@ scope LaRiojaUtilitiesDeduction:
   # convivan en la misma vivienda habitual más de un contribuyente con derecho a la deducción, la
   # misma será prorrateada entre todos ellos». Tipo, producto y fracción de reparto en `decimal`,
   # conversión a `money` única en el producto final (ADR 003 §3.d.1), fracción acotada en `[0, 1]`
-  # (ADR 003 §3.e.2), divisor blindado con `Integer.max` (ADR 003 §4.4) y suelo en `$0` sobre el
-  # resultado (ADR 003 §4.1).
+  # (ADR 003 §3.e.2), divisor blindado con `Integer.max` (ADR 003 §4.4) y suelo en `$0` en los
+  # operandos, no en el resultado: `deduction_before_proration` es no negativa y la fracción de
+  # reparto está en `(0, 1]`, así que el producto no puede cambiar de signo (ADR 003 §4.1).
   label utilities_deduction_art_32_10
   exception no_right_to_utilities_deduction_art_32_10
   definition utilities_deduction
