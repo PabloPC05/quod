@@ -487,21 +487,23 @@ ecuación; la primera es la reconciliación que impide que una parte se pierda o
 
 ## 8. Evidencia ejecutada de esta revisión
 
-Sobre la base `8a160d8b` con los cambios documentales de esta rama; los comandos, sus códigos de salida
-reales y el SHA de la cabeza van también en el cuerpo de la PR.
+**Esta sección sustituye a la de la rama de #28**, cuyos códigos de salida (`collect_reports.py --strict`
+en 1 y `check_repo.py` en 1) correspondían a la pila roja que esta coordinación **no** incorpora. Sobre la
+base `f1f4ead0` y con este diff, que es documental y de contrato:
 
 | Comando | Salida | Resultado |
 | :--- | :---: | :--- |
-| `python3 scripts/collect_reports.py --strict` | **1** | 2 errores: la duda `needs_adr` del art. 15.l) y la comprobación de esa misma puerta declarada en `fail` en el cierre del Coder |
-| `python3 scripts/check_repo.py` | **1** | los mismos 2 errores de cierre —la comprobación en `fail` y la duda—; estructura, texto legal, fronteras, contratos e índice de símbolos en orden |
-| `python3 scripts/check_boundaries.py` | 0 | 238/244 fronteras y 301/301 clases; `W4-IS-03` sin avisos |
-| `python3 scripts/check_contracts.py` | 0 | 105 `mismatch`, 709 `pending`, 28 avisos de fragmentos sin fusionar, todos registrados |
-| `python3 scripts/generate_symbol_index.py --check` | 0 | 350 módulos, 926 símbolos; este cambio no añade símbolos porque **no implementa** el contrato |
-| `python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 0 | 31 párrafos, 26 idénticos byte a byte, 0 avisos |
+| `python3 scripts/check_repo.py` | **0** | estructura, texto legal, fronteras, contratos e índice de símbolos en orden; ningún error |
+| `python3 scripts/collect_reports.py --strict` | **0** | 789 informes, 0 errores: al no entrar los cierres de #25/#26, la duda del art. 15.l) sigue en el cierre del Coder de `W4-IS-03`, que esta PR no toca |
+| `python3 scripts/check_contracts.py` | **0** | 105 `mismatch`, 733 `pending` y 28 avisos ya registrados |
+| `python3 scripts/check_boundaries.py` | **0** | 238/244 fronteras y 301/301 clases |
+| `python3 scripts/generate_symbol_index.py --check` | **0** | índice al día; esta PR no añade símbolos porque **no implementa** el contrato |
+| `clerk typecheck` (proyecto entero, con `scripts/clerk_slot.sh`) | **0** | «Typechecking successful!» |
+| `clerk test --backend ocaml lis_2026` | **0** | 623/623 casos en verde |
+| `python3 -m unittest discover -s scripts/tests -p test_contract_states.py` | **0** | 35 pruebas de las puertas de contrato |
 
-`clerk typecheck` y `clerk test` no se ejecutan para este cambio: el diff es documental y no toca ni una
-línea de Catala. Se dice aquí para que no se lea como una puerta pasada; la ejecución del contrato nuevo
-irá con la implementación, cuando la haya.
+`clerk` se ejecuta con `scripts/clerk_slot.sh` y una sola plaza. CI de GitHub sigue bloqueado por
+facturación: las puertas anteriores son ejecuciones locales y no se declaran verdes en remoto.
 
 ## 9. Lo que hay que arbitrar antes de aprobar
 
