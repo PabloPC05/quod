@@ -9,6 +9,12 @@
     "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
     "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html"
   ],
+  "source_pin": [
+    "AEAT_RENTA_2025_C02_ART7_TRABAJO_EXTRANJERO",
+    "AEAT_RENTA_2025_C10_IMPUTACION_INMOBILIARIA",
+    "AEAT_RENTA_2025_C13_CASO_PRACTICO",
+    "AEAT_RENTA_2025_C04_CASO_PRACTICO"
+  ],
   "source_exercise": 2025,
   "source_parameters_checked_against_2026_text": {
     "art_6_2_y_7_p_RIRPF": "El reparto proporcional por días del art. 6.2 RIRPF y el límite de 60.100 euros del art. 7.p) LIRPF no dependen de importes anuales indexados; el texto aplicable es el de `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` (art. 7.p) y su desarrollo reglamentario, ya copiado en `exemptions_and_accrual.catala_en.md`).",

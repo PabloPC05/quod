@@ -61,13 +61,19 @@ def require_target(reason: str) -> None:
 
 
 def case_payload(**overrides) -> dict:
-    """Caso mínimo válido: una casilla del mínimo del contribuyente, ya ejecutable."""
+    """Caso mínimo válido: una casilla del mínimo del contribuyente, ya ejecutable.
+
+    Ancla sus cifras en la norma fijada (`source_norm`), no solo en la URL del Manual: desde
+    `WORK-D` un caso sin `source_pin` ni `source_norm` no tiene huella fijada y el runner lo
+    rechaza.
+    """
     payload = {
         "id": "synthetic_case",
         "tax_year": 2026,
         "source_exercise": 2025,
         "source": _SOURCE,
         "source_url": _SOURCE_URL,
+        "source_norm": "LIRPF_35_2006",
         "source_parameters_checked_against_2026_text": {
             "art_57_1": "5.550 euros: art. 57.1 del texto fijado en sources/ para 2026."
         },
@@ -288,11 +294,19 @@ class CaseValidationTest(unittest.TestCase):
 
     def test_sin_procedencia_verificable(self) -> None:
         payload = case_payload()
-        for key in ("source_url", "source_pdf", "source_norm"):
+        for key in ("source_url", "source_pdf", "source_norm", "source_pin"):
             payload.pop(key, None)
         with self.assertRaises(runner.GoldenError) as caught:
             self.load(payload)
         self.assertIn("procedencia", str(caught.exception))
+
+    def test_sin_huella_fijada(self) -> None:
+        """Una URL no es una huella: sin `source_pin` ni `source_norm` el caso no se ejecuta."""
+        payload = case_payload()
+        payload.pop("source_norm")
+        with self.assertRaises(runner.GoldenError) as caught:
+            self.load(payload)
+        self.assertIn("huella", str(caught.exception))
 
     def test_norma_del_manifest(self) -> None:
         payload = case_payload(source_exercise=2026, source_norm="LIRPF_35_2006")

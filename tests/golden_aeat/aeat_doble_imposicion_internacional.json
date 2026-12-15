@@ -4,6 +4,9 @@
   "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 18 «Cuota líquida, cuota resultante de la autoliquidación, cuota diferencial y resultado de la declaración», apartado «Deducción por doble imposición internacional, por razón de las rentas obtenidas y gravadas en el extranjero», «Ejemplo: Deducción por doble imposición internacional» (don A.B.T.). Ejercicio de la fuente: 2025.",
   "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-doble-imposicion-internacional/ejemplo-deduccion-doble-imposicion-internacional.html",
   "source_section": "«Solución», apartados B.1 a B.5 y «Importe de la deducción por doble imposición internacional (la menor de A o B)». Página actualizada: 17/marzo/2026.",
+  "source_pin": [
+    "AEAT_RENTA_2025_C18_DOBLE_IMPOSICION"
+  ],
   "source_exercise": 2025,
   "source_parameters_checked_against_2026_text": {
     "art_80_texto_vigente": "Arts. 80.1 y 80.2 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`: el art. 80 no figura entre los preceptos con reforma con efectos 1-1-2027 (`sources/README.md`), así que la redacción es la misma que aplica el ejemplo.",

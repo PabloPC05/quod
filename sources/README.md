@@ -13,6 +13,7 @@ retocado rompe la trazabilidad que exige `AGENTS.md` (§1.1).
 | `sources/aux/2026/` | normas auxiliares: Código Civil, mecenazgo, planes y fondos de pensiones, dietas y locomoción, vehículo particular e IPREM |
 | `sources/aux/2012/` | instantánea de la LIRPF a 31-12-2012 (art. 68.1 antes de la Ley 16/2012) |
 | `sources/ccaa/2026/<ccaa>/` | una ley de tributos cedidos por comunidad autónoma de régimen común (15); `cataluna/pre2027/` lleva la instantánea de la Oleada 2B |
+| `sources/golden_aeat/2026/` | documentos oficiales de la AEAT (HTML del Manual práctico de Renta 2025, instrucciones del modelo 650) que respaldan los casos de `tests/golden_aeat/`; sección `golden_sources` del MANIFEST |
 
 ## Fijación
 
@@ -92,6 +93,29 @@ ya no resuelve: devuelve 404.
 y RIRPF se fijaron en commits distintos (el último que tocó cada fichero), y sus instantáneas
 pre2027 se fijan al commit anterior a la reforma con efectos 2027, así que el commit de origen
 vive en el campo `commit` de cada entrada y `pinned_commit` queda en `null`.
+
+## Documentos de la AEAT para los golden (`golden_sources`)
+
+Los casos de `tests/golden_aeat/` transcriben cifras de la AEAT, y una URL no acredita nada: la
+página cambia y el caso sigue diciendo lo mismo. Por eso cada documento usado se guarda byte a byte
+en `sources/golden_aeat/2026/` y se fija en la sección `golden_sources` del `MANIFEST`:
+
+| Campo | Significado |
+| :--- | :--- |
+| `id` | identificador del pin (`AEAT_RENTA_2025_C03_CASO_PRACTICO_TRABAJO`, …) |
+| `source_kind` | `official_web_page` (HTML de la sede) u `official_pdf` |
+| `source_url` | URL exacta descargada |
+| `retrieved_at` | instante de la descarga, en UTC |
+| `http_status` / `content_type` / `bytes` | respuesta y tamaño de lo copiado |
+| `sha256` | huella de los bytes de `local_path`; la recalculan el runner y `scripts/tests/test_golden_sources_pinned.py` |
+| `content_exercise` | ejercicio del documento (2025 en el Manual de Renta 2025) frente al `tax_year` que modela `src/` |
+| `cases` | casos de `tests/golden_aeat/` que ese documento respalda (referencia mutua con su `source_pin`) |
+| `note` | qué contiene y por qué se fijó |
+
+Un caso sin `source_pin` ni `source_norm` no tiene huella fijada: `scripts/run_golden_aeat.py` lo
+rechaza y `scripts/tests/test_golden_sources_pinned.py` hace fallar la suite. Los candidatos que no
+se pudieron fijar, o que no son ejecutables contra el contrato actual, están en `golden_blocked` con
+su motivo y el pin que documenta el bloqueo; no se rellenan con cifras inventadas.
 
 ## Vigencia: las versiones fijadas incluyen redacciones con efectos 2027-01-01
 

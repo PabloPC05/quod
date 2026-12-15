@@ -5,6 +5,10 @@
   "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-3.html",
   "secondary_source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/cuadro-resumen-minimo-personal-familiar.html",
   "source_section": "Ejemplo 3, «Solución»: tabla del mínimo estatal con el mínimo del contribuyente (5.550, + 1.150 por el marido de 67 años, + 1.150 por la mujer de 65 años, total 7.850), el mínimo por descendientes (total 16.400), el mínimo por ascendientes (padre de 95 años, 2.550) y el mínimo por discapacidad (total 27.000), con el «Total mínimo personal y familiar (2)» de 53.800 y las notas (1) y (2). Cuadro-resumen: «5.550 euros anuales, en general. + 1.150 euros anuales, si tiene más de 65 años. + 1.400 euros anuales, si tiene más de 75 años».",
+  "source_pin": [
+    "AEAT_RENTA_2025_C14_EJEMPLO_3",
+    "AEAT_RENTA_2025_C14_CUADRO_RESUMEN_MINIMOS"
+  ],
   "source_exercise": 2025,
   "source_parameters_checked_against_2026_text": {
     "art_57_1_y_57_2": "5.550 euros de mínimo general, incremento de 1.150 con edad superior a 65 años y de 1.400 adicional con edad superior a 75: art. 57.1 y 57.2 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`.",

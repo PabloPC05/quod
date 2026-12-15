@@ -124,6 +124,7 @@ OPTIONAL_KEYS = (
     "source_sections",
     "secondary_source_url",
     "source_norm",
+    "source_pin",
     "source_parameters_checked_against_2026_text",
     "chain",
     "derived_boxes",
@@ -153,6 +154,9 @@ EXECUTION_STATUSES = ("documented",)
 PRIMITIVE_KINDS = ("money", "integer", "decimal", "boolean", "date")
 
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# Huella SHA-256 de un documento fijado (64 hex): la que declara `golden_sources` del MANIFEST.
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 # Módulo ficticio para los ficheros de `clerk test` sin `> Module`: aísla sus *scope* (que nunca se
 # invocan) de los módulos de producción.
@@ -693,7 +697,7 @@ def load_case(path: Path, index: Index) -> Case:
     tax_year = _expect_year(raw, "tax_year", path)
     source_exercise = _expect_year(raw, "source_exercise", path)
     source = _expect_str(raw, "source", path)
-    _check_provenance(raw, path, index, tax_year=tax_year)
+    _check_provenance(raw, path, index, tax_year=tax_year, case_id=case_id)
     _check_years(raw, path, tax_year=tax_year, source_exercise=source_exercise)
     execution = _check_execution(raw, path)
 
@@ -803,19 +807,32 @@ def _expect_year(raw: Mapping[str, Any], key: str, path: Path) -> int:
 
 
 def _check_provenance(
-    raw: Mapping[str, Any], path: Path, index: Index, *, tax_year: int
+    raw: Mapping[str, Any], path: Path, index: Index, *, tax_year: int, case_id: str
 ) -> None:
-    """Todo caso tiene que anclar su procedencia en algo verificable."""
+    """Todo caso tiene que anclar su procedencia en algo verificable y con huella fijada.
+
+    Una URL no es una huella: la página cambia y el caso sigue diciendo lo mismo. Por eso el caso
+    tiene que citar además `source_pin` (un documento de `golden_sources` del MANIFEST) o
+    `source_norm` (una norma fijada de `norms`), y el runner comprueba los bytes contra el SHA-256
+    declarado. Un caso sin ninguno de los dos no se ejecuta: es el mismo criterio que aplica
+    `scripts/tests/test_golden_sources_pinned.py` a todo el directorio.
+    """
     anchors = [
         key
-        for key in ("source_url", "source_pdf", "secondary_source_url", "source_norm")
+        for key in ("source_url", "source_pdf", "secondary_source_url", "source_norm", "source_pin")
         if raw.get(key)
     ]
     if not anchors:
         raise GoldenError(
             f"{_rel(path)}: el caso no declara procedencia verificable; hace falta `source_url`, "
-            "`source_pdf` o `source_norm` (un `id` de `sources/MANIFEST.json`)"
+            "`source_pdf`, `source_norm` o `source_pin` (un `id` de `sources/MANIFEST.json`)"
         )
+    if not raw.get("source_pin") and not raw.get("source_norm"):
+        raise GoldenError(
+            f"{_rel(path)}: el caso no tiene huella fijada; cita `source_pin` (un `id` de "
+            "`golden_sources` del MANIFEST) o `source_norm` (un `id` de `norms`)"
+        )
+    _check_source_pins(raw, path, case_id=case_id)
     for key in ("source_url", "source_pdf", "secondary_source_url"):
         value = raw.get(key)
         if value is None:
@@ -853,6 +870,75 @@ def _load_manifest() -> dict[str, dict[str, Any]]:
         data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         _MANIFEST_CACHE = {entry["id"]: entry for entry in data.get("norms", [])}
     return _MANIFEST_CACHE
+
+
+_GOLDEN_SOURCES_CACHE: dict[str, dict[str, Any]] | None = None
+
+
+def _load_golden_sources() -> dict[str, dict[str, Any]]:
+    """Documentos oficiales de `golden_sources`, indexados por `id`."""
+    global _GOLDEN_SOURCES_CACHE
+    if _GOLDEN_SOURCES_CACHE is None:
+        if not MANIFEST_PATH.is_file():
+            raise GoldenError(f"no existe {_rel(MANIFEST_PATH)}")
+        data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        entries = data.get("golden_sources")
+        if not isinstance(entries, list):
+            raise GoldenError(
+                "sources/MANIFEST.json no declara 'golden_sources': ningún caso puede citar una "
+                "huella que el manifiesto no fija"
+            )
+        _GOLDEN_SOURCES_CACHE = {entry["id"]: entry for entry in entries}
+    return _GOLDEN_SOURCES_CACHE
+
+
+def _check_source_pins(raw: Mapping[str, Any], path: Path, *, case_id: str) -> None:
+    """Cada `source_pin` tiene que existir, ser de este caso y casar byte a byte con su huella."""
+    pins = raw.get("source_pin")
+    if pins is None:
+        return
+    pin_ids = pins if isinstance(pins, list) else [pins]
+    if not pin_ids:
+        raise GoldenError(f"{_rel(path)}: `source_pin` está vacío")
+    sources = _load_golden_sources()
+    for pin_id in pin_ids:
+        if not isinstance(pin_id, str):
+            raise GoldenError(f"{_rel(path)}: `source_pin` tiene que ser texto: {pin_id!r}")
+        entry = sources.get(pin_id)
+        if entry is None:
+            raise GoldenError(
+                f"{_rel(path)}: `source_pin` {pin_id!r} no está en 'golden_sources' de "
+                "sources/MANIFEST.json"
+            )
+        local = entry.get("local_path")
+        if not local:
+            raise GoldenError(f"{pin_id}: el pin no declara 'local_path'")
+        declared = str(entry.get("sha256") or "")
+        if not SHA256_RE.fullmatch(declared):
+            raise GoldenError(f"{pin_id}: 'sha256' tiene que ser un SHA-256 de 64 hex")
+        file_path = REPO_ROOT / local
+        if not file_path.is_file():
+            raise GoldenError(f"{pin_id}: falta el documento fijado {local}")
+        data = file_path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != declared:
+            raise GoldenError(
+                f"{pin_id}: los bytes de {local} no casan con la huella fijada "
+                f"(declarada {declared}, obtenida {digest})"
+            )
+        declared_bytes = entry.get("bytes")
+        if declared_bytes is not None and declared_bytes != len(data):
+            raise GoldenError(
+                f"{pin_id}: {local} tiene {len(data)} bytes y el manifiesto declara {declared_bytes}"
+            )
+        cases = entry.get("cases")
+        if not isinstance(cases, list):
+            raise GoldenError(f"{pin_id}: el pin tiene que declarar en 'cases' qué casos respalda")
+        if case_id not in cases:
+            raise GoldenError(
+                f"{pin_id}: el pin no declara que respalde el caso {case_id!r}; "
+                "la huella y el caso se referencian mutuamente"
+            )
 
 
 def _check_years(raw: Mapping[str, Any], path: Path, *, tax_year: int, source_exercise: int) -> None:

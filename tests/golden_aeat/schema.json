@@ -37,6 +37,7 @@
     "source_url": { "$ref": "#/$defs/urlOrUrls" },
     "secondary_source_url": { "$ref": "#/$defs/urlOrUrls" },
     "source_pdf": { "$ref": "#/$defs/urlOrUrls" },
+    "source_pin": { "$ref": "#/$defs/pinOrPins" },
     "source_section": { "type": "string", "minLength": 1 },
     "source_sections": {
       "type": "array",
@@ -107,6 +108,17 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "pattern": "^https?://" }
+        }
+      ]
+    },
+    "pinOrPins": {
+      "description": "`id` de una entrada de `golden_sources` en sources/MANIFEST.json: el documento oficial cuya huella SHA-256 está fijada y cuyos bytes están en `local_path`. Un caso sin `source_pin` ni `source_norm` no tiene huella fijada y el runner lo rechaza.",
+      "oneOf": [
+        { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[A-Z0-9_]+$" }
         }
       ]
     },

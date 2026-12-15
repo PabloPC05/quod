@@ -583,5 +583,383 @@
       "source_effective_date": "2025-04-03"
     }
   ],
-  "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
+  "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'.",
+  "golden_sources": [
+    {
+      "id": "AEAT_RENTA_2025_C03_CASO_PRACTICO_TRABAJO",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/caso-practico.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c03-caso-practico-trabajo.html",
+      "bytes": 17753,
+      "sha256": "187f1adc5a4668b69816f31ec50f5bb3a79d47ce66bee746722288028c8d5c78",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c03_caso_practico_rendimientos_trabajo"
+      ],
+      "note": "Caso práctico del capítulo 3 (don L.M.H.). Contiene 10.100, 10.200, 64.800 y 17.240, las cifras que transcribe el caso."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_EJEMPLO_CUOTAS_INTEGRAS",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-ejemplo-cuotas-integras.html",
+      "bytes": 10692,
+      "sha256": "95e92398d92486689cd31d6509f186daac923169a5d21e57ef252725ccb1b200",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_cuota_integra_estatal"
+      ],
+      "note": "Ejemplo práctico de cuotas íntegras estatal y autonómica del capítulo 15."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C18_DOBLE_IMPOSICION",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-doble-imposicion-internacional/ejemplo-deduccion-doble-imposicion-internacional.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c18-ejemplo-doble-imposicion-internacional.html",
+      "bytes": 15965,
+      "sha256": "81d09ee92dec58f50972460a49e45e469e0ad25852070bca71a3237578b24770",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c18_doble_imposicion_internacional"
+      ],
+      "note": "Ejemplo de deducción por doble imposición internacional del capítulo 18."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_CAPITULO",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-capitulo.html",
+      "bytes": 10321,
+      "sha256": "297b942ec43b789ff8436260cee8a468f05e8e10f6511884a4301b5f5a3eb360",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Índice del capítulo 15: es la página que citan como `source_url` los dos casos autonómicos; no lleva cifras, solo el mapa de apartados que se fijan en los demás pines."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C14_EJEMPLO_3",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-3.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c14-ejemplo-3.html",
+      "bytes": 16372,
+      "sha256": "5548f64be0055971e955a9413ddac9b7005d53254c30013a912bd534d76f2b0f",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c14_minimo_personal_familiar_65_75"
+      ],
+      "note": "Ejemplo 3 del capítulo 14 (matrimonio con nieto y ascendiente): contiene 5.550, 1.150 y 1.400 del mínimo."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C14_CUADRO_RESUMEN_MINIMOS",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/cuadro-resumen-minimo-personal-familiar.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c14-cuadro-resumen-minimos.html",
+      "bytes": 11153,
+      "sha256": "41d1d7d3d2882f99bf466cb692f12697c0d0154ca73d526c311d0792d986c73d",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c14_minimo_personal_familiar_65_75",
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Cuadro-resumen del mínimo personal y familiar: es el `secondary_source_url` del caso del mínimo."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C02_ART7_TRABAJO_EXTRANJERO",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c02-irpf-cuestiones-generales/sujecion-irpf-aspectos-materiales/delimitacion-negativa-hecho-imponible-rentas-sujetas/rentas-exentas-articulo-7-ley-irpf/rendimientos-trabajo-percibidos-trabajos-efectivamente-realizados.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c02-art7-trabajo-extranjero.html",
+      "bytes": 22476,
+      "sha256": "51f16deac98cd1adf9a4004dd85a77150315456c91f1407f030e22260b6a4056",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_redondeo_operaciones_manual_2025"
+      ],
+      "note": "Apartado 17 del art. 7 (trabajos en el extranjero): una de las cuatro páginas que cita el caso de redondeo."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C10_IMPUTACION_INMOBILIARIA",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c10-regimenes-especiales-imputacion-atribucion-rentas/regimen-imputacion-rentas-inmobiliarias/ejemplo-imputacion-rentas-inmobiliarias.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c10-ejemplo-imputacion-inmobiliaria.html",
+      "bytes": 11762,
+      "sha256": "c021108338e40d519e1e55d089d4f5c407e79ca352447693d3fdf47c3b8f0277",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_redondeo_operaciones_manual_2025"
+      ],
+      "note": "Ejemplo de imputación de rentas inmobiliarias (don J.V.C.)."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C13_CASO_PRACTICO",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c13-caso-practico.html",
+      "bytes": 17455,
+      "sha256": "682d88aefaabb1e6bf10f1f6940f650235085f96be9476551017f011fcefdd63",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_redondeo_operaciones_manual_2025"
+      ],
+      "note": "Caso práctico del capítulo 13 (planes de pensiones y patrimonio protegido)."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C04_CASO_PRACTICO",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c04-caso-practico.html",
+      "bytes": 31367,
+      "sha256": "18d9fe1111e7b72c13280ea08cafa746838f31cbb889ebc61c3a9205e7656f96",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_redondeo_operaciones_manual_2025"
+      ],
+      "note": "Caso práctico del capítulo 4 (rendimientos del capital inmobiliario)."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_ESCALA_ESTATAL",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-estatal.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-escala-estatal.html",
+      "bytes": 10592,
+      "sha256": "48c30be6e7e0f9d660820783c19b4c688bff2efd9a59db762e22d022c301094b",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_cuota_integra_estatal",
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Escala del art. 63.1 (12.450 / 20.200 / 35.200 ...), común a todos los residentes."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_ESCALA_GALICIA",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-galicia.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-escala-galicia.html",
+      "bytes": 9950,
+      "sha256": "c24ce615e7af4acb25be8c3dafbfde71db07510b423bb9fb869032ce206f5447",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica"
+      ],
+      "note": "Escala gallega del art. 4 del Decreto Legislativo 1/2011 (0,00 / 12.985,35 / 21.068,60 / 35.200,00 / 60.000,00)."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_ESCALA_MADRID",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-madrid.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-escala-madrid.html",
+      "bytes": 9891,
+      "sha256": "ebd69e87e45dcc8896acc7dd910b85ba1aaa1e6574b8c007eee5b0cd8060e605",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Escala madrileña del art. 1 del Decreto Legislativo 1/2010 (0 / 13.362,22 / 19.004,63 / 35.425,68 / 57.320,40)."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C14_MINIMO_AUTONOMICO_GALICIA",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-autonoma-galicia-importes-minimo-familiar.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c14-minimo-autonomico-galicia.html",
+      "bytes": 11185,
+      "sha256": "6e60472bf62e15bf74b03cc78f8ebc98cf946277a856756d8af24dae7405ad20",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica"
+      ],
+      "note": "Mínimo del contribuyente gallego del art. 4 bis: 5.789 euros anuales con carácter general, 1.199 y 1.460 por edad."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C14_MINIMO_AUTONOMICO_MADRID",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-madrid-importes-minimo-personal-familiar.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c14-minimo-autonomico-madrid.html",
+      "bytes": 11021,
+      "sha256": "684a646b5bd103aee83f30c15d3a85c78be429e0eef4b43c152976df4941d06d",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Mínimo del contribuyente madrileño de los arts. 2 y 2 bis: 5.956,65 euros, más 1.234,26 y 1.502,58 por edad."
+    },
+    {
+      "id": "AEAT_SOCIEDADES_2025_C06_SUPUESTOS_CUOTA_LIQUIDA_MINIMA",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-06-liquidacion-is-determinacion-tributaria/cuota-liquida-minima-casilla-00619/supuestos-practicos.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/sociedades-2025-c06-supuestos-cuota-liquida-minima.html",
+      "bytes": 52333,
+      "sha256": "ebd004e5f435241d2d44543a1ac8574d5dd156bbf309c814aa5faa6bd476dea8",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [],
+      "note": "Supuestos prácticos del capítulo 6 del Manual de Sociedades 2025 (cuota líquida mínima del art. 30 bis, casilla 00619). Fijado como candidato de IS; el primer ejemplo publica la liquidación completa con deducciones que el modelo todavía no tiene (ver `golden_blocked`)."
+    },
+    {
+      "id": "AEAT_ISD_650_INSTRUCCIONES",
+      "source_kind": "official_pdf",
+      "source_url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Procedimiento_ayuda/G702/Instrucciones-modelo-650.pdf",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "local_path": "sources/golden_aeat/2026/isd-instrucciones-modelo-650.pdf",
+      "bytes": 243642,
+      "sha256": "04d8a6896c5f921cfd56bcd2fcf5b0632389faebbfce7333c51bc1897e92a951",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [],
+      "note": "Instrucciones oficiales del modelo 650 (PDF). Es el único documento de la AEAT con la tarifa del art. 21.2 aplicable al modelo; no publica ningún ejemplo numérico de liquidación (ver `golden_blocked`)."
+    },
+    {
+      "id": "AEAT_RENTA_WEB_OPEN",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/renta-ayuda-tecnica/renta-web-open.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-web-open.html",
+      "bytes": 14377,
+      "sha256": "217d2df819eb339bdd6b48c1e54eea31823eeee352139e3171d38a189335d34c",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [],
+      "note": "Página de Renta WEB Open. Es un simulador que no valida NIF ni permite presentar: no publica casos con cifras fijas, así que no puede fijarse como fuente de un caso golden (ver `golden_blocked`)."
+    },
+    {
+      "id": "AEAT_MANUALES_PRACTICOS_INDICE",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/manuales-practicos-indice.html",
+      "bytes": 37326,
+      "sha256": "57dc395ac707440cfef12589310caa9f3556520cb6bb23a272e86812ab7c6313",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [],
+      "note": "Índice de manuales prácticos de la AEAT: figuran Renta, Patrimonio, IVA, Sociedades, No Residentes y folletos, y ningún manual práctico de Sucesiones y Donaciones (ver `golden_blocked`)."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_ESCALA_AHORRO_ESTATAL",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-ahorro/gravamen-estatal.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-escala-ahorro-estatal.html",
+      "bytes": 9768,
+      "sha256": "3c79fec38631533ef4654ac05da4e3253953af91c37c0c3e4cd969c869e45d14",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Escala del ahorro del art. 66.1 (0 / 6.000 al 9,50 %, 570 en 6.000,00, 44.000, 50.000,00, 150.000, 200.000,00, 100.000, 300.000,00): es la que produce las cuotas de la base del ahorro que declaran los dos casos autonómicos."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_ESCALA_AHORRO_AUTONOMICA",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-ahorro/gravamen-autonomico.html",
+      "retrieved_at": "2026-12-16T00:12:00Z",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-escala-ahorro-autonomica.html",
+      "bytes": 9911,
+      "sha256": "5ef334095821fcba1fb88c25971b49572ed6b7f6eb4e6cd70deb6869cec13fca",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "Escala del ahorro del art. 76 (misma tabla que la estatal): segunda de las dos mitades que el caso suma."
+    }
+  ],
+  "golden_blocked": [
+    {
+      "id": "aeat_2026_is_c06_ejemplo_1_liquidacion",
+      "tax": "IS",
+      "documentation": "AEAT_SOCIEDADES_2025_C06_SUPUESTOS_CUOTA_LIQUIDA_MINIMA",
+      "reason": "El ejemplo 1 del capítulo 6 del Manual de Sociedades 2025 publica una liquidación completa (base 2.000.000, cuota íntegra 500.000, deducción por doble imposición 150.000, deducción de I+D+i 80.000 y cuota líquida mínima del art. 30 bis). El modelo solo publica la cuota íntegra dentro de `Lis_gross_tax.LisGrossTax.outcome`; no hay ningún scope de deducciones (arts. 31 a 39), ni de la cuota líquida mínima del art. 30 bis, ni del resultado de la liquidación, y por tanto no hay casilla ejecutable para la cifra que el ejemplo publica como final. Queda bloqueado hasta que exista el módulo del art. 30 bis: no se transcribe un caso a una casilla que el contrato no declara."
+    },
+    {
+      "id": "aeat_2026_isd_tarifa_estatal_art_21_2",
+      "tax": "ISD",
+      "documentation": "AEAT_ISD_650_INSTRUCCIONES",
+      "reason": "La AEAT no publica manual práctico de Sucesiones y Donaciones (ver `AEAT_MANUALES_PRACTICOS_INDICE`) y las instrucciones del modelo 650 solo transcriben la tarifa del art. 21.2, sin ningún ejemplo numérico con base liquidable y cuota. Un caso construido únicamente con esa tabla sería el mismo texto que ya está fijado como `ISD_29_1987` en `sources/`, no una segunda fuente independiente: queda bloqueado hasta que aparezca un ejemplo oficial con cifras (no se inventan)."
+    },
+    {
+      "id": "aeat_2026_renta_web_open_simulacion",
+      "tax": "IRPF",
+      "documentation": "AEAT_RENTA_WEB_OPEN",
+      "reason": "Renta WEB Open es un simulador: la AEAT no publica en esa herramienta ningún caso con entradas y resultado fijados, y el resultado depende de lo que introduzca el usuario. No hay cifra publicada que transcribir ni huella que fijar, así que no puede ser fuente de un golden; queda bloqueado y no se sustituye por una simulación propia."
+    }
+  ]
 }

@@ -4,6 +4,10 @@
   "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 15 «Cálculo del impuesto: determinación de las cuotas íntegras», apartado «Ejemplo práctico: cálculo de las cuotas íntegras estatal y autonómica» (don A.B.C., residente en Aragón). Ejercicio de la fuente: 2025.",
   "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
   "source_section": "«Solución», apartados 1 a 5 (aplicación de la escala a la base liquidable general, aplicación a la parte correspondiente al mínimo, cuota íntegra general estatal, gravamen de la base del ahorro y determinación de las cuotas íntegras). Página actualizada: 17/marzo/2026.",
+  "source_pin": [
+    "AEAT_RENTA_2025_C15_EJEMPLO_CUOTAS_INTEGRAS",
+    "AEAT_RENTA_2025_C15_ESCALA_ESTATAL"
+  ],
   "source_exercise": 2025,
   "execution": {
     "status": "documented",

@@ -4,6 +4,9 @@
   "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 3 «Rendimientos del trabajo», apartado «Caso práctico» (don L.M.H., discapacidad del 33 por 100, despido improcedente de 12-03-2025). Ejercicio de la fuente: 2025.",
   "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/caso-practico.html",
   "source_section": "«Caso práctico», Solución, apartados 1 a 3 y notas (1), (2) y (3). Página actualizada: 17/marzo/2026.",
+  "source_pin": [
+    "AEAT_RENTA_2025_C03_CASO_PRACTICO_TRABAJO"
+  ],
   "source_exercise": 2025,
   "source_parameters_checked_against_2026_text": {
     "art_18_2_porcentaje_y_limite": "30 por 100 y 300.000 euros: `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` art. 18.2 (sin reforma con efectos 2027, `sources/README.md`).",
