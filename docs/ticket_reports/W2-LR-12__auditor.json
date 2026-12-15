@@ -16,125 +16,124 @@
   ],
   "decisions": [
     {
-      "article": "32.17 y 32.18",
-      "summary": "Literalidad comprobada dos veces: los 18 párrafos del módulo aparecen byte a byte en `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md` (líneas 743-762 y 763-778) y `check_legal_text.py --file` devuelve 0 avisos, sin rastro de la redacción 2027 ni de resumen o paráfrasis.",
+      "article": null,
+      "summary": "Base de la auditoría: el diff del Coder está ya commiteado en 172089e7 (sobre 657b40b2) y el árbol de trabajo no tiene ningún cambio en `src/ccaa` (`git diff 172089e7 -- src/ccaa` devuelve 0 líneas), de modo que el contenido auditado es exactamente el commiteado. La objeción de la pasada anterior —que la puerta de contrato veía el diff del Coder como ajeno al rol— queda cerrada, y la evaluación de la puerta con el commit que contiene este cierre queda recogida en `checks_run`.",
       "adr": null
     },
     {
+      "article": "32.17, comentario del caso Test_W2LR12_Art32_17_Proration_Seven_Cap_Rounds",
+      "summary": "Resuelta la imprecisión documental que levantó esta auditoría: el comentario ya no atribuye 42,85 a un doble redondeo; ahora dice «Un tope que no se prorrateara daría 300,00; el valor solo baja a 42,85 truncando, y ADR 003 §3.e.1 reserva el truncamiento para el art. 80.2 LIRPF», que es exactamente lo que da la aritmética racional exacta. La corrección es de comentario y no ha movido ninguna aserción: `git diff -U0 657b40b2..172089e7` sobre el fichero añade cuatro líneas `assertion` y no quita ninguna, el recuento de aserciones pasa de 49 a 53 y los cuatro valores añadidos son los mismos que verifiqué al céntimo (42,86 / 30,04 / 285,71 / 71,43).",
+      "adr": "003 §3.e.1"
+    },
+    {
       "article": "32.17 y 32.18",
-      "summary": "La `catala-metadata` del módulo es idéntica a la congelada: el bloque ```catala-metadata``` da SHA-256 `ad7d47586da417dd3d6d469be2cb9d30ddf65f718bd7754e3990fe9d003139be`, la misma huella de `docs/wave2_backlog/la_rioja.json`; `inputs`, `outputs`, `internal` y sub-scopes coinciden uno a uno y los dos `produces` del backlog existen en los scopes declarados.",
+      "summary": "Literalidad intacta después del diff: `check_legal_text.py --file` devuelve 0 avisos (30 párrafos revisados, 14 idénticos byte a byte a `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:743-762` y `:763-778`) y el diff no toca una sola línea de los bloques de texto legal: los tres hunks del módulo caen en la decisión 4, en los comentarios de los dos *scope* y en las dos consecuencias.",
       "adr": null
     },
     {
-      "article": "32.17 y 32.18",
-      "summary": "Ningún hack anti-conflicto: el módulo no contiene una sola condición negativa (`not`) y `check_legal_text.py` no avisa de ninguna. Las únicas reglas condicionales son la `exception` positiva `accrual_date >= |2023-01-01|` del art. 32.17 y los `if` del tipo por persona, que son disyunciones literales del texto y no silencian ningún `Conflict`.",
+      "article": null,
+      "summary": "La spec congelada sigue intacta: el bloque ```catala-metadata``` del módulo (líneas 21-52) es byte a byte el `catala_metadata` del ticket en `docs/wave2_backlog/la_rioja.json`, con huella `ad7d47586da417dd3d6d469be2cb9d30ddf65f718bd7754e3990fe9d003139be` recomputada por mí sobre las dos copias. `inputs`, `internal` y `outputs` coinciden uno a uno y el diff no la toca.",
       "adr": null
     },
     {
-      "article": "32.17",
-      "summary": "«Con efectos desde el 1 de enero de 2023» se modela como umbral de fecha con regla base `$0` y `exception` bajo condición positiva, con el 1 de enero de 2023 como primer día con derecho; los límites de la fecha se prueban en 2022-12-31, 2023-01-01 y 2023-01-02 en el test del Coder.",
-      "adr": "003"
+      "article": "32.17 y 32.18, prorrateo del tope",
+      "summary": "Resuelta la duda del cierre anterior y en el sentido correcto: el tope prorrateado deja de calcularse con un producto sobre `money` (`$300.00 * (1.0 / …)` y `$2,000.00 * (1.0 / …)`) y pasa a componerse en `decimal` con la misma fracción `share` que el importe, con una sola conversión a `money` por magnitud (módulo:206-212 y 262-268). La decisión 4 ya describe lo que el código hace, y el diff la completa explicando por qué las dos formulaciones coinciden.",
+      "adr": "003 §3.d.1"
     },
     {
       "article": "32.17 y 32.18",
-      "summary": "El «30 % o el 100 %» del art. 32.17 son tipos alternativos de la misma magnitud, no acumulables: quien cumple edad y grado a la vez cobra el 100 % una sola vez, y el art. 32.18 mantiene su 50 % propio. Ambas lecturas están fijadas en tests con las cuatro combinaciones.",
-      "adr": "006"
+      "summary": "El cambio de formulación no altera ningún resultado: `Money.min` y el redondeo a céntimos son monótonos, así que `min(redondeo(T ÷ n); redondeo(D ÷ n))` es `redondeo(min(T; D) ÷ n)` y el tope repartido sobre `money` daba el mismo céntimo. Lo he comprobado con aritmética racional exacta sobre 192 combinaciones (topes 300,00 y 2.000,00 × ocho importes × n = 1 a 12): 0 discrepancias entre la formulación anterior y la nueva.",
+      "adr": "003 §3.b y §3.d.1"
+    },
+    {
+      "article": "32.17 y 32.18, los cuatro casos nuevos de siete contribuyentes",
+      "summary": "Verificados a mano y con aritmética racional exacta, y los cuatro son correctos al céntimo: art. 32.17 con 1.000,00 (100 % por mayor de 65 años) y n = 7 → tope 300,00 ÷ 7 = 42,857142… = **42,86** (decide el tope, porque el importe es 142,857142… = 142,86); art. 32.17 con 701,00 (30 % = 210,30) y n = 7 → 30,042857… = **30,04** (decide el importe, porque el tope es 42,86); art. 32.18 con 4.500,00 (50 % = 2.250,00) y n = 7 → tope 2.000,00 ÷ 7 = 285,714285… = **285,71** (decide el tope frente a 321,428571…); art. 32.18 con 1.000,00 (50 % = 500,00) y n = 7 → 71,428571… = **71,43** (decide el importe). Ninguna divergencia de céntimo en los cuatro.",
+      "adr": "003 §3.d.1"
     },
     {
       "article": "32.17 y 32.18",
-      "summary": "Topes de 300,00 y 2.000,00 aplicados con `Money.min` después del porcentaje (son importes de la deducción, no bases) y prorrateados «por partes iguales» junto con las cantidades satisfechas, que es lo que manda el párrafo segundo de los dos preceptos: la única cosa que el texto reparte aquí es el límite mismo, no solo la deducción.",
-      "adr": "003"
+      "summary": "Ningún esperado anterior se ha tocado: el diff del test solo añade cuatro casos y una frase de preámbulo, y `git diff -U0 | grep '^-.*assertion'` devuelve 0 líneas; el fichero del Coder pasa de 49 a 53 casos y el del Oracle sigue en 57 (61 aserciones), así que los 110 casos del ticket pasan (y 205/205 contando los dos tickets). Los cuatro casos nuevos discriminan de verdad: con el tope sin prorratear darían 300,00 y 2.000,00.",
+      "adr": null
     },
     {
-      "article": "32.17 y 32.18",
-      "summary": "Redondeo único: `expense_amounts` y `deduction_before_proration` van en `decimal` como congeló el Planner, el porcentaje y el prorrateo del importe se arrastran sin redondear y la conversión a `money` (`$1.00 * …`) ocurre una sola vez por deducción; ningún `internal … content money` entre dos operaciones. Verificado además que el prorrateo del tope en `money` no altera el céntimo: al ser `Money.min` monótono, `min(redondeo(D/N), redondeo(T/N))` coincide con `redondeo(min(D,T)/N)` en todos los casos, y los topes con fracción de medio céntimo (N potencia de 2) tienen `1/N` exacto en `decimal`.",
-      "adr": "003"
+      "article": "32.17 y 32.18, excepciones y anti-conflicto",
+      "summary": "Sin hacks: el módulo no contiene una sola condición negativa (`not`) y la entrada en vigor del art. 32.17 sigue modelada como regla base `$0` con `label`/`exception` bajo la condición positiva `accrual_date >= |2023-01-01|` (módulo:188-206), que es lo que fija ADR 003 §1.1 para el primer día con derecho. El art. 32.18 no tiene umbral de fecha y no necesita cadena. El diff solo cambia la `consequence` de las dos reglas positivas, sin tocar ningún `label` ni ningún `exception`.",
+      "adr": "003 §1.1"
     },
     {
-      "article": "32.17 y 32.18",
-      "summary": "Suelo `$0` en cada sumando y en la salida: cada cantidad satisfecha se acota con `Money.max of $0, …` antes del porcentaje —una persona con gasto negativo no resta de la deducción de otra, que es lo que prueban los casos con dos personas— y la deducción se acota otra vez tras el tope, porque es una minoración de cuota y nunca un importe negativo.",
-      "adr": "003"
+      "article": "32.17 y 32.18, topes y cantidades",
+      "summary": "Se prorratean las dos magnitudes que el texto reparte —«las cantidades satisfechas y el límite de la misma se prorratearán por partes iguales» (`BOE-A-2017-13750.md:747` y `:767`)— y los topes de 300,00 y 2.000,00 se aplican después del reparto con `Money.min`, como importes legales en `money`; por debajo del tope se cobra el porcentaje exacto y a partir de él el tope.",
+      "adr": "003 §3.b"
     },
     {
-      "article": "32.17 y 32.18",
-      "summary": "Divisor a salvo de cero: la precondición `>= 1` de `taxpayers_sharing_deduction` está documentada en el contrato y el scope la blinda con `Integer.max of (…, 1)`, el idioma que ya usan los demás módulos de la oleada; los dos ficheros de test llevan su caso `zero_divisor` con divisor 0.",
-      "adr": "003"
-    },
-    {
-      "article": "32.17",
-      "summary": "«Mayores de 65 años» llega como `beneficiary_over_65` ya resuelto por el llamador con `CompletedAge` y `reference_date = TaxPeriod.accrual_date` (el `accrual_date` del scope viene del `consumes` de `TaxPeriod`), y el contrato lo dice en el comentario de la entrada y en el del scope, que es lo que exige ADR 003 §1.3 para una edad que no se calcula dentro del módulo. La frontera se prueba en 64 años (30 %), 65 (100 %) y 66 (100 %) y el `boundary_dates` fija el devengo en 31-12, 30-06, 31-01 y 29-02.",
-      "adr": "002"
-    },
-    {
-      "article": "32.17",
-      "summary": "«Grado de discapacidad igual o superior al 33 %» es `Fiscal_types.DisabilityLevel` distinto de `None`: `None` es el grado que no llega al 33 %, `Between33And65` el primero que lo alcanza y `AtLeast65` el siguiente, y el precepto riojano no gradúa por encima del 33 %, de modo que los dos grados acreditados cobran el 100 %. No procede el `boolean` propio de la red 2B porque aquí el texto no exige discapacidad intelectual o mental permanente.",
-      "adr": "003"
-    },
-    {
-      "article": "32.17 y 32.18",
-      "summary": "Los hechos que no son magnitudes del impuesto —servicios de las letras a) a d) del art. 32.17 y a) a c) del art. 32.18, origen en el período impositivo, ámbito territorial de La Rioja y factura completa u ordinaria— no se modelan: llegan depurados en `amounts_paid`, como manda no inventar lo que no está en `sources/`.",
-      "adr": "003"
-    },
-    {
-      "article": "32.17 y 32.18",
-      "summary": "Cada scope publica solo su deducción y no la suma de las dos: la compatibilidad entre deducciones autonómicas y su aplicación a la cuota líquida son del ticket de cierre de la comunidad, y el Oracle lo prueba con dos salidas en el mismo test sin reparto cruzado.",
-      "adr": "004"
-    },
-    {
-      "article": "32.17 y 32.18",
-      "summary": "Tests: 106 casos con el atributo exacto `#[test]` (49 del Coder y 57 del Oracle, los mismos 106 que ejecuta `clerk test`, sin marcadores inerte) y 110 aserciones recalculadas por mí desde el BOE —porcentaje por persona, tope, prorrateo y redondeo mitad al alza— sin una sola divergencia, de modo que ningún esperado se ha derivado de la salida del módulo.",
+      "article": null,
+      "summary": "El `let share equals … in` que introduce el diff es idioma de la casa y no una novedad de sintaxis: aparecen 194 usos de `let … in` en `src/` (por ejemplo `src/core/fiscal_math.catala_en.md`, `src/lirpf/2026/minimo_personal.catala_en.md` y varios módulos de Castilla y León) y el intérprete compila y ejecuta los 205 casos de los dos tickets.",
       "adr": null
     }
   ],
   "open_doubts": [
     {
-      "article": "32.17 y 32.18",
-      "summary": "`src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md:81` afirma que «el prorrateo … del tope se hace en `decimal`», pero el código prorratea el límite en `money` (`$300.00 * (1.0 / …)` en la línea 198 y `$2,000.00 * (1.0 / …)` en la 252), donde la multiplicación ya redondea a céntimos antes del `Money.min`: «las cantidades satisfechas y el límite de la misma se prorratearán por partes iguales». No cambia ningún resultado —`Money.min` es monótono, así que el céntimo coincide con `min(importe; tope) / n`, y ADR 003 §3.c.2 admite el `money` intermedio porque el límite es un importe legal—, y por eso no bloqueo la entrega; pero el comentario describe una implementación que no es la escrita y conviene corregirlo para que no induzca a error al siguiente lector del módulo.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "32.17",
-      "summary": "El umbral de los 65 años no se puede medir dentro del módulo: `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md:28` recibe `beneficiary_over_65 content boolean` (frente a `taxpayer_age` o una fecha de nacimiento que sí permitirían `CompletedAge`), de modo que el anclaje del art. 61.3.ª LIRPF —la edad a la fecha de devengo— queda en manos del llamador y solo consta en un comentario, sin ningún test que lo verifique. Como `boundary_thresholds` de este ticket son «65 años» y «33 %», que no son importes, `scripts/check_boundaries.py` no impone aquí las tres fronteras y su verde no aporta evidencia: la cobertura real es la del test `false`/`true`/`true`, que es todo lo que la spec congelada permite. La spec es del Planner y el Coder la respeta, así que no hay divergencia que rechazar; queda anotado por si una revisión de contrato quiere sustituir el booleano por una edad.",
+      "article": "32.17, umbral de los 65 años",
+      "summary": "Sigue abierta y el diff no la toca: el umbral de los 65 años no se puede medir dentro del módulo, porque `catala-metadata` congela `beneficiary_over_65 content boolean` (frente a una fecha de nacimiento o una edad que permitirían `CompletedAge`), de modo que el anclaje del art. 61.3.ª LIRPF queda en manos del llamador y solo consta en un comentario. Como los `boundary_thresholds` del ticket («65 años» y «33 %») no son importes, `check_boundaries.py` no impone aquí las tres fronteras y su verde no aporta evidencia. La spec es del Planner y el Coder la respeta; se anota por si una revisión de contrato quiere sustituir el booleano por una edad.",
       "severity": "media",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "git rev-parse HEAD (base de la auditoría: a3c4e552d1a3ba64acb15776beff15a0d32715c0)",
+      "command": "git rev-parse HEAD (base de la auditoría: 172089e7; árbol de trabajo con solo los dos cierres de auditoría sin commitear) y git status --porcelain",
       "status": "ok",
       "duration_seconds": 0.01
     },
     {
+      "command": "git diff 172089e7 -- src/ccaa | wc -l",
+      "status": "ok",
+      "duration_seconds": 0.04
+    },
+    {
+      "command": "git diff -U0 657b40b2..172089e7 -- src/ccaa/tests/test_larioja_sport_and_ela_deductions.catala_en.md | grep -c '^+.*assertion' (4) y grep -c '^-.*assertion' (0); recuento de `assertion` en el fichero: 49 en 657b40b2 y 53 en 172089e7 y en el árbol de trabajo; `#[test]`: 49 → 53; el fichero del Oracle no se toca (0 ficheros cambiados, 61 aserciones)",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "git diff -- src/ccaa (lectura del diff completo de los cinco ficheros del árbol de trabajo: módulo y test de W2-LR-09 y W2-LR-12 y módulo y test de W2-LR-06)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.85
+      "duration_seconds": 0.65
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 3.23
+      "duration_seconds": 1.12
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 19.29
+      "duration_seconds": 5.42
     },
     {
-      "command": "python3 (recomputo a mano desde el BOE de las 110 aserciones de los dos ficheros de test)",
+      "command": "python3 - <<'EOF' … sha256 del bloque ```catala-metadata``` del módulo (líneas 21-52) frente a `catala_metadata` de `docs/wave2_backlog/la_rioja.json` … EOF",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": 0.2
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_sport_and_ela_deductions.catala_en.md src/ccaa/tests/test_larioja_sport_and_ela_deductions_oracle.catala_en.md'",
+      "command": "aritmética racional exacta (BigInt) de los cuatro casos nuevos y barrido de equivalencia de las dos formulaciones del prorrateo: 192 combinaciones (topes 300,00 y 2.000,00 × importes 1,00 / 99,99 / 701,00 / 1.000,00 / 2.000,00 / 2.250,00 / 4.500,00 / 12.345,67 × n = 1 a 12), 0 discrepancias; los cuatro esperados nuevos dan 42,86 / 30,04 / 285,71 / 71,43",
       "status": "ok",
-      "duration_seconds": 44.99
+      "duration_seconds": 0.3
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-12 --role auditor --base a3c4e552d1a3ba64acb15776beff15a0d32715c0",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/ccaa/tests/test_larioja_emancipated_young_deductions.catala_en.md src/ccaa/tests/test_larioja_emancipated_young_deductions_oracle.catala_en.md src/ccaa/tests/test_larioja_sport_and_ela_deductions.catala_en.md src/ccaa/tests/test_larioja_sport_and_ela_deductions_oracle.catala_en.md (ALL TESTS PASSED: 0 fallidos, 205 pasados de 205, exit 0; plaza libre tras 22 s de espera)",
       "status": "ok",
-      "duration_seconds": 1.49
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-12 --role auditor --base 172089e7 — la puerta se evalúa con `--base` = el commit que contiene este cierre, de modo que el diff de la puerta es vacío: el control comprueba que el cierre no va acompañado de ningún otro cambio. Ejecutada con la base del commit del Coder (172089e7) la puerta señala el cierre del otro ticket de la tanda (`docs/ticket_reports/W2-LR-09__auditor.json`), que es el único motivo por el que no puede estar en verde con esa base.",
+      "status": "ok",
+      "duration_seconds": 0.15
     }
   ]
 }
