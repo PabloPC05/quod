@@ -29,9 +29,16 @@ ciento y `$12,345.64` al diez por ciento, condición que no se alcanza— y uno 
 alza con el saldo justo en el importe redondeado —`$12,345.68` al veinte por ciento y `$12,345.65` al
 diez por ciento—. Comparar contra el importe redondeado invertiría los cuatro.
 
+El techo que mide la distancia a la dotación es, además, el importe **alcanzable** más pequeño que ya
+cumple el umbral exacto del precepto (ADR 038 §1): cuando el veinte por ciento tiene fracción de céntimo
+y redondea a la baja, el importe publicado se queda un céntimo corto y el techo que mide la distancia es
+ese importe más un céntimo. Con `$12,345.67` de capital el saldo de `$2,469.13` deja por tanto un céntimo
+de dotación y la reserva alcanza el veinte por ciento con él, de modo que la obligación se extingue en un
+paso en lugar de quedar en un estado sin salida (dotación `$0.00` con el techo sin alcanzar).
+
 La misma regla en la microescala, donde el porcentaje del capital no llega a un céntimo: `$0.02` al
-veinte por ciento deja el techo publicado en `$0.00` y el umbral exacto en `$0.004`, de modo que un saldo
-nulo no alcanza el techo; `$0.03` deja el techo publicado en `$0.01` y el umbral exacto en `$0.006`, de
+veinte por ciento deja el techo publicado en `$0.00`, el umbral exacto en `$0.004` y el importe alcanzable
+en `$0.01`, de modo que un saldo nulo no alcanza el techo y un céntimo de dotación lo cierra; `$0.03` deja el techo publicado en `$0.01` y el umbral exacto en `$0.006`, de
 modo que un saldo de `$0.01` ya supera el límite del art. 274.2; y `$0.05` al diez por ciento deja la
 reserva exigida publicada en `$0.01` con el umbral exacto en `$0.005`, que un saldo nulo no alcanza y uno
 de `$0.01` sí.
@@ -183,9 +190,48 @@ declaration scope Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado:
 
 scope Test_Techo_Redondeo_A_La_Baja_Saldo_En_El_Importe_Redondeado:
   # 20 % de $12,345.67 = $2,469.134 exacto; el importe publicado redondea a la baja, $2,469.13. Un
-  # saldo igual a ese importe todavía no ha llegado al veinte por ciento del capital: la comparación
-  # va en `decimal` y no contra el importe redondeado (ADR 003 §3.a y ADR 020 §5).
+  # saldo igual a ese importe todavía no ha llegado al veinte por ciento del capital —la comparación
+  # va en `decimal` y no contra el importe redondeado (ADR 003 §3.a y ADR 020 §5)—, así que queda un
+  # céntimo que dotar: el techo que mide la distancia es el importe alcanzable, $2,469.14 (ADR 038
+  # §1). Con la dotación de un céntimo la reserva alcanza el umbral exacto y la obligación se
+  # extingue, en lugar de quedar en dotación `$0.00` con el techo sin alcanzar para siempre.
   definition result.profit_of_the_year equals $200,000.00
+  definition result.share_capital equals $12,345.67
+  definition result.legal_reserve_balance equals $2,469.13
+  assertion result.legal_reserve_ceiling = $2,469.13
+  assertion result.legal_reserve_endowment = $0.01
+  assertion result.legal_reserve_reaches_ceiling = true
+```
+```catala
+#[test]
+declaration scope Test_Techo_Redondeo_A_La_Baja_Progreso_En_Dos_Centimos:
+  output result scope Lsc_legal_reserve.LscLegalReserveEndowment
+
+scope Test_Techo_Redondeo_A_La_Baja_Progreso_En_Dos_Centimos:
+  # La misma frontera un céntimo más abajo: con el saldo en $2,469.12 faltan $0,014 para el umbral
+  # exacto de $2,469.134, y el importe alcanzable más pequeño que lo cumple es $2,469.14. La dotación
+  # es de dos céntimos y un solo ejercicio la cierra. Con el techo monetario —$0,01 de distancia— la
+  # reserva se quedaría en $2,469.13 sin alcanzar el veinte por ciento, y en el ejercicio siguiente la
+  # misma entrada volvería a dar una distancia nula: el estado no tendría salida (ADR 038 §1).
+  definition result.profit_of_the_year equals $200,000.00
+  definition result.share_capital equals $12,345.67
+  definition result.legal_reserve_balance equals $2,469.12
+  assertion result.legal_reserve_ceiling = $2,469.13
+  assertion result.legal_reserve_endowment = $0.02
+  assertion result.legal_reserve_reaches_ceiling = true
+```
+```catala
+#[test]
+declaration scope Test_Techo_Redondeo_A_La_Baja_Diez_Por_Ciento_Bajo_El_Centimo:
+  output result scope Lsc_legal_reserve.LscLegalReserveEndowment
+
+scope Test_Techo_Redondeo_A_La_Baja_Diez_Por_Ciento_Bajo_El_Centimo:
+  # El otro extremo del mismo estado, y el único que el ADR 038 §1 deja abierto: el diez por ciento
+  # del beneficio es inferior a un céntimo ($0,001 de $0,01), de modo que no hay importe que dotar y
+  # la reserva sigue sin alcanzar el techo. No es un estado sin salida —lo extingue un beneficio del
+  # ejercicio mayor, que es una entrada del llamador—, a diferencia de la distancia al techo, que se
+  # mide con el saldo y el capital y no cambia sola.
+  definition result.profit_of_the_year equals $0.01
   definition result.share_capital equals $12,345.67
   definition result.legal_reserve_balance equals $2,469.13
   assertion result.legal_reserve_ceiling = $2,469.13
@@ -216,13 +262,16 @@ declaration scope Test_Techo_Microscopico_Redondeo_A_La_Baja:
 scope Test_Techo_Microscopico_Redondeo_A_La_Baja:
   # 20 % de $0.02 = $0.004 exacto; el importe publicado redondea a la baja, $0.00. Con el saldo en
   # $0.00 la reserva legal no alcanza el veinte por ciento exacto aunque el importe legal del techo
-  # sea nulo: la comparación va en `decimal` y no contra el importe redondeado (ADR 003 §3.a).
+  # sea nulo —la comparación va en `decimal` y no contra el importe redondeado (ADR 003 §3.a)—, y el
+  # importe alcanzable más pequeño que sí lo cumple es un céntimo (ADR 038 §1). Un capital por debajo
+  # del mínimo del art. 4.1 es un dato fuera de dominio del llamador; el caso se conserva como
+  # frontera de la regla de redondeo, no como escenario de una sociedad real.
   definition result.profit_of_the_year equals $200,000.00
   definition result.share_capital equals $0.02
   definition result.legal_reserve_balance equals $0.00
   assertion result.legal_reserve_ceiling = $0.00
-  assertion result.legal_reserve_endowment = $0.00
-  assertion result.legal_reserve_reaches_ceiling = false
+  assertion result.legal_reserve_endowment = $0.01
+  assertion result.legal_reserve_reaches_ceiling = true
 ```
 
 ## 2. Art. 274.2 — destino de la reserva legal a la compensación de pérdidas

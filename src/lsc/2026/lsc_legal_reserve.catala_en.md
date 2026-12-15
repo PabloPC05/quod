@@ -29,7 +29,10 @@ capital»— se evalúan en `decimal` sobre los importes y la fracción del capi
 ya redondeado en `money` (ADR 003 §3.a y ADR 020 §5): así el umbral es exacto y no depende de que un
 porcentaje con fracción de céntimo redondee a un lado o a otro. Un capital cuyo veinte o diez por
 ciento cae entre dos céntimos discrimina las dos lecturas, y el importe publicado en `money` sigue
-siendo la cifra legal con su único redondeo.
+siendo la cifra legal con su único redondeo. La cuantía de la dotación se mide, en cambio, contra el
+importe alcanzable más pequeño que ya cumple el umbral exacto (ADR 038 §1): si el veinte por ciento
+redondea a la baja, la distancia al techo es la del importe publicado más un céntimo, para que la
+dotación y el booleano hablen del mismo umbral y la obligación de dotar se pueda extinguir.
 
 La `catala-metadata` es la que congeló el Planner en la recongelación del `ADR 030 §8.2` (huella
 `c6b11fad8e666e0bc3d07b8e87559ed824557774dc85118cfa12bd23e8eb2b3e`, `docs/wave4_backlog/lsc.json`);
@@ -115,9 +118,19 @@ scope LscLegalReserveEndowment:
 
   # Art. 274.1 LSC: lo que le falta a la reserva legal para llegar al techo. Se acota en $0 porque
   # una reserva ya situada por encima del veinte por ciento no deja hueco negativo que devolver:
-  # sin el suelo, la dotación del ejercicio saldría con signo contrario (ADR 003 §4.1).
+  # sin el suelo, la dotación del ejercicio saldría con signo contrario (ADR 003 §4.1). El techo que
+  # mide la distancia es el importe **alcanzable** más pequeño que ya cumple el umbral exacto del
+  # precepto (ADR 038 §1): si el veinte por ciento exacto tiene fracción de céntimo y redondea a la
+  # baja, el importe publicado se queda un céntimo corto y el techo que mide la distancia es ese
+  # importe publicado más un céntimo. Sin ese ajuste, un saldo igual al importe publicado dejaría
+  # `legal_reserve_endowment` en $0.00 y `legal_reserve_reaches_ceiling` en `false` a la vez —una
+  # obligación de dotar que ninguna entrada puede extinguir—, que es el estado que el ADR 038 §1
+  # prohíbe.
   definition reserve_amount_missing_from_ceiling equals
-    Money.max of $0, (reserve_ceiling - legal_reserve_balance)
+    Money.max of $0,
+      ((if (decimal of reserve_ceiling) >= 20% * (decimal of share_capital)
+        then reserve_ceiling
+        else reserve_ceiling + $0.01) - legal_reserve_balance)
 
   # Art. 274.1 LSC: «una cifra igual al diez por ciento del beneficio del ejercicio». Un solo
   # producto sobre `money`, con el suelo de $0 para que un beneficio negativo del ejercicio no
@@ -214,18 +227,22 @@ scope LscLegalReserveAfterCapitalReduction:
 1. **El techo del veinte por ciento se publica como importe legal y se compara en `decimal`
    (art. 274.1).** El módulo calcula el techo con un solo producto sobre `money` y lo publica en
    `legal_reserve_ceiling` para que el llamador vea la cifra legal con su único redondeo (ADR 020
-   §5), y la dotación se acota con ese mismo importe. El booleano, en cambio, no compara contra el
-   importe redondeado sino contra la fracción del capital en `decimal` (ADR 003 §3.a): con un
-   capital cuyo veinte por ciento cae entre dos céntimos, la comparación en `money` desplazaría el
-   umbral hasta un céntimo. Por eso el fichero de tests lleva los casos discriminantes de los dos
-   lados del redondeo —capital `$12,345.67`, cuyo veinte por ciento exacto es `$2,469.134` y
+   §5). La dotación se acota, en cambio, con el importe **alcanzable** más pequeño que ya cumple el
+   umbral exacto —el importe publicado si lo cumple y, si redondea a la baja, ese importe más un
+   céntimo (ADR 038 §1)—, y el booleano no compara contra el importe redondeado sino contra la
+   fracción del capital en `decimal` (ADR 003 §3.a): con un capital cuyo veinte por ciento cae entre
+   dos céntimos, la comparación en `money` desplazaría el umbral hasta un céntimo. Las dos reglas
+   hablan así del mismo umbral: sin el ajuste de un céntimo, un saldo igual al importe publicado
+   dejaría la dotación en `$0.00` y el booleano en `false` a la vez, y esa obligación no se podría
+   extinguir con ninguna entrada. Por eso el fichero de tests lleva los casos discriminantes de los
+   dos lados del redondeo —capital `$12,345.67`, cuyo veinte por ciento exacto es `$2,469.134` y
    redondea a la baja, y capital `$12,345.68`, cuyo veinte por ciento exacto es `$2,469.136` y
    redondea al alza—, con el saldo justo en el importe redondeado en cada uno. En la microescala el
    mismo criterio decide los casos de capital inferior a cinco céntimos, en los que el porcentaje
    exacto del capital no llega a un céntimo: con `$0.02` el techo publicado es `$0.00` pero el umbral
-   exacto es `$0.004`, así que un saldo nulo no alcanza el techo; con `$0.03` el techo publicado es
-   `$0.01` y el umbral exacto `$0.006`, así que un saldo de `$0.01` ya supera el límite del art.
-   274.2.
+   exacto es `$0.004`, así que un saldo nulo no alcanza el techo y el importe alcanzable es `$0.01`;
+   con `$0.03` el techo publicado es `$0.01` y el umbral exacto `$0.006`, así que un saldo de `$0.01`
+   ya supera el límite del art. 274.2.
 
 2. **`legal_reserve_reaches_ceiling` mira la reserva después de la dotación del ejercicio.** El
    art. 274.1 ordena destinar «hasta que esta alcance» el veinte por ciento, de modo que la pregunta
@@ -238,7 +255,11 @@ scope LscLegalReserveAfterCapitalReduction:
    ciento del beneficio evita que un resultado negativo del ejercicio se convierta en una minoración
    de la reserva legal, y el tope por `reserve_amount_missing_from_ceiling` aplica el «hasta que
    esta alcance» del precepto. Los dos acotados van por separado y antes de mezclarse (ADR 003
-   §4.1).
+   §4.1). El tope es la distancia al importe alcanzable, no al importe publicado (ADR 038 §1): es la
+   diferencia entre una obligación que se extingue al llegar al veinte por ciento y una que no se
+   extingue nunca. Queda un caso en que la dotación es nula y el techo no está alcanzado —el diez
+   por ciento del beneficio inferior a un céntimo—; no es un estado sin salida, porque lo extingue
+   un beneficio mayor del llamador, y el fichero de tests lo conserva con esa lectura.
 
 4. **La reserva legal solo cubre lo que las otras reservas no cubren (art. 274.2).** El precepto no
    autoriza a la reserva legal a sustituir a las demás reservas disponibles: si estas alcanzan para
