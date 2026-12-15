@@ -6,9 +6,9 @@
   conceptos negativos o importe no previsto superior al devengado. Eso no es validar: estado invalid/unknown con
   Absent, no convertir a 0 ni fabricar importe»— y la de `6356628769` de la PR #49 sobre la lectura por conceptos.
   **La fila no pasa a `auditado`**: falta la auditoría independiente del contrato recongelado.
-- **Ámbito:** LSC (RDL 1/2010), arts. 217.1 a 217.3 y 249.3 y 249.4. Enmienda **solo** la congelación de
-  `W4-LSC-05` en `docs/wave4_backlog/lsc.json`. El art. 218.3 (`W4-LSC-06`) se corrige en su propia rama y con el
-  `ADR 048`; este ADR no lo toca.
+- **Ámbito:** LSC (RDL 1/2010), arts. 217.1 a 217.3 y 249.3 y 249.4. Enmienda la congelación de `W4-LSC-05` en
+  `docs/wave4_backlog/lsc.json`. La rama consolida además `W4-LSC-06` con el `ADR 048`: son dos recongelaciones
+  independientes y este ADR no decide nada del art. 218.3.
 - **Fuentes:**
   - LSC fijada en `sources/MANIFEST.json` (`LSC_1_2010`): `BOE-A-2010-10544`, commit
     `71d07b76177e89a689b272407a8a08ec108cd77c`, texto de `sources/lsc_1_2010/2026/BOE-A-2010-10544.md`. Las citas
@@ -29,10 +29,14 @@ resta exacta, de modo que las dos salidas suman el devengado sin perder ninguna 
 
 ## 2. Un dato fuera de dominio no se acota: se publica su estado
 
-La entrega anterior «validaba» acotando: un devengo negativo se llevaba a `$0.00`, unos conceptos no previstos
-mayores que el devengado se recortaban al devengado y una cuantía contractual negativa se llevaba a `$0.00`. Eso
-no es validar: es convertir un dato inválido del llamador en una cifra válida, indistinguible de un reparto
-realmente determinado, y publicar `$0.00` como si fuera una retribución acreditada. La revisión lo rechaza.
+En `main` la entrega anterior tenía dos defectos que la revisión `6356628769` de la PR #49 ya señaló y que esta
+entrega cierra: publicaba un devengo negativo con su signo —una retribución percibible negativa— y modelaba el
+art. 249.4 con un hecho (`all_concepts_provided_in_contract`) en vez de con el importe de los conceptos no
+previstos. La primera revisión de esta rama los corrigió acotando: el devengo negativo y la cuantía contractual
+negativa se llevaban a `$0.00` y el importe no previsto se recortaba al devengado. Eso no es validar: es
+convertir un dato inválido del llamador en una cifra válida, indistinguible de un reparto realmente determinado, y
+publicar `$0.00` como si fuera una retribución acreditada. La revisión `6357643619` lo rechaza y esta es la forma
+que lo cierra: estado y `Absent`.
 
 El contrato recongelado publica el hecho y no la corrección:
 
@@ -70,7 +74,9 @@ cierres.
   (`remuneration_input_out_of_domain` y `payable_determined`), una salida nueva (`remuneration_status`) y las dos
   cuantías pasan de `money` a `optional of money`. Nada más del módulo cambia.
 - Unión de `planner_freeze` del fragmento: `46615805a2c091e4…2545e` →
-  `b6aa681c6e8d37dd8d6a624fab53ae46688ce19ab6d4b62ebb261e3c7be4e2a6`; `frozen_at: 2026-12-15`.
+  `c3d15015e0187d1126390b43d39f13afc1d5ec145f73192b13f1bd2c42d9e3fb`; `frozen_at: 2026-12-15`.
+  La unión se recalcula con los bloques nuevos de **los dos** tickets (`W4-LSC-05` y `W4-LSC-06`), porque la
+  entrega está consolidada; este ADR solo responde del bloque de `W4-LSC-05`.
 - `produces` de `W4-LSC-05` cambia con el contrato: `payable_executive_remuneration` y
   `non_contractual_remuneration` pasan a `optional of money` y se añade `remuneration_status`
   (`LscExecutiveRemunerationStatus`). Ningún otro ticket declara esas salidas, así que ningún `consumes` se toca.
@@ -81,7 +87,9 @@ cierres.
 - **Los 31 casos del Oracle y los 23 del Coder se mantienen**: ningún importe esperado de un caso válido cambia;
   las dos cuantías se envuelven en `Present content` y cada caso declara `RemunerationDetermined`. Los cuatro casos
   de magnitud inválida (devengo negativo, conceptos no previstos por encima del devengo, cuantía contractual
-  negativa y su gemelo del Oracle) pasan de esperar `$0.00` a esperar `InputOutOfDomain` con `Absent`.
+  negativa y su gemelo del Oracle) ya no esperan una cifra: esperan `InputOutOfDomain` con las dos cuantías
+  `Absent`. Respecto de `main`, el devengo negativo esperaba `-$2.000,00`; respecto de la primera revisión de esta
+  rama, esperaba `$0,00`. Las dos formas anteriores eran el defecto.
 - **Los cierres de Coder y Oracle anteriores no se reescriben**: describen el contrato viejo y quedan como registro
   de otro rol.
 - **La evidencia histórica del art. 217 no se toca**: el techo del art. 217.3 y el reparto por conceptos siguen
@@ -107,5 +115,9 @@ casilla del Manual Práctico ni contraste con Renta WEB.
 3. **Cambio de tipos que el consumidor tiene que asumir.** Las dos salidas del art. 249.4 dejan de ser `money`:
    quien las consuma debe desenvolver la opcional y rechazar `InputOutOfDomain`. Es la consecuencia de no fabricar
    un importe, y se declara aquí porque cambia el contrato de interfaz del ticket.
+4. **Límite abierto: el importe no previsto es una entrada obligatoria.** `unforeseeable_concepts_remuneration` es
+   `money` y no opcional, de modo que un llamador que no conozca el importe de los conceptos no previstos solo
+   puede declarar `$0.00`, y ese cero afirma que no hay ninguno. Convertirlo en `optional` (con `Absent` → reparto
+   no determinable) exige otra recongelación y un ADR propio; queda declarado como límite y no se hace aquí.
 4. **Fuera de este ADR:** `W4-LSC-06` (art. 218.3, en su propia rama con el `ADR 048`), `W4-LSC-02`, `W4-LSC-08`, el
    pool compartido, la cola, el plan, billing y las protecciones.

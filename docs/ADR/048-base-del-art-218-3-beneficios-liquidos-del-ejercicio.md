@@ -6,9 +6,9 @@
   disposición en vez de beneficios líquidos del ejercicio art218.3»— y la mantiene separada de `W4-LSC-05`,
   que se corrige en su propia rama y con su propio ADR. **`W4-LSC-06` no pasa a `auditado`**: la auditoría
   independiente del contrato recongelado sigue pendiente y se declara así.
-- **Ámbito:** LSC (RDL 1/2010), arts. 218.2 y 218.3 y 219. Enmienda **solo** la congelación de `W4-LSC-06` en
-  `docs/wave4_backlog/lsc.json`; no toca `W4-LSC-05`, `W4-LSC-02`, `W4-LSC-08` ni ningún otro ticket de la
-  oleada.
+- **Ámbito:** LSC (RDL 1/2010), arts. 218.2 y 218.3 y 219. Enmienda la congelación de `W4-LSC-06` en
+  `docs/wave4_backlog/lsc.json`. La rama consolida además `W4-LSC-05` con su propio `ADR 049`: son dos
+  recongelaciones independientes y esta no decide nada del art. 249.4.
 - **Fuentes:**
   - LSC fijada en `sources/MANIFEST.json` (`LSC_1_2010`): `BOE-A-2010-10544`, commit
     `71d07b76177e89a689b272407a8a08ec108cd77c`, texto de `sources/lsc_1_2010/2026/BOE-A-2010-10544.md`. El
@@ -55,8 +55,9 @@ Tres consecuencias que este ADR fija por escrito:
   `7d4965ebb0ab6c45af6bd6a7801e3aaf092805a7457c29bd7f620cd943828fbd`. Solo se añade la entrada
   `profit_for_the_year content money` y se amplía el comentario de `LscDirectorProfitSharingAmount`; ningún
   otro `input`, `internal`, `output` ni constructor cambia de tipo ni de nombre.
-- Unión de `planner_freeze` del fragmento: `46615805a2c091e4…2545e` →
-  `6eb5222f2aed5a10c3192e2cba9ec31859aeee519159b30b94d4d38dea346be4`; `frozen_at: 2026-12-15`.
+- Unión de `planner_freeze` del fragmento: `46615805a2c091e4…2545e` → `c3d15015e0187d1126390b43d39f13afc1d5ec145f73192b13f1bd2c42d9e3fb`; `frozen_at: 2026-12-15`.
+  La unión se recalcula con los bloques nuevos de **los dos** tickets (`W4-LSC-05` y `W4-LSC-06`), porque la
+  entrega está consolidada; este ADR solo responde del bloque de `W4-LSC-06`.
 - `produces` no cambia: el ticket añade una entrada, no una salida. `consumes` tampoco: ningún otro ticket
   declara las salidas del módulo.
 - `docs/SYMBOLS_INDEX.md` se regenera con `scripts/generate_symbol_index.py`.
@@ -66,10 +67,12 @@ Tres consecuencias que este ADR fija por escrito:
 
 ## 3. Evidencia que se conserva
 
-- **Los esperados del Oracle de `W4-LSC-06` se conservan**: cada caso de la anónima mantiene su importe y solo
-  gana la entrada `profit_for_the_year` con el mismo valor que ya declaraba como `distributable_profit`, de modo
-  que ninguna cifra esperada cambia por la recongelación. Los casos nuevos son adiciones (beneficio cero con
-  reservas de libre disposición y su gemelo del Oracle).
+- **Los esperados del Oracle de `W4-LSC-06` se conservan**, pero las dos bases ya no se confunden en los datos
+  de los casos: `profit_for_the_year` es el beneficio líquido **antes** de las dotaciones y
+  `distributable_profit` queda en ese beneficio menos la dotación de la reserva legal, que es su relación real
+  (art. 273.2). Con las dos magnitudes distintas y coherentes, los casos válidos conservan su importe y prueban
+  que la base no es el máximo distribuible. Los casos nuevos son adiciones (beneficio cero con reservas de
+  libre disposición y su gemelo del Oracle).
 - **Los cierres de Coder y Oracle anteriores no se reescriben**: describen el contrato viejo y quedan como
   registro de otro rol. El contrato que los supera está en este ADR y en la prosa del módulo.
 - **Los 126 casos de los cuatro ficheros de la segunda pasada** (los dos tickets) siguen pasando en `ocaml`,

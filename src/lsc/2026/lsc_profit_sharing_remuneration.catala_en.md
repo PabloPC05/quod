@@ -153,16 +153,16 @@ ejercicios anteriores, de modo que usarlo como base de la participación del art
 retribuir con cargo a reservas un ejercicio que no ha generado beneficio (ADR 048).
 
 `profit_available_for_sharing` es un importe legal —el remanente que el art. 218.3 nombra antes de
-detraer la participación— y por eso se declara en `money` y no en `decimal` (ADR 003 §3.c.2). Conserva
+detraer la participación— y por eso se calcula en `money` y no en `decimal` (ADR 003 §3.c.2). Conserva
 su signo: si las atenciones previas y el dividendo preferente superan los beneficios líquidos, el
-remanente es negativo y se ve (ADR 023 §2). El suelo `$0` **no recae sobre el remanente sino sobre la
-detracción** (ADR 030 §6.3): lo que el art. 218.3 prohíbe que sea negativo es la participación que se
-detrae de los beneficios líquidos —una detracción de importe negativo sería una aportación que la ley
-no prevé—, y el remanente intermedio negativo no es un error de modelado sino el dato que el precepto
-describe cuando las atenciones agotan el beneficio. Por eso `profit_available_for_sharing` se publica
-con su signo y `profit_sharing_amount` se acota en `$0.00` (ADR 003 §4.1); acotar el remanente antes de
-aplicar el porcentaje daría la misma cifra con `percentage_applicable` en `[0, 1]`, pero escondería un
-importe que el precepto nombra y que el llamador necesita ver.
+remanente es negativo y se ve en el cálculo interno (ADR 023 §2), aunque no se publique como salida. El
+suelo `$0` **no recae sobre el remanente sino sobre la detracción** (ADR 030 §6.3): lo que el art. 218.3
+prohíbe que sea negativo es la participación que se detrae de los beneficios líquidos —una detracción de
+importe negativo sería una aportación que la ley no prevé—, y el remanente intermedio negativo no es un
+error de modelado sino el dato que el precepto describe cuando las atenciones agotan el beneficio. Por
+eso `profit_sharing_amount` se acota en `$0.00` (ADR 003 §4.1); acotar el remanente antes de aplicar el
+porcentaje daría la misma cifra con `percentage_applicable` en `[0, 1]`, pero escondería un importe que
+el precepto nombra.
 
 ## 4. La retribución en acciones (art. 219)
 

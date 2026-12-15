@@ -234,7 +234,7 @@ declaration scope Test_Profit_Sharing_Amount_Reserves_Covered:
 
 scope Test_Profit_Sharing_Amount_Reserves_Covered:
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $5,000.00
+  definition result.distributable_profit equals $4,000.00
   definition result.profit_for_the_year equals $5,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $1,000.00
@@ -254,7 +254,7 @@ declaration scope Test_Profit_Sharing_Amount_Reserves_Exhaust_Profit:
 
 scope Test_Profit_Sharing_Amount_Reserves_Exhaust_Profit:
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $1,000.00
+  definition result.distributable_profit equals $400.00
   definition result.profit_for_the_year equals $1,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $600.00
