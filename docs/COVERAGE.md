@@ -552,13 +552,13 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `pendiente` |
+| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `auditado` |
 | W4-SS-02 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | `auditado` |
 | W4-SS-03 | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | `pendiente` |
 | W4-SS-04 | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | `pendiente` |
 | W4-SS-05 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | `pendiente` |
 | W4-SS-06 | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | `pendiente` |
-| W4-SS-07 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | `pendiente` |
+| W4-SS-07 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | `auditado` |
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
 

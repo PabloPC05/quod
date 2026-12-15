@@ -203,3 +203,83 @@ modifica aquí**: `W1-18` es de la Oleada 1, está `auditado` y su corrección v
   serializados) y con el cruce ciego en worktrees temporales que se borran.
 - No se ha hecho `merge` a `main`, ni `force push`, ni se ha tocado el pool, la cola, el scheduler,
   `docs/PLAN.md`, billing ni las protecciones.
+
+## 9. Segunda pasada (2026-12-15)
+
+Rama `review/ss-base-contract-20261215`, cortada de `origin/main` `e5bdd775`. Cierra las dos dudas que
+§3 y §6 dejaron abiertas en la tanda de la mañana: la `media` de `W4-SS-07` y el bloqueo de `W4-SS-01`.
+No toca el resto de la tanda de RETA: `W4-SS-03` sigue bloqueada por ADR (§6) y `W4-SS-04`, `W4-SS-05`
+y `W4-SS-06` siguen siendo esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código).
+
+### 9.1. `W4-SS-07` — la base elegida negativa se publica con su signo
+
+La reparación es una línea de la definición y el contrato que la explica:
+
+```catala
+definition definitive_base_floored_at_group_7 equals
+  if minimum_contribution_base > $0 then
+    Money.max of chosen_contribution_base, minimum_contribution_base
+  else chosen_contribution_base
+```
+
+`Money.max of $0` sustituía una base elegida de −$1.234,56 por `$0.00`, que es un importe que nadie ha
+elegido: con la cota inaplicable el módulo no tiene nada que elevar y el precepto no manda ningún suelo
+sobre la base elegida. La lectura queda escrita en tres sitios —la prosa del `scope`, el contrato de
+`chosen_contribution_base` y el comentario de la definición—: una base de cotización negativa no es una
+base, es un dato fuera de dominio del llamador (ADR 003 §4.4) que se publica con su signo, y con cota
+aplicable la base definitiva no puede quedar por debajo de la mínima del grupo 7 (art. 308.1.a) regla 4.ª,
+ADR 036 §1.6). La `catala-metadata` congelada **no se toca**: sigue byte a byte con huella `530b299f…`.
+
+Los esperados que cambian son los dos casos negativos del Coder —−$1.234,56 sin cota (antes `$0.00`) y
+$1.323,00 con cota— y el del Oracle, más un caso nuevo en el fichero del Oracle por el lado que antes no
+existía: la misma base negativa sin los noventa días. El recuento del Oracle pasa de 61 a 62 escenarios.
+
+### 9.2. `W4-SS-01` — las dos correcciones ya estaban en `main`; un cierre único
+
+Las dos ramas locales que el encargo mandaba integrar son **contenido idéntico** a `origin/main`
+`e5bdd775`: `git diff --stat HEAD t3/fix-ss01-sixth-boundaries` y `… t3/fix-ss01-oracle-quote` devuelven 0
+ficheros en sus módulos, tests y cierres, y `git merge --no-ff` de cualquiera de las dos produce un commit
+sin cambios (el commit vacío se descartó). La fusión de la PR #40 ya había llevado a `main` la frontera del
+sexto en 999,99 / 1.000,00 / 1.000,01 → 1.166,66 / 1.166,67 / 1.166,68 (`1e435274`), la cita del art. 19.2
+en la línea 375 del BOE (`964dc503`) y la prueba del céntimo del tope de vacaciones a un día
+(`0e389da3`). Se comprueba una a una contra `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375` y con
+`check_legal_text.py --file` (37 párrafos revisados, 26 idénticos byte a byte, 0 avisos).
+
+**Qué cierre se conserva y por qué.** Uno solo, `docs/ticket_reports/W4-SS-01__auditor.json`, que nace del
+apto `t3/audit-w4-ss-01` (`5e0a70ab`), se ha reverificado contra el árbol de hoy y actualiza sus dudas. El
+cierre de rechazo `wave-2c/W4-SS-01/auditor` (`9f05ee49`) **no se integra**, y el informe lo dice con nombre
+propio: tenía razón sobre la rama vieja —en `wave-2c/W4-SS-01/oracle` (`1e05b296`) el fichero del Oracle
+reproducía como texto fijado un párrafo del art. 19.2 que no existe en la línea 375, y su frontera del sexto
+era u y u + 0,02 sin u − 0,01—, y sus tres objeciones ya no se sostienen sobre el árbol de hoy. El cierre
+único las absorbe y las sustituye. Además se devuelve la forma literal «incrementadas en un sexto» a un
+comentario del test del Coder que decía «incrementado» (la única de las 42 citas entre «» de los tres
+ficheros que divergía), sin tocar ninguna aritmética. Las cuatro dudas que quedan son `baja`, ninguna con
+`needs_adr`.
+
+La fila de `COVERAGE` pasa a `auditado` en las dos entradas, y el párrafo de la Oleada 4A de cotizaciones ya
+describía el estado real (cuatro módulos con código, tres esqueletos).
+
+### 9.3. Ejecuciones de esta pasada
+
+Todo en `sspf-r2` con `LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh` (plazas compartidas).
+Los cuatro ficheros de test de los dos tickets van agrupados en una sola invocación por backend (214/214 en
+cada uno: 52 del Coder y 62 del Oracle de `W4-SS-07`, 50 y 50 de `W4-SS-01`).
+
+| Puerta | Resultado real |
+| :--- | :--- |
+| `clerk typecheck` | `Typechecking successful!`, rc 0 |
+| `clerk test --backend interpret` (4 ficheros) | 214/214, 0 fallidas, rc 0 |
+| `clerk test --backend ocaml` (4 ficheros) | 214/214, 0 fallidas, rc 0 |
+| `clerk test --backend python` (4 ficheros) | 214/214, 0 fallidas, rc 0 |
+| `clerk test --backend c` (4 ficheros) | 214/214, 0 fallidas, rc 0 |
+| `check_legal_text.py --file` SS-07 / SS-01 | 0 avisos (30 párrafos, 16 idénticos / 37 y 26) |
+| `check_contracts.py` | rc 0 |
+| `check_boundaries.py` | rc 0, ningún aviso de `W4-SS-01` ni de `W4-SS-07` |
+| `check_repo.py` | rc 0, 49 avisos (los del árbol), ningún `ERROR` |
+| `collect_reports.py --strict` | rc 0: 794 informes, 0 `alta`, 0 con `needs_adr` |
+| `catala-metadata` de SS-07 frente a la congelada | byte a byte, `530b299f…` |
+
+Límite: `auditado` aquí no es contraste con la AEAT. Ninguno de los dos módulos tiene caso en
+`tests/golden_aeat/` ni casilla del Manual Práctico, y el Modelo 111 se aprueba por Orden, fuera de
+`sources/`. Las cifras de este apartado son de ejecución local; GitHub Actions sigue bloqueado por
+facturación, así que no hay «verde de CI» que citar.
