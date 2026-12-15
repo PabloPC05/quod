@@ -241,11 +241,17 @@ general devuelve 450,00 en lugar de 900,00. La negativa de la base del ahorro es
 | 2 | 1.200,00 | 7 | 1.200,00 ÷ 7 = 171,428571… | **$171.43** |
 | 3 | 1.500,00 | 7 | 1.500,00 ÷ 7 = 214,285714… | **$214.29** |
 | 4 | 1.800,00 | 7 | 1.800,00 ÷ 7 = 257,142857… | **$257.14** |
+| 1 | 900,00 | 2 (conjunta) | sin reparto: art. 6 quater.3 no prorratea en conjunta | **$900.00** |
+| 3 | 1.500,00 | 3 (conjunta) | sin reparto: 3 × 500,00 = 1.500,00 | **$1,500.00** |
 | 1 | 900,00 | **0** | divisor protegido a 1 → 900,00 ÷ 1 | **$900.00** |
 | 4 | 1.800,00 | **0** | divisor protegido a 1 → 1.800,00 ÷ 1 | **$1,800.00** |
 
 Las filas de siete separan el redondeo único al céntimo más próximo (ADR 003 §3.d: 171,43 y no 171,42)
-del truncamiento. Las de `n = 0` son la evidencia de `zero_divisor`.
+del truncamiento. Las de `n = 0` son la evidencia de `zero_divisor`. Las filas «conjunta» existen
+porque el reparto no depende solo del número de contribuyentes: el art. 6 quater.3 lo limita a la
+declaración individual («y no opten por la tributación conjunta») y el art. 6 quater.4, párrafo
+segundo, manda sumar en conjunta lo que cada uno tendría en individual, que con el mismo orden de
+hijo es el importe íntegro.
 
 ## 4. Cadena de excepciones que el texto hace prevalecer
 
@@ -1396,6 +1402,44 @@ scope Test_Oracle_BalearicIslands_W2IB12_Adoption_Two_Taxpayers_First_450_00:
   definition result.filing_mode equals Individual
   definition result.regional_birth_public_aid_received equals false
   assertion result.adoption_deduction = $450.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_W2IB12_Adoption_Two_Taxpayers_Joint_900_00:
+  output result scope BalearicIslands_birth_and_adoption_deductions.BalearicIslandsAdoptionDeduction
+scope Test_Oracle_BalearicIslands_W2IB12_Adoption_Two_Taxpayers_Joint_900_00:
+  # Art. 6 quater.3 prorratea solo «cuando concurran dos contribuyentes con derecho a la deducción
+  # **y no opten por la tributación conjunta**»: los mismos datos que el caso anterior con
+  # `filing_mode = Joint` no se reparten. Art. 6 quater.4, párrafo segundo: la deducción conjunta es
+  # «la suma de la que correspondería a cada uno si la declaración fuera individual», y con el mismo
+  # orden de hijo son 450,00 + 450,00 = 900,00. Discrimina el par con el caso anterior: si el módulo
+  # dividiera por el número de contribuyentes sin mirar la modalidad, aquí saldría $450.00.
+  definition result.adopted_child_order equals 1
+  definition result.taxpayers_sharing_deduction equals 2
+  definition result.large_family_or_single_parent_category equals false
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.regional_birth_public_aid_received equals false
+  assertion result.adoption_deduction = $900.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_W2IB12_Adoption_Three_Taxpayers_Joint_1500_00:
+  output result scope BalearicIslands_birth_and_adoption_deductions.BalearicIslandsAdoptionDeduction
+scope Test_Oracle_BalearicIslands_W2IB12_Adoption_Three_Taxpayers_Joint_1500_00:
+  # El mismo supuesto con tres contribuyentes con derecho y tercer hijo: en conjunta no se divide
+  # 1.500,00 entre tres; 3 × 500,00 = 1.500,00 (art. 6 quater.3 y 6 quater.4, párrafo segundo).
+  definition result.adopted_child_order equals 3
+  definition result.taxpayers_sharing_deduction equals 3
+  definition result.large_family_or_single_parent_category equals false
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.regional_birth_public_aid_received equals false
+  assertion result.adoption_deduction = $1,500.00
 ```
 
 ```catala

@@ -85,6 +85,16 @@
       "article": null,
       "summary": "Las seis fronteras monetarias del ticket llevan sus tres literales en los dos ficheros de tests ($u-0.01, $u y $u+0.01), más `$0` y `$0.01` en las dos bases imponibles; `check_boundaries.py` queda en verde con 175/175 y 214/214, y el 50 % se fija en su valor exacto y en las dos combinaciones que lo hacen cambiar de lado.",
       "adr": null
+    },
+    {
+      "article": "6 quater.3 y 6 quater.4, párrafo segundo",
+      "summary": "El prorrateo «a partes iguales» solo opera en la declaración individual: el art. 6 quater.3 lo manda «cuando concurran dos contribuyentes con derecho a la deducción y no opten por la tributación conjunta», y en conjunta el art. 6 quater.4, párrafo segundo, manda sumar lo que cada uno tendría en individual, que con el mismo orden de hijo es el importe íntegro. Corregido en la rama `fix/ib12-adopcion-conjunta`: el divisor se aplica solo con `filing_mode = Individual`, sin tocar la `catala-metadata` congelada porque `filing_mode` ya era una entrada del scope.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.5, párrafo segundo, y 6 quater.4, párrafo segundo (hueco de contrato)",
+      "summary": "La suma de las dos mitades cuando el número de hijos de cada progenitor da importes distintos no es expresable con un solo orden de hijo por scope: exige dos órdenes o el importe resuelto por el llamador. Declarado en la decisión 12 del módulo y en el §5 del informe del fix; el ticket sigue `pendiente` hasta el recongelado.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -115,6 +125,12 @@
     {
       "article": "cierre de la tanda (docs/COVERAGE.md y docs/WAVE2_BACKLOG.json)",
       "summary": "docs/COVERAGE.md:219 y docs/WAVE2_BACKLOG.json — el ticket ya está fusionado en `main` y el módulo aparece en docs/SYMBOLS_INDEX.md, pero W2-IB-12 no figura en `docs/WAVE2_BACKLOG.json` (215 de los 242 tickets con cierre de Coder y Oracle están; faltan también W2-IB-01 a 10, 13 y 14 y los 14 de La Rioja) y su fila de cobertura sigue en `pendiente`. Es el paso manual del Integrador de la regla 10, no trabajo del Coder ni del Auditor, y mi conjunto de ficheros no me deja tocarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6 quater.3 (matriz de casos)",
+      "summary": "El conjunto de tests no podía ver el defecto del prorrateo porque todos los casos de reparto se declaraban en tributación individual; se cierra con dos casos nuevos en el fichero del Oracle (dos y tres contribuyentes en conjunta, `$900.00` y `$1,500.00`) que discriminan el par con los de individual.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -154,6 +170,16 @@
       "command": "python3 (recálculo independiente de los 133 valores esperados desde el texto del BOE, `decimal` con ROUND_HALF_UP al céntimo, sin ejecutar el módulo)",
       "status": "ok",
       "duration_seconds": 0.1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck (rama fix/ib12-adopcion-conjunta sobre 657b40b2): rc=0, «Typechecking successful!»",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml|python|c de los dos ficheros de W2-IB-12: 135/135 en los tres (49 del Coder y 86 del Oracle)",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
