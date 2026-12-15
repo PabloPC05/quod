@@ -117,7 +117,12 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' (no ejecutado en todos los intentos: el recongelado no trae implementación y la entrega de Coder y Oracle no existe todavía)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' (proyecto entero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml|python|c lis_2026' (no ejecutado: el recongelado no toca ni una línea de código Catala y la entrega de Coder y Oracle no existe)",
       "status": "skipped",
       "duration_seconds": null
     }
