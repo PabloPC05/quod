@@ -46,6 +46,11 @@
       "article": "Madrid 26",
       "summary": "Reparación del propio fichero del Oracle (2026-12-15), sin tocar ninguna expectativa: el fichero no declaraba `> Using Isd_state_tariff_and_tax`, que es de donde la `catala-metadata` congelada toma `IsdRelationshipGroup` (ADR 021 §2.2), así que el `clerk typecheck` sobre 0564fede daba 45 errores «The name of this constructor has not been defined before», uno por cada uso de GroupI, GroupII, GroupIII y GroupIV. Se añadió esa única línea: el typecheck pasa a 0 errores y el diff del fichero es una línea; los 23 escenarios, los valores esperados y las tres dudas abiertas quedan intactos. `clerk test` ve los 23 casos en ocaml, python y c, y ninguno es ejecutable contra la base sin implementación, porque el error es «no applicable rule to define this variable» en el esqueleto del módulo.",
       "adr": "021"
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "Sustitución de los tres «skipped» del cierre por ejecuciones reales (2026-12-15, base d2a9860b, que ya fusiona la rama del Coder): los 23 escenarios del Oracle se ejecutan y pasan 23/23 en el intérprete y en los backends ocaml, python y c, así que la observación de la decisión anterior sobre el error «no applicable rule to define this variable» describía la base sin implementación y ya no aplica. El fichero de casos no se ha tocado: misma huella, mismas expectativas. La puerta de alcance se ejecuta con `--base d2a9860b`, la base de este worktree, porque con el valor por defecto (`main`) el diff incluye el módulo, el test y el cierre del Coder que la rama hereda de su base; contra su propia base el único cambio del rol son el test del Oracle y este cierre.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -70,44 +75,49 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk test --backend interpret --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (23 pasados, 0 fallidos; salida 0)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 4.1
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-MD-01 --role oracle",
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (23 pasados, 0 fallidos; salida 0)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 5.1
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (23 pasados, 0 fallidos; salida 0)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 3.1
     },
     {
-      "command": "clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (ejecutado solo para comprobar que el arnés ve los 23 escenarios: 23 casos, 0 pasados y 0 fallidos por aserción; el único error es «no applicable rule to define this variable in this situation» sobre el esqueleto del módulo, que el Coder debe definir. Las aserciones no son ejecutables contra la base sin implementación: el cruce corresponde al integrador)",
-      "status": "skipped",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --backend python --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (mismo recuento: 23 casos vistos por el backend, ninguno ejecutable contra la base sin implementación)",
-      "status": "skipped",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --backend c --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (mismo recuento: 23 casos vistos por el backend, ninguno ejecutable contra la base sin implementación)",
-      "status": "skipped",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/collect_reports.py --strict",
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (23 pasados, 0 fallidos; salida 0)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 5.2
     },
     {
-      "command": "python3 scripts/check_repo.py",
+      "command": "env -u LD_LIBRARY_PATH -u LD_PRELOAD nix develop --command scripts/clerk_slot.sh clerk typecheck --color=never (0 errores, «Typechecking successful»; salida 0)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 103.6
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (238/244 tickets con las tres fronteras, 301/301 con sus clases de entrada; salida 0)",
+      "status": "ok",
+      "duration_seconds": 0.91
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (788 informes, 0 errores y 0 avisos; salida 0)",
+      "status": "ok",
+      "duration_seconds": 0.54
+    },
+    {
+      "command": "python3 scripts/check_repo.py (estructura, módulos, cierres, texto legal y fronteras en regla; 49 avisos; salida 0)",
+      "status": "ok",
+      "duration_seconds": 145.7
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-MD-01 --role oracle --base d2a9860b (OK: cambios acotados al test del Oracle y a este cierre; salida 0)",
+      "status": "ok",
+      "duration_seconds": 0.28
     }
   ]
 }
