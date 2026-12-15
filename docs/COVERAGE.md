@@ -373,6 +373,13 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
+`W4-IS-07` está **recongelado** el 2026-12-15 por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md`
+(huella `1edff446d12b9fb92dfbea169e4dbabb5c246ea039af8ae800a2838f0979a4be`): el contrato anterior
+publicaba cobros con el nombre de renta y en forma acumulada, y las entregas de las PR #14 y #15 quedan
+anuladas por esa spec. `W4-IS-09` (art. 11.3.2.º) es el ticket sucesor: spec congelada, todavía sin
+fichero en `src/` ni entrada en `clerk.toml`, y con `needs_adr: true`, así que no se lanza hasta que el
+Integrador lo dé de alta.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -383,6 +390,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `pendiente` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |
+| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones (spec congelada, sin módulo)
 

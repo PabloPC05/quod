@@ -299,35 +299,97 @@ Estatuto, por perceptor: su `scope` es `LisSeverancePaymentDeduction`, que ya pu
 
 ## W4-IS-07 — `Lis_taxable_base` (arts. 10 y 11)
 
+Spec recongelada el 2026-12-15 por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` (huella
+`1edff446d12b9fb92dfbea169e4dbabb5c246ea039af8ae800a2838f0979a4be`). Cambian de nombre o de tipo los
+términos de la congelación anterior que confundían cobros con renta: `collected_instalments`
+(`list of money`) pasa a `instalments` (`list of LisDeferredInstalment` con vencimiento), la renta
+entra por `operation_rent` separada de `total_consideration`, el acumulado se sustituye por
+`rent_imputable_through_period_end` / `…_through_previous_period_end` y el pago aplazado deja de
+llamarse `accrual_date` para llamarse `operation_accrual_date`. `deductible_expense`,
+`imputable_reversal_income`, `reversal_amount`, `reversal_of_non_deductible_expense` y todo
+`LisTaxableBase` conservan nombre y tipo.
+
 | Término BOE | Identificador Catala | Tipo | Artículo |
 | :--- | :--- | :--- | :--- |
 | Corrección del resultado contable por aplicación de los preceptos de la Ley | `LisTaxAdjustment` | `structure` | Art. 10.3 |
 | Importe de la corrección, con su signo | `adjustment_amount` | `money` | Art. 10.3 |
 | Concepto y determinación de la base imponible | `LisTaxableBase` | `scope` | Art. 10.1 y 10.3 |
-| Operaciones a plazos o con precio aplazado | `LisDeferredPriceOperation` | `scope` | Art. 11.4 |
-| Deterioro de créditos de operaciones a plazos | `LisDeferredInstalmentCreditImpairment` | `scope` | Art. 11.4, párrafo cuarto |
-| Inscripción contable de ingresos y gastos y reversión | `LisAccountingImputation` | `scope` | Art. 11.3.1.º, 11.5 y 11.6 |
 | Resultado contable del ejercicio | `accounting_result` | `money` | Art. 10.3 |
 | Correcciones al resultado contable | `tax_adjustments` | `list of LisTaxAdjustment` | Art. 10.3 |
 | Compensación de bases imponibles negativas aplicada | `prior_period_loss_offset` | `money` | Art. 10.1; art. 26.1 |
 | Renta del período antes de la compensación | `income_before_loss_offset` | `money` | Art. 10.1 |
-| Contraprestación total de la operación a plazos | `total_consideration` | `money` | Art. 11.4 |
-| Cobros exigibles de la operación a plazos | `collected_instalments` | `list of money` | Art. 11.4 |
+| Pago sucesivo o único de una operación a plazos | `LisDeferredInstalment` | `structure` | Art. 11.4, párrafo segundo |
+| Importe del pago | `instalment_amount` | `money` | Art. 11.4, párrafo segundo |
+| Vencimiento del pago | `instalment_due_date` | `date` | Art. 11.4, párrafo segundo |
+| Criterio de imputación aplicable a la operación | `LisImputationCriterion` | `enumeration` (`DueInstalmentsOfDeferredPrice`, `AccrualByEntityElection`, `AccrualNotADeferredOperation`) | Art. 11.4, párrafo primero |
+| Operaciones a plazos o con precio aplazado | `LisDeferredPriceOperation` | `scope` | Art. 11.4 |
+| Contraprestación total de la operación (denominador de la proporción) | `total_consideration` | `money` | Art. 11.4, párrafo primero |
+| Renta de la operación que se imputa (no la contraprestación) | `operation_rent` | `money` | Art. 11.4, párrafo primero; art. 10.1 |
+| Pagos de la operación, con su vencimiento | `instalments` | `list of LisDeferredInstalment` | Art. 11.4, párrafo segundo |
+| Fecha de devengo de la operación (no la del art. 28) | `operation_accrual_date` | `date` | Art. 11.4, párrafo segundo |
 | Fecha de vencimiento del último o único plazo | `last_or_only_instalment_due_date` | `date` | Art. 11.4, párrafo segundo |
+| Cierre del período impositivo que se calcula | `period_end_date` | `date` | Arts. 27 y 28 |
+| Cierre del período impositivo anterior | `previous_period_end_date` | `date` | Arts. 27 y 28 |
 | La entidad aplica el criterio del devengo | `entity_applies_accrual_criterion` | `boolean` | Art. 11.4, párrafo primero |
+| Fecha del endoso, descuento o cobro anticipado | `early_realisation_date` | `optional of date` | Art. 11.4, párrafo tercero |
 | El período entre devengo y vencimiento supera el año | `deferred_price_period_exceeds_one_year` | `boolean` | Art. 11.4, párrafo segundo |
-| Proporción de la renta ya exigible | `collected_share` | `decimal` | Art. 11.4, párrafo primero |
+| Cobros exigibles hasta el cierre del período | `due_instalments_through_period_end` | `money` | Art. 11.4, párrafo primero |
+| Cobros exigibles hasta el cierre del período anterior | `due_instalments_through_previous_period_end` | `money` | Art. 11.4, párrafo primero |
+| Proporción de la renta exigible hasta el cierre | `payable_share_through_period_end` | `decimal` | Art. 11.4, párrafo primero |
+| Proporción de la renta exigible hasta el cierre anterior | `payable_share_through_previous_period_end` | `decimal` | Art. 11.4, párrafo primero |
+| Renta imputable acumulada hasta el cierre del período | `rent_imputable_through_period_end` | `money` | Art. 11.4, párrafo primero |
+| Renta imputable acumulada hasta el cierre anterior | `rent_imputable_through_previous_period_end` | `money` | Art. 11.4, párrafo primero |
+| Criterio de imputación que ha operado | `imputation_criterion` | `LisImputationCriterion` | Art. 11.4, párrafo primero |
 | Procedencia del criterio de cobro | `deferral_applies` | `boolean` | Art. 11.4 |
 | Renta imputable al período | `imputable_income` | `money` | Art. 11.4 |
+| Renta pendiente de integración en la base imponible | `pending_rent_not_integrated` | `money` | Art. 11.4, párrafos primero y cuarto |
+| Deterioro de créditos de operaciones a plazos | `LisDeferredInstalmentCreditImpairment` | `scope` | Art. 11.4, párrafo cuarto |
 | Importe del deterioro de los créditos aplazados | `impairment_loss_amount` | `money` | Art. 11.4, párrafo cuarto |
-| Renta pendiente de integración en la base imponible | `income_not_yet_integrated` | `money` | Art. 11.4, párrafo cuarto |
-| Gasto del período | `expense_amount` | `money` | Art. 11.3.1.º |
-| Gasto imputado contablemente | `expense_recorded_in_profit_and_loss_account` | `boolean` | Art. 11.3.1.º |
-| Elemento amortizable libremente o de forma acelerada | `freely_or_accelerated_depreciable_asset` | `boolean` | Art. 11.3.1.º |
+| Importe total del crédito por los cobros aplazados | `total_receivable_amount` | `money` | Art. 11.4, párrafo cuarto |
+| Importe del crédito pendiente de integración en la base | `receivable_not_yet_integrated_amount` | `money` | Art. 11.4, párrafo cuarto |
+| Proporción no deducible del deterioro | `non_deductible_share` | `decimal` | Art. 11.4, párrafo cuarto |
+| Deterioro no deducible | `non_deductible_impairment` | `money` | Art. 11.4, párrafo cuarto |
+| Pérdida por deterioro de créditos aplazados deducible del período | `deductible_impairment_loss` | `money` | Art. 11.4, párrafo cuarto |
+| Registro contable del ingreso o del gasto | `LisAccountingRecord` | `enumeration` (`ProfitAndLossAccount`, `ReserveAccount`, `NotRecordedInAccounts`) | Art. 11.3.1.º, párrafo primero |
+| Resultado de la imputación en el período que se calcula | `LisImputationOutcome` | `enumeration` (`ImputedInPeriodByAccrual`, `ImputedInPeriodByAccountingRecord`, `ImputedInAnotherPeriod`, `ExpenseNotDeductible`) | Art. 11.3.1.º, párrafos primero y segundo |
+| Inscripción contable de ingresos y gastos y reversión | `LisAccountingImputation` | `scope` | Art. 11.3.1.º, 11.5 y 11.6 |
+| El ítem es un gasto (y no un ingreso) | `item_is_expense` | `boolean` | Art. 11.3.1.º |
+| Importe del ingreso o del gasto | `item_amount` | `money` | Art. 11.3.1.º |
+| Registro contable del ítem | `accounting_record` | `LisAccountingRecord` | Art. 11.3.1.º, párrafo primero |
+| El registro en reservas lo ampara una norma legal o reglamentaria | `reserve_account_backed_by_legal_or_regulatory_norm` | `boolean` | Art. 11.3.1.º, párrafo primero |
+| Elemento amortizable libremente o de forma acelerada | `freely_or_accelerated_depreciable_asset` | `boolean` | Art. 11.3.1.º, párrafo primero |
+| Fecha de devengo del ítem | `accrual_date` | `date` | Art. 11.1; art. 11.3.1.º, párrafo segundo |
+| Fecha del registro contable del ítem | `accounting_record_date` | `date` | Art. 11.3.1.º, párrafo segundo |
+| La imputación contable no produce tributación inferior | `no_lower_taxation_than_under_preceding_apartados` | `boolean` | Art. 11.3.1.º, párrafo segundo, in fine |
 | Importe de la reversión | `reversal_amount` | `money` | Art. 11.5 y 11.6 |
 | Reversión de un gasto no deducible | `reversal_of_non_deductible_expense` | `boolean` | Art. 11.5 |
 | Gasto deducible del período | `deductible_expense` | `money` | Art. 11.3.1.º |
+| Ingreso integrable en el período | `integrable_income` | `money` | Art. 11.3.1.º |
 | Reversión integrable en la base imponible | `imputable_reversal_income` | `money` | Art. 11.5 y 11.6 |
+
+Internos: `accounting_record_is_effective`, `expense_recording_requirement_not_met`,
+`accrual_within_period`, `accounting_record_within_period`,
+`accounting_record_later_than_accrual`, `accounting_record_earlier_than_accrual`,
+`exception_applies_to_accounting_record_period`, `imputation_period_is_accounting_record_period`.
+
+`accrual_date` y `period_end_date` reutilizan los términos de `Fiscal_types.TaxPeriod` («fecha de
+devengo» y «fin del período impositivo»); aquí el primero es la fecha de devengo **del ítem**, no la
+del impuesto.
+
+## W4-IS-09 — `Lis_accounting_policy_change` (art. 11.3.2.º)
+
+Ticket sucesor del recongelado de `W4-IS-07` (§11 del ADR 038), congelado y con `needs_adr: true`.
+
+| Término BOE | Identificador Catala | Tipo | Artículo |
+| :--- | :--- | :--- | :--- |
+| Cargos y abonos a reservas por cambios de criterio contable | `LisAccountingPolicyChange` | `scope` | Art. 11.3.2.º |
+| Importe del cargo o abono a la partida de reservas, con su signo | `reserve_charge_or_credit_amount` | `money` | Art. 11.3.2.º, párrafo primero |
+| El cargo o abono deriva de un cambio de criterio contable | `arises_from_accounting_criterion_change` | `boolean` | Art. 11.3.2.º, párrafo primero |
+| Se refiere a ingresos o gastos de períodos anteriores | `relates_to_prior_period_income_or_expense` | `boolean` | Art. 11.3.2.º, párrafo segundo |
+| Ya se integró en la base imponible de aquellos períodos | `integrated_in_prior_period_taxable_base` | `boolean` | Art. 11.3.2.º, párrafo segundo |
+| El ordinal alcanza al cargo o abono | `within_scope_of_the_ordinal` | `boolean` (interno) | Art. 11.3.2.º, párrafo primero |
+| Excluido por integración anterior | `excluded_by_prior_period_integration` | `boolean` (interno) | Art. 11.3.2.º, párrafo segundo |
+| Importe integrado en la base del período | `amount_integrated_in_period` | `money` | Art. 11.3.2.º |
 
 ## W4-IS-08 — `Lis_instalment_payment` (art. 40)
 
