@@ -535,13 +535,13 @@ huella `fd7982fb48664a171794606f1fcb07391f3895b321ee124fb32615790733f8e8`) y las
 
 ## Oleada 4A — Pagos fraccionados y retenciones
 
-Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` (spec del Planner, huella `55a400ecde8142644b2edacbc8ff53938c147c6d022a89913886b8ff1474b409`) y las decisiones de modelado en `docs/ADR/017-dudas-planner-pagos-a-cuenta.md`. Cinco tienen módulo con código registrado en el target `lirpf_2026` de `clerk.toml` (W4-PF-01, PF-02, PF-04, PF-05 y PF-06); `W4-PF-03` sigue con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código): sus ramas de Coder y Oracle existen en local pero no se integran, por el cierre caduco de su Oracle (`docs/AUDIT_W4_SS_PF_2026-12-15.md` §4). La retención del trabajo, los tipos fijos del art. 101 LIRPF y el pago fraccionado del Modelo 130 siguen en `src/lirpf/2026/withholdings.catala_en.md` (W1-18) y no se repiten aquí.
+Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` (spec del Planner, huella `55a400ecde8142644b2edacbc8ff53938c147c6d022a89913886b8ff1474b409`) y las decisiones de modelado en `docs/ADR/017-dudas-planner-pagos-a-cuenta.md`. Los seis tienen módulo con código registrado en el target `lirpf_2026` de `clerk.toml` (W4-PF-01 a PF-06). `W4-PF-03` se recupera en `docs/AUDIT_W4_SS_PF_2026-12-15.md` §10: sus ramas de Coder y Oracle están en `main` y el ticket cierra con la reparación del tipo de `withholding_rate` (0,06 y 0,028, no 0,076, que es 0,19 × 0,40 de otras clases de renta) y un cierre de auditor nuevo. La retención del trabajo, los tipos fijos del art. 101 LIRPF y el pago fraccionado del Modelo 130 siguen en `src/lirpf/2026/withholdings.catala_en.md` (W1-18) y no se repiten aquí.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-PF-01 | `Pf_objective_estimation_installment` | `src/lirpf/2026/pf_objective_estimation_installment.catala_en.md` | `pendiente` |
 | W4-PF-02 | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` | `auditado` |
-| W4-PF-03 | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | `pendiente` |
+| W4-PF-03 | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | `auditado` |
 | W4-PF-04 | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` | `pendiente` |
 | W4-PF-05 | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | `pendiente` |
 | W4-PF-06 | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | `auditado` |
