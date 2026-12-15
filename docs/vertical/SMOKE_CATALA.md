@@ -9,7 +9,7 @@ fiscal**: el perfil es sintético, ningún módulo está en `validado_aeat` y es
 | :--- | :--- |
 | `main` de origen sobre el que se construye | `a8471d189579f606676cf858261023f6b9434df8` |
 | Cabeza de la PR #53 (`pazos/pazos-vertical-20261215`) que se corrige | `5e81788da785d15c64d08486d6de59e8d62ac32f` |
-| Rama de corrección (`pazos/next-vertical-correct-20261215`) | `121d9cd6` (cruce de las dos anteriores) |
+| Rama de corrección (`pazos/next-vertical-correct-20261215`), cabeza al ejecutar el smoke | `3489ee40` (cruce de las dos anteriores) |
 | Revisión que se atiende | comentario `6356627012` de la PR #53 |
 
 La rama es el **cruce** de `main` y de la cabeza de la PR: contiene `main` entero y el trabajo
