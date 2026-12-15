@@ -199,6 +199,18 @@ Notación, toda en céntimos o en `decimal` exacto:
    se nombra aunque además falte la opción o la renta; un hecho acreditado (la opción) se nombra antes
    que un importe que aún no existe.
 
+   Tres precisiones que el Oracle ciego del r2 necesitó y que el contrato resuelve aquí:
+
+   - **`IncomeNotDetermined` no depende del plazo.** Sin renta no hay ni reparto ni imputación en la
+     alteración que publicar, así que el estado es `IncomeNotDetermined` también cuando la operación
+     no es a plazo y la opción no se consulta: el estado nombra la ausencia de la renta, no una rama.
+   - **Con `instalments` vacía no se comprueba la coherencia con `TemporalImputation`.** Esa
+     comprobación necesita el máximo de los vencimientos y con la lista vacía no existe; el estado es
+     `NoInstalment`, que es un error de hechos del llamador y se nombra en vez de inventar un último
+     plazo.
+   - **Las tres exclusiones del §9 se nombran en el orden en que se listan**: efectos cambiarios,
+     renta vitalicia o temporal y pérdida de residencia.
+
 4. **Sin reparto: art. 14.1.c).** Si la operación no es a plazo
    (`temporal_imputation_deferral_exceeds_one_year = false`) —y entonces la opción ni se consulta— o
    la opción no se ejerce (`ElectionNotExercised`), el estado es `IncomeImputedAtAlterationYear` y
