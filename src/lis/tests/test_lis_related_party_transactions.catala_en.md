@@ -1277,3 +1277,34 @@ scope Test_W4IS04_Correccion_Art18_11_Entidad_Cinco_Centimos_Al_Cincuenta:
   definition result.participation_percentage equals 50%
   assertion result.partner_liberality_amount = $0.02
 ```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Socio_Cinco_Centimos_Al_Setenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Socio_Cinco_Centimos_Al_Setenta:
+  # Letra a), cinco céntimos al 70 por ciento: `$0.05 × 70% = $0.035` se redondea a `$0.04` de
+  # participación en beneficios y el resto es `0,05 − 0,04 = $0.01`. Es el otro desdoblamiento de
+  # medio céntimo del 50 por ciento, y el tramo del porcentaje vuelve a ganar el céntimo.
+  definition result.agreed_value equals $100.05
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 70%
+  assertion result.partner_profit_distribution_amount = $0.04
+  assertion result.partner_income_amount = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Entidad_Cinco_Centimos_Al_Setenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Entidad_Cinco_Centimos_Al_Setenta:
+  # Letra b), cinco céntimos a favor de la entidad al 70 por ciento: aportación
+  # `$0.05 × 70% = $0.035` redondeada a `$0.04` y liberalidad `0,05 − 0,04 = $0.01`. Con el segundo
+  # producto independiente la liberalidad habría sido `$0.05 × 30% = $0.015 → $0.02`.
+  definition result.agreed_value equals $100.00
+  definition result.market_value equals $100.05
+  definition result.participation_percentage equals 70%
+  assertion result.partner_liberality_amount = $0.01
+```

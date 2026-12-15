@@ -135,6 +135,11 @@
       "duration_seconds": null
     },
     {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python lis_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/check_repo.py",
       "status": "ok",
       "duration_seconds": null
@@ -155,7 +160,7 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role coder",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role coder --base a8471d18",
       "status": "ok",
       "duration_seconds": null
     }
