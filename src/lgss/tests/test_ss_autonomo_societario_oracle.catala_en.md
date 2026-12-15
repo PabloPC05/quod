@@ -89,7 +89,7 @@ Para la aplicación de esta base de cotización mínima bastará con haber figur
 | 308.1.c) regla 1.ª, párr. 5.º | «así como la totalidad de los rendimientos de trabajo derivados de su actividad en dichas entidades» | `work_income_from_the_entity` | «dichas entidades» remite a las del umbral: la condición del 33/25 % limita los dos sumandos |
 | 308.1.a) regla 4.ª | «no podrán elegir una base de cotización mensual inferior a aquella que determine la correspondiente Ley de Presupuestos Generales del Estado» | `general_regime_group_7_minimum_base` | importe que fija la LPGE, no fijado en `sources/`: entra como dato del llamador |
 | 308.1.a) regla 4.ª | «bastará con haber figurado noventa días en alta … durante el período a regularizar» | `days_registered_in_special_regime` | `>= 90`; por debajo, la cota no opera |
-| 308.1.a) regla 4.ª | «la base de cotización definitiva no podrá ser inferior a dicha base mínima» | `chosen_contribution_base`, `minimum_contribution_base`, `definitive_base_status`, `definitive_base` | `definitive_base` es el máximo de la elegida y del mínimo publicado, cuando la elegida es válida; una base elegida **negativa** no es una base sino un dato fuera de dominio: `definitive_base_status = ChosenBaseOutOfDomain` y `definitive_base = Absent`, con cota aplicable y sin ella (ADR 003 §4.1 y §4.4) |
+| 308.1.a) regla 4.ª | «la base de cotización definitiva no podrá ser inferior a dicha base mínima» | `chosen_contribution_base`, `minimum_contribution_base`, `definitive_base_status`, `definitive_base` | `definitive_base` es el máximo de la elegida y del mínimo publicado cuando los dos datos son válidos y el requisito de los noventa días se cumple; si no, el estado nombra el dato fuera de dominio o la falta de cota (`ChosenBaseOutOfDomain`, `DaysOutOfDomain`, `Group7MinimumOutOfDomain`, `Group7MinimumNotApplicableInsufficientDays`) y las cuantías quedan `Absent`, salvo la base elegida determinada sin cota (ADR 046 y ADR 052) |
 
 ## 2. Las tres reglas que se contrastan, con el cálculo a la vista
 
@@ -940,28 +940,30 @@ scope Test_Oracle_Lgss_W4SS07_Income_Large_Amounts:
 
 ### 5.J Art. 308.1.a) regla 4.ª: la frontera de los noventa días
 
-Contrato recongelado (ADR 046): además de `minimum_contribution_base`, el `scope` publica
-`definitive_base_status` (`SsDefinitiveBaseStatus`) y `definitive_base` (`optional of money`).
-`minimum_contribution_base` **no cambia**: es el mínimo del grupo 7 acotado en `$0.00` cuando se alcanzan
-los noventa días del párrafo segundo (`:5641`) y `$0.00` —«no hay cota que aplicar», ADR 036 §1.6—
-cuando no se alcanzan. El importe de referencia del mínimo del grupo 7 sigue siendo `$1,380.00`, dato de
-trabajo del llamador: la cifra la fija la Ley de Presupuestos Generales del Estado y no está en
-`sources/`. Las aserciones sobre la enumeración usan el constructor sin prefijo, como el resto de los
-ficheros de tests de la flota; las del opcional, `Present content …` y `Absent`.
+Contrato recongelado por el ADR 052 sobre el del ADR 046: las dos cuantías son opcionales
+(`minimum_contribution_base` y `definitive_base`, ambas `optional of money`) y `definitive_base_status`
+(`SsDefinitiveBaseStatus`) declara el caso. La cota se publica solo cuando existe: con noventa días o más
+del párrafo segundo (`:5641`) y una base mínima positiva, `Present content` del mínimo; con menos de
+noventa días no hay cota que publicar y queda `Absent` —no un `$0.00` que se leería como mínimo legal—;
+con la base mínima no positiva y el requisito cumplido, el dato está fuera de dominio y también `Absent`.
+El importe de referencia del mínimo del grupo 7 sigue siendo `$1,380.00`, dato de trabajo del llamador:
+la cifra la fija la Ley de Presupuestos Generales del Estado y no está en `sources/`. Las aserciones sobre
+la enumeración usan el constructor sin prefijo, como el resto de los ficheros de tests de la flota; las
+del opcional, `Present content …` y `Absent`.
 
 ```catala
 #[test]
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Days_89_Chosen_Below:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Days_89_Chosen_Below:
-  # 89 días < 90: el párrafo segundo no se cumple, la regla 4.ª no opera y no hay cota que aplicar
-  # (0,00). La base definitiva es la elegida: max(1.000,00; 0,00) = 1.000,00. Como el mínimo era 0,00,
-  # el estado es «sin mínimo del grupo 7».
+  # 89 días < 90: el párrafo segundo no se cumple, la regla 4.ª no aplica cota y `minimum_contribution_base`
+  # queda `Absent`. La base definitiva es la elegida: 1.000,00. El estado nombra la razón: el mínimo del
+  # grupo 7 no es aplicable por días insuficientes (ADR 052).
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 89
   definition result.chosen_contribution_base equals $1,000.00
-  assertion result.minimum_contribution_base = $0.00
-  assertion result.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = Group7MinimumNotApplicableInsufficientDays
   assertion result.definitive_base = Present content $1,000.00
 ```
 
@@ -970,13 +972,12 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Days_89_Chosen_Below:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Days_90_Chosen_Below:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Days_90_Chosen_Below:
-  # 90 días: «bastará con haber figurado noventa días en alta» → la cota opera. Cota = max(0,00;
-  # 1.380,00) = 1.380,00 y base definitiva = max(1.000,00; 1.380,00) = 1.380,00. Mínimo 1.380,00 > 0,00
-  # → «con mínimo del grupo 7».
+  # 90 días: «bastará con haber figurado noventa días en alta» → la cota opera. Cota = 1.380,00 y base
+  # definitiva = max(1.000,00; 1.380,00) = 1.380,00, con mínimo del grupo 7.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $1,000.00
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.00
 ```
@@ -991,7 +992,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Days_91_Chosen_Below:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 91
   definition result.chosen_contribution_base equals $1,000.00
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.00
 ```
@@ -1002,12 +1003,12 @@ declaration scope Test_Oracle_Lgss_W4SS07_Floor_Days_Zero_Chosen_Below:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Days_Zero_Chosen_Below:
   # 0 días en alta: el interruptor de los noventa días está cerrado y el `scope` no divide por nada.
-  # Cota = 0,00 y base = max(1.000,00; 0,00) = 1.000,00, sin mínimo del grupo 7.
+  # No hay cota que publicar (`Absent`) y la base definitiva es la elegida: 1.000,00.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 0
   definition result.chosen_contribution_base equals $1,000.00
-  assertion result.minimum_contribution_base = $0.00
-  assertion result.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = Group7MinimumNotApplicableInsufficientDays
   assertion result.definitive_base = Present content $1,000.00
 ```
 
@@ -1015,7 +1016,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Days_Zero_Chosen_Below:
 
 Primer bloque: la base elegida es un dato válido (`>= $0.00`) y se cruza con el mínimo del grupo 7. La
 base definitiva es `Present content` del máximo de las dos; el estado dice si el mínimo del grupo 7 era
-aplicable (`minimum_contribution_base > $0.00`), **no** si la cota llegó a elevar la base: a
+aplicable (noventa días o más **y** mínimo positivo), **no** si la cota llegó a elevar la base: a
 `$1,380.01` la cota era aplicable y aun así la base se queda en la elegida.
 
 ```catala
@@ -1028,7 +1029,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_One_Cent_Below:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $1,379.99
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.00
 ```
@@ -1043,7 +1044,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_At_Threshold:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $1,380.00
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.00
 ```
@@ -1058,7 +1059,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_One_Cent_Above:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $1,380.01
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.01
 ```
@@ -1073,7 +1074,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Zero:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $0.00
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.00
 ```
@@ -1088,7 +1089,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_One_Cent:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $0.01
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,380.00
 ```
@@ -1098,13 +1099,13 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_One_Cent:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Zero_No_Floor:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Zero_No_Floor:
-  # Sin noventa días y base elegida 0,00: no hay cota y max(0,00; 0,00) = 0,00. El 0,00 se publica
-  # como base determinada (la elegida era válida), porque no hay cota que aplicar.
+  # Sin noventa días y base elegida 0,00: no hay cota (`minimum_contribution_base` = `Absent`). El 0,00
+  # se publica como base determinada (la elegida era válida), porque no hay cota que aplicar.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 89
   definition result.chosen_contribution_base equals $0.00
-  assertion result.minimum_contribution_base = $0.00
-  assertion result.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = Group7MinimumNotApplicableInsufficientDays
   assertion result.definitive_base = Present content $0.00
 ```
 
@@ -1113,13 +1114,13 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Zero_No_Floor:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Above_No_Floor:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Above_No_Floor:
-  # 89 días y base elegida por encima de la mínima: max(1.500,00; 0,00) = 1.500,00, sin mínimo del
-  # grupo 7. La cota publicada es 0,00 porque no hay cota que aplicar, no porque el mínimo sea cero.
+  # 89 días y base elegida por encima de la mínima: 1.500,00, sin mínimo del grupo 7. La cota queda
+  # `Absent` porque no hay cota que aplicar, no porque el mínimo sea cero.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 89
   definition result.chosen_contribution_base equals $1,500.00
-  assertion result.minimum_contribution_base = $0.00
-  assertion result.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = Group7MinimumNotApplicableInsufficientDays
   assertion result.definitive_base = Present content $1,500.00
 ```
 
@@ -1133,7 +1134,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Above_With_Floor:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 360
   definition result.chosen_contribution_base equals $1,500.00
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = BaseDeterminedWithGroup7Minimum
   assertion result.definitive_base = Present content $1,500.00
 ```
@@ -1143,15 +1144,15 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Above_With_Floor:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Zero_Group_7_Base:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Zero_Group_7_Base:
-  # Base mínima del grupo 7 en 0,00 (dato de trabajo del llamador): con 90 días la cota es
-  # max(0,00; 0,00) = 0,00, es decir, no hay cota; base definitiva = max(1.000,00; 0,00) = 1.000,00 y
-  # estado «sin mínimo del grupo 7».
+  # Base mínima del grupo 7 en 0,00 con 90 días: el requisito de los noventa días la hace aplicable y una
+  # base mínima legal no puede ser 0,00, así que es un dato fuera de dominio. `Group7MinimumOutOfDomain`
+  # y las dos cuantías `Absent`: no se publica ni 0,00 como mínimo ni 1.000,00 como base definitiva.
   definition result.general_regime_group_7_minimum_base equals $0.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $1,000.00
-  assertion result.minimum_contribution_base = $0.00
-  assertion result.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
-  assertion result.definitive_base = Present content $1,000.00
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = Group7MinimumOutOfDomain
+  assertion result.definitive_base = Absent
 ```
 
 ```catala
@@ -1159,23 +1160,23 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Zero_Group_7_Base:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Negative_Group_7_Base:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Negative_Group_7_Base:
-  # Mínimo del grupo 7 negativo: −500,00 es un dato fuera de dominio del llamador (la LPGE nunca fija
-  # un mínimo negativo). El mínimo publicado se acota en $0,00 —ADR 036 §1.6— y por tanto no hay cota:
-  # max(0,00; −500,00) = 0,00 y base definitiva = max(1.000,00; 0,00) = 1.000,00.
+  # Mínimo del grupo 7 negativo: −500,00 es un dato fuera de dominio del llamador (la LPGE nunca fija un
+  # mínimo negativo) y no se acota en $0,00 (ADR 052). `Group7MinimumOutOfDomain` y las dos cuantías
+  # `Absent`: no se publica ni 0,00 como mínimo ni 1.000,00 como base definitiva.
   definition result.general_regime_group_7_minimum_base equals -$500.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals $1,000.00
-  assertion result.minimum_contribution_base = $0.00
-  assertion result.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
-  assertion result.definitive_base = Present content $1,000.00
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = Group7MinimumOutOfDomain
+  assertion result.definitive_base = Absent
 ```
 
 Segundo bloque: la base elegida **negativa**. No es una base, es un dato fuera de dominio del
 llamador: el `scope` no la acota, no la eleva a la cota del grupo 7 y no la convierte en `$0.00`;
 publica `ChosenBaseOutOfDomain` y `Absent`, tanto con cota aplicable como sin ella, porque publicar el
 mínimo (o un cero) a partir de una base negativa fabricaría una cotización válida sobre un dato inválido
-(ADR 003 §4.1 y §4.4). El `minimum_contribution_base` sigue publicándose: depende solo de los días y del
-mínimo del grupo 7, no de la base elegida.
+(ADR 003 §4.1 y §4.4). `minimum_contribution_base` sigue dependiendo solo de los días y del mínimo del
+grupo 7, de modo que se publica cuando la cota existe y queda `Absent` cuando no (ADR 052).
 
 ```catala
 #[test]
@@ -1187,7 +1188,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 360
   definition result.chosen_contribution_base equals -$500.00
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = ChosenBaseOutOfDomain
   assertion result.definitive_base = Absent
 ```
@@ -1198,11 +1199,11 @@ declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative_No_Floor:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative_No_Floor:
   # Base elegida −500,00 con 89 días y sin cota: tampoco se publica −500,00 ni se acota a 0,00;
-  # ChosenBaseOutOfDomain y definitiva Absent. La cota se publica igual: 0,00.
+  # ChosenBaseOutOfDomain y definitiva Absent. La cota no existe: `Absent`.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 89
   definition result.chosen_contribution_base equals -$500.00
-  assertion result.minimum_contribution_base = $0.00
+  assertion result.minimum_contribution_base = Absent
   assertion result.definitive_base_status = ChosenBaseOutOfDomain
   assertion result.definitive_base = Absent
 ```
@@ -1217,7 +1218,7 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Minus_One_Cent_With_Floor:
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals -$0.01
-  assertion result.minimum_contribution_base = $1,380.00
+  assertion result.minimum_contribution_base = Present content $1,380.00
   assertion result.definitive_base_status = ChosenBaseOutOfDomain
   assertion result.definitive_base = Absent
 ```
@@ -1227,13 +1228,29 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Minus_One_Cent_With_Floor:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Minus_One_Cent_No_Floor:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Minus_One_Cent_No_Floor:
-  # Y sin cota: max(−0,01; 0,00) = 0,00 sería una base de cero euros fabricada, así que con 89 días
-  # también ChosenBaseOutOfDomain y definitiva Absent.
+  # Y sin cota: una base de cero euros sería una cotización fabricada, así que con 89 días también
+  # ChosenBaseOutOfDomain y definitiva Absent.
   definition result.general_regime_group_7_minimum_base equals $1,380.00
   definition result.days_registered_in_special_regime equals 89
   definition result.chosen_contribution_base equals -$0.01
-  assertion result.minimum_contribution_base = $0.00
+  assertion result.minimum_contribution_base = Absent
   assertion result.definitive_base_status = ChosenBaseOutOfDomain
+  assertion result.definitive_base = Absent
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Lgss_W4SS07_Floor_Negative_Days:
+  output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
+scope Test_Oracle_Lgss_W4SS07_Floor_Negative_Days:
+  # Días en alta negativos (−1): el precepto cuenta días en alta y una cifra negativa no es un cómputo.
+  # Es un dato fuera de dominio del llamador: `DaysOutOfDomain` y las dos cuantías `Absent`, sin publicar
+  # la base elegida como si el requisito de los noventa días se hubiera evaluado (ADR 052).
+  definition result.general_regime_group_7_minimum_base equals $1,380.00
+  definition result.days_registered_in_special_regime equals -1
+  definition result.chosen_contribution_base equals $1,000.00
+  assertion result.minimum_contribution_base = Absent
+  assertion result.definitive_base_status = DaysOutOfDomain
   assertion result.definitive_base = Absent
 ```
 
@@ -1242,13 +1259,13 @@ scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Minus_One_Cent_No_Floor:
 declaration scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative_And_Negative_Group_7_Base:
   output result scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 scope Test_Oracle_Lgss_W4SS07_Floor_Chosen_Negative_And_Negative_Group_7_Base:
-  # Los dos datos fuera de dominio a la vez: mínimo del grupo 7 −500,00, que se acota en 0,00 —luego
-  # no hay cota—, y base elegida −0,01. El resultado es ChosenBaseOutOfDomain y definitiva Absent, no
-  # 0,00: la acotación del mínimo no convierte en válida la base elegida.
+  # Los dos datos fuera de dominio a la vez: mínimo del grupo 7 −500,00 (no se acota: queda `Absent`) y
+  # base elegida −0,01. El estado de la base elegida manda (`ChosenBaseOutOfDomain`) y la definitiva es
+  # `Absent`: el dato inválido del mínimo no sanea el de la base ni al contrario.
   definition result.general_regime_group_7_minimum_base equals -$500.00
   definition result.days_registered_in_special_regime equals 90
   definition result.chosen_contribution_base equals -$0.01
-  assertion result.minimum_contribution_base = $0.00
+  assertion result.minimum_contribution_base = Absent
   assertion result.definitive_base_status = ChosenBaseOutOfDomain
   assertion result.definitive_base = Absent
 ```
@@ -1322,105 +1339,106 @@ recongelado (ADR 046): tres salidas — `minimum_contribution_base`, `definitive
 `definitive_base` (`optional of money`). **19 casos y 57 aserciones** en 5.J y 5.K (tres aserciones por
 caso).
 
-Fórmulas del contrato recongelado, escritas como las describe el texto, con la acotación del
-mínimo del grupo 7 en `$0.00` y la base elegida negativa fuera de dominio:
+Fórmulas del contrato recongelado por el ADR 052, escritas como las describe el texto: ninguna cuantía se
+publica si el dato del llamador está fuera de dominio, y la cota solo existe con el requisito de los
+noventa días cumplido y una base mínima positiva.
 
 ```text
-minimum_contribution_base = (days_registered_in_special_regime >= 90)
-                              ? max($0.00, general_regime_group_7_minimum_base)
-                              : $0.00                        «no hay cota que aplicar» (ADR 036 §1.6)
+days_registered_in_special_regime < 0  → status = DaysOutOfDomain
+                                         minimum = Absent, definitive_base = Absent
 
-chosen_contribution_base < $0.00  →  definitive_base_status = ChosenBaseOutOfDomain
-                                     definitive_base        = Absent
+chosen_contribution_base < $0.00       → status = ChosenBaseOutOfDomain
+                                         minimum = (90 días o más y mínimo positivo) ? Present mínimo : Absent
+                                         definitive_base = Absent
 
-chosen_contribution_base >= $0.00 →  definitive_base        = Present content
-                                                                max(chosen_contribution_base,
-                                                                    minimum_contribution_base)
-                                     definitive_base_status = (minimum_contribution_base > $0.00)
-                                                                ? BaseDeterminedWithGroup7Minimum
-                                                                : BaseDeterminedWithoutGroup7Minimum
+90 días o más y mínimo <= $0.00        → status = Group7MinimumOutOfDomain
+                                         minimum = Absent, definitive_base = Absent
+
+90 días o más y mínimo > $0.00         → status = BaseDeterminedWithGroup7Minimum
+                                         minimum = Present mínimo
+                                         definitive_base = Present max(chosen, mínimo)
+
+0 a 89 días                            → status = Group7MinimumNotApplicableInsufficientDays
+                                         minimum = Absent
+                                         definitive_base = Present chosen
 ```
 
 - **Frontera de los noventa días (`>= 90`: «bastará con haber figurado noventa días en alta», `:5641`):**
-  `Floor_Days_89_Chosen_Below` (89 días, elegida 1.000,00) → cota `$0.00`, `BaseDeterminedWithoutGroup7Minimum`,
-  `Present content $1,000.00`: `max(1.000,00; 0,00) = 1.000,00`.
+  `Floor_Days_89_Chosen_Below` (89 días, elegida 1.000,00) → cota `Absent`,
+  `Group7MinimumNotApplicableInsufficientDays`, `Present content $1,000.00`.
 
 - **Frontera en el valor exacto:** `Floor_Days_90_Chosen_Below` (90 días, elegida 1.000,00) → cota
-  `max(0,00; 1.380,00) = 1.380,00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`:
+  `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`:
   `max(1.000,00; 1.380,00) = 1.380,00`.
 
 - **Frontera por encima:** `Floor_Days_91_Chosen_Below` (91 días, elegida 1.000,00) → cota `$1,380.00`,
-  `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`: `max(1.000,00; 1.380,00) = 1.380,00`.
+  `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`.
 
-- **Cero días, evidencia de blindaje:** `Floor_Days_Zero_Chosen_Below` (0 días, elegida 1.000,00) → cota
-  `$0.00`, `BaseDeterminedWithoutGroup7Minimum`, `Present content $1,000.00`:
-  `max(1.000,00; 0,00) = 1.000,00`.
+- **Cero días:** `Floor_Days_Zero_Chosen_Below` (0 días, elegida 1.000,00) → cota `Absent`,
+  `Group7MinimumNotApplicableInsufficientDays`, `Present content $1,000.00`.
+
+- **Días negativos:** `Floor_Negative_Days` (−1 día, elegida 1.000,00) → `DaysOutOfDomain` y las dos
+  cuantías `Absent`: un número negativo de días en alta no es un requisito incumplido sino un dato fuera
+  de dominio, y no se publica la base elegida como si el requisito se hubiera evaluado.
 
 - **Cruce por debajo del mínimo, `u − 0,01`:** `Floor_Chosen_One_Cent_Below` (90 días, elegida 1.379,99) →
-  cota `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`:
-  `max(1.379,99; 1.380,00) = 1.380,00`.
+  cota `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`.
 
 - **Cruce en el mínimo, `u`:** `Floor_Chosen_At_Threshold` (90 días, elegida 1.380,00) → cota `$1,380.00`,
-  `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`: `max(1.380,00; 1.380,00) = 1.380,00`.
+  `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`.
 
 - **Cruce por encima del mínimo, `u + 0,01`:** `Floor_Chosen_One_Cent_Above` (90 días, elegida 1.380,01) →
-  cota `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.01`:
-  `max(1.380,01; 1.380,00) = 1.380,01`. **Este caso fija que el estado no dice si la cota elevó la base:**
-  la cota era aplicable y no la elevó.
+  cota `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.01`. **Este caso fija que el
+  estado no dice si la cota elevó la base:** la cota era aplicable y no la elevó.
 
 - **Base elegida `$0.00` con cota:** `Floor_Chosen_Zero` (90 días, elegida 0,00) → cota `$1,380.00`,
-  `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`: `max(0,00; 1.380,00) = 1.380,00`. El cero
-  es un dato válido: se eleva.
+  `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`. El cero es un dato válido: se eleva.
 
-- **Base elegida `$0.00` sin cota:** `Floor_Chosen_Zero_No_Floor` (89 días, elegida 0,00) → cota `$0.00`,
-  `BaseDeterminedWithoutGroup7Minimum`, `Present content $0.00`: `max(0,00; 0,00) = 0,00`.
+- **Base elegida `$0.00` sin cota:** `Floor_Chosen_Zero_No_Floor` (89 días, elegida 0,00) → cota `Absent`,
+  `Group7MinimumNotApplicableInsufficientDays`, `Present content $0.00`.
 
 - **Primer céntimo de base elegida con cota:** `Floor_Chosen_One_Cent` (90 días, elegida 0,01) → cota
-  `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`:
-  `max(0,01; 1.380,00) = 1.380,00`.
+  `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,380.00`.
 
 - **Elegida por encima y sin cota:** `Floor_Chosen_Above_No_Floor` (89 días, elegida 1.500,00) → cota
-  `$0.00`, `BaseDeterminedWithoutGroup7Minimum`, `Present content $1,500.00`:
-  `max(1.500,00; 0,00) = 1.500,00`.
+  `Absent`, `Group7MinimumNotApplicableInsufficientDays`, `Present content $1,500.00`.
 
 - **Elegida por encima con cota:** `Floor_Chosen_Above_With_Floor` (360 días, elegida 1.500,00) → cota
-  `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,500.00`:
-  `max(1.500,00; 1.380,00) = 1.500,00`.
+  `$1,380.00`, `BaseDeterminedWithGroup7Minimum`, `Present content $1,500.00`.
 
-- **Mínimo del grupo 7 en `$0.00`:** `Floor_Zero_Group_7_Base` (90 días, elegida 1.000,00) → cota
-  `max(0,00; 0,00) = 0,00`, `BaseDeterminedWithoutGroup7Minimum`, `Present content $1,000.00`:
-  `max(1.000,00; 0,00) = 1.000,00`. Cota publicada `$0.00` = «no hay cota que aplicar».
+- **Mínimo del grupo 7 en `$0.00`:** `Floor_Zero_Group_7_Base` (90 días, elegida 1.000,00) → una base
+  mínima legal no puede ser 0,00 cuando el requisito la hace aplicable: `Group7MinimumOutOfDomain`, cota
+  `Absent` y definitiva `Absent`. No se publica `$1,000.00` como si no hubiera cota.
 
 - **Mínimo del grupo 7 negativo (dato fuera de dominio del llamador):** `Floor_Negative_Group_7_Base`
-  (90 días, mínimo −500,00, elegida 1.000,00) → la cota se acota en `max(0,00; −500,00) = 0,00`, luego no
-  hay cota; `BaseDeterminedWithoutGroup7Minimum` y `Present content $1,000.00`:
-  `max(1.000,00; 0,00) = 1.000,00` (ADR 036 §1.6).
+  (90 días, mínimo −500,00, elegida 1.000,00) → `Group7MinimumOutOfDomain`, cota `Absent` y definitiva
+  `Absent`. Ya no se acota en `$0.00` (ADR 052).
 
 - **Base elegida negativa con cota aplicable:** `Floor_Chosen_Negative` (360 días, mínimo 1.380,00, elegida
   −500,00) → cota `$1,380.00`, `ChosenBaseOutOfDomain`, `Absent`. `max(−500,00; 1.380,00) = 1.380,00` **no**
   se publica: una base negativa no es una base (ADR 003 §4.1 y §4.4).
 
 - **Base elegida negativa sin cota:** `Floor_Chosen_Negative_No_Floor` (89 días, mínimo 1.380,00, elegida
-  −500,00) → cota `$0.00`, `ChosenBaseOutOfDomain`, `Absent`. No se publica ni `-$500.00` ni `$0.00`.
+  −500,00) → cota `Absent`, `ChosenBaseOutOfDomain`, `Absent`. No se publica ni `-$500.00` ni `$0.00`.
 
 - **Base elegida negativa de un céntimo con cota:** `Floor_Chosen_Minus_One_Cent_With_Floor` (90 días,
   mínimo 1.380,00, elegida −0,01) → cota `$1,380.00`, `ChosenBaseOutOfDomain`, `Absent`. El signo basta:
   `−0,01 < 0,00` es tan fuera de dominio como `−500,00`.
 
 - **Base elegida negativa de un céntimo sin cota:** `Floor_Chosen_Minus_One_Cent_No_Floor` (89 días, mínimo
-  1.380,00, elegida −0,01) → cota `$0.00`, `ChosenBaseOutOfDomain`, `Absent`. `max(−0,01; 0,00) = 0,00`
-  sería una cotización de cero euros fabricada y no se publica.
+  1.380,00, elegida −0,01) → cota `Absent`, `ChosenBaseOutOfDomain`, `Absent`.
 
 - **Los dos datos fuera de dominio a la vez:** `Floor_Chosen_Negative_And_Negative_Group_7_Base` (90 días,
-  mínimo −500,00 acotado en 0,00, elegida −0,01) → cota `$0.00`, `ChosenBaseOutOfDomain`, `Absent`. La
-  acotación del mínimo del grupo 7 no sanea la base elegida.
+  mínimo −500,00, elegida −0,01) → `ChosenBaseOutOfDomain`, cota `Absent` y definitiva `Absent`. El mínimo
+  inválido no sanea la base elegida ni al contrario.
 
-- **Resumen de los tres cambios de lectura frente al fichero histórico:** (i)
-  `definitive_base_floored_at_group_7`, que siempre era un `money`, pasa a `definitive_base`, un opcional,
-  y en los 14 casos históricos vale `Present content` del mismo importe que antes —salvo
-  `Floor_Chosen_Negative`, que pasa a `Absent`—; (ii) cada caso añade la aserción del estado, que depende
-  de si el mínimo publicado es `> $0.00` y no de si la cota elevó la base; (iii) `minimum_contribution_base`
-  no cambia en ningún caso histórico.
+- **Resumen de los cambios de lectura frente al fichero histórico:** (i) `definitive_base_floored_at_group_7`,
+  que siempre era un `money`, pasa a `definitive_base`, un opcional, y en los casos históricos válidos vale
+  `Present content` del mismo importe que antes —salvo `Floor_Chosen_Negative`, que pasa a `Absent`—;
+  (ii) cada caso añade la aserción del estado, que ya no depende de si el mínimo publicado es `> $0.00` sino
+  del dato que decide; (iii) `minimum_contribution_base` pasa a opcional y deja de valer `$0.00` sin cota; y
+  (iv) los casos con mínimo del grupo 7 no positivo cambian de una base determinada a `Absent`, que es la
+  corrección de ADR 052.
 
 ## 7. Dudas que este fichero deja abiertas
 
@@ -1447,15 +1465,17 @@ Se detallan en `docs/ticket_reports/W4-SS-07__oracle.json` (`open_doubts`). En r
   Oracle. Fusionadas las dos ramas, el fichero integrado pasa 119/119 en los cuatro backends (interpret,
   OCaml, Python y C) sobre los tres `scope` del ticket, con los 19 casos de la regla 4.ª y sus 57
   aserciones sin tocar: el cálculo ciego y la implementación coinciden.
-- **D6.** El `minimum_contribution_base` se publica aunque la base elegida esté fuera de dominio, porque
-  depende solo de los días y del mínimo del grupo 7. Un consumidor que lea únicamente ese importe no puede
-  saber que la base elegida era inválida; solo lo ve quien mire `definitive_base_status`. Si el Planner
-  quiere que el mínimo acompañe al estado (o se retire cuando la base es `Absent`), hace falta una decisión
-  explícita; este fichero no la inventa.
-- **D7.** El mínimo del grupo 7 negativo se acota en `$0.00` (ADR 036 §1.6) y esa acotación es inerte en el
-  dominio legal, pero deja `BaseDeterminedWithoutGroup7Minimum` para un dato del llamador que es basura,
-  indistinguible del caso «menos de noventa días». No hay constructor en `SsDefinitiveBaseStatus` para
-  decirlo, y `Floor_Negative_Group_7_Base` lo prueba en ese estado sin poder señalarlo.
+- **D6.** (Cerrada por el ADR 052.) `minimum_contribution_base` es opcional y solo se publica cuando la
+  cota existe. Con la base elegida fuera de dominio y el requisito de los noventa días cumplido, la cota
+  sigue publicándose —depende solo de los días y del mínimo—, de modo que un consumidor que lea únicamente
+  ese importe no ve que la base elegida era inválida; solo lo ve quien mire `definitive_base_status` y
+  desenvuelva `definitive_base`. La pertenencia de la base elegida al tramo de cotización no la certifica
+  el `scope`: la acredita el llamador y la exige el consumidor.
+- **D7.** (Cerrada por el ADR 052.) El mínimo del grupo 7 no positivo ya no se acota en `$0.00`: con el
+  requisito de los noventa días cumplido se publica `Group7MinimumOutOfDomain` y las cuantías quedan
+  `Absent`. `Floor_Negative_Group_7_Base` y `Floor_Zero_Group_7_Base` lo prueban. Queda abierta, en cambio,
+  la falta de entrada para el máximo del tramo: el `scope` no puede certificar la pertenencia al tramo y esa
+  acreditación es del llamador y del consumidor.
 - **D10.** «Cota aplicable» se lee, en los casos de base elegida negativa, como el disparo literal de los
   noventa días (`days_registered_in_special_regime >= 90`), no como «la cota habría elevado la base». De ahí
   que `Floor_Chosen_Negative` (360 días, donde el máximo daría justo `$1,380.00`) cuente como «con cota» y

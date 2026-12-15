@@ -628,7 +628,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 
 ## Oleada 4A — Cotizaciones a la Seguridad Social
 
-Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `5d37151139aeb5ad174d121ca5f29b493f68fe930459799e310de380bb5ceb23`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `3fab14cf435053b04d3f662c6036fb249c00ac0f12937508f502c1df663a80ac`, recongelada el 2026-12-15 por el ADR 052) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -659,6 +659,16 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
   anterior y los esperados ciegos de las entradas válidas se conservan como evidencia. La fila espera la
   auditoría independiente del contrato nuevo y el cruce de sus expectativas ciegas; **no es**
   `validado_aeat`.
+- **W4-SS-07 publica los datos fuera de dominio en lugar de acotarlos**
+  (`docs/ADR/052-datos-fuera-de-dominio-w4-ss-07.md`, sucesor del ADR 046 y de la PR #60, que se conserva
+  aprobada y separada). `SsDefinitiveBaseStatus` distingue ya cada caso: `BaseDeterminedWithGroup7Minimum`,
+  `Group7MinimumNotApplicableInsufficientDays` (0 a 89 días: no hay cota que publicar), `ChosenBaseOutOfDomain`,
+  `DaysOutOfDomain` y `Group7MinimumOutOfDomain`. `minimum_contribution_base` pasa a `optional of money` y deja
+  de valer `$0,00` cuando no hay cota; con cualquiera de los tres datos inválidos las dos cuantías quedan
+  `Absent`. El módulo **no** certifica que la base elegida pertenezca al tramo de cotización: el contrato no
+  recibe el máximo del tramo ni un hecho de pertenencia, así que la acreditación es del llamador y el
+  consumidor (`W4-SS-04`, todavía sin código) tiene que desenvolver el `optional`, rechazar los estados de
+  invalidez y exigir esa acreditación. **No es `auditado` ni `validado_aeat`.**
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
 
