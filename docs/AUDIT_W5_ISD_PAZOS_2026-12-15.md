@@ -45,7 +45,7 @@ Catala 1.3.2 del entorno. GitHub Actions sigue bloqueado por facturación: **no 
 | `check_legal_text.py` · `Isd_donation_taxpayer` | 18 párrafos, 9 idénticos, 1 aviso (la condición negativa del art. 3.2) | 0 |
 | `check_legal_text.py` · `Galicia_isd_donation_reduction_rules` | 31 párrafos, 22 idénticos, 0 avisos | 0 |
 | `check_legal_text.py` · `Galicia_isd_ordinary_liquidation` | 20 párrafos, 0 idénticos, 0 avisos (no transcribe preceptos) | 0 |
-| `python3 scripts/generate_symbol_index.py` | 351 módulos, 777 scopes, 929 símbolos | 0 |
+| `python3 scripts/generate_symbol_index.py` | 351 módulos, 776 scopes, 946 símbolos | 0 |
 
 **Nota de reproducción del backend C.** El entorno del worktree necesita las cabeceras y la biblioteca
 de GMP, que el `devShell` de `flake.nix` ya trae: sin `C_INCLUDE_PATH` y `LIBRARY_PATH` apuntando a
