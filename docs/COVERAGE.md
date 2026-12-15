@@ -544,7 +544,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 | W4-PF-03 | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | `pendiente` |
 | W4-PF-04 | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` | `pendiente` |
 | W4-PF-05 | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | `pendiente` |
-| W4-PF-06 | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | `pendiente` |
+| W4-PF-06 | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | `auditado` |
 
 ## Oleada 4A — Cotizaciones a la Seguridad Social
 

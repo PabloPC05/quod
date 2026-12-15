@@ -8,9 +8,11 @@
   siguen bloqueados (`W4-SS-01`, `W4-SS-03`).
 - **Estado que produce:** `W4-SS-07` entra en `main` con su módulo, sus dos ficheros de test y sus
   tres cierres, y **su fila sigue `pendiente`** por una duda `media` que la auditoría pide devolver a
-  la rama. `W4-PF-03` **no entra**: su cierre de Oracle conserva una duda `alta` con `needs_adr` y
-  `collect_reports.py --strict` devuelve 1 con él fusionado. Ningún módulo pasa a `validado_aeat`:
-  esta tanda no contrasta contra el Manual Práctico ni contra Renta WEB Open.
+  la rama. `W4-PF-06` **pasa a `auditado`**: código y tests ya estaban en `main`, y esta tanda añade su
+  cierre de auditor, con los cuatro backends ejecutados. `W4-PF-03` **no entra**: su cierre de Oracle
+  conserva una duda `alta` con `needs_adr` y `collect_reports.py --strict` devuelve 1 con él fusionado.
+  Ningún módulo pasa a `validado_aeat`: esta tanda no contrasta contra el Manual Práctico ni contra
+  Renta WEB Open.
 
 ## 1. Qué significa `auditado` aquí
 
@@ -132,13 +134,34 @@ Ninguna de las cuatro es una duda legal nueva ni exige ADR: son un cierre caduco
 no se reescriban en las ramas del Coder y del Oracle —cosa que este encargo prohíbe—, el ticket queda
 **bloqueado y documentado**, y la fila sigue `pendiente`.
 
-## 5. `W4-PF-06` — Coder y Oracle en `main`, auditoría pendiente
+## 5. `W4-PF-06` — cerrado: auditoría nueva y cuatro backends
 
-`wave-2c/W4-PF-06/coder` `94cee516` y `wave-2c/W4-PF-06/oracle` `8326cd69` están ya fusionados en
-`main`, con sus dos cierres; el módulo tiene 230 líneas y 18 definiciones, y los tests suman 45 casos
-(15 del Coder y 30 del Oracle). Falta el cierre de auditoría, y el del Oracle deja un `check` en
-`skipped`. El cruce ciego y la auditoría ciega de esta tanda se lanzan sobre esas dos ramas; el
-resultado se registra aquí cuando esté. Mientras no haya cierre de auditor, la fila no se mueve.
+`wave-2c/W4-PF-06/coder` `94cee516` y `wave-2c/W4-PF-06/oracle` `8326cd69` ya estaban fusionados en
+`main` con sus dos cierres; faltaba el de auditoría. Esta tanda lo produce y ejecuta la evidencia que
+el cierre del Coder no tenía: su `checks_run` solo corría `interpret`.
+
+| Comprobación | Resultado |
+| :--- | :--- |
+| `catala-metadata` del módulo frente a la congelada | byte a byte; SHA-256 `d68b63a9…` = `catala_metadata_sha256` del ticket |
+| `check_legal_text.py --file` | 0 avisos, 6 párrafos idénticos byte a byte (arts. 102.1, 102.2, 103.1 y 103.2) |
+| Cruce ciego: `clerk typecheck` | rc 0 |
+| Test del Coder, `ocaml` / `python` / `c` | 15/15, 15/15, 15/15 |
+| Test del Oracle, `ocaml` / `python` / `c` | 30/30, 30/30, 30/30 |
+| Test de los dos ficheros en `interpret` | 45/45, rc 0 |
+| `collect_reports.py --strict` con el cierre nuevo | rc 0 (792 informes, 0 `alta`, 0 `needs_adr`) |
+
+La auditoría concluye **apto** con cuatro dudas `baja`, ninguna con `needs_adr`: (1) la cabecera del
+módulo atribuye el art. 101.4 a una instantánea `pre2027` cuyo `use_for` no lo incluye y etiqueta un
+fichero de la LIRPF con el sufijo y el commit del RIRPF —el texto es idéntico, así que no hay
+divergencia legal, solo la cita—; (2) la `rounding_notes` del art. 103.2 habla de `money` y el módulo
+compone en `decimal` por ADR 028 §6.1, con el mismo resultado; (3) el `check` en `skipped` del cierre
+del Oracle; (4) la duda del Oracle sobre el empate de medio céntimo, que ADR 003 §3.d punto 4 ya
+resuelve.
+
+Sobre el `skipped`: **no bloquea** la puerta estricta —`collect_reports.py` solo convierte en error los
+`check` en `fail`—, pero deja dicho que esa puerta es ciega a un rol que no ejecuta. Aquí el ticket se
+sostiene por el cruce ciego, no por el gate. Con esas cuatro dudas `baja` y la ejecución en los cuatro
+backends, la fila pasa a `auditado`.
 
 ## 6. `W4-SS-01` y `W4-SS-03` — bloqueados, y por qué
 
