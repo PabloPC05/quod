@@ -14,7 +14,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 776 |
 | Estructuras | 78 |
 | Enumeraciones | 93 |
-| Variantes de enumeración | 433 |
+| Variantes de enumeración | 435 |
 | Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7401 |
 
 ## 1. Resumen por módulo
@@ -8636,7 +8636,7 @@ Dependencias: `Fiscal_types`
 
 **`LscExecutiveRemunerationStatus`**
 
-- variantes: —
+- variantes: `RemunerationDetermined`, `InputOutOfDomain`
 
 ### `Lsc_dividend_distribution` — `src/lsc/2026/lsc_dividend_distribution.catala_en.md`
 
