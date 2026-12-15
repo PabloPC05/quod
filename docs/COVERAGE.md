@@ -408,6 +408,12 @@ materialidad cuando las dos fechas caen fuera del período calculado necesita un
 que es decisión del Planner. Evidencia en `docs/reports/W4-IS-07_cruce_ciego_20261215.md` e interfaz de
 consumo en `docs/W4-IS-07_INTERFAZ_VERTICAL.md`.
 
+El adaptador `Lis_gross_tax` cierra el hueco de la cuota **íntegra** del art. 30.1 componiendo `LisTaxableBase`
+(W4-IS-07) y `LisTaxRate` (W4-IS-06) con `Fiscal_math.ProgressiveScale`: no crea preceptos, no reimplementa
+ningún tipo y no publica cuota líquida. Su fila de la tabla es de adaptador y queda `pendiente`: implementado y
+cruzado no es auditado, no hay golden AEAT, no hay fuzzing y no hay auditor independiente. Las filas de
+`W4-IS-06` y `W4-IS-07` no cambian por este adaptador (ADR 050).
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -421,6 +427,7 @@ consumo en `docs/W4-IS-07_INTERFAZ_VERTICAL.md`.
 | W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
 | W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
 | W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
+| — (adaptador) | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 
