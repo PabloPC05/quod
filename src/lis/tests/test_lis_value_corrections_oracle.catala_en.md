@@ -1606,6 +1606,76 @@ scope Test_Oracle_LIS_W4IS01_Credit_Related_Party_Exception:
   assertion result.non_deductible_impairment_loss = $0.00
 ```
 
+**Matriz del ordinal 2.º del párrafo final del art. 13.1.** Para un crédito adeudado por una persona
+o entidad vinculada cuyo plazo de seis meses ya ha transcurrido —de modo que la circunstancia a) del
+apartado 1 concurre y la deducción se abre—, el «salvo» exige las dos cosas a la vez: «que estén en
+situación de concurso **y** se haya producido la apertura de la fase de liquidación por el juez». Las
+cuatro combinaciones de `debtor_declared_in_insolvency_proceedings` (concurso) y
+`related_party_liquidation_phase_opened` (apertura de la fase de liquidación) son:
+
+| concurso | liquidación | ordinal 2.º | resultado | caso |
+| --- | --- | --- | --- | --- |
+| `false` | `false` | excluye: la vinculación basta | 0,00 deducible | `..._Related_Party_Excluded` |
+| `true` | `true` | el «salvo» cede: concurso y apertura | 10.000,00 deducible | `..._Related_Party_Exception` |
+| `true` | `false` | excluye: falta la apertura de la fase | 0,00 deducible | `..._Related_Party_Insolvency_Only` |
+| `false` | `true` | excluye: falta la declaración de concurso | 0,00 deducible | `..._Related_Party_Liquidation_Only` |
+
+Con uno solo de los dos hechos no cede la exclusión: la pérdida vuelve a ser íntegramente no
+deducible aunque el crédito esté vencido desde hace más de seis meses. Los dos casos siguientes fijan
+las dos combinaciones mixtas.
+
+```catala
+#[test]
+declaration scope Test_Oracle_LIS_W4IS01_Credit_Related_Party_Insolvency_Only:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+scope Test_Oracle_LIS_W4IS01_Credit_Related_Party_Insolvency_Only:
+  # Salvedad incompleta: (concurso, liquidación) = (true, false). El ordinal 2.º del párrafo final del
+  # art. 13.1 pide «estén en situación de concurso y se haya producido la apertura de la fase de
+  # liquidación por el juez»; con la declaración de concurso pero sin la apertura de la fase, la
+  # exclusión de los créditos de vinculadas no cede. La circunstancia a) del apartado 1 sí concurre
+  # (de 2025-01-15 a 2025-07-16 el plazo de seis meses ha transcurrido), así que la deducción se abre
+  # y solo el ordinal 2.º la cierra → 10,000.00 no deducibles.
+  definition result.impairment_loss_amount equals $10,000.00
+  definition result.due_date equals |2025-01-15|
+  definition result.accrual_date equals |2025-07-16|
+  definition result.debtor_declared_in_insolvency_proceedings equals true
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals true
+  definition result.related_party_liquidation_phase_opened equals false
+  definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $10,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_LIS_W4IS01_Credit_Related_Party_Liquidation_Only:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+scope Test_Oracle_LIS_W4IS01_Credit_Related_Party_Liquidation_Only:
+  # Salvedad incompleta: (concurso, liquidación) = (false, true). La apertura de la fase de
+  # liquidación sin la declaración de concurso del deudor no completa la conjunción del ordinal 2.º
+  # («estén en situación de concurso Y se haya producido la apertura…»): sigue sin ceder la exclusión
+  # de los créditos de vinculadas. La circunstancia a) del apartado 1 concurre (de 2025-01-15 a
+  # 2025-07-16 han transcurrido los seis meses) y la b) no, de modo que la deducción se abre por a) y
+  # la cierra el ordinal 2.º → 10,000.00 no deducibles.
+  definition result.impairment_loss_amount equals $10,000.00
+  definition result.due_date equals |2025-01-15|
+  definition result.accrual_date equals |2025-07-16|
+  definition result.debtor_declared_in_insolvency_proceedings equals false
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals true
+  definition result.related_party_liquidation_phase_opened equals true
+  definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $10,000.00
+```
+
 ```catala
 #[test]
 declaration scope Test_Oracle_LIS_W4IS01_Credit_Global_Estimate_Excluded:
