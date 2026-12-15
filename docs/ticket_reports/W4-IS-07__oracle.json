@@ -75,7 +75,12 @@
     },
     {
       "article": "11.3.1.º, párrafo segundo, y 11.1",
-      "summary": "Cada fecha entra con el cierre del período impositivo al que pertenece (accrual_period_end_date y accounting_record_period_end_date) y el conjunto afectado se deriva de esos dos cierres: un período si son iguales, dos sin repetir si son distintos. El caso del hallazgo —gasto devengado el 2024-11-15 y registrado el 2024-12-20, los dos con cierre 2024-12-31, en un período anterior al que se calcula (2026-12-31)— no es el supuesto del párrafo segundo, porque no hay «un período impositivo distinto» entre devengo y registro: decide la regla general del apartado 1 y en el período calculado no queda deducción ($0.00, ImputedInAnotherPeriod). Un día distinto dentro del mismo período impositivo no reabre la excepción ni pide prueba de cuotas.",
+      "summary": "Cada fecha entra con el cierre del período impositivo al que pertenece (accrual_period_end_date y accounting_record_period_end_date) y el conjunto afectado se deriva de esos dos cierres: un período si son iguales, dos sin repetir si son distintos. La pertenencia de cada fecha a su período se decide por ramas (r7): cierre period_end_date si y solo si la fecha cae en el período calculado, cierre posterior a period_end_date si y solo si cae después, y en el resto no posterior al cierre anterior ni anterior a la propia fecha. El caso del hallazgo —gasto devengado el 2024-11-15 y registrado el 2024-12-20, los dos con cierre 2024-12-31, en un período anterior al que se calcula (2026-12-31)— no es el supuesto del párrafo segundo, porque no hay «un período impositivo distinto» entre devengo y registro: decide la regla general del apartado 1 y en el período calculado no queda deducción ($0.00, ImputedInAnotherPeriod). Un día distinto dentro del mismo período impositivo no reabre la excepción ni pide prueba de cuotas.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo (ADR 038 §18.1)",
+      "summary": "La duda sobre la redacción de la pertenencia de una fecha a su período, que este rol abrió con la r6, queda resuelta por el Planner en la r7 (commit 7012b4bc, huella del ticket e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4): «la comprobación es de posición, con las tres ramas posibles» —cierre period_end_date si y solo si la fecha cae en (previous_period_end_date, period_end_date]; cierre posterior a period_end_date si y solo si la fecha cae después de él, que es el período en que el gasto se registra más tarde y el supuesto que el párrafo segundo nombra; y en el resto cierre no posterior a previous_period_end_date ni anterior a la propia fecha—, de modo que ningún cierre declarado cae estrictamente entre el cierre anterior y el calculado. La r7 no cambia ninguna declaración ni ninguna entrada: los 62 casos se han revisado uno a uno contra esa lectura, los que declaran un cierre posterior a period_end_date son coherentes a posta y los tres de incoherencia lo siguen siendo por una razón que la r7 escribe (cierre dentro del período calculado para una fecha que no cae en él, cierre anterior a la propia fecha y cierres del período calculado invertidos). No se ha añadido ni retirado ningún caso ni cambiado ningún valor esperado.",
       "adr": "038"
     },
     {
@@ -116,12 +121,6 @@
   ],
   "open_doubts": [
     {
-      "article": "11.3.1.º, párrafo segundo",
-      "summary": "La frase de coherencia de la metadata congelada r6 («si no cae en él su cierre no puede ser posterior a previous_period_end_date ni anterior a la propia fecha») está escrita como una conjunción de dos cotas que, leída al pie de la letra, deja sin cierre posible toda fecha posterior al período que se calcula: para un registro del 2027-03-31 con período calculado que cierra el 2026-12-31 ninguna fecha cumple a la vez «no posterior a 2025-12-31» y «no anterior a la propia fecha». Eso vaciaría el supuesto que el BOE nombra por su nombre —«tratándose de gastos imputados contablemente en dichas cuentas en un período impositivo posterior a aquel en el que proceda su imputación temporal o de ingresos imputados en las mismas en un período impositivo anterior» (art. 11.3.1.º, párrafo segundo, BOE líneas 406 y 408)— y también el devengo posterior al cierre, que hoy devuelve ImputedInAnotherPeriod. Este fichero la lee por ramas (fecha en el período calculado → cierre period_end_date; fecha anterior → cierre no posterior a previous_period_end_date; fecha posterior → cierre no anterior a la fecha, fuera del período calculado), que es la única lectura compatible con el precepto y con el resto del mismo párrafo de la spec (§18.2 y §18.3). Se pide al Planner la corrección de redacción en el siguiente recongelado (r7); no cambia ningún modelo ni ninguna cifra y por eso no se promueve a needs_adr.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "11.3.1.º, párrafo segundo, in fine",
       "summary": "La metadata dice que con los dos cierres iguales «no se pide prueba de cuotas», pero lower_taxation_proof no es opcional y no fija qué valor publica cuando la excepción no es material (cierres iguales, o dirección contraria a la del precepto). Este fichero asevera ProofNotAvailable en esos casos, leyendo la enumeración —«ProofNotAvailable es un estado propio: no acredita nada y no se confunde con la prueba negativa»—, y los casos afectados son Imputation_Not_Material_No_Evidence_Needed, Imputation_Same_Period_Both_Facts_Prior, Imputation_Item_In_Previous_Period, Imputation_Expense_Earlier_Record_General_Rule, Imputation_Income_Later_Record_General_Rule y los de registro no efectivo. Si el módulo publica ahí ProvenNoLowerTaxation, el desacuerdo es de la spec, no del caso.",
       "severity": "baja",
@@ -136,7 +135,7 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (con un esqueleto temporal local del módulo: la metadata congelada r6 pegada en src/lis/2026/lis_taxable_base.catala_en.md, sin definiciones, y el test r5 del Coder apartado mientras duró la comprobación; los dos ficheros restaurados con git checkout -- y git status --porcelain limpio salvo los dos ficheros del rol)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (con un esqueleto temporal local del módulo: la metadata congelada r7 —huella e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4— pegada en src/lis/2026/lis_taxable_base.catala_en.md, sin definiciones, y el test del Coder apartado mientras duró la comprobación; los dos ficheros restaurados con git checkout -- y git status --porcelain limpio salvo los dos ficheros del rol)",
       "status": "ok",
       "duration_seconds": null
     },
