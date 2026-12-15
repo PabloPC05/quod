@@ -115,7 +115,16 @@ Decisiones de modelado que el texto legal no cierra y que se aplican aquí:
     positiva cuando está «a favor del socio o partícipe» (letra a) y negativa cuando está «a favor
     de la entidad» (letra b). El precepto es simétrico y no fija convenio; se elige este porque la
     operación se lee desde la entidad que declara, y sin él el signo de las cuatro salidas sería
-    indeterminado.
+    indeterminado. **Reparto aditivo, en las dos letras.** La nota de redondeo congelada del ticket
+    (`docs/wave4_backlog/sociedades.json`, ticket `W4-IS-04`) fija la descomposición: «la parte que
+    corresponde al porcentaje de participación es `diferencia × porcentaje` (un producto sobre `money`)
+    y el resto es una resta exacta, de modo que los dos tramos suman la diferencia sin redondeo
+    adicional». Se aplica a la letra a) (participación en beneficios más utilidad percibida) y a la
+    letra b) (aportación a fondos propios más liberalidad): el tramo del porcentaje es el único
+    producto y el tramo complementario se obtiene **restando** ese tramo de la diferencia, nunca con
+    un segundo producto independiente. Con una diferencia de `$0.03` al 50 por ciento los dos tramos
+    suman `$0.03` (`$0.02 + $0.01`) y no `$0.04` (`$0.02 + $0.02`), que es lo que daban los dos
+    productos separados.
 12. **`net_financial_expenses` llega ya depurado (ADR 025 §1.7).** El art. 16.1 define los gastos
     financieros netos «excluidos aquellos gastos no deducibles a que se refieren las letras g) y h)
     del artículo 15 y el artículo 15 bis de esta ley»: son gastos no deducibles por su naturaleza,
@@ -728,17 +737,26 @@ scope LisRelatedPartyDifferenceAllocation:
 
   # Art. 18.11.a): la parte de la diferencia a favor del socio que «no se corresponda con aquel
   # porcentaje» es para él «utilidad percibida de una entidad por la condición de socio, accionista,
-  # asociado o partícipe», la renta del art. 25.1.d) LIRPF.
+  # asociado o partícipe», la renta del art. 25.1.d) LIRPF. El precepto parte «la diferencia» en dos
+  # partes complementarias, así que el resto se obtiene por **sustracción** del tramo proporcional ya
+  # redondeado y no con un segundo producto: es la nota de redondeo congelada del ticket (decisión
+  # 11). Con dos productos independientes, una diferencia de `$0.03` al 50 por ciento daría `$0.02` y
+  # `$0.02` y los dos tramos sumarían `$0.04`, un céntimo más que la diferencia repartida.
   definition partner_income_amount equals
-    difference_favouring_partner
-    * (100% - (Decimal.max of 0%, (Decimal.min of participation_percentage, 100%)))
+    difference_favouring_partner - partner_profit_distribution_amount
 
   # Art. 18.11.b): la parte de la diferencia a favor de la entidad que no se corresponde con el
   # porcentaje «tendrá la consideración de renta para la entidad, y de liberalidad para el socio o
   # partícipe». La parte que sí se corresponde es «aportación del socio o partícipe a los fondos
   # propios de la entidad, y aumentará el valor de adquisición de la participación»: no es renta y
-  # no se publica (decisión 11).
+  # no se publica (decisión 11). Por la misma razón que en la letra a), el tramo del porcentaje es el
+  # único producto y la liberalidad es la **resta** de ese tramo, de modo que su suma con la
+  # aportación reaparece exactamente la diferencia a favor de la entidad (nota de redondeo congelada
+  # del ticket y decisión 11).
   definition partner_liberality_amount equals
-    difference_favouring_entity
-    * (100% - (Decimal.max of 0%, (Decimal.min of participation_percentage, 100%)))
+    let partner_contribution_amount equals
+      difference_favouring_entity
+      * (Decimal.max of 0%, (Decimal.min of participation_percentage, 100%))
+    in
+    difference_favouring_entity - partner_contribution_amount
 ```
