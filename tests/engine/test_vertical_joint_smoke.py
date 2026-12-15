@@ -1,0 +1,426 @@
+"""Smoke conjunto: las dos alternativas sintéticas ejecutadas con el Catala real de `main`.
+
+Lo que se comprueba, y por qué importa:
+
+1. **Los módulos se ejecutan de verdad.** `Lis_taxable_base`, `Lis_tax_rate` y
+   `Galicia_isd_ordinary_liquidation` salen de `_target/python`; el `sha256` registrado en
+   `MODULE_SHA256` se compara con el del `.catala_en.md` real, de modo que una cifra del registro no
+   se hereda de una ejecución anterior a un cambio del módulo.
+2. **Una base no es una cuota y una ausencia no es un cero.** El término del IS está `unavailable`
+   con la base y el tipo determinados; el ISD de la alternativa sin donación es `not_applicable` sin
+   importe; el de la donación genuina es la cuota del adaptador.
+3. **La equivalencia no se fuerza.** Las dos alternativas se comparan por hechos y el resultado es
+   que no son equivalentes, con sus motivos; el orden no procede.
+4. **El perímetro se publica entero.** Un par (actor, ejercicio, impuesto) omitido no se lee como
+   «no hay impuesto»: el módulo lo rechaza.
+
+Casos sintéticos, marcados `synthetic_non_decisional`: no cierran cobertura ni acreditan exactitud
+fiscal, y sin `_target/python` las pruebas del backend se saltan.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+
+import vertical_catala as vc
+import vertical_joint_smoke as smoke
+import vertical_ports as ports
+import vertical_states as states
+
+pytestmark = pytest.mark.synthetic_non_decisional
+
+BACKEND_TESTS = pytest.mark.skipif(
+    not (vc.available("lis_2026") and vc.available("ccaa_2026")),
+    reason="hace falta `_target/python` (nix develop + scripts/clerk_slot.sh clerk build)",
+)
+
+
+@pytest.fixture(scope="module")
+def joint() -> smoke.JointSmoke:
+    return smoke.build()
+
+
+# --------------------------------------------------------------------------- #
+# Registro de huellas y de la ejecución
+# --------------------------------------------------------------------------- #
+
+
+@BACKEND_TESTS
+def test_las_huellas_registradas_son_las_del_fichero_real():
+    """El registro no hereda una huella: si el módulo cambia, esta prueba lo dice."""
+    for name, digest in smoke.MODULE_SHA256.items():
+        assert vc.module_path(name) is not None, f"{name} no está en `src/`"
+        assert vc.module_sha256(name) == digest, (
+            f"{name} cambió: reejecuta `python3 engine/vertical_joint_smoke.py doc --write`"
+        )
+
+
+@BACKEND_TESTS
+def test_el_documento_es_la_render_de_la_ejecucion_real(joint: smoke.JointSmoke):
+    document = smoke.DOCUMENT
+    assert document.is_file(), "falta docs/vertical/JOINT_SMOKE.md"
+    assert document.read_text(encoding="utf-8") == smoke.render_markdown(joint), (
+        "el registro no coincide con la ejecución; regenéralo con "
+        "`python3 engine/vertical_joint_smoke.py doc --write`"
+    )
+
+
+# --------------------------------------------------------------------------- #
+# IS: la base y el tipo salen de Catala; la cuota sigue sin cifra
+# --------------------------------------------------------------------------- #
+
+
+@BACKEND_TESTS
+def test_el_is_publica_base_y_regimen_de_tipos_y_deja_la_cuota_sin_cifra(joint: smoke.JointSmoke):
+    for run, expected_base in (
+        (joint.baseline(), 9_500_000),
+        (joint.candidate(), 13_500_000),
+    ):
+        term = next(t for t in joint.terms_of(run, "sociedad_x") if t.tax == "impuesto_sociedades")
+        assert term.state is states.State.UNAVAILABLE
+        assert term.amount_cents is None
+        # La cuota íntegra no es W4-IS-07: es una pieza declarada sin *scope* propio todavía.
+        assert term.blocked_by == ("cuota_integra_is",)
+        assert "cuota_integra_is" in term.reason
+        determinations = {item.name: item for item in run.determinations}
+        assert determinations["impuesto_sociedades.taxable_base"].amount_cents == expected_base
+        # Con 1.200.000,00 de cifra de negocios rige el tipo único del art. 29.1 y la escala no entra.
+        assert determinations["impuesto_sociedades.single_tax_rate"].rate_text == "1/4"
+        assert not [
+            name for name in determinations if name.startswith("impuesto_sociedades.applicable_scale")
+        ]
+        # La evidencia del término cita los dos *scope* ejecutados y su estado de cobertura leído.
+        references = {item.reference for item in term.evidence}
+        assert "Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base" in references
+        assert "Lis_tax_rate.LisTaxRate.single_tax_rate" in references
+        coverage = {item.coverage_state for item in term.evidence if item.kind == "catala"}
+        assert "pendiente" in coverage, "la base está `pendiente` y el estado no se puede subir"
+
+
+@BACKEND_TESTS
+def test_el_delta_de_la_base_es_el_gasto_que_cambia(joint: smoke.JointSmoke):
+    deltas = {item.name: item for item in joint.determination_deltas}
+    base = deltas["impuesto_sociedades.taxable_base"]
+    assert base.delta_cents == smoke.SALARY_CENTS
+    assert base.baseline_cents == 9_500_000
+    assert base.candidate_cents == 13_500_000
+
+
+# --------------------------------------------------------------------------- #
+# ISD: donación genuina sí, remuneración no
+# --------------------------------------------------------------------------- #
+
+
+@BACKEND_TESTS
+def test_la_retribucion_no_se_convierte_en_donacion(joint: smoke.JointSmoke):
+    term = next(t for t in joint.terms_of(joint.baseline(), "socio_a") if t.tax == "isd")
+    assert term.state is states.State.NOT_APPLICABLE
+    assert term.amount_cents is None
+    assert term.blocked_by == ()
+    assert not [item for item in joint.baseline().determinations if item.name.startswith("isd.")]
+
+
+@BACKEND_TESTS
+def test_la_donacion_genuina_se_liquida_con_el_adaptador_gallego(joint: smoke.JointSmoke):
+    term = next(t for t in joint.terms_of(joint.candidate(), "socio_a") if t.tax == "isd")
+    assert term.state is states.State.DETERMINED
+    assert term.amount_cents == 200_000
+    determinations = {item.name: item for item in joint.candidate().determinations}
+    assert determinations["isd.taxable_base"].amount_cents == smoke.GIFT_CENTS
+    assert determinations["isd.taxable_base_after_reductions"].amount_cents == smoke.GIFT_CENTS
+    assert determinations["isd.gross_tax"].amount_cents == term.amount_cents
+    # El sujeto pasivo es un hecho: W5-ISD-02 sigue `pendiente` y el término lo dice.
+    assert term.blocked_by == ("W5-ISD-02 (sujeto pasivo)",)
+    coverage = {item.coverage_state for item in term.evidence if item.kind == "catala"}
+    assert coverage == {"pendiente"}
+
+
+# --------------------------------------------------------------------------- #
+# Totales, perímetro y comparación
+# --------------------------------------------------------------------------- #
+
+
+@BACKEND_TESTS
+def test_el_total_es_ausente_y_el_subtotal_solo_suma_lo_determinado(joint: smoke.JointSmoke):
+    for run in joint.alternatives:
+        assert run.total_cents() is None
+        assert run.total_blockers() == ("impuesto_sociedades de sociedad_x en 2026: unavailable",)
+        determined = sum(
+            term.amount_cents or 0 for term in run.terms if term.state is states.State.DETERMINED
+        )
+        assert run.subtotal_cents() == determined
+        # Ni el ISD `not_applicable` ni la cuota del IS suman al subtotal.
+        assert all(term.amount_cents is None for term in run.terms if not term.counted)
+
+
+@BACKEND_TESTS
+def test_el_perimetro_se_publica_entero_sin_pares_omitidos(joint: smoke.JointSmoke):
+    for run in joint.alternatives:
+        published = {(term.actor, term.tax) for term in run.terms}
+        expected = {
+            (actor, tax) for actor, taxes in smoke.SMOKE_PERIMETER.items() for tax in taxes
+        }
+        assert published == expected
+
+
+@BACKEND_TESTS
+def test_la_equivalencia_no_se_fuerza_y_no_se_ordena(joint: smoke.JointSmoke):
+    assert joint.equivalent is False
+    reasons = " ".join(joint.equivalence_reasons)
+    assert "sociedad_x" in reasons
+    assert "canal" in reasons
+
+
+@BACKEND_TESTS
+def test_el_delta_de_cuota_solo_existe_donde_las_dos_alternativas_tienen_cifra(
+    joint: smoke.JointSmoke,
+):
+    for point in joint.deltas:
+        if point.state is states.State.DETERMINED:
+            assert point.baseline_cents is not None and point.candidate_cents is not None
+            assert point.delta_cents == point.candidate_cents - point.baseline_cents
+        else:
+            assert point.delta_cents is None
+            assert "no se lee como cero" in point.note
+
+
+# --------------------------------------------------------------------------- #
+# Hechos incoherentes: se rechazan, no se corrigen (sin backend)
+# --------------------------------------------------------------------------- #
+
+
+def _company_facts(**overrides) -> ports.CompanyTaxFacts:
+    """Hechos del IS completos: todos los campos declarados y ninguno certificado por defecto."""
+    base: dict[str, object] = dict(
+        accounting_result_cents=1_000_000,
+        net_turnover_previous_period_cents=90_000_000,
+        adjustments=(),
+        adjustments_certified_complete=True,
+        reversal_of_non_deductible_expense_applies=False,
+        prior_period_loss_offset_cents=0,
+        loss_offset_limit_certified=True,
+        entity_meets_article_101=False,
+        entity_is_newly_created=False,
+        positive_base_period_ordinal_as_new_entity=0,
+        entity_is_asset_holding=False,
+        tax_period_start_date=date(2026, 1, 1),
+        tax_period_end_date=date(2026, 12, 31),
+    )
+    base.update(overrides)
+    return ports.CompanyTaxFacts(**base)  # type: ignore[arg-type]
+
+
+def _gift_facts(**overrides) -> ports.GiftTaxFacts:
+    """Hechos del ISD completos: la calificación va declarada, no presunta."""
+    base: dict[str, object] = dict(
+        asset_value_cents=4_000_000,
+        deductible_charges_cents=0,
+        deductible_debts_cents=0,
+        relationship_group="GroupII",
+        preexisting_wealth_cents=0,
+        regional_reductions_regulated=True,
+        regional_regulation_applicable=True,
+        regional_scale_approved=True,
+        regional_coefficients_approved=True,
+        donation_formalized_in_public_deed=True,
+        liberality_proven=True,
+        donee_acceptance_proven=True,
+        merit_or_service_rendered_to_donor=False,
+        service_constitutes_payable_debt=False,
+        donee_bears_charge_below_value=False,
+        onerous_consideration_paid=False,
+        title_is_succession_or_life_insurance=False,
+        assets_covered_by_article_20_6=False,
+        recipient_is_legal_person=False,
+        recipient_is_physical_person=True,
+        real_obligation_to_contribute=False,
+        real_estate_located_abroad=False,
+        taxpayer_or_donor_not_resident=False,
+    )
+    base.update(overrides)
+    return ports.GiftTaxFacts(**base)  # type: ignore[arg-type]
+
+
+def test_certificacion_desconocida_no_publica_una_base_inventada():
+    """`adjustments_certified_complete=None` no es «completo»: el puerto no ejecuta la cadena."""
+    facts = _company_facts(adjustments_certified_complete=None)
+    assert "adjustments_certified_complete" in facts.missing_facts()
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.amount_cents is None
+    assert result.determinations == ()
+    assert "adjustments_certified_complete" in result.reason
+    assert "W4-IS-03" in result.blocked_by
+
+
+def test_reversion_desconocida_no_certifica_el_agregado():
+    """Sin declaración de la reversión no se puede afirmar que no aplica ni certificar el agregado."""
+    facts = _company_facts(reversal_of_non_deductible_expense_applies=None)
+    assert "reversal_of_non_deductible_expense_applies" in facts.missing_facts()
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.amount_cents is None
+    assert result.determinations == ()
+    assert "reversal_of_non_deductible_expense_applies" in result.reason
+    assert "W4-IS-11" in result.blocked_by
+
+    # Y declararla aplicable con el agregado completo sigue siendo una contradicción.
+    with pytest.raises(ports.PortIncoherent):
+        _company_facts(reversal_of_non_deductible_expense_applies=True)
+
+
+def test_sin_limite_del_art_26_1_acreditado_no_hay_base():
+    facts = _company_facts(loss_offset_limit_certified=None)
+    assert "loss_offset_limit_certified" in facts.missing_facts()
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.amount_cents is None
+    assert "W4-IS-05" in result.blocked_by
+
+
+def test_un_periodo_de_366_dias_con_el_29_de_febrero_es_de_doce_meses():
+    """2028 es bisiesto: 2028-01-01 a 2028-12-31 son 366 días inclusive y siguen siendo doce meses."""
+    facts = _company_facts(
+        tax_period_start_date=date(2028, 1, 1),
+        tax_period_end_date=date(2028, 12, 31),
+    )
+    assert facts.tax_period_days == 366
+    assert facts.missing_facts() == ()
+
+
+def test_un_periodo_de_366_dias_sin_el_29_de_febrero_excede_de_doce_meses():
+    with pytest.raises(ports.PortIncoherent):
+        _company_facts(
+            tax_period_start_date=date(2027, 1, 1),
+            tax_period_end_date=date(2028, 1, 1),
+        )
+    # Un año natural no bisiesto son 365 días y sí es un período del art. 27.
+    assert (
+        _company_facts(
+            tax_period_start_date=date(2027, 1, 1),
+            tax_period_end_date=date(2027, 12, 31),
+        ).tax_period_days
+        == 365
+    )
+
+
+def test_un_periodo_desordenado_o_de_mas_de_366_dias_se_rechaza():
+    with pytest.raises(ports.PortIncoherent):
+        _company_facts(
+            tax_period_start_date=date(2026, 12, 31),
+            tax_period_end_date=date(2026, 1, 1),
+        )
+    with pytest.raises(ports.PortIncoherent):
+        _company_facts(
+            tax_period_start_date=date(2028, 1, 1),
+            tax_period_end_date=date(2029, 1, 2),
+        )
+    # Sin las dos fechas no hay días: es un hueco, no un ejercicio natural de 365 de oficio.
+    assert _company_facts(tax_period_end_date=None).tax_period_days is None
+    assert "tax_period_end_date" in _company_facts(tax_period_end_date=None).missing_facts()
+
+
+def test_la_donacion_sin_calificacion_declarada_no_se_liquida():
+    """Sin liberalidad, aceptación o parentesco declarados no se presume la donación."""
+    facts = _gift_facts(liberality_proven=None)
+    assert facts.missing_facts() == ("liberality_proven",)
+    result = ports.CatalaGiftTaxPort(facts).gift_tax(
+        ports.PortRequest(actor="socio_a", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    assert result.amount_cents is None
+    assert result.determinations == ()
+    assert "liberality_proven" in result.reason
+    assert "W5-ISD-01" in result.blocked_by
+
+    # El grupo de parentesco no tiene valor por defecto: `None` es «no consta», no `GroupII`.
+    assert ports.GiftTaxFacts().relationship_group is None
+    assert "relationship_group" in ports.GiftTaxFacts().missing_facts()
+
+
+@BACKEND_TESTS
+def test_el_regimen_de_escala_no_publica_el_tipo_unico_testigo():
+    """Con la escala aplicable, el 25 por ciento del *scope* es testigo y no se certifica."""
+    facts = _company_facts(net_turnover_previous_period_cents=90_000_000)
+    result = ports.CatalaCompanyTaxPort(facts).company_tax(
+        ports.PortRequest(actor="sociedad_x", exercise=2026)
+    )
+    assert result.state is states.State.UNAVAILABLE
+    names = {item.name: item for item in result.determinations}
+    assert "impuesto_sociedades.single_tax_rate" not in names
+    limit = names["impuesto_sociedades.applicable_scale.first_bracket_limit"]
+    assert limit.amount_cents == 5_000_000  # 50.000,00 al 19 %
+    assert names["impuesto_sociedades.applicable_scale.first_bracket_rate"].rate_text == "19/100"
+    assert names["impuesto_sociedades.applicable_scale.second_bracket_rate"].rate_text == "21/100"
+    # El último tramo es «en adelante»: no se publica un límite que la escala no fija.
+    assert "impuesto_sociedades.applicable_scale.second_bracket_limit" not in names
+    assert "escala" in result.reason
+
+
+@BACKEND_TESTS
+def test_la_cotizacion_se_cuenta_una_sola_vez(joint: smoke.JointSmoke):
+    """La caja de la sociedad lleva salario + cotización una vez; la cotización no se suma otra vez."""
+    salary_run = joint.baseline()
+    cash = dict(
+        ((actor, exercise), cents)
+        for actor, exercise, cents in salary_run.alternative.signature.cash
+    )
+    assert cash[("sociedad_x", smoke.EXERCISE)] == -(smoke.SALARY_CENTS + smoke.SS_CENTS)
+    assert not [t for t in salary_run.terms if t.tax == "cotizaciones_ss"]
+    flows = [f for f in salary_run.flows if f.concept == "cotizacion_ss"]
+    assert len(flows) == 1
+    assert flows[0].counted_in_burden is False
+    assert flows[0].amount_cents == smoke.SS_CENTS
+    subtotal = salary_run.subtotal_cents()
+    assert subtotal == sum(
+        term.amount_cents or 0 for term in salary_run.terms if term.state is states.State.DETERMINED
+    )
+    # Ni el flujo de cotización ni la cuota del IS entran en el subtotal.
+    assert subtotal == 7_825_65
+    # B no tiene salario ni cotización: su caja no incluye la sociedad.
+    gift_cash = dict(
+        ((actor, exercise), cents)
+        for actor, exercise, cents in joint.candidate().alternative.signature.cash
+    )
+    assert ("sociedad_x", smoke.EXERCISE) not in gift_cash
+    assert not joint.candidate().flows
+
+
+def test_los_hechos_del_is_no_declaran_completo_un_agregado_con_reversion():
+    with pytest.raises(ports.PortIncoherent):
+        ports.CompanyTaxFacts(
+            accounting_result_cents=1_000,
+            net_turnover_previous_period_cents=1_000,
+            reversal_of_non_deductible_expense_applies=True,
+            adjustments_certified_complete=True,
+        )
+
+
+def test_los_hechos_de_la_donacion_no_admiten_importes_negativos():
+    with pytest.raises(ports.PortIncoherent):
+        ports.GiftTaxFacts(asset_value_cents=-1)
+    with pytest.raises(ports.PortIncoherent):
+        ports.GiftTaxFacts(asset_value_cents=1_000, deductible_debts_cents=-1)
+    with pytest.raises(ports.PortIncoherent):
+        ports.GiftTaxFacts(asset_value_cents=1_000, preexisting_wealth_cents=-1)
+
+
+def test_una_reduccion_negativa_o_con_origen_imposible_se_rechaza():
+    with pytest.raises(ports.PortIncoherent):
+        ports.ReductionFact(reduction_amount_cents=-1)
+    with pytest.raises(ports.PortIncoherent):
+        ports.ReductionFact(reduction_amount_cents=1_000, origin="Propia")
+    with pytest.raises(ports.PortIncoherent):
+        ports.ReductionFact(
+            reduction_amount_cents=1_000,
+            origin="RegionalOwn",
+            replaced_state_reduction_cents=500,
+        )

@@ -227,6 +227,12 @@ conocer el Impuesto sobre Sociedades. Con `recipient_is_legal_person = true` el 
    General Tributaria», que no está fijada en `sources/`: el hecho entra ya valorado
    (`related_party_wealth_increase_within_prescription`).
 
+   > **Nota (2026-12-15, ADR 042 §1.4).** La premisa de la frase anterior ya no se sostiene: la Ley
+   > 58/2003 está fijada en `sources/lgt_58_2003/2026/BOE-A-2003-23186.md`. Lo que se mantiene es la
+   > conclusión —el cómputo del plazo no se practica en `W5-ISD-02`—, pero por la razón correcta: el
+   > plazo exige la fecha de la disminución, la del incremento y sus interrupciones, que la interfaz
+   > congelada no lleva, y su cómputo pertenece a la capa LGT (Oleada 6).
+
 ### 5. Base imponible: valor, cargas y deudas (arts. 9, 16 y 17)
 
 > `sources/isd_29_1987/2026/BOE-A-1987-28141.md:198` — «b) En las donaciones y demás transmisiones

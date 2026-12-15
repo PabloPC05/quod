@@ -611,6 +611,10 @@ declaration scope Test_SsAutonomoSocietario_Negative_Chosen_Without_Ninety_Days:
 declaration scope Test_SsAutonomoSocietario_Negative_Chosen_With_Ninety_Days:
   output floor scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
 
+#[test]
+declaration scope Test_SsAutonomoSocietario_Negative_Group_Seven_Minimum:
+  output floor scope Ss_autonomo_societario.SsCorporateAutonomoContributionFloor
+
 ```
 
 ```catala
@@ -621,7 +625,8 @@ scope Test_SsAutonomoSocietario_Days_Eighty_Nine:
   definition floor.days_registered_in_special_regime equals 89
   definition floor.chosen_contribution_base equals $1,500.00
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,500.00
+  assertion floor.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion floor.definitive_base = Present content $1,500.00
 
 scope Test_SsAutonomoSocietario_Days_Ninety:
   # 90 días: basta con haber figurado noventa días en alta en el período a regularizar.
@@ -629,7 +634,8 @@ scope Test_SsAutonomoSocietario_Days_Ninety:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $1,500.00
   assertion floor.minimum_contribution_base = $1,323.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,500.00
+  assertion floor.definitive_base_status = BaseDeterminedWithGroup7Minimum
+  assertion floor.definitive_base = Present content $1,500.00
 
 scope Test_SsAutonomoSocietario_Days_Ninety_One:
   # 90 días + 1.
@@ -637,7 +643,8 @@ scope Test_SsAutonomoSocietario_Days_Ninety_One:
   definition floor.days_registered_in_special_regime equals 91
   definition floor.chosen_contribution_base equals $1,500.00
   assertion floor.minimum_contribution_base = $1,323.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,500.00
+  assertion floor.definitive_base_status = BaseDeterminedWithGroup7Minimum
+  assertion floor.definitive_base = Present content $1,500.00
 
 scope Test_SsAutonomoSocietario_Days_Zero:
   # Frontera inferior de los días de alta.
@@ -645,7 +652,8 @@ scope Test_SsAutonomoSocietario_Days_Zero:
   definition floor.days_registered_in_special_regime equals 0
   definition floor.chosen_contribution_base equals $1,500.00
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,500.00
+  assertion floor.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion floor.definitive_base = Present content $1,500.00
 
 scope Test_SsAutonomoSocietario_Chosen_One_Cent_Below_Minimum:
   # Base mínima − 0,01: la base definitiva no puede ser inferior a la base mínima.
@@ -653,7 +661,8 @@ scope Test_SsAutonomoSocietario_Chosen_One_Cent_Below_Minimum:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $1,322.99
   assertion floor.minimum_contribution_base = $1,323.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,323.00
+  assertion floor.definitive_base_status = BaseDeterminedWithGroup7Minimum
+  assertion floor.definitive_base = Present content $1,323.00
 
 scope Test_SsAutonomoSocietario_Chosen_At_Minimum:
   # Base elegida igual a la base mínima del grupo 7.
@@ -661,7 +670,8 @@ scope Test_SsAutonomoSocietario_Chosen_At_Minimum:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $1,323.00
   assertion floor.minimum_contribution_base = $1,323.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,323.00
+  assertion floor.definitive_base_status = BaseDeterminedWithGroup7Minimum
+  assertion floor.definitive_base = Present content $1,323.00
 
 scope Test_SsAutonomoSocietario_Chosen_One_Cent_Above_Minimum:
   # Base mínima + 0,01: la cota no toca una base elegida por encima.
@@ -669,7 +679,8 @@ scope Test_SsAutonomoSocietario_Chosen_One_Cent_Above_Minimum:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $1,323.01
   assertion floor.minimum_contribution_base = $1,323.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,323.01
+  assertion floor.definitive_base_status = BaseDeterminedWithGroup7Minimum
+  assertion floor.definitive_base = Present content $1,323.01
 
 scope Test_SsAutonomoSocietario_Chosen_Below_Minimum_Without_Ninety_Days:
   # Sin los noventa días la cota no existe aunque la base elegida quede por debajo
@@ -678,7 +689,8 @@ scope Test_SsAutonomoSocietario_Chosen_Below_Minimum_Without_Ninety_Days:
   definition floor.days_registered_in_special_regime equals 89
   definition floor.chosen_contribution_base equals $1,000.00
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,000.00
+  assertion floor.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion floor.definitive_base = Present content $1,000.00
 
 scope Test_SsAutonomoSocietario_Zero_Minimum_Base_Zero_Chosen:
   # Los dos importes en $0.
@@ -686,7 +698,8 @@ scope Test_SsAutonomoSocietario_Zero_Minimum_Base_Zero_Chosen:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $0.00
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $0.00
+  assertion floor.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion floor.definitive_base = Present content $0.00
 
 scope Test_SsAutonomoSocietario_Zero_Minimum_Base_First_Cent_Chosen:
   # Base del grupo 7 en $0 y base elegida en $0.01.
@@ -694,7 +707,8 @@ scope Test_SsAutonomoSocietario_Zero_Minimum_Base_First_Cent_Chosen:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $0.01
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $0.01
+  assertion floor.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion floor.definitive_base = Present content $0.01
 
 scope Test_SsAutonomoSocietario_First_Cent_Minimum_Base_Zero_Chosen:
   # Base del grupo 7 en $0.01 y base elegida en $0.
@@ -702,24 +716,40 @@ scope Test_SsAutonomoSocietario_First_Cent_Minimum_Base_Zero_Chosen:
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals $0.00
   assertion floor.minimum_contribution_base = $0.01
-  assertion floor.definitive_base_floored_at_group_7 = $0.01
+  assertion floor.definitive_base_status = BaseDeterminedWithGroup7Minimum
+  assertion floor.definitive_base = Present content $0.01
+
+scope Test_SsAutonomoSocietario_Negative_Group_Seven_Minimum:
+  # Clase de entrada negative_money en la propia base mínima del grupo 7: la Ley de
+  # Presupuestos no puede fijarla negativa, así que es un dato fuera de dominio y se
+  # acota en $0.00. Sin cota que aplicar, la base elegida se conserva y el estado lo
+  # declara; el dato negativo no se propaga como base mínima.
+  definition floor.general_regime_group_7_minimum_base equals -$1,323.00
+  definition floor.days_registered_in_special_regime equals 90
+  definition floor.chosen_contribution_base equals $1,500.00
+  assertion floor.minimum_contribution_base = $0.00
+  assertion floor.definitive_base_status = BaseDeterminedWithoutGroup7Minimum
+  assertion floor.definitive_base = Present content $1,500.00
 
 scope Test_SsAutonomoSocietario_Negative_Chosen_Without_Ninety_Days:
-  # Clase de entrada negative_money: sin cota aplicable, el suelo de la base
-  # definitiva la deja en $0 y no en un importe negativo.
+  # Clase de entrada negative_money sin cota aplicable: una base elegida negativa no
+  # es una base (ADR 046). No se publica ni el $0.00 que nadie eligió ni importe alguno.
   definition floor.general_regime_group_7_minimum_base equals $1,323.00
   definition floor.days_registered_in_special_regime equals 30
   definition floor.chosen_contribution_base equals -$1,234.56
   assertion floor.minimum_contribution_base = $0.00
-  assertion floor.definitive_base_floored_at_group_7 = $0.00
+  assertion floor.definitive_base_status = ChosenBaseOutOfDomain
+  assertion floor.definitive_base = Absent
 
 scope Test_SsAutonomoSocietario_Negative_Chosen_With_Ninety_Days:
-  # Clase de entrada negative_money con la cota aplicable: la base mínima eleva la
-  # base elegida negativa.
+  # Clase de entrada negative_money con cota aplicable: la cota NO eleva una base
+  # negativa. Elevarla publicaría la cotización válida de un dato inválido, así que la
+  # base queda fuera de dominio también aquí (ADR 046) y la cota se publica igual.
   definition floor.general_regime_group_7_minimum_base equals $1,323.00
   definition floor.days_registered_in_special_regime equals 90
   definition floor.chosen_contribution_base equals -$1,234.56
   assertion floor.minimum_contribution_base = $1,323.00
-  assertion floor.definitive_base_floored_at_group_7 = $1,323.00
+  assertion floor.definitive_base_status = ChosenBaseOutOfDomain
+  assertion floor.definitive_base = Absent
 
 ```
