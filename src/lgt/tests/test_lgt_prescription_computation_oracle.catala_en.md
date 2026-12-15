@@ -133,7 +133,7 @@ scope Test_W6LGT06_Oracle_A_Fin_De_Mes_2026_03_31:
   definition result.refund_deadline_date equals Present content |2026-11-30|
   definition result.latest_collection_action_notice_date equals Present content |2026-12-15|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-04-01|
+  assertion result.prescription_start_date = Present content |2026-04-01|
 ```
 
 ```catala
@@ -151,7 +151,7 @@ scope Test_W6LGT06_Oracle_A_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -169,7 +169,7 @@ scope Test_W6LGT06_Oracle_A_29_Febrero_Bisiesto_2024_02_29:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ```catala
@@ -188,7 +188,7 @@ scope Test_W6LGT06_Oracle_A_28_Febrero_Bisiesto_2024_02_28:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-02-29|
+  assertion result.prescription_start_date = Present content |2024-02-29|
 ```
 
 ```catala
@@ -207,7 +207,7 @@ scope Test_W6LGT06_Oracle_A_28_Febrero_No_Bisiesto_2027_02_28:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-03-01|
+  assertion result.prescription_start_date = Present content |2027-03-01|
 ```
 
 ## Art. 67.1, párrafo segundo — `AssessmentFromAccrualForPeriodicReceiptTaxes`
@@ -233,7 +233,7 @@ scope Test_W6LGT06_Oracle_B_Devengo_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-12-31|
+  assertion result.prescription_start_date = Present content |2026-12-31|
 ```
 
 ```catala
@@ -251,7 +251,7 @@ scope Test_W6LGT06_Oracle_B_Devengo_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-02-29|
+  assertion result.prescription_start_date = Present content |2024-02-29|
 ```
 
 ```catala
@@ -270,7 +270,7 @@ scope Test_W6LGT06_Oracle_B_Devengo_Fin_De_Mes_2026_01_31:
   definition result.refund_deadline_date equals Present content |2026-06-30|
   definition result.latest_collection_action_notice_date equals Present content |2026-08-31|
   definition result.responsibility_facts_date equals Present content |2026-10-15|
-  assertion result.prescription_start_date = |2026-01-31|
+  assertion result.prescription_start_date = Present content |2026-01-31|
 ```
 
 ```catala
@@ -288,7 +288,7 @@ scope Test_W6LGT06_Oracle_B_Devengo_Fin_De_Junio_2026_06_30:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-06-30|
+  assertion result.prescription_start_date = Present content |2026-06-30|
 ```
 
 ## Art. 67.1, caso b) — `EnforcementFromVoluntaryPeriodEnd`
@@ -310,7 +310,7 @@ scope Test_W6LGT06_Oracle_C_Fin_De_Mes_2026_01_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-02-01|
+  assertion result.prescription_start_date = Present content |2026-02-01|
 ```
 
 ```catala
@@ -327,7 +327,7 @@ scope Test_W6LGT06_Oracle_C_Fin_De_Junio_2026_06_30:
   definition result.refund_deadline_date equals Present content |2026-10-31|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-07-01|
+  assertion result.prescription_start_date = Present content |2026-07-01|
 ```
 
 ```catala
@@ -344,7 +344,7 @@ scope Test_W6LGT06_Oracle_C_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -361,7 +361,7 @@ scope Test_W6LGT06_Oracle_C_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ## Art. 67.1, caso c) — `RequestRefundFromRefundDeadline`
@@ -392,7 +392,7 @@ scope Test_W6LGT06_Oracle_D_Fin_De_Junio_2026_06_30:
   definition result.refund_deadline_date equals Present content |2026-06-30|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-07-01|
+  assertion result.prescription_start_date = Present content |2026-07-01|
 ```
 
 ```catala
@@ -409,7 +409,7 @@ scope Test_W6LGT06_Oracle_D_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Present content |2024-02-29|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ```catala
@@ -427,7 +427,7 @@ scope Test_W6LGT06_Oracle_D_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ## Art. 67.1, caso d) — `ObtainRefundFromRefundDeadline`
@@ -452,7 +452,7 @@ scope Test_W6LGT06_Oracle_E_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -469,7 +469,7 @@ scope Test_W6LGT06_Oracle_E_Fin_De_Mes_2026_01_31:
   definition result.refund_deadline_date equals Present content |2026-01-31|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-02-01|
+  assertion result.prescription_start_date = Present content |2026-02-01|
 ```
 
 ```catala
@@ -486,7 +486,7 @@ scope Test_W6LGT06_Oracle_E_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Present content |2024-02-29|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ## Art. 67.2, párrafo primero — `SecondaryLiabilityFromMainDebtorVoluntaryPeriodEnd`
@@ -509,7 +509,7 @@ scope Test_W6LGT06_Oracle_F_Fin_De_Mes_2026_03_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-04-01|
+  assertion result.prescription_start_date = Present content |2026-04-01|
 ```
 
 ```catala
@@ -528,7 +528,7 @@ scope Test_W6LGT06_Oracle_F_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2026-06-30|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -546,7 +546,7 @@ scope Test_W6LGT06_Oracle_F_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ```catala
@@ -566,7 +566,7 @@ scope Test_W6LGT06_Oracle_F_Misma_Fecha_Que_Caso_b_2026_03_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-04-01|
+  assertion result.prescription_start_date = Present content |2026-04-01|
 ```
 
 ## Art. 67.2, párrafo segundo — `SecondaryLiabilityFromResponsibilityFacts`
@@ -602,7 +602,7 @@ scope Test_W6LGT06_Oracle_G_Hechos_2026_05_15:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Present content |2026-05-15|
-  assertion result.prescription_start_date = |2026-05-16|
+  assertion result.prescription_start_date = Present content |2026-05-16|
 ```
 
 ```catala
@@ -620,7 +620,7 @@ scope Test_W6LGT06_Oracle_G_Hechos_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Present content |2024-03-31|
   definition result.latest_collection_action_notice_date equals Absent
   definition result.responsibility_facts_date equals Present content |2024-02-29|
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ```catala
@@ -639,7 +639,7 @@ scope Test_W6LGT06_Oracle_G_Hechos_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2026-07-15|
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -657,7 +657,7 @@ scope Test_W6LGT06_Oracle_G_Hechos_Fin_De_Mes_2026_01_31:
   definition result.refund_deadline_date equals Present content |2026-03-31|
   definition result.latest_collection_action_notice_date equals Present content |2026-11-30|
   definition result.responsibility_facts_date equals Present content |2026-01-31|
-  assertion result.prescription_start_date = |2026-02-01|
+  assertion result.prescription_start_date = Present content |2026-02-01|
 ```
 
 ## Art. 67.2, párrafo tercero — `SecondaryLiabilityFromLatestCollectionAction`
@@ -682,7 +682,7 @@ scope Test_W6LGT06_Oracle_H_Notificacion_Fin_De_Mes_2026_07_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2026-07-31|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-08-01|
+  assertion result.prescription_start_date = Present content |2026-08-01|
 ```
 
 ```catala
@@ -700,7 +700,7 @@ scope Test_W6LGT06_Oracle_H_Notificacion_Fin_De_Anio_2026_12_31:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2026-12-31|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -717,7 +717,7 @@ scope Test_W6LGT06_Oracle_H_Notificacion_29_Febrero_2024_02_29:
   definition result.refund_deadline_date equals Absent
   definition result.latest_collection_action_notice_date equals Present content |2024-02-29|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2024-03-01|
+  assertion result.prescription_start_date = Present content |2024-03-01|
 ```
 
 ## La terna decisiva: las cinco mismas fechas en cinco reglas
@@ -745,7 +745,7 @@ scope Test_W6LGT06_Oracle_Par_Misma_Terna_Regla_b:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Present content |2026-12-31|
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -765,7 +765,7 @@ scope Test_W6LGT06_Oracle_Par_Misma_Terna_Regla_Devengo:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Present content |2026-12-31|
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2026-12-31|
+  assertion result.prescription_start_date = Present content |2026-12-31|
 ```
 
 ```catala
@@ -784,7 +784,7 @@ scope Test_W6LGT06_Oracle_Par_Misma_Terna_Regla_Responsables_Solidarios:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Present content |2026-12-31|
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -803,7 +803,7 @@ scope Test_W6LGT06_Oracle_Par_Misma_Terna_Regla_Notificacion:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Present content |2026-12-31|
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ```catala
@@ -823,7 +823,7 @@ scope Test_W6LGT06_Oracle_Par_Misma_Terna_Regla_Hechos:
   definition result.refund_deadline_date equals Present content |2026-12-31|
   definition result.latest_collection_action_notice_date equals Present content |2026-12-31|
   definition result.responsibility_facts_date equals Present content |2026-12-31|
-  assertion result.prescription_start_date = |2027-01-01|
+  assertion result.prescription_start_date = Present content |2027-01-01|
 ```
 
 ## Cobertura de las ocho reglas
@@ -846,7 +846,7 @@ scope Test_W6LGT06_Oracle_Recorrido_Regla_Solicitar_Devolucion:
   definition result.refund_deadline_date equals Present content |2026-06-30|
   definition result.latest_collection_action_notice_date equals Present content |2026-09-30|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-07-01|
+  assertion result.prescription_start_date = Present content |2026-07-01|
 ```
 
 ```catala
@@ -865,7 +865,7 @@ scope Test_W6LGT06_Oracle_Recorrido_Regla_Obtener_Devolucion:
   definition result.refund_deadline_date equals Present content |2026-06-30|
   definition result.latest_collection_action_notice_date equals Present content |2026-09-30|
   definition result.responsibility_facts_date equals Absent
-  assertion result.prescription_start_date = |2026-07-01|
+  assertion result.prescription_start_date = Present content |2026-07-01|
 ```
 
 ## Umbrales, fronteras y clases de borde
@@ -909,3 +909,39 @@ una evidencia que el contrato no admite.
   en lugar de `SecondaryLiabilityFromMainDebtorVoluntaryPeriodEnd`, no el módulo.
 - **La composición con los otros módulos** (`Lgt_prescription_periods` y `Lgt_prescription_interruption`):
   este scope publica el día inicial; el plazo de cuatro años y la interrupción los publican otros tickets.
+
+## La rama `Absent` de la fecha que la regla consume no publica día inicial (ADR 043 §3)
+
+```catala
+#[test]
+declaration scope Test_W6LGT06_Oracle_D_Sin_Plazo_Devolucion_Sin_Dia_Inicial:
+  output result scope Lgt_prescription_computation.LgtPrescriptionStartDate
+scope Test_W6LGT06_Oracle_D_Sin_Plazo_Devolucion_Sin_Dia_Inicial:
+  # Art. 67.1, caso d) con el plazo para efectuar la devolución sin acreditar: el módulo no publica
+  # día inicial. `filing_deadline_date` (20/04/2026) es el hecho del caso a) y no el del caso d).
+  definition result.start_rule equals ObtainRefundFromRefundDeadline
+  definition result.filing_deadline_date equals |2026-04-20|
+  definition result.voluntary_period_end_date equals |2026-05-20|
+  definition result.accrual_date equals Absent
+  definition result.refund_deadline_date equals Absent
+  definition result.latest_collection_action_notice_date equals Absent
+  definition result.responsibility_facts_date equals Present content |2026-02-28|
+  assertion result.prescription_start_date = Absent
+```
+
+```catala
+#[test]
+declaration scope Test_W6LGT06_Oracle_Responsables_Hechos_Sin_Fecha_Sin_Dia_Inicial:
+  output result scope Lgt_prescription_computation.LgtPrescriptionStartDate
+scope Test_W6LGT06_Oracle_Responsables_Hechos_Sin_Fecha_Sin_Dia_Inicial:
+  # Art. 67.2, párrafo segundo, sin la fecha de los hechos del presupuesto de la responsabilidad: no
+  # hay día inicial. La última actuación recaudatoria (31/01/2026) es el hecho del párrafo tercero.
+  definition result.start_rule equals SecondaryLiabilityFromResponsibilityFacts
+  definition result.filing_deadline_date equals |2026-04-20|
+  definition result.voluntary_period_end_date equals |2026-05-20|
+  definition result.accrual_date equals Absent
+  definition result.refund_deadline_date equals Absent
+  definition result.latest_collection_action_notice_date equals Present content |2026-01-31|
+  definition result.responsibility_facts_date equals Absent
+  assertion result.prescription_start_date = Absent
+```

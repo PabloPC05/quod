@@ -9,93 +9,64 @@
   "decisions": [
     {
       "article": "67.1, párrafo segundo",
-      "summary": "En los tributos de cobro periódico por recibo el día inicial es el propio día de devengo, sin sumar: `prescription_start_date = accrual_date`. Es la única de las ocho reglas que no avanza un día, porque el texto no dice «desde el día siguiente» sino «comenzará el día de devengo del tributo» (`:1348`), y la diferencia con las demás redacciones es deliberada.",
+      "summary": "El día inicial es el propio devengo, sin sumar: es la única de las ocho reglas que no dice «desde el día siguiente».",
       "adr": "029"
     },
     {
-      "article": "67.1, casos a) a d)",
-      "summary": "Las cuatro letras del apartado 1 suman un día a la fecha del hecho que cada una señala: el plazo reglamentario de presentación (a), el plazo de pago en período voluntario (b), el plazo para solicitar o efectuar la devolución (c y d). En los casos c) y d) el llamador entrega por `refund_deadline_date` la fecha de la rama aplicable ya calificada, porque el contrato admite una sola fecha por regla.",
+      "article": "67 completo",
+      "summary": "prescription_start_date pasa a optional of date: si la regla que el llamador eligió consume una fecha que no consta, no se publica día inicial. La rama Absent ya no se rellena con filing_deadline_date, que es el hecho del caso a) y no el de las otras siete reglas.",
+      "adr": "043"
+    },
+    {
+      "article": "67.1, caso c) y d)",
+      "summary": "Las ramas alternativas del precepto entran por una sola fecha ya calificada por el llamador; el módulo no elige entre ellas.",
       "adr": "029"
     },
     {
-      "article": "67.2, párrafo primero",
-      "summary": "El plazo para exigir la obligación de pago a los responsables solidarios empieza el día siguiente a la finalización del plazo de pago en período voluntario del deudor principal; usa la misma fecha obligatoria que el caso b) del apartado 1.",
-      "adr": null
-    },
-    {
-      "article": "67.2, párrafo segundo",
-      "summary": "La fecha de los hechos que constituyen el presupuesto de la responsabilidad entra por su propio campo, `responsibility_facts_date`, y no por `accrual_date`, que queda reservado al devengo del art. 67.1. El día inicial es el siguiente al de los hechos, porque el texto nombra el hecho del que se cuenta y rige el art. 5.1 del Código Civil.",
+      "article": "67.2, párrafos segundo y tercero",
+      "summary": "Los hechos del presupuesto de la responsabilidad y la notificación de la última actuación recaudatoria tienen campo propio y su día inicial es el siguiente.",
       "adr": "029"
-    },
-    {
-      "article": "67.2, párrafo tercero",
-      "summary": "Para los responsables subsidiarios el cómputo empieza el día siguiente a la notificación de la última actuación recaudatoria practicada al deudor principal o a cualquiera de los responsables solidarios.",
-      "adr": null
-    },
-    {
-      "article": "67.1, párrafo quinto",
-      "summary": "El párrafo de los tributos incompatibles se transcribe y no se modela: el día inicial sería la fecha de la resolución del órgano que dirime cuál es el tributo procedente, un dato de un procedimiento que `sources/` no fecha y que el módulo no aproxima a ninguna de las ocho reglas.",
-      "adr": "018"
-    },
-    {
-      "article": "67.1 y 67.2",
-      "summary": "Las cuatro fechas que solo existen en algunos supuestos entran como `optional` y la rama `Absent` es una precondición del llamador, no un supuesto regulado. Catala 1.3.2 exige las dos ramas del `match` con un valor en cada una, así que esa rama se escribe con `filing_deadline_date` —la única fecha que el contrato obliga a traer— y el comentario de cada `match` deja constancia de que el art. 67 no fija ningún día para ese caso.",
-      "adr": "003"
-    },
-    {
-      "article": "67.1 y 67.2",
-      "summary": "El módulo no maneja importes: la única operación es sumar un día con `Date.add_round_down`, que es exacta porque un día no tiene la ambigüedad de fin de mes de los meses y los años. No hay cadena en `decimal`, ni conversión a `money`, ni divisor que blindar.",
-      "adr": "003"
-    },
-    {
-      "article": "67.1 y 67.2",
-      "summary": "Las ocho reglas son alternativas que elige el llamador con `start_rule`, no supuestos que puedan concurrir sobre la misma definición: no hay `label`/`exception` que encadenar ni condición negativa que silencie un `Conflict`.",
-      "adr": null
-    },
-    {
-      "article": "67.1 y 67.2",
-      "summary": "El ticket no declara umbrales en dinero ni en edad, así que no hay literales `u-0.01` / `u` / `u+0.01` que probar. La clase de entrada `boundary_dates` se cubre con los últimos días de mes de 31 y de 30 días, el 28 de febrero de un año común y el 29 de febrero bisiesto, y con la frontera propia del artículo: la misma fecha de entrada en la regla del devengo y en la del caso a) da días iniciales distintos.",
-      "adr": null
     }
   ],
   "open_doubts": [
     {
-      "article": "67.1 y 67.2",
-      "summary": "La rama `Absent` de las cuatro fechas opcionales no se puede expresar en Catala 1.3.2 como precondición incumplida: el `match` sobre un `optional` exige las dos ramas y que cada una devuelva un valor, y el lenguaje no tiene una expresión de error en un `scope`. El módulo la documenta y la escribe con `filing_deadline_date` en lugar de con una fecha inventada; ningún test la ejercita. Si el Planner quiere que un `Absent` falle en tiempo de ejecución, hace falta decidir el mecanismo (un campo obligatorio por regla en un recongelado, o una convención del repo para las precondiciones).",
+      "article": "67.1, párrafo quinto",
+      "summary": "El día inicial de los tributos incompatibles sigue sin modelarse: es la resolución del órgano que dirime el tributo procedente y sources/ no la fecha.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "67 completo",
+      "summary": "La salida optional obliga a los consumidores a tratar Absent; el consumidor del art. 68 ya no la recibe (W6-LGT-07 dejó de consumir el día inicial) y el del art. 26 compone las fechas por su cuenta (ADR 018 §14).",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_prescription_computation.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 684.2
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_prescription_computation.catala_en.md",
+      "command": "clerk test --backend interpret lgt_2026",
       "status": "ok",
-      "duration_seconds": 13.61
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "clerk test --backend ocaml lgt_2026",
       "status": "ok",
-      "duration_seconds": 43.61
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_contracts.py",
+      "command": "clerk test --backend python lgt_2026",
       "status": "ok",
-      "duration_seconds": 3.57
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "clerk test --backend c lgt_2026",
       "status": "ok",
-      "duration_seconds": 4.98
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-06 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.64
+      "duration_seconds": null
     }
   ]
 }

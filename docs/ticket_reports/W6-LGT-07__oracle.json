@@ -1,0 +1,78 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "oracle",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68.1 a 68.5",
+      "summary": "Se mantienen los escenarios del Oracle archivado (d3e8791d, d3480369), recalculados contra el texto fijado, y se añaden los del contrato nuevo: 50 escenarios con las doce entradas definidas en cada uno.",
+      "adr": "029"
+    },
+    {
+      "article": "68.7",
+      "summary": "Cuatro escenarios de espera (resolución firme, notificación del Fiscal, firmeza de la conclusión y exigibilidad de la deuda del convenio) y sus cuatro escenarios con la fecha acreditada: la fecha es Absent con el hito ausente y el día siguiente al hito cuando consta.",
+      "adr": "043"
+    },
+    {
+      "article": "68.7, párrafo segundo",
+      "summary": "El reinicio por aprobación del convenio (deudas no sometidas) y por exigibilidad (deudas sometidas) se calcula a mano con fechas de fin de mes y con la firmeza de la conclusión declarada más tarde, para probar que no se usa.",
+      "adr": "043"
+    },
+    {
+      "article": "68.6",
+      "summary": "Escenarios de lista desordenada (NoChronologicalOrder, sin fecha) y de la misma lista en orden (01-09-2026): la comprobación no rechaza una lista ordenada.",
+      "adr": "043"
+    },
+    {
+      "article": "66 con el 68",
+      "summary": "Vencimiento 31-07-2026 con acto el 31-08-2026 → PrescriptionAlreadyExpired; acto el mismo día del vencimiento → interrumpe y reinicia el 01-09-2026.",
+      "adr": "043"
+    },
+    {
+      "article": "varios ejercicios",
+      "summary": "Dos interrupciones separadas por tres años (31-01-2023 y 31-01-2026): manda la más reciente y el reinicio es el 01-02-2026.",
+      "adr": "018"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.8, párrafo segundo",
+      "summary": "El reparto de la interrupción entre varias deudas de un mismo obligado sigue sin prueba posible: la interfaz no recibe las deudas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "Con la clase agrupada, el Oracle prueba los dos caminos (Fiscal y resolución firme) pero no puede probar un tanto de culpa con resolución firme como único hito esperado, porque la clase no lo distingue.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "ticket_id": "W6-LGT-01",
+  "role": "auditor",
+  "module": "Lgt_late_payment_interest",
+  "thresholds_verified": [
+    "$0",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "26 completo",
+      "summary": "Se lee el módulo contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md:500-530. El texto literal está copiado sin resumir, las seis letras del 26.2 tienen su constructor, las tres salvedades entran como hechos y el párrafo segundo del 26.4 (aplazamientos y fraccionamientos) se modela como contra-excepción sin condición negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "26.6",
+      "summary": "La cadena label/exception reproduce el orden de los párrafos: el «No obstante» de las deudas garantizadas es excepción del tipo de la Ley de Presupuestos y, por transitividad, del incrementado. No hay condición negativa que silencie un conflicto.",
+      "adr": "003"
+    },
+    {
+      "article": "26.3 y 26.6",
+      "summary": "Redondeo único verificado: la base se convierte a decimal, se multiplica por la suma ponderada y se convierte a money una vez; no hay money × decimal encadenado por tramo. El cociente del tipo medio está blindado con Absent.",
+      "adr": "003"
+    },
+    {
+      "article": "26.2.c)",
+      "summary": "El hecho nuevo del recongelado no inventa la salvedad: transcribe la condición del texto (recurso o reclamación contra sanciones y plazo de voluntaria no terminado) y la deja en el llamador.",
+      "adr": "043"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.2.e)",
+      "summary": "La salvedad de la normativa de asistencia mutua sigue sin norma fijada en sources/: no bloquea el cierre porque no hay caso en que el módulo afirme lo contrario de lo que el texto dice, pero impide declarar el supuesto completo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.4",
+      "summary": "Dos entradas declaradas y no consumidas (delay_start_date, delay_end_date): aviso de clerk, no divergencia de resultado. Se documenta para un recongelado posterior.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

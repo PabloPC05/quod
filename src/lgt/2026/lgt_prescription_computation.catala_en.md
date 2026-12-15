@@ -26,13 +26,13 @@
   hechos del presupuesto de la responsabilidad. El llamador aporta la que su regla necesita y las
   demás son irrelevantes para el resultado.
 - La rama `Absent` de esas cuatro fechas no es un supuesto regulado: es una **precondición del
-  llamador** (ADR 003 §4.4). La regla que consume la fecha la exige y ninguna la sustituye: la
-  ausencia de la fecha que necesita la regla deja el contrato incumplido, y el módulo lo dice en el
-  comentario de cada `match` en lugar de inventar un día inicial. Catala 1.3.2 exige que el `match`
-  sobre un `optional` tenga sus dos ramas y que cada una devuelva un valor, de modo que la rama
-  `Absent` se escribe con `filing_deadline_date` —la única fecha que el contrato obliga a traer
-  siempre— y no con una fecha que la ley no fija (ADR 029 §1.6 y §1.9). Queda anotado en las dudas
-  del cierre porque el lenguaje no permite expresar la rama como error.
+  llamador** (ADR 003 §4.4). La regla que consume la fecha la exige y ninguna la sustituye. Por eso
+  la salida `prescription_start_date` es `optional of date`: si la regla elegida consume una fecha
+  que no consta, el día inicial **no se publica** (`Absent`) y el consumidor sabe que el hecho no
+  está acreditado. Antes se escribía esa rama con `filing_deadline_date`, y eso publicaba como día
+  inicial de la letra c), de la letra d) o del presupuesto de la responsabilidad una fecha que es el
+  hecho del caso a) del art. 67.1: el consumidor —el art. 68 y el art. 26— habría computado un
+  período de devengo sobre una fecha que la ley no le da (ADR 043 §3).
 
 ## 1. Cómputo de los plazos de prescripción (art. 67 LGT)
 
@@ -118,7 +118,7 @@ declaration scope LgtPrescriptionStartDate:
   # para cada derecho, salvo en los tributos de cobro periódico por recibo, que empieza «el día de
   # devengo del tributo» (art. 67.1, párrafo segundo). De las fechas de entrada, cada regla usa la
   # suya y las demás son irrelevantes; las cuatro que solo existen en algunos supuestos son
-  # opcionales y su rama `Absent` no se usa.
+  # opcionales y, si la regla elegida consume una que no consta, no se publica día inicial.
   input start_rule content LgtPrescriptionStartRule
   input filing_deadline_date content date
   input voluntary_period_end_date content date
@@ -126,7 +126,7 @@ declaration scope LgtPrescriptionStartDate:
   input refund_deadline_date content optional of date
   input latest_collection_action_notice_date content optional of date
   input responsibility_facts_date content optional of date
-  output prescription_start_date content date
+  output prescription_start_date content optional of date
 ```
 
 ```catala
@@ -137,60 +137,56 @@ scope LgtPrescriptionStartDate:
   # alternativas entre sí, no una jerarquía, así que no hay prelación que resolver con
   # `label`/`exception` (AGENTS.md §1.2).
   #
-  # Las cuatro fechas `optional` solo existen en algunos supuestos y las reglas que no las usan no
-  # las miran. La rama `Absent` de una fecha que la regla sí consume no es un supuesto regulado: es
-  # una precondición incumplida del llamador (ADR 003 §4.4). Catala exige que el `match` sobre un
-  # `optional` tenga las dos ramas, así que esa rama se escribe con `filing_deadline_date`, la única
-  # fecha que el contrato obliga a traer siempre, y no con una fecha inventada que el art. 67 no
-  # fija (ADR 029 §1.6 y §1.9). No hay ningún caso del texto que la alcance.
+  # La salida es `optional of date`. Las cuatro fechas que solo existen en algunos supuestos no se
+  # sustituyen por ninguna otra: la rama `Absent` de la fecha que la regla consume devuelve `Absent`
+  # y el día inicial no se publica (ADR 043 §3). Publicarlo con `filing_deadline_date` sería
+  # publicar el hecho del caso a) del art. 67.1 como día inicial de la letra c), de la letra d) o del
+  # presupuesto de la responsabilidad, que es un hecho distinto.
   definition prescription_start_date equals
     # Art. 67.1, caso a) (`:1346`): «desde el día siguiente a aquel en que finalice el plazo
     # reglamentario para presentar la correspondiente declaración o autoliquidación».
     let day_after_filing_deadline equals
-      Date.add_round_down of filing_deadline_date, 1 day in
+      Present content (Date.add_round_down of filing_deadline_date, 1 day) in
     # Art. 67.1, párrafo segundo (`:1348`): «el plazo de prescripción comenzará el día de devengo
     # del tributo». Es la única regla que no suma el día: el día inicial es el propio devengo, que
     # es la fecha de devengo del período impositivo (`Fiscal_types.TaxPeriod.accrual_date`) ya
     # calculada por el llamador.
     let periodic_receipt_accrual_start equals
       match accrual_date with pattern
-      -- Absent: filing_deadline_date
-      -- Present content accrual: accrual
+      -- Absent: Absent
+      -- Present content accrual: Present content accrual
     in
     # Art. 67.1, caso b) (`:1350`) y art. 67.2, párrafo primero (`:1358`): «desde el día siguiente
     # a aquel en que finalice el plazo de pago en período voluntario».
     let day_after_voluntary_period_end equals
-      Date.add_round_down of voluntary_period_end_date, 1 day in
+      Present content (Date.add_round_down of voluntary_period_end_date, 1 day) in
     # Art. 67.1, casos c) (`:1352`) y d) (`:1356`): el llamador entrega por `refund_deadline_date`
     # la fecha de la rama que le corresponda, ya calificada (ADR 029 §1.3).
-    let refund_deadline_or_filing equals
-      match refund_deadline_date with pattern
-      -- Absent: filing_deadline_date
-      -- Present content refund_deadline: refund_deadline
-    in
     let day_after_refund_deadline equals
-      Date.add_round_down of refund_deadline_or_filing, 1 day in
+      match refund_deadline_date with pattern
+      -- Absent: Absent
+      -- Present content refund_deadline:
+         Present content (Date.add_round_down of refund_deadline, 1 day)
+    in
     # Art. 67.2, párrafo segundo (`:1360`): «dicho plazo de prescripción se iniciará a partir del
     # momento en que tales hechos hubieran tenido lugar». El día inicial es el siguiente al de los
     # hechos (ADR 029 §1.2) y la fecha entra por su propio campo, que no es el devengo del
     # apartado 1.
-    let responsibility_facts_or_filing equals
-      match responsibility_facts_date with pattern
-      -- Absent: filing_deadline_date
-      -- Present content responsibility_facts: responsibility_facts
-    in
     let day_after_responsibility_facts equals
-      Date.add_round_down of responsibility_facts_or_filing, 1 day in
+      match responsibility_facts_date with pattern
+      -- Absent: Absent
+      -- Present content responsibility_facts:
+         Present content (Date.add_round_down of responsibility_facts, 1 day)
+    in
     # Art. 67.2, párrafo tercero (`:1362`): para los responsables subsidiarios, «desde la
     # notificación de la última actuación recaudatoria practicada al deudor principal o a
     # cualquiera de los responsables solidarios».
-    let latest_collection_action_or_filing equals
-      match latest_collection_action_notice_date with pattern
-      -- Absent: filing_deadline_date
-      -- Present content notice_date: notice_date
-    in
     let day_after_latest_collection_action equals
-      Date.add_round_down of latest_collection_action_or_filing, 1 day in
+      match latest_collection_action_notice_date with pattern
+      -- Absent: Absent
+      -- Present content notice_date:
+         Present content (Date.add_round_down of notice_date, 1 day)
+    in
     match start_rule with pattern
     -- AssessmentFromFilingDeadline: day_after_filing_deadline
     -- AssessmentFromAccrualForPeriodicReceiptTaxes: periodic_receipt_accrual_start
@@ -232,17 +228,19 @@ scope LgtPrescriptionStartDate:
 
 Las cuatro últimas son `optional` porque solo existen en algunos supuestos, y su rama `Absent` no es
 un supuesto regulado: la regla que consume la fecha la exige y su `Absent` es una precondición
-incumplida del llamador (ADR 003 §4.4). El contrato no publica por ello un día inicial con apariencia
-jurídica: el `match` de cada regla deja constancia de que esa rama no tiene supuesto en el texto, y
-el valor con que se escribe —`filing_deadline_date`, la fecha que el contrato obliga a traer— no es
-una fecha que el art. 67 fije para ese caso (ADR 029 §1.6).
+incumplida del llamador (ADR 003 §4.4). La salida es `optional of date` por eso: si la regla elegida
+consume una fecha que no consta, no se publica día inicial. La rama no se rellena con
+`filing_deadline_date`, que es el hecho del caso a) del art. 67.1 y no el de las otras reglas
+(ADR 043 §3).
 
 ## 4. Contrato de la salida
 
-`prescription_start_date` — el día en que empieza a contarse el plazo de prescripción del derecho de
-que se trate, según la regla que el llamador haya elegido en `start_rule` (§1.1). No es el día de
-vencimiento: el plazo de cuatro años lo pone `Lgt_prescription_periods` y la interrupción del art. 68
-`Lgt_prescription_interruption`.
+`prescription_start_date` — `optional of date`: el día en que empieza a contarse el plazo de
+prescripción del derecho de que se trate, según la regla que el llamador haya elegido en `start_rule`
+(§1.1), y `Absent` cuando la fecha que esa regla consume no consta. No es el día de vencimiento: el
+plazo de cuatro años lo pone `Lgt_prescription_periods` y la interrupción del art. 68
+`Lgt_prescription_interruption`. Un consumidor que reciba `Absent` no tiene día inicial que usar y no
+debe componer uno: el hecho no está acreditado (ADR 043 §3).
 
 ## 5. Notas de modelado
 
@@ -256,3 +254,6 @@ vencimiento: el plazo de cuatro años lo pone `Lgt_prescription_periods` y la in
 - **Precedencia.** Las ocho reglas son alternativas que elige el llamador, no supuestos que puedan
   concurrir sobre la misma definición: no hay `label`/`exception` que encadenar y no hay condición
   negativa que silencie ningún `Conflict` (AGENTS.md §1.2).
+- **La ausencia de fecha no es un día inicial.** Desde el ADR 043 §3 la salida es `optional` y la
+  rama `Absent` devuelve `Absent`, no `filing_deadline_date`. Los dos casos del cierre del fichero de
+  tests prueban las dos ramas que antes se rellenaban (la letra c) y el devengo).
