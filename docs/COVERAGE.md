@@ -590,13 +590,27 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `pendiente` |
+| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `auditado` |
 | W4-SS-02 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | `auditado` |
 | W4-SS-03 | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | `pendiente` |
 | W4-SS-04 | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | `pendiente` |
 | W4-SS-05 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | `pendiente` |
 | W4-SS-06 | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | `pendiente` |
 | W4-SS-07 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | `pendiente` |
+
+- **W4-SS-01 pasa a `auditado`** con su cierre único de auditoría
+  (`docs/ticket_reports/W4-SS-01__auditor.json`), extraído como PR propio de la segunda pasada de la
+  tanda SS/PF: la base es `origin/main` `a8471d18`, las dos ramas de arreglo
+  (`t3/fix-ss01-sixth-boundaries` `1e435274` y `t3/fix-ss01-oracle-quote` `0e389da3`) ya están en
+  `main` y el único contenido que faltaba —la cita del art. 19.2 del comentario del test del Coder— lo
+  devuelve esta rama a la forma del BOE, «incrementadas en un sexto, salvo disposición expresa en
+  contrario» (`sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375`). Sin cambios de aritmética: los
+  cuatro `clerk test` dan 100/100 y el recálculo independiente de las 179 aserciones desde el texto no
+  encuentra ninguna divergencia. **No es `validado_aeat`**: el Modelo 111 se aprueba por Orden y no hay
+  casilla del Manual Práctico en `tests/golden_aeat/`.
+- **W4-SS-07 sigue `pendiente`**: la base elegida negativa se publica con su signo, pero el consumidor
+  todavía puede recibirla como si fuera una cuantía. Su contrato se rehace en su propia rama y no se
+  marca `auditado` hasta que un Oracle ciego cruce las expectativas del contrato nuevo.
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
 
