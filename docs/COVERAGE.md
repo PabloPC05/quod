@@ -373,6 +373,21 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
+`W4-IS-07` está **recongelado en su revisión r4** el 2026-12-15, coordinada con la revisión de las PR
+#29, #28 y #26 por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §17 (huella
+`09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5`). Sobre el núcleo determinista de la
+r3 cambian dos cosas y ninguna lectura del BOE: la base del art. 10 deja de publicar una cifra suelta y
+publica `LisTaxableBaseOutcome` con estado y bloque opcional —solo hay base con el agregado de
+correcciones certificado completo y la compensación de bases imponibles negativas con su límite
+acreditado—, y el ordinal 2.º del art. 11.3.1.º se queda con la imputación temporal, sin recibir ni
+publicar la reversión del art. 11.5 (ADR 038 §17.2 y §17.3). La reversión pasa a tener **propietario
+único** en `W4-IS-11`, con el contrato escrito en `docs/ADR/039-propuesta-techo-y-reversion.md` y sin
+congelar: `contract_state: bloqueado`, `launch: false` y tres dudas abiertas (D-11 a D-13, severidad
+`alta` y `needs_adr: true`) que bloquean su validación. `W4-IS-10` queda reservado a las cuestiones del
+art. 11.4 y `W4-IS-09` al art. 11.3.2.º. Las entregas de las PR #14 y #15 siguen anuladas por el
+recongelado y sus dos PR abiertas como evidencia. Ningún ticket de esta tanda se declara auditado ni
+validado, y el lanzamiento sigue parado hasta la revisión personal del diff.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -383,6 +398,9 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `pendiente` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |
+| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
+| W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
+| W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones (spec congelada, sin módulo)
 
