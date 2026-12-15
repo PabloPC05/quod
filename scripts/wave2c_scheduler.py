@@ -519,6 +519,7 @@ class T3PoolRunner(rq.T3Runner):
         thinking: str,
         worktree_base: str = "",
         branch: str = "",
+        extra_options: Sequence[str] = (),
     ) -> rq.AgentRun:
         argv = [
             *self.executable,
@@ -535,6 +536,8 @@ class T3PoolRunner(rq.T3Runner):
             "--option",
             f"{self.effort_option}={thinking}",
         ]
+        for option in extra_options:  # p. ej. `mode=auto-approve` del plan nocturno
+            argv += ["--option", option]
         if worktree_base:  # fallback `--pool-mode t3-worktree`
             argv += ["--worktree", worktree_base, "--branch", branch]
         argv.append("--json")
@@ -579,7 +582,7 @@ class MockPoolRunner(rq.MockRunner):
         self._counter = 0
         self._lock = threading.Lock()
 
-    def start(self, cwd, prompt, *, title, thinking, worktree_base="", branch=""):
+    def start(self, cwd, prompt, *, title, thinking, worktree_base="", branch="", extra_options=()):
         with self._lock:
             self._counter += 1
             thread_id = f"mock-thread-{self._counter}"
