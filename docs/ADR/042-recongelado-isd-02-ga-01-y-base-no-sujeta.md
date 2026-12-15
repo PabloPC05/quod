@@ -1,7 +1,8 @@
 # ADR-042: Recongelado de `W5-ISD-02` y contrato de `W5-ISD-GA-01`; base presumida no consumible y adaptador de liquidación ordinaria
 
 - **Fecha:** 2026-12-15
-- **Estado:** Aceptado para entrega en rama; sujeto a revisión personal antes de fusionar.
+- **Estado:** Aceptado para entrega en rama; revisado tras la revisión 6356627577 del PR #56 y
+  sujeto a revisión personal antes de fusionar.
 - **Artículos afectados:** ISD arts. 3.2, 4.1, 4.2, 4.3, 5.b), 9.1.b), 16, 17, 20, 21 y 22 (Ley
   29/1987); Decreto Legislativo 1/2011 de Galicia, arts. 8.Uno, 8.Dos, 9 y 10; Ley 22/2009, art. 48.
 - **Fuentes:** `sources/isd_29_1987/2026/BOE-A-1987-28141.md` (BOE-A-1987-28141, commit
@@ -148,24 +149,28 @@ habría creado una dependencia de target en los dos sentidos. No toca `engine/`,
 
 ### 2.2. Contrato
 
-- **Entradas**: los siete hechos de `IsdDonationTaxpayer`; los tres importes de
+- **Entradas**: los ocho hechos de la calificación del art. 3.1 y de los arts. 618, 619 y 623 CC
+  (liberalidad, aceptación, méritos o servicios, deuda exigible, gravamen inferior, contraprestación
+  onerosa, título sucesorio y bienes del art. 20.6); las dos condiciones del perceptor (persona
+  jurídica del art. 3.2 y persona física del art. 5.b); los tres importes de
   `IsdDonationTaxableBase` (valor del art. 9 y las dos minoraciones de los arts. 16 y 17); las dos
   listas de reducciones del art. 20 con sus dos banderas; el grupo del art. 20.2; el patrimonio
-  preexistente del art. 22; los cinco hechos de tarifa (escala autonómica aprobada, normativa
-  autonómica aplicable, coeficientes aprobados, obligación real, inmueble en el extranjero, no
-  residente) y la forma de la donación del art. 9.b) gallego.
-- **Salidas**: `taxpayer_kind`, `subject_to_tax` y seis magnitudes **opcionales** (`taxable_base`,
-  `taxable_base_after_reductions`, `tariff_origin`, `gross_tax`, `multiplier_coefficient`,
-  `tax_liability`). Con un adquirente no sujeto las seis son `Absent`: no hay cuota cero ni base
-  consumible.
+  preexistente del art. 22; los seis hechos de tarifa (escala autonómica aprobada, normativa
+  autonómica aplicable, coeficientes aprobados, obligación real, inmueble en el extranjero y no
+  residencia) y la forma de la donación del art. 9.b) gallego.
+- **Salidas**: `transfer_nature` y `liquidation_status` (siempre) y, solo con `Determined`, seis
+  magnitudes **opcionales** (`taxable_base`, `taxable_base_after_reductions`, `tariff_origin`,
+  `gross_tax`, `multiplier_coefficient`, `tax_liability`). Con `NotSubjectArticle3Two` o
+  `Indeterminate` las seis son `Absent`: no hay cuota cero ni base consumible. El adaptador no
+  publica el sujeto pasivo del art. 5.b): ese contrato sigue en `Isd_donation_taxpayer` (W5-ISD-02).
 - **Una sola tarifa**: la cuota íntegra sale de `IsdStateTariff` cuando rige la escala estatal (art.
   21.2 y 21.3) y de `GaliciaIsdTariff` cuando rige la gallega (art. 21.1 y art. 9 del texto gallego).
   Las dos escalas se calculan, pero solo una entra en la cuota.
 - **Un solo coeficiente**: sale de `GaliciaIsdMultiplierCoefficient` cuando la Comunidad aprobó el
   suyo y su normativa rige (art. 10 gallego y art. 22.1 ISD) y de `IsdMultiplierCoefficient` en los
   demás casos (art. 22.2 ISD), aplicado una sola vez sobre la cuota íntegra aplicable.
-- **Un solo redondeo**: el adaptador no practica ninguna operación aritmética propia; suma importes ya
-  redondeados y elige entre dos magnitudes ya calculadas (ADR 003 §3.d y AGENTS.md §5.4).
+- **Un solo redondeo**: el adaptador no practica ninguna operación aritmética propia; elige entre
+  magnitudes ya calculadas (ADR 003 §3.d y AGENTS.md §5.4).
 
 ### 2.3. Casos sintéticos ejecutados
 
@@ -174,11 +179,68 @@ personales:
 
 | Caso | Hechos | Esperado |
 | :--- | :--- | :--- |
-| 1 | Sujeto, grupo II, escritura pública, base $100.000,00, sin reducciones, escala gallega | Cuota íntegra $5.000,00 (5 %), coeficiente 1, cuota $5.000,00 |
-| 2 | Igual con la escala autonómica no aprobada | Cuota estatal $12.415,36, no la suma de las dos escalas |
-| 3 | Escala gallega y coeficientes no aprobados, patrimonio preexistente $500.000,00 | Coeficiente estatal 1,0500 → $5.250,00 |
-| 4 | Adquirente persona jurídica con los hechos del art. 4.2 | `subject_to_tax = false`, seis magnitudes `Absent` |
-| 5 | Base imponible $0, $0,01 y −$1.234,56 | Base con su signo; cuota $0,00; la liquidable aplica el suelo del art. 20 |
+| 1 | Donación del art. 618, grupo II, escritura pública, base $100.000,00, escala y coeficiente gallegos | `Determined`; cuota íntegra $5.000,00 (5 %), coeficiente 1, cuota $5.000,00 |
+| 2 | Igual con escala y coeficiente estatales | `Determined`; cuota estatal $12.415,36, coeficiente 1, cuota $12.415,36 |
+| 3 | Escala gallega y coeficiente estatal, patrimonio preexistente $500.000,00 | `Determined`; coeficiente 1,0500 → $5.250,00 |
+| 4 | Escala estatal y coeficiente gallego, patrimonio preexistente $500.000,00 | `Determined`; coeficiente gallego 1,0000 → $12.415,36, no $13.036,13 |
+| 5 | Venta onerosa a persona física | `Indeterminate`; seis magnitudes `Absent` |
+| 6 | Pago de deuda exigible o retribución | `Indeterminate`; seis magnitudes `Absent` |
+| 7 | Donación remuneratoria del art. 619 CC | `Determined`; cuota $5.000,00 |
+| 8 | Adquirente persona jurídica | `NotSubjectArticle3Two`; seis magnitudes `Absent` |
+| 9 | Ente sin personalidad jurídica (ni persona física ni jurídica) | `Indeterminate`; sin importes |
+| 10 | Persona jurídica y persona física a la vez | `Indeterminate`; sin importes |
+| 11 | Obligación real, inmueble en el extranjero, no residente y competencia no aplicable (cuatro casos) | `Indeterminate`; sin importes |
+| 12 | Negocio gratuito residual del art. 3.1.b) con escritura pública | `Indeterminate`; duda de tarifa declarada |
+| 13 | Adquisición `mortis causa` o seguro sobre la vida | `Indeterminate`; sin importes |
+| 14 | Base imponible $0, $0,01 y −$1.234,56 | Base con su signo; cuota $0,00; la liquidable aplica el suelo del art. 20 |
+| 15 | Donación sin escritura pública | `Determined`; letra a) del art. 9 gallego → $6.000,00 |
+| 16 | Persona jurídica con competencia no acreditada | `NotSubjectArticle3Two`; la no sujeción no depende de la tarifa |
+
+### 2.4. Respuesta a la revisión 6356627577 del PR #56
+
+La revisión pidió cuatro cosas; ninguna exigió tocar un módulo de otro impuesto ni `engine/`:
+
+1. **Calificación previa verificable.** El adaptador no recibe una etiqueta: recibe los hechos de
+   los arts. 618, 619 y 623 CC y del art. 3.1 ISD y los entrega a `IsdTransferClassification`
+   (W5-ISD-01), que calcula `transfer_nature`; después la pasa a `IsdDonationTaxableEvent`, que
+   publica la sujeción del art. 3.1 y la exclusión del art. 3.2. Un llamador que afirme liberalidad
+   y contraprestación onerosa a la vez no obtiene una donación: la clasificación aplica el orden del
+   precepto y devuelve `OnerousTransmission`, y el estado es `Indeterminate` (casos 5 y 6).
+2. **No sujeto frente a indeterminado, y entes sin personalidad.** `liquidation_status` tiene tres
+   valores. `NotSubjectArticle3Two` exige `recipient_is_legal_person` explícito; un ente sin
+   personalidad jurídica no cumple ninguna de las dos condiciones y devuelve `Indeterminate`, no
+   una sociedad imaginaria (caso 9). Los hechos contradictorios tampoco se resuelven por
+   precedencia (caso 10). Las seis magnitudes son `Absent` en los dos estados que no son
+   `Determined`.
+3. **Escala y coeficiente independientes (arts. 21 y 22).** `regional_coefficient_applies` ya no
+   depende de `regional_tariff_applies`: depende de `regional_coefficients_approved` y del mismo
+   dominio. El caso 4 fija la combinación que la revisión exigía —escala estatal con coeficiente
+   autonómico— y discrimina porque el coeficiente gallego del grupo II es 1 y el estatal con
+   patrimonio de $500.000,00 es 1,0500. El adaptador pasa al *scope* estatal los mismos seis
+   hechos que usa para decidir, de modo que su `state_tariff_applies` coincide con la negación de
+   `regional_tariff_applies` dentro del dominio admitido.
+4. **Dominio gallego residente y competencia acreditada.** Si la normativa gallega no resulta
+   aplicable, o concurre obligación real, inmueble en el extranjero o no residencia, el estado es
+   `Indeterminate`: el adaptador no aplica la tarifa estatal por defecto ni inventa la residencia
+   (caso 11).
+5. **Duda declarada, no resuelta por el Coder.** El negocio gratuito residual del art. 3.1.b) ISD
+   está sujeto, pero el art. 9.b) gallego exige que «la donación se formalice en escritura
+   pública». Leído «la donación» como el hecho imponible del párrafo b), rige la letra b); leído
+   como la donación del Código Civil, el párrafo final de la letra b) devuelve la letra a). Con
+   base $100.000,00 la diferencia es $5.000,00 frente a $6.000,00. El adaptador devuelve
+   `Indeterminate` y la duda queda para el auditor de contrato; no se elige una doctrina para
+   completar un caso (caso 12).
+6. **Presunciones del art. 4 y sujeto pasivo del art. 5.b).** El adaptador no las modela: la
+   adquisición onerosa del art. 4.2 se clasifica como `OnerousTransmission` y devuelve
+   `Indeterminate`, y el tipo de contribuyente no se publica. Siguen siendo el contrato de
+   `W5-ISD-02`, que permanece `pendiente` a la espera de su auditor de contrato. No convertir esa
+   adquisición en donación es una decisión de alcance, no una inferencia (ADR 042 §2.4).
+7. **Evidencia independiente.** El Oracle ciego dejó su propio fichero
+   `src/ccaa/tests/test_galicia_isd_ordinary_liquidation_oracle.catala_en.md`, con los casos O1 a
+   O11 calculados desde el BOE antes de leer el adaptador. El auditor ciego de contrato revisó el
+   diff completo y sus hallazgos están incorporados: calificación calculada, artefacto del Oracle,
+   contrato del integrador actualizado, orden del art. 3.2 antes del dominio territorial y casos de
+   letra a) y de competencia no acreditada.
 
 ## 3. Lo que esta entrega **no** toca
 
@@ -229,11 +291,15 @@ nuevo, que esta rama no se atribuye.
    `auditado`).
 3. **Puertas ejecutadas en esta rama**, con `scripts/clerk_slot.sh` y el compilador de `nix develop`:
    `clerk typecheck` del proyecto; `clerk test` de los dos ficheros de `W5-ISD-02`, de los dos de
-   `W5-ISD-GA-01` y del adaptador; `check_repo.py`, `check_contracts.py`, `check_boundaries.py`,
-   `check_legal_text.py` de los módulos tocados y `collect_reports.py --strict`. Los resultados, con
-   sus totales, están en `docs/AUDIT_W5_ISD_PAZOS_2026-12-15.md`.
+   `W5-ISD-GA-01` y del adaptador, en los tres backends; `check_repo.py`, `check_contracts.py`,
+   `check_boundaries.py`, `check_legal_text.py` de los módulos tocados y `collect_reports.py
+   --strict`. Los resultados, con sus totales, están en `docs/AUDIT_W5_ISD_PAZOS_2026-12-15.md`.
 4. **Ningún módulo se declara `validado_aeat`.** Sigue faltando el contraste con el Manual Práctico o
    Renta WEB Open que exige `AGENTS.md` §3, y no se hace ninguna afirmación ante la AEAT.
 5. **Aislamiento de roles.** La spec se escribe aquí (Planner); los módulos y sus tests de Coder se
    tocan en la misma rama con el contrato ya cerrado; los casos del Oracle se completan desde el texto
-   y la spec, sin leer el código del Coder.
+   y la spec, sin leer el código del Coder. Para esta revisión se lanzó un **Oracle ciego** que
+   calculó desde el BOE los importes de los casos 1 a 4 y 14 y declaró la duda del negocio residual;
+   el Coder no ajustó ningún esperado a una ejecución. `W5-ISD-02` sigue `pendiente` y el adaptador
+   no se eleva a `auditado`: la firma exige un auditor de contrato nuevo, que esta rama no se
+   atribuye.
