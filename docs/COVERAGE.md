@@ -533,9 +533,9 @@ huella `fd7982fb48664a171794606f1fcb07391f3895b321ee124fb32615790733f8e8`) y las
 - **W6-SAN-04** tiene Coder y Oracle y módulo con código, pero le falta el cierre de auditoría, igual que
   `W6-LGT-06`.
 
-## Oleada 4A — Pagos fraccionados y retenciones (spec congelada, sin módulo)
+## Oleada 4A — Pagos fraccionados y retenciones
 
-Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` (spec del Planner, huella `bbdc4c8b4ed8f7952e0b2c1be33fa4db7951f28180206c19ea5baa7de31aa6e7`) y las decisiones de modelado en `docs/ADR/017-dudas-planner-pagos-a-cuenta.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda. La retención del trabajo, los tipos fijos del art. 101 LIRPF y el pago fraccionado del Modelo 130 siguen en `src/lirpf/2026/withholdings.catala_en.md` (W1-18) y no se repiten aquí.
+Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` (spec del Planner, huella `55a400ecde8142644b2edacbc8ff53938c147c6d022a89913886b8ff1474b409`) y las decisiones de modelado en `docs/ADR/017-dudas-planner-pagos-a-cuenta.md`. Cinco tienen módulo con código registrado en el target `lirpf_2026` de `clerk.toml` (W4-PF-01, PF-02, PF-04, PF-05 y PF-06); `W4-PF-03` sigue con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código): sus ramas de Coder y Oracle existen en local pero no se integran, por el cierre caduco de su Oracle (`docs/AUDIT_W4_SS_PF_2026-12-15.md` §4). La retención del trabajo, los tipos fijos del art. 101 LIRPF y el pago fraccionado del Modelo 130 siguen en `src/lirpf/2026/withholdings.catala_en.md` (W1-18) y no se repiten aquí.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -546,9 +546,9 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 | W4-PF-05 | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | `pendiente` |
 | W4-PF-06 | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | `pendiente` |
 
-## Oleada 4A — Cotizaciones a la Seguridad Social (spec congelada, sin módulo)
+## Oleada 4A — Cotizaciones a la Seguridad Social
 
-Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `fb793cbaae2b4697f7e1bc2213d18f6aa0a3050f11cd9180edf402520f057895`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `e92fab89489371c188b41620ce88479cd78879af2d5d219bfe77ab5f7a85483a`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
