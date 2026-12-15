@@ -185,7 +185,11 @@ Notación, toda en céntimos o en `decimal` exacto:
       `due_date < delivery_date`), `CalendarNotOrdered` (los `due_date` no son no decrecientes en el
       orden de la lista), `CashCalendarAmountNegative` (con caja acreditada, algún
       `collected_amount < $0`).
-   3. `ElectionNotAccredited` — la opción es el hecho que decide el régimen y no consta.
+   3. `ElectionNotAccredited` — **solo si la operación es a plazo**
+      (`temporal_imputation_deferral_exceeds_one_year = true`): la opción decide entre repartir y la
+      regla general, y no consta. Si la operación no es a plazo no hay opción que ejercer y este
+      estado **no** se nombra nunca: manda el art. 14.1.c con independencia de la opción, porque el
+      art. 14.2.d no llega a aplicarse.
    4. `IncomeNotDetermined` — `total_income` es `Absent`.
    5. Supuestos especiales excluidos (§9): `BillsOfExchangeRuleNotModeled`,
       `LifeAnnuityConsiderationNotModeled`, `ResidencyChangeNotModeled`.
@@ -196,8 +200,8 @@ Notación, toda en céntimos o en `decimal` exacto:
    que un importe que aún no existe.
 
 4. **Sin reparto: art. 14.1.c).** Si la operación no es a plazo
-   (`temporal_imputation_deferral_exceeds_one_year = false`) o la opción no se ejerce
-   (`ElectionNotExercised`), el estado es `IncomeImputedAtAlterationYear` y
+   (`temporal_imputation_deferral_exceeds_one_year = false`) —y entonces la opción ni se consulta— o
+   la opción no se ejerce (`ElectionNotExercised`), el estado es `IncomeImputedAtAlterationYear` y
 
    - `income_imputable_to_period = total_income` si `tax_year = alteration_year`, `$0` en
      cualquier otro año;
@@ -314,7 +318,7 @@ signo con pérdida. Es el mismo telescopaje que el repositorio ya usa en `LisDef
 
 | clase | descripción | desenlace esperado |
 | :--- | :--- | :--- |
-| `E1` | último plazo exactamente a un año de la entrega | `IncomeImputedAtAlterationYear` |
+| `E1` | último plazo exactamente a un año de la entrega (la opción no se consulta) | `IncomeImputedAtAlterationYear` |
 | `E2` | último plazo a un año y un día | `DeferredAllocationComputed` |
 | `E3` | residuo de un céntimo entre dos años | el acumulado; el último año cierra con la diferencia exacta |
 | `E4` | renta total `$0.00` | reparto de ceros, estado `DeferredAllocationComputed` |
