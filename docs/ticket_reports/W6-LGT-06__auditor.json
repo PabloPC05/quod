@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W6-LGT-06",
+  "role": "auditor",
+  "module": "Lgt_prescription_computation",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "67.1 y 67.2",
+      "adr": null,
+      "summary": "Texto literal: las once líneas del art. 67 que el módulo transcribe son byte a byte las del fichero fijado. El rótulo «###### Artículo 67. Cómputo de los plazos de prescripción.» de sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1342 está en src/lgt/2026/lgt_prescription_computation.catala_en.md:39 y los diez párrafos de :1344, :1346, :1348, :1350, :1352, :1354, :1356, :1358, :1360 y :1362 en el módulo:41, :43, :45, :47, :49, :51, :53, :55, :57 y :59. Cotejo con igualdad exacta de cadena (python3, /tmp/aud_literal.py): 11 líneas presentes, 0 ausentes o alteradas. check_legal_text.py --file cierra con 26 párrafos revisados, 10 idénticos byte a byte (los diez de prosa; el rótulo no cuenta porque es encabezado Markdown) y 0 avisos."
+    },
+    {
+      "article": "67.1, párrafo segundo",
+      "adr": "029",
+      "summary": "El devengo no suma el día y las otras siete reglas sí. `AssessmentFromAccrualForPeriodicReceiptTaxes` publica `periodic_receipt_accrual_start` (módulo:155-160, consumido en :196) y esa expresión es el propio devengo, sin `Date.add_round_down`; las otras siete usan `Date.add_round_down of …, 1 day` (:150, :163, :172, :183, :193). Es la lectura de «el plazo de prescripción comenzará el día de devengo del tributo» (sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1348) frente a las siete redacciones «desde el día siguiente» (:1346, :1350, :1352, :1356, :1358, :1360, :1362), que es la decisión del ADR 029 §1.1. La evidencia de ejecución está en la terna: con la misma fecha de entrada el 31/12/2026, el caso del devengo espera 2026-12-31 y las otras cuatro reglas de la terna 2027-01-01; los 58 casos pasan, de modo que el error de un día queda descartado, que es lo que el ADR 029 §1.9 pedía mirar en el 31 de diciembre."
+    },
+    {
+      "article": "67.2, párrafo segundo",
+      "adr": "029",
+      "summary": "La fecha de los hechos de la responsabilidad entra por su propio campo y su día inicial es el siguiente: `responsibility_facts_date` es el sexto `input` de la metadata (módulo:128) y `SecondaryLiabilityFromResponsibilityFacts` consume `day_after_responsibility_facts` (:181-183), que es `+ 1 day`. Responde a «se iniciará a partir del momento en que tales hechos hubieran tenido lugar» (:1360) y a la decisión del ADR 029 §1.2; el campo no se comparte con el devengo del art. 67.1, que sigue reservado a la regla del cobro periódico. Los tres casos del Coder y los cinco del Oracle que lo ejercitan pasan, y en los del Oracle el `accrual_date` va con una fecha deliberadamente distinta, así que un módulo que leyera el campo equivocado devolvería otra fecha."
+    },
+    {
+      "article": "67.1 y 67.2",
+      "adr": "029",
+      "summary": "Contrato: la `catala-metadata` del módulo (módulo:104-129) es byte a byte la del fragmento congelado. SHA-256 recalculado con hashlib sobre los dos bloques = c5a507895818ad9588920c190861851b3a147a1fd8cb7aa746c6c63dd3f3eba9, idéntico al `catala_metadata_sha256` del ticket W6-LGT-06 de docs/wave6_backlog/lgt_deuda.json y al que fija el ADR 029 §«Consecuencias» para la huella nueva; el fichero del Oracle cita la misma. Contenido verificado contra el ADR 029 §1.7.1: un solo scope, la enumeración de ocho reglas, dos fechas obligatorias, cuatro opcionales (con `responsibility_facts_date` al final de las entradas) y una salida `date`; la cabecera del scope recoge la excepción del devengo, como pedía el §1.1."
+    },
+    {
+      "article": "67.1 y 67.2",
+      "adr": "003",
+      "summary": "Redondeo y devengo: el módulo no tiene importes ni porcentajes, no declara ningún `internal` numérico y su única operación es `Date.add_round_down` de un día sobre `date`, que el ADR 003 §2.2 admite como exacta porque un día no produce fecha inexistente (el 31/12 pasa al 01/01 y el 29/02 al 01/03, y los dos están probados). No hay cadena en `decimal`, ni producto, ni división, ni conversión a `money`, así que la regla del redondeo único del ADR 003 §3.d se cumple sin objeto. El cómputo del art. 5.1 CC (día inicial excluido, ADR 003 §2.1) se aplica a las siete reglas que cuentan «desde el día siguiente» y no a la del devengo, que nombra el día."
+    },
+    {
+      "article": "67.1 y 67.2",
+      "adr": null,
+      "summary": "Sin atajos anti-Conflicto: el módulo no contiene ni un `not` ni un `!=` en sus bloques `catala` (grep: 0 coincidencias en las 258 líneas) ni un solo `label`/`exception`. Las ocho reglas son alternativas que elige el llamador con `start_rule`, no supuestos que puedan concurrir sobre la misma definición, de modo que no hay `Conflict` que silenciar y la separación se hace con constructores del enum y no con condiciones negativas (AGENTS.md §1.2, ADR 003 §4.3)."
+    },
+    {
+      "article": "67.1 y 67.2",
+      "adr": null,
+      "summary": "Tests: 21 escenarios del Coder y 37 del Oracle, ejecutados con `clerk test --backend interpret` sobre los dos ficheros: 0 FAILED, 58 PASSED, 58 TOTAL, 100 %. No se aceptan los valores esperados por autoridad: recalculé las 58 fechas con las ocho reglas leídas del texto fijado (un día de suma salvo en el devengo) en un guion propio sobre los dos ficheros, y salen 0 divergencias. Las ocho reglas del enum tienen al menos un caso en cada fichero (Coder: 7/5/1/1/1/1/3/2 por regla; Oracle: 5/5/5/4/4/5/5/4)."
+    },
+    {
+      "article": "67.1 y 67.2",
+      "adr": null,
+      "summary": "Clase de borde `boundary_dates`: es la única que declara el backlog (`edge_classes: [boundary_dates]`, `edge_classes_strict: true`) y está probada con el 29 de febrero bisiesto |2024-02-29| en las ocho series del Oracle, con su víspera |2024-02-28|, con el 28 de febrero de un año no bisiesto |2027-02-28| frente al bisiesto |2024-02-28|, con los fines de mes de 31 y de 30 días y con el 31 de diciembre. `boundary_thresholds` está vacío y el módulo no recibe importes ni porcentajes, así que no existen literales u-0.01 / u / u+0.01 que desplazar (ADR 029 §1.5); check_boundaries.py no emite ningún aviso para este ticket."
+    },
+    {
+      "article": "67",
+      "adr": null,
+      "summary": "Vigencia del cierre: el último commit que toca el módulo o sus dos ficheros de test es fcd43d6e (2026-12-14 13:11:55 +0100, «Merge branch 'wave-2c/W6-LGT-06/oracle' into HEAD»); el árbol de trabajo no tiene cambios sin confirmar en esos tres ficheros (`git status --porcelain` no los lista), de modo que lo auditado es el estado fusionado. Este informe se escribe el 2026-12-15, posterior a ese commit."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "67.1 y 67.2",
+      "summary": "La rama `Absent` de las cuatro fechas opcionales se resuelve con `filing_deadline_date` (módulo:157, :168, :179, :189), así que un llamador que elija `SecondaryLiabilityFromResponsibilityFacts` sin entregar `responsibility_facts_date` recibe el día siguiente al plazo de presentación con apariencia de día inicial legal. El ADR 029 §1.6 lo quería como precondición incumplida y su §1.9 mandaba al Auditor vigilar exactamente este relleno. Se admite como duda documentada y no como bloqueo por tres razones ejecutadas y comprobadas: (i) no es silencioso —la cabecera del módulo (:20-30), el comentario del scope (:139-145) y las notas del contrato (:233-238) dicen que esa rama no tiene supuesto en el texto y que el valor no es una fecha que el art. 67 fije—; (ii) ningún caso la ejercita: recalculadas las 58 fechas, 0 escenarios dejan en `Absent` la fecha que su regla consume; (iii) el contrato congelado no permite otra cosa, porque Catala 1.3.2 exige las dos ramas del `match` con un valor en cada una (docs/CATALA_1X_SPEC.md:50) y no tiene expresión de error dentro de una `definition`. Queda abierto para el Integrador: cerrarlo del todo exige recongelar la metadata (una regla por fecha o un `input` que declare el hecho), que es un cambio de contrato y no una corrección del módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "67.1, párrafo segundo",
+      "summary": "El comentario del caso Test_Periodic_Receipt_Accrual_At_Month_End (src/lgt/tests/test_lgt_prescription_computation.catala_en.md:155-156) anuncia «devengo el 31 de enero y devengo el 30 de junio», pero el escenario solo define `accrual_date = |2026-01-31|` (:160); el 30 de junio lo prueba el caso del Oracle B_Devengo_Fin_De_Junio_2026_06_30. No cambia ningún valor —la frontera de fin de mes de 30 días está cubierta en el otro fichero—, pero la frase describe un fichero que no es el suyo, como el ADR 029 §3.3 corrigió en W6-LGT-04. Es un hallazgo de redacción para el Coder.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD && git log --format='%h %ad %s' --date=iso -- src/lgt/2026/lgt_prescription_computation.catala_en.md src/lgt/tests/test_lgt_prescription_computation.catala_en.md src/lgt/tests/test_lgt_prescription_computation_oracle.catala_en.md (último commit del módulo: fcd43d6e, 2026-12-14 13:11:55 +0100)",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 /tmp/aud_literal.py (cotejo byte a byte de las 11 líneas fijadas del art. 67 contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1342 y :1344-1362: 11 cotejadas, 0 ausentes o alteradas)",
+      "status": "ok",
+      "duration_seconds": 0.08
+    },
+    {
+      "command": "python3 /tmp/aud_contract.py (hashlib: SHA-256 del bloque catala-metadata del módulo y del fragmento del backlog = c5a507895818ad9588920c190861851b3a147a1fd8cb7aa746c6c63dd3f3eba9 las dos veces, igual al catala_metadata_sha256 de docs/wave6_backlog/lgt_deuda.json y al del ADR 029; bloques idénticos byte a byte)",
+      "status": "ok",
+      "duration_seconds": 0.09
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_prescription_computation.catala_en.md (OK: 26 párrafos revisados, 10 idénticos byte a byte, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 6.4
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (OK: 105 mismatch, 709 pending y 28 avisos de fragmentos sin fusionar registrados; el consumo de LgtPrescriptionStartDate.filing_deadline_date aparece como «sin productor» registrado, no bloqueando)",
+      "status": "ok",
+      "duration_seconds": 1.23
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (OK: 238/244 tickets con las tres fronteras y 302/302 con sus clases de entrada; sin aviso para W6-LGT-06)",
+      "status": "ok",
+      "duration_seconds": 3.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/lgt/tests/test_lgt_prescription_computation.catala_en.md src/lgt/tests/test_lgt_prescription_computation_oracle.catala_en.md (Interpreted 0 FAILED / 58 PASSED / 58 TOTAL, 100 %, ALL TESTS PASSED; 218 s de los 223 s son espera de plaza de clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": 223.0
+    },
+    {
+      "command": "python3 /tmp/aud_lgt06.py (recálculo independiente de las 58 fechas esperadas con las ocho reglas del art. 67 leídas del BOE: 58 casos, 0 divergencias, 0 casos que ejerciten la rama Absent de la fecha que su regla consume)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-06 --role auditor (se ejecutó: rc=1, y no es atribuible al rol — este worktree es compartido y su árbol sucio contiene ficheros de otros tickets: LGT-07, ISD-Madrid, LIS, fuzzing, COVERAGE.md y sus cierres. El único fichero que este rol escribe es este cierre)",
+      "status": "skipped",
+      "duration_seconds": 0.28
+    }
+  ]
+}

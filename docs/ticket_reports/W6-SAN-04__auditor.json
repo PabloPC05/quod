@@ -1,0 +1,144 @@
+{
+  "ticket_id": "W6-SAN-04",
+  "role": "auditor",
+  "module": "Lgt_penalty_assessment_and_refunds",
+  "thresholds_verified": [
+    "$3,000.00",
+    "10 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "192 y 193",
+      "adr": null,
+      "summary": "Texto literal: las 34 líneas no vacías de los arts. 192 y 193 que el módulo transcribe son byte a byte las del fichero fijado. El rótulo y los diecisiete párrafos de :3866-3898 (art. 192) y los de :3900-3932 (art. 193) de sources/lgt_58_2003/2026/BOE-A-2003-23186.md están en src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md, comprobados con igualdad exacta de cadena (python3, /tmp/aud_literal.py): 34 cotejadas, 0 ausentes o alteradas. El bloque fijado del ticket (:3868-3906, del art. 192.1 al 193.1) es un subconjunto de lo transcrito, de modo que la transcripción cubre el mínimo exigido sin quedarse corta. check_legal_text.py --file cierra con 37 párrafos revisados, 32 idénticos byte a byte y 0 avisos."
+    },
+    {
+      "article": "192.1 y 193.1",
+      "adr": "029",
+      "summary": "Contrato: la `catala-metadata` del módulo (módulo:180-211) contiene exactamente lo que congela el fragmento y lo que decide el ADR 029 §4.1 y §4.5.1. SHA-256 recalculado con hashlib del bloque del fragmento = d77ce6a18c09999dde402b65b8c2ec4fe3fe8c635165e42be09c92e18b74c3fe, idéntico al `catala_metadata_sha256` del ticket W6-SAN-04 de docs/wave6_backlog/lgt_sanciones.json y al que fija el ADR 029 §«Consecuencias» para la huella nueva; el bloque del módulo coincide con el del fragmento salvo un salto de línea final de más dentro de la valla (su hash propio es a9ead8f336bb354356bff7cfa1e9ebc4f81cbfdbb6de8aedc5046fc3e3e1bb9d, y sin ese salto reproduce d77ce6a1…). Los campos nuevos están: `input regularisation_under_article_27` (:193) y `output infringement_exists` (:195) en `LgtPenaltyIncompleteDeclaration`, y `LgtPenaltyImproperRefunds` sin ellos (:201-211), que es la asimetría que el ADR 029 §4.1 fija para el art. 193."
+    },
+    {
+      "article": "192.1, párrafo primero",
+      "adr": "029",
+      "summary": "La exclusión del art. 27 entra como booleano positivo del llamador (`regularisation_under_article_27`, :193) y la salida se escribe `definition infringement_exists equals not (regularisation_under_article_27)` (:273). No es la condición negativa artificial que prohíben AGENTS.md §1.2 y el ADR 003 §4.3: no hay `label`/`exception` ni `Conflict` que silenciar en esa definición, y el hecho negado está declarado en el contrato, no supuesto. Es la traducción de «salvo que se regularice con arreglo al artículo 27 de esta ley» (:3868) y del art. 27.2 —«excluirá las sanciones que hubieran podido exigirse» (:548)—, y el propio texto enuncia la condición en negativo («salvo que»), que es lo que el módulo niega. La exclusión es del tipo y no de la escala: `sanction_base` (:257-266 y :353) y la escala (:279-303 y :357-379) no leen el booleano. Lo confirman los cinco casos que lo ejercitan (tres del Oracle y dos del Coder), en los que la base y la clase son las mismas con la regularización en verdadero y en falso, y el caso de contraste del art. 193, que no recibe el hecho y sigue publicando clase."
+    },
+    {
+      "article": "192.1, párrafo cuarto, y 193.1",
+      "adr": "029",
+      "summary": "La base conserva el signo y no se recorta: `sanction_base_amount` es `assessment_amount - amount_resulting_from_declared_data` cuando se presentó declaración y `assessment_amount` cuando no (:257-260), y `sanction_base` (:266) y la del art. 193 (:353) no llevan `Money.max of $0` ni ninguna acotación. Hay dos bases negativas en el fichero del Coder (-$1,500.00 en el art. 192 y -$1,000.00 en el 193) y dos en el del Oracle (-$1,234.56 en cada scope), y las cuatro esperan el valor negativo y la clase leve, que es lo que sale del texto: una base negativa es «inferior o igual a 3.000 euros» (:3874 y :3908). Es la regla del ADR 003 §4.1 leída con el ADR 023 §2 y el ADR 029 §4.4 —el suelo $0 es de las deducciones en cuota y ninguna de estas dos bases lo es—."
+    },
+    {
+      "article": "192.1 a 192.4, y 193.1 a 193.4",
+      "adr": "003",
+      "summary": "Redondeo: no hay ninguna conversión a `money` ni producto ni división en el módulo, así que la regla del redondeo único (ADR 003 §3.d) se cumple sin cadena que romper. La base del art. 192.1 es una resta de dos importes legales en `money`, exacta al céntimo (§3.b), y la del 193.1 un importe que entra y sale sin operación; el `internal sanction_base_amount` (:194) no queda entre dos redondeos. Los dos umbrales porcentuales se comparan en `decimal` sobre una fracción que entrega el llamador (`incorrect_bookkeeping_incidence_share > 10%` y `<= 50%`, :294-295 y :371-372, ADR 003 §3.a) y el umbral monetario se compara `money` con `money` (`> $3,000.00`, :292 y :369). Los porcentajes de multa se publican como `decimal` (0.5/0.5, 0.5/1.0, 1.0/1.5; :306-322 y :383-396), sin convertirlos a `money`."
+    },
+    {
+      "article": "192.2, 192.3, 192.4 (y 193.2, 193.3, 193.4)",
+      "adr": "003",
+      "summary": "Escala sin atajos anti-Conflicto: la regla general es la leve (:279-280 y :357-358) y las clases superiores se encadenan en el orden de prelación del texto como `label` y `exception` sobre la anterior (`art_192_3_grave` es `exception art_192_2_leve`, :288-289; `art_192_4_muy_grave` es `exception art_192_3_grave`, :301-302; igual en el art. 193, :365-366 y :377-378). No hay dos excepciones hermanas del mismo `label` ni condición negativa en la regla general, que es lo que el ADR 003 §4.3 y AGENTS.md §1.2 exigen. Los operadores son los del texto: «superior a 3.000 euros» es `>`, «inferior o igual al 50 por ciento» es `<=` y «superior al 10 por ciento» es `>`, de modo que el valor exacto de 3.000 euros es leve, el 10 por ciento exacto no alcanza la grave y el 50 por ciento exacto sí."
+    },
+    {
+      "article": "192.2.b), 192.3.b) (y 193.2.b), 193.3.b)",
+      "adr": "029",
+      "summary": "La zona de incidencia superior al 50 por ciento con `fraudulent_means_used` en falso: el módulo cumple la orden del ADR 029 §4.2 en lo que la orden puede exigir a una función total. No añade una cuarta clase a `LgtInfringementClass` ni una condición ad hoc para esa combinación, y los cuatro escenarios que caen en ella (dos del Coder y dos del Oracle) aseveran solo la base: en las 72 aserciones de los dos ficheros hay 0 aserciones de clase o de porcentaje en esa zona (recuento propio). Lo que el módulo sí publica es la clase de la regla general —`Minor` (:280 y :358)—, porque un `output … content LgtInfringementClass` es total y no tiene valor de «sin clase»; ese valor es una salida para un llamador fuera de contrato (art. 184.3.a) 3.º convierte esa incidencia en anomalía sustancial, ADR 029 §4.2) y está declarado en las notas del módulo (:79-85) y del ticket. No se inventa una clase; queda registrado como duda."
+    },
+    {
+      "article": "192.1",
+      "adr": "003",
+      "summary": "Ámbito del tipo: el art. 192.1 solo tipifica el incumplimiento respecto de «aquellos tributos que no se exigen por el procedimiento de autoliquidación» (:3868), y el módulo lo trata como precondición del llamador en lugar de como magnitud: no hay campo en el contrato congelado para ese hecho y el comentario del scope lo escribe —«la situación está en el ámbito del art. 192.1 … fuera de él, el precepto no se aplica. No es una magnitud del scope»— (:246-248). Es lo que manda el ADR 003 §4.4 (las precondiciones se documentan, no se enmascaran) y es coherente con el ADR 029, que no añadió ese campo al recongelar. Dentro del dominio declarado no cambia ningún resultado; fuera de él el módulo devuelve una clase que el precepto no manda imponer, y por eso va también en las dudas."
+    },
+    {
+      "article": "192 y 193",
+      "adr": null,
+      "summary": "Tests: 35 escenarios del Coder y 37 del Oracle, ejecutados con `clerk test --backend interpret` sobre los dos ficheros: 0 FAILED, 72 PASSED, 72 TOTAL, 100 %. Los valores esperados se comprobaron contra el texto y no contra el módulo: recalculé las 72 bases, clases, existencias y porcentajes con las reglas leídas de los arts. 192 y 193 (base del 192.1 con sus dos ramas, exclusión del art. 27 solo en el 192, escala leve/grave/muy grave con los tres tramos y los tres porcentajes) en un guion propio, y salen 0 divergencias. Umbrales probados en las cuatro fronteras del backlog, en los dos scopes: $2,999.99 / $3,000.00 / $3,000.01 con y sin ocultación, 0.0999 / 0.1 / 0.1001 y 0.4999 / 0.5 / 0.5001, más $0.00 y $0.01 en el punto inferior."
+    },
+    {
+      "article": "192 y 193",
+      "adr": null,
+      "summary": "Clases de entrada: `zero_divisor` y `negative_money`, las dos que declara el backlog con `edge_classes_strict: true`. `zero_divisor` se acredita con la base de la sanción en $0.00 en los dos scopes —`Test_Art192_2_Leve_Sin_Declaracion_Base_Cero` y `Test_Art193_2_Leve_Base_Cero` del Coder, `No_Declaration_Base_Zero` y `Refunds_Base_Zero` del Oracle—, que es el estado en que el cociente de la incidencia quedaría indefinido; el módulo no divide en ningún punto y con base nula la clase sale del baremo del 192.2. `negative_money` se acredita con las cuatro bases negativas citadas en la decisión del signo, en los dos scopes y en los dos ficheros. `empty_and_singleton_list` y `boundary_dates` no tienen entrada sobre la que probarse: el contrato no declara listas ni fechas. check_boundaries.py da 302/302 tickets con sus clases cubiertas y no emite aviso para este ticket; su límite conocido —no lee `oracle_test_file`, ADR 029 §4.3.3— no deja el ticket sin evidencia, porque las tres fronteras y las dos clases están también en el fichero del Coder."
+    },
+    {
+      "article": "192 y 193",
+      "adr": null,
+      "summary": "Vigencia del cierre: el último commit que toca el módulo o sus dos ficheros de test es 5f012faf (2026-12-14 13:16:22 +0100, «Merge branch 'wave-2c/W6-SAN-04/oracle' into HEAD»); `git status --porcelain` no lista ninguno de los tres, así que lo auditado es el estado fusionado y sin cambios pendientes. Este informe se escribe el 2026-12-15, posterior a ese commit."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "192.2.b) y 192.3.b) (y 193.2.b) y 193.3.b)",
+      "summary": "Con `incorrect_bookkeeping_incidence_share > 50%` y `fraudulent_means_used = false` el texto no da clase y el módulo publica `Minor`, porque la regla general de la escala es total y no hay valor de «sin clase» en `LgtInfringementClass`. El ADR 029 §4.2 ordena no inventar la clase y no aseverarla, y eso se cumple —no hay cuarta clase ni condición ad hoc, y las cuatro aserciones de esa zona, dos por fichero, solo prueban la base—, pero conviene que el consumidor sepa que la salida de esa combinación no es un resultado legal: es la salida de un llamador fuera de contrato (art. 184.3.a) 3.º haría la incidencia anomalía sustancial y el medio fraudulento verdadero). Cerrarlo del todo pediría, o un valor de ausencia en la enumeración —que recongelaría los siete módulos de sanciones—, o dejar la clase como `optional`, que es un cambio de contrato; ninguna de las dos es una corrección del módulo. No cambia ningún resultado dentro del dominio declarado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "192.1",
+      "summary": "El precepto solo tipifica el incumplimiento respecto de «aquellos tributos que no se exigen por el procedimiento de autoliquidación» (:3868) y el contrato congelado no recibe ese hecho: el módulo lo documenta como precondición del llamador (módulo:246-248, ADR 003 §4.4) y publica clase y porcentajes con cualquier base. Un llamador que lo aplicara a un tributo autoliquidado recibiría una infracción que el art. 192 no tipifica, y el módulo no puede impedirlo. Si el Integrador quiere el hecho en la interfaz, hay que añadir un `input` a la `catala-metadata` y recongelar; mientras tanto, la precondición está escrita al lado del scope, que es lo que el ADR 003 §4.4 exige.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "193",
+      "summary": "El módulo cita `AGENTS.md` §1.3 para justificar que la exclusión de la sanción del art. 193 por el art. 191.5 la publique `W6-SAN-03` y no este módulo (módulo:41 y :95). El §1.3 de AGENTS.md es «Cero duplicación de tipos base» y no dice nada de hechos publicados dos veces; la regla que se invoca es la de «un hecho publicado por un solo módulo» del ADR 019 §7.5, que el ADR 029 cita como fuente (§4.3.1). La conducta es la correcta y no cambia ningún valor; la referencia está mal puesta y el Coder debería corregirla.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "192 y 193",
+      "summary": "El bloque `catala-metadata` del módulo no es byte a byte el del fragmento: le sobra un salto de línea final dentro de la valla, de modo que su hash propio es a9ead8f3… en lugar de d77ce6a1…, que es el `catala_metadata_sha256` declarado en el backlog y en el ADR 029. El contenido declarativo es idéntico y check_contracts.py queda en verde porque compara declaraciones y no la huella del bloque, así que no hay desfase de contrato; pero quien recalcule la huella sobre el fichero tal cual, sin normalizar el salto final, no reproducirá la cifra congelada. Es un detalle de forma para el Coder, no un cambio de contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD && git log --format='%h %ad %s' --date=iso -- src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md (último commit del módulo: 5f012faf, 2026-12-14 13:16:22 +0100)",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 /tmp/aud_literal.py (cotejo byte a byte de las 34 líneas de los arts. 192 y 193 contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md:3866-3932: 34 cotejadas, 0 ausentes o alteradas; el bloque fijado del ticket, :3868-3906, queda cubierto)",
+      "status": "ok",
+      "duration_seconds": 0.08
+    },
+    {
+      "command": "python3 /tmp/aud_contract.py (hashlib: SHA-256 del fragmento del backlog = d77ce6a18c09999dde402b65b8c2ec4fe3fe8c635165e42be09c92e18b74c3fe, igual al catala_metadata_sha256 declarado y al del ADR 029; el bloque del módulo reproduce esa huella una vez quitado el salto de línea final que le sobra)",
+      "status": "ok",
+      "duration_seconds": 0.09
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md (OK: 37 párrafos revisados, 32 idénticos byte a byte, 0 avisos —incluido el de condiciones `not`, porque la única del módulo no está dentro de un `under condition`—)",
+      "status": "ok",
+      "duration_seconds": 5.58
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (OK: 105 mismatch, 709 pending y 28 avisos de fragmentos sin fusionar registrados; el consumo de regularisation_under_article_27 aparece como «sin productor» registrado y el de incorrect_bookkeeping_incidence_share como el desfase ya declarado con W6-SAN-02, ninguno bloqueando)",
+      "status": "ok",
+      "duration_seconds": 1.23
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (OK: 238/244 tickets con las tres fronteras y 302/302 con sus clases de entrada; sin aviso para W6-SAN-04)",
+      "status": "ok",
+      "duration_seconds": 3.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md (Interpreted 0 FAILED / 72 PASSED / 72 TOTAL, 100 %, ALL TESTS PASSED; 54 s de los 60 s son espera de plaza de clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": 60.0
+    },
+    {
+      "command": "python3 /tmp/aud_san04.py (recálculo independiente de las 72 bases, clases, existencias y porcentajes con las reglas de los arts. 192, 193 y 27 leídas del BOE: 72 casos, 0 divergencias, 4 casos en la zona sin clase con 0 aserciones de clase)",
+      "status": "ok",
+      "duration_seconds": 0.06
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-04 --role auditor (se ejecutó: rc=1, y no es atribuible al rol — este worktree es compartido y su árbol sucio contiene ficheros de otros tickets: LGT-07, ISD-Madrid, LIS, fuzzing, COVERAGE.md y sus cierres. El único fichero que este rol escribe es este cierre)",
+      "status": "skipped",
+      "duration_seconds": 0.28
+    }
+  ]
+}

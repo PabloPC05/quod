@@ -1,5 +1,11 @@
 # Revisión de la tanda 6 — LGT deuda y sanciones (evidencia y límites)
 
+> **Continuidad (2026-12-15).** Esta revisión dejó cuatro tickets `pendiente` con cuatro cierres y dos
+> sin auditoría. La rama `coverage/next-lgt-next-20261215` cierra esa deuda en
+> `docs/AUDIT_W6_LGT_NEXT_2026-12-15.md`: audita `W6-LGT-06` y `W6-SAN-04`, recupera `W6-LGT-07` de
+> las ramas archivadas y revisa `W6-SAN-03`, `W6-SAN-05`, `W6-SAN-06` y `W6-SAN-07`. Este informe se
+> conserva como registro de la primera pasada.
+
 Informe de la rama `coverage/lgt-20261215`, base `origin/main` `f1f4ead0`. Revisa los **seis** tickets de la
 oleada 6 que tenían los cuatro cierres (Planner, Coder, Oracle y Auditor) y decide su estado en
 `docs/COVERAGE.md`. **No es validación AEAT, no crea ningún módulo, no cambia una sola línea de Catala y no

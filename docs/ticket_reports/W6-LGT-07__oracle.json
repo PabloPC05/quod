@@ -1,0 +1,96 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "oracle",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68.1 a 68.4",
+      "summary": "40 escenarios calculados a mano desde el BOE: listas completas y filtros por clase ajena de los cuatro derechos, con el recuento de actos y el reinicio al día siguiente del último acto que interrumpe.",
+      "adr": "018"
+    },
+    {
+      "article": "68.6",
+      "summary": "El día siguiente se afirma sobre fines de mes, fin de año y 29 de febrero bisiesto; la lista vacía no interrumpe y no desplaza la fecha del art. 67.",
+      "adr": "003"
+    },
+    {
+      "article": "68.7",
+      "summary": "El reinicio de los supuestos del apartado empieza el día siguiente a la resolución firme o a la firmeza de la conclusión del concurso: tanto de culpa 2026-05-31 → 2026-06-01, paralización 2024-02-29 → 2024-03-01, acciones civiles 2026-06-30 → 2026-07-01 y concurso 2026-03-31 → 2026-04-01.",
+      "adr": "029"
+    },
+    {
+      "article": "68.7, párrafo tercero",
+      "summary": "Cuatro casos nuevos: derecho b) sin suspensión con acciones civiles (2026-05-01 y `restart_waits_for_firm_resolution = false`), el mismo acto con suspensión y resolución firme (2026-10-01 y verdadero), concurso sin suspensión (2026-02-01 y falso) y el control cruzado del derecho a) con la misma terna (2026-10-01 y verdadero).",
+      "adr": "029"
+    },
+    {
+      "article": "68.8",
+      "summary": "Matriz de la extensión: regla base, excepción mancomunada reclamada en parte, mancomunada reclamada entera, solidaria y ausencia de interrupción.",
+      "adr": "018"
+    },
+    {
+      "article": "68.9",
+      "summary": "La propagación a obligaciones conexas se prueba desde el derecho a) y se niega desde b), c) y d), con y sin tributación distinta.",
+      "adr": "018"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "La enumeración congelada no distingue el recurso judicial del económico-administrativo: `ClaimOrAppealFiled` sirve a los dos y el 68.7 solo difiere el primero. Este fichero no puede decidir el diferimiento de un recurso judicial sin una clase nueva (ADR 029 §2.4).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.7",
+      "summary": "`prescription_restart_date` es una salida `date` obligatoria y las dos fechas del apartado son `optional`: si la causa es judicial o concursal y la fecha no consta, el contrato no dice qué publicar; el fichero prueba el respaldo al 68.6 y lo documenta como precondición (ADR 029 §2.4).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.5",
+      "summary": "`MutualAssistanceAct` no indica a qué letra es análoga la actuación; este fichero prueba solo su efecto interruptivo en el derecho a), que es lo que el apartado fija sin distinguir la letra.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.1.c) y 68.3.a)",
+      "summary": "La rectificación de la autoliquidación está probada como interruptiva del derecho c) y se deja fuera del derecho a); el texto del 68.1.c) admite las dos lecturas y no hay campo que las separe.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.6 y 68.7",
+      "summary": "La extensión del día siguiente a la fecha del 68.7 es una lectura del art. 67.1 y del ADR 003 §2.1, no una cita literal del 68.7; el fichero la usa de forma coherente con el 68.6.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret --color=never src/lgt/tests/test_lgt_prescription_interruption.catala_en.md src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 15.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_prescription_interruption.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.87
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.04
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-07 --role oracle --base 657b40b2 (rama consolidada coder+oracle: el guardián ve también los ficheros del Coder y no aplica; el reparto real está en el diff de este cierre)",
+      "status": "skipped",
+      "duration_seconds": 0.17
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "auditor",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "66 y 68",
+      "adr": null,
+      "summary": "Los 31 párrafos no vacíos de los arts. 66 y 68 que el módulo transcribe son byte a byte el texto fijado, comprobados línea a línea contra sources/lgt_58_2003/2026/BOE-A-2003-23186.md desescapando el `\\.` de los numerales y normalizando los espacios: art. 66 en src/lgt/2026/lgt_prescription_interruption.catala_en.md:39-47 frente a :1316, :1318, :1320, :1322 y :1324; art. 68 en :60-246 frente a :1368 (rótulo), :1370, :1372, :1374, :1376, :1378, :1380, :1382, :1384, :1386, :1388, :1390, :1392, :1394, :1396, :1398, :1400, :1402, :1404, :1406, :1408, :1410, :1412, :1414, :1416 y :1418. Cero divergencias: ni una palabra añadida, resumida ni parafraseada en los dos artículos, y el rótulo «###### Artículo 66. Plazos de prescripción.» de :1314 también es exacto. El script coincide en el fondo con otro recuento: check_legal_text.py informa de 47 párrafos revisados, 29 idénticos byte a byte y 0 avisos, porque compara por párrafos y descarta los cortos y las notas; mi recuento de 31 es línea a línea sobre los párrafos legales. Las dos cifras miden cosas distintas y ninguna acusa una alteración."
+    },
+    {
+      "article": "66 bis y 67 (fuera del ticket)",
+      "adr": null,
+      "summary": "De las líneas 1316-1418 el módulo no reproduce 21 líneas no vacías, y las 21 son exactamente el art. 66 bis (:1326-1340: rótulo, apartados 1, 2 —con sus tres párrafos— y 3) y el art. 67 (:1342-1366: rótulo y los apartados 1 y 2 con sus reglas y sus dos notas de consolidación). No es una omisión del Coder: docs/wave6_backlog/lgt_deuda.json los asigna a otros tickets —`derecho_a_comprobar_art_66_bis_1` y siguientes en W6-LGT-05, `regla_general_art_67_1` y siguientes en W6-LGT-06— y el `source_lines` de W6-LGT-07 solo fija :1316-1324 y :1370-1418. El módulo no duplica el texto de otro ticket y cita el art. 67 por remisión donde lo necesita (sección 7, «el apartado reinicia el mismo plazo del art. 67»)."
+    },
+    {
+      "article": "catala-metadata (huella 58b60903)",
+      "adr": "029",
+      "summary": "El bloque ```catala-metadata de src/lgt/2026/lgt_prescription_interruption.catala_en.md:328-372 es idéntico al `catala_metadata` del ticket W6-LGT-07 de docs/wave6_backlog/lgt_deuda.json sin contar el salto final: 2.284 bytes los dos, comparados sin normalizar, y difflib no devuelve ni una línea de diferencia. Su huella cuadra con la declarada y con la que fija el ADR 029 en «Consecuencias»: hashlib.sha256 del texto del fragmento (que termina en salto de línea, como lo hashea scripts/backlog_fragments.py:105-107) da 58b60903a75c6ca1d8e4879727f0ba6787d259a1b773a8480fd87e566b2ca8c6, y el mismo cálculo sobre el bloque del módulo más su salto final da la misma huella; sin el salto final daría 6af481719cc52b10e99962a431ffdd69e2f253b0825c9225b190d105a4c73c72, que no es la congelada. El campo nuevo `input administrative_court_suspension_agreed content boolean` está en el bloque (módulo:362) y en la huella nueva, y el módulo no declara ni una entrada, salida o interna que la spec no congele."
+    },
+    {
+      "article": "68.7",
+      "adr": "029",
+      "summary": "El módulo suma un día al reinicio del apartado, como decide el ADR 029 §2.1, y solo una vez: src/lgt/2026/lgt_prescription_interruption.catala_en.md:507 (`-- Present content firm_date: Date.add_round_down of firm_date, 1 day`, rama del concurso) y :511 (la misma expresión en la rama de los demás supuestos). No queda ninguna rama que publique la fecha procesal tal cual: la versión recuperada de archive/adr029/wave-2c/W6-LGT-07/coder devolvía `firm_date` sin sumar (git diff de esa rama contra el fichero actual, líneas 175-180 del diff), y ese era el fallo de los cuatro escenarios del ADR 029 §2.5. La salida publicada es la del día siguiente en los cuatro escenarios del Oracle y en los del Coder, y el backend interpret no marca ninguna aserción."
+    },
+    {
+      "article": "68.7",
+      "adr": "029",
+      "summary": "La fecha se elige por la causa que interrumpió y no por cuál de las dos opcionales venga rellena: módulo:499-503 calcula `let last_act_is_insolvency … act.act_kind = InsolvencyDeclaration` sobre el último acto aplicable, y :504-512 despacha a `insolvency_conclusion_firm_date` cuando la causa es la declaración de concurso (:1406) y a `firm_resolution_notice_date` en el resto (:1404). La prueba de que no elige por presencia está en los señuelos de los cuatro escenarios del Oracle: en `Test_W6LGT07_Restart_Waits_Criminal_Referral_Firm_Resolution` y en `…_Judicial_Stay_Leap_Day_Resolution` la firmeza del concurso viene rellena y no se usa (2026-06-01 y 2024-03-01), y en `…_Restart_Waits_Insolvency_Conclusion_Firmness` la resolución firme viene rellena como señuelo y se usa la firmeza del concurso (2026-04-01, no 2026-10-01). Es exactamente la corrección que el ADR 029 §2.5 señala como segunda avería del escenario 20."
+    },
+    {
+      "article": "68.7, párrafo tercero",
+      "adr": "029",
+      "summary": "El hecho entra en positivo y solo excluye el diferimiento del derecho b). El booleano del llamador es `administrative_court_suspension_agreed` (módulo:362, `input … content boolean`), y la exclusión se escribe como conjunción de dos hechos positivos en :473-482: el reinicio espera resolución firme cuando el último acto es de los del párrafo primero o segundo del apartado y `(prescribed_right = DetermineTaxDebtByAssessment or administrative_court_suspension_agreed)`. Leído contra el texto de :1408 («no será aplicable al plazo … para exigir el pago cuando no se hubiera acordado la suspensión»): con el derecho b) `EnforcePaymentOfLiquidatedDebt` y sin suspensión la conjunción es falsa y rige el 68.6; con el derecho a) el primer disyunto es verdadero y el booleano es irrelevante, se acuerde o no. Los derechos c) y d) no pueden llegar a esa rama porque ninguna de las cuatro clases del apartado figura en sus listas de :440-454. Los cuatro casos nuevos lo fijan: derecho b) sin suspensión 2026-05-01 y `restart_waits_for_firm_resolution = false`, con suspensión 2026-10-01 y verdadero, concurso sin suspensión 2026-02-01 y falso, y el control del derecho a) con la misma terna 2026-10-01 y verdadero."
+    },
+    {
+      "article": "68.6",
+      "adr": "029",
+      "summary": "El día del 68.6 no se suma dos veces: `day_after_last_act` (módulo:493-496) hace `Date.add_round_down of act.act_date, 1 day` una sola vez sobre la fecha del acto, y la rama diferida no vuelve a sumar sobre ese resultado sino que suma su día sobre la fecha procesal (:507 y :511). Comparado con la rama archivada, la definición del 68.6 es la misma línea sin tocar (git diff archive/adr029/wave-2c/W6-LGT-07/coder: solo cambian las dos ramas del 68.7), así que la corrección del 68.7 no ha contagiado el 68.6. La fecha de reinicio se afirma en 27 de los 40 escenarios del Oracle y en 21 de los 27 del Coder, con un único día sumado, e incluye los cruces de mes (2026-01-31 → 2026-02-01, 2026-12-31 → 2027-01-01, 2024-02-29 → 2024-03-01); el Oracle declara `restart_waits_for_firm_resolution = false` en 13 escenarios, que es la parte del fichero que ejerce el 68.6 sin diferimiento."
+    },
+    {
+      "article": "68.8 y 68.7",
+      "adr": "018",
+      "summary": "El 68.8 se modela con `label` y `exception` y el 68.7 no. La regla base del art. 68.8, párrafo primero (:1410) es `label art_68_8_extension_a_los_demas_obligados` + `definition interruption_extends_to_other_obligors equals interruption_occurred` (módulo:517-518) y su «No obstante» es `label art_68_8_excepcion_obligacion_mancomunada_parcial` + `exception art_68_8_extension_a_los_demas_obligados` + `under condition obligation_is_joint_shared and claim_limited_to_one_obligor` + `consequence equals false` (:524-529), sin condición negativa en la definición base. El 68.7 del párrafo tercero es una exclusión de un hecho declarado, no un `Conflict` que silenciar, y se escribe con la conjunción positiva de :473-482 sin `label` ni `exception`: es lo que el ADR 029 §2.2 decide y lo que el punto 3 del encargo pide. Ni el módulo ni los dos tests contienen un solo `not` ni un `!=` (grep de `\\bnot ` y `!= ` en los tres ficheros: 0 en cada uno), así que no hay atajo anti-conflicto."
+    },
+    {
+      "article": "68 (tests: 27 del Coder y 40 del Oracle)",
+      "adr": "029",
+      "summary": "Los recuentos del encargo se cumplen y los casos cubren las dos `edge_classes` del ticket. `empty_and_singleton_list` se prueba con la lista vacía y la de un solo acto en los dos ficheros (`Test_Art68_ListaVacia` y `Test_Art68_1_Singleton_AccionDeLaAdministracion`; `Test_W6LGT07_Empty_List_Does_Not_Interrupt` con su fila «la lista vacía no interrumpe y no desplaza la fecha del art. 67»), más listas de dos actos para el «último de los que interrumpen». `boundary_dates` se prueba con los tres valores que el encargo pide, deducidos del texto y no del módulo: 31 de enero → 1 de febrero (test_lgt_prescription_interruption_oracle.catala_en.md:200 y :235), 29 de febrero bisiesto → 1 de marzo (:749 y :1469, `Test_W6LGT07_Restart_Waits_Judicial_Stay_Leap_Day_Resolution` con resolución firme 2024-02-29 y reinicio 2024-03-01) y 31 de diciembre → 1 de enero (Coder: 2026-12-31 → 2027-01-01 en :77, :212 y :242; Oracle: 2025-12-31 → 2026-01-01 en :349). Los cuatro casos nuevos del párrafo tercero están en los dos ficheros con los mismos valores calculados a mano y con señuelos en la opcional que no corresponde, y el Coder llegó a esos cuatro valores por su cuenta: coincidencia, no copia. Los ficheros declaran 27 y 40 declaraciones `Test_` con su `#[test]` (grep de `^#\\[test\\]`: 27 y 40, suma 67)."
+    },
+    {
+      "article": "cierres de Coder y Oracle",
+      "adr": "029",
+      "summary": "Los dos cierres son de esta rama y posteriores al código: `git rev-parse --abbrev-ref HEAD` da coverage/next-lgt-next-20261215 sobre 657b40b24bc15dc2060e55e9debe4fbe4419da17, y los tres artefactos son anteriores en fecha de modificación (módulo 16:49:02, test del Oracle 16:58:00, test del Coder 16:59:34) a los dos JSON (17:00:46, el mismo segundo). No son copias de las ramas archivadas: frente a archive/adr029/wave-2c/W6-LGT-07/{coder,oracle} bajan de 10 a 7 y de 12 a 6 decisiones y de 5 a 4 y de 8 a 5 dudas, y las dos dudas que bloquearon aquel cierre —severidad `alta` y `needs_adr: true`, «el día del nuevo cómputo» y «el párrafo tercero no tiene entrada»— ya no están: el ADR 029 §2.1 y §2.2 las cerró. Ninguno de los dos cierres lleva hoy una duda `alta` ni `needs_adr`, y su reparto de decisiones cita §2.1, §2.2, §2.3, §2.4 y §2.6, que es el que el encargo mandó alinear. Los dos citan 15,05 s para el mismo `clerk test` porque documentan una sola ejecución consolidada; una ejecución nueva en este worktree tarda 89,00 s de reloj, 84 de ellos esperando plaza de Clerk, así que las duraciones no son comparables entre corridas: lo que se reproduce es el resultado, 67 de 67."
+    },
+    {
+      "article": "cruce ciego (§5.13 de AGENTS.md)",
+      "adr": "029",
+      "summary": "El cruce ciego del ticket sobre las dos ramas temporales (base 657b40b2) está en verde en los tres backends: Coder 27/27 y Oracle 40/40 en ocaml, python y c, 0 aserciones fallidas, `clerk typecheck` exit 0 «Typechecking successful!», `problems` y `boundaries.problems` vacíos, y worktree temporal creado y eliminado (registro /tmp/lgt07_cross.json, que este Auditor ha leído: ok=true, contract_problems=[], worktree {created: true, removed: true}). Coincide con mi ejecución del backend interpret sobre el árbol consolidado (67 de 67), de modo que los 67 casos del ticket pasan en interpret y en los tres backends compilados. Dos precauciones de lectura, ninguna bloqueante: el registro acredita el cruce de esas dos ramas y no que sean byte a byte el árbol que audito (no trae huellas de los ficheros, solo sus rutas y sus recuentos, que coinciden con los del árbol), y las ramas tmp/W6-LGT-07/{coder,oracle} ya no existen como refs en este worktree (`git for-each-ref` no las lista), así que el cruce no es reejecutable desde aquí y lo que se anota es su registro."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "67.1 (cita del módulo)",
+      "summary": "El comentario de contrato del bloque catala dice «Contrato del llamador (art. 67 y art. 66.6): el día en que empezó a contarse el plazo» (src/lgt/2026/lgt_prescription_interruption.catala_en.md:384), y el art. 66 no tiene apartado 6: el texto fijado solo le da un plazo único predicado de cuatro derechos, «Prescribirán a los cuatro años los siguientes derechos» con sus letras a) a d) (sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1316-1324). La cita correcta es el art. 67.1 (:1344-1356), que es la que usan la sección 7 del mismo módulo y los dos ficheros de tests. Es una errata de comentario: no cambia ninguna entrada, ninguna salida ni ninguna fecha, y el módulo ya recibe ese día por `initial_prescription_start_date` con la nota del art. 67 correcta en la metadata congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68 (notas de consolidación)",
+      "summary": "La cabecera del módulo (src/lgt/2026/lgt_prescription_interruption.catala_en.md:15-16) anuncia que las notas `<small>` se omiten como historial de reformas y que se cita la del apartado 9 «porque es la que fecha su redacción vigente», y esa nota sí se transcribe (:1420). Pero la nota que fecha la redacción vigente de los apartados 1, 7 y 8 —«Se modifican los apartados 1, 7 y 8 por el art. 1.6 de la Ley 7/2012, de 29 de octubre» (sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1424)— no se cita, y son precisamente los tres apartados que el ADR 029 §2.1, §2.2 y §2.3 arbitran y los que el módulo modela entero, mientras que del 9 solo se modela un hecho. El texto transcrito es correcto byte a byte, así que no hay riesgo de redacción desfasada; lo que falta es la traza de por qué la redacción transcrita es la vigente en 2026 justo en los apartados en discusión. Se arregla citando también :1424, sin recongelar nada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.3.b)",
+      "summary": "El módulo dice que la letra b) del art. 68.3 son dos clases «es decir, el acto que abre el recurso, las actuaciones de su curso y el acto que lo cierra» (src/lgt/2026/lgt_prescription_interruption.catala_en.md:124-126), pero el texto enumera tres momentos —«Por la interposición, tramitación o resolución de reclamaciones o recursos de cualquier clase» (:1390)— y la enumeración congelada `LgtInterruptiveActKind` solo tiene clase para los dos primeros (`ClaimOrAppealFiled`, `ActDuringClaimOrAppeal`). La resolución del recurso no tiene clase propia y se cubre por lectura amplia de `ActDuringClaimOrAppeal` («las actuaciones realizadas con conocimiento formal del obligado … en su curso», :1374 y :1382). No cambia ningún resultado —cualquiera de las dos clases admitidas interrumpe el derecho c), y lo que la aserción mide es la interrupción, no el nombre de la clase—, y separarlo exigiría recongelar la enumeración; conviene que la prosa no afirme que el acto que cierra el recurso está representado, porque no lo está.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_prescription_interruption.catala_en.md (OK: 47 párrafos revisados, 29 idénticos byte a byte al BOE, 0 avisos, rc=0)",
+      "status": "ok",
+      "duration_seconds": 2.71
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (OK: contratos coherentes con el código, 105 mismatch, 709 pending y 28 avisos de fragmentos sin fusionar registrados, rc=0)",
+      "status": "ok",
+      "duration_seconds": 0.82
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (OK: 238/244 tickets con las tres fronteras cubiertas, 302/302 con sus clases de entrada, 24 sin módulo todavía, rc=0; W6-LGT-07 no aparece en ningún aviso)",
+      "status": "ok",
+      "duration_seconds": 0.69
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret --color=never src/lgt/tests/test_lgt_prescription_interruption.catala_en.md src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md (ALL TESTS PASSED: 0 fallidos, 67 pasados de 67, 100 %; los 89,00 s incluyen 84 s de espera de plaza de Clerk)",
+      "status": "ok",
+      "duration_seconds": 89.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-07 --role auditor --base 657b40b2 (rc=1: el guardián no puede aplicarse en esta rama consolidada — ve como ajenos los tres ficheros del Coder y del Oracle y los cierres de W6-LGT-06 y W6-SAN-04, que ya estaban en el worktree antes de esta auditoría; `git status --short` con el worktree recién abierto ya los listaba, y mi única escritura es este JSON)",
+      "status": "skipped",
+      "duration_seconds": 0.57
+    },
+    {
+      "command": "git rev-parse HEAD && git rev-parse --abbrev-ref HEAD (657b40b24bc15dc2060e55e9debe4fbe4419da17 en coverage/next-lgt-next-20261215)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W6-LGT-07 --coder-branch tmp/W6-LGT-07/coder --oracle-branch tmp/W6-LGT-07/oracle --base 657b40b2 --json (ejecutado por la coordinación del cruce ciego, no por este Auditor; registro leído en /tmp/lgt07_cross.json: ok=true, problems=[], contract_problems=[], boundaries.problems=[], typecheck exit_code=0 «Typechecking successful!», worktree {created: true, removed: true}, Coder 27/27 y Oracle 40/40 en ocaml, python y c con 0 aserciones fallidas. El registro no trae reloj de pared —solo «plaza 2 libre tras 192 s de espera»—, así que duration_seconds queda null y la única duración que consta es la que reporta la coordinación: 2m17s de CPU de usuario)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

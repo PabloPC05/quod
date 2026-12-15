@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "coder",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68.1 a 68.4",
+      "summary": "Cada derecho del art. 66 tiene su propia lista de actos interruptivos y el módulo filtra por `prescribed_right`; el 68.5 añade `MutualAssistanceAct` a las cuatro listas. Las listas se copian letra a letra de `sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1370-1398`.",
+      "adr": "018"
+    },
+    {
+      "article": "68.6",
+      "summary": "El reinicio es el día siguiente al último acto que interrumpe, no al último recibido: se filtra por derecho antes de `List.last_element` (`Date.add_round_down of act.act_date, 1 day`).",
+      "adr": "003"
+    },
+    {
+      "article": "68.7",
+      "summary": "El diferimiento alcanza a la remisión del tanto de culpa, las acciones civiles o penales, la paralización judicial y el concurso; la fecha se elige por la causa (concurso: firmeza de la conclusión; resto: resolución firme) y se le suma un día, porque el apartado reinicia el mismo plazo del art. 67 (ADR 029 §2.1, §2.3 y §2.6).",
+      "adr": "029"
+    },
+    {
+      "article": "68.7, párrafo tercero",
+      "summary": "El hecho se recibe en positivo (`administrative_court_suspension_agreed`) y el módulo lo niega al aplicarlo: con el derecho b) y sin suspensión acordada no hay diferimiento y rige el 68.6; para el derecho a) el booleano es irrelevante (ADR 029 §2.2).",
+      "adr": "029"
+    },
+    {
+      "article": "68.7",
+      "summary": "Si la fecha de la causa llega en `Absent`, la salida vuelve al día siguiente al acto y `restart_waits_for_firm_resolution` sigue verdadero: es una precondición incumplida del llamador y no se inventa una fecha procesal (ADR 029 §2.4).",
+      "adr": "029"
+    },
+    {
+      "article": "68.8, párrafo primero",
+      "summary": "La extensión a los demás obligados es la regla base y la mancomunidad reclamada en parte se encadena como `exception`, sin condición negativa en la definición (AGENTS.md §1.2).",
+      "adr": "018"
+    },
+    {
+      "article": "68.9",
+      "summary": "La interrupción se propaga a las obligaciones conexas solo desde el derecho a) y cuando el llamador declara tributación distinta.",
+      "adr": "018"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "`ClaimOrAppealFiled` cubre «la interposición de reclamaciones o recursos de cualquier clase», pero el 68.7 solo difiere el recurso ante la jurisdicción contencioso-administrativa. Sin una clase propia, el módulo aplica el 68.6 a todo recurso; separarlo exige recongelar la enumeración (ADR 029 §2.4).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.8, párrafos segundo y tercero",
+      "summary": "El párrafo segundo limita la interrupción a la deuda a la que se refiera y el tercero extiende el efecto de la suspensión por litigio, concurso u otras causas; la interfaz no recibe la lista de deudas ni el hecho de la suspensión, que además es un efecto distinto de la interrupción.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.3.a) y 68.4.b)",
+      "summary": "La enumeración congelada tiene una sola clase `TaxpayerRefundRequest` para la petición del 68.3.a) y la exigencia del 68.4.b), que el texto describe con contenidos distintos; el módulo la admite en los dos apartados porque es la clase disponible.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.1.c) y 68.3.a)",
+      "summary": "`TaxpayerRectificationAction` interrumpe el derecho c) (68.3.a) y no se admite en el derecho a) (68.1.c); el encaje de la rectificación en la actuación conducente a la liquidación es dudoso y el módulo lo deja fuera sin condición adicional.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret --color=never src/lgt/tests/test_lgt_prescription_interruption.catala_en.md src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 15.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_prescription_interruption.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.87
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.08
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.04
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 14.83
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-07 --role coder --base 657b40b2 (rama consolidada coder+oracle: el guardián ve también los ficheros del Oracle y no aplica; el reparto real está en el diff de este cierre)",
+      "status": "skipped",
+      "duration_seconds": 0.18
+    }
+  ]
+}
