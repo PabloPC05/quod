@@ -19,7 +19,7 @@ backends = ["ocaml", "python", "c"]
 
 [[target]]
 name = "lis_2026"
-modules = ["Lis_value_corrections", "Lis_provisions", "Lis_non_deductible_expenses", "Lis_related_party_transactions", "Lis_loss_offset", "Lis_tax_rate", "Lis_taxable_base", "Lis_instalment_payment", "Lis_gross_tax", "Lis_net_tax"]
+modules = ["Lis_value_corrections", "Lis_provisions", "Lis_non_deductible_expenses", "Lis_non_deductible_consumer_gate", "Lis_related_party_transactions", "Lis_loss_offset", "Lis_loss_offset_domain_gate", "Lis_tax_rate", "Lis_taxable_base", "Lis_instalment_payment", "Lis_gross_tax", "Lis_net_tax"]
 tests = ["src/lis/tests/"]
 backends = ["ocaml", "python", "c"]
 

@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 353 |
-| Scopes | 778 |
-| Estructuras | 80 |
-| Enumeraciones | 99 |
-| Variantes de enumeración | 466 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7469 |
+| Módulos | 355 |
+| Scopes | 781 |
+| Estructuras | 84 |
+| Enumeraciones | 101 |
+| Variantes de enumeración | 472 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7525 |
 
 ## 1. Resumen por módulo
 
@@ -359,7 +359,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Lis_loss_offset_domain_gate` | `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` | 1 | 2 | 1 | `Lis_loss_offset` |
 | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` | 1 | 1 | 2 | `Lis_gross_tax`, `Lis_taxable_base` |
+| `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` | 2 | 2 | 1 | `Lis_non_deductible_expenses` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
@@ -8349,6 +8351,35 @@ Dependencias: `Fiscal_types`
 
 - datos: `generation_tax_year` (integer), `pending_amount` (money)
 
+### `Lis_loss_offset_domain_gate` — `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md`
+
+Dependencias: `Lis_loss_offset`
+
+#### Scopes
+
+**`LisLossOffsetDomainGate`**
+
+- entradas: `acquirer_prior_participation_below_25_percent` (boolean), `debt_waiver_income` (money), `entity_inactive_three_months_before_acquisition` (boolean), `entity_is_asset_holding` (boolean), `entity_is_newly_created` (boolean), `ownership_acquired_after_period_end` (boolean), `pending_negative_bases` (list of Lis_loss_offset.LisNegativeBaseCarryforward), `per_year_applied` (list of LisLossOffsetYearAllocation), `per_year_applied_accredited` (LisLossOffsetAllocationAccreditation), `period_is_entity_extinction` (boolean), `positive_base_periods_as_new_entity` (integer), `prior_taxable_base` (money), `tax_period_days` (integer)
+- internos: `allocation_is_within_balances` (boolean), `allocation_matches_each_year` (boolean), `allocation_sums_to_applied` (boolean), `applied_offset` (money), `balances_are_not_negative` (boolean), `carryforward_count` (integer), `compensation_is_null` (boolean), `compensation_is_total` (boolean), `domain_is_deterministic` (boolean), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of Lis_loss_offset.LisNegativeBaseCarryforward), `total_pending` (money)
+- sub-scopes: `loss_offset_scope` (scope `Lis_loss_offset.LisLossOffset`)
+- salidas: `outcome` (optional of LisLossOffsetDomainGateAmounts)
+
+#### Estructuras
+
+**`LisLossOffsetDomainGateAmounts`**
+
+- datos: `applied_loss_offset` (money), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of Lis_loss_offset.LisNegativeBaseCarryforward)
+
+**`LisLossOffsetYearAllocation`**
+
+- datos: `applied_amount` (money), `generation_tax_year` (integer)
+
+#### Enumeraciones
+
+**`LisLossOffsetAllocationAccreditation`**
+
+- variantes: `Accredited`, `NotAccredited`, `Unknown`
+
 ### `Lis_net_tax` — `src/lis/2026/lis_net_tax.catala_en.md`
 
 Dependencias: `Lis_gross_tax`, `Lis_taxable_base`
@@ -8377,6 +8408,42 @@ Dependencias: `Lis_gross_tax`, `Lis_taxable_base`
 **`LisNetTaxStatus`**
 
 - variantes: `NetTaxDetermined`, `GrossTaxNotDetermined`, `NetTaxAdjustmentsPresent`, `Article30BisNotModeled`
+
+### `Lis_non_deductible_consumer_gate` — `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md`
+
+Dependencias: `Lis_non_deductible_expenses`
+
+#### Scopes
+
+**`LisNonDeductibleConsumerGate`**
+
+- entradas: `expenses` (list of Lis_non_deductible_expenses.LisExpenseItem), `expenses_list_accredited` (LisConsumerAccreditation), `general_deductibility_requirements_accredited` (LisConsumerAccreditation), `net_turnover_accredited` (LisConsumerAccreditation), `net_turnover_amount` (money), `no_expense_reversal_accredited` (LisConsumerAccreditation)
+- internos: `auxiliary_magnitudes_are_not_negative` (boolean), `expense_amounts_are_not_negative` (boolean), `facts_are_accredited` (boolean)
+- sub-scopes: `non_deductible_scope` (scope `Lis_non_deductible_expenses.LisNonDeductibleExpenses`)
+- salidas: `outcome` (optional of LisNonDeductibleConsumerAmounts)
+
+**`LisSeverancePaymentConsumerGate`**
+
+- entradas: `group_payments_included_accredited` (LisConsumerAccreditation), `mandatory_employment_statute_amount` (money), `mandatory_statute_amount_accredited` (LisConsumerAccreditation), `severance_list_accredited` (LisConsumerAccreditation), `severance_payment_for_each_recipient` (list of money)
+- internos: `recipient_amounts_are_not_negative` (boolean), `severance_facts_are_accredited` (boolean)
+- sub-scopes: `severance_scope` (scope `Lis_non_deductible_expenses.LisSeverancePaymentDeduction`)
+- salidas: `outcome` (optional of LisSeverancePaymentConsumerAmounts)
+
+#### Estructuras
+
+**`LisNonDeductibleConsumerAmounts`**
+
+- datos: `expenses_excluded_by_article_15` (money), `expenses_not_excluded_by_article_15` (money)
+
+**`LisSeverancePaymentConsumerAmounts`**
+
+- datos: `deductible_severance_payments` (money), `non_deductible_severance_payments` (money)
+
+#### Enumeraciones
+
+**`LisConsumerAccreditation`**
+
+- variantes: `Accredited`, `NotAccredited`, `Unknown`
 
 ### `Lis_non_deductible_expenses` — `src/lis/2026/lis_non_deductible_expenses.catala_en.md`
 
@@ -9578,6 +9645,7 @@ Dependencias: `Fiscal_types`
 | `LisAssetImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisCapitalReductionIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisConstantPercentageDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisConsumerAccreditation` | enumeration | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
 | `LisCreditImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisDeferredInstalment` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisDeferredPriceOperation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
@@ -9595,7 +9663,11 @@ Dependencias: `Fiscal_types`
 | `LisInstalmentPaymentObligation` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
 | `LisIntangibleDepreciationLimit` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisLossOffset` | scope | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
+| `LisLossOffsetAllocationAccreditation` | enumeration | `Lis_loss_offset_domain_gate` | `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` |
+| `LisLossOffsetDomainGate` | scope | `Lis_loss_offset_domain_gate` | `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` |
+| `LisLossOffsetDomainGateAmounts` | structure | `Lis_loss_offset_domain_gate` | `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` |
 | `LisLossOffsetLimitCertification` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisLossOffsetYearAllocation` | structure | `Lis_loss_offset_domain_gate` | `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` |
 | `LisLowerTaxationComparison` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisLowerTaxationProof` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisMarketValueIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
@@ -9605,6 +9677,8 @@ Dependencias: `Fiscal_types`
 | `LisNetTaxAdjustmentsCertification` | enumeration | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
 | `LisNetTaxOutcome` | structure | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
 | `LisNetTaxStatus` | enumeration | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
+| `LisNonDeductibleConsumerAmounts` | structure | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
+| `LisNonDeductibleConsumerGate` | scope | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
 | `LisNonDeductibleExpenseClass` | enumeration | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisNonDeductibleExpenses` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
@@ -9614,6 +9688,8 @@ Dependencias: `Fiscal_types`
 | `LisRelatedPartyDifferenceAllocation` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisRelatedPartyDocumentation` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisRelatedPartyProfessionalServices` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisSeverancePaymentConsumerAmounts` | structure | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
+| `LisSeverancePaymentConsumerGate` | scope | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` |
 | `LisSeverancePaymentDeduction` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisStraightLineDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisSumOfDigitsDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |

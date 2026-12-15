@@ -429,6 +429,19 @@ ningún tipo y no publica cuota líquida. Su fila de la tabla es de adaptador y 
 cruzado no es auditado, no hay golden AEAT, no hay fuzzing y no hay auditor independiente. Las filas de
 `W4-IS-06` y `W4-IS-07` no cambian por este adaptador (ADR 050).
 
+Las dos **guardas ejecutables del consumidor** de la PR de corrección del 2026-12-15
+(`Lis_non_deductible_consumer_gate` para el art. 15 y `Lis_loss_offset_domain_gate` para el art. 26) son
+adaptadores de bloqueo, no tickets: envuelven los `scope` de `W4-IS-03` y `W4-IS-05` sin cambiar su
+`catala-metadata`, no recongelan el fragmento y no cierran ninguna duda (ADR 060). La primera solo publica
+cuantía con la lista del período **acreditada completa** —una lista vacía acreditada vale `$0.00` y una
+lista vacía desconocida no cifra—, con la ausencia de reversión de todos los gastos y con las magnitudes
+auxiliares de la letra l) y de la letra i) acreditadas; la segunda solo publica el bloque del art. 26 con un
+saldo único, con compensación nula o total, o con un reparto por ejercicio acreditado por el llamador. Sus
+dos filas de la tabla quedan `pendiente`: implementar y cruzar no es auditar, no hay golden AEAT ni fuzzing
+sobre ellas. **No cambian el estado de `W4-IS-03`, de `W4-IS-05` ni de `W4-IS-11`**, y la duda D-14 del
+orden y la prorrata del art. 26.1 sigue con severidad `alta` en el fragmento de la PR #82, con sus dos
+contraejemplos conservados como rechazo.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -444,6 +457,8 @@ cruzado no es auditado, no hay golden AEAT, no hay fuzzing y no hay auditor inde
 | W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
 | — (adaptador) | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | `pendiente` |
 | — (adaptador, art. 30.2) | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` | `pendiente` |
+| — (guarda del consumidor, art. 15) | `Lis_non_deductible_consumer_gate` | `src/lis/2026/lis_non_deductible_consumer_gate.catala_en.md` | `pendiente` |
+| — (guarda del dominio, art. 26) | `Lis_loss_offset_domain_gate` | `src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 
