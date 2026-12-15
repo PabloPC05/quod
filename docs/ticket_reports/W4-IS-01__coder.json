@@ -9,7 +9,10 @@
     "5 años",
     "8 años",
     "11 %",
-    "5 %"
+    "5 %",
+    "2 años",
+    "1 año",
+    "0 años"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -29,12 +32,12 @@
     },
     {
       "article": "12.1.b)",
-      "summary": "El coeficiente lineal de la ponderación se obtiene del período recibido como `1 / período` («coeficiente de amortización lineal obtenido a partir del período de amortización»), con el divisor blindado con `Integer.max of (amortisation_years, 1)` porque un período de cero años no es un supuesto regulado.",
+      "summary": "Corrección r2 (a52d3d0b). El coeficiente lineal de la ponderación se obtiene del período recibido como `1 / período`, pero **sin blindaje del divisor**: `Integer.max of (amortisation_years, 1)` sustituía el período del llamador por un año cuando llegaba cero y publicaba `1,5`, un dato fuera de dominio enmascarado con una cifra inventada (ADR 003 §4.4) y fuera de la convención de fracción en `[0, 1]` (§3.e.2). El cociente solo se calcula cuando el período es de dominio —`período >= coeficiente de ponderación`, es decir porcentaje `<= 1`, que es todo período de dos años o más— y entonces se aplica el suelo del 11 por ciento; fuera de ese dominio no se publica un tipo: `constant_amortisation_percentage` queda en `0` y `constant_percentage_applicable` en `false`. El `0` no es un tipo del cero por ciento, es la ausencia de método, porque el contrato congelado declara la salida `decimal` y no `optional`. No se recorta a cien: no hay techo legal y un recorte sería arbitrario. El contrato definitivo —dominio por clase de activo y período legal, y si la salida debe ser `optional`— está propuesto al Planner en `docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md`, sin aprobar y sin aplicar.",
       "adr": "003"
     },
     {
       "article": "12.1.b)",
-      "summary": "Los tres tramos de ponderación son `1,5` por debajo de 5 años, `2` desde 5 y por debajo de 8, y `2,5` desde 8; «inferior» se traduce a `<` y «igual o superior» a `>=`. El porcentaje constante se acota por abajo con el 11 por ciento que fija el propio precepto y no se acota por arriba, porque la ley no fija techo al porcentaje constante.",
+      "summary": "Los tres tramos de ponderación son `1,5` por debajo de 5 años, `2` desde 5 y por debajo de 8, y `2,5` desde 8; «inferior» se traduce a `<` y «igual o superior» a `>=`. El porcentaje constante se acota por abajo con el 11 por ciento que fija el propio precepto.",
       "adr": "003"
     },
     {
@@ -68,6 +71,11 @@
       "adr": "011"
     },
     {
+      "article": "13.1, párrafo final, ordinal 2.º",
+      "summary": "Corrección r2 (92fa2934). El «salvo» del ordinal 2.º exige DOS hechos —«salvo que estén en situación de concurso y se haya producido la apertura de la fase de liquidación por el juez»— y el módulo fusionado modelaba solo el segundo: con la apertura de la fase de liquidación y el deudor no declarado en concurso, un crédito vinculado se deducía. La exclusión se escribe ahora `credit_owed_by_related_party and not (debtor_declared_in_insolvency_proceedings and related_party_liquidation_phase_opened)` sobre los dos hechos que ya declara el contrato congelado, sin recongelar la metadata. Las cuatro combinaciones están cubiertas: (false,false) y (true,false) y (false,true) excluyen y (true,true) deduce, que es el único caso en que el ordinal deja pasar la pérdida de un crédito vinculado. El caso (false,true) es un estado que el proceso concursal no produce; el módulo no lo rechaza con una condición artificial ni lo convierte en deducible, lo resuelve con la conjunción del texto.",
+      "adr": null
+    },
+    {
       "article": "13.1",
       "summary": "La regla general del `scope` es el `$0` (sin circunstancia no hay deducción), la circunstancia concurrente abre la deducción del importe íntegro y las tres exclusiones del párrafo final —entidad de derecho público, entidad vinculada, estimación global del riesgo— la cierran con un tercer `label` que es `exception` del segundo: es una cadena en el orden de prelación del texto y no dos `exception` hermanas, que lanzarían `Conflict` cuando concurrieran.",
       "adr": null
@@ -94,11 +102,34 @@
     },
     {
       "article": "13.1.a)",
-      "summary": "Corrección del 2026-12-15 en la recuperación del ticket (b080d7a5): la primera entrega contaba como transcurrido el propio día del aniversario (`accrual_date >= vencimiento + 6 meses`) y el cruce ciego con el Oracle lo desmintió con cuatro casos en ese día. El módulo pasa al operador estricto y el test propio se ajusta en seis puntos sin cambiar ninguna expectativa del Oracle: `SixMonthsExact` y `MonthEndClamp` esperan no deducible el día del vencimiento del plazo (aniversario y recorte al último día de febrero) y `PublicLawEntity`, `PublicLawEntityInProceedings`, `GlobalEstimate` y `OneCentLoss` se devengan el día siguiente (`|2026-08-01|`) para seguir probando la exclusión del ordinal 1.º, la del ordinal 3.º y el céntimo con el plazo ya cumplido. Tras la corrección el fichero pasa 64 de 64.",
+      "summary": "Corrección del 2026-12-15 en la recuperación del ticket (b080d7a5): la primera entrega contaba como transcurrido el propio día del aniversario (`accrual_date >= vencimiento + 6 meses`) y el cruce ciego con el Oracle lo desmintió con cuatro casos en ese día. El módulo pasa al operador estricto y el test propio se ajusta en seis puntos sin cambiar ninguna expectativa del Oracle: `SixMonthsExact` y `MonthEndClamp` esperan no deducible el día del vencimiento del plazo (aniversario y recorte al último día de febrero) y `PublicLawEntity`, `PublicLawEntityInProceedings`, `GlobalEstimate` y `OneCentLoss` se devengan el día siguiente (`|2026-08-01|`) para seguir probando la exclusión del ordinal 1.º, la del ordinal 3.º y el céntimo con el plazo ya cumplido. Tras la corrección el fichero pasa 64 de 64 y, tras el fix r2, 68 de 68.",
       "adr": "011"
+    },
+    {
+      "article": "12 y 13 (texto y contrato)",
+      "summary": "El bloque `catala-metadata` del módulo sigue byte a byte igual al congelado del ticket W4-IS-01: ni el fix del ordinal 2.º ni el del art. 12.1.b) añaden, quitan ni renombran `input`, `internal` u `output`. El texto de los arts. 12, 13 y 21.1 se mantiene literal de `sources/`; las notas de modelado se renumeran y se amplían, pero no tocan el articulado.",
+      "adr": null
     }
   ],
   "open_doubts": [
+    {
+      "article": "12.1.b)",
+      "summary": "Dominio y contrato del porcentaje constante: pendiente de decisión del Planner. La rama del fix r2 ha quitado el blindaje que publicaba 1,5 con 0 y con 1 años (ADR 003 §4.4 y §3.e.2), pero NO decide qué es el dominio: si `amortisation_years` es el período de tabla de la clase de elemento —función de `asset_class`, conjunto finito {4, 6, 8, 10, 14, 18, 20, 25, 30, 34, 40, 50, 60, 68, 100}, mínimo 4 años— o el período elegido por el contribuyente con el límite de no bajar del de la tabla; ni decide si un dato fuera de dominio debe devolver `optional` con `Absent` (ADR 003 §3.e.4) en vez del `0` con `applicable = false` que publica hoy el contrato congelado; ni si la clase de borde `zero_divisor` del ticket sigue aplicando a `amortisation_years`. Propuesta completa, con las cuatro opciones y sus consecuencias, en `docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md`; no está aprobada ni aplicada. Mientras siga abierta, el cálculo del art. 12.1.b) queda BLOQUEADO: no se declara validado, el ticket sigue en `pendiente` en `docs/COVERAGE.md` y no pasa a `auditado`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1.b) (expectativa del Oracle)",
+      "summary": "El caso `Test_Oracle_LIS_W4IS01_Constant_Years_0_Divisor_Safe` del fichero del Oracle aseveraba `constant_percentage_applicable = true` y `constant_amortisation_percentage = 1,5`. Con el blindaje retirado queda en rojo y NO se ha tocado: es el caso que codificaba el defecto, el fichero del Oracle es del Oracle y la instrucción del orquestador es no modificar expectativas ciegas para obtener verde. Medición real en la rama cruzada: `interpret` 120 de 121, con ese único caso en rojo; en los backends compilados (`ocaml`, `python`, `c`) el fallo se arrastra al resto de casos posteriores del mismo programa (53 de 121), que es el artefacto ya documentado en `docs/RECOVERY_W4-IS-01.md` §2. Lo tiene que rehacer un Oracle nuevo y ciego leyendo el texto: la pasada de Oracle de este fix queda PENDIENTE.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "13.1, párrafo final, ordinal 2.º",
+      "summary": "El módulo conjunta los dos hechos del «salvo», que es lo que dice el texto, y con eso la combinación «apertura de la fase de liquidación sin declaración de concurso» queda excluida. Falta que el Planner escriba el contrato de `related_party_liquidation_phase_opened`: o bien significa la apertura de la fase de liquidación y presupone el concurso —y la pareja incoherente es un dato inválido del llamador—, o bien los dos hechos son independientes en el contrato y la conjunción del texto los resuelve como hoy. La condición del módulo no cambia con ninguna de las dos lecturas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
     {
       "article": "13.2.b), 2.ª",
       "summary": "El ordinal 2.ª pide que, en las participaciones en entidades no residentes, «se cumpla el requisito establecido en la letra b) del apartado 1 del artículo 21», es decir lo contrario de lo que la lógica de la exclusión sugeriría (el incumplimiento). El módulo sigue la letra del BOE y trata el cumplimiento del art. 21.1.b) como condición de la no deducibilidad; si el Planner lee que la redacción es un error del texto consolidado, el cambio es de una sola condición y debe decidirse antes de la auditoría.",
@@ -112,12 +143,6 @@
       "needs_adr": false
     },
     {
-      "article": "12.1.b)",
-      "summary": "El porcentaje constante no lleva techo: la ley solo fija el suelo del 11 por ciento, de modo que un período de un año con ponderación 1,5 da un 150 por ciento. Se aplica literalmente, sin acotar en `[0, 1]`, porque el precepto no acota y el porcentaje se aplica sobre el valor pendiente de cada ejercicio, no sobre una magnitud que se prorratee.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
       "article": "12.1.a)",
       "summary": "El contrato congelado declara `internal maximum_amortisation_years` (la columna «Periodo de años máximo» de la tabla) pero ningún `output` de `LisStraightLineDepreciation` lo consume: la amortización lineal máxima solo aplica el coeficiente al valor del elemento, y el período llega por `input` a los scopes de porcentaje constante y números dígitos. `clerk typecheck` avisa de la variable sin uso, y el aviso es del contrato y no del código: la columna se transcribe fila por fila para que la tabla quede completa, pero queda inerte. Si la oleada quiere que el período de la tabla llegue al llamador, el cambio es de contrato y lo decide el Planner.",
       "severity": "baja",
@@ -126,42 +151,32 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_value_corrections.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 230
-    },
-    {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md",
-      "status": "ok",
-      "duration_seconds": 4.63
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 5.82
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 1.48
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 1.28
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-01 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.4
-    },
-    {
-      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md (tras la corrección de b080d7a5)",
+      "command": "LD_LIBRARY_PATH= nix develop --offline --command scripts/clerk_slot.sh clerk typecheck (global, tras los dos fixes)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend ocaml|python|c --color=never src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (183 de 183 en cada backend)",
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md (68 de 68; antes del fix r2, 64 de 64)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never, --backend python --color=never y --backend c --color=never sobre src/lis/tests/test_lis_value_corrections.catala_en.md, en el worktree fusionado de scripts/cross_check_wave2.py (68 de 68 en cada uno de los tres)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text (OK con 49 avisos, dos de ellos las condiciones negativas literales del art. 13.1)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md (89 párrafos, 83 idénticos byte a byte, 2 avisos, sin cambios respecto de la fusión: el fix no toca el articulado)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py y python3 scripts/check_contracts.py (en verde; el cruce repite la comprobación de fronteras y clases de borde del ticket sobre el worktree fusionado)",
       "status": "ok",
       "duration_seconds": null
     }
