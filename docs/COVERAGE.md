@@ -408,6 +408,21 @@ materialidad cuando las dos fechas caen fuera del período calculado necesita un
 que es decisión del Planner. Evidencia en `docs/reports/W4-IS-07_cruce_ciego_20261215.md` e interfaz de
 consumo en `docs/W4-IS-07_INTERFAZ_VERTICAL.md`.
 
+El 2026-12-15, tras la revisión `6358194205` del PR #66 —auditoría independiente de la r5 con 49 casos
+propios en verde y una sonda que falló como debía—, `W4-IS-07` queda **recongelado en su revisión r6
+(con la corrección de redacción r7)** por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §18
+(huella `e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`). Cambia solo el contrato
+de la materialidad del ordinal 2.º del art. 11.3.1.º, no la letra de los arts. 10, 11.3.1.º y 11.4 ni
+el contrato de cuotas: cada fecha entra con el cierre del período impositivo al que pertenece, el
+conjunto afectado se deriva de los dos cierres, la evidencia tiene que ser exactamente ese conjunto
+—sin duplicados, sin ausencias y sin períodos ajenos— y con los dos cierres iguales no hay prueba que
+aportar. Cierra los hallazgos A-1 (los dos hechos en el mismo período, fuera del período calculado, ya
+no devuelven `Absent`), A-2 y A-3 (la cuota de un ejercicio no afectado ya no puede mover la deducción
+de período) sin tocar `W4-IS-10` ni `W4-IS-11`, que siguen bloqueados. La fila de `W4-IS-07` **sigue en
+`pendiente`**: implementar, cruzar y revisar no es auditar, no hay golden AEAT ni fuzzing y el
+lanzamiento sigue pendiente de la revisión personal del diff. Evidencia en
+`docs/reports/W4-IS-07_materialidad_ordinal2_20261215.md`.
+
 El adaptador `Lis_gross_tax` cierra el hueco de la cuota **íntegra** del art. 30.1 componiendo `LisTaxableBase`
 (W4-IS-07) y `LisTaxRate` (W4-IS-06) con `Fiscal_math.ProgressiveScale`: no crea preceptos, no reimplementa
 ningún tipo y no publica cuota líquida. Su fila de la tabla es de adaptador y queda `pendiente`: implementado y

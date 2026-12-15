@@ -4,7 +4,11 @@
 
 Cubre los tres `scope` del módulo con casos calculados a mano desde el texto fijado de los arts. 10,
 11, 26.1 y 28 de la LIS (`sources/lis_27_2014/2026/BOE-A-2014-12328.md`), sobre la `catala-metadata`
-congelada con huella `81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`.
+congelada con huella `e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4` (revisiones
+r6 y r7 del 2026-12-15: la materialidad del ordinal 2.º del art. 11.3.1.º se decide entre períodos
+impositivos, la evidencia de cuotas tiene que ser exactamente el conjunto afectado y la pertenencia de cada
+fecha a su período se declara por ramas —dentro, después o antes del período calculado—; ADR 038 §18 y
+§18.1).
 
 Umbrales y clases del backlog:
 
@@ -27,7 +31,13 @@ Umbrales y clases del backlog:
   del mismo período que se calcula —gasto e ingreso, los dos casos— no hay excepción que acreditar y el
   ítem se imputa por la regla general; con el devengo en el cierre del período anterior y el registro en
   el calculado, la excepción sigue siendo material y opera. Los tres casos son la frontera del defecto
-  corregido y el control de que la corrección no se lleva por delante la materialidad real.
+  corregido en la r5 y el control de que la corrección no se lleva por delante la materialidad real. La
+  r6 y r7 añaden las fronteras del cierre declarado en sus tres ramas —la fecha dentro del período
+  calculado con su cierre, la fecha posterior con un cierre posterior, y los cierres imposibles: anterior a
+  su propia fecha, metido entre el cierre anterior y el que se calcula, o posterior al que se calcula con
+  una fecha que no lo es—, el período impositivo que no coincide con el año natural, y el par de la
+  evidencia ajena: con la fila de un ejercicio que no es de ninguno de los dos, la deducción de período no
+  se mueve.
 
 Los dos períodos del ejemplo del ADR 038 §4 bis están aquí y encajan con la base: resultado contable
 `$400.00` con ajuste `-$200.00` da base `$200.00` en Y, y resultado contable `$0.00` con ajuste
@@ -850,38 +860,45 @@ dos veces.
 
 ## 3. `LisAccountingImputation` (art. 11.3.1.º, párrafos primero y segundo)
 
-```catala
-#[test]
-declaration scope Test_W4IS07_Diferido_Anticipo_Total_Periodo_Posterior:
-  output result scope Lis_taxable_base.LisDeferredPriceOperation
+La revisión r6 (ADR 038 §18) cambia la materialidad de este `scope`: lo que el párrafo segundo compara es
+el PERÍODO IMPOSITIVO y no la fecha, así que cada fecha entra con el cierre del período al que
+pertenece —`accrual_period_end_date` y `accounting_record_period_end_date`— y el conjunto afectado
+(`affected_period_ends`) es un interno derivado de los dos cierres que el llamador ya no declara. Con los
+dos cierres iguales no hay excepción del párrafo segundo ni prueba de cuotas que aportar; con cierres
+distintos y el par asimétrico, la evidencia tiene que ser exactamente el conjunto afectado y la prueba se
+calcula solo sobre esas comparaciones.
 
-scope Test_W4IS07_Diferido_Anticipo_Total_Periodo_Posterior:
-  definition result.total_consideration equals $1,000.00
-  definition result.operation_rent equals $400.00
-  definition result.accounting_rent_in_period equals $0.00
-  definition result.instalments equals
-    [Lis_taxable_base.LisDeferredInstalment { -- instalment_amount: $500.00 -- instalment_due_date: |2026-06-30| };
-     Lis_taxable_base.LisDeferredInstalment { -- instalment_amount: $500.00 -- instalment_due_date: |2027-06-30| }]
-  definition result.operation_accrual_date equals |2025-12-31|
-  definition result.last_or_only_instalment_due_date equals |2027-06-30|
-  definition result.period_end_date equals |2027-12-31|
-  definition result.previous_period_end_date equals |2026-12-31|
-  definition result.deferred_price_has_financial_component equals false
-  definition result.entity_applies_accrual_criterion equals false
-  definition result.early_realisation_date equals Present content |2026-09-30|
-  definition result.early_realisation_covers_all_deferred_amounts equals true
-  assertion result.outcome.outcome_status = DeterministicRentComputed
-  assertion result.outcome.imputation_criterion = DueInstalmentsOfDeferredPrice
-  assertion result.outcome.amounts = Present content (Lis_taxable_base.LisDeferredRentAmounts { -- period_rent: $0.00 -- pending_rent_not_integrated: $0.00 -- tax_adjustment_amount: $0.00 })
-```
+La revisión r7 (§18.1) escribe la pertenencia al período por ramas, porque del período que se calcula solo
+se conocen su cierre y el anterior. La fecha que cae en `(previous_period_end_date, period_end_date]`
+lleva el cierre del período calculado; la fecha posterior al período calculado lleva un cierre posterior a
+`period_end_date` —es el período en el que el gasto se registra más tarde, el supuesto que el párrafo
+segundo nombra—; y en el resto el cierre no es posterior a `previous_period_end_date` ni anterior a la
+propia fecha. Un cierre anterior a su propia fecha, un cierre metido en el hueco entre el cierre anterior y
+el que se calcula, un cierre posterior al que se calcula para una fecha que no lo es, o un cierre que no
+es posterior cuando la fecha sí lo es, devuelven `ImputationDatesIncoherent` con `determination` `Absent`.
+
+El ítem que se devenga en el período que se calcula y se contabiliza en uno posterior tiene aquí sus dos
+períodos: en el del devengo publica `ImputedInAnotherPeriod` con deducción `$0.00` —la excepción lo lleva
+al período del registro— y en el del registro contable deduce el importe con
+`ImputedInPeriodByAccountingRecord`. El par `Gasto_Registrado_En_Periodo_Posterior` /
+`Gasto_En_El_Periodo_Del_Registro` recorre los dos y su suma es el importe del ítem, no el doble. Los casos
+que la r5 tenía para el registro contabilizado antes y después se conservan con sus aserciones de
+calificación y de estado de la excepción.
+
+Los dos hallazgos de la revisión #66 tienen su regresión aquí: A-1 en
+`Gasto_Dos_Fechas_Fuera_En_El_Mismo_Periodo` —dos fechas fuera del período calculado y en el mismo
+período, sin prueba que aportar y con el ítem en otro período— y A-3 en
+`Gasto_Registrado_En_Periodo_Posterior_Con_Periodo_Aliado` y `Evidencia_Con_Periodo_Aliado`, donde la
+fila de un ejercicio ajeno con cuota inferior no puede mover la deducción de período.
 
 ### `Test_W4IS07_Ordinal2_Gasto_Contabilizado_Despues_Prueba_Positiva`
 
-Gasto devengado en `|2025-11-30|` y contabilizado en `|2026-03-31|`: es el par asimétrico del
-párrafo segundo, con registro en la cuenta de pérdidas y ganancias y la prueba de no tributación
-inferior acreditada período a período por las cuotas de `affected_period_ends` —todas las cuotas del
-registro contable son iguales o superiores—. La excepción opera y el gasto se imputa en el período del
-registro contable, `|2026-12-31|`, que es el que se está calculando.
+Gasto devengado en `|2025-11-30|`, en el período que cierra el `|2025-12-31|`, y contabilizado en
+`|2026-03-31|`, en el que cierra el `|2026-12-31|`: es el par asimétrico del párrafo segundo, con
+registro en la cuenta de pérdidas y ganancias y la prueba de no tributación inferior acreditada período a
+período por las cuotas de los dos períodos afectados —todas las cuotas del registro contable son iguales
+o superiores—. La excepción opera y el gasto se imputa en el período del registro contable,
+`|2026-12-31|`, que es el que se está calculando.
 
 ```catala
 #[test]
@@ -895,46 +912,183 @@ scope Test_W4IS07_Ordinal2_Gasto_Contabilizado_Despues_Prueba_Positiva:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
   assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $1,000.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInPeriodByAccountingRecord -- exception_status: AccountingRecordExceptionApplied })
 ```
 
-### `Test_W4IS07_Ordinal2_Gasto_Periodo_Del_Devengo`
+### `Test_W4IS07_Ordinal2_Gasto_Dos_Fechas_Fuera_En_El_Mismo_Periodo`
 
-El mismo ítem evaluado en el período de su devengo: la excepción del párrafo segundo sigue
-operando, pero el registro contable cae en otro período, así que en éste no se integra nada y el importe
-del período es `$0.00`. Recorriendo los dos períodos afectados el importe aparece en exactamente uno: no
-hay doble imputación.
+Regresión del hallazgo A-1 de la revisión #66. Gasto de `$1,000.00` devengado el `|2024-11-15|` y
+registrado el `|2024-12-20|`, los dos en el período impositivo que cierra el `|2024-12-31|`, y evaluado
+en el período que cierra el `|2026-12-31|` (anterior `|2025-12-31|`). Las dos fechas caen fuera del
+período que se calcula y en el MISMO período impositivo, así que sus dos cierres son iguales y el
+conjunto afectado tiene un solo elemento: no hay excepción del párrafo segundo que acreditar, no se pide
+prueba de cuotas y decide la regla general del apartado 1, que imputa el ítem en el período de su devengo
+—otro— y no en el que se calcula. El contrato lo determina con `ImputedInAnotherPeriod` y deducción
+`$0.00`; antes de la r6 comparaba fechas sueltas, no podía saber que las dos caían en el mismo período y
+devolvía `ImputationEvidenceIncomplete` con `determination` `Absent`.
 
 ```catala
 #[test]
-declaration scope Test_W4IS07_Ordinal2_Gasto_Periodo_Del_Devengo:
+declaration scope Test_W4IS07_Ordinal2_Gasto_Dos_Fechas_Fuera_En_El_Mismo_Periodo:
   output result scope Lis_taxable_base.LisAccountingImputation
 
-scope Test_W4IS07_Ordinal2_Gasto_Periodo_Del_Devengo:
+scope Test_W4IS07_Ordinal2_Gasto_Dos_Fechas_Fuera_En_El_Mismo_Periodo:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2024-11-15|
+  definition result.accrual_period_end_date equals |2024-12-31|
+  definition result.accounting_record_date equals |2024-12-20|
+  definition result.accounting_record_period_end_date equals |2024-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals []
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionNotApplicable })
+```
+
+### `Test_W4IS07_Ordinal2_Ingreso_Dos_Fechas_Fuera_En_El_Mismo_Periodo`
+
+La misma frontera del hallazgo A-1 en la dirección del ingreso, que es la que antes disparaba el par
+asimétrico con más facilidad: ingreso de `$500.00` devengado el `|2024-11-15|` y registrado el
+`|2024-12-20|`, los dos en el período que cierra el `|2024-12-31|`, y evaluado en el que cierra el
+`|2026-12-31|`. Con los dos cierres iguales no hay «ingreso imputado en un período impositivo anterior»:
+no hay excepción ni prueba que aportar, y el ingreso se integra en el período de su devengo, que no es
+éste.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Ingreso_Dos_Fechas_Fuera_En_El_Mismo_Periodo:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Ingreso_Dos_Fechas_Fuera_En_El_Mismo_Periodo:
+  definition result.item_is_expense equals false
+  definition result.item_amount equals $500.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2024-11-15|
+  definition result.accrual_period_end_date equals |2024-12-31|
+  definition result.accounting_record_date equals |2024-12-20|
+  definition result.accounting_record_period_end_date equals |2024-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals []
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionNotApplicable })
+```
+
+### `Test_W4IS07_Ordinal2_Evidencia_Exacta_Determina`
+
+Control del hallazgo A-3, sin la fila ajena: el caso material de siempre —gasto devengado el
+`|2025-11-30|` en el período que cierra el `|2025-12-31|` y contabilizado el `|2026-03-31|` en el que
+cierra el `|2026-12-31|`, evaluado en este último—, con una comparación por cada período afectado y
+ninguna de más. La prueba está completa, no hay cuota inferior siguiendo el registro contable, la
+excepción del párrafo segundo opera y el gasto se deduce en el período del registro contable. Es el
+término de comparación de `Evidencia_Con_Periodo_Aliado`: los mismos datos con una fila de más.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Evidencia_Exacta_Determina:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Evidencia_Exacta_Determina:
   definition result.item_is_expense equals true
   definition result.item_amount equals $1,000.00
   definition result.accounting_record equals ProfitAndLossAccount
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
-  definition result.period_end_date equals |2025-12-31|
-  definition result.previous_period_end_date equals |2024-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
-     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
+  definition result.accounting_record_period_end_date equals |2026-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $90.00 -- quota_under_accounting_record: $100.00 }]
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $1,000.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInPeriodByAccountingRecord -- exception_status: AccountingRecordExceptionApplied })
+```
+
+### `Test_W4IS07_Ordinal2_Evidencia_Con_Periodo_Aliado`
+
+Regresión del hallazgo A-3 de la revisión #66, con los mismos datos que
+`Evidencia_Exacta_Determina` y una fila de más: la comparación del período `|2027-12-31|`, que no es de
+ninguno de los dos cierres afectados, con cuota inferior siguiendo el registro contable (`$10.00` frente
+a `$50.00` por los apartados anteriores). Esa cuota no puede mover la deducción de período: la evidencia
+tiene que ser exactamente el conjunto afectado, el estado es `ImputationEvidenceIncomplete` con
+`determination` `Absent` y la prueba no se publica como superada. Antes de la r6 la prueba recorría toda
+la lista, encontraba la cuota inferior del ejercicio ajeno y publicaba `ProvenLowerTaxation`, con lo que
+la excepción del párrafo segundo quedaba rechazada por la cuota de un período que no es de ninguno de los
+dos.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Evidencia_Con_Periodo_Aliado:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Evidencia_Con_Periodo_Aliado:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
+  definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $90.00 -- quota_under_accounting_record: $100.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2027-12-31| -- quota_under_preceding_apartados: $50.00 -- quota_under_accounting_record: $10.00 }]
+  assertion result.outcome.outcome_status = ImputationEvidenceIncomplete
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Absent
+```
+
+### `Test_W4IS07_Ordinal2_Gasto_Excepcion_Opera_Fuera_Del_Periodo`
+
+Gasto devengado el `|2024-11-15|`, en el período que cierra el `|2024-12-31|`, y contabilizado el
+`|2025-03-31|`, en el que cierra el `|2025-12-31|` —el período anterior al que se calcula—. La excepción
+del párrafo segundo opera, con la prueba de no tributación inferior de los dos períodos afectados, pero
+el período del registro contable no es el que se calcula: aquí no se integra nada y el importe del
+período es `$0.00`. Recorriendo los dos períodos afectados el importe aparece en uno solo: no hay doble
+imputación.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Gasto_Excepcion_Opera_Fuera_Del_Periodo:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Gasto_Excepcion_Opera_Fuera_Del_Periodo:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2024-11-15|
+  definition result.accrual_period_end_date equals |2024-12-31|
+  definition result.accounting_record_date equals |2025-03-31|
+  definition result.accounting_record_period_end_date equals |2025-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2024-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
   assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionApplied })
@@ -942,10 +1096,10 @@ scope Test_W4IS07_Ordinal2_Gasto_Periodo_Del_Devengo:
 
 ### `Test_W4IS07_Ordinal2_Gasto_Prueba_Negativa`
 
-Prueba negativa: la cuota del período `|2026-12-31|` siguiendo el registro contable es `$80.00` y
-la de los apartados anteriores `$90.00`, de modo que seguir el registro tributa menos y la excepción no
-opera. El gasto se imputa por su devengo, en `|2025-12-31|`, y el estado de la excepción publica el
-motivo del rechazo, que no es el mismo que la ausencia de prueba.
+Prueba negativa: la cuota del período `|2026-12-31|` siguiendo el registro contable es `$80.00` y la
+de los apartados anteriores `$90.00`, de modo que seguir el registro contable tributa menos y la
+excepción no opera. El gasto se imputa por su devengo, en el período que cierra el `|2025-12-31|`, y el
+estado de la excepción publica el motivo del rechazo, que no es el mismo que la ausencia de prueba.
 
 ```catala
 #[test]
@@ -959,25 +1113,24 @@ scope Test_W4IS07_Ordinal2_Gasto_Prueba_Negativa:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
-  definition result.period_end_date equals |2025-12-31|
-  definition result.previous_period_end_date equals |2024-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.accounting_record_period_end_date equals |2026-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $90.00 -- quota_under_accounting_record: $80.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenLowerTaxation
-  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $1,000.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInPeriodByAccrual -- exception_status: AccountingRecordExceptionRejectedLowerTaxation })
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionRejectedLowerTaxation })
 ```
 
 ### `Test_W4IS07_Ordinal2_Periodo_Ausente`
 
-La evidencia trae dos comparaciones, pero una es de un período que no está entre los afectados y
-falta la del cierre `|2026-12-31|`. El período ausente no se suple con otro: §17.9 prevalece sobre la
-lectura conservadora de §8.c y el contrato publica `ImputationEvidenceIncomplete` con la determinación
-`Absent`, sin presumir la regla general ni publicar una cifra.
+La evidencia trae una sola comparación, la del período `|2026-12-31|`, y falta la del período del
+devengo, `|2025-12-31|`. El período ausente no se suple con otro: §17.9 prevalece sobre la lectura
+conservadora de §8.c y el contrato publica `ImputationEvidenceIncomplete` con la determinación `Absent`,
+sin presumir la regla general ni publicar una cifra.
 
 ```catala
 #[test]
@@ -991,14 +1144,42 @@ scope Test_W4IS07_Ordinal2_Periodo_Ausente:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
-     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2027-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $90.00 -- quota_under_accounting_record: $100.00 }]
+  assertion result.outcome.outcome_status = ImputationEvidenceIncomplete
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Absent
+```
+
+### `Test_W4IS07_Ordinal2_Periodo_Aliado_Solo`
+
+`empty_and_singleton_list`, y la evidencia que solo trae un período ajeno: la única comparación es del
+período `|2028-12-31|`, que no es de ninguno de los dos cierres afectados. Faltan las dos comparaciones
+afectadas y sobra la ajena, de modo que la prueba no está completa y el estado es
+`ImputationEvidenceIncomplete` con `determination` `Absent`, aunque la cuota ajena sea inferior.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Periodo_Aliado_Solo:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Periodo_Aliado_Solo:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $10,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2026-11-30|
+  definition result.accrual_period_end_date equals |2026-12-31|
+  definition result.accounting_record_date equals |2027-03-31|
+  definition result.accounting_record_period_end_date equals |2027-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2028-12-31| -- quota_under_preceding_apartados: $5,000.00 -- quota_under_accounting_record: $100.00 }]
   assertion result.outcome.outcome_status = ImputationEvidenceIncomplete
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
   assertion result.outcome.determination = Absent
@@ -1022,13 +1203,12 @@ scope Test_W4IS07_Ordinal2_Periodo_Repetido:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationEvidenceIncomplete
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1037,9 +1217,9 @@ scope Test_W4IS07_Ordinal2_Periodo_Repetido:
 
 ### `Test_W4IS07_Ordinal2_Sin_Evidencia`
 
-`empty_and_singleton_list`, extremo vacío de la evidencia: la excepción es material y no hay
-ninguna cuota comparada. `ProofNotAvailable` es un estado propio de la prueba y no se transforma en la
-prueba negativa.
+`empty_and_singleton_list`, extremo vacío de la evidencia: la excepción es material y no hay ninguna
+cuota comparada. `ProofNotAvailable` es un estado propio de la prueba y no se transforma en la prueba
+negativa.
 
 ```catala
 #[test]
@@ -1053,11 +1233,11 @@ scope Test_W4IS07_Ordinal2_Sin_Evidencia:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationEvidenceIncomplete
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1066,10 +1246,11 @@ scope Test_W4IS07_Ordinal2_Sin_Evidencia:
 
 ### `Test_W4IS07_Ordinal2_Ingreso_Contabilizado_Despues`
 
-Ingreso contabilizado después de su devengo: la excepción del párrafo segundo solo alcanza al gasto
-contabilizado después y al ingreso contabilizado antes, así que en esta dirección manda la regla general
-y la falta de evidencia no impide determinar el período. El ingreso se integra por su devengo, en el
-período que se calcula.
+Ingreso devengado el `|2025-11-30|`, en el período que cierra el `|2025-12-31|`, y contabilizado
+después, el `|2026-03-31|`, en el que cierra el `|2026-12-31|`: la excepción del párrafo segundo solo
+alcanza al gasto contabilizado después y al ingreso contabilizado antes, así que en esta dirección manda
+la regla general y la falta de evidencia no impide determinar el período. El ingreso se integra por su
+devengo, en el período anterior, y aquí no hay importe.
 
 ```catala
 #[test]
@@ -1083,21 +1264,23 @@ scope Test_W4IS07_Ordinal2_Ingreso_Contabilizado_Despues:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
-  definition result.period_end_date equals |2025-12-31|
-  definition result.previous_period_end_date equals |2024-12-31|
-  definition result.affected_period_ends equals []
+  definition result.accounting_record_period_end_date equals |2026-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
-  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $1,000.00 -- imputation_outcome: ImputedInPeriodByAccrual -- exception_status: AccountingRecordExceptionNotApplicable })
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionNotApplicable })
 ```
 
 ### `Test_W4IS07_Ordinal2_Ingreso_Contabilizado_Antes`
 
-La otra dirección del par asimétrico: ingreso devengado en `|2026-03-31|` y contabilizado en
-`|2025-11-30|`, con la prueba de no tributación inferior superada. La excepción adelanta el ingreso al
-período del registro contable, que es el que se calcula.
+La otra dirección del par asimétrico: ingreso devengado el `|2026-03-31|`, en el período que se
+calcula, y contabilizado antes, el `|2025-11-30|`, en el que cierra el `|2025-12-31|`, con la prueba de no
+tributación inferior superada. La excepción adelanta el ingreso al período del registro contable, que es
+uno anterior: en el período que se calcula no se integra nada y el importe es `$0.00`.
 
 ```catala
 #[test]
@@ -1111,23 +1294,54 @@ scope Test_W4IS07_Ordinal2_Ingreso_Contabilizado_Antes:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2026-03-31|
+  definition result.accrual_period_end_date equals |2026-12-31|
   definition result.accounting_record_date equals |2025-11-30|
-  definition result.period_end_date equals |2025-12-31|
-  definition result.previous_period_end_date equals |2024-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.accounting_record_period_end_date equals |2025-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
-  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $1,000.00 -- imputation_outcome: ImputedInPeriodByAccountingRecord -- exception_status: AccountingRecordExceptionApplied })
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionApplied })
+```
+
+### `Test_W4IS07_Ordinal2_Ingreso_Prueba_Negativa_Integra_Por_Devengo`
+
+Ingreso devengado el `|2026-03-31|`, en el período que se calcula, y contabilizado antes, el
+`|2025-11-30|`, con una cuota inferior siguiendo el registro contable en el período calculado (`$80.00`
+frente a `$90.00`): la prueba negativa rechaza la excepción del párrafo segundo y el ingreso se integra
+por su devengo, en el período que se calcula. El importe del período es el del ítem y el estado de la
+excepción publica el motivo del rechazo.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Ingreso_Prueba_Negativa_Integra_Por_Devengo:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Ingreso_Prueba_Negativa_Integra_Por_Devengo:
+  definition result.item_is_expense equals false
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2026-03-31|
+  definition result.accrual_period_end_date equals |2026-12-31|
+  definition result.accounting_record_date equals |2025-11-30|
+  definition result.accounting_record_period_end_date equals |2025-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $90.00 -- quota_under_accounting_record: $80.00 }]
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProvenLowerTaxation
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $1,000.00 -- imputation_outcome: ImputedInPeriodByAccrual -- exception_status: AccountingRecordExceptionRejectedLowerTaxation })
 ```
 
 ### `Test_W4IS07_Ordinal2_Gasto_No_Registrado`
 
-Un gasto que no se ha imputado contablemente no es deducible (art. 11.3.1.º, párrafo primero), y
-no hay importe deducible en el período. El estado de la excepción no es un rechazo por la prueba: la
+Un gasto que no se ha imputado contablemente no es deducible (art. 11.3.1.º, párrafo primero), y no
+hay importe deducible en el período. El estado de la excepción no es un rechazo por la prueba: la
 excepción simplemente no es aplicable.
 
 ```catala
@@ -1142,10 +1356,11 @@ scope Test_W4IS07_Ordinal2_Gasto_No_Registrado:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2025-11-30|
+  definition result.accounting_record_period_end_date equals |2025-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals []
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1169,10 +1384,11 @@ scope Test_W4IS07_Ordinal2_Gasto_En_Reservas_Sin_Norma:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2025-11-30|
+  definition result.accounting_record_period_end_date equals |2025-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals []
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1181,9 +1397,9 @@ scope Test_W4IS07_Ordinal2_Gasto_En_Reservas_Sin_Norma:
 
 ### `Test_W4IS07_Ordinal2_Gasto_En_Reservas_Con_Norma`
 
-El registro en reservas lo establece una norma legal o reglamentaria, así que cumple el requisito
-del párrafo primero y el ítem entra en el par asimétrico como cualquier gasto contabilizado después del
-devengo.
+El registro en reservas lo establece una norma legal o reglamentaria, así que cumple el requisito del
+párrafo primero y el ítem entra en el par asimétrico como cualquier gasto contabilizado en un período
+posterior al del devengo.
 
 ```catala
 #[test]
@@ -1197,13 +1413,12 @@ scope Test_W4IS07_Ordinal2_Gasto_En_Reservas_Con_Norma:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals true
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
@@ -1212,8 +1427,8 @@ scope Test_W4IS07_Ordinal2_Gasto_En_Reservas_Con_Norma:
 
 ### `Test_W4IS07_Ordinal2_Amortizable_Libremente`
 
-La excepción del párrafo primero para los elementos patrimoniales que puedan amortizarse libremente
-o de forma acelerada: el gasto es deducible aunque no esté registrado, se imputa por su devengo y el
+La excepción del párrafo primero para los elementos patrimoniales que puedan amortizarse libremente o
+de forma acelerada: el gasto es deducible aunque no esté registrado, se imputa por su devengo y el
 requisito de registro no se exige.
 
 ```catala
@@ -1228,10 +1443,11 @@ scope Test_W4IS07_Ordinal2_Amortizable_Libremente:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals true
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2025-11-30|
+  definition result.accounting_record_period_end_date equals |2025-12-31|
   definition result.period_end_date equals |2025-12-31|
   definition result.previous_period_end_date equals |2024-12-31|
-  definition result.affected_period_ends equals []
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1241,8 +1457,8 @@ scope Test_W4IS07_Ordinal2_Amortizable_Libremente:
 ### `Test_W4IS07_Ordinal2_Fechas_Incoherentes`
 
 Los dos cierres de período coinciden, así que no hay período que calcular: el estado es
-`ImputationDatesIncoherent` y `determination` es `Absent`. La incoherencia de fechas se declara antes
-que cualquier otra cosa, porque sin período no hay nada que comparar.
+`ImputationDatesIncoherent` y `determination` es `Absent`. La incoherencia de fechas se declara antes que
+cualquier otra cosa, porque sin período no hay nada que comparar.
 
 ```catala
 #[test]
@@ -1256,23 +1472,244 @@ scope Test_W4IS07_Ordinal2_Fechas_Incoherentes:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2026-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDatesIncoherent
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
   assertion result.outcome.determination = Absent
 ```
 
+### `Test_W4IS07_Ordinal2_Cierre_Anterior_A_Su_Fecha`
+
+Cierre declarado incoherente, primer caso: el devengo es del `|2024-11-15|` y se declara en un período
+que cierra el `|2024-06-30|`, es decir, antes de la propia fecha. Ese período no existe para una fecha de
+noviembre y el contrato lo rechaza con `ImputationDatesIncoherent` y `determination` `Absent` en vez de
+derivar de él un conjunto afectado inventado.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Cierre_Anterior_A_Su_Fecha:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Cierre_Anterior_A_Su_Fecha:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2024-11-15|
+  definition result.accrual_period_end_date equals |2024-06-30|
+  definition result.accounting_record_date equals |2024-12-20|
+  definition result.accounting_record_period_end_date equals |2024-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2024-06-30| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2024-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
+  assertion result.outcome.outcome_status = ImputationDatesIncoherent
+  assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
+  assertion result.outcome.determination = Absent
+```
+
+### `Test_W4IS07_Ordinal2_Cierre_Dentro_Del_Periodo_Calculado`
+
+Cierre declarado incoherente, segundo caso: la fecha del registro contable, `|2026-11-30|`, cae dentro
+del período que se calcula —el intervalo `(|2025-12-31|, |2026-12-31|]`— y se declara con el cierre del
+período anterior. Entre los dos cierres conocidos no cierra ningún período, así que el cierre declarado no
+describe ninguno y tampoco puede ser anterior a su propia fecha: el estado es `ImputationDatesIncoherent`
+con `determination` `Absent`.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Cierre_Dentro_Del_Periodo_Calculado:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Cierre_Dentro_Del_Periodo_Calculado:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
+  definition result.accounting_record_date equals |2026-11-30|
+  definition result.accounting_record_period_end_date equals |2025-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals []
+  assertion result.outcome.outcome_status = ImputationDatesIncoherent
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Absent
+```
+
+### `Test_W4IS07_Ordinal2_Gasto_Registrado_En_Periodo_Posterior`
+
+Regresión del hallazgo A-3 con el caso material literal: gasto de `$10,000.00` devengado el
+`|2026-11-30|` —cierre `|2026-12-31|`, que es el período que se calcula— y contabilizado en la cuenta de
+pérdidas y ganancias el `|2027-03-31|`, en el período que cierra el `|2027-12-31|`, posterior al
+calculado. La r7 admite esa declaración a propósito: es el supuesto que el párrafo segundo nombra. Con una
+comparación por cada período afectado y ninguna cuota inferior siguiendo el registro contable, la prueba es
+`ProvenNoLowerTaxation`, la excepción opera y lleva el ítem al período del registro contable: en el período
+del devengo no se integra nada y la deducción es `$0.00`.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Gasto_Registrado_En_Periodo_Posterior:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Gasto_Registrado_En_Periodo_Posterior:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $10,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2026-11-30|
+  definition result.accrual_period_end_date equals |2026-12-31|
+  definition result.accounting_record_date equals |2027-03-31|
+  definition result.accounting_record_period_end_date equals |2027-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $2,500.00 -- quota_under_accounting_record: $2,500.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2027-12-31| -- quota_under_preceding_apartados: $2,500.00 -- quota_under_accounting_record: $3,500.00 }]
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $0.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInAnotherPeriod -- exception_status: AccountingRecordExceptionApplied })
+```
+
+### `Test_W4IS07_Ordinal2_Gasto_Registrado_En_Periodo_Posterior_Con_Periodo_Aliado`
+
+El mismo ítem y la misma prueba, con una fila de más: la comparación del período `|2028-12-31|`, que no
+es de ninguno de los dos cierres afectados, con cuota inferior siguiendo el registro contable (`$100.00`
+frente a `$5,000.00` por los apartados anteriores). Esa cuota no puede mover la deducción de período: la
+evidencia tiene que ser exactamente el conjunto afectado, el estado es `ImputationEvidenceIncomplete` con
+`determination` `Absent` y la prueba no se publica como superada. Es la regresión de A-3 en la forma que el
+hallazgo describía —la lista recorrida entera—, con el caso material literal de la r7.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Gasto_Registrado_En_Periodo_Posterior_Con_Periodo_Aliado:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Gasto_Registrado_En_Periodo_Posterior_Con_Periodo_Aliado:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $10,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2026-11-30|
+  definition result.accrual_period_end_date equals |2026-12-31|
+  definition result.accounting_record_date equals |2027-03-31|
+  definition result.accounting_record_period_end_date equals |2027-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $2,500.00 -- quota_under_accounting_record: $2,500.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2027-12-31| -- quota_under_preceding_apartados: $2,500.00 -- quota_under_accounting_record: $3,500.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2028-12-31| -- quota_under_preceding_apartados: $5,000.00 -- quota_under_accounting_record: $100.00 }]
+  assertion result.outcome.outcome_status = ImputationEvidenceIncomplete
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Absent
+```
+
+### `Test_W4IS07_Ordinal2_Gasto_En_El_Periodo_Del_Registro`
+
+El mismo ítem evaluado en el período del registro contable, `|2027-12-31|` (anterior `|2026-12-31|`):
+ahora el cierre del registro contable es el del período que se calcula, el del devengo queda en el período
+anterior y la excepción material del párrafo segundo acredita la deducción aquí. El gasto se deduce entero,
+`$10,000.00`, con `ImputedInPeriodByAccountingRecord`; recorriendo los dos períodos afectados el importe
+aparece una sola vez y su suma es el del ítem, no el doble.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Gasto_En_El_Periodo_Del_Registro:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Gasto_En_El_Periodo_Del_Registro:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $10,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2026-11-30|
+  definition result.accrual_period_end_date equals |2026-12-31|
+  definition result.accounting_record_date equals |2027-03-31|
+  definition result.accounting_record_period_end_date equals |2027-12-31|
+  definition result.period_end_date equals |2027-12-31|
+  definition result.previous_period_end_date equals |2026-12-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $2,500.00 -- quota_under_accounting_record: $2,500.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2027-12-31| -- quota_under_preceding_apartados: $2,500.00 -- quota_under_accounting_record: $3,500.00 }]
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $10,000.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInPeriodByAccountingRecord -- exception_status: AccountingRecordExceptionApplied })
+```
+
+### `Test_W4IS07_Ordinal2_Cierre_Futuro_Con_Fecha_Pasada`
+
+Cierre declarado incoherente: el devengo es del `|2025-11-30|`, que no es posterior al período que se
+calcula, y se declara en un período que cerraría el `|2027-06-30|`, posterior al que se calcula. La rama
+segunda de la r7 es una doble implicación: un cierre posterior a `period_end_date` exige una fecha también
+posterior, y aquí no lo es. El estado es `ImputationDatesIncoherent` con `determination` `Absent`.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Cierre_Futuro_Con_Fecha_Pasada:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Cierre_Futuro_Con_Fecha_Pasada:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2027-06-30|
+  definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals []
+  assertion result.outcome.outcome_status = ImputationDatesIncoherent
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Absent
+```
+
+### `Test_W4IS07_Ordinal2_Cierre_Intermedio_Imposible`
+
+Cierre declarado incoherente, tercer caso: el gasto se devenga el `|2025-06-15|`, antes del cierre
+anterior, y se declara en un período que cerraría el `|2026-06-30|`, es decir, entre `|2025-12-31|` y
+`|2026-12-31|`. Entre los dos cierres conocidos no cierra ningún período impositivo, así que esa fecha no
+pertenece al período declarado y el estado es `ImputationDatesIncoherent` con `determination` `Absent`.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Cierre_Intermedio_Imposible:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Cierre_Intermedio_Imposible:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2025-06-15|
+  definition result.accrual_period_end_date equals |2026-06-30|
+  definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
+  definition result.period_end_date equals |2026-12-31|
+  definition result.previous_period_end_date equals |2025-12-31|
+  definition result.no_lower_taxation_evidence equals []
+  assertion result.outcome.outcome_status = ImputationDatesIncoherent
+  assertion result.outcome.lower_taxation_proof = ProofNotAvailable
+  assertion result.outcome.determination = Absent
+```
+
 ### `Test_W4IS07_Ordinal2_Importe_Un_Centimo`
 
-Frontera `$0.01` del importe del ítem: el céntimo se imputa entero y no se redondea a cero. El
-resto del caso es el del gasto contabilizado después con la prueba superada.
+Frontera `$0.01` del importe del ítem: el céntimo se imputa entero y no se redondea a cero. El resto
+del caso es el del gasto contabilizado en el período que se calcula con la prueba superada.
 
 ```catala
 #[test]
@@ -1286,13 +1723,12 @@ scope Test_W4IS07_Ordinal2_Importe_Un_Centimo:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-11-30|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-03-31|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
@@ -1301,14 +1737,13 @@ scope Test_W4IS07_Ordinal2_Importe_Un_Centimo:
 
 ### `Test_W4IS07_Ordinal2_Gasto_Mismo_Periodo`
 
-Frontera del defecto corregido: el gasto se devenga el `|2026-01-15|` y se contabiliza el
-`|2026-11-30|`, y las dos fechas caen en el período que se calcula, `(previous_period_end_date,
-period_end_date]` = `(|2025-12-31|, |2026-12-31|]`. El párrafo segundo del art. 11.3.1.º habla de
-«gastos imputados contablemente … en un período impositivo posterior», no de una fecha posterior: aquí
-no hay período distinto y la excepción no es material. Manda la regla general del apartado 1, el gasto
-se imputa en este período por su devengo y no hay prueba de cuotas que aportar —la lista de períodos
-afectados trae el único período afectado y la evidencia va vacía, que es lo único coherente con un solo
-período—. El contrato ya no bloquea el caso ordinario con `ImputationEvidenceIncomplete`.
+Frontera del defecto corregido en la r5 y cerrada en la r6: el gasto se devenga el `|2026-01-15|` y se
+contabiliza el `|2026-11-30|`, y las dos fechas caen en el período que se calcula, con el mismo cierre
+`|2026-12-31|`. El párrafo segundo del art. 11.3.1.º habla de «gastos imputados contablemente … en un
+período impositivo posterior», no de una fecha posterior: aquí no hay período distinto y la excepción no es
+material. Manda la regla general del apartado 1, el gasto se imputa en este período por su devengo y no hay
+prueba de cuotas que aportar: con un solo período afectado la evidencia va vacía y el estado es
+determinado.
 
 ```catala
 #[test]
@@ -1322,11 +1757,11 @@ scope Test_W4IS07_Ordinal2_Gasto_Mismo_Periodo:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2026-01-15|
+  definition result.accrual_period_end_date equals |2026-12-31|
   definition result.accounting_record_date equals |2026-11-30|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2026-12-31|]
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1335,11 +1770,11 @@ scope Test_W4IS07_Ordinal2_Gasto_Mismo_Periodo:
 
 ### `Test_W4IS07_Ordinal2_Ingreso_Mismo_Periodo`
 
-La otra dirección del mismo defecto: ingreso devengado el `|2026-08-01|` y contabilizado el
-`|2026-02-01|`, los dos dentro del período que se calcula. La excepción del párrafo segundo alcanza al
-«ingresos imputados en las mismas en un período impositivo anterior», y aquí no hay período anterior,
-sino el mismo. El ingreso se integra en este período por su devengo —$500.00— y no hay excepción
-material que acreditar.
+La otra dirección del mismo caso: ingreso devengado el `|2026-08-01|` y contabilizado el `|2026-02-01|`,
+los dos dentro del período que se calcula y con el mismo cierre. La excepción del párrafo segundo alcanza a
+los «ingresos imputados en las mismas en un período impositivo anterior», y aquí no hay período anterior,
+sino el mismo. El ingreso se integra en este período por su devengo —`$500.00`— y no hay excepción material
+que acreditar.
 
 ```catala
 #[test]
@@ -1353,11 +1788,11 @@ scope Test_W4IS07_Ordinal2_Ingreso_Mismo_Periodo:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2026-08-01|
+  definition result.accrual_period_end_date equals |2026-12-31|
   definition result.accounting_record_date equals |2026-02-01|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2026-12-31|]
   definition result.no_lower_taxation_evidence equals []
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProofNotAvailable
@@ -1366,14 +1801,12 @@ scope Test_W4IS07_Ordinal2_Ingreso_Mismo_Periodo:
 
 ### `Test_W4IS07_Ordinal2_Gasto_Devengo_En_El_Cierre_Anterior_Sigue_Material`
 
-Control de la frontera anterior, con la misma forma que los dos casos de arriba y una sola fecha
-movida: el gasto se devenga el `|2025-12-31|`, que es el último día del período anterior —el intervalo
-del período que se calcula empieza en ese cierre y no lo incluye—, y se contabiliza el `|2026-01-15|`,
-que ya cae en el período calculado. Son dos períodos impositivos distintos y el par asimétrico es
-material: con la prueba de no tributación inferior acreditada período a período, la excepción del
-párrafo segundo opera y el gasto se imputa en el período del registro contable. La guarda del mismo
-período no se lleva por delante la materialidad cuando el devengo está fuera del período; solo deja de
-declararla cuando las dos fechas caen dentro.
+Control de la frontera anterior, con una sola fecha movida respecto de los dos casos de arriba: el
+gasto se devenga el `|2025-12-31|`, que es el último día del período anterior —el intervalo del período que
+se calcula empieza en ese cierre y no lo incluye—, y se contabiliza el `|2026-01-15|`, que ya cae en el
+período calculado. Son dos períodos impositivos distintos y el par asimétrico es material: con la prueba de
+no tributación inferior acreditada período a período, la excepción del párrafo segundo opera y el gasto se
+imputa en el período del registro contable.
 
 ```catala
 #[test]
@@ -1387,14 +1820,45 @@ scope Test_W4IS07_Ordinal2_Gasto_Devengo_En_El_Cierre_Anterior_Sigue_Material:
   definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
   definition result.freely_or_accelerated_depreciable_asset equals false
   definition result.accrual_date equals |2025-12-31|
+  definition result.accrual_period_end_date equals |2025-12-31|
   definition result.accounting_record_date equals |2026-01-15|
+  definition result.accounting_record_period_end_date equals |2026-12-31|
   definition result.period_end_date equals |2026-12-31|
   definition result.previous_period_end_date equals |2025-12-31|
-  definition result.affected_period_ends equals
-    [|2025-12-31|; |2026-12-31|]
-  definition result.no_lower_taxation_evidence equals
-    [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2025-12-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
      Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-12-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
+  assertion result.outcome.outcome_status = ImputationDetermined
+  assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
+  assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $1,000.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInPeriodByAccountingRecord -- exception_status: AccountingRecordExceptionApplied })
+```
+
+### `Test_W4IS07_Ordinal2_Periodo_No_Anual`
+
+Período impositivo que no coincide con el año natural, `|2027-03-31|` con el anterior `|2026-03-31|`:
+gasto devengado el `|2026-02-10|`, en el período que cierra el `|2026-03-31|`, y contabilizado el
+`|2026-11-05|`, en el que cierra el `|2027-03-31|`. El contrato no presupone el año natural —solo compara
+cierres y fechas entre sí—, la excepción del párrafo segundo es material y, con la prueba de los dos
+períodos, el gasto se deduce en este período, que es el del registro contable.
+
+```catala
+#[test]
+declaration scope Test_W4IS07_Ordinal2_Periodo_No_Anual:
+  output result scope Lis_taxable_base.LisAccountingImputation
+
+scope Test_W4IS07_Ordinal2_Periodo_No_Anual:
+  definition result.item_is_expense equals true
+  definition result.item_amount equals $1,000.00
+  definition result.accounting_record equals ProfitAndLossAccount
+  definition result.reserve_account_backed_by_legal_or_regulatory_norm equals false
+  definition result.freely_or_accelerated_depreciable_asset equals false
+  definition result.accrual_date equals |2026-02-10|
+  definition result.accrual_period_end_date equals |2026-03-31|
+  definition result.accounting_record_date equals |2026-11-05|
+  definition result.accounting_record_period_end_date equals |2027-03-31|
+  definition result.period_end_date equals |2027-03-31|
+  definition result.previous_period_end_date equals |2026-03-31|
+  definition result.no_lower_taxation_evidence equals [Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2026-03-31| -- quota_under_preceding_apartados: $100.00 -- quota_under_accounting_record: $120.00 };
+     Lis_taxable_base.LisLowerTaxationComparison { -- evidence_period_end: |2027-03-31| -- quota_under_preceding_apartados: $80.00 -- quota_under_accounting_record: $90.00 }]
   assertion result.outcome.outcome_status = ImputationDetermined
   assertion result.outcome.lower_taxation_proof = ProvenNoLowerTaxation
   assertion result.outcome.determination = Present content (Lis_taxable_base.LisAccountingImputationDetermination { -- deductible_expense: $1,000.00 -- integrable_income: $0.00 -- imputation_outcome: ImputedInPeriodByAccountingRecord -- exception_status: AccountingRecordExceptionApplied })

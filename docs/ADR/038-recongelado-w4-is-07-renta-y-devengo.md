@@ -853,3 +853,108 @@ en `test_wave2c_scheduler.py` (`test_un_ticket_que_no_esta_en_ningun_fragmento_n
 
 Lo que sigue sin poder afirmarse: un `launch: false` no impide que un humano emita el prompt a mano con
 `clerk` o `t3`; la guarda cierra las rutas automáticas, no la voluntad del revisor.
+
+## 18. Cambios de la revisión r6 — materialidad entre períodos y evidencia igual al conjunto afectado (2026-12-15)
+
+La revisión `6358194205` del PR #66 —auditoría independiente de la r5, con 49 casos propios en verde
+y una sonda que falló como debía— acepta tres hallazgos y autoriza al Planner una **recongelación
+mínima**. No se reabre ninguna lectura del texto: la letra de los arts. 10, 11.3.1.º y 11.4 y el
+contrato de cuotas (`LisLowerTaxationComparison`: `evidence_period_end`, `quota_under_preceding_apartados`,
+`quota_under_accounting_record`) siguen como los fijó la r3. Lo que cambia es **cómo se decide la
+materialidad y qué evidencia la acredita**.
+
+| # | Defecto de la r5 | Precepto | Se corrige en |
+| :-: | :--- | :--- | :--- |
+| A-1 | Con el devengo y el registro contable **los dos fuera** del período calculado, el módulo no sabe en qué período cae cada fecha y devolvía `ImputationEvidenceIncomplete` / `Absent` | art. 11.3.1.º ¶1 y ¶2 (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:406` y `:408`) | §18.1 |
+| A-2 | Para salir de ese hueco había que declarar dos períodos, y la etiqueta decía `AccountingRecordExceptionApplied` sin que la excepción pudiera operar | art. 11.3.1.º ¶2 | §18.3, con A-1 |
+| A-3 | La prueba de cuotas recorría **toda** la lista de evidencia: una fila de un período **no afectado** con cuota inferior rechazaba la excepción y **movía la deducción** de período | art. 11.3.1.º ¶2, in fine | §18.2 |
+
+### 18.1 Cada fecha entra con el cierre del período impositivo al que pertenece
+
+El precepto compara **períodos impositivos**, no fechas, y la r5 ya lo decía en el comentario de
+`affected_period_ends`; lo que faltaba era el dato para decidirlo cuando las dos fechas caen fuera
+de los dos cierres que el scope recibe. `LisAccountingImputation` recibe ahora dos entradas `date`
+más, `accrual_period_end_date` y `accounting_record_period_end_date`: el cierre del período al que
+pertenece cada fecha, **acreditado por el llamador** con la misma condición que el resto de hechos
+del contrato (ADR 003 §4). No se admite un booleano del llamador («están en el mismo período»):
+sería una afirmación sin trazabilidad, el atajo que §17.3 ya rechazó para la reversión.
+
+La pertenencia no se presume, se valida contra los intervalos reales y sin suponer que el período
+impositivo coincide con el año natural. Del período que se calcula solo se conocen su cierre y el
+anterior, así que la comprobación es de **posición**, con las tres ramas posibles:
+
+1. la fecha no es posterior a su cierre (`accrual_date <= accrual_period_end_date`, ídem registro);
+2. si la fecha cae en el intervalo real del período que se calcula,
+   `(previous_period_end_date, period_end_date]`, su cierre es `period_end_date`, y solo entonces;
+3. si la fecha cae **después** de `period_end_date`, su cierre es posterior a `period_end_date`, y
+   solo entonces: es el período en el que el gasto se registra más tarde, el supuesto que el párrafo
+   segundo del art. 11.3.1.º nombra;
+4. si no cae ni en el período que se calcula ni después de él, su cierre no es posterior a
+   `previous_period_end_date` ni anterior a la propia fecha: un período impositivo no puede cerrar
+   entre el cierre anterior y el que se calcula.
+
+Cualquier incumplimiento es `ImputationDatesIncoherent` con `determination` `Absent`: sin período no
+hay nada que calificar, igual que con los cierres desordenados (§10.8 y §17.9). `affected_period_ends`
+deja de ser una entrada del llamador y pasa a ser un `internal` **derivado** de los dos cierres: uno
+si son iguales, dos y sin repetir si no lo son.
+
+**Corrección de redacción (r7).** La primera congelación de esta misma revisión escribía solo la rama
+4 —«su cierre no puede ser posterior a `previous_period_end_date` ni anterior a la propia fecha»— y,
+leída como conjunción, dejaba **sin cierre posible** toda fecha posterior al período calculado: con
+el registro contable del `|2027-03-31|` y el período cerrando el `|2026-12-31|`, su cierre real es el
+`|2027-12-31|`, que incumplía la regla y devolvía `ImputationDatesIncoherent` en el caso central del
+párrafo segundo. Lo encontraron, por separado y sin verse, el Coder y el Oracle ciego de la r6; la
+corrección es la declaración por ramas de arriba y no cambia ninguna declaración, ninguna entrada ni
+ninguna salida del contrato. Las huellas `fdd56383…` (ticket) y `c7c4ce0c…` (fragmento) de la primera
+congelación quedan sustituidas por `e3b42581…` y `580fdfb5…`.
+
+### 18.2 La evidencia es exactamente el conjunto afectado
+
+La prueba del párrafo segundo, in fine, se refiere al cálculo real de **las liquidaciones de los
+períodos afectados**; la cuota de un ejercicio que no es de ninguno de los dos no prueba nada sobre
+este ítem y no puede decidir en qué período se imputa. La completitud de la evidencia pasa a exigir
+las tres condiciones a la vez:
+
+- `evidence_periods_are_distinct`: ninguna comparación repetida (ya estaba en §17.9);
+- `evidence_covers_every_affected_period`: una comparación por cada período afectado (ya estaba);
+- `evidence_has_no_unaffected_period`: **ninguna** comparación de un período que no sea afectado
+  (nueva, cierra A-3).
+
+Y la prueba se calcula solo sobre las comparaciones cuyo período está en el conjunto afectado, para
+que la exclusión sea efectiva y no dependa de que la lista venga completa. Con la lista incompleta,
+con un período repetido o con un período de más, el estado es `ImputationEvidenceIncomplete` y
+`determination` es `Absent`: no se publica cifra y la deducción no se mueve de período.
+
+### 18.3 El mismo período no requiere prueba: A-2 se cierra con A-1
+
+Si los dos cierres son iguales, el ítem está en el mismo período impositivo y la excepción del
+párrafo segundo no tiene nada que acreditar: decide la regla general del apartado 1 y la etiqueta es
+`AccountingRecordExceptionNotApplicable`, no `AccountingRecordExceptionApplied`. Ya no hace falta
+declarar dos períodos para salir de un `Absent`, así que A-2 desaparece con la corrección de A-1. Los
+requisitos de «al menos dos» períodos y comparaciones de la r5 se retiran porque el conjunto afectado
+solo tiene dos elementos cuando la excepción es material, y con dos cierres iguales no hay prueba que
+pedir.
+
+### 18.4 Huellas
+
+`W4-IS-07` pasa a `e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4` (era `81f6cd09…`
+en la r5, `fdd56383…` en el primer intento de esta revisión) y el `planner_freeze` del fragmento a
+`580fdfb595a0dca15ff6fbf6e542ce70d4eaf1e353b0133bb87140fe930a3a6c` (era `a783659c…`, después
+`c7c4ce0c…`). Cualquier entrega calculada contra las huellas anteriores hay que rehacerla.
+
+### 18.5 Lo que esta revisión no hace
+
+- No toca la letra de los arts. 10, 11.3.1.º y 11.4, ni la semántica de `LisTaxableBase` y
+  `LisDeferredPriceOperation`, ni el contrato de cuotas de `LisLowerTaxationComparison`.
+- No toca `W4-IS-10` ni `W4-IS-11`: siguen bloqueados por D-7 a D-13 y no se lee ni se adapta nada
+  suyo.
+- No eleva cobertura: la fila de `W4-IS-07` en `docs/COVERAGE.md` sigue en `pendiente`; no hay
+  `validado_aeat`, ni golden AEAT, ni fuzzing, y no se declara nada ante la AEAT.
+- No cambia `launch` (sigue en `false` mientras el lanzamiento sea una decisión personal), ni la
+  cola, ni el pool, ni el *scheduler* vivo, ni `PLAN.md`, ni `engine/`, ni las protecciones, ni
+  billing. No hay *force push*, ni *merge*, ni cierre de PR.
+- No se crea el ADR 051: esta revisión es una enmienda de este ADR, que es el del ticket. El número
+  051 queda libre.
+- La evidencia de la auditoría de la r5 (los 49 casos y la sonda fallida del PR #66) **se conserva**
+  tal cual: la r6 no la borra ni la sustituye, y la recongelación no relaja ninguna guarda de
+  `verify-scope` — el cierre de rol y los artefactos de integración viajan en commits separados.

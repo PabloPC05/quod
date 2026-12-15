@@ -21,17 +21,40 @@ art. 11.5: se retiran `reversal_amount` y el booleano `reversal_of_non_deductibl
 parcial ni una con reversiones previas, y con las dos puertas abiertas la misma reversión podía contarse
 dos veces (ADR 038 §17.3).
 
+**Revisión r6 del 2026-12-15, coordinada con la revisión #66 del PR
+(`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §18).** La revisión acepta tres hallazgos del
+ordinal 2.º del art. 11.3.1.º y recongela solo ese `scope`: (1) la materialidad se decide entre
+PERÍODOS IMPOSITIVOS y no entre fechas, de modo que cada fecha entra con el cierre del período al que
+pertenece (`accrual_period_end_date` y `accounting_record_period_end_date`) y el conjunto afectado
+(`affected_period_ends`) pasa a ser un interno derivado de los dos cierres en lugar de una entrada del
+llamador; (2) con los dos cierres iguales no hay excepción del párrafo segundo ni prueba de cuotas que
+aportar (§18.3); (3) la evidencia de cuotas tiene que ser exactamente el conjunto afectado —sin
+duplicados, sin ausencias y sin ningún período ajeno— y la prueba se evalúa solo sobre los períodos
+afectados, para que la cuota de un ejercicio que no es de ninguno de los dos no pueda mover la
+deducción de período (§18.2). La letra de los arts. 10, 11.3.1.º y 11.4 y el contrato de cuotas no
+cambian.
+
+**Revisión r7 del 2026-12-15 (§18.1, segunda redacción de la pertenencia al período).** La r6 exigía que
+el cierre declarado de una fecha que no cae en el período que se calcula no fuese posterior a
+`previous_period_end_date`, y eso dejaba sin cierre posible toda fecha POSTERIOR al período calculado,
+que es justo el supuesto que el párrafo segundo nombra —gasto contabilizado en un período posterior—:
+el caso material de dos períodos salía `ImputationDatesIncoherent`. La comprobación pasa a ser de
+posición, con las tres ramas posibles, y no cambia ninguna declaración: la fecha dentro del período
+calculado lleva `period_end_date`; la fecha posterior lleva un cierre posterior a `period_end_date`; y
+en el resto el cierre no es posterior a `previous_period_end_date` ni anterior a la propia fecha,
+porque ningún período impositivo cierra entre el cierre anterior y el que se calcula.
+
 El componente financiero, la opción por el devengo, el deterioro del párrafo cuarto y el anticipo parcial
 siguen fuera: el contrato devuelve estado no determinista y `amounts` `Absent`, y su modelado queda en el
 ticket bloqueado `W4-IS-10`. La huella de esta revisión es
-`81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`. Una entrega calculada contra una huella anterior no sirve: hay que rehacerla sobre este texto.
+`e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`. Una entrega calculada contra una huella anterior no sirve: hay que rehacerla sobre este texto.
 
 No se lanza Coder ni Oracle de este contrato hasta la revisión personal del diff por ChatGPT
 (ADR 038 §16.6 y §17.6). W4-IS-11 no se lanza hasta que sus tres dudas (D-11 a D-13) tengan fuente fijada
 o firma de revisor jurídico.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin cambios**
-(huella `81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`) al implementar el bloque `catala`.
+(huella `e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration structure LisTaxAdjustment:
@@ -183,9 +206,11 @@ declaration structure LisLowerTaxationComparison:
   # Art. 11.3.1.º, párrafo segundo, in fine: la prueba se refiere al cálculo real de las dos
   # liquidaciones del período —cuota por los apartados anteriores y cuota siguiendo el registro
   # contable—, no a una fecha ni a un importe aislado (ADR 038 §8.c y §16.3). `evidence_period_end`
-  # es el cierre del período comparado: cada período afectado comparece una sola vez y ninguno
-  # puede faltar. Un período repetido no es una comparación más, y una lista a la que le falta el
-  # período del devengo o el del registro contable no acredita nada (ADR 038 §17.9).
+  # es el cierre del período comparado y la lista es exactamente el conjunto de los períodos
+  # afectados: cada uno comparece una sola vez, ninguno puede faltar y ninguno sobra. Un período
+  # repetido no es una comparación más, una lista a la que le falta el período del devengo o el del
+  # registro contable no acredita nada, y la cuota de un período que no es de ninguno de los dos no
+  # puede decidir el período del ítem (ADR 038 §17.9 y §18.2).
   data evidence_period_end content date
   data quota_under_preceding_apartados content money
   data quota_under_accounting_record content money
@@ -234,16 +259,33 @@ declaration structure LisAccountingImputationOutcome:
 
 declaration scope LisAccountingImputation:
   # Art. 11.3.1.º, párrafos primero y segundo: registro contable y período correcto de imputación
-  # (ADR 038 §8). La prueba de no tributación inferior se deriva de cuotas comparadas, no de fechas.
-  # `affected_period_ends` declara los períodos que la excepción alcanza —el del devengo y el del
-  # registro contable, al menos dos y sin repetir— y `no_lower_taxation_evidence` tiene que traer
-  # una comparación por cada uno, sin duplicados ni ausencias. Si la excepción es material —gasto
-  # contabilizado en un período posterior al del devengo o ingreso contabilizado en uno anterior— y
-  # la evidencia no cubre todos los períodos afectados, el estado es `ImputationEvidenceIncomplete`
-  # y `determination` es `Absent`: falta la prueba, y no se presume la regla general ni se publica
-  # una cifra (ADR 038 §17.9). `ProvenLowerTaxation` es la prueba negativa —se acreditó que seguir
-  # el registro contable tributa menos y la excepción no se aplica— y no se confunde con
-  # `ProofNotAvailable`, que es la ausencia de prueba (ADR 038 §8.c).
+  # (ADR 038 §8). Lo que el precepto compara es el PERÍODO IMPOSITIVO, no la fecha, y por eso cada
+  # fecha entra con el cierre del período al que pertenece: `accrual_period_end_date` y
+  # `accounting_record_period_end_date`, acreditados por el llamador (ADR 038 §18.1). El conjunto
+  # afectado no lo declara el llamador: se deriva de esos dos cierres —uno si son iguales, dos y sin
+  # repetir si no lo son— y el contrato publica internamente `affected_period_ends` con él. Una
+  # fecha tiene que pertenecer de verdad al período que declara, y del período que se calcula solo se
+  # conocen su cierre y el anterior: la comprobación es de posición, con las tres ramas posibles. Si
+  # la fecha cae en `(previous_period_end_date, period_end_date]`, su cierre es `period_end_date` y
+  # solo entonces. Si cae después de `period_end_date`, su cierre es posterior a `period_end_date` y
+  # solo entonces —es el período en el que el gasto se registra más tarde, el supuesto que el párrafo
+  # segundo nombra—. Y si no cae ni en el período que se calcula ni después de él, su cierre no es
+  # posterior a `previous_period_end_date` ni anterior a la propia fecha, porque un período
+  # impositivo no puede cerrar entre el cierre anterior y el que se calcula. No se presupone que el
+  # período impositivo coincida con el año natural: solo se comparan cierres y fechas entre sí
+  # (ADR 038 §18.1).
+  # Con los dos cierres iguales el ítem está en el mismo período impositivo: no hay excepción del
+  # párrafo segundo que acreditar, no se pide prueba de cuotas y decide la regla general del
+  # apartado 1 (ADR 038 §18.3). Con cierres distintos y la dirección asimétrica del precepto —gasto
+  # registrado en un período posterior al del devengo o ingreso registrado en uno anterior— la
+  # excepción es material y `no_lower_taxation_evidence` tiene que traer exactamente una comparación
+  # por cada período afectado: sin duplicados, sin ausencias y sin ningún período no afectado. Si
+  # falta o sobra algo, el estado es `ImputationEvidenceIncomplete` y `determination` es `Absent`:
+  # falta la prueba, no se presume la regla general, no se publica una cifra y la cuota de un
+  # ejercicio ajeno a los dos no puede mover la deducción de período (ADR 038 §17.9 y §18.2).
+  # `ProvenLowerTaxation` es la prueba negativa —se acreditó que seguir el registro contable tributa
+  # menos y la excepción no se aplica— y no se confunde con `ProofNotAvailable`, que es la ausencia
+  # de prueba (ADR 038 §8.c).
   # La reversión del art. 11.5 y 11.6 no entra en este contrato: la posee y la publica
   # LisNonDeductibleExpenseReversal (W4-IS-11), y aquí no se recibe su importe para que la misma
   # reversión no pueda contarse dos veces (ADR 039 §5 y ADR 038 §17.3).
@@ -253,19 +295,21 @@ declaration scope LisAccountingImputation:
   input reserve_account_backed_by_legal_or_regulatory_norm content boolean
   input freely_or_accelerated_depreciable_asset content boolean
   input accrual_date content date
+  input accrual_period_end_date content date
   input accounting_record_date content date
+  input accounting_record_period_end_date content date
   input period_end_date content date
   input previous_period_end_date content date
-  input affected_period_ends content list of date
   input no_lower_taxation_evidence content list of LisLowerTaxationComparison
   internal dates_are_coherent content boolean
   internal accounting_record_is_effective content boolean
   internal expense_recording_requirement_not_met content boolean
-  internal accounting_record_later_than_accrual content boolean
-  internal accounting_record_earlier_than_accrual content boolean
-  internal affected_periods_are_distinct content boolean
+  internal affected_period_ends content list of date
+  internal accounting_record_period_later_than_accrual_period content boolean
+  internal accounting_record_period_earlier_than_accrual_period content boolean
   internal evidence_periods_are_distinct content boolean
   internal evidence_covers_every_affected_period content boolean
+  internal evidence_has_no_unaffected_period content boolean
   internal exception_is_material content boolean
   internal no_lower_taxation_proof_is_complete content boolean
   internal no_lower_taxation_proof_from_evidence content LisLowerTaxationProof
@@ -383,22 +427,40 @@ art. 28 (ADR 038 §2).
     período impositivo posterior al del devengo y al ingreso contabilizado en uno anterior, y solo si de
     seguir el registro contable no resulta una tributación inferior. Aportar el registro contable el
     ingreso es imputarlo en ese período; adelantarlo no lo es. La comparación es de período impositivo
-    y no de fecha: dos fechas distintas dentro del período que se calcula —el intervalo
-    `(previous_period_end_date, period_end_date]`— no son un período distinto, y ahí manda la regla
-    general del apartado 1 sin exigir la prueba de cuotas de dos períodos.
+    y no de fecha, y por eso cada fecha entra con el cierre del período al que pertenece
+    (`accrual_period_end_date` y `accounting_record_period_end_date`, §18.1). Dos fechas distintas
+    dentro del período que se calcula —el intervalo `(previous_period_end_date, period_end_date]`— no
+    son un período distinto, y ahí manda la regla general del apartado 1 sin exigir la prueba de
+    cuotas de dos períodos.
 12. **La prueba de no tributación inferior se deriva de cuotas comparadas, no de fechas (§8.c).**
     `no_lower_taxation_evidence` trae, por período comparado, las dos cuotas completas. Con alguna
     cuota inferior siguiendo el registro contable el estado es `ProvenLowerTaxation` (la prueba
     negativa, que rechaza la excepción) y con todas iguales o superiores, `ProvenNoLowerTaxation`.
-13. **§17.9 prevalece sobre la lectura conservadora de §8.c.** Sin la comparación de cuotas de todos los
-    períodos afectados no se sabe si la excepción opera, y la regla general no se presume: por eso el
-    contrato publica `ImputationEvidenceIncomplete` y `determination` es `Absent`. El estado
+13. **§17.9 y §18.2 prevalecen sobre la lectura conservadora de §8.c.** Sin la comparación de cuotas de
+    todos los períodos afectados no se sabe si la excepción opera, y la regla general no se presume: por
+    eso el contrato publica `ImputationEvidenceIncomplete` y `determination` es `Absent`. El estado
     `ImputationEvidenceIncomplete` solo aparece cuando la excepción es material —gasto contabilizado en
     un período posterior al del devengo o ingreso contabilizado en uno anterior, con registro
-    efectivo— y la evidencia no cubre todos los períodos declarados en `affected_period_ends`, con al
-    menos dos períodos, sin repetir ninguno y con una comparación por período. Un período ausente no se
-    suple con otro y un período repetido no es una comparación más.
-14. **La reversión del art. 11.5 no entra en este contrato (§17.3 y ADR 039 §5).** El scope imputa y
+    efectivo— y la evidencia no es exactamente el conjunto afectado: falta alguna de las dos
+    comparaciones, repite un período o trae un período que no es de ninguno de los dos (§18.2). Un
+    período ausente no se suple con otro, un período repetido no es una comparación más y la cuota de un
+    ejercicio ajeno no puede mover la deducción de período: la prueba se calcula solo sobre las
+    comparaciones de los períodos afectados. Con los dos cierres iguales la excepción no es material y
+    no se pide prueba alguna (§18.3).
+14. **El cierre declarado tiene que ser el del período de su fecha, en las tres ramas (§18.1, r7).** Del
+    período que se calcula solo se conocen su cierre y el anterior, y por eso la pertenencia se comprueba
+    por posición: la fecha que cae en `(previous_period_end_date, period_end_date]` lleva
+    `period_end_date` y solo entonces; la fecha posterior al período calculado lleva un cierre posterior
+    a `period_end_date` y solo entonces —es el período en el que el gasto se registra más tarde, el
+    supuesto que el párrafo segundo nombra—; y en el resto el cierre no es posterior a
+    `previous_period_end_date` ni anterior a la propia fecha. Un cierre anterior a su propia fecha, uno
+    que se cuele entre el cierre anterior y el que se calcula —donde no cierra ningún período— o uno que
+    no guarde correspondencia con la posición de la fecha los rechaza el contrato con
+    `ImputationDatesIncoherent` y `determination` `Absent`, en vez de derivar de ellos un conjunto
+    afectado inventado. El ítem devengado en el período que se calcula y contabilizado en uno posterior
+    publica aquí `ImputedInAnotherPeriod` con deducción `$0.00` —la excepción lo lleva al período del
+    registro— y el importe aparece en el período del registro contable.
+15. **La reversión del art. 11.5 no entra en este contrato (§17.3 y ADR 039 §5).** El scope imputa y
     califica; la reversión de gastos no deducibles la posee y la publica `W4-IS-11`, bloqueado. Aquí no
     se recibe su importe ni un booleano que la describa, para que la misma reversión no pueda contarse
     dos veces.
@@ -406,7 +468,7 @@ art. 28 (ADR 038 §2).
 ## 3. Los tres `scope` del ticket
 
 La `catala-metadata` de arriba es la congelada por el Planner (huella
-`81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`): el código de abajo la
+`e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`): el código de abajo la
 implementa sin renombrar campos, sin añadir salidas y sin tocar el bloque.
 
 ```catala
@@ -631,11 +693,56 @@ scope LisDeferredPriceOperation:
     }
 
 scope LisAccountingImputation:
-  # ADR 038 §10.8 y §17.9: los dos cierres que el scope maneja son períodos consecutivos. Si se
-  # solapan, la fecha del registro contable no determina un período y no hay calificación que
-  # publicar.
+  # ADR 038 §18.1: el conjunto afectado no lo declara el llamador. Se deriva de los dos cierres que
+  # acompañan a las fechas —los elementos no se repiten: si los cierres son iguales hay un solo
+  # período afectado y, si no, dos—, de modo que no puede declararse un período de más ni de menos.
+  definition affected_period_ends equals
+    if accrual_period_end_date = accounting_record_period_end_date then
+      [accrual_period_end_date]
+    else [accrual_period_end_date; accounting_record_period_end_date]
+
+  # ADR 038 §10.8, §17.9 y §18.1 (revisión r7): los dos cierres que el scope maneja son períodos
+  # consecutivos. Si se solapan, la fecha del registro contable no determina un período y no hay
+  # calificación que publicar. Además, cada fecha tiene que pertenecer de verdad al período que declara,
+  # y del período que se calcula solo se conocen su cierre y el anterior: la comprobación es de posición
+  # y tiene las tres ramas posibles. Si la fecha cae en `(previous_period_end_date, period_end_date]`,
+  # su cierre es `period_end_date` y solo entonces. Si cae después de `period_end_date`, su cierre es
+  # posterior a `period_end_date` y solo entonces: es el período en el que el gasto se registra más
+  # tarde, el supuesto que el párrafo segundo nombra, y sin esta rama se quedaba sin cierre posible. Y
+  # si no cae ni en el período que se calcula ni después de él, su cierre no es posterior a
+  # `previous_period_end_date` ni anterior a la propia fecha, porque un período impositivo no puede
+  # cerrar entre el cierre anterior y el que se calcula. Se rechazan así el cierre anterior a su propia
+  # fecha, el cierre que se cuela en el hueco, el cierre posterior a `period_end_date` de una fecha que
+  # no lo es, y el cierre que no es posterior a `period_end_date` cuando la fecha sí lo es. No se
+  # presupone que el período impositivo sea el año natural: solo se comparan cierres y fechas entre sí.
   definition dates_are_coherent equals
     previous_period_end_date < period_end_date
+    # La fecha no puede ser posterior al cierre del período que declara.
+    and accrual_date <= accrual_period_end_date
+    and accounting_record_date <= accounting_record_period_end_date
+    # Rama primera: cierre del período que se calcula si y solo si la fecha cae en él.
+    and (if accrual_period_end_date = period_end_date then
+           (previous_period_end_date < accrual_date
+            and accrual_date <= period_end_date)
+         else not (previous_period_end_date < accrual_date
+                   and accrual_date <= period_end_date))
+    and (if accounting_record_period_end_date = period_end_date then
+           (previous_period_end_date < accounting_record_date
+            and accounting_record_date <= period_end_date)
+         else not (previous_period_end_date < accounting_record_date
+                   and accounting_record_date <= period_end_date))
+    # Rama segunda: cierre posterior al período que se calcula si y solo si la fecha es posterior a él.
+    and (if accrual_period_end_date > period_end_date then
+           accrual_date > period_end_date
+         else not (accrual_date > period_end_date))
+    and (if accounting_record_period_end_date > period_end_date then
+           accounting_record_date > period_end_date
+         else not (accounting_record_date > period_end_date))
+    # Rama tercera: ningún período impositivo cierra entre el cierre anterior y el que se calcula.
+    and not (previous_period_end_date < accrual_period_end_date
+             and accrual_period_end_date < period_end_date)
+    and not (previous_period_end_date < accounting_record_period_end_date
+             and accounting_record_period_end_date < period_end_date)
 
   # Art. 11.3.1.º, párrafo primero, y §8.a: el requisito de registro contable lo impone el precepto a
   # los gastos, y lo cumplen la cuenta de pérdidas y ganancias y la cuenta de reservas dotada al
@@ -653,47 +760,22 @@ scope LisAccountingImputation:
     and not freely_or_accelerated_depreciable_asset
     and not accounting_record_is_effective
 
-  # §8.b: las dos direcciones del párrafo segundo, que son asimétricas, y con la magnitud que el
-  # precepto compara: el PERÍODO IMPOSITIVO, no la fecha. El párrafo segundo del art. 11.3.1.º
-  # (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:410`) dice «tratándose de gastos imputados
-  # contablemente en dichas cuentas en un período impositivo posterior a aquel en el que proceda su
-  # imputación temporal o de ingresos imputados en las mismas en un período impositivo anterior»,
-  # y ADR 038 §17.9.3 lo recoge igual: «gasto contabilizado en un período posterior al del devengo o
-  # ingreso contabilizado en uno anterior, con registro contable efectivo». Dos fechas distintas
-  # dentro del MISMO período impositivo no son un período distinto: cuando el devengo y el registro
-  # contable caen los dos en el período que se está calculando —el intervalo
-  # (previous_period_end_date, period_end_date], con el cierre actual incluido—, no hay excepción del
-  # párrafo segundo que aplicar y el ítem se imputa a ese período por la regla general del apartado 1.
-  # Sin esta guarda el par asimétrico se disparaba con dos fechas del mismo ejercicio (un gasto
-  # devengado en marzo y contabilizado en noviembre) y exigía una prueba de cuotas de dos períodos
-  # que el llamador no puede aportar, porque el mismo período no se puede declarar dos veces
-  # (§17.9.2) y declarando uno solo la cobertura tampoco se completa.
-  # Lo que la guarda NO puede decidir, y por eso conserva la comparación de fechas como lectura por
-  # defecto: si las dos fechas caen fuera de los dos cierres que el scope recibe, el módulo no sabe
-  # dónde empieza ni dónde acaba el período de cada una —solo conoce los dos cierres del período que
-  # calcula— y no puede afirmar que sean el mismo período. Ahí la fecha es el único dato disponible.
-  definition accounting_record_later_than_accrual equals
-    accounting_record_date > accrual_date
-    and not (imputation_period_is_accounting_record_period
-             and previous_period_end_date < accrual_date
-             and accrual_date <= period_end_date)
+  # §8.b, §18.3 y ADR 038 §18.1: las dos direcciones del párrafo segundo, que son asimétricas. El
+  # párrafo segundo del art. 11.3.1.º (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:410`) dice
+  # «gastos imputados contablemente en dichas cuentas en un período impositivo posterior a aquel en el
+  # que proceda su imputación temporal o de ingresos imputados en las mismas en un período impositivo
+  # anterior», y ADR 038 §17.9.3 lo recoge igual. La magnitud que compara el precepto es el PERÍODO
+  # IMPOSITIVO y no la fecha, así que la comparación se hace entre los dos cierres declarados: con los
+  # dos cierres iguales el ítem está en el mismo período, no hay excepción del párrafo segundo que
+  # acreditar, no se pide prueba de cuotas y decide la regla general del apartado 1 (§18.3).
+  definition accounting_record_period_later_than_accrual_period equals
+    accounting_record_period_end_date > accrual_period_end_date
 
-  definition accounting_record_earlier_than_accrual equals
-    accounting_record_date < accrual_date
-    and not (imputation_period_is_accounting_record_period
-             and previous_period_end_date < accrual_date
-             and accrual_date <= period_end_date)
+  definition accounting_record_period_earlier_than_accrual_period equals
+    accounting_record_period_end_date < accrual_period_end_date
 
-  # ADR 038 §17.9: los períodos afectados comparecen una sola vez. Un período repetido no es una
-  # comparación más.
-  definition affected_periods_are_distinct equals
-    for all index among (List.sequence of 1, ((number of affected_period_ends) + 1)) we have
-      match (List.nth_element of affected_period_ends, index) with pattern
-      -- Absent: false
-      -- Present content affected_period_end:
-           number of (list of other among affected_period_ends such that
-             other = affected_period_end) = 1
-
+  # ADR 038 §17.9 y §18.2: los períodos de la evidencia comparecen una sola vez. Un período repetido no
+  # es una comparación más.
   definition evidence_periods_are_distinct equals
     for all index among
         (List.sequence of 1, ((number of no_lower_taxation_evidence) + 1)) we have
@@ -703,42 +785,56 @@ scope LisAccountingImputation:
            number of (list of other among no_lower_taxation_evidence such that
              other.evidence_period_end = comparison.evidence_period_end) = 1
 
-  # ADR 038 §17.9: una comparación por cada período afectado, sin ausencias. El período del devengo y
-  # el del registro contable no se suplen con otro.
+  # ADR 038 §17.9 y §18.2: una comparación por cada período afectado, sin ausencias. El período del
+  # devengo y el del registro contable no se suplen con otro.
   definition evidence_covers_every_affected_period equals
-    for all period_end among affected_period_ends we have
+    for all affected_period_end among affected_period_ends we have
       number of (list of comparison among no_lower_taxation_evidence such that
-        comparison.evidence_period_end = period_end) = 1
+        comparison.evidence_period_end = affected_period_end) = 1
 
-  # ADR 038 §17.9: la excepción es material solo en el par asimétrico del párrafo segundo —gasto
-  # contabilizado en un período posterior al del devengo o ingreso contabilizado en uno anterior— y
-  # con registro contable efectivo. Fuera de ese par no hay excepción que acreditar y la falta de
-  # evidencia no impide determinar el período. La comparación es de período impositivo y no de fecha
-  # suelta, que es lo que el precepto escribe y lo que ya decía el comentario congelado de
-  # `affected_period_ends`; la guarda del mismo período vive en las dos direcciones de arriba.
+  # ADR 038 §18.2: ninguna comparación puede ser de un período que no esté entre los afectados. La
+  # cuota de un ejercicio ajeno a los dos no es una prueba de más: es evidencia que no se puede usar
+  # para decidir el período del ítem (A-3 de la revisión #66).
+  definition evidence_has_no_unaffected_period equals
+    for all index among
+        (List.sequence of 1, ((number of no_lower_taxation_evidence) + 1)) we have
+      match (List.nth_element of no_lower_taxation_evidence, index) with pattern
+      -- Absent: false
+      -- Present content comparison:
+           number of (list of affected_period_end among affected_period_ends such that
+             affected_period_end = comparison.evidence_period_end) = 1
+
+  # ADR 038 §17.9, §18.2 y §18.3: la excepción es material solo en el par asimétrico del párrafo
+  # segundo —gasto contabilizado en un período posterior al del devengo o ingreso contabilizado en uno
+  # anterior— y con registro contable efectivo. Fuera de ese par no hay excepción que acreditar y la
+  # falta de evidencia no impide determinar el período. Con los dos cierres iguales la excepción no es
+  # material: no se pide prueba y decide la regla general del apartado 1 (A-1 y A-2 de la revisión #66).
   definition exception_is_material equals
     accounting_record_is_effective
-    and ((item_is_expense and accounting_record_later_than_accrual)
-         or ((not item_is_expense) and accounting_record_earlier_than_accrual))
+    and ((item_is_expense and accounting_record_period_later_than_accrual_period)
+         or ((not item_is_expense) and accounting_record_period_earlier_than_accrual_period))
 
-  # ADR 038 §17.9: la prueba está completa con al menos dos períodos afectados, la evidencia sin
-  # duplicados y una comparación por período afectado.
+  # ADR 038 §18.2: la prueba está completa cuando la evidencia es exactamente el conjunto afectado: sin
+  # duplicados, sin ausencias y sin períodos ajenos. No se exige un número mínimo de comparaciones
+  # porque el conjunto afectado ya tiene uno o dos elementos, y con uno solo la excepción no es material
+  # (§18.3).
   definition no_lower_taxation_proof_is_complete equals
-    affected_periods_are_distinct
-    and evidence_periods_are_distinct
+    evidence_periods_are_distinct
     and evidence_covers_every_affected_period
-    and (number of affected_period_ends) >= 2
-    and (number of no_lower_taxation_evidence) >= 2
+    and evidence_has_no_unaffected_period
 
-  # Art. 11.3.1.º, párrafo segundo, in fine, y §8.c: el estado se deriva de las cuotas comparadas, no
-  # de las fechas. Alguna cuota inferior siguiendo el registro contable es la prueba negativa, que
-  # rechaza la excepción; sin evidencia completa el estado propio es `ProofNotAvailable`, que no
-  # acredita nada y no se confunde con ella.
+  # Art. 11.3.1.º, párrafo segundo, in fine, y §8.c con §18.2: el estado se deriva de las cuotas
+  # comparadas, no de las fechas, y solo se miran las comparaciones de los períodos afectados. Alguna
+  # cuota inferior siguiendo el registro contable es la prueba negativa, que rechaza la excepción; sin
+  # evidencia exacta el estado propio es `ProofNotAvailable`, que no acredita nada y no se confunde con
+  # ella.
   definition no_lower_taxation_proof_from_evidence equals
     if not no_lower_taxation_proof_is_complete then ProofNotAvailable
     else if (exists comparison among no_lower_taxation_evidence such that
-               comparison.quota_under_accounting_record
-                 < comparison.quota_under_preceding_apartados)
+               (comparison.evidence_period_end = accrual_period_end_date
+                or comparison.evidence_period_end = accounting_record_period_end_date)
+               and comparison.quota_under_accounting_record
+                     < comparison.quota_under_preceding_apartados)
     then ProvenLowerTaxation
     else ProvenNoLowerTaxation
 
@@ -777,11 +873,11 @@ scope LisAccountingImputation:
       AccountingRecordExceptionRejectedLowerTaxation
     else AccountingRecordExceptionRejectedProofNotAvailable
 
-  # Art. 11.3.1.º y ADR 038 §10.8, §16.2 y §17.9: el estado y el bloque van juntos. Con las fechas
-  # incoherentes, o con la excepción material y la evidencia incompleta, `determination` es `Absent`:
-  # no hay importe, ni calificación, ni un cero que consumir. Los importes del período son el del ítem
-  # cuando se integra en este período —por devengo o por registro contable— y cero cuando se integra
-  # en otro, sin presumir la regla general ni inventar una cifra.
+  # Art. 11.3.1.º y ADR 038 §10.8, §16.2, §17.9 y §18: el estado y el bloque van juntos. Con las fechas
+  # incoherentes, o con la excepción material y la evidencia que no es exactamente el conjunto
+  # afectado, `determination` es `Absent`: no hay importe, ni calificación, ni un cero que consumir. Los
+  # importes del período son el del ítem cuando se integra en este período —por devengo o por registro
+  # contable— y cero cuando se integra en otro, sin presumir la regla general ni inventar una cifra.
   definition outcome equals
     LisAccountingImputationOutcome {
       # La incoherencia de fechas se declara antes que la falta de evidencia: sin período no hay nada
