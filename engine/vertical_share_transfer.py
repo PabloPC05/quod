@@ -1,47 +1,50 @@
-"""Venta de participaciones no cotizadas por persona física: cobro al contado frente a aplazado.
+"""Venta de participaciones no cotizadas por persona física: contado frente a aplazado.
 
 Dos escenarios de la **misma** operación y la **misma** relación entre partes: idéntico paquete
 (participaciones, valor nominal, coste y fecha de adquisición, fecha de transmisión), idéntico
-precio total y mismo comprador acreditado. Solo cambia el calendario de cobro. El módulo ejecuta la
-cadena de Catala ya auditada para cada escenario y publica el resultado **por actor y por año**.
+precio total y mismo comprador acreditado. Solo cambia el calendario **de vencimientos**. El módulo
+ejecuta la cadena de Catala ya auditada para cada escenario y publica el resultado **por actor y por
+año**.
 
 Qué ejecuta de verdad (y qué no decide aquí):
 
 - La ganancia patrimonial y el mínimo del art. 37.1.b) LIRPF: `Capital_gains_rules.CapitalGainOrLoss`.
 - La condición del art. 14.2.d) LIRPF (precio en pagos sucesivos con más de un año entre la entrega
   y el vencimiento del último plazo): `Exemptions_and_accrual.TemporalImputation`, invocada a través
-  de `vertical_irpf.installment_condition`, que es el cableado que ya existe.
+  de `vertical_irpf.installment_condition`.
+- El **reparto del art. 14.2.d) por exigibilidad**: `Deferred_price_allocation`
+  (`DeferredPriceIncomeAllocation`, contrato congelado en el ADR 060). Publica la renta imputable a
+  cada ejercicio con redondeo acumulado, el acumulado y lo pendiente. Aquí no hay ninguna regla
+  fiscal en Python: el módulo solo pasa hechos y lee la salida del *scope*.
 - La cadena completa del IRPF estatal y gallego del ejercicio: `vertical_irpf.assess`, con la misma
   persona, la misma residencia y una renta del ahorro declarada que sirve de **baseline real sin
-  operación**. La cuota marginal es la diferencia entre la cuota con la venta y esa baseline; no se
-  estima con un tipo.
+  operación**. La cuota marginal es la diferencia de dos ejecuciones, no un tipo.
 - Si el comprador es sociedad y además es la entidad emisora: `Lsc_own_shares`, con los hechos del
-  art. 140 que declara el comprador.
+  art. 140 declarados. Una autocartera **nula o indeterminada bloquea la admisibilidad** (no es un
+  hallazgo menor): sin los hechos del art. 140 no hay operación que ordenar.
 
-Tres límites que el módulo **publica como huecos** en vez de rellenarlos:
+Límites que el módulo **publica como huecos** en vez de rellenarlos:
 
-1. **El reparto por años del art. 14.2.d) no existe como *scope*.** `TemporalImputation` publica la
-   condición (`installment_price_deferral_exceeds_one_year`), la fecha de imputación y el ejercicio
-   que se deduce de ella, pero **no el importe imputable a cada período**. Por eso, cuando el
-   contribuyente ejerce la opción del art. 14.2.d), la ganancia y la cuota de **cada** año salen
-   `unavailable` con el motivo y el contrato que falta (`ART-14-2-D`). Aquí no se prorratea: repartir
-   en Python sería reimplementar la regla y fabricar la cifra de cada año. El `imputed_tax_year` de
-   `TemporalImputation` (el año de la alteración) **no** es el reparto y usarlo como cifra imputaría
-   todo el precio al ejercicio de la venta, que es justo lo contrario de lo que la opción pide.
-2. **La normativa de 2027 y posteriores no está fijada.** `sources/` y el paquete `lirpf_2026` solo
-   tienen la redacción de 2026: ningún año distinto de ese se calcula, y la escala de 2026 no se
-   reutiliza como si estuviera certificada para 2027. El calendario de esos años se publica como
-   hecho declarado (importe y fecha) y la cuota, `unavailable`.
-3. **El comprador sociedad no tiene cuota ni coste fiscal del activo.** `Lis_taxable_base` está
+1. **La normativa de 2027 y posteriores no está fijada.** `sources/` y el paquete `lirpf_2026` solo
+   tienen la redacción de 2026: ningún año distinto de ese se publica como liquidación. La cuota de
+   2027 sale `unavailable` con `NORMATIVA-2027` y, aparte, se ofrece un **escenario de proyección**
+   expresamente etiquetado (legislación de 2026 congelada) que no es una liquidación futura válida.
+2. **El comprador sociedad no tiene cuota ni coste fiscal del activo.** `Lis_taxable_base` está
    `pendiente` (hueco G-01): el precio de adquisición de un activo no es un gasto deducible y el
-   módulo no lo clasifica como tal ni valora el activo. Se publica la salida de caja (hecho), y el
-   coste fiscal y el gasto, `unavailable`. Tampoco se asume la viabilidad de una autocartera: si el
-   comprador es la entidad emisora y no constan los hechos del art. 140 LSC, el término se bloquea.
+   módulo no lo clasifica como tal ni valora el activo.
+3. **La caja no mueve la renta.** Los vencimientos (`instalments`) son la exigibilidad y reparten; los
+   cobros (`cash_collections`) son un hecho distinto y solo se publican, con su diferencia frente a
+   lo exigible (impago si positiva, anticipo si negativa). Si la caja no consta acreditada, no se
+   publica un cero.
+4. **Ningún hecho ausente se lee como cero.** Si la condición del art. 14.2.d o la renta no están
+   determinadas, la ganancia y la cuota de cada año salen `unavailable` con su motivo, sin fallback a
+   la regla del art. 14.1.c) ni al reparto.
 
 Identidades que el módulo contrasta (no son reglas nuevas, son comprobaciones del cableado): el
 precio total y el coste de los dos escenarios coinciden; la cuota total es la suma de la estatal y la
-autonómica; la marginal es la diferencia exacta con la baseline; y, cuando la opción del art. 14.2.d
-no se ejerce, la cuota del año de la alteración coincide con la del escenario al contado.
+autonómica; la marginal es la diferencia exacta con la baseline; la renta imputada a los años del
+calendario suma la renta total del *scope*; y, cuando la opción del art. 14.2.d no se ejerce, la cuota
+del año de la alteración coincide con la del escenario al contado.
 
 Los hechos de `synthetic_pair()` son sintéticos y genéricos (AGENTS.md y
 `docs/CASE_JOINT_TAX_OPTIMIZATION.md` §1). Este módulo no emite recomendación, no declara ante la
@@ -50,7 +53,7 @@ AEAT y no convierte `auditado` en `validado_aeat`.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 import vertical_catala as vc
@@ -63,12 +66,14 @@ EUR = 100
 # Únicos ejercicios con redacción fijada en `sources/` y en el paquete `lirpf_2026`.
 MODELLED_EXERCISES = (2026,)
 
-# El reparto por cobros del art. 14.2.d) LIRPF no existe como *scope*: es el hueco G-04 de
-# `engine/vertical_gaps.py` (`TemporalImputation` publica la condición y la fecha, no el importe de
-# cada período). Su ausencia es la que deja sin cifra cada año del escenario aplazado. El contrato
-# mínimo del *scope* y sus casos ciegos van en la PR separada; aquí solo se nombra el hueco.
-ALLOCATION_GAP = "G-04"
+# Contrato del reparto del art. 14.2.d): `Deferred_price_allocation`, congelado en el ADR 060. El
+# motor no prorratea nada; ejecuta el *scope* una vez por ejercicio y lee su estado.
 ALLOCATION_CONTRACT = "ART-14-2-D"
+ALLOCATION_SCOPE = "Deferred_price_allocation"
+
+# Etiqueta del escenario de proyección: aplica la redacción de 2026 a un ejercicio que no está
+# modelado y no es una liquidación futura válida.
+PROJECTION_LABEL = "proyeccion_legislacion_2026_congelada"
 
 
 class Inadmissible(ValueError):
@@ -146,7 +151,13 @@ class Package:
 
 @dataclass(frozen=True)
 class Settlement:
-    """Calendario de cobro. Es lo único que cambia entre los dos escenarios.
+    """Calendario de **vencimientos** del precio y, aparte, el de caja.
+
+    `instalments` son las fechas exigibles con su importe: es lo único que reparte la renta
+    (art. 14.2.d: «a medida que se hagan exigibles los cobros correspondientes»).
+    `cash_collections` es la caja efectiva, que se publica pero nunca mueve la renta: ni el impago ni
+    el anticipo desplazan la imputación. `cash_calendar_accredited` distingue «no hay cobros» de «no
+    consta», y sin acreditación no se publica un cero.
 
     `deferred_price_election` es la opción del art. 14.2.d) LIRPF: `True` la ejerce, `False` la
     descarta (manda la regla del art. 14.1.c) y `None` es «no consta si se ejerció», que no se lee
@@ -157,26 +168,44 @@ class Settlement:
     delivery_date: date | None
     instalments: tuple[tuple[date, int], ...]
     deferred_price_election: bool | None = None
+    cash_collections: tuple[tuple[date, int], ...] = ()
+    cash_calendar_accredited: bool = False
 
     @property
     def total_cents(self) -> int:
+        """Precio pactado: la suma de los vencimientos, no la de los cobros."""
         return sum(amount for _, amount in self.instalments)
 
     @property
     def last_due_date(self) -> date | None:
         return None if not self.instalments else max(day for day, _ in self.instalments)
 
-    def collected_in(self, year: int) -> int:
+    def due_in(self, year: int) -> int:
+        """Importe **exigible** en el ejercicio (vencimientos dentro del año)."""
         return sum(amount for day, amount in self.instalments if day.year == year)
+
+    def collected_in(self, year: int) -> int:
+        """Caja cobrada en el ejercicio; cero no significa «no consta» (ver la acreditación)."""
+        return sum(amount for day, amount in self.cash_collections if day.year == year)
+
+    @property
+    def due_years(self) -> tuple[int, ...]:
+        return tuple(sorted({day.year for day, _ in self.instalments}))
 
     @property
     def years(self) -> tuple[int, ...]:
-        return tuple(sorted({day.year for day, _ in self.instalments}))
+        """Años con hecho del calendario: vencimiento o cobro."""
+        return tuple(
+            sorted(
+                {day.year for day, _ in self.instalments}
+                | {day.year for day, _ in self.cash_collections}
+            )
+        )
 
 
 @dataclass(frozen=True)
 class TransferCase:
-    """Un escenario completo: hechos de la operación y su calendario de cobro."""
+    """Un escenario completo: hechos de la operación y su calendario de vencimientos."""
 
     exercise: int
     accrual_date: date
@@ -195,6 +224,11 @@ class TransferCase:
     declares_work_income: bool = False
     gift_declared: bool = False
     paid_work_under_sale_label: bool = False
+    # Supuestos especiales del art. 14 que el *scope* del reparto excluye de forma expresa (ADR 060
+    # §9). Se declaran como hechos: activarlos cambia el estado a «no modelado», no a una cifra.
+    bills_of_exchange_transmitted_before_maturity: bool = False
+    consideration_is_life_or_temporary_annuity: bool = False
+    loses_residence_before_full_imputation: bool = False
 
 
 # --------------------------------------------------------------------------- #
@@ -286,9 +320,12 @@ class ImputationRegime:
 
     `applies_spread` es `True` solo si la condición del art. 14.2.d se cumple **y** el contribuyente
     ejerció la opción; `False` si la descartó o si la operación no es a plazo; `None` si no consta.
+
+    `deferral_exceeds_one_year` e `imputed_tax_year` son `None` cuando `TemporalImputation` no
+    publica la condición: un hecho ausente no se lee como `False` ni como el ejercicio del caso.
     """
 
-    deferral_exceeds_one_year: bool
+    deferral_exceeds_one_year: bool | None
     election: bool | None
     applies_spread: bool | None
     imputed_tax_year: int | None
@@ -312,8 +349,19 @@ class Judgement:
 # --------------------------------------------------------------------------- #
 
 
-def _facts_case(case: TransferCase, *, with_transmission: bool) -> Case:
-    """Vista de los hechos en el `Case` que la cadena vertical ya consume."""
+def _facts_case(
+    case: TransferCase,
+    *,
+    with_transmission: bool,
+    imputed_gain_cents: int | None = None,
+) -> Case:
+    """Vista de los hechos en el `Case` que la cadena vertical ya consume.
+
+    `imputed_gain_cents` es la renta que el *scope* del reparto ha situado en el ejercicio: entra
+    como renta del ahorro ya imputada y **no** se suma a la ganancia de la transmisión, que es de
+    otro ejercicio (art. 14.1.c). La baseline se construye con `with_transmission=False` y sin
+    renta imputada: son los mismos hechos sin la operación.
+    """
     package = case.package
     transmission = (
         ShareTransmission(
@@ -335,7 +383,22 @@ def _facts_case(case: TransferCase, *, with_transmission: bool) -> Case:
     )
     plan = case.settlement
     collections = (
-        CollectionPlan(delivery_date=plan.delivery_date, instalments=plan.instalments)
+        CollectionPlan(
+            delivery_date=plan.delivery_date,
+            instalments=plan.instalments,
+            collections=plan.cash_collections,
+            cash_calendar_accredited=plan.cash_calendar_accredited,
+            bills_of_exchange_transmitted_before_maturity=(
+                case.bills_of_exchange_transmitted_before_maturity
+            ),
+            consideration_is_life_or_temporary_annuity=(
+                case.consideration_is_life_or_temporary_annuity
+            ),
+            loses_residence_before_full_imputation=(
+                case.loses_residence_before_full_imputation
+            ),
+            deferred_price_election=plan.deferred_price_election,
+        )
         if plan.delivery_date is not None and plan.instalments
         else None
     )
@@ -361,6 +424,7 @@ def _facts_case(case: TransferCase, *, with_transmission: bool) -> Case:
         gift=None,
         movable_capital_income_cents=case.movable_capital_income_cents,
         deferred_price_election=case.settlement.deferred_price_election,
+        imputed_savings_capital_gain_cents=imputed_gain_cents,
         pending_general_capital_losses_cents=case.pending_general_capital_losses_cents,
         pending_movable_capital_losses_cents=case.pending_movable_capital_losses_cents,
         pending_savings_capital_losses_cents=case.pending_savings_capital_losses_cents,
@@ -396,13 +460,81 @@ def _own_shares_evidence(detail: str) -> states.Evidence:
     )
 
 
+def _own_shares_permitted(case: TransferCase) -> tuple[bool, object]:
+    """Ejecuta el art. 140 LSC con los hechos declarados: `(permitida, salida del *scope*)`.
+
+    No juzga viabilidad económica ni rellena los datos del art. 146.1.b): quien llama ya ha
+    rechazado el caso si faltan.
+    """
+    own = case.buyer.own_shares
+    if own is None:
+        raise Inadmissible(
+            "la autocartera no consta: sin los hechos del art. 140 LSC no hay adquisición que "
+            "admitir ni ordenar"
+        )
+    generated = vc.module("Lsc_own_shares", "lsc_2026")
+    result = vc.run(
+        "Lsc_own_shares",
+        "LscLimitedLiabilityOwnSharesAcquisition",
+        "lsc_2026",
+        acquisition_case=vc.enum(generated.LscOwnSharesAcquisitionCase, own.acquisition_case),
+        authorised_by_general_meeting=vc.boolean(own.authorised_by_general_meeting),
+        charged_to_profits_or_freely_disposable_reserves=vc.boolean(
+            own.charged_to_profits_or_freely_disposable_reserves
+        ),
+        separated_excluded_or_restricted_shareholding=vc.boolean(
+            own.separated_excluded_or_restricted_shareholding
+        ),
+    )
+    return bool(result.acquisition_permitted), result
+
+
+def check_own_shares_admissible(case: TransferCase) -> None:
+    """La autocartera **nula o indeterminada** bloquea la admisibilidad, no solo el hallazgo.
+
+    Si el comprador es la entidad emisora, la adquisición de participaciones propias tiene que estar
+    autorizada por la junta, con cargo a beneficios o reservas de libre disposición y sobre una
+    participación liberada, separada o de restringida transmisión (art. 140.1 LSC). Sin esos hechos
+    la operación no se admite —no se supone viable— y si el *scope* del art. 140.2 la declara nula
+    de pleno derecho, tampoco: una adquisición nula no es una transmisión onerosa que comparar.
+    """
+    buyer = case.buyer
+    if buyer.kind != "sociedad" or not buyer.is_issuer:
+        return
+    if buyer.legal_form != "SL":
+        raise Inadmissible(
+            "el comprador es la entidad emisora y su forma no es la sociedad limitada: los datos del "
+            "art. 146.1.b) LSC no constan, así que la autocartera es indeterminada y la operación no "
+            "se admite"
+        )
+    if buyer.own_shares is None:
+        raise Inadmissible(
+            "el comprador es la entidad emisora y no constan los hechos del art. 140 LSC "
+            "(autorización de la junta, cargo a beneficios o reservas de libre disposición y "
+            "condición de la participación): la autocartera es indeterminada y la operación no se "
+            "admite"
+        )
+    permitted, _ = _own_shares_permitted(case)
+    if not permitted:
+        raise Inadmissible(
+            "el art. 140.2 LSC declara nula de pleno derecho la adquisición de participaciones "
+            "propias con los hechos declarados: una adquisición nula no es la transmisión onerosa "
+            "que los dos calendarios comparan"
+        )
+
+
 # --------------------------------------------------------------------------- #
 # Admisibilidad: sin donación ni remuneración simuladas
 # --------------------------------------------------------------------------- #
 
 
 def check_admissible(case: TransferCase) -> None:
-    """Rechaza la operación si los hechos traen donación o trabajo pagado con etiqueta de venta."""
+    """Rechaza la operación si los hechos no permiten comparar dos calendarios de la misma venta.
+
+    No es cosmética: donación, trabajo pagado con etiqueta de venta, comprador no acreditado,
+    calendario imposible y autocartera **nula o indeterminada** sacan el caso del perímetro. Cuando un
+    hecho no consta, se rechaza; no se supone ni se convierte en un cero.
+    """
     if case.gift_declared:
         raise Inadmissible(
             "los hechos declaran donación: la transmisión onerosa de participaciones no se compara "
@@ -422,13 +554,49 @@ def check_admissible(case: TransferCase) -> None:
             "el comprador no consta acreditado: la comparación exige el mismo comprador acreditado "
             "en los dos escenarios, y la acreditación es un hecho con prueba, no una etiqueta"
         )
+    if case.settlement.delivery_date is None:
+        raise Inadmissible(
+            "falta la fecha de entrega o puesta a disposición: sin ella el art. 14.2.d no tiene "
+            "término con el que medir el plazo ni año de alteración que imputar"
+        )
     if not case.settlement.instalments:
-        raise Inadmissible("el calendario de cobro está vacío")
-    if case.settlement.total_cents != (case.package.price_cents or 0):
+        raise Inadmissible("el calendario de vencimientos está vacío: no hay plazo que repartir")
+    price = case.package.price_cents
+    if price is None:
+        raise Inadmissible("falta el precio pactado: es el divisor del reparto, no se estima")
+    if price <= 0:
+        raise Inadmissible(
+            f"el precio pactado no es positivo ({price}): sin precio no hay cuota exigible que "
+            "repartir y el reparto no se puede ejecutar"
+        )
+    if any(amount < 0 for _, amount in case.settlement.instalments):
+        raise Inadmissible(
+            "algún vencimiento lleva importe negativo: un precio en pagos sucesivos no admite "
+            "plazos negativos y el *scope* lo declara incoherente"
+        )
+    if case.settlement.total_cents != price:
         raise Inadmissible(
             "el calendario no suma el precio pactado: "
-            f"{case.settlement.total_cents} != {case.package.price_cents}"
+            f"{case.settlement.total_cents} != {price}"
         )
+    delivery = case.settlement.delivery_date
+    if any(day < delivery for day, _ in case.settlement.instalments):
+        raise Inadmissible(
+            "algún vencimiento es anterior a la entrega: la operación a plazos exige pagos "
+            "sucesivos posteriores a la puesta a disposición"
+        )
+    dues = [day for day, _ in case.settlement.instalments]
+    if dues != sorted(dues):
+        raise Inadmissible(
+            "los vencimientos no están en orden no decreciente: sin posiciones, una lista ordenada "
+            "y su permutación son indistinguibles y el corte del año no se puede comprobar"
+        )
+    if case.settlement.cash_calendar_accredited:
+        if any(amount < 0 for _, amount in case.settlement.cash_collections):
+            raise Inadmissible(
+                "el calendario de caja acreditado lleva un cobro negativo: la caja es un hecho "
+                "declarado y un importe negativo no lo es"
+            )
     for name, value in (
         ("package.acquisition_date", case.package.acquisition_date),
         ("package.transmission_date", case.package.transmission_date),
@@ -440,6 +608,7 @@ def check_admissible(case: TransferCase) -> None:
     ):
         if value is None:
             raise Inadmissible(f"falta el hecho {name}: sin él la ganancia o el mínimo no son calculables")
+    check_own_shares_admissible(case)
 
 
 # --------------------------------------------------------------------------- #
@@ -459,6 +628,9 @@ class Scenario:
     findings: tuple[Finding, ...] = ()
     notes: tuple[str, ...] = ()
     invariants: tuple[str, ...] = ()
+    # Escenario de proyección: aplica la redacción de 2026 a un ejercicio que no está modelado. No
+    # es una liquidación futura válida y se etiqueta como tal en cada fila y en el JSON.
+    is_projection: bool = False
 
     def row(self, actor: str, exercise: int, concept: str) -> Row | None:
         for item in self.rows:
@@ -472,6 +644,10 @@ class Scenario:
 
     @property
     def complete(self) -> bool:
+        # Una proyección nunca está «completa»: sus importes son determinados para la ley de 2026,
+        # no para el ejercicio proyectado, y no se puede consumir como liquidación.
+        if self.is_projection:
+            return False
         return all(item.state is states.State.DETERMINED for item in self.rows)
 
     @property
@@ -512,6 +688,7 @@ class Scenario:
             "notes": list(self.notes),
             "invariants": list(self.invariants),
             "complete": self.complete,
+            "is_projection": self.is_projection,
         }
 
 
@@ -519,14 +696,18 @@ def _regime(case: TransferCase) -> ImputationRegime:
     """Condición del art. 14.2.d por la cadena y opción del contribuyente por el hecho."""
     condition = irpf.installment_condition(_facts_case(case, with_transmission=True))
     if condition is None:
+        # Sin condición publicada no se supone ninguna rama: ni que la operación no sea a plazo
+        # (art. 14.1.c) ni que la renta se impute en el ejercicio del caso. El consumidor publica
+        # `unavailable`, no un cero.
         return ImputationRegime(
-            deferral_exceeds_one_year=False,
+            deferral_exceeds_one_year=None,
             election=case.settlement.deferred_price_election,
-            applies_spread=False,
+            applies_spread=None,
             imputed_tax_year=None,
             detail=(
-                "sin entrega y calendario no hay operación a plazo: manda la regla general del "
-                "art. 14.1.c) y la renta se imputa a la alteración patrimonial"
+                "sin entrega y calendario, TemporalImputation no publica la condición del "
+                "art. 14.2.d: no se supone que la operación no sea a plazo ni cuál es su año de "
+                "imputación"
             ),
         )
     deferral = condition.deferral_exceeds_one_year
@@ -543,7 +724,7 @@ def _regime(case: TransferCase) -> ImputationRegime:
     else:
         applies = bool(election)
         detail = condition.detail + (
-            "; el contribuyente ejerce la opción de imputar por cobros"
+            "; el contribuyente ejerce la opción de imputar por exigibilidad (art. 14.2.d)"
             if election
             else "; el contribuyente descarta la opción y manda el art. 14.1.c)"
         )
@@ -572,61 +753,123 @@ def _regime(case: TransferCase) -> ImputationRegime:
 
 
 def _seller_rows(case: TransferCase, regime: ImputationRegime) -> tuple[list[Row], list[str]]:
-    """Ganancia y cuota del vendedor, por año, con lo que la cadena ejecuta y lo que no existe."""
+    """Renta y cuota del vendedor, por año, con lo que la cadena ejecuta y lo que no existe.
+
+    La ganancia de la operación la publica `Capital_gains_rules`; su reparto por ejercicios, el
+    *scope* del art. 14.2.d (`Deferred_price_allocation`). La cuota de cada ejercicio es la de la
+    cadena completa con la renta imputada y la marginal es la diferencia exacta con la misma cadena
+    sin la operación. Aquí no se prorratea nada y ningún hecho ausente se convierte en cero.
+    """
     seller = case.seller.id
+    facts = _facts_case(case, with_transmission=True)
     rows: list[Row] = []
+
+    # Hechos del calendario: lo exigible (vencimientos) y, si consta acreditada, la caja. El impago
+    # y el anticipo se publican como diferencia con signo, sin tocar la renta.
     for year in case.settlement.years:
-        amount = case.settlement.collected_in(year)
+        due = case.settlement.due_in(year)
         rows.append(
             Row(
                 actor=seller,
                 exercise=year,
-                concept="precio_cobrado",
+                concept="precio_exigible",
                 state=states.State.DETERMINED,
-                amount_cents=amount,
+                amount_cents=due,
                 evidence=(
                     _fact(
                         f"calendario de {case.settlement.kind}",
-                        f"cobro declarado de {amount / 100:.2f} con vencimiento en {year}",
+                        f"vencimiento de {due / 100:.2f} en {year} (exigibilidad, no cobro)",
                     ),
                 ),
-                label="cobro del calendario (hecho declarado, no proyección normativa)",
+                label="precio exigible del ejercicio (vencimiento, no cobro)",
             )
         )
-
-    # Sin la opción del art. 14.2.d (o sin aplazamiento) no hay reparto: la renta entera se imputa
-    # al ejercicio de la alteración que publica la cadena. Con la opción ejercida, cada año depende
-    # de un reparto que ningún *scope* publica.
-    if regime.applies_spread is not False:
-        if regime.applies_spread is None:
-            base_reason = (
-                "art. 14.2.d) LIRPF: la operación es a plazo y no consta ejercida la opción de "
-                "imputar por cobros; no se publica ninguna de las dos ramas"
+        if case.settlement.cash_calendar_accredited:
+            collected = case.settlement.collected_in(year)
+            rows.append(
+                Row(
+                    actor=seller,
+                    exercise=year,
+                    concept="caja_cobrada",
+                    state=states.State.DETERMINED,
+                    amount_cents=collected,
+                    evidence=(
+                        _fact(
+                            "calendario de caja acreditado",
+                            f"cobro efectivo de {collected / 100:.2f} en {year}",
+                        ),
+                    ),
+                    label="caja cobrada del ejercicio (hecho declarado, no imputación)",
+                )
             )
-            contract_detail = "opción del contribuyente no declarada: sin ella no hay régimen que aplicar"
+            rows.append(
+                Row(
+                    actor=seller,
+                    exercise=year,
+                    concept="diferencia_exigible_cobrado",
+                    state=states.State.DETERMINED,
+                    amount_cents=due - collected,
+                    evidence=(
+                        _fact(
+                            "exigible menos caja",
+                            "positivo es impago y negativo es anticipo; ninguno desplaza la renta",
+                        ),
+                    ),
+                    label="diferencia entre lo exigible y lo cobrado (no es renta pendiente)",
+                )
+            )
         else:
-            base_reason = (
-                "art. 14.2.d) LIRPF ejercida: el reparto por cobros no tiene *scope* que publique "
-                "el importe de cada período; TemporalImputation solo entrega la condición y la "
-                "fecha de la alteración, y prorratear aquí fabricaría la cifra del año"
+            rows.append(
+                Row(
+                    actor=seller,
+                    exercise=year,
+                    concept="caja_cobrada",
+                    state=states.State.UNAVAILABLE,
+                    evidence=(
+                        _fact(
+                            "calendario de caja",
+                            "los hechos no acreditan los cobros efectivos de este calendario",
+                        ),
+                    ),
+                    reason=(
+                        "la caja no consta acreditada: se publica lo exigible y no se escribe un "
+                        "cero de cobros que nadie ha declarado"
+                    ),
+                    blocked_by=("CAJA-NO-ACREDITADA",),
+                    label="caja cobrada del ejercicio (no afirmada)",
+                )
             )
-            contract_detail = (
-                "la condición la decide TemporalImputation; el importe de cada período no lo "
-                "publica ningún *scope*"
+
+    # Renta total de la operación: la del *scope* del art. 37.1.b), sin prorratear.
+    alteration_basis = irpf.assess(facts)
+    total_income_run = alteration_basis.values.get("capital_gain_or_loss")
+    total_income = None if total_income_run is None else int(total_income_run.value or 0)
+    alteration_year = regime.imputed_tax_year
+    years = sorted(
+        set(case.settlement.years) | ({alteration_year} if alteration_year is not None else set())
+    )
+
+    imputed: dict[int, int] = {}
+    quota_concepts = (
+        ("irpf_estatal", "cuota líquida estatal (arts. 62-70 LIRPF)"),
+        ("irpf_autonomico", "cuota líquida autonómica de Galicia (arts. 73-77 LIRPF)"),
+        ("irpf_total", "cuota líquida total del ejercicio (art. 79 LIRPF)"),
+        ("irpf_marginal_total", "cuota marginal de la operación frente a la baseline real"),
+        ("neto_operacion", "exigible del ejercicio menos la cuota marginal de la operación"),
+    )
+    for year in years:
+        allocation = irpf.deferred_price_allocation(facts, year, total_income)
+        if allocation is None:
+            reason = (
+                "art. 14.2.d): no hay condición de TemporalImputation ni precio con los que "
+                "ejecutar el reparto; no se publica ni la regla general ni un reparto supuesto"
             )
-        for year in case.settlement.years:
-            blocked: tuple[str, ...] = (ALLOCATION_GAP, ALLOCATION_CONTRACT)
-            reason = base_reason
-            if not _modelled(year):
-                blocked = blocked + ("NORMATIVA-2027",)
-                reason = f"{base_reason}. {_unmodelled_reason(year)}"
             for concept, label in (
-                ("ganancia_patrimonial", "ganancia patrimonial imputable al ejercicio (art. 37.1.b)"),
-                ("irpf_estatal", "cuota líquida estatal (arts. 62-70 LIRPF)"),
-                ("irpf_autonomico", "cuota líquida autonómica de Galicia (arts. 73-77 LIRPF)"),
-                ("irpf_total", "cuota líquida total del ejercicio"),
-                ("neto_operacion", "cobros del ejercicio menos la cuota marginal de la operación"),
-            ):
+                (
+                    "ganancia_patrimonial",
+                    "ganancia patrimonial imputable al ejercicio (art. 37.1.b)",
+                ),
+            ) + quota_concepts:
                 rows.append(
                     Row(
                         actor=seller,
@@ -635,231 +878,299 @@ def _seller_rows(case: TransferCase, regime: ImputationRegime) -> tuple[list[Row
                         state=states.State.UNAVAILABLE,
                         evidence=(
                             _contract(
-                                "art. 14.2.d) LIRPF: reparto por cobros (contrato mínimo "
-                                f"{ALLOCATION_CONTRACT})",
-                                contract_detail,
+                                f"art. 14.2.d) LIRPF (contrato {ALLOCATION_CONTRACT})",
+                                "sin condición publicada por TemporalImputation no hay entrada "
+                                "coherente para el scope del reparto",
                             ),
                         ),
                         reason=reason,
-                        blocked_by=blocked,
+                        blocked_by=(ALLOCATION_CONTRACT, "TEMPORAL-IMPUTATION"),
                         label=label,
                     )
                 )
-        return rows, []
-
-    # Opción descartada (o cobro único): la cadena ejecuta la renta completa en el ejercicio de la
-    # alteración. Si ese ejercicio no está modelado, no se calcula nada.
-    imputed_year = regime.imputed_tax_year or (case.package.transmission_date.year if case.package.transmission_date else case.exercise)
-    if not _modelled(imputed_year):
-        for concept, label in (
-            ("ganancia_patrimonial", "ganancia patrimonial imputable al ejercicio (art. 37.1.b)"),
-            ("irpf_estatal", "cuota líquida estatal (arts. 62-70 LIRPF)"),
-            ("irpf_autonomico", "cuota líquida autonómica de Galicia (arts. 73-77 LIRPF)"),
-            ("irpf_total", "cuota líquida total del ejercicio"),
-            ("neto_operacion", "cobros del ejercicio menos la cuota marginal de la operación"),
-        ):
-            rows.append(
-                Row(
-                    actor=seller,
-                    exercise=imputed_year,
-                    concept=concept,
-                    state=states.State.UNAVAILABLE,
-                    evidence=(_contract("sources/ y lirpf_2026", "redacción de 2026 únicamente"),),
-                    reason=_unmodelled_reason(imputed_year),
-                    blocked_by=("NORMATIVA-2027",),
-                    label=label,
-                )
-            )
-        return rows, []
-
-    with_sale = irpf.assess(_facts_case(case, with_transmission=True))
-    without_sale = irpf.assess(_facts_case(case, with_transmission=False))
-    invariant_gain = with_sale.value("capital_gain_or_loss") or 0
-    for concept, run, label in (
-        ("ganancia_patrimonial", with_sale.values["capital_gain_or_loss"], "ganancia patrimonial del art. 37.1.b)"),
-        ("base_ahorro", with_sale.values["savings_taxable_base"], "base liquidable del ahorro (arts. 46 y 50 LIRPF)"),
-        ("irpf_estatal", with_sale.values["state_net_tax_liability"], "cuota líquida estatal (arts. 62-70 LIRPF)"),
-        (
-            "irpf_autonomico",
-            with_sale.values["regional_net_tax_liability"],
-            "cuota líquida autonómica de Galicia (arts. 73-77 LIRPF)",
-        ),
-        (
-            "irpf_total",
-            with_sale.values["modelo100_total_net_tax_liability"],
-            "cuota líquida total del ejercicio (art. 79 LIRPF)",
-        ),
-    ):
-        rows.append(
-            Row(
-                actor=seller,
-                exercise=imputed_year,
-                concept=concept,
-                state=states.State.DETERMINED,
-                amount_cents=int(run.value or 0),
-                evidence=(
-                    run.evidence(
-                        f"ejercicio {imputed_year}: "
-                        + (
-                            "la venta imputada al ejercicio de la alteración (art. 14.1.c)"
-                            if concept != "ganancia_patrimonial"
-                            else "mínimo del art. 37.1.b) aplicado por el módulo"
-                        )
-                    ),
-                ),
-                label=label,
-            )
-        )
-    for concept, run, label in (
-        (
-            "irpf_sin_operacion",
-            without_sale.values["modelo100_total_net_tax_liability"],
-            "cuota líquida total de la misma persona sin la operación (baseline real)",
-        ),
-    ):
-        rows.append(
-            Row(
-                actor=seller,
-                exercise=imputed_year,
-                concept=concept,
-                state=states.State.DETERMINED,
-                amount_cents=int(run.value or 0),
-                evidence=(run.evidence("mismos hechos sin la transmisión: baseline de la comparación"),),
-                label=label,
-            )
-        )
-
-    total = int(with_sale.values["modelo100_total_net_tax_liability"].value or 0)
-    baseline = int(without_sale.values["modelo100_total_net_tax_liability"].value or 0)
-    gross_state = int(with_sale.values["state_net_tax_liability"].value or 0)
-    gross_aut = int(with_sale.values["regional_net_tax_liability"].value or 0)
-    base_state = int(without_sale.values["state_net_tax_liability"].value or 0)
-    base_aut = int(without_sale.values["regional_net_tax_liability"].value or 0)
-    marginal = total - baseline
-    for concept, with_run, without_run, label in (
-        (
-            "irpf_marginal_estatal",
-            with_sale.values["state_net_tax_liability"],
-            without_sale.values["state_net_tax_liability"],
-            "cuota marginal estatal de la operación (arts. 62-70 LIRPF)",
-        ),
-        (
-            "irpf_marginal_autonomico",
-            with_sale.values["regional_net_tax_liability"],
-            without_sale.values["regional_net_tax_liability"],
-            "cuota marginal autonómica gallega de la operación (arts. 73-77 LIRPF)",
-        ),
-    ):
-        rows.append(
-            Row(
-                actor=seller,
-                exercise=imputed_year,
-                concept=concept,
-                state=states.State.DETERMINED,
-                amount_cents=int(with_run.value or 0) - int(without_run.value or 0),
-                evidence=(
-                    with_run.evidence("cuota con la venta"),
-                    without_run.evidence("cuota de la baseline sin operación"),
-                ),
-                label=label,
-            )
-        )
-    rows.append(
-        Row(
-            actor=seller,
-            exercise=imputed_year,
-            concept="irpf_marginal_total",
-            state=states.State.DETERMINED,
-            amount_cents=marginal,
-            evidence=(
-                with_sale.values["modelo100_total_net_tax_liability"].evidence(
-                    "cuota con la venta menos la cuota de la baseline sin operación"
-                ),
-                without_sale.values["modelo100_total_net_tax_liability"].evidence(
-                    "baseline real: mismos hechos, sin la transmisión"
-                ),
-            ),
-            label="cuota marginal de la operación frente a la baseline (diferencia, no un tipo)",
-        )
-    )
-    collected = case.settlement.collected_in(imputed_year)
-    rows.append(
-        Row(
-            actor=seller,
-            exercise=imputed_year,
-            concept="neto_operacion",
-            state=states.State.DETERMINED,
-            amount_cents=collected - marginal,
-            evidence=(
-                _fact(
-                    "calendario de cobro",
-                    f"cobrado en {imputed_year}: {collected / 100:.2f}",
-                ),
-                with_sale.values["modelo100_total_net_tax_liability"].evidence(
-                    f"cuota marginal {marginal / 100:.2f} descontada del cobro del ejercicio"
-                ),
-            ),
-            label="caja del ejercicio menos la cuota marginal de la operación",
-        )
-    )
-
-    # Los años del calendario posteriores a la alteración no tienen renta nueva que imputar (el
-    # *scope* sitúa la renta en el ejercicio de la alteración), pero su cuota tampoco se calcula:
-    # la normativa de esos ejercicios no está fijada.
-    for year in case.settlement.years:
-        if year == imputed_year:
             continue
+        if not allocation.publishes_amount:
+            reason = (
+                f"art. 14.2.d): el scope del reparto publica el estado {allocation.status} y ningún "
+                f"importe; {allocation.detail}"
+            )
+            for concept, label in (
+                (
+                    "ganancia_patrimonial",
+                    "ganancia patrimonial imputable al ejercicio (art. 37.1.b)",
+                ),
+            ) + quota_concepts:
+                rows.append(
+                    Row(
+                        actor=seller,
+                        exercise=year,
+                        concept=concept,
+                        state=states.State.UNAVAILABLE,
+                        evidence=(
+                            _contract(
+                                f"art. 14.2.d) LIRPF (contrato {ALLOCATION_CONTRACT})",
+                                f"estado del scope del reparto: {allocation.status}",
+                            ),
+                        ),
+                        reason=reason,
+                        blocked_by=(ALLOCATION_CONTRACT, allocation.status),
+                        label=label,
+                    )
+                )
+            continue
+
+        imputable = int(allocation.imputable_cents or 0)
+        imputed[year] = imputable
         rows.append(
             Row(
                 actor=seller,
                 exercise=year,
-                concept="irpf_total",
-                state=states.State.UNAVAILABLE,
-                evidence=(_contract("sources/ y lirpf_2026", "redacción de 2026 únicamente"),),
-                reason=(
-                    "la renta se imputó al ejercicio de la alteración (art. 14.1.c) y este año solo "
-                    f"recoge cobros del precio. {_unmodelled_reason(year)}"
+                concept="ganancia_patrimonial",
+                state=states.State.DETERMINED,
+                amount_cents=imputable,
+                evidence=(
+                    allocation.run.evidence(
+                        "renta imputable al ejercicio por exigibilidad (art. 14.2.d); "
+                        f"estado {allocation.status}, pendiente tras el ejercicio "
+                        f"{(allocation.pending_cents or 0) / 100:.2f}"
+                    ),
                 ),
-                blocked_by=("NORMATIVA-2027",),
-                label="cuota líquida total del ejercicio",
+                label="ganancia patrimonial imputable al ejercicio (art. 37.1.b)",
+            )
+        )
+        if not _modelled(year):
+            for concept, label in quota_concepts:
+                rows.append(
+                    Row(
+                        actor=seller,
+                        exercise=year,
+                        concept=concept,
+                        state=states.State.UNAVAILABLE,
+                        evidence=(
+                            _contract("sources/ y lirpf_2026", "redacción de 2026 únicamente"),
+                        ),
+                        reason=_unmodelled_reason(year),
+                        blocked_by=("NORMATIVA-2027",),
+                        label=label,
+                    )
+                )
+            continue
+
+        # Ejercicio modelado: la cadena completa con la renta imputada y su baseline real.
+        with_sale = irpf.assess(
+            _facts_case(case, with_transmission=False, imputed_gain_cents=imputable)
+        )
+        without_sale = irpf.assess(_facts_case(case, with_transmission=False))
+        for concept, run, label in (
+            (
+                "base_ahorro",
+                with_sale.values["savings_taxable_base"],
+                "base liquidable del ahorro (arts. 46 y 50 LIRPF)",
+            ),
+            (
+                "irpf_estatal",
+                with_sale.values["state_net_tax_liability"],
+                "cuota líquida estatal (arts. 62-70 LIRPF)",
+            ),
+            (
+                "irpf_autonomico",
+                with_sale.values["regional_net_tax_liability"],
+                "cuota líquida autonómica de Galicia (arts. 73-77 LIRPF)",
+            ),
+            (
+                "irpf_total",
+                with_sale.values["modelo100_total_net_tax_liability"],
+                "cuota líquida total del ejercicio (art. 79 LIRPF)",
+            ),
+        ):
+            rows.append(
+                Row(
+                    actor=seller,
+                    exercise=year,
+                    concept=concept,
+                    state=states.State.DETERMINED,
+                    amount_cents=int(run.value or 0),
+                    evidence=(
+                        run.evidence(
+                            f"ejercicio {year}: la renta imputada por el art. 14.2.d entra en la "
+                            "cadena completa"
+                        ),
+                    ),
+                    label=label,
+                )
+            )
+        rows.append(
+            Row(
+                actor=seller,
+                exercise=year,
+                concept="irpf_sin_operacion",
+                state=states.State.DETERMINED,
+                amount_cents=int(
+                    without_sale.values["modelo100_total_net_tax_liability"].value or 0
+                ),
+                evidence=(
+                    without_sale.values["modelo100_total_net_tax_liability"].evidence(
+                        "mismos hechos sin la operación: baseline de la comparación"
+                    ),
+                ),
+                label="cuota líquida total de la misma persona sin la operación (baseline real)",
+            )
+        )
+        total = int(with_sale.values["modelo100_total_net_tax_liability"].value or 0)
+        baseline = int(without_sale.values["modelo100_total_net_tax_liability"].value or 0)
+        marginal = total - baseline
+        for concept, with_run, without_run, label in (
+            (
+                "irpf_marginal_estatal",
+                with_sale.values["state_net_tax_liability"],
+                without_sale.values["state_net_tax_liability"],
+                "cuota marginal estatal de la operación (arts. 62-70 LIRPF)",
+            ),
+            (
+                "irpf_marginal_autonomico",
+                with_sale.values["regional_net_tax_liability"],
+                without_sale.values["regional_net_tax_liability"],
+                "cuota marginal autonómica gallega de la operación (arts. 73-77 LIRPF)",
+            ),
+        ):
+            rows.append(
+                Row(
+                    actor=seller,
+                    exercise=year,
+                    concept=concept,
+                    state=states.State.DETERMINED,
+                    amount_cents=int(with_run.value or 0) - int(without_run.value or 0),
+                    evidence=(
+                        with_run.evidence("cuota con la renta imputada"),
+                        without_run.evidence("cuota de la baseline sin operación"),
+                    ),
+                    label=label,
+                )
+            )
+        due = case.settlement.due_in(year)
+        rows.append(
+            Row(
+                actor=seller,
+                exercise=year,
+                concept="irpf_marginal_total",
+                state=states.State.DETERMINED,
+                amount_cents=marginal,
+                evidence=(
+                    with_sale.values["modelo100_total_net_tax_liability"].evidence(
+                        "cuota con la renta imputada menos la cuota de la baseline"
+                    ),
+                    without_sale.values["modelo100_total_net_tax_liability"].evidence(
+                        "baseline real: mismos hechos, sin la operación"
+                    ),
+                ),
+                label="cuota marginal de la operación frente a la baseline (diferencia, no un tipo)",
+            )
+        )
+        rows.append(
+            Row(
+                actor=seller,
+                exercise=year,
+                concept="neto_operacion",
+                state=states.State.DETERMINED,
+                amount_cents=due - marginal,
+                evidence=(
+                    _fact(
+                        "calendario de vencimientos",
+                        f"exigible en {year}: {due / 100:.2f} (no se usa la caja)",
+                    ),
+                    with_sale.values["modelo100_total_net_tax_liability"].evidence(
+                        f"cuota marginal {marginal / 100:.2f} descontada del exigible del ejercicio"
+                    ),
+                ),
+                label="exigible del ejercicio menos la cuota marginal de la operación",
             )
         )
 
-    invariants = [
-        "art. 79: cuota líquida total = estatal + autonómica en la baseline",
-        f"art. 37.1.b): la ganancia que se publica es la del *scope* ({invariant_gain / 100:.2f})",
-        f"marginal = total con venta − baseline ({total} − {baseline} = {marginal})",
-    ]
-    if gross_state - base_state != gross_aut - base_aut:
-        raise ValueError(
-            "los tramos marginales estatal y autonómico no coinciden con la diferencia de cuotas: "
-            f"{gross_state - base_state} != {gross_aut - base_aut}"
+    invariants: list[str] = []
+    if total_income is not None and imputed:
+        spread = sum(imputed.values())
+        if spread != total_income:
+            raise ValueError(
+                "art. 14.2.d): la renta imputada a los ejercicios del calendario no suma la renta "
+                f"de la operación ({spread} != {total_income}): el reparto del scope está roto"
+            )
+        invariants.append(
+            "art. 14.2.d) e I1: la renta imputada a los años del calendario más el año de la "
+            f"alteración suma la renta total ({spread / 100:.2f})"
+        )
+    if total_income is not None:
+        invariants.append(
+            "art. 37.1.b): la renta de la operación la publica Capital_gains_rules "
+            f"({total_income / 100:.2f})"
         )
     return rows, invariants
 
 
 def _buyer_rows(case: TransferCase) -> list[Row]:
-    """Caja del comprador (hecho) y lo que su cadena no puede valorar todavía."""
+    """Vencimientos del comprador (obligación) y su caja (hecho), separados.
+
+    La obligación nace con el vencimiento; el desembolso es caja. Si la caja no consta acreditada, el
+    término sale `unavailable` en vez de repetir el vencimiento como si fuera un pago.
+    """
     buyer = case.buyer.id
     rows: list[Row] = []
     for year in case.settlement.years:
-        amount = case.settlement.collected_in(year)
+        due = case.settlement.due_in(year)
         rows.append(
             Row(
                 actor=buyer,
                 exercise=year,
-                concept="precio_pagado",
+                concept="precio_exigible",
                 state=states.State.DETERMINED,
-                amount_cents=amount,
+                amount_cents=due,
                 evidence=(
                     _fact(
                         f"calendario de {case.settlement.kind}",
-                        f"pago declarado de {amount / 100:.2f} con vencimiento en {year}",
+                        f"vencimiento de {due / 100:.2f} en {year}",
                     ),
                 ),
-                label="precio pagado del calendario (hecho declarado)",
+                label="precio exigible del ejercicio (vencimiento pactado)",
             )
         )
+        if case.settlement.cash_calendar_accredited:
+            paid = case.settlement.collected_in(year)
+            rows.append(
+                Row(
+                    actor=buyer,
+                    exercise=year,
+                    concept="caja_pagada",
+                    state=states.State.DETERMINED,
+                    amount_cents=paid,
+                    evidence=(
+                        _fact(
+                            "calendario de caja acreditado",
+                            f"desembolso de {paid / 100:.2f} en {year}",
+                        ),
+                    ),
+                    label="caja pagada del ejercicio (hecho declarado)",
+                )
+            )
+        else:
+            rows.append(
+                Row(
+                    actor=buyer,
+                    exercise=year,
+                    concept="caja_pagada",
+                    state=states.State.UNAVAILABLE,
+                    evidence=(
+                        _fact(
+                            "calendario de caja",
+                            "los hechos no acreditan los desembolsos del comprador",
+                        ),
+                    ),
+                    reason=(
+                        "el desembolso no consta acreditado: el vencimiento no es un pago y no se "
+                        "publica un cero de caja"
+                    ),
+                    blocked_by=("CAJA-NO-ACREDITADA",),
+                    label="caja pagada del ejercicio (no afirmada)",
+                )
+            )
     if case.buyer.kind != "sociedad":
         return rows
 
@@ -976,52 +1287,16 @@ def _buyer_findings(case: TransferCase) -> list[Finding]:
             )
         )
         return findings
-    if buyer.legal_form != "SL" or buyer.own_shares is None:
-        findings.append(
-            Finding(
-                actor=buyer.id,
-                exercise=case.exercise,
-                concept="autocartera_lsc",
-                state=states.State.UNAVAILABLE,
-                evidence=(
-                    _contract(
-                        "Lsc_own_shares (W4-LSC-07)",
-                        "los hechos del art. 140 o los datos del art. 146 no constan para esta forma",
-                    ),
-                ),
-                reason=(
-                    "no constan los hechos que el art. 140 LSC exige (autorización de la junta, "
-                    "cargo a beneficios o reservas de libre disposición y condición de la "
-                    "participación) o, para la anónima, los datos del art. 146.1.b): no se asume "
-                    "la viabilidad de la adquisición de acciones propias"
-                ),
-                blocked_by=("W4-LSC-07",),
-                label="viabilidad de la autocartera (no se presupone)",
-            )
-        )
-        return findings
-    generated = vc.module("Lsc_own_shares", "lsc_2026")
-    result = vc.run(
-        "Lsc_own_shares",
-        "LscLimitedLiabilityOwnSharesAcquisition",
-        "lsc_2026",
-        acquisition_case=vc.enum(generated.LscOwnSharesAcquisitionCase, buyer.own_shares.acquisition_case),
-        authorised_by_general_meeting=vc.boolean(buyer.own_shares.authorised_by_general_meeting),
-        charged_to_profits_or_freely_disposable_reserves=vc.boolean(
-            buyer.own_shares.charged_to_profits_or_freely_disposable_reserves
-        ),
-        separated_excluded_or_restricted_shareholding=vc.boolean(
-            buyer.own_shares.separated_excluded_or_restricted_shareholding
-        ),
-    )
-    permitted = bool(result.acquisition_permitted)
+    # La autocartera nula o indeterminada ya ha bloqueado la admisibilidad; aquí solo queda el caso
+    # admitido, con los hechos del art. 140 declarados y ejecutados por su *scope*.
+    permitted, _ = _own_shares_permitted(case)
     findings.append(
         Finding(
             actor=buyer.id,
             exercise=case.exercise,
             concept="autocartera_lsc",
             state=states.State.DETERMINED,
-            value="permitida" if permitted else "nula de pleno derecho (art. 140.2 LSC)",
+            value="permitida",
             evidence=(
                 _own_shares_evidence(
                     "art. 140 LSC con los hechos declarados por el comprador; el módulo no añade "
@@ -1111,6 +1386,8 @@ def scenario(case: TransferCase) -> Scenario:
         "valor nominal de lo transmitido "
         f"{case.package.nominal_cents / 100:.2f} frente a precio {case.settlement.total_cents / 100:.2f}: "
         "el nominal no es el precio ni el valor temporal de nada",
+        "el reparto se mide por vencimientos (exigibilidad) y no por caja: el impago y el anticipo "
+        "se publican como diferencia con signo y no desplazan la renta",
         "los importes ausentes no se suman ni se ordenan: la tabla publica lo ejecutado y lo que "
         "falta, con su motivo",
     ]
@@ -1127,9 +1404,14 @@ def scenario(case: TransferCase) -> Scenario:
         )
     if regime.applies_spread:
         notes.append(
-            "art. 14.2.d) ejercida: el año de la alteración que publica TemporalImputation "
-            f"({regime.imputed_tax_year}) no es el reparto de la renta; usarlo como cifra imputaría "
-            "todo el precio al ejercicio de la venta"
+            "art. 14.2.d) ejercida: la renta de cada ejercicio la publica "
+            f"{ALLOCATION_SCOPE} por exigibilidad; el año de la alteración que da TemporalImputation "
+            f"({regime.imputed_tax_year}) no es el reparto"
+        )
+    elif regime.applies_spread is False:
+        notes.append(
+            "art. 14.1.c): sin opción ejercida (o sin plazo superior al año) la renta entera se "
+            "imputa al año de la alteración"
         )
     title = (
         "cobro al contado"
@@ -1166,6 +1448,7 @@ class Comparison:
     liquidity: Row
     ordering: Judgement
     normative: tuple[int, ...]
+    projections: tuple[Scenario, ...] = ()
     notes: tuple[str, ...] = ()
     invariants: tuple[str, ...] = ()
 
@@ -1197,6 +1480,7 @@ class Comparison:
             "liquidity_equivalence": self.liquidity.as_json(),
             "ordering": self.ordering.as_json(),
             "scenarios": [item.as_json() for item in self.scenarios],
+            "projections": [item.as_json() for item in self.projections],
             "notes": list(self.notes),
             "invariants": list(self.invariants),
             "gates": self.gates,
@@ -1226,6 +1510,27 @@ class Comparison:
                     f"{finding.concept} | {finding.state.value} | {finding.value or ''} | "
                     f"{finding.reason} |"
                 )
+        if self.projections:
+            lines.append("")
+            lines.append(
+                "## Escenario de proyección (no es una liquidación futura válida)"
+            )
+            lines.append("")
+            lines.append(
+                "Aplica la redacción de 2026, la única fijada en `sources/`, a un ejercicio que no "
+                "está modelado. Los demás hechos del ejercicio son los declarados para 2026. No se "
+                "presenta como liquidación ni como recomendación."
+            )
+            lines.append("")
+            lines.append("| escenario | actor | año | concepto | estado | importe | motivo |")
+            lines.append("| :--- | :--- | ---: | :--- | :--- | ---: | :--- |")
+            for projection in self.projections:
+                for row in projection.rows:
+                    amount = "" if row.amount_cents is None else f"{row.amount_cents / 100:.2f}"
+                    lines.append(
+                        f"| {projection.key} | {row.actor} | {row.exercise} | {row.concept} | "
+                        f"{row.state.value} | {amount} | {row.reason} |"
+                    )
         lines.append("")
         lines.append(
             f"Comparable: {self.comparability.holds} ({self.comparability.reason}). "
@@ -1309,6 +1614,183 @@ def _ordering(scenarios: tuple[Scenario, ...]) -> Judgement:
     return Judgement(holds=True, reason="todos los importes de los dos escenarios están determinados")
 
 
+def projection_scenario(case: TransferCase, year: int) -> Scenario:
+    """Escenario de **proyección** de un ejercicio no modelado, con la ley de 2026 congelada.
+
+    No es una liquidación futura válida: aplica la única redacción fijada en `sources/` (2026) a los
+    hechos declarados de `year` y lo dice en el título, en cada fila y en el JSON. Se publica porque
+    el reparto del art. 14.2.d es aritmética sobre hechos acreditados y el lector necesita ver la
+    magnitud; no porque la cuota de `year` esté determinada. Si el reparto no publica importe, la
+    proyección tampoco: se nombra el bloqueo y no se fabrica la cifra.
+    """
+    projection = replace(case, exercise=year, accrual_date=date(year, 12, 31))
+    regime = _regime(projection)
+    facts = _facts_case(projection, with_transmission=True)
+    basis = irpf.assess(facts)
+    total_income_run = basis.values.get("capital_gain_or_loss")
+    total_income = None if total_income_run is None else int(total_income_run.value or 0)
+    allocation = (
+        None if total_income is None else irpf.deferred_price_allocation(facts, year, total_income)
+    )
+    key = f"{PROJECTION_LABEL}-{year}"
+    title = (
+        f"proyección {year} con la legislación de 2026 congelada "
+        "(no es una liquidación futura válida)"
+    )
+    seller = case.seller.id
+    label_prefix = (
+        f"proyección {year} · legislación 2026 congelada · no es liquidación futura"
+    )
+    rows: list[Row] = []
+    if allocation is None or not allocation.publishes_amount:
+        status = "sin reparto posible" if allocation is None else f"estado {allocation.status}"
+        rows.append(
+            Row(
+                actor=seller,
+                exercise=year,
+                concept="ganancia_patrimonial",
+                state=states.State.UNAVAILABLE,
+                evidence=(
+                    _contract(
+                        f"art. 14.2.d) LIRPF (contrato {ALLOCATION_CONTRACT})",
+                        f"la proyección no se publica sin reparto: {status}",
+                    ),
+                ),
+                reason=(
+                    f"sin reparto del art. 14.2.d no hay ni siquiera proyección: {status}. No se "
+                    "aplica la regla general como sustituto"
+                ),
+                blocked_by=(ALLOCATION_CONTRACT, "NORMATIVA-2027"),
+                label=label_prefix,
+            )
+        )
+        return Scenario(
+            key=key,
+            title=title,
+            settlement=case.settlement,
+            regime=regime,
+            rows=tuple(rows),
+            notes=(
+                "proyección etiquetada: no es una liquidación futura válida ni una recomendación",
+            ),
+            is_projection=True,
+        )
+
+    imputable = int(allocation.imputable_cents or 0)
+    rows.append(
+        Row(
+            actor=seller,
+            exercise=year,
+            concept="ganancia_patrimonial",
+            state=states.State.DETERMINED,
+            amount_cents=imputable,
+            evidence=(
+                allocation.run.evidence(
+                    "renta imputada al ejercicio por exigibilidad (art. 14.2.d), proyectada con la "
+                    f"redacción de 2026 congelada; estado {allocation.status}"
+                ),
+            ),
+            label=label_prefix + " · renta imputable al ejercicio",
+        )
+    )
+    with_sale = irpf.assess(
+        _facts_case(projection, with_transmission=False, imputed_gain_cents=imputable)
+    )
+    without_sale = irpf.assess(_facts_case(projection, with_transmission=False))
+    for concept, run, label in (
+        (
+            "irpf_estatal",
+            with_sale.values["state_net_tax_liability"],
+            "cuota líquida estatal (arts. 62-70 LIRPF de 2026)",
+        ),
+        (
+            "irpf_autonomico",
+            with_sale.values["regional_net_tax_liability"],
+            "cuota líquida autonómica de Galicia (arts. 73-77 LIRPF de 2026)",
+        ),
+        (
+            "irpf_total",
+            with_sale.values["modelo100_total_net_tax_liability"],
+            "cuota líquida total del ejercicio (art. 79 LIRPF de 2026)",
+        ),
+    ):
+        rows.append(
+            Row(
+                actor=seller,
+                exercise=year,
+                concept=concept,
+                state=states.State.DETERMINED,
+                amount_cents=int(run.value or 0),
+                evidence=(
+                    run.evidence(
+                        f"proyección de {year} con la redacción y la escala de 2026, no con las de "
+                        f"{year}"
+                    ),
+                ),
+                label=label_prefix + " · " + label,
+            )
+        )
+    total = int(with_sale.values["modelo100_total_net_tax_liability"].value or 0)
+    baseline = int(without_sale.values["modelo100_total_net_tax_liability"].value or 0)
+    marginal = total - baseline
+    rows.append(
+        Row(
+            actor=seller,
+            exercise=year,
+            concept="irpf_marginal_total",
+            state=states.State.DETERMINED,
+            amount_cents=marginal,
+            evidence=(
+                with_sale.values["modelo100_total_net_tax_liability"].evidence(
+                    "cuota proyectada con la renta imputada menos la proyectada sin la operación"
+                ),
+                without_sale.values["modelo100_total_net_tax_liability"].evidence(
+                    "baseline proyectada: mismos hechos, sin la operación"
+                ),
+            ),
+            label=label_prefix + " · cuota marginal de la operación",
+        )
+    )
+    rows.append(
+        Row(
+            actor=seller,
+            exercise=year,
+            concept="neto_operacion",
+            state=states.State.DETERMINED,
+            amount_cents=case.settlement.due_in(year) - marginal,
+            evidence=(
+                _fact(
+                    "calendario de vencimientos",
+                    f"exigible en {year}: {case.settlement.due_in(year) / 100:.2f}",
+                ),
+                with_sale.values["modelo100_total_net_tax_liability"].evidence(
+                    f"cuota marginal proyectada {marginal / 100:.2f} descontada del exigible"
+                ),
+            ),
+            label=label_prefix + " · exigible del ejercicio menos la cuota marginal",
+        )
+    )
+    rows.sort(key=lambda item: (item.exercise, item.actor, item.concept))
+    return Scenario(
+        key=key,
+        title=title,
+        settlement=case.settlement,
+        regime=regime,
+        rows=tuple(rows),
+        notes=(
+            "proyección etiquetada: aplica la redacción y las escalas de 2026, las únicas fijadas en "
+            f"sources/, al ejercicio {year}; no es una liquidación futura válida",
+            "los demás hechos del ejercicio proyectado son los declarados para 2026 (renta del "
+            "ahorro y circunstancias personales): no se simula certeza sobre ellos",
+            "no se emite recomendación ni se ordena nada a partir de esta proyección",
+        ),
+        invariants=(
+            f"proyección {year}: la cuota es la de la cadena con la renta imputada menos su baseline",
+        ),
+        is_projection=True,
+    )
+
+
 def compare(contado: TransferCase, aplazado: TransferCase) -> Comparison:
     """Ejecuta los dos calendarios de la misma operación y publica qué se puede y qué no afirmar."""
     _same_operation(contado, aplazado)
@@ -1318,11 +1800,13 @@ def compare(contado: TransferCase, aplazado: TransferCase) -> Comparison:
     invariants: list[str] = []
     if contado.settlement.total_cents == aplazado.settlement.total_cents:
         invariants.append("mismo precio total en los dos calendarios")
-    if first.amount(contado.seller.id, contado.exercise, "irpf_total") is not None:
-        if second.amount(contado.seller.id, contado.exercise, "irpf_total") is not None:
-            if first.amount(contado.seller.id, contado.exercise, "irpf_total") != second.amount(
-                contado.seller.id, contado.exercise, "irpf_total"
-            ):
+    # La igualdad de cuotas del año de la alteración solo es exigible si la opción del 14.2.d no se
+    # ejerce: con la opción, ese año imputa solo su parte y las cuotas deben diferir.
+    if second.regime.applies_spread is False:
+        first_quota = first.amount(contado.seller.id, contado.exercise, "irpf_total")
+        second_quota = second.amount(contado.seller.id, contado.exercise, "irpf_total")
+        if first_quota is not None and second_quota is not None:
+            if first_quota != second_quota:
                 raise ValueError(
                     "con la misma renta imputada al mismo ejercicio la cuota no puede diferir: "
                     "el cableado de la cadena está roto"
@@ -1331,6 +1815,16 @@ def compare(contado: TransferCase, aplazado: TransferCase) -> Comparison:
                 "art. 14.1.c: si la opción del 14.2.d no se ejerce, la cuota del año de la "
                 "alteración coincide con la del escenario al contado"
             )
+    projections = tuple(
+        projection_scenario(aplazado, year)
+        for year in aplazado.settlement.years
+        if not _modelled(year)
+    )
+    if projections:
+        invariants.append(
+            "los ejercicios no modelados no se publican como liquidación: la proyección va "
+            "etiquetada (" + PROJECTION_LABEL + ") y no se ordena"
+        )
     return Comparison(
         exercise=contado.exercise,
         seller=contado.seller.id,
@@ -1362,10 +1856,13 @@ def compare(contado: TransferCase, aplazado: TransferCase) -> Comparison:
         liquidity=_liquidity_row(contado, aplazado),
         ordering=_ordering(scenarios),
         normative=MODELLED_EXERCISES,
+        projections=projections,
         notes=(
             "el resultado no es asesoramiento ni una recomendación de cobro",
             "no se declara ante la AEAT y no se cruza ninguna puerta de validación",
             f"el único ejercicio con redacción fijada es {', '.join(str(y) for y in MODELLED_EXERCISES)}",
+            "la cuota de los ejercicios no modelados no se publica como liquidación: el escenario "
+            "de proyección aplica la ley de 2026 congelada y va etiquetado como tal",
         ),
         invariants=tuple(invariants),
     )
@@ -1421,13 +1918,19 @@ def _case(settlement: Settlement, *, buyer: Buyer | None = None) -> TransferCase
 
 
 def synthetic_pair() -> tuple[TransferCase, TransferCase]:
-    """Contado y aplazado de la misma operación, con el precio aplazado en dos plazos anuales."""
+    """Contado y aplazado de la misma operación, con dos vencimientos anuales y caja acreditada.
+
+    La caja del escenario aplazado no coincide con los vencimientos a propósito: en 2027 se cobran
+    80.000 de un plazo de 100.000, así que hay un impago de 20.000 que **no** mueve la renta.
+    """
     contado = _case(
         Settlement(
             kind="contado",
             delivery_date=date(2026, 6, 30),
             instalments=((date(2026, 6, 30), 200_000 * EUR),),
             deferred_price_election=None,
+            cash_collections=((date(2026, 6, 30), 200_000 * EUR),),
+            cash_calendar_accredited=True,
         )
     )
     aplazado = _case(
@@ -1436,9 +1939,51 @@ def synthetic_pair() -> tuple[TransferCase, TransferCase]:
             delivery_date=date(2026, 6, 30),
             instalments=((date(2026, 6, 30), 100_000 * EUR), (date(2027, 12, 31), 100_000 * EUR)),
             deferred_price_election=True,
+            cash_collections=((date(2026, 6, 30), 100_000 * EUR), (date(2027, 12, 31), 80_000 * EUR)),
+            cash_calendar_accredited=True,
         )
     )
     return contado, aplazado
+
+
+def synthetic_zero_final_instalment_case() -> TransferCase:
+    """Precio cobrado en la entrega y un último vencimiento de importe cero dos años después.
+
+    El precepto mide el plazo con el **vencimiento** del último plazo, no con su importe: la condición
+    de operación a plazo se cumple, el año del vencimiento cero imputa 0,00 exacto y la renta entera
+    cae en 2026 (que es el año en que se hizo exigible todo el precio).
+    """
+    return _case(
+        Settlement(
+            kind="aplazado",
+            delivery_date=date(2026, 6, 30),
+            instalments=((date(2026, 6, 30), 200_000 * EUR), (date(2028, 12, 31), 0)),
+            deferred_price_election=True,
+            cash_collections=((date(2026, 6, 30), 200_000 * EUR),),
+            cash_calendar_accredited=True,
+        )
+    )
+
+
+def synthetic_loss_case() -> TransferCase:
+    """Misma venta con pérdida patrimonial (coste por encima del precio)."""
+    base = _case(
+        Settlement(
+            kind="contado",
+            delivery_date=date(2026, 6, 30),
+            instalments=((date(2026, 6, 30), 200_000 * EUR),),
+            deferred_price_election=None,
+            cash_collections=((date(2026, 6, 30), 200_000 * EUR),),
+            cash_calendar_accredited=True,
+        )
+    )
+    package = replace(
+        base.package,
+        acquisition_amount_cents=300_000 * EUR,
+        acquisition_expenses_cents=0,
+        net_equity_portion_cents=250_000 * EUR,
+    )
+    return replace(base, package=package)
 
 
 def synthetic_issuer_buyer_case() -> TransferCase:

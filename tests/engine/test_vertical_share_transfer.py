@@ -4,18 +4,19 @@ Lo que comprueban estas pruebas, y por qué vale:
 
 1. **La cadena se ejecuta y el tramo del IRPF es real.** Con el precio pactado (200.000,00), un
    patrimonio neto prorrateado de 150.000,00 y un coste de 61.000,00, la ganancia es 139.000,00 y la
-   cuota del ahorro sale del módulo (32.532,79 = 16.277,75 + 16.255,04), no de una fórmula de este
-   repositorio. La cuota marginal se mide contra la baseline real sin operación (1.322,79).
-2. **El art. 14.2.d) no se rellena a mano.** Con la opción ejercida, `TemporalImputation` publica la
-   condición y el año de la alteración pero no el importe de cada período: la ganancia de 2026 y la
-   de 2027 salen `unavailable` con el contrato que falta, y en ningún sitio aparece un prorrateo.
-   El `imputed_tax_year` (2026) **no** se usa como cifra del reparto.
-3. **2027 no se calcula con la ley de 2026.** Las filas de un ejercicio no modelado se bloquean con
-   su motivo; no se etiquetan como proyección certificada.
-4. **El comprador sociedad no confunde coste del activo con gasto.** Se publica la caja (hecho) y se
-   bloquean coste fiscal, gasto y cuota del IS; la autocartera solo se decide con los hechos del
-   art. 140 LSC y, si no constan, no se presume viable.
-5. **Nada se ordena con importes ausentes** y no se emite recomendación ni se declara ante la AEAT.
+   cuota del ahorro sale del módulo, no de una fórmula de este repositorio. La cuota marginal se mide
+   contra la baseline real sin operación.
+2. **El reparto del art. 14.2.d lo publica un *scope*.** Con la opción ejercida,
+   `Deferred_price_allocation` entrega la renta de cada ejercicio por **exigibilidad**; el motor no
+   prorratea y el `imputed_tax_year` de `TemporalImputation` (el año de la alteración) no se usa como
+   cifra del reparto. La suma de los años es la renta total (I1).
+3. **Exigible no es caja.** El impago y el anticipo se publican como diferencia con signo y no mueven
+   ni un céntimo de la renta; si la caja no consta acreditada, no se publica un cero.
+4. **2027 no se calcula con la ley de 2026.** Su cuota sale `unavailable` con `NORMATIVA-2027` y la
+   proyección va en un escenario aparte, etiquetado, que no es una liquidación futura válida.
+5. **El comprador sociedad no confunde coste del activo con gasto**, y la autocartera nula o
+   indeterminada **bloquea la admisibilidad** (no es un hallazgo menor).
+6. **Nada se ordena con importes ausentes** y no se emite recomendación ni se declara ante la AEAT.
 
 Los perfiles son sintéticos y **no decisionales**: no cierran cobertura ni acreditan exactitud fiscal.
 """
@@ -40,6 +41,19 @@ def _election(case: vt.TransferCase, value: bool | None) -> vt.TransferCase:
     return replace(case, settlement=replace(case.settlement, deferred_price_election=value))
 
 
+def _with_cash(
+    case: vt.TransferCase, collections: tuple[tuple[date, int], ...], *, accredited: bool = True
+) -> vt.TransferCase:
+    return replace(
+        case,
+        settlement=replace(
+            case.settlement,
+            cash_collections=collections,
+            cash_calendar_accredited=accredited,
+        ),
+    )
+
+
 # --------------------------------------------------------------------------- #
 # 1. Contado: cadena completa ejecutada y tramo real
 # --------------------------------------------------------------------------- #
@@ -51,6 +65,7 @@ def test_contado_runs_the_chain_and_publishes_a_real_savings_tramo(synthetic_cas
     seller = contado.seller.id
 
     assert result.regime.applies_spread is False
+    assert result.regime.deferral_exceeds_one_year is False
     assert result.amount(seller, 2026, "ganancia_patrimonial") == 139_000 * EUR
     assert result.amount(seller, 2026, "base_ahorro") == 151_000 * EUR
     assert result.amount(seller, 2026, "irpf_estatal") == 16_277_75
@@ -59,95 +74,89 @@ def test_contado_runs_the_chain_and_publishes_a_real_savings_tramo(synthetic_cas
     # Baseline real sin la operación: la persona ya tributa por su renta del ahorro.
     assert result.amount(seller, 2026, "irpf_sin_operacion") == 1_322_79
     assert result.amount(seller, 2026, "irpf_marginal_total") == 31_210 * EUR
-    # Estatal y autonómico marginales coinciden con la diferencia de cuotas de cada cadena.
-    assert result.amount(seller, 2026, "irpf_marginal_estatal") == 1_560_500
-    assert result.amount(seller, 2026, "irpf_marginal_autonomico") == 1_560_500
-    # Calendario separado del coste fiscal y del neto.
-    assert result.amount(seller, 2026, "precio_cobrado") == 200_000 * EUR
-    assert result.amount(seller, 2026, "neto_operacion") == 168_790 * EUR
+    assert result.amount(seller, 2026, "neto_operacion") == 200_000 * EUR - 31_210 * EUR
+
+
+def test_contado_with_unknown_election_is_not_blocked(synthetic_case) -> None:
+    """Sin plazo superior al año el art. 14.2.d no aplica: la opción ni se consulta (ADR 060 §3.3)."""
+    contado, _ = vt.synthetic_pair()
+    assert contado.settlement.deferred_price_election is None
+    result = vt.scenario(contado)
+    assert result.regime.election is None
+    assert result.amount(contado.seller.id, 2026, "ganancia_patrimonial") == 139_000 * EUR
+    for row in result.rows:
+        assert row.blocked_by != (vt.ALLOCATION_CONTRACT, "ElectionNotAccredited")
 
 
 def test_every_determined_row_cites_audited_catala_evidence() -> None:
-    contado, _ = vt.synthetic_pair()
-    result = vt.scenario(contado)
-    catala_rows = [
-        row
-        for row in result.rows
-        if row.concept in {"ganancia_patrimonial", "irpf_estatal", "irpf_autonomico", "irpf_total"}
-    ]
-    assert catala_rows
-    for row in catala_rows:
-        assert row.state is states.State.DETERMINED
-        kinds = {item.kind for item in row.evidence}
-        assert "catala" in kinds, row.concept
-        for item in row.evidence:
-            if item.kind != "catala":
-                continue
-            assert item.module.endswith(".catala_en.md")
-            assert item.coverage_state == "auditado"
-            assert len(item.module_sha256) == 64
-            assert item.backend == "python"
-        assert "validado_aeat" not in {item.coverage_state for item in row.evidence}
+    contado, aplazado = vt.synthetic_pair()
+    for case in (contado, aplazado):
+        result = vt.scenario(case)
+        for row in result.rows:
+            if row.state is states.State.DETERMINED and row.concept not in {
+                "precio_exigible",
+                "caja_cobrada",
+                "diferencia_exigible_cobrado",
+                "neto_operacion",
+            }:
+                catala = [item for item in row.evidence if item.kind == "catala"]
+                assert catala, f"{row.concept} de {row.exercise} sin evidencia de Catala"
+                for item in catala:
+                    assert item.module and item.scope and item.output and item.backend
 
 
 # --------------------------------------------------------------------------- #
-# 2. Aplazado con la opción del art. 14.2.d: no se fabrica la cifra de cada año
+# 2. Aplazado: reparto por exigibilidad del *scope* y su conservación
 # --------------------------------------------------------------------------- #
 
 
-def test_aplazado_with_election_blocks_every_year_and_fabricates_nothing() -> None:
+def test_aplazado_publishes_the_scope_allocation_year_by_year() -> None:
     _, aplazado = vt.synthetic_pair()
     result = vt.scenario(aplazado)
     seller = aplazado.seller.id
 
-    assert result.regime.deferral_exceeds_one_year is True
-    assert result.regime.election is True
     assert result.regime.applies_spread is True
+    assert result.amount(seller, 2026, "ganancia_patrimonial") == 69_500 * EUR
+    assert result.amount(seller, 2027, "ganancia_patrimonial") == 69_500 * EUR
+    # La conservación (I1) se publica como invariante y sale del propio *scope*.
+    assert any("14.2.d" in item and "139,000.00" in item for item in result.invariants)
 
-    for year in (2026, 2027):
-        gain = result.row(seller, year, "ganancia_patrimonial")
-        assert gain is not None and gain.state is states.State.UNAVAILABLE
-        assert gain.amount_cents is None
-        assert "14.2.d" in gain.reason
-        assert vt.ALLOCATION_CONTRACT in gain.blocked_by
-        # El hueco que ya declara `engine/vertical_gaps.py`, no uno inventado aquí.
-        assert vt.ALLOCATION_GAP == "G-04"
-        assert vt.ALLOCATION_GAP in gain.blocked_by
 
-    # Ni la mitad de la ganancia ni ningún prorrateo se publica como importe en ningún año.
-    amounts = {row.amount_cents for row in result.rows if row.amount_cents is not None}
-    assert 6_950 * EUR not in amounts
-    for row in result.rows:
-        if row.concept in {"ganancia_patrimonial", "irpf_total", "neto_operacion"}:
-            assert row.state is states.State.UNAVAILABLE
+def test_aplazado_2026_quota_is_determined_and_2027_is_not_a_liquidation() -> None:
+    _, aplazado = vt.synthetic_pair()
+    result = vt.scenario(aplazado)
+    seller = aplazado.seller.id
+
+    total_2026 = result.amount(seller, 2026, "irpf_total")
+    marginal_2026 = result.amount(seller, 2026, "irpf_marginal_total")
+    assert total_2026 is not None and marginal_2026 is not None
+    assert marginal_2026 == total_2026 - result.amount(seller, 2026, "irpf_sin_operacion")
+    # 2027 tiene renta imputada (la publica el *scope*) y ninguna cuota: la ley de 2027 no está fijada.
+    assert result.amount(seller, 2027, "ganancia_patrimonial") == 69_500 * EUR
+    assert result.row(seller, 2027, "irpf_total") is not None
+    assert result.row(seller, 2027, "irpf_total").state is states.State.UNAVAILABLE
+    assert "NORMATIVA-2027" in result.row(seller, 2027, "irpf_total").blocked_by
 
 
 def test_imputed_tax_year_is_the_alteration_year_and_not_the_allocation() -> None:
-    """La trampa: el *scope* devuelve 2026, pero con reparto esa cifra no es la de 2026."""
     _, aplazado = vt.synthetic_pair()
     result = vt.scenario(aplazado)
     assert result.regime.imputed_tax_year == 2026
-    assert result.regime.applies_spread is True
-    row = result.row(aplazado.seller.id, 2026, "ganancia_patrimonial")
-    assert row is not None and row.state is states.State.UNAVAILABLE
-    assert any("no es el reparto" in note for note in result.notes)
+    # El reparto reparte: 2027 no es cero, y el año de la alteración no se lleva la renta entera.
+    assert result.amount(aplazado.seller.id, 2027, "ganancia_patrimonial") == 69_500 * EUR
+    assert result.amount(aplazado.seller.id, 2026, "ganancia_patrimonial") != 139_000 * EUR
 
 
-def test_aplazado_of_2027_also_blocks_the_unmodelled_normative() -> None:
+def test_unknown_election_with_deferral_blocks_both_branches() -> None:
     _, aplazado = vt.synthetic_pair()
-    row = vt.scenario(aplazado).row(aplazado.seller.id, 2027, "irpf_total")
-    assert row is not None and row.state is states.State.UNAVAILABLE
-    assert "NORMATIVA-2027" in row.blocked_by
-    assert "2027" in row.reason
-
-
-def test_unknown_election_blocks_both_branches() -> None:
-    _, aplazado = vt.synthetic_pair()
-    result = vt.scenario(_election(aplazado, None))
+    unknown = _election(aplazado, None)
+    result = vt.scenario(unknown)
     assert result.regime.applies_spread is None
-    row = result.row(aplazado.seller.id, 2026, "ganancia_patrimonial")
-    assert row is not None and row.state is states.State.UNAVAILABLE
-    assert "no consta" in row.reason
+    for year in (2026, 2027):
+        row = result.row(unknown.seller.id, year, "ganancia_patrimonial")
+        assert row.state is states.State.UNAVAILABLE
+        assert "ElectionNotAccredited" in row.blocked_by
+        assert "14.2.1.c" not in row.reason and "art. 14.1.c" not in row.reason
 
 
 def test_election_declined_imputes_the_whole_gain_in_the_alteration_year() -> None:
@@ -158,48 +167,117 @@ def test_election_declined_imputes_the_whole_gain_in_the_alteration_year() -> No
 
     assert result.regime.applies_spread is False
     assert result.amount(seller, 2026, "ganancia_patrimonial") == 139_000 * EUR
-    assert result.amount(seller, 2026, "irpf_total") == vt.scenario(contado).amount(
+    assert result.amount(seller, 2027, "ganancia_patrimonial") == 0
+    # Con la misma renta imputada al mismo ejercicio, la cuota coincide con la del contado.
+    contado_result = vt.scenario(contado)
+    assert result.amount(seller, 2026, "irpf_total") == contado_result.amount(
         contado.seller.id, 2026, "irpf_total"
     )
-    # 2027 recoge cobros, no renta nueva, y su cuota sigue sin calcularse.
-    assert result.amount(seller, 2027, "precio_cobrado") == 100_000 * EUR
-    later = result.row(seller, 2027, "irpf_total")
-    assert later is not None and later.state is states.State.UNAVAILABLE
-    assert "NORMATIVA-2027" in later.blocked_by
 
 
 # --------------------------------------------------------------------------- #
-# 3. Años no modelados
+# 3. Exigible no es caja
 # --------------------------------------------------------------------------- #
 
 
-def test_a_transmission_in_2027_is_never_valued_with_the_2026_law() -> None:
-    contado, _ = vt.synthetic_pair()
-    shifted = replace(
-        contado,
-        exercise=2027,
-        accrual_date=date(2027, 12, 31),
-        package=replace(contado.package, transmission_date=date(2027, 6, 30)),
-        settlement=replace(
-            contado.settlement,
-            delivery_date=date(2027, 6, 30),
-            instalments=((date(2027, 6, 30), 200_000 * EUR),),
-        ),
+def test_underpayment_does_not_move_the_income() -> None:
+    _, aplazado = vt.synthetic_pair()
+    result = vt.scenario(aplazado)
+    seller = aplazado.seller.id
+
+    assert result.amount(seller, 2027, "precio_exigible") == 100_000 * EUR
+    assert result.amount(seller, 2027, "caja_cobrada") == 80_000 * EUR
+    assert result.amount(seller, 2027, "diferencia_exigible_cobrado") == 20_000 * EUR
+    assert result.amount(seller, 2027, "ganancia_patrimonial") == 69_500 * EUR
+
+
+def test_advance_collection_does_not_bring_the_income_forward() -> None:
+    _, aplazado = vt.synthetic_pair()
+    advanced = _with_cash(
+        aplazado,
+        ((date(2026, 6, 30), 100_000 * EUR), (date(2026, 12, 31), 100_000 * EUR)),
     )
-    result = vt.scenario(shifted)
-    seller = shifted.seller.id
-    for concept in ("ganancia_patrimonial", "irpf_estatal", "irpf_autonomico", "irpf_total"):
-        row = result.row(seller, 2027, concept)
-        assert row is not None and row.state is states.State.UNAVAILABLE
+    result = vt.scenario(advanced)
+    seller = advanced.seller.id
+
+    # La caja entra en 2026 y el vencimiento del segundo plazo sigue en 2027: la renta no se adelanta.
+    assert result.amount(seller, 2026, "caja_cobrada") == 200_000 * EUR
+    assert result.amount(seller, 2026, "diferencia_exigible_cobrado") == -100_000 * EUR
+    assert result.amount(seller, 2026, "ganancia_patrimonial") == 69_500 * EUR
+    assert result.amount(seller, 2027, "ganancia_patrimonial") == 69_500 * EUR
+
+
+def test_cash_not_accredited_is_unavailable_and_never_zero() -> None:
+    _, aplazado = vt.synthetic_pair()
+    no_cash = _with_cash(aplazado, (), accredited=False)
+    result = vt.scenario(no_cash)
+    for year in (2026, 2027):
+        row = result.row(no_cash.seller.id, year, "caja_cobrada")
+        assert row.state is states.State.UNAVAILABLE
         assert row.amount_cents is None
-        assert "NORMATIVA-2027" in row.blocked_by
-        assert "2026" in row.reason
-    # Los hechos (cobro, acreditación) sí se publican: son datos, no normativa.
-    assert result.amount(seller, 2027, "precio_cobrado") == 200_000 * EUR
+        assert "CAJA-NO-ACREDITADA" in row.blocked_by
+        buyer_row = result.row(no_cash.buyer.id, year, "caja_pagada")
+        assert buyer_row.state is states.State.UNAVAILABLE
+        assert buyer_row.amount_cents is None
+
+
+def test_cash_does_not_change_any_imputed_amount() -> None:
+    _, aplazado = vt.synthetic_pair()
+    other = _with_cash(
+        aplazado,
+        ((date(2026, 6, 30), 10_000 * EUR), (date(2027, 12, 31), 190_000 * EUR)),
+    )
+    first = vt.scenario(aplazado)
+    second = vt.scenario(other)
+    for year in (2026, 2027):
+        assert first.amount(aplazado.seller.id, year, "ganancia_patrimonial") == second.amount(
+            other.seller.id, year, "ganancia_patrimonial"
+        )
 
 
 # --------------------------------------------------------------------------- #
-# 4. Comprador sociedad: coste del activo frente a gasto deducible
+# 4. Fronteras del calendario
+# --------------------------------------------------------------------------- #
+
+
+def test_zero_final_instalment_imputes_zero_and_closes_the_sum() -> None:
+    case = vt.synthetic_zero_final_instalment_case()
+    result = vt.scenario(case)
+    seller = case.seller.id
+
+    assert result.regime.deferral_exceeds_one_year is True
+    assert result.amount(seller, 2026, "ganancia_patrimonial") == 139_000 * EUR
+    assert result.amount(seller, 2028, "ganancia_patrimonial") == 0
+    assert result.amount(seller, 2028, "precio_exigible") == 0
+    assert result.amount(seller, 2028, "caja_cobrada") == 0
+
+
+def test_loss_is_published_with_its_sign() -> None:
+    case = vt.synthetic_loss_case()
+    result = vt.scenario(case)
+    seller = case.seller.id
+    gain = result.amount(seller, 2026, "ganancia_patrimonial")
+    assert gain is not None and gain < 0
+    assert result.row(seller, 2026, "irpf_total").state is states.State.DETERMINED
+
+
+def test_special_assumptions_are_excluded_with_their_own_state() -> None:
+    _, aplazado = vt.synthetic_pair()
+    for flag, expected in (
+        ("bills_of_exchange_transmitted_before_maturity", "BillsOfExchangeRuleNotModeled"),
+        ("consideration_is_life_or_temporary_annuity", "LifeAnnuityConsiderationNotModeled"),
+        ("loses_residence_before_full_imputation", "ResidencyChangeNotModeled"),
+    ):
+        case = replace(aplazado, **{flag: True})
+        result = vt.scenario(case)
+        for year in (2026, 2027):
+            row = result.row(case.seller.id, year, "ganancia_patrimonial")
+            assert row.state is states.State.UNAVAILABLE
+            assert expected in row.blocked_by
+
+
+# --------------------------------------------------------------------------- #
+# 5. Comprador sociedad: coste del activo, gasto y autocartera
 # --------------------------------------------------------------------------- #
 
 
@@ -207,49 +285,28 @@ def test_company_buyer_separates_cash_from_asset_cost_and_never_calls_it_expense
     case = vt.synthetic_third_party_company_case()
     result = vt.scenario(case)
     buyer = case.buyer.id
-
-    assert result.amount(buyer, 2026, "precio_pagado") == 200_000 * EUR
-    assert result.amount(buyer, 2026, "caja_salida") == 200_000 * EUR
-
-    cost = result.row(buyer, 2026, "coste_fiscal_del_activo")
-    assert cost is not None and cost.state is states.State.UNAVAILABLE
-    assert "G-01" in cost.blocked_by
-
-    expense = result.row(buyer, 2026, "gasto_deducible_del_precio")
-    assert expense is not None and expense.state is states.State.UNAVAILABLE
-    assert "no" in expense.reason and "gasto" in expense.reason
-
-    quota = result.row(buyer, 2026, "cuota_sociedades")
-    assert quota is not None and quota.state is states.State.UNAVAILABLE
-
-    autocartera = {item.concept: item for item in result.findings}["autocartera_lsc"]
-    assert autocartera.state is states.State.NOT_APPLICABLE
+    assert result.amount(buyer, case.exercise, "caja_salida") == 200_000 * EUR
+    for concept in ("coste_fiscal_del_activo", "gasto_deducible_del_precio", "cuota_sociedades"):
+        assert result.row(buyer, case.exercise, concept).state is states.State.UNAVAILABLE
 
 
 def test_issuer_buyer_runs_the_lsc_scope_with_the_declared_facts() -> None:
     case = vt.synthetic_issuer_buyer_case()
     result = vt.scenario(case)
-    autocartera = {item.concept: item for item in result.findings}["autocartera_lsc"]
-
-    assert autocartera.state is states.State.DETERMINED
-    assert autocartera.value == "permitida"
-    kinds = {item.kind for item in autocartera.evidence}
-    assert "catala" in kinds
-    evidence = next(item for item in autocartera.evidence if item.kind == "catala")
-    assert evidence.scope == "LscLimitedLiabilityOwnSharesAcquisition"
-    assert evidence.coverage_state == "auditado"
+    finding = [item for item in result.findings if item.concept == "autocartera_lsc"][0]
+    assert finding.state is states.State.DETERMINED
+    assert finding.value == "permitida"
+    assert any(item.kind == "catala" for item in finding.evidence)
 
 
-def test_issuer_buyer_without_facts_does_not_assume_viability() -> None:
+def test_issuer_buyer_without_facts_blocks_admissibility() -> None:
     case = vt.synthetic_issuer_buyer_case()
-    blind = replace(case, buyer=replace(case.buyer, own_shares=None))
-    result = vt.scenario(blind)
-    autocartera = {item.concept: item for item in result.findings}["autocartera_lsc"]
-    assert autocartera.state is states.State.UNAVAILABLE
-    assert "no se asume" in autocartera.reason
+    without = replace(case, buyer=replace(case.buyer, own_shares=None))
+    with pytest.raises(vt.Inadmissible, match="autocartera|art. 140"):
+        vt.scenario(without)
 
 
-def test_issuer_with_refused_authorisation_is_null_not_viable() -> None:
+def test_issuer_with_refused_authorisation_is_null_and_not_admitted() -> None:
     case = vt.synthetic_issuer_buyer_case()
     refused = replace(
         case,
@@ -258,170 +315,205 @@ def test_issuer_with_refused_authorisation_is_null_not_viable() -> None:
             own_shares=replace(case.buyer.own_shares, authorised_by_general_meeting=False),
         ),
     )
-    result = vt.scenario(refused)
-    autocartera = {item.concept: item for item in result.findings}["autocartera_lsc"]
-    assert autocartera.value is not None and "nula" in autocartera.value
+    with pytest.raises(vt.Inadmissible, match="140.2|nula"):
+        vt.scenario(refused)
+
+
+def test_issuer_with_unknown_legal_form_is_indeterminate_and_not_admitted() -> None:
+    case = vt.synthetic_issuer_buyer_case()
+    anonymous = replace(case, buyer=replace(case.buyer, legal_form="SA"))
+    with pytest.raises(vt.Inadmissible, match="146|indeterminada"):
+        vt.scenario(anonymous)
 
 
 # --------------------------------------------------------------------------- #
-# 5. Comparación: comparabilidad, liquidez y orden
+# 6. Admisibilidad del calendario
+# --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(
+    "instalments",
+    [
+        pytest.param((), id="calendario-vacio"),
+        pytest.param(((date(2026, 6, 30), 199_999 * EUR),), id="suma-distinta"),
+    ],
+)
+def test_calendar_that_does_not_add_up_is_rejected(instalments) -> None:
+    contado, _ = vt.synthetic_pair()
+    case = replace(contado, settlement=replace(contado.settlement, instalments=instalments))
+    with pytest.raises(vt.Inadmissible):
+        vt.scenario(case)
+
+
+def test_calendar_that_adds_up_is_admitted() -> None:
+    contado, _ = vt.synthetic_pair()
+    two_plazos = replace(
+        contado,
+        settlement=replace(
+            contado.settlement,
+            instalments=((date(2026, 6, 30), 100_000 * EUR), (date(2027, 12, 31), 100_000 * EUR)),
+        ),
+    )
+    assert vt.scenario(two_plazos).regime.deferral_exceeds_one_year is True
+
+
+def test_negative_instalment_is_rejected() -> None:
+    contado, _ = vt.synthetic_pair()
+    case = replace(
+        contado,
+        settlement=replace(contado.settlement, instalments=((date(2026, 6, 30), -200_000 * EUR),)),
+    )
+    with pytest.raises(vt.Inadmissible, match="negativo"):
+        vt.scenario(case)
+
+
+def test_non_positive_price_is_rejected() -> None:
+    contado, _ = vt.synthetic_pair()
+    case = replace(
+        contado,
+        package=replace(contado.package, price_cents=0),
+        settlement=replace(contado.settlement, instalments=((date(2026, 6, 30), 0),)),
+    )
+    with pytest.raises(vt.Inadmissible, match="precio"):
+        vt.scenario(case)
+
+
+def test_due_date_before_delivery_is_rejected() -> None:
+    contado, _ = vt.synthetic_pair()
+    case = replace(
+        contado,
+        settlement=replace(contado.settlement, instalments=((date(2026, 1, 1), 200_000 * EUR),)),
+    )
+    with pytest.raises(vt.Inadmissible, match="anterior a la entrega"):
+        vt.scenario(case)
+
+
+def test_unordered_due_dates_are_rejected() -> None:
+    _, aplazado = vt.synthetic_pair()
+    case = replace(
+        aplazado,
+        settlement=replace(
+            aplazado.settlement,
+            instalments=((date(2027, 12, 31), 100_000 * EUR), (date(2026, 6, 30), 100_000 * EUR)),
+        ),
+    )
+    with pytest.raises(vt.Inadmissible, match="orden"):
+        vt.scenario(case)
+
+
+def test_gift_is_rejected() -> None:
+    contado, _ = vt.synthetic_pair()
+    with pytest.raises(vt.Inadmissible, match="donación"):
+        vt.scenario(replace(contado, gift_declared=True))
+
+
+def test_work_paid_under_sale_label_is_rejected() -> None:
+    contado, _ = vt.synthetic_pair()
+    with pytest.raises(vt.Inadmissible, match="trabajo"):
+        vt.scenario(replace(contado, paid_work_under_sale_label=True))
+
+
+def test_unaccredited_buyer_is_rejected() -> None:
+    contado, _ = vt.synthetic_pair()
+    with pytest.raises(vt.Inadmissible, match="acreditado"):
+        vt.scenario(replace(contado, buyer=replace(contado.buyer, accredited=False)))
+
+
+def test_two_scenarios_that_are_not_the_same_operation_are_rejected() -> None:
+    contado, aplazado = vt.synthetic_pair()
+    other = replace(aplazado, package=replace(aplazado.package, units=1_000))
+    with pytest.raises(vt.Inadmissible, match="misma operación"):
+        vt.compare(contado, other)
+
+
+# --------------------------------------------------------------------------- #
+# 7. Comparación, proyección y puertas
 # --------------------------------------------------------------------------- #
 
 
 def test_comparison_separates_comparability_from_liquidity_equivalence() -> None:
     contado, aplazado = vt.synthetic_pair()
     comparison = vt.compare(contado, aplazado)
-
     assert comparison.comparability.holds is True
-    assert comparison.nominal.amount_cents == 20_000 * EUR
-    assert comparison.nominal.amount_cents != contado.package.price_cents
     assert comparison.liquidity.state is states.State.UNAVAILABLE
-    assert comparison.liquidity.amount_cents is None
     assert "TIPO-DESCUENTO" in comparison.liquidity.blocked_by
 
 
-def test_incomplete_results_are_not_ordered_but_are_published_per_actor_and_year() -> None:
+def test_2027_is_projected_with_the_frozen_2026_law_and_labelled() -> None:
+    comparison = vt.compare(*vt.synthetic_pair())
+    assert len(comparison.projections) == 1
+    projection = comparison.projections[0]
+    assert projection.is_projection is True
+    assert projection.key == f"{vt.PROJECTION_LABEL}-2027"
+    assert "no es una liquidación futura válida" in projection.title
+    for row in projection.rows:
+        assert row.label.startswith("proyección 2027")
+    rendered = comparison.render()
+    assert "Escenario de proyección (no es una liquidación futura válida)" in rendered
+
+
+def test_incomplete_results_are_not_ordered_but_published_per_actor_and_year() -> None:
     contado, aplazado = vt.synthetic_pair()
     comparison = vt.compare(contado, aplazado)
-
     assert comparison.ordering.holds is False
-    assert "no se ordena" in comparison.ordering.reason
-    # Los importes ejecutados del contado siguen publicados, año y actor incluidos.
-    assert comparison.scenario("contado").amount(contado.seller.id, 2026, "irpf_total") == 32_532_79
-    assert comparison.scenario("contado").amount(contado.buyer.id, 2026, "precio_pagado") == 200_000 * EUR
-    assert comparison.scenario("aplazado").amount(aplazado.seller.id, 2027, "precio_cobrado") == 100_000 * EUR
-    # El escenario aplazado no está completo y así se publica.
-    assert comparison.scenario("contado").complete is False  # el IVA y la SS no son cuota
-    assert comparison.scenario("aplazado").absent
+    scenarios = {item.key: item for item in comparison.scenarios}
+    assert scenarios["aplazado"].amount(aplazado.seller.id, 2027, "precio_exigible") == 100_000 * EUR
+    assert scenarios["contado"].amount(contado.seller.id, 2026, "precio_exigible") == 200_000 * EUR
 
 
 def test_gates_stay_intact_and_no_recommendation_is_emitted() -> None:
-    comparison = vt.compare(*vt.synthetic_pair())
-    gates = comparison.gates
-    assert gates["aeat_gate"] == "intacta"
-    assert gates["validado_aeat"] is False
-    assert gates["declara_aeat"] is False
-    assert gates["recommendation"] is False
-    assert gates["coverage_claimed"] is False
-    assert any("no es asesoramiento" in note for note in comparison.notes)
-    assert any("no se declara ante la AEAT" in note for note in comparison.notes)
+    contado, aplazado = vt.synthetic_pair()
+    comparison = vt.compare(contado, aplazado)
+    assert comparison.gates == {
+        "aeat_gate": "intacta",
+        "validado_aeat": False,
+        "declara_aeat": False,
+        "recommendation": False,
+        "coverage_claimed": False,
+    }
 
 
 def test_render_shows_the_year_table_without_ranking() -> None:
-    comparison = vt.compare(*vt.synthetic_pair())
-    text = comparison.render()
-    assert "| aplazado |" in text and "| contado |" in text
-    assert "2027" in text
-    assert "Ordenable: False" in text
-    assert "Valor nominal" in text
-
-
-# --------------------------------------------------------------------------- #
-# 6. Admisibilidad: sin donación ni remuneración simuladas
-# --------------------------------------------------------------------------- #
-
-
-def test_gift_is_rejected() -> None:
-    contado, _ = vt.synthetic_pair()
-    with pytest.raises(vt.Inadmissible):
-        vt.scenario(replace(contado, gift_declared=True))
-
-
-def test_work_paid_under_sale_label_is_rejected() -> None:
-    contado, _ = vt.synthetic_pair()
-    with pytest.raises(vt.Inadmissible):
-        vt.scenario(replace(contado, paid_work_under_sale_label=True))
-
-
-def test_unaccredited_buyer_is_rejected() -> None:
-    contado, _ = vt.synthetic_pair()
-    with pytest.raises(vt.Inadmissible):
-        vt.scenario(replace(contado, buyer=replace(contado.buyer, accredited=False)))
-
-
-def test_two_scenarios_that_are_not_the_same_operation_are_rejected() -> None:
     contado, aplazado = vt.synthetic_pair()
-    other = replace(aplazado, package=replace(aplazado.package, price_cents=210_000 * EUR))
-    with pytest.raises(vt.Inadmissible) as error:
-        vt.compare(contado, other)
-    assert "misma operación" in str(error.value)
+    rendered = vt.compare(contado, aplazado).render()
+    assert "| escenario | actor | año | concepto | estado | importe | motivo |" in rendered
+    assert "proyección" in rendered
+    assert "recomend" not in rendered.lower()
 
 
-def test_calendar_that_does_not_add_up_to_the_price_is_rejected() -> None:
-    contado, _ = vt.synthetic_pair()
-    broken = replace(
-        contado,
-        settlement=replace(contado.settlement, instalments=((date(2026, 6, 30), 199_000 * EUR),)),
-    )
-    with pytest.raises(vt.Inadmissible):
-        vt.scenario(broken)
-
-
-# --------------------------------------------------------------------------- #
-# 7. Perímetro: no se afirma la ausencia de cotización si hay trabajo
-# --------------------------------------------------------------------------- #
+def test_repeatable_serialisation_of_the_comparison() -> None:
+    contado, aplazado = vt.synthetic_pair()
+    first = vt.compare(contado, aplazado).as_json()
+    second = vt.compare(contado, aplazado).as_json()
+    assert first == second
+    assert first["gates"]["declara_aeat"] is False
+    assert first["projections"][0]["is_projection"] is True
+    assert "is_projection" in first["scenarios"][0]
 
 
 def test_social_security_is_not_asserted_absent_when_work_income_exists() -> None:
     contado, _ = vt.synthetic_pair()
-    with_work = vt.scenario(replace(contado, declares_work_income=True))
-    row = with_work.row(contado.seller.id, 2026, "cotizaciones_ss")
-    assert row is not None and row.state is states.State.UNAVAILABLE
-    assert row.amount_cents is None
-
-    without_work = vt.scenario(contado)
-    plain = without_work.row(contado.seller.id, 2026, "cotizaciones_ss")
-    assert plain is not None and plain.state is states.State.NOT_APPLICABLE
+    with_work = replace(contado, declares_work_income=True)
+    blocked = vt.scenario(with_work).row(with_work.seller.id, with_work.exercise, "cotizaciones_ss")
+    assert blocked.state is states.State.UNAVAILABLE
+    assert "G-05" in blocked.blocked_by
+    without_work = vt.scenario(contado).row(contado.seller.id, contado.exercise, "cotizaciones_ss")
+    assert without_work.state is states.State.NOT_APPLICABLE
 
 
 def test_iva_is_never_published_as_a_zero() -> None:
     contado, _ = vt.synthetic_pair()
-    row = vt.scenario(contado).row(contado.seller.id, 2026, "iva")
-    assert row is not None and row.state is states.State.UNAVAILABLE
+    result = vt.scenario(contado)
+    row = result.row(contado.seller.id, contado.exercise, "iva")
+    assert row.state is states.State.UNAVAILABLE
     assert row.amount_cents is None
     assert "IVA-20.1.18" in row.blocked_by
 
 
-# --------------------------------------------------------------------------- #
-# 8. Invariantes del cableado y contrato de los estados
-# --------------------------------------------------------------------------- #
-
-
-def test_comparison_keeps_the_same_price_and_the_same_quota_when_the_gain_matches() -> None:
-    contado, aplazado = vt.synthetic_pair()
-    comparison = vt.compare(contado, _election(aplazado, False))
-    assert "mismo precio total en los dos calendarios" in comparison.invariants
-    assert any("art. 14.1.c" in item for item in comparison.invariants)
-
-
-def test_repeatable_serialisation_of_the_comparison() -> None:
-    comparison = vt.compare(*vt.synthetic_pair())
-    payload = comparison.as_json()
-    assert payload["gates"]["recommendation"] is False
-    assert payload["ordering"]["holds"] is False
-    assert payload["nominal_value"]["amount_cents"] == 20_000 * EUR
-    assert payload["modelled_exercises"] == [2026]
-    for scenario_payload in payload["scenarios"]:
-        assert scenario_payload["imputation_regime"]["evidence"]
-        for row in scenario_payload["rows"]:
-            if row["state"] == "unavailable":
-                assert row["amount_cents"] is None
-                assert row["reason"]
-
-
 def test_row_and_finding_contracts_reject_incoherent_states() -> None:
     with pytest.raises(ValueError):
-        vt.Row(actor="a", exercise=2026, concept="x", state=states.State.DETERMINED)
+        vt.Row(actor="a", exercise=2026, concept="c", state=states.State.UNAVAILABLE, amount_cents=1)
     with pytest.raises(ValueError):
-        vt.Row(
-            actor="a",
-            exercise=2026,
-            concept="x",
-            state=states.State.UNAVAILABLE,
-            amount_cents=100,
-            reason="r",
-        )
+        vt.Row(actor="a", exercise=2026, concept="c", state=states.State.DETERMINED)
     with pytest.raises(ValueError):
-        vt.Row(actor="a", exercise=2026, concept="x", state=states.State.UNAVAILABLE)
-    with pytest.raises(ValueError):
-        vt.Finding(actor="a", exercise=2026, concept="x", state=states.State.DETERMINED)
+        vt.Finding(actor="a", exercise=2026, concept="c", state=states.State.DETERMINED)

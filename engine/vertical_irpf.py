@@ -167,6 +167,161 @@ def installment_condition(case: Case) -> Imputation | None:
     )
 
 
+@dataclass(frozen=True)
+class Allocation:
+    """Lo que `Deferred_price_allocation` publica para **un** ejercicio del art. 14.2.d).
+
+    `status` es el estado discriminado del *scope*. Solo `DeferredAllocationComputed` e
+    `IncomeImputedAtAlterationYear` publican importes; en el resto los cuatro campos monetarios son
+    `None` y el consumidor no debe leer un cero: no lo hay.
+    """
+
+    run: vc.ScopeRun
+    status: str
+    imputable_cents: int | None
+    through_cents: int | None
+    pending_cents: int | None
+    cash_collected_cents: int | None
+    cash_gap_cents: int | None
+    detail: str
+
+    @property
+    def publishes_amount(self) -> bool:
+        return self.imputable_cents is not None
+
+
+# Estados del *scope* que llevan importe, con el nombre que congela el ADR 060 §2.
+ALLOCATION_STATES_WITH_AMOUNTS = (
+    "DeferredAllocationComputed",
+    "IncomeImputedAtAlterationYear",
+)
+
+
+def _allocation_run(output: str, value: int | None) -> vc.ScopeRun:
+    """Salida del reparto con el estado de cobertura de su módulo."""
+    return vc.ScopeRun(
+        module="Deferred_price_allocation",
+        scope="DeferredPriceIncomeAllocation",
+        output=output,
+        value=value,
+        is_money=True,
+        coverage_state=vc.coverage.state_of(
+            vc.relative_module_path("Deferred_price_allocation")
+        )
+        or "",
+    )
+
+
+def deferred_price_allocation(
+    case: Case, tax_year: int, total_income_cents: int | None
+) -> Allocation | None:
+    """Reparto por exigibilidad del art. 14.2.d) para `tax_year` (ADR 060).
+
+    Devuelve `None` cuando no hay condición de `TemporalImputation` que pasar —sin entrega o sin
+    calendario no hay operación a plazo y el *scope* no se puede ejecutar—: el llamador publica
+    `unavailable` con su motivo. No se llama con una condición inventada ni con un cero.
+    """
+    plan = case.collections
+    transmission = case.transmission
+    if plan is None or plan.delivery_date is None or transmission is None:
+        return None
+    condition = installment_condition(case)
+    if condition is None:
+        return None
+    if transmission.price_cents is None:
+        return None
+    generated = vc.module("Deferred_price_allocation", LIRPF)
+    instalments = [
+        generated.PriceInstalment(
+            due_date=vc.date(day.year, day.month, day.day),
+            instalment_amount=vc.money(amount),
+        )
+        for day, amount in plan.instalments
+    ]
+    collections = [
+        generated.PriceCollection(
+            collection_date=vc.date(day.year, day.month, day.day),
+            collected_amount=vc.money(amount),
+        )
+        for day, amount in plan.collections
+    ]
+    delivery = plan.delivery_date
+    result = vc.run(
+        "Deferred_price_allocation",
+        "DeferredPriceIncomeAllocation",
+        LIRPF,
+        tax_year=vc.integer(tax_year),
+        total_income=vc.option(
+            None if total_income_cents is None else vc.money(total_income_cents)
+        ),
+        total_price=vc.money(transmission.price_cents),
+        delivery_date=vc.date(delivery.year, delivery.month, delivery.day),
+        temporal_imputation_imputed_tax_year=vc.integer(condition.imputed_tax_year),
+        temporal_imputation_deferral_exceeds_one_year=vc.boolean(
+            condition.deferral_exceeds_one_year
+        ),
+        election=_enum(
+            "Deferred_price_allocation",
+            "DeferredAllocationElection",
+            plan.deferred_price_election_label,
+        ),
+        instalments=vc.array(instalments),
+        cash_calendar=_enum(
+            "Deferred_price_allocation",
+            "CashCalendarAccreditation",
+            (
+                "CashCalendarAccredited"
+                if plan.cash_calendar_accredited
+                else "CashCalendarNotAccredited"
+            ),
+        ),
+        collections=vc.array(collections),
+        bills_of_exchange_transmitted_before_maturity=vc.boolean(
+            plan.bills_of_exchange_transmitted_before_maturity
+        ),
+        consideration_is_life_or_temporary_annuity=vc.boolean(
+            plan.consideration_is_life_or_temporary_annuity
+        ),
+        loses_residence_before_full_imputation=vc.boolean(
+            plan.loses_residence_before_full_imputation
+        ),
+    )
+    outcome = result.outcome
+    status = str(outcome.allocation_status.code)
+    amounts = outcome.amounts.value
+    if amounts is None:
+        imputable = through = pending = cash = gap = None
+    else:
+        imputable = int(amounts.income_imputable_to_period)
+        through = int(amounts.income_imputable_through_period)
+        pending = int(amounts.income_pending_after_period)
+        cash = (
+            None
+            if amounts.cash_collected_in_period.value is None
+            else int(amounts.cash_collected_in_period.value)
+        )
+        gap = (
+            None
+            if amounts.cash_gap_through_period.value is None
+            else int(amounts.cash_gap_through_period.value)
+        )
+    return Allocation(
+        run=_allocation_run(
+            f"outcome.amounts.income_imputable_to_period({tax_year})", imputable
+        ),
+        status=status,
+        imputable_cents=imputable,
+        through_cents=through,
+        pending_cents=pending,
+        cash_collected_cents=cash,
+        cash_gap_cents=gap,
+        detail=(
+            f"art. 14.2.d) ADR 060: ejercicio {tax_year} con estado {status}; "
+            f"la condición la decide TemporalImputation ({condition.detail})"
+        ),
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Retención de la actividad profesional (W1-18 → W4-PF-03)
 # --------------------------------------------------------------------------- #
@@ -373,7 +528,16 @@ def assess(case: Case) -> Assessment:
     # 2. Ganancia patrimonial con el mínimo del art. 37.1.b)
     # ------------------------------------------------------------------ #
     gain_cents = 0
-    if case.transmission is not None:
+    if case.imputed_savings_capital_gain_cents is not None:
+        # Art. 14.2.d) y ADR 060: la renta del ejercicio la publica el *scope* del reparto por
+        # exigibilidad. No se recalcula aquí y no se suma a la ganancia de la alteración, que
+        # pertenece a otro ejercicio (art. 14.1.c).
+        gain_cents = case.imputed_savings_capital_gain_cents
+        notes.append(
+            "renta del ahorro imputada al ejercicio por el reparto del art. 14.2.d) "
+            f"({gain_cents / 100:.2f}); la ganancia de la alteración no se añade a este ejercicio"
+        )
+    elif case.transmission is not None:
         t = case.transmission
         result = vc.run(
             "Capital_gains_rules",
