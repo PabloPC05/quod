@@ -33,6 +33,9 @@ divisor `amortisation_years` a `0` en el porcentaje constante y en los números 
 fin de mes en el cómputo de los seis meses del art. 13.1.a), con el recorte al último día del mes
 cuando el día equivalente no existe.
 
+Las cuatro combinaciones del «salvo» del art. 13.1, ordinal 2.º —concurso y apertura de la fase de
+liquidación— tienen su caso: la exclusión solo cede con los dos hechos a la vez.
+
 ## 1. `LisStraightLineDepreciation` — art. 12.1.a), tabla de coeficientes
 
 El coeficiente de la tabla se aplica al valor del elemento. La fila «Maquinaria» lleva un 12 por
@@ -731,10 +734,62 @@ scope Test_LisValueCorrections_CreditImpairment_PublicLawEntityInProceedings:
 
 ```catala
 #[test]
+declaration scope Test_LisValueCorrections_CreditImpairment_RelatedPartyNoInsolvency:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+
+scope Test_LisValueCorrections_CreditImpairment_RelatedPartyNoInsolvency:
+  # Art. 13.1, ordinal 2.º, combinación (concurso = false, apertura de la fase de liquidación =
+  # false): concurre la circunstancia a) —el plazo de seis meses ha transcurrido— y la exclusión del
+  # crédito vinculado no cede, porque el «salvo» pide el concurso y la apertura.
+  definition result.impairment_loss_amount equals $1,000.00
+  definition result.due_date equals |2026-01-31|
+  definition result.accrual_date equals |2026-08-01|
+  definition result.debtor_declared_in_insolvency_proceedings equals false
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals true
+  definition result.related_party_liquidation_phase_opened equals false
+  definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_LisValueCorrections_CreditImpairment_RelatedPartyLiquidationWithoutInsolvency:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+
+scope Test_LisValueCorrections_CreditImpairment_RelatedPartyLiquidationWithoutInsolvency:
+  # Art. 13.1, ordinal 2.º, combinación (concurso = false, apertura de la fase de liquidación =
+  # true): el «salvo» exige los DOS hechos —«salvo que estén en situación de concurso y se haya
+  # producido la apertura de la fase de liquidación por el juez»—, así que con la apertura sola la
+  # exclusión no cede y el crédito vinculado sigue sin ser deducible, aunque hayan pasado los seis
+  # meses. Es el caso que el módulo no cubría y que la conjunción del texto resuelve.
+  definition result.impairment_loss_amount equals $1,000.00
+  definition result.due_date equals |2026-01-31|
+  definition result.accrual_date equals |2026-08-01|
+  definition result.debtor_declared_in_insolvency_proceedings equals false
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals true
+  definition result.related_party_liquidation_phase_opened equals true
+  definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $1,000.00
+```
+
+```catala
+#[test]
 declaration scope Test_LisValueCorrections_CreditImpairment_RelatedParty:
   output result scope Lis_value_corrections.LisCreditImpairmentDeduction
 
 scope Test_LisValueCorrections_CreditImpairment_RelatedParty:
+  # Art. 13.1, ordinal 2.º, combinación (concurso = true, apertura de la fase de liquidación =
+  # false): el concurso abre la deducción por la circunstancia b) y la exclusión la cierra.
   definition result.impairment_loss_amount equals $1,000.00
   definition result.due_date equals |2026-01-31|
   definition result.accrual_date equals |2026-07-31|
@@ -756,6 +811,8 @@ declaration scope Test_LisValueCorrections_CreditImpairment_RelatedPartyLiquidat
   output result scope Lis_value_corrections.LisCreditImpairmentDeduction
 
 scope Test_LisValueCorrections_CreditImpairment_RelatedPartyLiquidation:
+  # Art. 13.1, ordinal 2.º, combinación (concurso = true, apertura de la fase de liquidación =
+  # true): el «salvo» se cumple, la exclusión cede y la pérdida es deducible por la circunstancia b).
   definition result.impairment_loss_amount equals $1,000.00
   definition result.due_date equals |2026-01-31|
   definition result.accrual_date equals |2026-07-31|
