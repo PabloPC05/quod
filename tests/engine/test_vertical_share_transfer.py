@@ -93,9 +93,12 @@ def test_every_determined_row_cites_audited_catala_evidence() -> None:
     for case in (contado, aplazado):
         result = vt.scenario(case)
         for row in result.rows:
+            # Los hechos del calendario y el neto de caja son hechos declarados y una resta, no
+            # salidas de un *scope*; el resto de importes determinados tiene que citar Catala.
             if row.state is states.State.DETERMINED and row.concept not in {
                 "precio_exigible",
                 "caja_cobrada",
+                "caja_pagada",
                 "diferencia_exigible_cobrado",
                 "neto_operacion",
             }:
@@ -119,7 +122,7 @@ def test_aplazado_publishes_the_scope_allocation_year_by_year() -> None:
     assert result.amount(seller, 2026, "ganancia_patrimonial") == 69_500 * EUR
     assert result.amount(seller, 2027, "ganancia_patrimonial") == 69_500 * EUR
     # La conservación (I1) se publica como invariante y sale del propio *scope*.
-    assert any("14.2.d" in item and "139,000.00" in item for item in result.invariants)
+    assert any("14.2.d" in item and "139000.00" in item for item in result.invariants)
 
 
 def test_aplazado_2026_quota_is_determined_and_2027_is_not_a_liquidation() -> None:
@@ -477,8 +480,9 @@ def test_render_shows_the_year_table_without_ranking() -> None:
     contado, aplazado = vt.synthetic_pair()
     rendered = vt.compare(contado, aplazado).render()
     assert "| escenario | actor | año | concepto | estado | importe | motivo |" in rendered
-    assert "proyección" in rendered
-    assert "recomend" not in rendered.lower()
+    assert "## Escenario de proyección (no es una liquidación futura válida)" in rendered
+    assert vt.PROJECTION_LABEL in rendered
+    assert "mejor" not in rendered.lower() and "peor" not in rendered.lower()
 
 
 def test_repeatable_serialisation_of_the_comparison() -> None:
