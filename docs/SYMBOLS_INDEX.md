@@ -14,8 +14,8 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 776 |
 | Estructuras | 78 |
 | Enumeraciones | 93 |
-| Variantes de enumeración | 436 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7395 |
+| Variantes de enumeración | 438 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7398 |
 
 ## 1. Resumen por módulo
 
@@ -6849,9 +6849,9 @@ Dependencias: —
 **`SsCorporateAutonomoContributionFloor`**
 
 - entradas: `chosen_contribution_base` (money), `days_registered_in_special_regime` (integer), `general_regime_group_7_minimum_base` (money)
-- internos: —
+- internos: `days_out_of_domain` (boolean), `group_7_minimum_applicable` (boolean), `group_7_minimum_out_of_domain` (boolean)
 - sub-scopes: —
-- salidas: `definitive_base` (optional of money), `definitive_base_status` (SsDefinitiveBaseStatus), `minimum_contribution_base` (money)
+- salidas: `definitive_base` (optional of money), `definitive_base_status` (SsDefinitiveBaseStatus), `minimum_contribution_base` (optional of money)
 
 **`SsCorporateAutonomoControlTest`**
 
@@ -6864,7 +6864,7 @@ Dependencias: —
 
 **`SsDefinitiveBaseStatus`**
 
-- variantes: `BaseDeterminedWithGroup7Minimum`, `BaseDeterminedWithoutGroup7Minimum`, `ChosenBaseOutOfDomain`
+- variantes: `BaseDeterminedWithGroup7Minimum`, `Group7MinimumNotApplicableInsufficientDays`, `ChosenBaseOutOfDomain`, `DaysOutOfDomain`, `Group7MinimumOutOfDomain`
 
 ### `Ss_contribution_quota` — `src/lgss/2026/ss_contribution_quota.catala_en.md`
 

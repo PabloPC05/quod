@@ -44,25 +44,35 @@ declaration scope SsCorporateAutonomoComputableIncome:
   output computable_income content money
 
 declaration enumeration SsDefinitiveBaseStatus:
-  # Art. 308.1.a) regla 4.ª: estado de la base definitiva. Una base de cotización elegida negativa
-  # es un dato fuera de dominio del llamador (ADR 003 §4.4) y no una base: se publica
-  # `ChosenBaseOutOfDomain` con `definitive_base` en `Absent`, con cota del grupo 7 y sin ella,
-  # porque elevar a la cota una base negativa fabricaría una cotización válida sobre un dato
-  # inválido (ADR 046). Los otros dos estados publican cuantía y solo declaran si el mínimo del
-  # grupo 7 era aplicable, no si llegó a elevar la base.
+  # Art. 308.1.a) regla 4.ª: estado de la base definitiva. Separa la cuantía determinada de los
+  # datos fuera de dominio del llamador (ADR 003 §4.4), que no se acotan ni se publican como
+  # cuantía (ADR 050): una base elegida negativa (`ChosenBaseOutOfDomain`), unos días en alta
+  # negativos (`DaysOutOfDomain`) y una base mínima del grupo 7 no positiva cuando el requisito de
+  # noventa días la hace aplicable (`Group7MinimumOutOfDomain`) dejan las cuantías en `Absent`.
+  # `Group7MinimumNotApplicableInsufficientDays` es el único estado sin cota en el que la base
+  # elegida sí se determina, porque con menos de noventa días el precepto no aplica cota alguna y
+  # no hay mínimo legal que publicar. El estado no certifica que la base elegida pertenezca al
+  # tramo de cotización: eso lo acredita el llamador y lo exige el consumidor.
   -- BaseDeterminedWithGroup7Minimum
-  -- BaseDeterminedWithoutGroup7Minimum
+  -- Group7MinimumNotApplicableInsufficientDays
   -- ChosenBaseOutOfDomain
+  -- DaysOutOfDomain
+  -- Group7MinimumOutOfDomain
 
 declaration scope SsCorporateAutonomoContributionFloor:
   # Art. 308.1.a) regla 4.ª: base mínima de cotización del grupo 7 del Régimen General para los
   # autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en alta en el
-  # período a regularizar. `minimum_contribution_base` es la cota aplicable: `$0` cuando no se
-  # alcanzan los noventa días, porque entonces no hay cota que aplicar.
+  # período a regularizar. `minimum_contribution_base` es la cota aplicable y pasa a `optional`:
+  # no hay cota que publicar cuando el requisito de noventa días no se cumple o cuando el dato del
+  # llamador está fuera de dominio, y entonces no se publica un `$0.00` que se leería como mínimo
+  # legal (ADR 050).
   input general_regime_group_7_minimum_base content money
   input days_registered_in_special_regime content integer
   input chosen_contribution_base content money
-  output minimum_contribution_base content money
+  internal days_out_of_domain content boolean
+  internal group_7_minimum_applicable content boolean
+  internal group_7_minimum_out_of_domain content boolean
+  output minimum_contribution_base content optional of money
   output definitive_base_status content SsDefinitiveBaseStatus
   output definitive_base content optional of money
 ```
@@ -201,21 +211,32 @@ Para la aplicación de esta base de cotización mínima bastará con haber figur
 
 _La regla 4.ª nombra las letras b) y e) del art. 305.2 y remite la base mínima a la Ley de Presupuestos Generales del Estado: es un dato que el llamador entrega ya resuelto y el módulo no lo deriva del salario mínimo interprofesional (ADR 016 §9)._
 
-_El requisito de los noventa días es de aplicación, no de cómputo: sin los noventa días en alta en el período a regularizar no hay base mínima del grupo 7 que aplicar, de modo que `minimum_contribution_base` vale `$0` —ninguna cota, no una «base mínima de cero euros»— y la base definitiva se queda en la elegida (ADR 036 §1.6). La base que se publica ya elevada evita que el llamador de `W4-SS-04` repita el umbral._
+_El requisito de los noventa días es de aplicación, no de cómputo: sin los noventa días en alta en el período a regularizar no hay base mínima del grupo 7 que aplicar, de modo que la base definitiva se queda en la elegida y el estado lo declara (`Group7MinimumNotApplicableInsufficientDays`). No se publica una «base mínima de cero euros»: `minimum_contribution_base` es `optional` y queda `Absent`, porque un `$0.00` en esa salida se leería como un mínimo legal (ADR 050, que enmienda ADR 036 §1.6). La base que se publica ya elevada evita que el llamador de `W4-SS-04` repita el umbral._
 
-_El `Money.max of $0` sobre `general_regime_group_7_minimum_base` se queda: la base mínima del grupo 7 la fija la Ley de Presupuestos y nunca es negativa, así que el blindaje solo actúa sobre un dato fuera de dominio del llamador y es inerte en todo el dominio legal. No es un suelo de sumando como el que el art. 308.1.c) no manda (ADR 036 §1.5 y §1.6)._
+_El `Money.max of $0` sobre `general_regime_group_7_minimum_base` **se retira** (ADR 050). La base mínima del grupo 7 la fija la Ley de Presupuestos y nunca es negativa, así que un valor no positivo solo puede ser un dato fuera de dominio del llamador; acotarlo en `$0` convertía ese dato en «sin cota» y publicaba la base elegida como si el requisito de los noventa días no se hubiera cumplido. Ahora, cuando el requisito se cumple y la cota no es una base mínima legal, el estado es `Group7MinimumOutOfDomain` y las dos cuantías quedan `Absent`. Sigue sin ser un suelo de sumando como el que el art. 308.1.c) no manda (ADR 036 §1.5)._
 
-_Contrato de la base elegida (ADR 046). `chosen_contribution_base` es la base de cotización mensual
-que el trabajador elige dentro de su tramo. Una base de cotización negativa no es una base: es un dato
-fuera de dominio del llamador (ADR 003 §4.4) y el módulo no lo convierte en una cuantía. Por eso
-`definitive_base_status` distingue la invalidez de la cuantía y `definitive_base` es `optional`: con
-`ChosenBaseOutOfDomain` no hay importe que consumir, ni el `$0.00` que nadie eligió ni la base mínima
-del grupo 7. Elevar una base negativa a la cota del grupo 7 sería publicar una cotización válida a
-partir de un dato inválido, que es el defecto que el art. 308.1.a) regla 4.ª no manda: la regla
-presupone una base elegida dentro de su tramo. Cuando la base elegida es válida, `definitive_base` se
-publica con su cuantía y el estado solo dice si el mínimo del grupo 7 era aplicable (noventa días o
-más), no si llegó a elevarla; el importe, en ese caso, es el máximo de las dos magnitudes, que es lo
-que manda «la base de cotización definitiva no podrá ser inferior a dicha base mínima»._
+_Contrato de la base elegida (ADR 046 y ADR 050). `chosen_contribution_base` es la base de cotización
+mensual que el trabajador elige dentro de su tramo. Una base de cotización negativa no es una base: es
+un dato fuera de dominio del llamador (ADR 003 §4.4) y el módulo no lo convierte en una cuantía. Por
+eso `definitive_base_status` distingue la invalidez de la cuantía y `definitive_base` es `optional`:
+con `ChosenBaseOutOfDomain` no hay importe que consumir, ni el `$0.00` que nadie eligió ni la base
+mínima del grupo 7. Elevar una base negativa a la cota del grupo 7 sería publicar una cotización
+válida a partir de un dato inválido, que es el defecto que el art. 308.1.a) regla 4.ª no manda: la
+regla presupone una base elegida dentro de su tramo. Cuando la base elegida es válida, `definitive_base`
+se publica con su cuantía; el máximo de las dos magnitudes es lo que manda «la base de cotización
+definitiva no podrá ser inferior a dicha base mínima»._
+
+_El tramo no se certifica aquí (ADR 050). El módulo no recibe ni el máximo del tramo de cotización ni
+un hecho de pertenencia, así que no puede afirmar que la base elegida esté dentro del rango legal: la
+pertenencia al tramo la acredita el llamador y el consumidor tiene que exigirla. Sin esa acreditación
+la base no es determinable para el consumidor, aunque el módulo haya podido aplicar la cota del grupo
+7, porque la regla 4.ª solo fija el suelo del tramo y no su techo. Inventar aquí el rango máximo sería
+cobertura que el texto no da (ADR 003 §1.2.6)._
+
+_Los días en alta negativos son un dato fuera de dominio (`DaysOutOfDomain`), no un requisito
+incumplido: el precepto cuenta días en alta y una cifra negativa no es un cómputo. Con `0` a `89` días
+el requisito simplemente no se cumple y la cota no aplica, que es el estado
+`Group7MinimumNotApplicableInsufficientDays`._
 
 ```catala
 scope SsCorporateAutonomoContributionFloor:
@@ -234,28 +255,48 @@ scope SsCorporateAutonomoContributionFloor:
 
   # Art. 308.1.a) regla 4.ª: «Para la aplicación de esta base de cotización mínima bastará
   # con haber figurado noventa días en alta en este régimen especial [...] durante el
-  # período a regularizar».
+  # período a regularizar». Los días negativos son un dato fuera de dominio y no un
+  # requisito incumplido (ADR 050).
   label ninety_days_requirement_art_308_1_a_4
+  definition days_out_of_domain equals days_registered_in_special_regime < 0
+
+  definition group_7_minimum_applicable equals days_registered_in_special_regime >= 90
+
+  definition group_7_minimum_out_of_domain equals
+    group_7_minimum_applicable and general_regime_group_7_minimum_base <= $0
+
+  # La cota aplicable solo se publica cuando existe: con menos de noventa días el precepto no
+  # aplica cota alguna y con un dato fuera de dominio no hay base mínima legal que publicar, así
+  # que la salida queda `Absent` en vez de un `$0.00` que se leería como mínimo (ADR 050).
   definition minimum_contribution_base equals
-    if days_registered_in_special_regime >= 90 then
-      Money.max of $0, general_regime_group_7_minimum_base
-    else $0
+    if not (group_7_minimum_applicable) or group_7_minimum_out_of_domain then Absent
+    else Present content general_regime_group_7_minimum_base
 
   # Art. 308.1.a) regla 4.ª: «no podrán elegir una base de cotización mensual inferior a
   # aquella que determine la correspondiente Ley de Presupuestos Generales del Estado como
   # base de cotización mínima [...] del grupo de cotización 7. A tal efecto [...] la base de
-  # cotización definitiva no podrá ser inferior a dicha base mínima». El estado separa la
-  # invalidez de la cuantía: una base elegida negativa no se eleva a la cota (ADR 046).
+  # cotización definitiva no podrá ser inferior a dicha base mínima». Cada dato fuera de dominio
+  # tiene su estado y no se acota (ADR 050). El orden de las ramas es el de la premisa: sin una
+  # base elegida no hay nada que elevar, y sin días válidos no hay requisito que evaluar.
   label definitive_base_art_308_1_a_4
   definition definitive_base_status equals
-    if chosen_contribution_base < $0 then ChosenBaseOutOfDomain
-    else if minimum_contribution_base > $0 then BaseDeterminedWithGroup7Minimum
-    else BaseDeterminedWithoutGroup7Minimum
+    if days_out_of_domain then DaysOutOfDomain
+    else if chosen_contribution_base < $0 then ChosenBaseOutOfDomain
+    else if group_7_minimum_out_of_domain then Group7MinimumOutOfDomain
+    else if group_7_minimum_applicable then BaseDeterminedWithGroup7Minimum
+    else Group7MinimumNotApplicableInsufficientDays
 
-  # La cuantía solo existe cuando la base elegida es una base. Con `ChosenBaseOutOfDomain` no se
-  # publica ni el máximo con la cota ni un `$0` de sustitución: el consumidor de `W4-SS-04` tiene
-  # que rechazar la entrada, no cotizar sobre ella (ADR 046).
+  # La cuantía solo existe cuando los datos son del dominio y, si la cota aplica, cuando la cota es
+  # a su vez una base mínima legal. Con los tres estados de invalidez no se publica ni el máximo con
+  # la cota ni un `$0` de sustitución: el consumidor de `W4-SS-04` tiene que desenvolver el
+  # `optional` y rechazar la entrada, no cotizar sobre ella (ADR 046 y ADR 050). Con menos de
+  # noventa días no hay cota y la base definitiva es la elegida, que es lo que manda la regla 4.ª al
+  # no aplicar la base mínima.
   definition definitive_base equals
-    if chosen_contribution_base < $0 then Absent
-    else Present content (Money.max of chosen_contribution_base, minimum_contribution_base)
+    if days_out_of_domain then Absent
+    else if chosen_contribution_base < $0 then Absent
+    else if group_7_minimum_out_of_domain then Absent
+    else if group_7_minimum_applicable then
+      Present content (Money.max of chosen_contribution_base, general_regime_group_7_minimum_base)
+    else Present content chosen_contribution_base
 ```
