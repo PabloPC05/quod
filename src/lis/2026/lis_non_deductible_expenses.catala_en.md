@@ -156,16 +156,24 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
    100,01, de modo que una atención de 100,01 es deducible entera; la atención de 100,02 topa en 100,01.
 8. **El límite del 1 por 100 recae sobre la suma de las atenciones, no sobre cada partida.** El párrafo tercero
    habla de «los gastos por atenciones a clientes o proveedores» en plural y de un solo límite. El módulo suma las
-   atenciones (cada una acotada en `$0`) y aplica el tope una sola vez al agregado con `Money.min` sobre dos
-   importes legales, sin prorratear ni ordenar las partidas: el reparto entre partidas no altera el resultado y el
-   texto no fija ninguno.
-9. **Suelo en `$0` en cada deducción y en cada sumando (ADR 003 §4.1).** Toda partida deducible se acota en `$0`
-   antes de sumarse, y las dos salidas de cada scope también: una atención, una indemnización o una disminución de
-   valor negativas (fuera de dominio) no restan de las demás.
+   atenciones con su signo y aplica el tope una sola vez al agregado con `Money.min` sobre dos importes legales, sin
+   prorratear ni ordenar las partidas: el reparto entre partidas no altera el resultado y el texto no fija ninguno.
+   Una atención negativa —la rectificación o la devolución de una atención— resta del agregado, y el tope no se
+   recalcula por partida para que el resultado no dependa del orden (decisión 9 y ADR 023 §2.1).
+9. **Ningún importe de la base se acota en `$0`: el signo se conserva y se ve.** La parte deducible de un gasto y
+   su parte no deducible son componentes de la base imponible del art. 10.3, no deducciones en cuota, y el art. 15
+   no contiene ninguna cláusula de no negatividad. `ADR 003 §4.1` acota «solo donde la ley lo dice»; la regla de las
+   deducciones de ese mismo apartado se autolimita a «toda deducción **en cuota**» y precisa que «afecta a la
+   deducción, no a la base»; y `ADR 028 §0.2` cierra la tabla: base, gasto, rendimiento, cuota y cada sumando suyo
+   **no** llevan suelo, y `ADR 023 §2.1` fija el reparto del art. 14 con el mismo criterio («ninguna se acota en
+   `$0` por separado»). Por eso ni la parte deducible de cada partida ni la de las atenciones ni la de las
+   indemnizaciones ni la salida agregada del `scope` se acotan, y una devolución o una reversión llega al llamador
+   con su signo. El ticket declara `negative_money` como clase de entrada obligatoria, así que un importe negativo
+   no es un dato fuera de dominio: es un caso que el módulo debe resolver conservando el signo.
 10. **Las dos salidas suman el gasto del llamador.** `deductible_expenses + non_deductible_expenses` es el total
     de los importes entregados, y lo mismo en el scope de las indemnizaciones. La partida no deducible conserva el
-    signo del importe de entrada (ADR 003 §4.1: el suelo en `$0` es de la deducción, no del gasto), de modo que
-    ninguna partida se pierde ni se cuenta dos veces.
+    signo del importe de entrada (ADR 023 §2.1: el suelo en `$0` es de la deducción en cuota, no del gasto), de
+    modo que ninguna partida se pierde ni se cuenta dos veces.
 11. **«Deducible» aquí significa «no excluido por el art. 15».** Los requisitos generales de deducibilidad —la
     inscripción contable del art. 11.3.1.º, que el Planner asigna a `LisAccountingImputation` (`W4-IS-07`, ADR
     011 §3), y la correlación con los ingresos de la letra e)— no se comprueban aquí: la letra e) solo aporta el
@@ -174,6 +182,21 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
     Ley 5/2022) y por eso no hay constructor para ella. Las letras k) y l) remiten a los requisitos del art. 21,
     que llegan como hechos de la clase; la letra m) recibe la deuda tributaria del ITPAJD ya determinada, y la
     letra n) remite al art. 38 bis, cuyo cálculo es de otro ticket: la clase solo califica el gasto.
+13. **El suelo del límite del 1 por 100 es del techo, no del gasto.** Con una cifra de negocios negativa el 1 por
+    100 es negativo, y un techo negativo no es un techo: dejaría a las atenciones con un deducible negativo mayor
+    que su importe, que el párrafo tercero no autoriza (una minoración no puede exceder de lo minorado). El módulo
+    acota el **límite** en `$0` y no el gasto, de modo que con cifra de negocios negativa no hay atención deducible
+    y la partida completa se queda en lo no deducible. Esta acotación no la manda ningún precepto: es una lectura
+    del módulo y queda abierta, con su alternativa —arrastrar el techo con su signo—, en la propuesta de ADR 038 §2
+    y en la duda del cierre del ticket.
+14. **El suelo del `prior_increase_in_taxable_base` es del importe integrado, no de la disminución.** La letra l)
+    nombra dos magnitudes: la disminución de valor del período y el incremento de valor «que con carácter previo se
+    haya integrado en la base imponible». ADR 028 §7.2 fija la deducción como `min(mayor(0, disminución),
+    mayor(0, incremento previo))`: el suelo del incremento previo se queda —un incremento negativo sería una
+    disminución ya integrada, que no ampara nada— y el de la disminución se retira por la decisión 9, porque es el
+    importe de un gasto de la base. Que una reversión de la disminución (importe negativo) deba acotarse además por
+    el incremento previo en valor absoluto es una duda abierta: se registra en la propuesta de ADR 038 §1 y no se
+    asevera ningún reparto en ese caso.
 
 ## 4. El `scope` del ticket
 
@@ -273,32 +296,38 @@ scope LisNonDeductibleExpenses:
   # Art. 15.e), párrafo tercero: «los gastos por atenciones a clientes o proveedores serán deducibles
   # con el límite del 1 por ciento del importe neto de la cifra de negocios del período impositivo». El
   # 1 por 100 se compone en `decimal` sobre la cifra de negocios y se convierte a `money` una sola vez,
-  # que es el único redondeo del límite (ADR 003 §3.d.1). Se acota en `$0` porque una cifra de negocios
-  # negativa no habilita límite alguno (ADR 003 §4.1).
+  # que es el único redondeo del límite (ADR 003 §3.d.1). El suelo que lleva aquí es del **techo** y no
+  # del gasto: un límite negativo dejaría a las atenciones con un deducible negativo mayor que su
+  # importe, que el párrafo no autoriza, así que con una cifra de negocios negativa el límite es `$0` y
+  # no hay atención deducible. No es una cita del precepto sino una lectura del módulo (decisión 13), y
+  # el importe del gasto no se acota nunca (ADR 023 §2.1 y ADR 028 §0.2).
   definition customer_entertainment_limit equals
     Money.max of $0, ($1.00 * (1% * (decimal of net_turnover_amount)))
 
   # Art. 15.e), párrafos segundo y tercero: la atención a clientes o proveedores no es liberalidad,
   # pero «serán deducibles con el límite del 1 por ciento» de la cifra de negocios, y el límite recae
-  # sobre la suma de las atenciones, no sobre cada partida (decisión 8). Cada atención se acota en `$0`
-  # antes de sumarse (ADR 003 §4.1) y el tope se aplica con `Money.min` sobre dos importes legales, que
+  # sobre la suma de las atenciones, no sobre cada partida (decisión 8). Las atenciones se suman con su
+  # signo: una rectificación o una devolución de una atención es negativa, resta de las demás y no se
+  # acota en `$0`, porque el importe es el de un gasto de la base y su signo se conserva y se ve
+  # (ADR 003 §4.1 y ADR 023 §2.1). El tope se aplica con `Money.min` sobre dos importes legales, que
   # compara céntimos exactos sin redondear (ADR 003 §3.b).
   definition customer_entertainment_deductible_amount equals
     Money.min of
-      (Money.max of $0,
-        (Money.sum of (map each expense among
-            (list of expense among expenses such that
-              expense.expense_class = GiftsAndLiberalities
-              and expense.is_customer_or_supplier_entertainment)
-          to Money.max of $0, (expense.expense_amount)))),
+      (Money.sum of (map each expense among
+          (list of expense among expenses such that
+            expense.expense_class = GiftsAndLiberalities
+            and expense.is_customer_or_supplier_entertainment)
+        to expense.expense_amount)),
       (customer_entertainment_limit)
 
   # Art. 15, letras a) a n) salvo la i): el importe deducible de cada gasto del período según su clase y los hechos
-  # que acompañan al ítem. Las atenciones a clientes o proveedores entran aquí por su importe íntegro
-  # acotado en `$0`: el límite del 1 por 100 es del agregado y se aplica una sola vez en
-  # `deductible_expenses` (decisión 8). Las cinco excepciones de la letra e) y las dos pruebas de las
-  # letras g) y h) son hechos del llamador (decisiones 2 y 3), y la letra l) solo deja deducir hasta el
-  # incremento previo ya integrado en la base imponible (decisión 5).
+  # que acompañan al ítem. Las atenciones a clientes o proveedores entran aquí por su importe íntegro y con su
+  # signo: el límite del 1 por 100 es del agregado y se aplica una sola vez en `deductible_expenses` (decisión 8).
+  # Las cinco excepciones de la letra e) y las dos pruebas de las letras g) y h) son hechos del llamador
+  # (decisiones 2 y 3), y la letra l) solo deja deducir hasta el incremento previo ya integrado en la base
+  # imponible (decisión 5). Ninguna partida se acota en `$0`: el importe es el de un gasto de la base y su signo se
+  # conserva (decisión 9, ADR 003 §4.1, ADR 023 §2.1 y ADR 028 §0.2). La partida de una clase no deducible vale
+  # `$0` porque la letra la excluye, no porque se acote su importe.
   definition deductible_amount_by_item equals
     map each expense among expenses to
       if expense.expense_class = GiftsAndLiberalities then
@@ -307,41 +336,42 @@ scope LisNonDeductibleExpenses:
             or expense.is_sales_promotion_expense
             or expense.is_correlated_with_income
             or expense.is_high_management_director_remuneration
-         then Money.max of $0, (expense.expense_amount)
+         then expense.expense_amount
          else $0)
       else if expense.expense_class = TaxHavenServices then
         (if expense.effective_transaction_proven
-         then Money.max of $0, (expense.expense_amount)
+         then expense.expense_amount
          else $0)
       else if expense.expense_class = IntragroupAcquisitionFinancingExpenses then
         (if expense.valid_economic_reasons_proven
-         then Money.max of $0, (expense.expense_amount)
+         then expense.expense_amount
          else $0)
       else if expense.expense_class = FairValueDecreases then
         Money.min of
-          (Money.max of $0, (expense.expense_amount)),
+          expense.expense_amount,
           (Money.max of $0, (expense.prior_increase_in_taxable_base))
       else $0
 
   # Art. 15: el gasto deducible del período es la suma de los importes deducibles de cada partida
   # menos el exceso de las atenciones a clientes o proveedores sobre el límite del 1 por 100, que
   # recae sobre su suma y no sobre cada partida (decisión 8). La resta es exacta —los tres términos
-  # son importes en `money` ya redondeados por la operación que los originó— y la salida se acota en
-  # `$0` (ADR 003 §4.1).
+  # son importes en `money` ya redondeados por la operación que los originó— y no se acota en `$0`:
+  # el gasto deducible es un componente de la base del art. 10.3 y su signo se conserva (decisión 9,
+  # ADR 003 §4.1 y ADR 028 §0.2).
   definition deductible_expenses equals
-    Money.max of $0,
-      ((Money.sum of deductible_amount_by_item)
-       - ((Money.sum of (map each expense among
-             (list of expense among expenses such that
-               expense.expense_class = GiftsAndLiberalities
-               and expense.is_customer_or_supplier_entertainment)
-           to Money.max of $0, (expense.expense_amount)))
-          - customer_entertainment_deductible_amount))
+    (Money.sum of deductible_amount_by_item)
+    - ((Money.sum of (map each expense among
+          (list of expense among expenses such that
+            expense.expense_class = GiftsAndLiberalities
+            and expense.is_customer_or_supplier_entertainment)
+        to expense.expense_amount))
+       - customer_entertainment_deductible_amount)
 
   # Art. 15: el resto del gasto del período no es deducible. Es la diferencia entre el total de los
   # importes que entrega el llamador y el deducible, de modo que las dos salidas suman siempre el
   # total y ninguna partida se pierde ni se cuenta dos veces (decisión 10). La partida conserva el
-  # signo del gasto de entrada: el suelo en `$0` es de la deducción, no del gasto (ADR 003 §4.1).
+  # signo del gasto de entrada: el suelo en `$0` es de la deducción en cuota, no del gasto
+  # (ADR 023 §2.1 y ADR 028 §0.2).
   definition non_deductible_expenses equals
     (Money.sum of (map each expense among expenses to expense.expense_amount))
     - deductible_expenses
@@ -357,11 +387,14 @@ scope LisSeverancePaymentDeduction:
     Money.max of $1,000,000.00, mandatory_employment_statute_amount
 
   # Art. 15.i): la indemnización deducible de cada perceptor es su importe hasta el umbral, sin
-  # pasarlo. La suma de importes en `money` es exacta y cada partida se acota en `$0` por separado,
-  # porque una indemnización negativa —fuera de dominio— no resta de las demás (ADR 003 §4.1).
+  # pasarlo. La suma de importes en `money` es exacta y cada partida llega con su signo: la
+  # indemnización es un gasto de la base, el artículo no contiene ninguna cláusula de no negatividad y
+  # el ticket declara `negative_money` como clase de entrada, así que una devolución de la
+  # indemnización resta de las demás en lugar de acotarse en `$0` (decisión 9, ADR 023 §2.1 y
+  # ADR 028 §0.2).
   definition deductible_severance_payments equals
     Money.sum of (map each payment among severance_payment_for_each_recipient to
-      Money.max of $0, (Money.min of payment, deductible_threshold_per_recipient))
+      Money.min of payment, deductible_threshold_per_recipient)
 
   # Art. 15.i): «Los gastos derivados de la extinción de la relación laboral … que excedan, para cada
   # perceptor, del mayor de los siguientes importes» es lo que la letra declara no deducible. La
