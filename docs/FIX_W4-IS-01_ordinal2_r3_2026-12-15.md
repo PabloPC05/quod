@@ -14,7 +14,7 @@ determinista del ordinal 2.º del art. 13.1, con sus pruebas de Coder y de Oracl
 | Matriz de las cuatro combinaciones en el test del Oracle | `9c268348` de la rama ciega `review-fix/is01-oracle-r2-20261215` | **entra**, cherry-pick `-x` → `60e5cf4e` |
 | Retirada del blindaje del divisor del art. 12.1.b) y sus tests | `a52d3d0b` | **no entra**: el art. 12.1.b) queda pendiente |
 | Cierres y documentos de la PR #23 (`016302c4`, `19608368`) | rama de la PR #23 | **no se copian**: el documento de propuesta y este informe se redactan de nuevo para esta rama |
-| Informe de rechazo de la PR #19 y sus cierres | `docs/AUDIT_W4-IS-01_2026-12-15.md` y adjuntos | **no se tocan**: siguen siendo la evidencia de los defectos |
+| Informe de rechazo de la PR #19 y sus cierres | rama de la PR #19 (`docs/AUDIT_W4-IS-01_2026-12-15.md`, commit `4764e210`, que no está en `main`) | **no se tocan**: siguen siendo la evidencia de los defectos |
 
 Ficheros que cambia la rama, y solo estos tres de código:
 
@@ -135,7 +135,9 @@ dato inválido para el Planner. No modifica la implementación de amortización.
 - No resuelve el art. 12.1.b) ni reinterpreta el `0` como un tipo del cero por ciento, ni recorta a
   cien, ni toca la implementación de amortización.
 - No toca la auditoría de la PR #19 ni los cierres de la #23: se conservan como evidencia de los
-  defectos y de sus dudas, sin reescribirlas.
+  defectos y de sus dudas, sin reescribirlas. El informe de rechazo de la #19 no está en `main`
+  (vive en su rama, commit `4764e210`) y esta rama no lo trae: no se presenta como si estuviera
+  integrado.
 - No mueve la cola: `docs/COVERAGE.md` deja `W4-IS-01` en `pendiente`, y no se toca el estado de
   ningún ticket.
 - No toca el suelo de las pérdidas por deterioro más allá de lo que ya hace el módulo: la auditoría
