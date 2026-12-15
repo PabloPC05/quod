@@ -1,0 +1,173 @@
+{
+  "ticket_id": "W2-CV-24",
+  "role": "auditor",
+  "module": "Valencia_tax_liability",
+  "thresholds_verified": [
+    "10 %",
+    "$30,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.t",
+      "summary": "Texto literal comprobado contra las fuentes: `check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md` devuelve 0 avisos con 42 párrafos revisados y 25 idénticos byte a byte al BOE, y las líneas 566 a 578 de `sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md` son exactamente la letra t), sus dos requisitos y las tres letras de la suma de bases imponibles. El módulo no resume ni parafrasea y el bloque de la LIRPF (arts. 56.3, 73, 74, 77 y DA 48.ª) sale también sin avisos.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.t",
+      "summary": "La `catala-metadata` del módulo (líneas 118-163) es byte a byte la congelada: el SHA-256 del bloque, el de `catala_metadata` y el de `catala_metadata_sha256` de `docs/wave2_backlog/comunitat_valenciana.json` coinciden los tres en `a8dddb63cf3e39b57298101a8f186e7a7846571b0a748e47ca587d0d62fbec89`, y la comparación de cadenas da igualdad exacta. Los `input`, `internal` y `output` del código son los que declara esa metadata, sin campo añadido ni renombrado.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "No hay ninguna condición negativa artificial: el módulo no contiene una sola aparición de `not` y `check_legal_text.py` no emite el aviso de `not` dentro de `under condition`. La excepción del art. 77.2 lleva `label` propio (`non_negative_rule_art_77_2`) y es `exception` del `label regional_net_tax_liability_rule_art_77_1`, en el orden del precepto (apartado 1 y después apartado 2), que es lo que pide AGENTS.md §1.2 y ADR 003 §4.3.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "Redondeo único por magnitud: solo hay dos conversiones a `money` en todo el cálculo —`$1.00 * (multi_descendant_deduction_base * 10%)` en la línea 226 y `$1.00 * regional_net_tax_liability_before_floor` en la línea 241— y ningún `internal … content money` intermedio; los cuatro `internal` son `decimal`, como congeló el Planner. No se encadena ningún producto ni división sobre `money` (ADR 003 §3.c.3 y §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a) y b) y DA 48.ª",
+      "summary": "Suelo en `$0` en cada sitio donde la ley lo manda o donde el importe es una minoración: el agregado del art. 68 (línea 194), cada deducción autonómica de la lista (líneas 201-202), la parte autonómica de la DA 48.ª (líneas 215-217) y la base de la letra t) antes de aplicar el tipo (línea 212); el ajuste del art. 56.3 (línea 187) conserva el signo, que es lo correcto porque el precepto «incrementa o disminuye» el mínimo. El caso `negative_money` del test del Coder lo prueba con las cinco entradas negativas a la vez.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.t).2",
+      "summary": "El requisito de los 30.000 euros se compara `money` con `money` y de forma inclusiva (`family_unit_tax_bases_sum <= $30,000.00`, líneas 225 y 234), que es la lectura de «no sea superior a» (ADR 003 §1.1 y §3.b). Las tres fronteras del importe están probadas en los dos ficheros de test: el cruce ciego no encuentra ningún hueco (`boundaries.problems` vacío y `per_role` vacío para Coder y Oracle) y `check_boundaries.py` en el worktree fusionado da 239/245 tickets con las tres fronteras y 302/302 con sus clases de entrada.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.t",
+      "summary": "La frontera del 10 % es un tipo, no un importe, así que la maquinaria de fronteras en céntimos de `check_boundaries.py` no la mide: la cobertura real es la del test del Coder, que prueba el céntimo exacto (100,00 → 10,00), el medio céntimo por debajo (100,04 → 10,00) y el medio céntimo al alza (100,05 → 10,01), más el 0 % en los casos de base acotada en `$0`. Lo anoto como límite de la evidencia, no como defecto del test.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.t",
+      "summary": "El módulo no tiene ninguna división, así que no hay divisor que blindar y la clase `zero_divisor` no se echa en falta: las `edge_classes` del ticket son `negative_money` y `empty_and_singleton_list`, y las dos están cubiertas (lista vacía y lista de un elemento en el test del Coder, y ambas en el del Oracle según el cruce, que no marca problemas de clases de borde).",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "La cuota íntegra es la suma de las dos cuantías por tipo de renta (línea 180) y los dos sumandos se publican por separado para el art. 80.2; el test 1 del Coder usa dos importes distintos ($1,992.00 y $700.00) para que una suma que se comiera el ahorro se viera.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.t",
+      "summary": "La base de la letra t) resta las tres minoraciones del cierre (mitad del art. 68, deducciones autonómicas y parte autonómica de la DA 48.ª) y la deducción no vuelve a restarse en la cuota líquida, de modo que no hay circularidad ni doble cómputo; el test del Coder con DA 48.ª de $42.00 lo fija (1.992,00 − 200,00 − 150,00 − 42,00 = 1.600,00 y 160,00 de deducción). La imputación de la DA 48.ª a la cuota líquida total queda para el Integrador, como dice la nota 3 del módulo.",
+      "adr": "005"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.t y LIRPF 77",
+      "summary": "El cruce ciego Coder × Oracle está en rojo y hay que arbitrar dos lecturas distintas del cierre: de los 34 casos del Oracle fallan 4 en interpret y en ocaml (el resumen compilado cuenta 12 sobre esos mismos 4 scopes, que son `Deduction_Half_Cent_Rounds_Up`, `Base_Subtracts_All_Minorations`, `Additional_Provision_48_Only_In_Base` y `Full_Liquidation`), con `$900.05 ≠ $900.04` (oráculo:775), `$7,380.00 ≠ $7,430.00` (:915), `$0.00 ≠ $500.00` (:993) y `$7,862.40 ≠ $7,962.40` (:1032). Las tres últimas no son de céntimo: sus diferencias son 50,00, 500,00 y 100,00 y las de 50,00 y 100,00 son exactamente el 10 % de 500,00 y de 1.000,00, lo que apunta a una discrepancia de 500,00 y de 1.000,00 en la base de la letra t) (la mitad del art. 68 o la DA 48.ª) y no a un redondeo; no lo afirmo porque no he leído el fichero del Oracle y el cruce es mecánico. Necesita arbitraje del Planner antes de integrar.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "`src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md:233-236` resta el 10 % **exacto** en `decimal` para la cuota líquida mientras `:224-227` publica el 10 % **redondeado** como deducción, así que con una base de 1.000,05 las dos salidas del mismo `scope` no cuadran con la identidad del art. 77.1 («disminuir la cuota íntegra en la suma de […] el importe de las deducciones»): la deducción publicada es 100,01 y la cuota líquida 900,05, cuando 1.000,05 − 100,01 = 900,04; es el mismo céntimo que el caso ciego del Oracle (`$900.05 ≠ $900.04`). No es un caso exótico: ocurre con toda base cuyos céntimos acaban en 5. El propio test del Coder consagra la pareja divergente en `src/ccaa/tests/test_valencia_tax_liability.catala_en.md:277-278` (base 100,05 → deducción 10,01 y cuota líquida 90,05) y el módulo la razona en la nota 2 y en el comentario de la línea 229. ADR 003 §3.c.2 admite el importe legal intermedio (la deducción es un importe que se resta de la cuota) y §3.d.1 manda arrastrar la cadena exacta y redondear una sola vez; hay que decidir cuál de las dos gobierna aquí y si la cuota líquida tiene que ser reproducible como cuota íntegra menos las deducciones publicadas.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "La excepción del art. 77.2 es inalcanzable por construcción: como la base de la letra t) ya está acotada en `$0` (`:212`) y `regional_net_tax_liability_before_floor` es base − 10 % de base, la condición `regional_net_tax_liability_before_floor < 0.0` (`:249`) nunca se cumple y ningún test puede ejercerla, de modo que el suelo efectivo de la cuota líquida es el de la base y no el del apartado 2. Conservarla es lo correcto (es el precepto que fija el suelo y AGENTS.md §1.2 prohíbe taparlo), y el Coder lo documenta en la nota 7, pero conviene que quien lea el módulo no crea que el suelo del art. 77.2 está probado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.t",
+      "summary": "El requisito 1 del precepto («por contribuyentes con dos o más descendientes» y que generen derecho al mínimo) entra como `two_or_more_allowance_generating_descendants content boolean` (`:137`), de modo que el umbral de los dos descendientes no se puede medir dentro del módulo y la cobertura se queda en los dos valores del booleano; es la misma forma que el `beneficiary_over_65` de W2-LR-12 y no hay divergencia que rechazar porque la spec es del Planner, pero si una revisión de contrato quiere el conteo, habría que cambiar la entrada congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse wave-2c/W2-CV-24/coder wave-2c/W2-CV-24/oracle (884497477fac8743ac6549889595647e08cdc948 y 58831dba286d454a809b1e1918350046c2df847e)",
+      "status": "ok",
+      "duration_seconds": 0.02
+    },
+    {
+      "command": "git diff --stat main..origin/main -- src/core src/ccaa/2026/comunitat_valenciana clerk.toml (vacío: la base `main` del cruce, 41010366, no cambia nada del módulo, de sus dependencias ni de clerk.toml respecto de origin/main)",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-24 --coder-branch wave-2c/W2-CV-24/coder --oracle-branch wave-2c/W2-CV-24/oracle --json (coder 15/15 en ocaml, python y c; oracle 22/34 en los tres; typecheck global en verde)",
+      "status": "fail",
+      "duration_seconds": 837.64
+    },
+    {
+      "command": "git worktree add --detach $(mktemp -d)/wt main && git merge wave-2c/W2-CV-24/coder && git merge wave-2c/W2-CV-24/oracle (merge resultante 0245cbacb4c6604105b5d25d71ccf37ce63a3221, sin conflictos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md (en el worktree fusionado)",
+      "status": "ok",
+      "duration_seconds": 0.77
+    },
+    {
+      "command": "python3 (comparación byte a byte del bloque ```catala-metadata``` con `catala_metadata` y con `catala_metadata_sha256` del ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (en el worktree fusionado)",
+      "status": "ok",
+      "duration_seconds": 1.14
+    },
+    {
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret --color=never src/ccaa/tests/test_valencia_tax_liability.catala_en.md (15 pasados, 15 total)",
+      "status": "ok",
+      "duration_seconds": 57.0
+    },
+    {
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret --color=never src/ccaa/tests/test_valencia_tax_liability_oracle.catala_en.md (4 fallados, 30 pasados, 34 total)",
+      "status": "fail",
+      "duration_seconds": 47.0
+    },
+    {
+      "command": "env LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_valencia_tax_liability_oracle.catala_en.md (12 fallados según el resumen, 4 scopes distintos, 22 pasados, 34 total)",
+      "status": "fail",
+      "duration_seconds": 345.0
+    },
+    {
+      "command": "git rev-parse HEAD al arrancar (657b40b24bc15dc2060e55e9debe4fbe4419da17) y al cerrar (7349a7d0b656cf2011025c93357b80be18b22400): otro agente de la tanda de La Rioja ha commiteado en este mismo worktree mientras yo auditaba (172089e7 y 7349a7d0); `git diff 657b40b2..HEAD -- src/ccaa/2026/comunitat_valenciana src/ccaa/tests/test_valencia_tax_liability.catala_en.md src/ccaa/tests/test_valencia_tax_liability_oracle.catala_en.md docs/wave2_backlog/comunitat_valenciana.json` está vacío, así que su trabajo no toca nada de este ticket",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-24 --role auditor (el comando del contrato, sin --base: la base por defecto es la rama local `main`, 41010366, y este checkout está 45 commits por delante)",
+      "status": "fail",
+      "duration_seconds": 0.39
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-24 --role auditor --base 657b40b24bc15dc2060e55e9debe4fbe4419da17 (y con --base en el HEAD 7349a7d0: en los dos casos el único archivo fuera de contrato es docs/COVERAGE.md, que escribió el otro agente a las 17:00:34 marcando W2-LR-09 y W2-LR-12 como `auditado`; no lo he tocado)",
+      "status": "fail",
+      "duration_seconds": 0.31
+    },
+    {
+      "command": "git worktree add --detach $(mktemp -d)/wt 7349a7d0 && cp del cierre && python3 scripts/orchestrate_wave2.py verify-scope W2-CV-24 --role auditor --base 7349a7d0 (checkout limpio con solo mi cierre: OK, cambios acotados a ['docs/ticket_reports/W2-CV-24__auditor.json'])",
+      "status": "ok",
+      "duration_seconds": 0.42
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (790 informes, 3 errores: los seis `checks_run` en rojo de este cierre y las dos dudas con `needs_adr`; 0 avisos)",
+      "status": "fail",
+      "duration_seconds": 2.6
+    },
+    {
+      "command": "git worktree remove --force y rm -rf del directorio de mktemp del cruce manual y del cuarto backend",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
