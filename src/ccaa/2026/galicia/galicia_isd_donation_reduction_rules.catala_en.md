@@ -84,7 +84,11 @@ Decisiones de modelado que la letra de los artículos no cierra y que se aplican
    cada una responde de su propio precepto: `reduction_base` no se anula cuando
    `regional_reductions_available` es falso, porque el texto no convierte la base en cero, y el
    llamador decide con el booleano si aplica el porcentaje. Anularla aquí escondería un dato que
-   el contribuyente necesita para la autoliquidación.
+   el contribuyente necesita para la autoliquidación. El booleano tampoco depende del signo de
+   `reduction_base` —el apartado Dos.2 no acota la resta y una base negativa es un dato fuera de
+   dominio del llamador (ADR 003 §4.4)— ni certifica los requisitos de ninguna reducción concreta,
+   que publica el `scope` de cada una: es la conjunción de la solicitud del apartado Dos.1 y de la
+   incompatibilidad del apartado Uno, y nada más (ADR 038 §4).
 10. **Lo que el módulo no modela porque no tiene efecto en un importe.** El apartado Dos.3, que
    prohíbe al causahabiente «actos de disposición u operaciones societarias que [...] puedan dar
    lugar a una aminoración sustancial del valor de adquisición», y el art. 23.Dos, que obliga a

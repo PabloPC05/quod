@@ -20,7 +20,7 @@ donatario), `ProgressiveScale`/`ScaleBracket`/`bracket_floor`/`bracket_width`/`a
 | :--- | :--- | :--- | :--- |
 | Naturaleza de la entrega: donación, donación remuneratoria, entrega gratuita que no es donación, pago de deuda exigible, transmisión onerosa, título sucesorio o seguro | `IsdTransferNature` | `enumeration` (`LucrativeInterVivos`, `RemuneratoryInterVivos`, `OtherGratuitousInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`) | CC 618 y 619; ISD 3.1.a) a 3.1.c) |
 | Grupo de parentesco del contribuyente (grupos I a IV) | `IsdRelationshipGroup` | `enumeration` (`GroupI`, `GroupII`, `GroupIII`, `GroupIV`) | ISD 20.2 y 22.1; Galicia 6.dos y 9 |
-| Sujeto pasivo de la donación: donatario o favorecido, o descendiente menor de la presunción del art. 4.2 | `IsdDonationTaxpayerKind` | `enumeration` (`DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`) | ISD 4.2 y 5.b) |
+| Sujeto pasivo de la donación: donatario o favorecido, descendiente menor de la presunción del art. 4.2 o, con un adquirente persona jurídica, no sujeción del art. 3.2 | `IsdDonationTaxpayerKind` | `enumeration` (`DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`) | ISD 4.2 y 5.b) |
 | Origen de una reducción de la base liquidable: estatal, propia de la Comunidad o mejora de una estatal | `IsdReductionOrigin` | `enumeration` (`State`, `RegionalOwn`, `RegionalImprovementOfStateReduction`) | ISD 20.1; Ley 22/2009 48.1.a) |
 | Reducción de la base liquidable de la donación, con su importe, su origen y la reducción estatal que sustituye | `IsdDonationReduction` | `structure` (`reduction_amount`, `reduction_origin`, `replaced_state_reduction_amount`) | ISD 20.1 y 20.6; Ley 22/2009 48.1.a) |
 
@@ -35,7 +35,7 @@ donatario), `ProgressiveScale`/`ScaleBracket`/`bracket_floor`/`bracket_width`/`a
 | Gravamen impuesto al donatario inferior al valor de lo donado | `donee_bears_charge_below_value` | CC 619 |
 | Contraprestación onerosa de la adquisición | `onerous_consideration_paid` | ISD 3.1.b) |
 | Título sucesorio o seguro sobre la vida | `title_is_succession_or_life_insurance` | ISD 3.1.a) y 3.1.c) |
-| Bienes o derechos cubiertos por la exención del art. 4.8 de la Ley 19/1991 | `assets_covered_by_wealth_tax_business_exemption` | ISD 20.6; Galicia 8.Cuatro.d) |
+| Grado de derecho a la exención del art. 4.8 de la Ley 19/1991, como fracción en [0, 1] (0 sin derecho, 1 exención plena) | `wealth_tax_business_exemption_fraction` | ISD 20.6; Galicia 8.Cuatro.d) y párrafo cuarto |
 | Bienes cubiertos por la protección del Patrimonio Histórico | `assets_covered_by_historical_heritage_protection` | ISD 20.7; Ley 19/1991 4.1 a 4.3 |
 | Adquirente persona jurídica | `recipient_is_legal_person` | ISD 3.2 |
 | Disminución de patrimonio que resulta de los registros o datos de la Administración | `wealth_decrease_recorded_by_administration` | ISD 4.1 |

@@ -873,7 +873,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Valor_Cero:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -893,7 +893,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Valor_Un_Centimo:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -913,10 +913,102 @@ scope Test_W5ISDGA02_Art8Cuatro_Valor_Negativo:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction = $0.00
+```
+
+### La proporción del párrafo cuarto: exención total, parcial y nula
+
+El párrafo cuarto del art. 8.Cuatro manda aplicar la reducción «en la misma proporción» cuando el
+derecho a la exención del art. 4.8 de la Ley 19/1991 es parcial. La fracción entra en
+`[0, 1]` (`ADR 003` §3.e.2) y el importe es un solo producto: `99 % × fracción × valor`, con un
+único redondeo al céntimo (`ADR 003` §3.d, `ADR 038` §2).
+
+```catala
+#[test]
+declaration scope Test_W5ISDGA02_Art8Cuatro_Exencion_Total:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_W5ISDGA02_Art8Cuatro_Exencion_Total:
+  # Exención plena (fracción 1): $100.000,00 × 99 % × 1 = $99.000,00. Es el caso que fija que la
+  # fracción 1 reproduce el 99 % entero, sin tocar el importe que ya daba el contrato anterior.
+  definition result.donated_business_acquisition_value equals $100,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction_applies = true
+  assertion result.family_business_reduction = $99,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5ISDGA02_Art8Cuatro_Exencion_Parcial_Mitad:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_W5ISDGA02_Art8Cuatro_Exencion_Parcial_Mitad:
+  # Derecho parcial del 50 %: mismo valor que el caso de exención plena y única entrada distinta.
+  # $100.000,00 × 99 % × 0,5 = $49.500,00 «en la misma proporción» (ADR 038 §2).
+  definition result.donated_business_acquisition_value equals $100,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.5
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction_applies = true
+  assertion result.family_business_reduction = $49,500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W5ISDGA02_Art8Cuatro_Exencion_Parcial_Con_Redondeo:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_W5ISDGA02_Art8Cuatro_Exencion_Parcial_Con_Redondeo:
+  # Fracción del 25 % sobre $1.234,56: 0,99 × 0,25 = 0,2475 y $1.234,56 × 0,2475 = $305,5536, que
+  # redondea una sola vez al céntimo, $305,55. Prueba que la cadena se arrastra en `decimal` y no se
+  # redondea dos veces (ADR 003 §3.c.2 y §3.d).
+  definition result.donated_business_acquisition_value equals $1,234.56
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.25
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction = $305.55
+```
+
+```catala
+#[test]
+declaration scope Test_W5ISDGA02_Art8Cuatro_Sin_Derecho_A_La_Exencion:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_W5ISDGA02_Art8Cuatro_Sin_Derecho_A_La_Exencion:
+  # Fracción 0: no hay derecho alguno a la exención del art. 4.8 de la Ley 19/1991, así que no
+  # concurre la letra d) y no hay reducción. El suelo del dominio `[0, 1]` es el que apaga la
+  # condición, sin condición negativa en la regla general (ADR 038 §2).
+  definition result.donated_business_acquisition_value equals $100,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.0
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction_applies = false
   assertion result.family_business_reduction = $0.00
 ```
 
@@ -934,7 +1026,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Edad_Sesenta_Y_Cinco_Menos:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -954,7 +1046,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Edad_Sesenta_Y_Cinco_U:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -974,7 +1066,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Edad_Sesenta_Y_Cinco_Mas:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -995,7 +1087,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Incapacidad_Absoluta:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1018,7 +1110,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_B_Sin_Cese:
   definition result.donor_ceased_director_functions_within_one_year equals false
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1038,7 +1130,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_C_Fuera_De_Galicia:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals false
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1058,7 +1150,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_C_Sin_Mantener_Cinco_Anios:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals false
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1079,7 +1171,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_D_Sin_Exencion:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals false
+  definition result.wealth_tax_business_exemption_fraction equals 0.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1100,7 +1192,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_E_Parentesco:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals false
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1121,7 +1213,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_F_Sin_Mantener:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals false
   definition result.business_activity_period_over_two_years equals true
@@ -1142,7 +1234,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Letra_G_Dos_Anios:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals false
@@ -1165,7 +1257,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Noventa_Y_Nueve_Por_Ciento:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1184,7 +1276,7 @@ scope Test_W5ISDGA02_Art8Cuatro_Redondeo_Unico:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true

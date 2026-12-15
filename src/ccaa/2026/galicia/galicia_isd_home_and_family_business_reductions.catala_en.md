@@ -67,25 +67,32 @@ Decisiones de modelado que la letra de los dos apartados no cierra y que se apli
    absoluta o gran invalidez. Los plazos de un año, dos años y cinco años, y la exención del art. 4.8
    de la Ley 19/1991, entran como hechos acreditados (ADR 003 §4.2 y ADR 012 §10): la Ley 19/1991 no
    está fijada en `sources/` y el módulo no la parafrasea.
-8. **La proporción del derecho parcial a la exención del art. 8.Cuatro, párrafo cuarto, queda fuera del
-   contrato.** «En caso de que tan solo se tenga derecho parcial a la exención [...] también será de
-   aplicación, en la misma proporción, esta reducción» exige un porcentaje de exención que la spec
-   congelada no publica —solo el booleano `assets_covered_by_wealth_tax_business_exemption`—, así que
-   el módulo aplica el 99 % entero cuando el hecho llega acreditado y la duda queda registrada en el
-   cierre.
+8. **La proporción del derecho parcial a la exención del art. 8.Cuatro, párrafo cuarto, entra como
+   fracción.** «En caso de que tan solo se tenga derecho parcial a la exención [...] también será de
+   aplicación, en la misma proporción, esta reducción»: el grado de derecho a la exención del art. 4.8
+   de la Ley 19/1991 viaja en `wealth_tax_business_exemption_fraction`, una fracción en `[0, 1]` en la
+   escala de `ADR 003` §3.e.2 —`0` no tener derecho, `1` la exención plena y el valor intermedio el
+   derecho parcial—, y la reducción se aplica multiplicada por esa fracción. El módulo no presume el
+   porcentaje, no lo recorta con `Decimal.min`/`Decimal.max` y no lo sustituye por el 99 % entero: una
+   fracción fuera de `[0, 1]` es un dato fuera de dominio del llamador y se documenta como tal
+   (`ADR 003` §4.4, `ADR 038` §2).
 9. **Sin derecho, importe cero: una regla base y una única excepción positiva.** Las dos reducciones
    se modelan igual que el resto de la capa autonómica: una regla general de importe `$0` con su
    `label` y la concesión como `exception` de la anterior bajo la condición positiva del supuesto de
-   hecho, sin ninguna condición negativa en la regla general (AGENTS.md §1.2 y ADR 003 §4.3).
-10. **Un solo redondeo por importe legal (ADR 003 §3.d y ADR 012 §11.1).** Las dos magnitudes son un
-    producto único sobre `money` —el 95 % del dinero donado y el 99 % del valor de adquisición—, sin
-    ninguna cadena intermedia, y se acotan en `$0` con `Money.max` porque una reducción es una
-    minoración y nunca negativa (ADR 003 §4.1 y ADR 012 §11.3).
+   hecho, sin ninguna condición negativa en la regla general (AGENTS.md §1.2 y ADR 003 §4.3). El
+   supuesto de hecho del art. 8.Cuatro incluye `wealth_tax_business_exemption_fraction > 0`: cualquier
+   grado de derecho a la exención —pleno o parcial— abre la reducción, como manda el párrafo cuarto.
+10. **Un solo redondeo por importe legal (ADR 003 §3.d y ADR 012 §11.1).** La reducción del art. 8.Tres
+    es un producto único sobre `money` —el 95 % del dinero donado— y la del 8.Cuatro es una magnitud
+    compuesta de dos factores —el 99 % del valor de adquisición y la fracción de exención—, que se
+    arrastra en `decimal` y se convierte a `money` una sola vez: `$1.00 * (99% * fracción * valor)`. Las
+    dos se acotan en `$0` con `Money.max` porque una reducción es una minoración y nunca negativa
+    (ADR 003 §4.1 y ADR 012 §11.3).
 
 ## Los dos `scope` del ticket
 
 Esta es la `catala-metadata` congelada por el Planner (`docs/wave5_backlog/isd_donaciones.json`,
-huella `9e9780436ef27de17ce561faa3efbc3899379699d8e0ebbb15e2ac5ad2d81206`). No se modifica sin pasar
+huella `baf304699258c1ea2eb3ccd6aa4bac5dac17ab76861a18036d98f2bc6761a56b`). No se modifica sin pasar
 por el Planner.
 
 ```catala-metadata
@@ -144,8 +151,16 @@ declaration scope GaliciaIsdFamilyBusinessReduction:
   # durante los cinco años siguientes al devengo.
   input management_centre_or_tax_domicile_in_galicia content boolean
   input management_centre_kept_five_years content boolean
-  # Art. 8.Cuatro.d): aplicación de la exención del número 8 del art. 4 de la Ley 19/1991.
-  input assets_covered_by_wealth_tax_business_exemption content boolean
+  # Art. 8.Cuatro.d): «a la empresa individual, al negocio profesional o a las participaciones les
+  # sea aplicable la exención regulada en el número 8 del artículo 4 de la Ley 19/1991». Su
+  # párrafo cuarto añade: «En caso de que tan solo se tenga derecho parcial a la exención [...]
+  # también será de aplicación, en la misma proporción, esta reducción». El grado de derecho a la
+  # exención entra como fracción en [0, 1] (ADR 003 §3.e.2): 0 es no tener derecho alguno, 1 la
+  # exención plena y el valor intermedio el derecho parcial, que reduce el 99 % «en la misma
+  # proporción». El módulo no presume la fracción ni la acota, y publica el producto tal cual:
+  # fuera de [0, 1] el dato es del llamador y se documenta como tal, sin recortarlo (ADR 003
+  # §4.4, ADR 038 §2).
+  input wealth_tax_business_exemption_fraction content decimal
   # Art. 8.Cuatro.e) y f): parentesco admitido y mantenimiento de lo adquirido cinco años.
   input donee_relationship_within_allowed_degrees content boolean
   input donee_keeps_assets_and_exemption_five_years content boolean
@@ -289,7 +304,10 @@ scope GaliciaIsdFamilyBusinessReduction:
     and donor_ceased_director_functions_within_one_year
     and management_centre_or_tax_domicile_in_galicia
     and management_centre_kept_five_years
-    and assets_covered_by_wealth_tax_business_exemption
+    # Art. 8.Cuatro.d) con su párrafo cuarto: cualquier grado de derecho a la exención del art. 4.8
+    # de la Ley 19/1991 abre la reducción, y el grado parcial la reduce «en la misma proporción»
+    # (nota 8). Una fracción negativa es un dato fuera de dominio del llamador y no se corrige.
+    and wealth_tax_business_exemption_fraction > 0.0
     and donee_relationship_within_allowed_degrees
     and donee_keeps_assets_and_exemption_five_years
     and business_activity_period_over_two_years
@@ -299,14 +317,20 @@ scope GaliciaIsdFamilyBusinessReduction:
   definition family_business_reduction equals $0
 
   # Art. 8.Cuatro: «una reducción en la base imponible, para determinar la base liquidable, del
-  # 99 % del valor de adquisición». Un solo producto sobre `money` redondea una vez al céntimo
-  # (ADR 003 §3.d y ADR 012 §11.1) y la reducción nunca es negativa (ADR 003 §4.1, nota 10).
+  # 99 % del valor de adquisición», y su párrafo cuarto, «en la misma proporción», cuando el derecho
+  # a la exención es parcial. La magnitud es compuesta —99 % por fracción de exención por valor—, así
+  # que se arrastra en `decimal` y se convierte a `money` una sola vez con `$1.00 * (...)` (ADR 003
+  # §3.c.2 y §3.d, ADR 012 §11.1). La reducción nunca es negativa (ADR 003 §4.1, nota 10), pero la
+  # fracción no se acota: fuera de `[0, 1]` es un dato fuera de dominio del llamador (nota 8).
   label family_business_reduction_art_8_cuatro
   exception no_right_to_family_business_reduction_art_8_cuatro
   definition family_business_reduction
   under condition family_business_reduction_applies
   consequence equals
-    Money.max of $0, (donated_business_acquisition_value * 99%)
+    Money.max of $0,
+      ($1.00
+        * (99% * wealth_tax_business_exemption_fraction
+          * (decimal of donated_business_acquisition_value)))
 ```
 
 ## La base sobre la que se aplican los dos porcentajes

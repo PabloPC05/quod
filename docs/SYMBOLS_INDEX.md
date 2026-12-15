@@ -14,7 +14,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 776 |
 | Estructuras | 70 |
 | Enumeraciones | 80 |
-| Variantes de enumeración | 395 |
+| Variantes de enumeración | 396 |
 | Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7278 |
 
 ## 1. Resumen por módulo
@@ -3948,7 +3948,7 @@ Dependencias: —
 
 **`GaliciaIsdFamilyBusinessReduction`**
 
-- entradas: `assets_covered_by_wealth_tax_business_exemption` (boolean), `business_activity_period_over_two_years` (boolean), `donated_business_acquisition_value` (money), `donee_keeps_assets_and_exemption_five_years` (boolean), `donee_relationship_within_allowed_degrees` (boolean), `donor_ceased_director_functions_within_one_year` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `management_centre_kept_five_years` (boolean), `management_centre_or_tax_domicile_in_galicia` (boolean)
+- entradas: `business_activity_period_over_two_years` (boolean), `donated_business_acquisition_value` (money), `donee_keeps_assets_and_exemption_five_years` (boolean), `donee_relationship_within_allowed_degrees` (boolean), `donor_ceased_director_functions_within_one_year` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `management_centre_kept_five_years` (boolean), `management_centre_or_tax_domicile_in_galicia` (boolean), `wealth_tax_business_exemption_fraction` (decimal)
 - internos: —
 - sub-scopes: —
 - salidas: `family_business_reduction` (money), `family_business_reduction_applies` (boolean)
@@ -5982,7 +5982,7 @@ Dependencias: —
 
 **`IsdDonationTaxpayerKind`**
 
-- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`
+- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`
 
 ### `Isd_state_tariff_and_tax` — `src/isd/2026/isd_state_tariff_and_tax.catala_en.md`
 

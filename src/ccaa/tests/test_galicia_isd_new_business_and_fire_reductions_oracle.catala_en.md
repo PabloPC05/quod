@@ -766,9 +766,8 @@ scope Test_Oracle_Galicia_Isd_GA04_New_Business_Previous_Partial_Remaining:
 
 Una donación de `$0.00` no tiene base que reducir y el 95 % es `$0.00`; no incumple ninguno de los
 requisitos de la letra 2 y el límite único está intacto, así que la reducción se aplica con importe
-cero. Una donación de `$0.01` daría un 95 % de 0,0095 euros, que no es un céntimo exacto y por eso **no**
-se asevera aquí: el punto inferior del suelo se prueba en el *scope* de los incendios, donde el 100 % lo
-hace exacto (§17).
+cero. Una donación de `$0.01` da un 95 % de 0,0095 euros, que el redondeo único al céntimo más próximo
+lleva a `$0.01` (ADR 003 §3.d); esa frontera se prueba en §20 y no se mezcla aquí con el suelo del cero.
 
 ```catala
 #[test]
@@ -1517,7 +1516,450 @@ scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Negative_Donation:
   definition result.goods_destined_to_repair_within_twelve_months equals true
   assertion result.wildfire_repair_reduction = $0.00
 ```
-## 18. Resumen de la cobertura
+## 18. Pares del art. 8.Ocho.1: el grado de discapacidad es lo único que cambia y el tope cambia de límite
+
+Los literales de §5 y §6 prueban cada tope con un valor del grado fijo, y por eso un módulo que aplicara
+siempre 118.750,00 —o siempre 237.500,00— pasaría la batería entera sin que nada lo delatara (es lo que
+anota el hallazgo H-4 de `docs/AUDIT_W5_ISD_2026-12-15.md` §6). La única forma de discriminar la elección
+del tope con la `catala-metadata` congelada es el **par**: mismo `donation_amount` y mismo resto de
+entradas, `donee_disability_degree_at_least_33` como única variable, y dos importes esperados distintos.
+
+El tope del art. 8.Ocho.1 lo es de la **reducción**, así que los tres literales de cada tope se escriben
+con la donación que lo agota: 118.750,00 ÷ 0,95 = 125.000,00 y 237.500,00 ÷ 0,95 = 250.000,00. El 95 % de
+esos importes es exacto al céntimo, de modo que el valor del tope se prueba sin arrastrar redondeo.
+
+| `donation_amount` | 95 % antes del tope | grado `false` | grado `true` | ¿discrimina el grado? |
+| ---: | ---: | ---: | ---: | :--- |
+| $124,999.99 | $118,749.99 | $118,749.99 (§5) | $118,749.99 (§18.1) | no: las dos quedan bajo el tope menor |
+| $125,000.00 | $118,750.00 | $118,750.00 (§5) | $118,750.00 (§18.2) | no: es el valor exacto del tope menor |
+| $125,000.01 | $118,750.01 | $118,750.00 (§5, muerde el tope) | $118,750.01 (§18.3) | **sí: un céntimo** |
+| $150,000.00 | $142,500.00 | $118,750.00 (§18.4) | $142,500.00 (§18.5) | **sí: 23.750,00** |
+| $249,999.99 | $237,499.99 | $118,750.00 (§18.6) | $237,499.99 (§6) | **sí: 118.749,99** |
+| $250,000.00 | $237,500.00 | $118,750.00 (§6) | $237,500.00 (§6) | **sí: 118.750,00** |
+| $250,000.01 | $237,500.01 | $118,750.00 (§18.7) | $237,500.00 (§6, muerde el tope) | **sí: 118.750,00** |
+
+Dos consecuencias del cuadro:
+
+1. **Por debajo de 125.000,00 la elección del tope no tiene consecuencia observable**, porque el 95 % no
+   llega al tope menor. Los dos primeros literales se añaden como testigos de invariancia: si el módulo
+   devolviera ahí una reducción de 237.500,00 estaría inventando base, y no solo eligiendo mal el tope.
+2. **La separación entre los dos topes se ve en los cinco pares restantes**, y el más fino (§18.3) la fija
+   en un céntimo: el 95 % de 125.000,01 es 118.750,0095, que redondeado al céntimo más próximo
+   (ADR 003 §3.d) es 118.750,01 antes del tope; con el grado sin acreditar el tope lo rebaja a 118.750,00
+   y con el grado acreditado se queda entero.
+
+### 18.1. Un céntimo por debajo del tope menor, con el grado acreditado
+
+124.999,99 × 0,95 = 118.749,9905 euros, es decir 11.874.999,05 céntimos, que se redondean a 11.874.999
+céntimos: la reducción es `$118,749.99`. Con el grado acreditado el tope aplicable es 237.500,00 y no
+llega a morder, así que el importe es el mismo que el del testigo sin grado de §5: es el control de que
+el grado no multiplica el límite por sí solo.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_749_99_With_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_749_99_With_Disability:
+  definition result.donation_amount equals $124,999.99
+  definition result.donee_disability_degree_at_least_33 equals true
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $118,749.99
+```
+
+### 18.2. El valor exacto del tope menor, con el grado acreditado
+
+125.000,00 × 0,95 = 118.750,00 exactos: la base agota el tope y la reducción es `$118,750.00`, no un
+céntimo más. Es el mismo importe que el del testigo sin grado de §5, y por eso el par documenta que la
+aritmética del 95 % es la misma con independencia del tope elegido.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_750_00_With_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_750_00_With_Disability:
+  definition result.donation_amount equals $125,000.00
+  definition result.donee_disability_degree_at_least_33 equals true
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $118,750.00
+```
+
+### 18.3. Un céntimo por encima del tope menor: el par que discrimina de verdad
+
+125.000,01 × 0,95 = 118.750,0095 euros, o sea 11.875.000,95 céntimos, que se redondean a 11.875.001
+céntimos: 118.750,01 antes del tope. Con el grado acreditado el tope es 237.500,00 y no muerde, de modo
+que la reducción es `$118,750.01`; con el grado sin acreditar (§5) el tope de 118.750,00 la rebaja a
+`$118,750.00`. **Misma entrada salvo el booleano, un céntimo de diferencia**: un módulo que aplique
+siempre el mismo tope falla en una de las dos ramas.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_750_01_With_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_118_750_01_With_Disability:
+  definition result.donation_amount equals $125,000.01
+  definition result.donee_disability_degree_at_least_33 equals true
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $118,750.01
+```
+
+### 18.4 y 18.5. Un punto interior del intervalo en el que los dos topes difieren
+
+150.000,00 × 0,95 = 142.500,00 exactos, holgadamente por encima de 118.750,00 y por debajo de 237.500,00.
+Con el grado sin acreditar la reducción es `$118,750.00` (muerde el tope) y con el grado acreditado es
+`$142,500.00` (no muerde): el par separa los dos topes en 23.750,00 euros sin ningún céntimo de por medio,
+así que la diferencia no puede atribuirse al redondeo del producto.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_150_000_00_No_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_150_000_00_No_Disability:
+  definition result.donation_amount equals $150,000.00
+  definition result.donee_disability_degree_at_least_33 equals false
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $118,750.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_150_000_00_With_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_150_000_00_With_Disability:
+  definition result.donation_amount equals $150,000.00
+  definition result.donee_disability_degree_at_least_33 equals true
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $142,500.00
+```
+
+### 18.6. Un céntimo por debajo del tope mayor, sin el grado
+
+249.999,99 × 0,95 = 237.499,9905 euros, es decir 23.749.999,05 céntimos, que se redondean a 23.749.999
+céntimos: `$237,499.99` antes del tope. Sin el grado acreditado el tope es 118.750,00 y la reducción es
+`$118,750.00`; el testigo con el grado acreditado es el `..._Disability_Cap_237_499_99` de §6, que da
+`$237,499.99`. El par completa el literal por debajo del tope mayor con la única variable que lo elige.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_237_499_99_No_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_237_499_99_No_Disability:
+  definition result.donation_amount equals $249,999.99
+  definition result.donee_disability_degree_at_least_33 equals false
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $118,750.00
+```
+
+### 18.7. Un céntimo por encima del tope mayor, sin el grado
+
+250.000,01 × 0,95 = 237.500,0095 euros, o sea 23.750.000,95 céntimos, que se redondean a 23.750.001
+céntimos: 237.500,01 antes del tope. Sin el grado la reducción es `$118,750.00`; el testigo con el grado
+acreditado es el `..._Disability_Cap_237_500_01` de §6, que da `$237,500.00` porque ahí muerde el tope
+mayor. Los dos casos juntos fijan los dos extremos del literal superior con el grado como única variable.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_237_500_01_No_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Cap_237_500_01_No_Disability:
+  definition result.donation_amount equals $250,000.01
+  definition result.donee_disability_degree_at_least_33 equals false
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $118,750.00
+```
+
+### 18.8. El límite único con el tope mayor: el par que cambia `applies`
+
+«Este límite es único y se aplica tanto en el caso de una sola donación como en el caso de donaciones
+sucesivas»: el tope acota la reducción **acumulada**, así que la donación nueva solo consume el margen.
+Con donaciones previas de 125.000,00, la reducción ya aplicada es 95 % de 125.000,00 = 118.750,00. Sin el
+grado acreditado el margen es 118.750,00 − 118.750,00 = 0,00 y la donación nueva de 10.000,00 no reduce
+nada (§7). Con el grado acreditado el tope es 237.500,00 y el margen es 237.500,00 − 118.750,00 =
+118.750,00, de modo que el 95 % de la donación nueva (9.500,00) cabe entero: `$9,500.00`. El par no cambia
+un céntimo del tope, cambia la **aplicación** —de `false` a `true`—, y es el escenario que más castiga un
+módulo que ignore el grado o que confunda el tope con un importe de base.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Previous_125_000_00_With_Disability:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Previous_125_000_00_With_Disability:
+  definition result.donation_amount equals $10,000.00
+  definition result.donee_disability_degree_at_least_33 equals true
+  definition result.previous_donations_to_same_donee_amount equals $125,000.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $9,500.00
+```
+
+## 19. La letra f) del art. 8.Diez con base residual: los tres literales de $4.000,00 y la base agotada
+
+El §15 probó los tres literales con el daño (50.000,00) y la base máxima del art. 8.Diez.a) intactos, y
+ahí la reducción **es** el importe donado: los tres casos devuelven su propia entrada y ninguno distingue
+nada, que es exactamente lo que anota H-4. La frontera solo discrimina si otro tope muerde de forma
+distinta a un lado y a otro de 4.000,00, y eso se consigue con la base residual del art. 8.Diez.c): «En
+ningún caso la cantidad objeto de reducción para cada bien podrá ser superior a la diferencia entre el
+daño sufrido y las cantidades recibidas por ayudas o coberturas de seguro». Con daño de 6.000,00 y ayudas
+de 2.000,00 la diferencia es 4.000,00 exactos, de modo que el céntimo de más deja de reducirse.
+
+| `donated_amount` | daño − ayudas | base máxima libre | `wildfire_repair_reduction` | qué muerde |
+| ---: | ---: | ---: | ---: | :--- |
+| $3,999.99 | $4,000.00 | $250,000.00 | $3,999.99 | el importe donado |
+| $4,000.00 | $4,000.00 | $250,000.00 | $4,000.00 | los dos a la vez |
+| $4,000.01 | $4,000.00 | $250,000.00 | $4,000.00 | la base residual |
+| $4,000.01 | $50,000.00 | $0.01 | $0.01 | la base máxima |
+| $4,000.00 | $50,000.00 | $0.00 | $0.00 | la base máxima, agotada |
+| $4,000.01 | $50,000.00 | $0.00 | $0.00 | la base máxima, agotada |
+
+El umbral de 4.000,00 **no es un cálculo del *scope***: la `catala-metadata` congelada lo deja en el
+booleano `acquisition_formalized_in_public_deed` («la forma del documento no es un cálculo», nota del
+Planner en el fragmento). Por eso los seis escenarios se declaran con la escritura formalizada —las dos
+lecturas de la letra f) dan entonces el mismo resultado— y lo que se comprueba es que la base residual del
+art. 8.Diez.c) y la base máxima del art. 8.Diez.a) se comportan igual a los dos lados de 4.000,00. La
+lectura «con 3.999,99 la escritura no se exige, luego el booleano puede llegar en `false` y la reducción
+se aplica igual» **no se asevera aquí**: el contrato no dice si el *scope* trata ese booleano como
+requisito cumplido o como hecho acreditado, y las dos lecturas darían salidas distintas con la misma
+entrada. Se escala como duda con el cierre del ticket en lugar de inventar el esperado (misma regla que
+§0.4).
+
+### 19.1 a 19.3. La base residual muerde justo en 4.000,00
+
+Con daño de 6.000,00 y ayudas de 2.000,00 la diferencia no cubierta es 4.000,00: con 3.999,99 donados la
+reducción es `$3,999.99` (muerde el importe donado), con 4.000,00 es `$4,000.00` (los dos topes coinciden)
+y con 4.000,01 es `$4,000.00` porque el céntimo que excede la diferencia no se reduce. Los tres literales
+dan dos valores distintos —antes daban tres valores iguales a su propia entrada— y el par 4.000,00 /
+4.000,01 es el que fija la frontera.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Residual_3_999_99:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdWildfireRepairReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Residual_3_999_99:
+  definition result.donation_date equals |2025-09-15|
+  definition result.donated_amount equals $3,999.99
+  definition result.previous_reductions_to_same_taxpayer_amount equals $0.00
+  definition result.donee_previous_wealth equals $0.00
+  definition result.suffered_damage_amount equals $6,000.00
+  definition result.public_aid_and_insurance_received equals $2,000.00
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.goods_destined_to_repair_within_twelve_months equals true
+  assertion result.wildfire_repair_reduction_applies = true
+  assertion result.wildfire_repair_reduction = $3,999.99
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Residual_4_000_00:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdWildfireRepairReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Residual_4_000_00:
+  definition result.donation_date equals |2025-09-15|
+  definition result.donated_amount equals $4,000.00
+  definition result.previous_reductions_to_same_taxpayer_amount equals $0.00
+  definition result.donee_previous_wealth equals $0.00
+  definition result.suffered_damage_amount equals $6,000.00
+  definition result.public_aid_and_insurance_received equals $2,000.00
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.goods_destined_to_repair_within_twelve_months equals true
+  assertion result.wildfire_repair_reduction_applies = true
+  assertion result.wildfire_repair_reduction = $4,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Residual_4_000_01:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdWildfireRepairReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Residual_4_000_01:
+  definition result.donation_date equals |2025-09-15|
+  definition result.donated_amount equals $4,000.01
+  definition result.previous_reductions_to_same_taxpayer_amount equals $0.00
+  definition result.donee_previous_wealth equals $0.00
+  definition result.suffered_damage_amount equals $6,000.00
+  definition result.public_aid_and_insurance_received equals $2,000.00
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.goods_destined_to_repair_within_twelve_months equals true
+  assertion result.wildfire_repair_reduction_applies = true
+  assertion result.wildfire_repair_reduction = $4,000.00
+```
+
+### 19.4. La base máxima del art. 8.Diez.a) reducida a un céntimo
+
+«La base máxima de la reducción para el contribuyente, haya habido una o varias donaciones, de uno o
+varios donadores, no podrá exceder los 250.000 euros»: con reducciones previas de 249.999,99 queda un
+céntimo. Donar 4.000,01 —el literal que ya exige documento público— no amplía la base: la reducción es
+`$0.01`. Sin el tope del art. 8.Diez.a) el esperado sería 4.000,01, y por eso el caso discrimina que la
+base máxima se compara con el importe donado y no se recalcula a partir de él.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Cap_One_Cent_Remaining:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdWildfireRepairReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Cap_One_Cent_Remaining:
+  definition result.donation_date equals |2025-09-15|
+  definition result.donated_amount equals $4,000.01
+  definition result.previous_reductions_to_same_taxpayer_amount equals $249,999.99
+  definition result.donee_previous_wealth equals $0.00
+  definition result.suffered_damage_amount equals $50,000.00
+  definition result.public_aid_and_insurance_received equals $0.00
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.goods_destined_to_repair_within_twelve_months equals true
+  assertion result.wildfire_repair_reduction = $0.01
+```
+
+### 19.5 y 19.6. La base residual agotada: los dos lados de la frontera dan cero
+
+Si las reducciones ya aplicadas agotan los 250.000,00, el margen es cero y la reducción también, tanto en
+el literal 4.000,00 (donde la letra f) no exige escritura) como en el 4.000,01 (donde sí la exige): el
+umbral de la letra f) no tiene ninguna base sobre la que operar. Es el caso que separa «el requisito de
+forma no se cumple» de «no queda base que reducir», y el que impide que un módulo derive la reducción del
+importe donado cuando el tope acumulado ya está consumido. El margen negativo se acota en `$0` (ADR 003
+§4.1; ADR 031 §1) y por eso el 4.000,01 de un escenario con 250.000,01 de reducciones previas daría
+también `$0.00`; el suelo del tope ya está probado en §13 y aquí se fija el del umbral.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Cap_Exhausted_4_000_00:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdWildfireRepairReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Cap_Exhausted_4_000_00:
+  definition result.donation_date equals |2025-09-15|
+  definition result.donated_amount equals $4,000.00
+  definition result.previous_reductions_to_same_taxpayer_amount equals $250,000.00
+  definition result.donee_previous_wealth equals $0.00
+  definition result.suffered_damage_amount equals $50,000.00
+  definition result.public_aid_and_insurance_received equals $0.00
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.goods_destined_to_repair_within_twelve_months equals true
+  assertion result.wildfire_repair_reduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Cap_Exhausted_4_000_01:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdWildfireRepairReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Deed_Frontier_Cap_Exhausted_4_000_01:
+  definition result.donation_date equals |2025-09-15|
+  definition result.donated_amount equals $4,000.01
+  definition result.previous_reductions_to_same_taxpayer_amount equals $250,000.00
+  definition result.donee_previous_wealth equals $0.00
+  definition result.suffered_damage_amount equals $50,000.00
+  definition result.public_aid_and_insurance_received equals $0.00
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.goods_destined_to_repair_within_twelve_months equals true
+  assertion result.wildfire_repair_reduction = $0.00
+```
+
+## 20. Suelo del art. 8.Ocho: la donación de un céntimo
+
+El §8 cerró el suelo con la donación nula; faltaba el otro extremo, `$0.01`, que H-4 anota como no probado
+en este *scope*. El 95 % de 0,01 euros es 0,0095, que no es un céntimo exacto pero sí se resuelve con la
+regla vigente: la cadena se arrastra exacta y se redondea una sola vez al céntimo más próximo con la mitad
+al alza (ADR 003 §3.d), de modo que 0,0095 euros son 0,95 céntimos y la reducción es `$0.01`. Truncar
+daría `$0.00` y ese es el defecto que el caso discrimina.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Isd_GA04_New_Business_Donation_One_Cent:
+  output result scope Galicia_isd_new_business_and_fire_reductions.GaliciaIsdNewBusinessReduction
+
+scope Test_Oracle_Galicia_Isd_GA04_New_Business_Donation_One_Cent:
+  definition result.donation_amount equals $0.01
+  definition result.donee_disability_degree_at_least_33 equals false
+  definition result.previous_donations_to_same_donee_amount equals $0.00
+  definition result.donee_income_tax_base_minus_allowance equals $0.00
+  definition result.donee_net_wealth_excluding_habitual_home equals $0.00
+  definition result.acceptance_formalized_in_public_deed_with_purpose equals true
+  definition result.business_constituted_or_acquired_within_six_months equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_four_years equals true
+  definition result.employment_contract_maintained_four_years equals true
+  definition result.activity_and_investment_level_maintained equals true
+  assertion result.new_business_reduction_applies = true
+  assertion result.new_business_reduction = $0.01
+```
+
+## 21. Resumen de la cobertura
 
 - **Art. 8.Ocho.1, límite de 118.750,00**: 124.999,99 / 125.000,00 / 125.000,01 (§5); límite único con
   donaciones previas de 100.000,00, 125.000,00 y 200.000,00 (§7).
@@ -1538,4 +1980,12 @@ scope Test_Oracle_Galicia_Isd_GA04_Wildfire_Negative_Donation:
 - **`negative_money`**: `-$500.00` en las donaciones previas (§9), `-$1,000.00` en el patrimonio previo y
   en la donación (§17).
 - **`boundary_dates`**: fin de mes (2026-06-30 y 2026-02-28) y 29 de febrero de 2024 (§11).
+- **Fronteras que discriminan el tope del art. 8.Ocho.1 (H-4)**: ocho pares con el grado de discapacidad
+  como única variable —124.999,99, 125.000,00 y 125.000,01 con el grado acreditado, 150.000,00 con y sin
+  grado, 249.999,99 y 250.000,01 sin grado— y el par del límite único con donaciones previas de 125.000,00,
+  que pasa de `applies = false` a `true` (§18).
+- **Fronteras de la letra f) del art. 8.Diez que discriminan (H-4)**: los tres literales de 4.000,00 con la
+  base residual del art. 8.Diez.c) en 4.000,00 exactos (3.999,99 / 4.000,00 / 4.000,01 → 3.999,99 / 4.000,00
+  / 4.000,00), la base máxima reducida a 0,01 y la base máxima agotada a los dos lados del umbral (§19).
+- **Suelo $0 del *scope* de empresa nueva**: 0,00 en §8 y 0,01 en §20 (95 % de 0,01 = 0,0095 → `$0.01`).
 

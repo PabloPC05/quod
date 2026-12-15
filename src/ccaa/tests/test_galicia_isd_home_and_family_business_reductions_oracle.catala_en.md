@@ -12,8 +12,11 @@ Texto fijado: `sources/ccaa/2026/galicia/BOE-A-2011-18161.md` (BOE-A-2011-18161,
 (líneas 990-1014); `sources/isd_29_1987/2026/BOE-A-1987-28141.md` (BOE-A-1987-28141, commit
 `ecc4d995586c21893790b4a1b83594d88cdb9b58`), arts. 9.1.b) (línea 198), 16 (líneas 284-286) y 17
 (líneas 290-294). La interfaz que se prueba es la `catala-metadata` congelada por el Planner en
-`docs/wave5_backlog/isd_donaciones.json`, con huella
-`9e9780436ef27de17ce561faa3efbc3899379699d8e0ebbb15e2ac5ad2d81206`.
+`docs/wave5_backlog/isd_donaciones.json`, en su versión recongelada por
+`docs/ADR/038-recongelado-isd-02-ga-02-y-umbral-ga-03.md` §2: la entrada
+`wealth_tax_business_exemption_fraction` es un `decimal` en `[0, 1]` —no un booleano— que transporta la
+proporción del párrafo cuarto del art. 8.Cuatro. Huella de la spec vigente:
+`baf304699258c1ea2eb3ccd6aa4bac5dac17ab76861a18036d98f2bc6761a56b`.
 
 ## 0. Texto de los artículos (cita literal)
 
@@ -139,9 +142,10 @@ letra b) se entrega resuelta en el booleano `donor_ceased_director_functions_wit
 solo obliga a cesar «si la persona donante viene ejerciendo funciones de dirección», y la «mera
 pertenencia al consejo de administración» no cuenta como dirección—, y la letra f) en
 `donee_keeps_assets_and_exemption_five_years` junto con el parentesco de la letra e) en
-`donee_relationship_within_allowed_degrees`. La proporcionalidad del párrafo segundo de la letra d)
-(exención solo parcial) es una magnitud que el contrato congelado no transporta: el booleano
-`assets_covered_by_wealth_tax_business_exemption` la resume.
+`donee_relationship_within_allowed_degrees`. La proporcionalidad del párrafo cuarto de la letra d)
+(exención solo parcial) se transporta como fracción en `[0, 1]`
+—`wealth_tax_business_exemption_fraction`: `1` es la exención plena y un valor intermedio el derecho
+parcial, que reduce el 99 % «en la misma proporción»—, no como un booleano («ADR 038» §2).
 
 ## 2. Cuentas a mano
 
@@ -171,6 +175,37 @@ El importe por encima del límite no tiene reducción parcial: con $60,000.01 la
 | $60,000.01 | 60.000,01 × 0,99 = 59.400,0099 → 59.400,01 | $59,400.01 |
 | $100,000.00 | 100.000,00 × 0,99 = 99.000,00 | $99,000.00 |
 
+### 2.2 bis Art. 8.Cuatro.d), párrafo cuarto — el 99 % aplicado «en la misma proporción»
+
+«En caso de que tan solo se tenga derecho parcial a la exención regulada en el número 8 del artículo 4
+de la Ley 19/1991, de 6 de junio, del impuesto sobre el patrimonio, también será de aplicación, en la
+misma proporción, esta reducción» (`:1008`). Con la fracción `f` en `[0, 1]` la magnitud compuesta es
+**0,99 × f × valor**, que se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003
+§3.c.2 y §3.d; ADR 038 §2). La columna de la derecha es el error que el caso discrimina: aplicar el
+99 % entero como si la exención fuera plena.
+
+| `f` | Valor de adquisición | Cadena exacta en `decimal` | Reducción | 99 % sin la fracción |
+| ---: | ---: | :--- | ---: | ---: |
+| 1 | $100,000.00 | 0,99 × 1 × 100.000,00 = 99.000,00 | $99,000.00 | 99.000,00 |
+| 0,5 | $100,000.00 | 0,99 × 0,5 × 100.000,00 = 49.500,00 | $49,500.00 | 99.000,00 |
+| 0,5 | $10,000.01 | 0,99 × 0,5 × 10.000,01 = 4.950,00495 → 4.950,00 | $4,950.00 | 9.900,01 |
+| 0,25 | $29,999.99 | 0,99 × 0,25 × 29.999,99 = 7.424,997525 → 7.425,00 | $7,425.00 | 29.699,99 |
+| 0,0001 | $100,000.00 | 0,99 × 0,0001 × 100.000,00 = 9,90 | $9.90 | 99.000,00 |
+| 0 | $0.01 | 0,99 × 0 × 0,01 = 0,00 | $0.00 | 0,01 |
+
+Tres precisiones que sostienen los esperados:
+
+1. **La fila de 0,5 con 10.000,01 discrimina el redondeo único.** Encadenando dos redondeos de `money`
+   (0,99 × 10.000,01 = 9.900,0099 → 9.900,01; y 9.900,01 × 0,5 = 4.950,005 → 4.950,01 con la mitad al
+   alza) saldría `$4,950.01`; la cadena exacta en `decimal`, redondeada una sola vez, da `$4,950.00`.
+   Es la comprobación de ADR 003 §3.d sobre una magnitud de dos factores.
+2. **La fila de 0,25 redondea hacia arriba**: 7.424,997525 tiene el tercer decimal a 7, de modo que el
+   céntimo sube a `$7,425.00` y no se trunca.
+3. **Cualquier fracción positiva abre la reducción** (ADR 038 §2: la letra d) leída con su párrafo
+   cuarto), y solo `f = 0` la cierra: con 10.000 de los 100.000,00 exentos, la reducción es 9,90 y no
+   99.000,00. La fracción `0` con base de un céntimo da `$0.00`, que es el par exacto del caso
+   `..._FB_Value_One_Cent_0_01` (misma base, fracción 1: `$0.01`).
+
 ### 2.3 Art. 8.Tres.e) — vencimiento de los seis meses (`Date.add_round_down`)
 
 | Primera donación | Vencimiento | Cadena |
@@ -196,6 +231,7 @@ El importe por encima del límite no tiene reducción parcial: con $60,000.01 la
 | $59,999.99 / $60,000.00 / $60,000.01 como valor del art. 8.Cuatro | 59.399,99 | 59.400,00 | 59.400,01 |
 | 95 % (art. 8.Tres) | — | 10.000,00 → 9.500,00 exactos | — |
 | 99 % (art. 8.Cuatro) | — | 100.000,00 → 99.000,00 exactos | — |
+| Fracción de la exención del art. 4.8 LIP (art. 8.Cuatro.d, párrafo cuarto) | `0` → no hay derecho: la reducción no procede (`$0.00`, también con base de 0,01) | `0,5` → 49.500,00 y 4.950,00; `0,25` → 7.425,00; `0,0001` → 9,90 | `1` → exención plena: 99.000,00 con base de 100.000,00 (§6.10) |
 | 1 año, 2 años y 5 años (art. 8.Cuatro b, c, f, g) | no ejercitables como fecha: entran como booleanos ya resueltos por el llamador (`donor_ceased_director_functions_within_one_year`, `management_centre_kept_five_years`, `donee_keeps_assets_and_exemption_five_years`, `business_activity_period_over_two_years`); ver §6.8 | no ejercitables | no ejercitables |
 
 | Clase de entrada declarada | Evidencia en este fichero |
@@ -1136,7 +1172,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Base_100000_99000_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1156,7 +1192,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Donor_Age_64_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1176,7 +1212,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Donor_Age_65_99000_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1195,7 +1231,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Donor_Age_66_99000_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1215,7 +1251,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Donor_40_Permanent_Disability_99000_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1238,7 +1274,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Donor_Keeps_Director_Functions_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals false
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1258,7 +1294,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Management_Centre_Outside_Galicia_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals false
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1278,7 +1314,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Management_Centre_Not_Kept_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals false
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1298,7 +1334,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_No_Wealth_Tax_Exemption_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals false
+  definition result.wealth_tax_business_exemption_fraction equals 0.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1318,7 +1354,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Relationship_Not_Allowed_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals false
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1339,7 +1375,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Assets_Not_Kept_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals false
   definition result.business_activity_period_over_two_years equals true
@@ -1359,7 +1395,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Activity_Not_Over_Two_Years_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals false
@@ -1381,7 +1417,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_29999_99_29699_99:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1399,7 +1435,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_30000_00_29700_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1417,7 +1453,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_30000_01_29700_01:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1435,7 +1471,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_59999_99_59399_99:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1453,7 +1489,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_60000_00_59400_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1472,7 +1508,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_60000_01_59400_01:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1491,7 +1527,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_Zero_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1510,7 +1546,7 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Value_One_Cent_0_01:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
@@ -1529,10 +1565,121 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Negative_Value_Clamped_0_00:
   definition result.donor_ceased_director_functions_within_one_year equals true
   definition result.management_centre_or_tax_domicile_in_galicia equals true
   definition result.management_centre_kept_five_years equals true
-  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  definition result.wealth_tax_business_exemption_fraction equals 1.0
   definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donee_keeps_assets_and_exemption_five_years equals true
   definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction = $0.00
+```
+
+### 6.10 Art. 8.Cuatro.d), párrafo cuarto — la proporción del derecho parcial a la exención
+
+Los casos de esta sección son los únicos de este fichero con una fracción de exención distinta de `1` y
+`0`. La aritmética es la de §2.2 bis: **0,99 × f × valor**, en `decimal` y con una sola conversión a
+`money` (ADR 003 §3.c.2 y §3.d). Todos los demás requisitos del art. 8.Cuatro quedan cumplidos, de modo
+que lo único que varía respecto de los casos de §6.8 y §6.9 es la fracción.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_5_49500_00:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_5_49500_00:
+  # Art. 8.Cuatro.d), párrafo cuarto: con derecho a la mitad de la exención del art. 4.8 de la Ley
+  # 19/1991, la reducción se aplica «en la misma proporción»: 0,99 × 0,5 × 100.000,00 = 49.500,00
+  # exactos al céntimo. El 99 % entero habría dado 99.000,00: esa es la discriminación del caso.
+  definition result.donated_business_acquisition_value equals $100,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.5
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction_applies = true
+  assertion result.family_business_reduction = $49,500.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_5_Single_Rounding_4950_00:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_5_Single_Rounding_4950_00:
+  # Un solo redondeo (ADR 003 §3.d): 0,99 × 0,5 × 10.000,01 = 4.950,00495 → 4.950,00. La cadena de
+  # dos redondeos de `money` daría 0,99 × 10.000,01 = 9.900,0099 → 9.900,01 y 9.900,01 × 0,5 =
+  # 4.950,005 → 4.950,01: el céntimo de diferencia es lo que este caso discrimina.
+  definition result.donated_business_acquisition_value equals $10,000.01
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.5
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction = $4,950.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_25_Rounded_7425_00:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_25_Rounded_7425_00:
+  # Otra fracción intermedia, con redondeo al alza: 0,99 × 0,25 × 29.999,99 = 7.424,997525 →
+  # 7.425,00 (tercer decimal 7). El 99 % entero habría dado 29.699,99.
+  definition result.donated_business_acquisition_value equals $29,999.99
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.25
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction = $7,425.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_0001_9_90:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_0_0001_9_90:
+  # Frontera de la fracción por arriba de cero: «cualquier grado de derecho a la exención» abre la
+  # reducción (ADR 038 §2). Con una diezmilésima de exención sobre 100.000,00: 0,99 × 0,0001 ×
+  # 100.000,00 = 9,90 exactos. El derecho no se presume (no hay 1 implícito) ni se redondea a cero.
+  definition result.donated_business_acquisition_value equals $100,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.0001
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction_applies = true
+  assertion result.family_business_reduction = $9.90
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_Zero_One_Cent_0_00:
+  output result scope Galicia_isd_home_and_family_business_reductions.GaliciaIsdFamilyBusinessReduction
+scope Test_Oracle_Galicia_W5ISDGA02_FB_Exemption_Fraction_Zero_One_Cent_0_00:
+  # Frontera de la fracción en 0, con la base positiva más pequeña: 0,99 × 0 × 0,01 = 0,00. Sin
+  # derecho alguno a la exención del art. 4.8 no hay reducción ni sobre un céntimo, y la reducción
+  # no procede (ADR 038 §2). Es el par exacto de `..._FB_Value_One_Cent_0_01`, que con la misma base
+  # y fracción 1 da $0,01: lo único que cambia es la fracción.
+  definition result.donated_business_acquisition_value equals $0.01
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_within_one_year equals true
+  definition result.management_centre_or_tax_domicile_in_galicia equals true
+  definition result.management_centre_kept_five_years equals true
+  definition result.wealth_tax_business_exemption_fraction equals 0.0
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.donee_keeps_assets_and_exemption_five_years equals true
+  definition result.business_activity_period_over_two_years equals true
+  assertion result.family_business_reduction_applies = false
   assertion result.family_business_reduction = $0.00
 ```
 
@@ -1541,6 +1688,6 @@ scope Test_Oracle_Galicia_W5ISDGA02_FB_Negative_Value_Clamped_0_00:
 | Ámbito | Casos | Qué fija cada grupo |
 | :--- | ---: | :--- |
 | `GaliciaIsdFirstHomeDonationReduction` | 32 | dos ramas del art. 8.Tres.a) (10 casos, con 34/35/36 años), límite de 60.000 simple y acumulado (7), límite de renta de 30.000 (3), escritura y simultaneidad (2), vivienda en Galicia y plazo de seis meses con fin de mes, bisiesto y precio aplazado (10) |
-| `GaliciaIsdFamilyBusinessReduction` | 26 | edad e incapacidad del donante (5, con 64/65/66 años), cada letra b) a g) por separado (7), aritmética del 99 % en las fronteras de 30.000 y 60.000 (9), $0, un céntimo y valor negativo (3) |
+| `GaliciaIsdFamilyBusinessReduction` | 31 | edad e incapacidad del donante (5, con 64/65/66 años), cada letra b) a g) por separado (7), aritmética del 99 % en las fronteras de 30.000 y 60.000 (9), $0, un céntimo y valor negativo (3), proporción del derecho parcial a la exención del art. 4.8 LIP con fracciones 0,5 (dos: una exacta y otra con el redondeo único), 0,25, 0,0001 y 0 (5) |
 
-Los 58 escenarios son independientes: cada uno fija todas sus entradas y no comparte estado con otro.
+Los 63 escenarios son independientes: cada uno fija todas sus entradas y no comparte estado con otro.
