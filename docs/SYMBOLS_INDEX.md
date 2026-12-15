@@ -13,9 +13,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Módulos | 351 |
 | Scopes | 776 |
 | Estructuras | 78 |
-| Enumeraciones | 92 |
-| Variantes de enumeración | 433 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7394 |
+| Enumeraciones | 93 |
+| Variantes de enumeración | 436 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7395 |
 
 ## 1. Resumen por módulo
 
@@ -309,7 +309,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Iva_simplified_settlement` | `src/iva/2026/iva_simplified_settlement.catala_en.md` | 2 | 0 | 0 | — |
 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | 3 | 0 | 2 | `Fiscal_types` |
 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
-| `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | 3 | 0 | 0 | — |
+| `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | 3 | 0 | 1 | — |
 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | 2 | 1 | 1 | — |
 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | 4 | 1 | 1 | — |
 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | 2 | 0 | 0 | `Ss_contribution_quota`, `Ss_reta_contribution` |
@@ -6851,7 +6851,7 @@ Dependencias: —
 - entradas: `chosen_contribution_base` (money), `days_registered_in_special_regime` (integer), `general_regime_group_7_minimum_base` (money)
 - internos: —
 - sub-scopes: —
-- salidas: `definitive_base_floored_at_group_7` (money), `minimum_contribution_base` (money)
+- salidas: `definitive_base` (optional of money), `definitive_base_status` (SsDefinitiveBaseStatus), `minimum_contribution_base` (money)
 
 **`SsCorporateAutonomoControlTest`**
 
@@ -6859,6 +6859,12 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `compulsorily_included_in_reta` (boolean)
+
+#### Enumeraciones
+
+**`SsDefinitiveBaseStatus`**
+
+- variantes: `BaseDeterminedWithGroup7Minimum`, `BaseDeterminedWithoutGroup7Minimum`, `ChosenBaseOutOfDomain`
 
 ### `Ss_contribution_quota` — `src/lgss/2026/ss_contribution_quota.catala_en.md`
 
@@ -9691,6 +9697,7 @@ Dependencias: `Fiscal_types`
 | `SsCorporateAutonomoComputableIncome` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
 | `SsCorporateAutonomoContributionFloor` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
 | `SsCorporateAutonomoControlTest` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
+| `SsDefinitiveBaseStatus` | enumeration | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
 | `SsExcludedRemuneration` | structure | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
 | `SsGeneralRegimeComputableRemuneration` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
 | `SsGeneralRegimeContributionBase` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |

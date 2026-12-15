@@ -587,7 +587,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 
 ## Oleada 4A — Cotizaciones a la Seguridad Social
 
-Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `e92fab89489371c188b41620ce88479cd78879af2d5d219bfe77ab5f7a85483a`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `5d37151139aeb5ad174d121ca5f29b493f68fe930459799e310de380bb5ceb23`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -609,9 +609,15 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
   cuatro `clerk test` dan 100/100 y el recálculo independiente de las 179 aserciones desde el texto no
   encuentra ninguna divergencia. **No es `validado_aeat`**: el Modelo 111 se aprueba por Orden y no hay
   casilla del Manual Práctico en `tests/golden_aeat/`.
-- **W4-SS-07 sigue `pendiente`**: la base elegida negativa se publica con su signo, pero el consumidor
-  todavía puede recibirla como si fuera una cuantía. Su contrato se rehace en su propia rama y no se
-  marca `auditado` hasta que un Oracle ciego cruce las expectativas del contrato nuevo.
+- **W4-SS-07 sigue `pendiente`** aunque su contrato se recongela en
+  `docs/ADR/046-base-elegida-negativa-w4-ss-07.md`. Una base de cotización elegida negativa deja de
+  convertirse en cuantía: `definitive_base_status` la publica como `ChosenBaseOutOfDomain` y
+  `definitive_base` queda `Absent`, con cota del grupo 7 y sin ella, porque elevar a la cota una base
+  negativa fabricaba una cotización válida sobre un dato inválido. El consumidor recibe el resultado como
+  `optional` y debe desenvolverlo y rechazarlo en vez de tratarlo como cuantía. El cierre de auditor
+  anterior y los esperados ciegos de las entradas válidas se conservan como evidencia. La fila espera la
+  auditoría independiente del contrato nuevo y el cruce de sus expectativas ciegas; **no es**
+  `validado_aeat`.
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
 

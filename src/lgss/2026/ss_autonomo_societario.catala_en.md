@@ -8,7 +8,7 @@ _Alcance: el encuadramiento del socio de sociedad de capital en el Régimen Espe
 
 ## Interfaz congelada por el Planner
 
-_La `catala-metadata` congelada del ticket (`docs/wave4_backlog/cotizaciones.json`, huella `530b299f80e342ec6d7c3ed605d011693e350b6b810ec433b535d0b7473beb0d`), completa y sin cambios._
+_La `catala-metadata` congelada del ticket (`docs/wave4_backlog/cotizaciones.json`, huella `6c0a0b70dde670a839852f43b625376052b537e7548eb6f6dfa36cacc5ab9645`), completa y sin cambios._
 
 ```catala-metadata
 declaration scope SsCorporateAutonomoControlTest:
@@ -43,6 +43,17 @@ declaration scope SsCorporateAutonomoComputableIncome:
   internal participation_threshold_met content boolean
   output computable_income content money
 
+declaration enumeration SsDefinitiveBaseStatus:
+  # Art. 308.1.a) regla 4.ª: estado de la base definitiva. Una base de cotización elegida negativa
+  # es un dato fuera de dominio del llamador (ADR 003 §4.4) y no una base: se publica
+  # `ChosenBaseOutOfDomain` con `definitive_base` en `Absent`, con cota del grupo 7 y sin ella,
+  # porque elevar a la cota una base negativa fabricaría una cotización válida sobre un dato
+  # inválido (ADR 046). Los otros dos estados publican cuantía y solo declaran si el mínimo del
+  # grupo 7 era aplicable, no si llegó a elevar la base.
+  -- BaseDeterminedWithGroup7Minimum
+  -- BaseDeterminedWithoutGroup7Minimum
+  -- ChosenBaseOutOfDomain
+
 declaration scope SsCorporateAutonomoContributionFloor:
   # Art. 308.1.a) regla 4.ª: base mínima de cotización del grupo 7 del Régimen General para los
   # autónomos de las letras b) y e) del art. 305.2, con el requisito de noventa días en alta en el
@@ -52,7 +63,8 @@ declaration scope SsCorporateAutonomoContributionFloor:
   input days_registered_in_special_regime content integer
   input chosen_contribution_base content money
   output minimum_contribution_base content money
-  output definitive_base_floored_at_group_7 content money
+  output definitive_base_status content SsDefinitiveBaseStatus
+  output definitive_base content optional of money
 ```
 
 ## 1. Control efectivo del socio de sociedad de capital (`SsCorporateAutonomoControlTest`)
@@ -193,6 +205,18 @@ _El requisito de los noventa días es de aplicación, no de cómputo: sin los no
 
 _El `Money.max of $0` sobre `general_regime_group_7_minimum_base` se queda: la base mínima del grupo 7 la fija la Ley de Presupuestos y nunca es negativa, así que el blindaje solo actúa sobre un dato fuera de dominio del llamador y es inerte en todo el dominio legal. No es un suelo de sumando como el que el art. 308.1.c) no manda (ADR 036 §1.5 y §1.6)._
 
+_Contrato de la base elegida (ADR 046). `chosen_contribution_base` es la base de cotización mensual
+que el trabajador elige dentro de su tramo. Una base de cotización negativa no es una base: es un dato
+fuera de dominio del llamador (ADR 003 §4.4) y el módulo no lo convierte en una cuantía. Por eso
+`definitive_base_status` distingue la invalidez de la cuantía y `definitive_base` es `optional`: con
+`ChosenBaseOutOfDomain` no hay importe que consumir, ni el `$0.00` que nadie eligió ni la base mínima
+del grupo 7. Elevar una base negativa a la cota del grupo 7 sería publicar una cotización válida a
+partir de un dato inválido, que es el defecto que el art. 308.1.a) regla 4.ª no manda: la regla
+presupone una base elegida dentro de su tramo. Cuando la base elegida es válida, `definitive_base` se
+publica con su cuantía y el estado solo dice si el mínimo del grupo 7 era aplicable (noventa días o
+más), no si llegó a elevarla; el importe, en ese caso, es el máximo de las dos magnitudes, que es lo
+que manda «la base de cotización definitiva no podrá ser inferior a dicha base mínima»._
+
 ```catala
 scope SsCorporateAutonomoContributionFloor:
   # Contrato del llamador (ADR 003 §4.2 y §4.4):
@@ -202,8 +226,11 @@ scope SsCorporateAutonomoContributionFloor:
   # -- days_registered_in_special_regime: días en alta en el régimen especial durante el
   #    período a regularizar del art. 308.1.c), «en cualquiera de los supuestos contemplados
   #    en las referidas letras» b) y e) del art. 305.2.
-  # -- chosen_contribution_base: base de cotización mensual elegida dentro del tramo, antes
-  #    de la cota del grupo 7 (art. 308.1.a) reglas 1.ª y 2.ª).
+  # -- chosen_contribution_base: base de cotización mensual elegida por el trabajador dentro
+  #    del tramo, antes de la cota del grupo 7 (art. 308.1.a) reglas 1.ª y 2.ª). Un importe
+  #    negativo es un dato fuera de dominio del llamador (ADR 003 §4.4): no es una base, no se
+  #    corrige y no se eleva a la cota, porque el módulo no fabrica una cotización válida a
+  #    partir de un dato inválido (ADR 046).
 
   # Art. 308.1.a) regla 4.ª: «Para la aplicación de esta base de cotización mínima bastará
   # con haber figurado noventa días en alta en este régimen especial [...] durante el
@@ -217,8 +244,18 @@ scope SsCorporateAutonomoContributionFloor:
   # Art. 308.1.a) regla 4.ª: «no podrán elegir una base de cotización mensual inferior a
   # aquella que determine la correspondiente Ley de Presupuestos Generales del Estado como
   # base de cotización mínima [...] del grupo de cotización 7. A tal efecto [...] la base de
-  # cotización definitiva no podrá ser inferior a dicha base mínima».
+  # cotización definitiva no podrá ser inferior a dicha base mínima». El estado separa la
+  # invalidez de la cuantía: una base elegida negativa no se eleva a la cota (ADR 046).
   label definitive_base_art_308_1_a_4
-  definition definitive_base_floored_at_group_7 equals
-    Money.max of chosen_contribution_base, minimum_contribution_base
+  definition definitive_base_status equals
+    if chosen_contribution_base < $0 then ChosenBaseOutOfDomain
+    else if minimum_contribution_base > $0 then BaseDeterminedWithGroup7Minimum
+    else BaseDeterminedWithoutGroup7Minimum
+
+  # La cuantía solo existe cuando la base elegida es una base. Con `ChosenBaseOutOfDomain` no se
+  # publica ni el máximo con la cota ni un `$0` de sustitución: el consumidor de `W4-SS-04` tiene
+  # que rechazar la entrada, no cotizar sobre ella (ADR 046).
+  definition definitive_base equals
+    if chosen_contribution_base < $0 then Absent
+    else Present content (Money.max of chosen_contribution_base, minimum_contribution_base)
 ```
