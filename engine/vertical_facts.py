@@ -327,7 +327,8 @@ def synthetic_case() -> Case:
 def invoice_case() -> Case:
     """Mismo perfil, canal factura: renta de actividad profesional con retención del art. 95.1 RIRPF.
 
-    El importe de la actividad viaja como **renta neta declarada** (`business_income_cents`) y la
+    Los ingresos íntegros facturados (13.000,00) y la **renta neta declarada** de la actividad
+    (`business_income_cents`, 12.000,00) son hechos distintos: la renta neta no se calcula aquí y la
     retención la calcula la cadena auditada (`Withholdings.FixedWithholdings` →
     `Pf_professional_activity_withholding`, W1-18 y W4-PF-03), no un 15 por ciento escrito aquí.
     """
@@ -339,6 +340,9 @@ def invoice_case() -> Case:
         accrual_date=date(2026, 12, 31),
         exigibility_date=date(2026, 12, 31),
         payment_date=date(2026, 12, 31),
+        # Ingresos íntegros facturados (13.000,00); la renta neta declarada es 12.000,00. La
+        # retención del art. 95.1 se practica sobre los ingresos íntegros, no sobre el neto.
+        gross_cents=13_000 * EUR,
         withholding_cents=0,
         invoice_recoverable_iva_cents=2_100 * EUR,
         professional_withholding=ProfessionalWithholdingFacts(

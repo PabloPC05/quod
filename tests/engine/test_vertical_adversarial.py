@@ -433,7 +433,7 @@ def test_el_canal_factura_conecta_la_retencion_auditada():
     assessment = __import__("vertical_irpf").assess(case)
     # El 15 % del art. 95.1 lo entrega W1-18 y lo aplica W4-PF-03; no está escrito en la ruta.
     retencion = next(f for f in assessment.flows if f.concept == "retencion")
-    assert retencion.amount_cents == 1_800_00
+    assert retencion.amount_cents == 1_950_00
     assert retencion.counted_in_burden is False
     ss = next(f for f in assessment.flows if f.concept == "cotizacion_ss")
     assert ss.amount_cents == 780_00
@@ -458,8 +458,8 @@ def test_el_tramo_de_inicio_lo_decide_el_modulo_no_un_tipo_fijo():
     )
     import vertical_irpf as irpf
 
-    assert irpf.professional_withholding(startup).amount_cents == 840_00
-    assert irpf.professional_withholding(case).amount_cents == 1_800_00
+    assert irpf.professional_withholding(startup).amount_cents == 910_00
+    assert irpf.professional_withholding(case).amount_cents == 1_950_00
     run = irpf.professional_withholding(case).amount_run
     assert run.coverage_state == "auditado"
     assert run.scope == "PfProfessionalActivityWithholding"
