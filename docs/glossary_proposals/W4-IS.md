@@ -299,35 +299,149 @@ Estatuto, por perceptor: su `scope` es `LisSeverancePaymentDeduction`, que ya pu
 
 ## W4-IS-07 — `Lis_taxable_base` (arts. 10 y 11)
 
+Spec recongelada el 2026-12-15 en su **revisión r4** por
+`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §17 (huella
+`09e9e2410a170be1d3a8b4c0407da9df0a1ba10689d25671d53f57a601c53ad5`, revisión coordinada de `6353590828`, `6353591405` y `6353591963`). El
+ticket publica el **núcleo determinista**: `LisTaxableBase` con wrapper de completitud,
+`LisDeferredPriceOperation` (sin componente financiero, sin opción por el devengo y sin anticipo parcial) y
+`LisAccountingImputation` **solo con la imputación temporal del art. 11.3.1.º**. El deterioro del art. 11.4,
+párrafo cuarto, y las tres lecturas interpretativas restantes se modelan en `W4-IS-10`, bloqueado; la
+reversión del art. 11.5 es `W4-IS-11`, bloqueado. Las salidas son **resultados discriminados**: estado
+obligatorio y bloque `amounts` opcional, de modo que un estado no determinista no publica cifra. Los
+nombres que la congelación anterior tenía para cobros, acumulados y estados sueltos
+(`collected_instalments`, `collected_share`, `deferral_applies`, `imputable_income`,
+`LisDeferredPriceInputStatus`, `income_not_yet_integrated`,
+`expense_recorded_in_profit_and_loss_account`, `no_lower_taxation_evidence_periods`) ya no forman parte
+del contrato, y en la r4 salen además `imputable_reversal_income`, `reversal_amount` y
+`reversal_of_non_deductible_expense`, que pasan a `W4-IS-11`.
+
 | Término BOE | Identificador Catala | Tipo | Artículo |
 | :--- | :--- | :--- | :--- |
 | Corrección del resultado contable por aplicación de los preceptos de la Ley | `LisTaxAdjustment` | `structure` | Art. 10.3 |
 | Importe de la corrección, con su signo | `adjustment_amount` | `money` | Art. 10.3 |
-| Concepto y determinación de la base imponible | `LisTaxableBase` | `scope` | Art. 10.1 y 10.3 |
-| Operaciones a plazos o con precio aplazado | `LisDeferredPriceOperation` | `scope` | Art. 11.4 |
-| Deterioro de créditos de operaciones a plazos | `LisDeferredInstalmentCreditImpairment` | `scope` | Art. 11.4, párrafo cuarto |
-| Inscripción contable de ingresos y gastos y reversión | `LisAccountingImputation` | `scope` | Art. 11.3.1.º, 11.5 y 11.6 |
+| Concepto y determinación de la base imponible, con certificación de completitud | `LisTaxableBase` | `scope` | Art. 10.1 y 10.3; ADR 038 §17.2 |
+| Operaciones a plazos o con precio aplazado (núcleo determinista) | `LisDeferredPriceOperation` | `scope` | Art. 11.4, párrafos primero a tercero |
+| Inscripción contable de ingresos y gastos (solo imputación temporal) | `LisAccountingImputation` | `scope` | Art. 11.3.1.º; ADR 038 §17.3 |
 | Resultado contable del ejercicio | `accounting_result` | `money` | Art. 10.3 |
 | Correcciones al resultado contable | `tax_adjustments` | `list of LisTaxAdjustment` | Art. 10.3 |
-| Compensación de bases imponibles negativas aplicada | `prior_period_loss_offset` | `money` | Art. 10.1; art. 26.1 |
-| Renta del período antes de la compensación | `income_before_loss_offset` | `money` | Art. 10.1 |
-| Contraprestación total de la operación a plazos | `total_consideration` | `money` | Art. 11.4 |
-| Cobros exigibles de la operación a plazos | `collected_instalments` | `list of money` | Art. 11.4 |
+| Compensación de bases imponibles negativas aplicada (la publica `W4-IS-05`) | `prior_period_loss_offset` | `money` | Art. 10.1; art. 26.1 |
+| Certificación de que el agregado de correcciones está completo | `adjustments_certification` | `LisAdjustmentsCertification` | Art. 10.3; ADR 038 §17.2 |
+| Agregado de correcciones certificado completo o incompleto | `LisAdjustmentsCertification` | `enumeration` (`AdjustmentsCertifiedComplete`, `AdjustmentsCertifiedIncomplete`) | Art. 10.3 |
+| Acreditación del límite del art. 26.1 sobre la compensación aplicada | `loss_offset_limit_certification` | `LisLossOffsetLimitCertification` | Art. 10.1 y 26.1; ADR 025 §2 |
+| Límite de la compensación acreditado o no | `LisLossOffsetLimitCertification` | `enumeration` (`LossOffsetLimitCertified`, `LossOffsetLimitNotCertified`) | Art. 26.1 |
+| Estado del contrato de la base | `LisTaxableBaseStatus` | `enumeration` (`BaseDeterminedFromCertifiedInputs`, `AdjustmentsNotCertifiedComplete`, `LossOffsetLimitNotCertified`) | Art. 10.1 y 10.3; ADR 038 §17.2 |
+| Base determinada con sus dos importes | `LisTaxableBaseAmounts` | `structure` | Art. 10.1 |
+| Resultado de la base | `LisTaxableBaseOutcome` | `structure` | Art. 10.1 y 10.3 |
+| Estado obligatorio de la base | `base_status` | `LisTaxableBaseStatus` | Art. 10.1; ADR 038 §17.2 |
+| Importes de la base; `Absent` si el estado no es determinado | `amounts` | `optional of LisTaxableBaseAmounts` | Art. 10.1; ADR 038 §16.2 y §17.2 |
+| Renta del período antes de la compensación (dentro de `LisTaxableBaseAmounts`) | `income_before_loss_offset` | `money` | Art. 10.1 |
+| Pago sucesivo o único de una operación a plazos | `LisDeferredInstalment` | `structure` | Art. 11.4, párrafo segundo |
+| Importe del pago | `instalment_amount` | `money` | Art. 11.4, párrafo segundo |
+| Vencimiento del pago | `instalment_due_date` | `date` | Art. 11.4, párrafo segundo |
+| Pagos de la operación, con su vencimiento | `instalments` | `list of LisDeferredInstalment` | Art. 11.4, párrafo segundo |
+| Criterio de imputación que el núcleo puede afirmar | `LisImputationCriterion` | `enumeration` (`DueInstalmentsOfDeferredPrice`, `AccrualNotADeferredOperation`) | Art. 11.4, párrafo primero |
+| Estado del contrato de la renta a plazos | `LisDeferredRentStatus` | `enumeration` (`DeterministicRentComputed`, `DeferredPriceInputsIncoherent`, `NotADeferredPriceOperation`, `FinancialComponentNotSeparable`, `AccrualElectionNotAccredited`, `PartialEarlyRealisationNotDeterminable`) | Art. 11.4; ADR 038 §12 y §16 |
+| Importes del período de la operación a plazos | `LisDeferredRentAmounts` | `structure` | Art. 11.4 y arts. 10.1 y 10.3 |
+| Renta imputable al período | `period_rent` | `money` | Art. 11.4, párrafo primero |
+| Renta pendiente de integración | `pending_rent_not_integrated` | `money` | Art. 11.4, párrafo primero |
+| Ajuste fiscal-contable de la renta a plazos (renta fiscal − contabilizada) | `tax_adjustment_amount` | `money` | Art. 10.1 y 10.3 |
+| Resultado del contrato de la renta a plazos | `LisDeferredRentOutcome` | `structure` | Art. 11.4 |
+| Estado del resultado de la renta a plazos | `outcome_status` | `LisDeferredRentStatus` | Art. 11.4; ADR 038 §16.2 |
+| Importes del resultado; `Absent` si el estado no es determinista | `amounts` | `optional of LisDeferredRentAmounts` | Art. 11.4; ADR 038 §16.2 |
+| Contraprestación total de la operación (denominador de la proporción) | `total_consideration` | `money` | Art. 11.4, párrafo primero |
+| Renta de la operación que se imputa (no la contraprestación) | `operation_rent` | `money` | Art. 11.4, párrafo primero; art. 10.1 |
+| Renta de la operación ya contabilizada en el período | `accounting_rent_in_period` | `money` | Art. 10.3 |
+| Fecha de devengo de la operación (no la del art. 28) | `operation_accrual_date` | `date` | Art. 11.4, párrafo segundo |
 | Fecha de vencimiento del último o único plazo | `last_or_only_instalment_due_date` | `date` | Art. 11.4, párrafo segundo |
-| La entidad aplica el criterio del devengo | `entity_applies_accrual_criterion` | `boolean` | Art. 11.4, párrafo primero |
+| Cierre del período impositivo que se calcula | `period_end_date` | `date` | Arts. 27 y 28 |
+| Cierre del período impositivo anterior | `previous_period_end_date` | `date` | Arts. 27 y 28 |
+| El precio aplazado tiene componente financiero | `deferred_price_has_financial_component` | `boolean` | Art. 11.4; ADR 038 §12 O-1 |
+| La entidad aplica el criterio del devengo | `entity_applies_accrual_criterion` | `boolean` | Art. 11.4, párrafo primero; ADR 038 §12 O-3 |
+| Fecha del endoso, descuento o cobro anticipado | `early_realisation_date` | `optional of date` | Art. 11.4, párrafo tercero |
+| El suceso alcanza a todos los importes aplazados | `early_realisation_covers_all_deferred_amounts` | `boolean` | Art. 11.4, párrafo tercero; ADR 038 §12 O-4 |
 | El período entre devengo y vencimiento supera el año | `deferred_price_period_exceeds_one_year` | `boolean` | Art. 11.4, párrafo segundo |
-| Proporción de la renta ya exigible | `collected_share` | `decimal` | Art. 11.4, párrafo primero |
-| Procedencia del criterio de cobro | `deferral_applies` | `boolean` | Art. 11.4 |
-| Renta imputable al período | `imputable_income` | `money` | Art. 11.4 |
-| Importe del deterioro de los créditos aplazados | `impairment_loss_amount` | `money` | Art. 11.4, párrafo cuarto |
-| Renta pendiente de integración en la base imponible | `income_not_yet_integrated` | `money` | Art. 11.4, párrafo cuarto |
-| Gasto del período | `expense_amount` | `money` | Art. 11.3.1.º |
-| Gasto imputado contablemente | `expense_recorded_in_profit_and_loss_account` | `boolean` | Art. 11.3.1.º |
-| Elemento amortizable libremente o de forma acelerada | `freely_or_accelerated_depreciable_asset` | `boolean` | Art. 11.3.1.º |
-| Importe de la reversión | `reversal_amount` | `money` | Art. 11.5 y 11.6 |
-| Reversión de un gasto no deducible | `reversal_of_non_deductible_expense` | `boolean` | Art. 11.5 |
+| Cobros exigibles hasta el cierre del período | `due_instalments_through_period_end` | `money` | Art. 11.4, párrafo primero |
+| Cobros exigibles hasta el cierre del período anterior | `due_instalments_through_previous_period_end` | `money` | Art. 11.4, párrafo primero |
+| Proporción de la renta exigible hasta el cierre | `payable_share_through_period_end` | `decimal` | Art. 11.4, párrafo primero |
+| Proporción de la renta exigible hasta el cierre anterior | `payable_share_through_previous_period_end` | `decimal` | Art. 11.4, párrafo primero |
+| Renta imputable acumulada hasta el cierre del período | `rent_imputable_through_period_end` | `money` | Art. 11.4, párrafo primero |
+| Renta imputable acumulada hasta el cierre anterior | `rent_imputable_through_previous_period_end` | `money` | Art. 11.4, párrafo primero |
+| Registro contable del ingreso o del gasto | `LisAccountingRecord` | `enumeration` (`ProfitAndLossAccount`, `ReserveAccount`, `NotRecordedInAccounts`) | Art. 11.3.1.º, párrafo primero |
+| El registro en reservas lo ampara una norma legal o reglamentaria | `reserve_account_backed_by_legal_or_regulatory_norm` | `boolean` | Art. 11.3.1.º, párrafo primero |
+| El ítem es un gasto | `item_is_expense` | `boolean` | Art. 11.3.1.º, párrafo primero |
+| Importe del ingreso o del gasto | `item_amount` | `money` | Art. 11.3.1.º |
+| Fecha de devengo del ítem | `accrual_date` | `date` | Art. 11.3.1.º |
+| Fecha de la imputación contable | `accounting_record_date` | `date` | Art. 11.3.1.º |
+| Qué se integra en el período que se calcula | `LisImputationOutcome` | `enumeration` (`ImputedInPeriodByAccrual`, `ImputedInPeriodByAccountingRecord`, `ImputedInAnotherPeriod`, `ExpenseNotDeductible`) | Art. 11.3.1.º, párrafos primero y segundo |
+| Comparación de cuotas de la prueba de no tributación inferior | `LisLowerTaxationComparison` | `structure` | Art. 11.3.1.º, párrafo segundo, in fine |
+| Cierre del período comparado | `evidence_period_end` | `date` | Art. 11.3.1.º, párrafo segundo, in fine |
+| Cuota del período por los apartados anteriores | `quota_under_preceding_apartados` | `money` | Art. 11.3.1.º, párrafo segundo, in fine |
+| Cuota del período siguiendo el registro contable | `quota_under_accounting_record` | `money` | Art. 11.3.1.º, párrafo segundo, in fine |
+| Comparaciones de cuotas que acreditan la prueba | `no_lower_taxation_evidence` | `list of LisLowerTaxationComparison` | Art. 11.3.1.º, párrafo segundo, in fine; ADR 038 §8.c |
+| Resultado de la prueba de no tributación inferior | `LisLowerTaxationProof` | `enumeration` (`ProvenNoLowerTaxation`, `ProvenLowerTaxation`, `ProofNotAvailable`) | Art. 11.3.1.º, párrafo segundo, in fine |
+| Motivo por el que la excepción del registro se aplica o no | `LisAccountingRecordExceptionStatus` | `enumeration` (`AccountingRecordExceptionNotApplicable`, `AccountingRecordExceptionApplied`, `AccountingRecordExceptionRejectedLowerTaxation`, `AccountingRecordExceptionRejectedProofNotAvailable`) | Art. 11.3.1.º, párrafo segundo |
+| Determinación del período del ordinal 2.º (calificación e importes juntos) | `LisAccountingImputationDetermination` | `structure` | Art. 11.3.1.º |
+| Calificación e importes; `Absent` si el estado no es determinista | `determination` | `optional of LisAccountingImputationDetermination` | Art. 11.3.1.º; ADR 038 §16.2 |
 | Gasto deducible del período | `deductible_expense` | `money` | Art. 11.3.1.º |
-| Reversión integrable en la base imponible | `imputable_reversal_income` | `money` | Art. 11.5 y 11.6 |
+| Ingreso integrable del período | `integrable_income` | `money` | Art. 11.3.1.º |
+| Estado del contrato del ordinal 2.º | `LisAccountingImputationStatus` | `enumeration` (`ImputationDetermined`, `ImputationDatesIncoherent`) | Art. 11.3.1.º; ADR 038 §16.2 |
+| Resultado del ordinal 2.º | `LisAccountingImputationOutcome` | `structure` | Art. 11.3.1.º |
+| Elemento amortizable libremente o de forma acelerada | `freely_or_accelerated_depreciable_asset` | `boolean` | Art. 11.3.1.º |
+
+Los scopes y estructuras del deterioro del art. 11.4, párrafo cuarto
+(`LisDeferredInstalmentCreditImpairment`), del componente financiero (O-1), de la opción por el devengo
+(O-3) y del anticipo parcial (O-4) **no se congelan todavía**: viven en `W4-IS-10`, con
+`contract_state: bloqueado` y sin `catala_metadata`, y no forman parte de este contrato. La reversión del
+art. 11.5 tampoco forma parte de este contrato: su propuesta de nombres está en la sección de `W4-IS-11`.
+
+## W4-IS-11 (**propuesta**, sin ticket congelado) — `Lis_non_deductible_expense_reversal` (art. 11.5)
+
+Filas que introduce el contrato escrito en `docs/ADR/039-propuesta-techo-y-reversion.md` §3, adaptado a
+estado obligatorio y bloque de importes `optional`. **Ninguna está en `src/`**: el ticket existe en
+`docs/wave4_backlog/sociedades.json` con `contract_state: bloqueado` y sin `catala_metadata`, y el nombre
+`LisNonDeductibleExpenseReversal` es una propuesta al Planner.
+
+| Término BOE | Identificador Catala | Tipo | Artículo |
+| :--- | :--- | :--- | :--- |
+| Estado de la evidencia del gasto de origen de una reversión | `LisReversalOriginEvidence` | `enumeration` | Art. 11.5 |
+| La clase del gasto decide por sí sola que no era deducible | `ReversalOriginDeterminedByExpenseClass` | constructor | Art. 15, letras sin hechos ni límites |
+| El llamador acredita lo deducido y lo no deducido en origen | `ReversalOriginEvidenced` | constructor | Art. 11.5 |
+| No hay evidencia del gasto de origen | `ReversalOriginNotAvailable` | constructor | Art. 11.5 |
+| La evidencia de origen no cuadra con sus propios importes | `ReversalOriginInconsistent` | constructor | Art. 11.5 |
+| Parte del gasto de origen a la que se imputa la reversión | `LisReversalAttribution` | `enumeration` | Art. 11.5 |
+| Reversión de la parte que se dedujo | `AttributedToDeductedPart` | constructor | Art. 11.5 (a contrario) |
+| Reversión de la parte que no se dedujo | `AttributedToNonDeductedPart` | constructor | Art. 11.5 |
+| Reversión que alcanza a las dos partes | `AttributedToBothParts` | constructor | Art. 11.5 |
+| Reversión parcial cuya correspondencia no se puede acreditar | `AttributionNotTraceable` | constructor | Art. 11.5 (silencio del texto) |
+| Gasto de origen y lo que en su día resultó deducible | `LisReversalOrigin` | `structure` | Art. 11.5 |
+| Importe del gasto de origen | `origin_expense_amount` | `money` | Art. 11.5 |
+| Importe que se dedujo en el período de origen | `origin_deducted_amount` | `money` | Art. 11.5 |
+| Importe que no se dedujo en el período de origen | `origin_non_deducted_amount` | `money` | Art. 11.5 |
+| Techo de la deducción de origen (art. 15.l) | `origin_deduction_cap` | `money` | Art. 15.l) |
+| Reversiones anteriores ya atribuidas a la parte deducida | `already_reversed_deducted_amount` | `money` | Art. 11.5 |
+| Reversiones anteriores ya atribuidas a la parte no deducida | `already_reversed_non_deducted_amount` | `money` | Art. 11.5 |
+| Evidencia de origen que acompaña a la partida | `origin_evidence` | `LisReversalOriginEvidence` | Art. 11.5 |
+| Reversión del período con su gasto de origen | `LisExpenseReversal` | `structure` | Art. 11.5 |
+| Importe de la reversión, con el signo del abono | `reversal_amount` | `money` | Art. 11.5 |
+| Clase del gasto de origen de la reversión | `reversal_expense_class` | `LisNonDeductibleExpenseClass` | Art. 15, letras |
+| Atribución de la reversión a una parte del gasto de origen | `reversal_attribution` | `LisReversalAttribution` | Art. 11.5 |
+| Gasto de origen al que corresponde la reversión | `origin` | `LisReversalOrigin` | Art. 11.5 |
+| Estado del reparto de la reversión | `LisReversalDeterminationStatus` | `enumeration` | Art. 11.5 |
+| El reparto se ha podido determinar | `ReversalDetermined` | constructor | Art. 11.5 |
+| Bloqueado por falta de evidencia de origen | `ReversalBlockedByMissingOriginEvidence` | constructor | Art. 11.5 |
+| Bloqueado por atribución no trazable | `ReversalBlockedByUntraceableAttribution` | constructor | Art. 11.5 |
+| Bloqueado por importes incoherentes | `ReversalBlockedByInconsistentAmounts` | constructor | Art. 11.5 |
+| Partes del abono, solo cuando el reparto está determinado | `LisReversalAmounts` | `structure` | Art. 11.5 |
+| Parte de la reversión que no se integra en la base imponible | `non_integrated_reversal_amount` | `money` | Art. 11.5 |
+| Parte de la reversión que queda en el resultado contable | `integrable_reversal_amount` | `money` | Arts. 10.3 y 11.5 |
+| Resultado del reparto, con estado obligatorio | `LisReversalOutcome` | `structure` | Art. 11.5 |
+| Estado del reparto (salida) | `reversal_status` | `LisReversalDeterminationStatus` | Art. 11.5 |
+| Importes del reparto; `Absent` si el estado no es determinado | `amounts` | `optional of LisReversalAmounts` | Art. 11.5; ADR 039 §3.1 |
+
+**Sustitución, no convivencia.** Las dos filas que `W4-IS-07` tenía para la reversión
+(`reversal_of_non_deductible_expense` como `boolean` e `imputable_reversal_income` como `money`) quedan
+**retiradas** en la r4: el booleano no puede expresar una reversión parcial ni una con reversiones previas,
+y el importe pasa a publicarlo `non_integrated_reversal_amount`, con `W4-IS-11` como único dueño.
 
 ## W4-IS-08 — `Lis_instalment_payment` (art. 40)
 

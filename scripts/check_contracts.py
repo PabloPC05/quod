@@ -565,6 +565,16 @@ def _check_producer_side(
         problems.append(
             f"`{producer_ticket.get('id')}` no lista `{from_scope}.{from_name}` en su `produces`"
         )
+    blocked_scopes = {
+        str(item.get("scope"))
+        for item in producer_ticket.get("scope_states") or []
+        if isinstance(item, dict) and item.get("state") == "bloqueado"
+    }
+    if producer_ticket.get("contract_state") == "bloqueado" or str(from_scope) in blocked_scopes:
+        problems.append(
+            f"`{producer_ticket.get('id')}` está bloqueado y no puede ser la fuente de "
+            f"`{from_scope}.{from_name}`: un consumidor no puede colgar de un contrato bloqueado"
+        )
     return problems
 
 

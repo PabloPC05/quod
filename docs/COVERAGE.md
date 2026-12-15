@@ -373,6 +373,28 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
+`W4-IS-07` está **recongelado en su revisión r5** el 2026-12-15, coordinada con la revisión de las PR
+#29, #28 y #26 y con la revisión principal `6354542133` de #31 por
+`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §17 (huella
+`81f6cd09e788203e7ce8c1c001fe8010c97f39f3689a6a2d1086a5f8af4d7c89`). Sobre el núcleo determinista de la
+r4, la r5 no cambia ninguna lectura del BOE y corrige tres cosas de contrato: el ordinal 2.º del art.
+11.3.1.º gana el estado `ImputationEvidenceIncomplete` —con la excepción material y la evidencia de cuotas
+incompleta la determinación es `Absent`, y la evidencia tiene que comparar todos los períodos afectados,
+sin duplicados ni ausencias—, la certificación del agregado de correcciones no puede declararse completa si
+al período le corresponde una reversión de los arts. 11.5 o 11.6 que su dueño único no ha publicado, y las
+rutas de planificación, prompt, expansión y ejecución pasan a leer `launch` y `contract_state` (ADR 038
+§17.9 y §17.10). Sigue en pie lo de la r4: la base del art. 10 no publica una cifra suelta sino
+`LisTaxableBaseOutcome` con estado y bloque opcional —solo hay base con el agregado de correcciones
+certificado completo y la compensación de bases imponibles negativas con su límite acreditado—, y el
+ordinal 2.º no recibe ni publica la reversión del art. 11.5 (ADR 038 §17.2 y §17.3). La reversión mantiene
+**propietario único** en `W4-IS-11`, con el contrato escrito en
+`docs/ADR/039-propuesta-techo-y-reversion.md` y sin congelar: `contract_state: bloqueado`, `launch: false`
+y tres dudas abiertas (D-11 a D-13, severidad `alta` y `needs_adr: true`) que bloquean su validación. El
+art. 11.6 tiene dueño declarado en `W4-IS-11` y su contrato tampoco está congelado. `W4-IS-10` queda
+reservado a las cuestiones del art. 11.4 y `W4-IS-09` al art. 11.3.2.º. Las entregas de las PR #14 y #15
+siguen anuladas por el recongelado y sus dos PR abiertas como evidencia. Ningún ticket de esta tanda se
+declara auditado ni validado, y el lanzamiento sigue parado hasta la revisión personal del diff.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -383,6 +405,9 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `auditado` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |
+| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
+| W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
+| W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 

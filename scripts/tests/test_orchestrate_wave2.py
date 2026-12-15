@@ -7,6 +7,8 @@ prueba con **fragmentos sintéticos** en directorios temporales: nunca se crea u
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -1315,6 +1317,92 @@ class FragmentosEstatalesDelRepoRealTest(unittest.TestCase):
     def test_el_cli_sigue_sacando_el_prompt_de_un_ticket_de_la_oleada_2(self) -> None:
         self.assertEqual(ow.main(["--root", str(ow.ROOT), "prompt-coder", "W2-GA-01"]), 0)
         self.assertEqual(ow.main(["--root", str(ow.ROOT), "prompt-oracle", "W2-GA-01"]), 0)
+
+
+class PuertaDeLanzamientoTest(TemporaryRepoTest):
+    """`launch: false` y contrato bloqueado no emiten prompt de Coder ni de Oracle.
+
+    Es la guarda de la ruta de prompt (ADR 038 §17.10): sin ella, `prompt-coder` y `prompt-oracle`
+    entregaban el encargo de un contrato que la revisión no ha autorizado. No se lanza nada: se
+    comprueba qué devuelve el constructor y qué código de salida da el comando.
+    """
+
+    def backlog(self, **overrides: object) -> dict:
+        return backlog_payload(tickets=[ticket_payload(**overrides)])
+
+    def repo(self, **overrides: object) -> None:
+        build_repo(self.root, backlog=self.backlog(**overrides))
+
+    def test_ticket_congelado_y_lanzable_no_tiene_problemas(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        self.assertEqual(ow.launch_gate_problems(ticket, backlog), [])
+        self.assertIn("rol **Catala Coder**", ow.build_coder_prompt(self.root, ticket, backlog))
+        self.assertIn("rol **Test & Oracle**", ow.build_oracle_prompt(self.root, ticket, backlog))
+
+    def test_launch_false_bloquea_los_dos_prompts(self) -> None:
+        self.repo(launch=False, launch_gate="No se lanza hasta la revisión personal")
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        problems = ow.launch_gate_problems(ticket, backlog)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("'launch' es false", problems[0])
+        self.assertIn("revisión personal", problems[0])
+        with self.assertRaises(ValueError) as coder:
+            ow.build_coder_prompt(self.root, ticket, backlog)
+        self.assertIn("no se emite prompt de Coder", str(coder.exception))
+        with self.assertRaises(ValueError) as oracle:
+            ow.build_oracle_prompt(self.root, ticket, backlog)
+        self.assertIn("no se emite prompt de Oracle", str(oracle.exception))
+
+    def test_contrato_bloqueado_bloquea_los_prompts(self) -> None:
+        self.repo(
+            contract_state="bloqueado",
+            scope_states=[{"scope": "GaliciaScale", "state": "bloqueado", "blocked_by": ["D-1"]}],
+        )
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        problems = " ".join(ow.launch_gate_problems(ticket, backlog))
+        self.assertIn("'contract_state' es 'bloqueado'", problems)
+        self.assertIn("GaliciaScale", problems)
+        with self.assertRaises(ValueError):
+            ow.build_coder_prompt(self.root, ticket, backlog)
+
+    def test_un_scope_bloqueado_basta_aunque_el_ticket_publique_otros(self) -> None:
+        ticket = ticket_payload(scopes=["GaliciaScale", "OtraEscala"])
+        ticket["scope_states"] = [
+            {"scope": "GaliciaScale", "state": "determinista"},
+            {"scope": "OtraEscala", "state": "bloqueado", "blocked_by": ["D-2"]},
+        ]
+        backlog = ow.wrap_backlog(
+            backlog_payload(tickets=[ticket]), "docs/wave2_backlog/galicia.json"
+        )
+        problems = ow.launch_gate_problems(ticket, backlog)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("OtraEscala", problems[0])
+
+    def test_el_auditor_no_se_bloquea_por_la_puerta_de_lanzamiento(self) -> None:
+        build_repo(self.root, backlog=self.backlog(launch=False, launch_gate="revisión"))
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        self.assertEqual(ow.require_launchable(ticket, backlog, role="auditor"), [])
+        self.assertTrue(ow.require_launchable(ticket, backlog, role="coder"))
+        self.assertTrue(ow.require_launchable(ticket, backlog, role="oracle"))
+
+    def test_el_comando_prompt_coder_devuelve_1_sin_imprimir_el_prompt(self) -> None:
+        build_repo(self.root, backlog=self.backlog(launch=False, launch_gate="revisión"))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ow.main(["--root", str(self.root), "prompt-coder", "W2-GA-01"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("no se lanza", err.getvalue())
+        self.assertIn("'launch' es false", err.getvalue())
+
+    def test_el_comando_prompt_oracle_devuelve_1(self) -> None:
+        build_repo(self.root, backlog=self.backlog(launch=False, launch_gate="revisión"))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ow.main(["--root", str(self.root), "prompt-oracle", "W2-GA-01"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
 
 
 if __name__ == "__main__":

@@ -46,6 +46,7 @@ Estados de un ticket (`_target/wave2_queue_state.json`, reanudable tras un corte
 | `INTEGRATED` | Ya está en `docs/WAVE2_BACKLOG.json` y su módulo tiene código efectivo. |
 | `PENDING` | Pendiente y bloqueado por `depends_on` o por el cierre de su comunidad. |
 | `NOT_FROZEN` | Al Planner le falta congelar la `catala-metadata` del ticket. |
+| `NOT_LAUNCHABLE` | El ticket declara `launch: false` o su contrato (o un scope) está bloqueado: no se lanza hasta que la revisión lo levante (ADR 038 §17.10). |
 | `READY` | Se puede lanzar: sus dependencias están integradas. |
 | `RUNNING` / `CROSS_CHECKING` | En vuelo. Un corte los devuelve a `READY` al reanudar. |
 | `READY_TO_MERGE` | Cruzó al 100 % y `collect_reports` no pide ADR. |
@@ -498,6 +499,16 @@ class Ticket:
     def closing_label(self) -> str:
         return "cierre" if self.is_closing else "módulo"
 
+    @property
+    def launch_problems(self) -> list[str]:
+        """Por qué la cola no puede lanzar este ticket (ADR 038 §17.10).
+
+        La lectura de `launch`, `contract_state` y `scope_states` es la de
+        `orchestrate_wave2.launch_gate_problems`: si la cola y el *scheduler* la escribieran cada uno a
+        su manera, una de las dos se quedaría atrás.
+        """
+        return orchestrate_wave2.launch_gate_problems(self.raw, self.backlog)
+
 
 @dataclass
 class Discovery:
@@ -886,6 +897,11 @@ def plan_of(discovery: Discovery, state: "QueueState | None" = None) -> Plan:
             reasons.append("interrumpido: se relanza")
         elif status in DONE_STATUSES or status == "ESCALATE_OPUS":
             reasons.append("estado persistente")
+        elif ticket.launch_problems:
+            # `launch: false` o contrato bloqueado: el ticket no se lanza aunque sus dependencias
+            # estén cerradas. Antes de esta guarda salía `READY` (ADR 038 §17.8 y §17.10).
+            status = "NOT_LAUNCHABLE"
+            reasons.extend(ticket.launch_problems)
         elif ticket.id in discovery.not_frozen:
             status = "NOT_FROZEN"
             reasons.extend(discovery.not_frozen[ticket.id])
@@ -2130,6 +2146,12 @@ class Wave2Queue:
         thinking: str = THINKING_CAREFUL,
     ) -> AgentRun:
         """Lanza un agente reintentando con *backoff* mientras el proveedor diga 429 o timeout."""
+        problems = ticket.launch_problems
+        if problems:
+            # Segunda línea de defensa: `plan_of` ya no lo pone en `READY`, pero un estado reanudado o
+            # una llamada directa no pueden arrancar un proceso de un contrato bloqueado (ADR 038
+            # §17.10).
+            raise RuntimeError("no se lanza: " + "; ".join(problems))
         last = AgentRun(ok=False, output="el runner no respondió")
         for attempt in range(1, self.backoff_retries + 1):
             last = self.runner.launch(
@@ -2901,6 +2923,7 @@ def format_plan(
     ready = plan.count("READY")
     blocked = plan.count("PENDING")
     frozen = plan.count("NOT_FROZEN")
+    gated = plan.count("NOT_LAUNCHABLE")
     escalated = plan.count("ESCALATE_OPUS")
     crossed = plan.count(*DONE_STATUSES)
     thinking = thinking_plan(plan, thinking_policy)
@@ -2909,8 +2932,8 @@ def format_plan(
         + (f" · reparto: {scope}" if scope else ""),
         f"  ya integrados: {integrated} · listos (Ready): {ready} · "
         f"bloqueados por depends_on: {blocked}",
-        f"  sin congelar: {frozen} · escalados a Opus: {escalated} · "
-        f"en READY_TO_MERGE/MERGED: {crossed}",
+        f"  sin congelar: {frozen} · no lanzables (`launch: false` o contrato bloqueado): {gated} · "
+        f"escalados a Opus: {escalated} · en READY_TO_MERGE/MERGED: {crossed}",
         f"  thinking ({thinking_policy}): {thinking[THINKING_FAST]} en `{THINKING_FAST}` · "
         f"{thinking[THINKING_CAREFUL]} en `{THINKING_CAREFUL}`"
         + (
@@ -2942,6 +2965,12 @@ def format_plan(
         lines.extend(["", "Cierres de comunidad pendientes (van al final de su CCAA):"])
         for row in closings:
             lines.append(f"  {row.ticket.id:<11} {row.ticket.ccaa:<20} {row.status}")
+
+    gated_rows = [row for row in plan.rows if row.status == "NOT_LAUNCHABLE"]
+    if gated_rows:
+        lines.extend(["", "No lanzables hasta que la revisión lo levante (ADR 038 §17.10):"])
+        for row in gated_rows:
+            lines.append(f"  {row.ticket.id:<11} {row.ticket.ccaa:<20} {'; '.join(row.reasons)}")
 
     if plan.ready:
         shown = plan.ready[:limit] if limit else plan.ready
