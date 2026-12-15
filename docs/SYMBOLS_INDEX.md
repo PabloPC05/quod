@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 350 |
-| Scopes | 775 |
-| Estructuras | 78 |
-| Enumeraciones | 90 |
-| Variantes de enumeración | 427 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7344 |
+| Módulos | 352 |
+| Scopes | 777 |
+| Estructuras | 79 |
+| Enumeraciones | 94 |
+| Variantes de enumeración | 441 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7420 |
 
 ## 1. Resumen por módulo
 
@@ -198,6 +198,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` | 1 | 0 | 2 | `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_donation_reductions`, `Isd_donation_taxable_base`, `Isd_state_tariff_and_tax`, `Isd_transfer_and_taxable_event` |
 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
@@ -308,7 +309,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Iva_simplified_settlement` | `src/iva/2026/iva_simplified_settlement.catala_en.md` | 2 | 0 | 0 | — |
 | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | 3 | 0 | 2 | `Fiscal_types` |
 | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
-| `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | 3 | 0 | 0 | — |
+| `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | 3 | 0 | 1 | — |
 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | 2 | 1 | 1 | — |
 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | 4 | 1 | 1 | — |
 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | 2 | 0 | 0 | `Ss_contribution_quota`, `Ss_reta_contribution` |
@@ -355,6 +356,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
 | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | 4 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
+| `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
@@ -4000,6 +4002,29 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `wildfire_repair_reduction` (money), `wildfire_repair_reduction_applies` (boolean)
 
+### `Galicia_isd_ordinary_liquidation` — `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md`
+
+Dependencias: `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_donation_reductions`, `Isd_donation_taxable_base`, `Isd_state_tariff_and_tax`, `Isd_transfer_and_taxable_event`
+
+#### Scopes
+
+**`GaliciaIsdOrdinaryLiquidation`**
+
+- entradas: `asset_value` (money), `assets_covered_by_article_20_6` (boolean), `deductible_charges` (money), `deductible_debts` (money), `donation_formalized_in_public_deed` (boolean), `donee_acceptance_proven` (boolean), `donee_bears_charge_below_value` (boolean), `liberality_proven` (boolean), `merit_or_service_rendered_to_donor` (boolean), `onerous_consideration_paid` (boolean), `preexisting_wealth` (money), `real_estate_located_abroad` (boolean), `real_obligation_to_contribute` (boolean), `recipient_is_legal_person` (boolean), `recipient_is_physical_person` (boolean), `regional_coefficients_approved` (boolean), `regional_reductions` (list of Isd_donation_reductions.IsdDonationReduction), `regional_reductions_regulated` (boolean), `regional_regulation_applicable` (boolean), `regional_scale_approved` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `service_constitutes_payable_debt` (boolean), `state_reductions` (list of Isd_donation_reductions.IsdDonationReduction), `taxpayer_or_donor_not_resident` (boolean), `title_is_succession_or_life_insurance` (boolean)
+- internos: `applicable_coefficient` (decimal), `applicable_gross_tax` (money), `applicable_tax_liability` (money), `donation_transfer` (boolean), `lucrative_inter_vivos_transfer` (boolean), `ordinary_galicia_resident_scope` (boolean), `recipient_facts_coherent` (boolean), `regional_coefficient_applies` (boolean), `regional_tariff_applies` (boolean)
+- sub-scopes: `base_scope` (scope `Isd_donation_taxable_base.IsdDonationTaxableBase`), `classification_scope` (scope `Isd_transfer_and_taxable_event.IsdTransferClassification`), `reductions_scope` (scope `Isd_donation_reductions.IsdDonationTaxableBaseReductions`), `regional_tariff_scope` (scope `Galicia_isd_tariff.GaliciaIsdTariff`), `regional_tax_scope` (scope `Galicia_isd_multiplier_coefficient.GaliciaIsdDonationTaxLiability`), `state_coefficient_scope` (scope `Isd_state_tariff_and_tax.IsdMultiplierCoefficient`), `state_tariff_scope` (scope `Isd_state_tariff_and_tax.IsdStateTariff`), `taxable_event_scope` (scope `Isd_transfer_and_taxable_event.IsdDonationTaxableEvent`)
+- salidas: `gross_tax` (optional of money), `liquidation_status` (IsdOrdinaryLiquidationStatus), `multiplier_coefficient` (optional of decimal), `tariff_origin` (optional of IsdOrdinaryTariffOrigin), `tax_liability` (optional of money), `taxable_base` (optional of money), `taxable_base_after_reductions` (optional of money), `transfer_nature` (Isd_transfer_and_taxable_event.IsdTransferNature)
+
+#### Enumeraciones
+
+**`IsdOrdinaryLiquidationStatus`**
+
+- variantes: `Determined`, `NotSubjectArticle3Two`, `Indeterminate`
+
+**`IsdOrdinaryTariffOrigin`**
+
+- variantes: `StateTariff`, `GaliciaRegionalTariff`
+
 ### `Galicia_isd_tariff` — `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
@@ -5982,7 +6007,7 @@ Dependencias: —
 
 **`IsdDonationTaxpayerKind`**
 
-- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`
+- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`
 
 ### `Isd_state_tariff_and_tax` — `src/isd/2026/isd_state_tariff_and_tax.catala_en.md`
 
@@ -6827,7 +6852,7 @@ Dependencias: —
 - entradas: `chosen_contribution_base` (money), `days_registered_in_special_regime` (integer), `general_regime_group_7_minimum_base` (money)
 - internos: —
 - sub-scopes: —
-- salidas: `definitive_base_floored_at_group_7` (money), `minimum_contribution_base` (money)
+- salidas: `definitive_base` (optional of money), `definitive_base_status` (SsDefinitiveBaseStatus), `minimum_contribution_base` (money)
 
 **`SsCorporateAutonomoControlTest`**
 
@@ -6835,6 +6860,12 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `compulsorily_included_in_reta` (boolean)
+
+#### Enumeraciones
+
+**`SsDefinitiveBaseStatus`**
+
+- variantes: `BaseDeterminedWithGroup7Minimum`, `BaseDeterminedWithoutGroup7Minimum`, `ChosenBaseOutOfDomain`
 
 ### `Ss_contribution_quota` — `src/lgss/2026/ss_contribution_quota.catala_en.md`
 
@@ -8238,6 +8269,31 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - variantes: `EmploymentBoardMembership`, `CoursesConferencesAndSeminars`, `LiteraryArtisticOrScientificWorks`, `EmploymentArrearsPriorYears`, `MovableCapitalIncome`, `ProfessionalActivity`, `AgriculturalOrLivestockActivity`, `ForestryActivity`, `BusinessActivityUnderObjectiveEstimation`, `CollectiveInvestmentTransferGain`, `PublicForestryUsufructGain`, `SubscriptionRightsTransferGain`, `GamesPrizes`, `UrbanPropertyLease`, `IndustrialPropertyTechnicalAssistanceAndMovablePropertyLease`, `IntellectualPropertyRights`, `ImageExploitationRights`
 
+### `Lis_gross_tax` — `src/lis/2026/lis_gross_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base`
+
+#### Scopes
+
+**`LisGrossTax`**
+
+- entradas: `accounting_result` (money), `adjustments_certification` (Lis_taxable_base.LisAdjustmentsCertification), `entity_applies_article_105` (boolean), `entity_is_asset_holding_entity` (boolean), `entity_is_newly_created` (boolean), `entity_meets_article_101` (boolean), `loss_offset_limit_certification` (Lis_taxable_base.LisLossOffsetLimitCertification), `net_turnover_previous_period` (money), `positive_base_period_ordinal_as_new_entity` (integer), `prior_period_loss_offset` (money), `tax_adjustments` (list of Lis_taxable_base.LisTaxAdjustment), `tax_period_days` (integer)
+- internos: `base_amount_is_published` (boolean), `gross_tax_amount` (optional of money), `gross_tax_status` (LisGrossTaxStatus), `rate_regime_is_unambiguous` (boolean), `taxable_base_when_determined` (money)
+- sub-scopes: `base_scope` (scope `Lis_taxable_base.LisTaxableBase`), `rate_scope` (scope `Lis_tax_rate.LisTaxRate`), `scale_scope` (scope `Fiscal_math.ProgressiveScale`)
+- salidas: `outcome` (LisGrossTaxOutcome), `scale_applies` (boolean), `single_tax_rate_applies` (boolean)
+
+#### Estructuras
+
+**`LisGrossTaxOutcome`**
+
+- datos: `gross_tax` (optional of money), `gross_tax_status` (LisGrossTaxStatus)
+
+#### Enumeraciones
+
+**`LisGrossTaxStatus`**
+
+- variantes: `GrossTaxDetermined`, `TaxableBaseNotDetermined`, `TaxableBaseNotPositive`, `Article105AdjustmentNotModeled`, `TaxRateRegimeIndeterminate`
+
 ### `Lis_instalment_payment` — `src/lis/2026/lis_instalment_payment.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -9221,6 +9277,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaIsdForestLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
 | `GaliciaIsdMultiplierCoefficient` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
 | `GaliciaIsdNewBusinessReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
+| `GaliciaIsdOrdinaryLiquidation` | scope | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
 | `GaliciaIsdRuralLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
 | `GaliciaIsdTariff` | scope | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` |
 | `GaliciaIsdWildfireRepairReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
@@ -9269,6 +9326,8 @@ Dependencias: `Fiscal_types`
 | `IsdMadridRelationshipAssimilation` | scope | `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` |
 | `IsdMadridTariff` | scope | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` |
 | `IsdMultiplierCoefficient` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
+| `IsdOrdinaryLiquidationStatus` | enumeration | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
+| `IsdOrdinaryTariffOrigin` | enumeration | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
 | `IsdReductionOrigin` | enumeration | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
 | `IsdRelationshipGroup` | enumeration | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
 | `IsdStateTariff` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
@@ -9484,6 +9543,9 @@ Dependencias: `Fiscal_types`
 | `LisDepreciationAssetClass` | enumeration | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
 | `LisExpenseItem` | structure | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisFreeDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisGrossTax` | scope | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
+| `LisGrossTaxOutcome` | structure | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
+| `LisGrossTaxStatus` | enumeration | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` |
 | `LisImputationCriterion` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisImputationOutcome` | enumeration | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisInstalmentPaymentObligation` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
@@ -9664,6 +9726,7 @@ Dependencias: `Fiscal_types`
 | `SsCorporateAutonomoComputableIncome` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
 | `SsCorporateAutonomoContributionFloor` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
 | `SsCorporateAutonomoControlTest` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
+| `SsDefinitiveBaseStatus` | enumeration | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
 | `SsExcludedRemuneration` | structure | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
 | `SsGeneralRegimeComputableRemuneration` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
 | `SsGeneralRegimeContributionBase` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
