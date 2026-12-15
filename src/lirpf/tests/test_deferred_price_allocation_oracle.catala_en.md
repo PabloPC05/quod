@@ -3,7 +3,7 @@
 # Tests (Oracle ciego) — reparto por exigibilidad del precio aplazado (LIRPF art. 14.2.d)
 
 Oracle ciego del *scope* `DeferredPriceIncomeAllocation` del módulo
-`Deferred_price_allocation`, contra el contrato **congelado r2.3** de
+`Deferred_price_allocation`, contra el contrato **congelado r2.4** de
 `docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md` (bloque
 `catala-metadata` con `sha256`
 `2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`, comprobado con `sha256sum`
@@ -11,8 +11,10 @@ sobre el texto del ADR después de cada recongelado). Las revisiones posteriores
 cambió el ejercicio liquidado (`context period` → `input tax_year`), r2.2 aclaró que
 `ElectionNotAccredited` solo se nombra si la operación es a plazo y r2.3 fijó que la ausencia de renta se
 nombra también cuando no hay plazo, que con la lista de plazos vacía no se comprueba la coherencia con
-`TemporalImputation` y el orden en que se nombran las tres exclusiones del §9. Este fichero no usa
-`Fiscal_types`: el *scope* recibe `tax_year` como `integer` y no un `TaxPeriod`.
+`TemporalImputation` y el orden en que se nombran las tres exclusiones del §9; r2.4 limita las dos
+exclusiones del art. 14.2.d a las operaciones a plazo y publica la caja también en el estado del art.
+14.1.c. Este fichero no usa `Fiscal_types`: el *scope* recibe `tax_year` como `integer` y no un
+`TaxPeriod`.
 
 Cada valor esperado de este fichero está deducido **a mano** del texto legal fijado y del contrato, con
 la aritmética escrita al lado del caso; **no** procede de ninguna ejecución del módulo ni de la lectura
@@ -2576,6 +2578,303 @@ scope Test_ART142D_E24_S2026:
   definition result.loses_residence_before_full_imputation equals true
   assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.ResidencyChangeNotModeled
   assertion result.outcome.amounts = Absent
+```
+
+```catala
+# ============================================================================================
+# E22b · Efectos cambiarios en una operación que no es a plazo — ejercicio 2026
+# ============================================================================================
+# Con un solo pago no hay plazo superior al año y el párrafo segundo del art. 14.2.d no llega a
+# aplicarse: no hay tratamiento especial que excluir, así que manda el art. 14.1.c con la renta
+# entera en el año de la alteración (ADR 060 §9, r2.4).
+#
+# Único vencimiento igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a
+# $0.00 (I2).
+#[test]
+declaration scope Test_ART142D_E22b_S2026:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E22b_S2026:
+  definition result.tax_year equals 2026
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals true
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeImputedAtAlterationYear
+  assertion result.outcome.amounts = Present content Deferred_price_allocation.DeferredAllocationAmounts {
+    -- income_imputable_to_period: $30,000.00
+    -- income_imputable_through_period: $30,000.00
+    -- income_pending_after_period: $0.00
+    -- cash_collected_in_period: Absent
+    -- cash_gap_through_period: Absent }
+
+# ============================================================================================
+# E22b · Efectos cambiarios en una operación que no es a plazo — ejercicio 2027
+# ============================================================================================
+# Con un solo pago no hay plazo superior al año y el párrafo segundo del art. 14.2.d no llega a
+# aplicarse: no hay tratamiento especial que excluir, así que manda el art. 14.1.c con la renta
+# entera en el año de la alteración (ADR 060 §9, r2.4).
+#
+# Único vencimiento igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a
+# $0.00 (I2).
+#
+# I1: la suma de los importes de todos los años de la serie (los que tienen
+# vencimiento más el año de la alteración) es la renta total; por telescopaje equivale
+# a `income_imputable_through_period` del último año, que aquí vale $30,000.00, con pendiente
+# $0.00. I6: el pendiente no crece y se cierra en el último año.
+#[test]
+declaration scope Test_ART142D_E22b_S2027:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E22b_S2027:
+  definition result.tax_year equals 2027
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals true
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeImputedAtAlterationYear
+  assertion result.outcome.amounts = Present content Deferred_price_allocation.DeferredAllocationAmounts {
+    -- income_imputable_to_period: $0.00
+    -- income_imputable_through_period: $30,000.00
+    -- income_pending_after_period: $0.00
+    -- cash_collected_in_period: Absent
+    -- cash_gap_through_period: Absent }
+```
+
+```catala
+# ============================================================================================
+# E23b · Renta vitalicia en una operación que no es a plazo — ejercicio 2026
+# ============================================================================================
+# El párrafo tercero del art. 14.2.d («en ningún caso tendrán este tratamiento») presupone un
+# tratamiento del que excluir; sin plazo superior al año no se nombra y manda el art. 14.1.c (ADR
+# 060 §9, r2.4).
+#
+# Un solo plazo igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a
+# $0.00.
+#[test]
+declaration scope Test_ART142D_E23b_S2026:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E23b_S2026:
+  definition result.tax_year equals 2026
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
+  definition result.consideration_is_life_or_temporary_annuity equals true
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeImputedAtAlterationYear
+  assertion result.outcome.amounts = Present content Deferred_price_allocation.DeferredAllocationAmounts {
+    -- income_imputable_to_period: $30,000.00
+    -- income_imputable_through_period: $30,000.00
+    -- income_pending_after_period: $0.00
+    -- cash_collected_in_period: Absent
+    -- cash_gap_through_period: Absent }
+
+# ============================================================================================
+# E23b · Renta vitalicia en una operación que no es a plazo — ejercicio 2027
+# ============================================================================================
+# El párrafo tercero del art. 14.2.d («en ningún caso tendrán este tratamiento») presupone un
+# tratamiento del que excluir; sin plazo superior al año no se nombra y manda el art. 14.1.c (ADR
+# 060 §9, r2.4).
+#
+# Un solo plazo igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a
+# $0.00.
+#
+# I1: la suma de los importes de todos los años de la serie (los que tienen
+# vencimiento más el año de la alteración) es la renta total; por telescopaje equivale
+# a `income_imputable_through_period` del último año, que aquí vale $30,000.00, con pendiente
+# $0.00. I6: el pendiente no crece y se cierra en el último año.
+#[test]
+declaration scope Test_ART142D_E23b_S2027:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E23b_S2027:
+  definition result.tax_year equals 2027
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
+  definition result.consideration_is_life_or_temporary_annuity equals true
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeImputedAtAlterationYear
+  assertion result.outcome.amounts = Present content Deferred_price_allocation.DeferredAllocationAmounts {
+    -- income_imputable_to_period: $0.00
+    -- income_imputable_through_period: $30,000.00
+    -- income_pending_after_period: $0.00
+    -- cash_collected_in_period: Absent
+    -- cash_gap_through_period: Absent }
+```
+
+```catala
+# ============================================================================================
+# E24b · Pérdida de residencia en una operación que no es a plazo — ejercicio 2026
+# ============================================================================================
+# El art. 14.3 no depende de la condición de plazo: la pérdida de residencia se nombra igual con
+# un solo pago (ADR 060 §9, r2.4).
+#
+# Sin aritmética: el estado no publica cifra.
+#[test]
+declaration scope Test_ART142D_E24b_S2026:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E24b_S2026:
+  definition result.tax_year equals 2026
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals true
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.ResidencyChangeNotModeled
+  assertion result.outcome.amounts = Absent
+```
+
+```catala
+# ============================================================================================
+# E6c · Contado con el calendario de caja acreditado y un impago — ejercicio 2026
+# ============================================================================================
+# La caja se publica también en el estado del art. 14.1.c: es un hecho del calendario y no un
+# subproducto del reparto (ADR 060 §3.6, r2.4).
+#
+# Renta: 2026 $30,000.00 y 2027 $0.00 (I2). Caja: en 2026 se cobran $40,000.00 y lo exigible a
+# |2026-12-31| es el precio entero ($100,000.00), así que la diferencia es +$60,000.00 (impago);
+# en 2027 no hay cobros y la diferencia sigue en +$60,000.00.
+#[test]
+declaration scope Test_ART142D_E6c_S2026:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E6c_S2026:
+  definition result.tax_year equals 2026
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarAccredited
+  definition result.collections equals [
+    Deferred_price_allocation.PriceCollection {
+      -- collection_date: |2026-12-20|
+      -- collected_amount: $40,000.00
+    }]
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeImputedAtAlterationYear
+  assertion result.outcome.amounts = Present content Deferred_price_allocation.DeferredAllocationAmounts {
+    -- income_imputable_to_period: $30,000.00
+    -- income_imputable_through_period: $30,000.00
+    -- income_pending_after_period: $0.00
+    -- cash_collected_in_period: Present content $40,000.00
+    -- cash_gap_through_period: Present content $60,000.00 }
+
+# ============================================================================================
+# E6c · Contado con el calendario de caja acreditado y un impago — ejercicio 2027
+# ============================================================================================
+# La caja se publica también en el estado del art. 14.1.c: es un hecho del calendario y no un
+# subproducto del reparto (ADR 060 §3.6, r2.4).
+#
+# Renta: 2026 $30,000.00 y 2027 $0.00 (I2). Caja: en 2026 se cobran $40,000.00 y lo exigible a
+# |2026-12-31| es el precio entero ($100,000.00), así que la diferencia es +$60,000.00 (impago);
+# en 2027 no hay cobros y la diferencia sigue en +$60,000.00.
+#
+# I1: la suma de los importes de todos los años de la serie (los que tienen
+# vencimiento más el año de la alteración) es la renta total; por telescopaje equivale
+# a `income_imputable_through_period` del último año, que aquí vale $30,000.00, con pendiente
+# $0.00. I6: el pendiente no crece y se cierra en el último año.
+#[test]
+declaration scope Test_ART142D_E6c_S2027:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E6c_S2027:
+  definition result.tax_year equals 2027
+  definition result.total_income equals Present content $30,000.00
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarAccredited
+  definition result.collections equals [
+    Deferred_price_allocation.PriceCollection {
+      -- collection_date: |2026-12-20|
+      -- collected_amount: $40,000.00
+    }]
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeImputedAtAlterationYear
+  assertion result.outcome.amounts = Present content Deferred_price_allocation.DeferredAllocationAmounts {
+    -- income_imputable_to_period: $0.00
+    -- income_imputable_through_period: $30,000.00
+    -- income_pending_after_period: $0.00
+    -- cash_collected_in_period: Present content $0.00
+    -- cash_gap_through_period: Present content $60,000.00 }
 ```
 
 ```catala

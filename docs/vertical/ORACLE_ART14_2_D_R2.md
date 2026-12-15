@@ -5,12 +5,14 @@
   `src/lirpf/2026/deferred_price_allocation.catala_en.md`, ni `engine/`, ni `tests/engine/`, ni la rama
   del Coder. Ninguna cifra de este documento procede de una ejecución del módulo.
 - **Contrato:** `docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md`, **revisión
-  r2.3**. Tres recongelados del Planner sobre la misma base: r2.1 cambió el ejercicio liquidado de
+  r2.4**. Cuatro recongelados del Planner sobre la misma base: r2.1 cambió el ejercicio liquidado de
   `context period content Fiscal_types.TaxPeriod` a `input tax_year content integer`; r2.2 aclaró que
   `ElectionNotAccredited` se nombra únicamente si la operación es a plazo; r2.3 fijó que la ausencia de
   renta se nombra también cuando no hay plazo, que con la lista de plazos vacía no se comprueba la
-  coherencia con `TemporalImputation` y el orden en que se nombran las tres exclusiones del §9 (§12).
-  Ninguna de las tres toca el `catala-metadata`: el `sha256` del bloque es, en las tres,
+  coherencia con `TemporalImputation` y el orden en que se nombran las tres exclusiones del §9 (§12);
+  r2.4 limita las dos exclusiones del art. 14.2.d a las operaciones a plazo y publica la caja también en
+  el estado del art. 14.1.c (§13). Ninguno de los cuatro toca el `catala-metadata`: el `sha256` del
+  bloque es, en los cuatro,
   **`2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`**, y lo he comprobado yo sobre el
   texto del ADR después de cada recongelado (§10).
 - **Texto legal fijado:** `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`.
@@ -26,7 +28,7 @@
     (rentas vitalicias o temporales).
   - art. 14.3, **línea 622** (pérdida de residencia).
 - **Ficheros de este Oracle:**
-  - `src/lirpf/tests/test_deferred_price_allocation_oracle.catala_en.md` — **65 `#[test]`** sobre 40
+  - `src/lirpf/tests/test_deferred_price_allocation_oracle.catala_en.md` — **72 `#[test]`** sobre 44
     escenarios.
   - `docs/vertical/oracle_art14_2_d_cases_r2.json` — los mismos casos legibles por máquina, en céntimos.
   - este documento.
@@ -35,7 +37,7 @@
   Coder no lo cree, y `src/lirpf/tests/` se compila entero con ese target: cualquier `clerk typecheck`
   fallaría en el `> Using`, que es lo normal en el rol ciego. No se ha ejecutado `clerk`.
 
-## 1. Lo que se congela (resumen operativo del r2.3)
+## 1. Lo que se congela (resumen operativo del r2.4)
 
 1. **Año de la alteración:** `alteration_year = temporal_imputation_imputed_tax_year`; el *scope* no
    recibe un año aparte.
@@ -56,12 +58,17 @@
    (iii) las tres exclusiones del §9 se nombran **en el orden en que se listan**.
 4. **Sin reparto (art. 14.1.c):** renta entera al año de la alteración; los años posteriores acumulan la
    renta y no imputan; los anteriores no imputan nada.
-5. **Reparto por exigibilidad (art. 14.2.d):** `cuota = exigible_hasta(fin y) / precio` en `decimal`,
+5. **Supuestos excluidos (§9, precisión de r2.4):** efectos cambiarios y renta vitalicia o temporal
+   **solo se nombran si la operación es a plazo**; la pérdida de residencia (art. 14.3) se nombra
+   siempre.
+6. **Reparto por exigibilidad (art. 14.2.d):** `cuota = exigible_hasta(fin y) / precio` en `decimal`,
    **un solo** producto `money × decimal` por año, e importe del año = diferencia exacta de acumulados.
    No hay residuo al último plazo ni prorrateo por número de plazos.
-6. **Caja separada:** `collections` solo se publica si `cash_calendar` está acreditado, con el signo que
-   resulte (positivo = impago, negativo = anticipo), y **nunca** mueve la renta.
-7. **Ningún estado inventa importe:** `amounts = Absent` en los trece estados que no son
+7. **Caja separada:** `collections` solo se publica si `cash_calendar` está acreditado, con el signo que
+   resulte (positivo = impago, negativo = anticipo), y **nunca** mueve la renta. Desde r2.4 los dos
+   campos de caja se publican en **los dos** estados que llevan importe, también en
+   `IncomeImputedAtAlterationYear` (`E6c`).
+8. **Ningún estado inventa importe:** `amounts = Absent` en los trece estados que no son
    `DeferredAllocationComputed` ni `IncomeImputedAtAlterationYear`.
 
 ## 2. Cómo se calcula cada cifra (y qué redondeo se usa)
@@ -90,7 +97,7 @@ empate no depende de la precisión con que se represente el `decimal`.
 | `E3` residuo de un céntimo | `E3` | `DeferredAllocationComputed` |
 | `E4` renta cero | `E4` | `DeferredAllocationComputed` |
 | `E5` pérdida | `E5`, `E5b` | `DeferredAllocationComputed` |
-| `E6` contado | `E6`, `E6b` (opción no acreditada) | `IncomeImputedAtAlterationYear` |
+| `E6` contado | `E6`, `E6b` (opción no acreditada), `E6c` (caja acreditada) | `IncomeImputedAtAlterationYear` |
 | `E7` año intermedio sin vencimiento | `E7` | `DeferredAllocationComputed` |
 | `E8` suma distinta del precio | `E8` | `TotalPriceMismatch` |
 | `E9` medio céntimo | `E9`, `E5b`, `E10` | `DeferredAllocationComputed` |
@@ -106,9 +113,9 @@ empate no depende de la precisión con que se represente el `decimal`.
 | `E19` hechos de `TemporalImputation` incoherentes | `E19a`, `E19b`, `E19c` | `TemporalImputationFactsIncoherent` |
 | `E20` caja distinta de la exigibilidad | `E20a`, `E20b`, `E20c` | `DeferredAllocationComputed` (I7) |
 | `E21` renta ausente | `E21`, `E21b`, `E21c`/`E21d` (sin plazo) | `IncomeNotDetermined` |
-| `E22` efectos cambiarios | `E22` | `BillsOfExchangeRuleNotModeled` |
-| `E23` renta vitalicia o temporal | `E23` | `LifeAnnuityConsiderationNotModeled` |
-| `E24` pérdida de residencia | `E24` | `ResidencyChangeNotModeled` |
+| `E22` efectos cambiarios | `E22` (a plazo), `E22b` (sin plazo) | `BillsOfExchangeRuleNotModeled` / art. 14.1.c |
+| `E23` renta vitalicia o temporal | `E23` (a plazo), `E23b` (sin plazo) | `LifeAnnuityConsiderationNotModeled` / art. 14.1.c |
+| `E24` pérdida de residencia | `E24` (a plazo), `E24b` (sin plazo) | `ResidencyChangeNotModeled` en los dos |
 | guarda de caja no listada como clase | `E25` | `CashCalendarAmountNegative` |
 
 Los **quince** constructores de `DeferredAllocationStatus` quedan cubiertos: los trece estados sin
@@ -155,6 +162,10 @@ frontera pero sí como guarda ejecutable.
 | `E22` | E22 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `BillsOfExchangeRuleNotModeled` |
 | `E23` | E23 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `LifeAnnuityConsiderationNotModeled` |
 | `E24` | E24 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `ResidencyChangeNotModeled` |
+| `E22b` | E22 | $30,000.00 / $100,000.00 | |2026-06-30|: $100,000.00 | `IncomeImputedAtAlterationYear` |
+| `E23b` | E23 | $30,000.00 / $100,000.00 | |2026-06-30|: $100,000.00 | `IncomeImputedAtAlterationYear` |
+| `E24b` | E24 | $30,000.00 / $100,000.00 | |2026-06-30|: $100,000.00 | `ResidencyChangeNotModeled` |
+| `E6c` | E6/I7 | $30,000.00 / $100,000.00 | |2026-06-30|: $100,000.00 | `IncomeImputedAtAlterationYear` |
 | `E20a` | E20/I7 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-07-01|: $50,000.00 | `DeferredAllocationComputed` |
 | `E20b` | E20/I7 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-07-01|: $50,000.00 | `DeferredAllocationComputed` |
 | `E20c` | E20/I7 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-07-01|: $50,000.00 | `DeferredAllocationComputed` |
@@ -201,6 +212,12 @@ frontera pero sí como guarda ejecutable.
 | `E12` | 2026 | $12,000.00 | $12,000.00 | $18,000.00 | `Absent` |
 | `E12` | 2027 | $18,000.00 | $30,000.00 | $0.00 | `Absent` |
 | `E12` | 2028 | $0.00 | $30,000.00 | $0.00 | `Absent` |
+| `E22b` | 2026 | $30,000.00 | $30,000.00 | $0.00 | `Absent` |
+| `E22b` | 2027 | $0.00 | $30,000.00 | $0.00 | `Absent` |
+| `E23b` | 2026 | $30,000.00 | $30,000.00 | $0.00 | `Absent` |
+| `E23b` | 2027 | $0.00 | $30,000.00 | $0.00 | `Absent` |
+| `E6c` | 2026 | $30,000.00 | $30,000.00 | $0.00 | cobrado $40,000.00, diferencia $60,000.00 |
+| `E6c` | 2027 | $0.00 | $30,000.00 | $0.00 | cobrado $0.00, diferencia $60,000.00 |
 | `E20a` | 2026 | $15,000.00 | $15,000.00 | $15,000.00 | `Absent` |
 | `E20a` | 2027 | $15,000.00 | $30,000.00 | $0.00 | `Absent` |
 | `E20b` | 2026 | $15,000.00 | $15,000.00 | $15,000.00 | cobrado $20,000.00, diferencia $30,000.00 |
@@ -456,6 +473,30 @@ Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `El
 
 - Sin aritmética.
 
+#### `E22b` — Efectos cambiarios en una operación que no es a plazo
+
+Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = false, caja `CashCalendarNotAccredited`.
+
+- Único vencimiento igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a $0.00 (I2).
+
+#### `E23b` — Renta vitalicia en una operación que no es a plazo
+
+Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = false, caja `CashCalendarNotAccredited`.
+
+- Un solo plazo igual a la entrega → condición falsa. Renta entera a 2026: $30,000.00; 2027 a $0.00.
+
+#### `E24b` — Pérdida de residencia en una operación que no es a plazo
+
+Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = false, caja `CashCalendarNotAccredited`.
+
+- Sin aritmética: el estado no publica cifra.
+
+#### `E6c` — Contado con el calendario de caja acreditado y un impago
+
+Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = false, caja `CashCalendarAccredited`.
+
+- Renta: 2026 $30,000.00 y 2027 $0.00 (I2). Caja: en 2026 se cobran $40,000.00 y lo exigible a |2026-12-31| es el precio entero ($100,000.00), así que la diferencia es +$60,000.00 (impago); en 2027 no hay cobros y la diferencia sigue en +$60,000.00.
+
 #### `E20a` — Caja no acreditada: no se publica ningún cero
 
 Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = true, caja `CashCalendarNotAccredited`.
@@ -490,7 +531,7 @@ Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `El
 | **I4** año sin vencimiento o con vencimiento de `$0.00` | `E7` (2027), `E12` (2028) | `$0.00` exacto, no «lo que falte». |
 | **I5** error de un céntimo por año | `E3`, `E9`, `E10` | las cuotas no exactas (1/7, 3/7, 1/4, 3/4) se redondean una sola vez por año. |
 | **I6** pendiente monótono y cierre en el último año | todas las series | pendientes decrecientes en valor absoluto y `$0.00` en el último año (y en los posteriores, `E1`/`E11b` 2027). |
-| **I7** la caja no mueve la renta | `E20a` (sin caja), `E20b` (impago), `E20c` (anticipo) | las tres entradas son idénticas salvo `collections`/`cash_calendar` y publican **los mismos** tres importes de renta. |
+| **I7** la caja no mueve la renta | `E20a` (sin caja), `E20b` (impago), `E20c` (anticipo), `E6c` (caja en el estado del art. 14.1.c) | las tres entradas son idénticas salvo `collections`/`cash_calendar` y publican **los mismos** tres importes de renta. |
 | **I8** `amounts` presente/ausente | los 13 estados sin importe afirman `amounts = Absent`; los dos con importe afirman la estructura completa | ningún estado intermedio. |
 
 ## 8. Correspondencia con los 13 escenarios del r1 (valores **recalculados**)
@@ -585,10 +626,10 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
 - **Huella del contrato.** Extraído el bloque `catala-metadata` del ADR 060 con Python y calculado su
   `sha256` con `\n` final por línea y sin las vallas:
   `2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`. Coincide con la que declaran las
-  revisiones r2.1, r2.2 y r2.3; la de r2.0 (`2db3d889…`) corresponde al bloque con `context period`.
-  Los recongelados r2.2 y r2.3 no cambian el bloque ni, por tanto, la huella.
-- **Estructura del fichero de tests.** Comprobado con un script propio sobre el fichero generado: 65
-  `#[test]`, 65 declaraciones y 65 cuerpos de `scope` con el mismo nombre (sin duplicados), cada cuerpo
+  revisiones r2.1, r2.2, r2.3 y r2.4; la de r2.0 (`2db3d889…`) corresponde al bloque con
+  `context period`. Los recongelados r2.2, r2.3 y r2.4 no cambian el bloque ni, por tanto, la huella.
+- **Estructura del fichero de tests.** Comprobado con un script propio sobre el fichero generado: 72
+  `#[test]`, 72 declaraciones y 72 cuerpos de `scope` con el mismo nombre (sin duplicados), cada cuerpo
   con las **13** entradas definidas y exactamente **2** aserciones (estado y `amounts`), llaves
   equilibradas y todo `money` con dos decimales. El JSON se ha validado con `json.load`.
 - **Lo que no se ha podido ejecutar:** `clerk typecheck` y `clerk test` (el módulo no existe en esta
@@ -634,3 +675,33 @@ tres primeros ejercicios redondean `0,005` al alza a `0,01` y el cierre resta `0
 una renta negativa que la ley no autoriza y con I3 e I6 rotas. El r1 no tenía ningún caso con tres o más
 años de cuotas no exactas, por eso sus trece esperados no lo detectaron; `E10` es la prueba de que la
 técnica de acumulados del r2 no es un cambio cosmético.
+
+## 13. Historial y regla r2.4
+
+Cuarto recongelado, otra vez **sin tocar el `catala-metadata`** (la huella sigue siendo
+`2baa96cf…`). Dos cambios, los dos con caso propio:
+
+1. **Las exclusiones del art. 14.2.d solo se nombran si la operación es a plazo.** Los párrafos segundo
+   (efectos cambiarios) y tercero (rentas vitalicias o temporales) pertenecen al art. 14.2.d: sin plazo
+   superior al año ese apartado no llega a aplicarse y no hay tratamiento especial que excluir, así que
+   manda el art. 14.1.c. `ResidencyChangeNotModeled` (art. 14.3) sigue siendo **incondicional**.
+   - Casos ya existentes: `E22` y `E23` son operaciones **a plazo** (`|2027-12-31|` supera el año desde
+     `|2026-06-30|`), así que conservan su estado; revisados y sin cambios de esperado.
+   - Casos nuevos: `E22b` (un solo pago con efectos cambiarios) y `E23b` (un solo pago con
+     contraprestación en renta vitalicia) publican `IncomeImputedAtAlterationYear` con la renta entera en
+     el año de la alteración: `$30,000.00` en 2026 y `$0.00` en 2027, por el art. 14.1.c y no por el
+     14.2.d.
+   - Caso nuevo `E24b`: un solo pago con pérdida de residencia sigue nombrando
+     `ResidencyChangeNotModeled`, que es la comprobación de que el art. 14.3 no se ha plegado a la
+     condición de plazo.
+2. **La caja se publica en los dos estados con importe**, no solo en el reparto. `E6c` lo fija: un solo
+   pago de `$100,000.00` con entrega `|2026-06-30|`, renta `$30,000.00`, calendario acreditado y un cobro
+   de `$40,000.00` el `|2026-12-20|`. El estado es `IncomeImputedAtAlterationYear` (2026:
+   `$30,000.00`, 2027: `$0.00`) y la caja se publica igual: `cash_collected_in_period = $40,000.00` en
+   2026 y `$0.00` en 2027, con `cash_gap_through_period = $100,000.00 − $40,000.00 = +$60,000.00`
+   (impago) en los dos años.
+
+Observación para el consumidor, no duda de contrato: en el estado del art. 14.1.c la diferencia de caja
+se sigue midiendo contra `exigible_hasta`, que en una operación de contado es el precio entero ya vencido
+en la entrega; por eso `E6c` mantiene el `+$60,000.00` en 2027 aunque no haya ningún cobro ese año. Es la
+misma fórmula del §3.6 aplicada a otro estado, y acotarla o acumularla la rompería.
