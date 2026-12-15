@@ -5,9 +5,12 @@
   "thresholds_verified": [
     "$0",
     "$0.01",
+    "$299.99",
     "$300.00",
     "$300.01",
+    "$24,999.99",
     "$25,000.00",
+    "$25,000.01",
     "5 años",
     "8 años",
     "11 %",
@@ -23,113 +26,190 @@
     {
       "article": "13.1.a)",
       "adr": "011",
-      "summary": "«Que haya transcurrido el plazo de 6 meses desde el vencimiento de la obligación» es un plazo de meses: el art. 5.1 del Código Civil lo computa «de fecha a fecha» y lo hace vencer el día del aniversario o, si en ese mes no hay día equivalente, el último del mes. Ese día es el último del plazo y se cuenta entero, así que «haya transcurrido» exige el día siguiente: `accrual_date > Date.add_round_down of due_date, 6 month`, que es literalmente lo que fija ADR 011 §11 y el mismo operador estricto que ADR 003 §2.1 da a «el período transcurrido entre F y G sea superior al año». Lo confirma el módulo ya fusionado del art. 27.2.a) LGT, que aplica el criterio citando el ADR 011 §11 (ADR 018 §9), y no hay en el repositorio ningún módulo que compare con `>=` un plazo de meses. La entrega recuperada del Coder usaba `>=` y se corrige en b080d7a5; el test del Oracle no se toca y sus 119 casos pasan sin cambiar una expectativa."
-    },
-    {
-      "article": "12.1.a), 12.2 y 12.3.e)",
-      "adr": "003",
-      "summary": "Redondeo único verificada en el código: la amortización lineal es un solo producto `$1.00 * (decimal of asset_value * coeficiente)` (`:392`), la veinteava parte del art. 12.2 se compone en `decimal` con el 5 % y se convierte una vez (`:453`) y el tope del art. 12.3.e) prorratea en `decimal` y convierte al final (`:467` y `:483`), sin encadenar productos ni divisiones sobre `money` (ADR 003 §3.c.1 y §3.d). Los cocientes del porcentaje constante y de la suma de dígitos se calculan en `decimal` (`:411`, `:427-444`). Los suelos `$0` de los arts. 13.1 y 13.2 son los que el propio precepto justifica (ADR 003 §4.1), con `Money.max of $0` sobre cada sumando (`:613`, `:633`, `:642`, `:667`)."
-    },
-    {
-      "article": "13.1",
-      "adr": null,
-      "summary": "Las tres exclusiones del párrafo final del art. 13.1 se modelan encadenadas y no hermanas, con los dos «excepto» y «salvo» del texto escritos como `and not (…)` sobre el hecho que los salva (`:623`): no son atajos para silenciar un `Conflict`, son la negación literal del ordinal. `check_legal_text.py` avisa de las dos condiciones negativas del módulo (`:623` y `:653`) y el aviso es esperado: las dos reproducen el BOE. El reparto entre deducible y no deducible no se solapa y el importe no deducible es el resto con suelo en cada sumando."
+      "summary": "El operador del plazo de seis meses es el estricto y está bien puesto. «Que haya transcurrido el plazo de 6 meses desde el vencimiento de la obligación» (sources/lis_27_2014/2026/BOE-A-2014-12328.md:580) es un plazo de meses, que el art. 5.1 del Código Civil computa «de fecha a fecha» y hace vencer el día del aniversario o, si no existe, el último del mes (sources/aux/2026/BOE-A-1889-4763.md:128). El art. 5.2 CC no excluye inhábiles, así que ese día se cuenta entero y no está transcurrido: la condición es `accrual_date > Date.add_round_down of due_date, 6 month` (src/lis/2026/lis_value_corrections.catala_en.md:592), literalmente la que fijan ADR 011 §11 y ADR 003 §2.1 (que da `G > add_round_down(F, 1 year)` a «el período transcurrido entre F y G sea superior al año») y la que ya está fusionada en los arts. 27.2.a) y 27.5 LGT (src/lgt/2026/lgt_late_filing_surcharge.catala_en.md:181 y :269) y en el art. 14.2.d) LIRPF (src/lirpf/2026/exemptions_and_accruals.catala_en.md:414). Ningún módulo de src/ compara con `>=` el vencimiento de un plazo de meses o años: los dos `>=` con `sub_round_down` de capital_gains_rules.catala_en.md:347 y :354 son el extremo inicial de una ventana, no el vencimiento de un plazo. La corrección b080d7a5 del Coder (`>=` → `>`) es por tanto conforme a los ADR y al texto, y las cuatro expectativas del Oracle que dependen de ella no se han tocado. Comprobado además a mano en seis fronteras que los cuatro casos del Oracle cubren (2026-01-15, 2024-02-29, 2025-01-31 —mes con día 31— y 2025-08-31 —recorte a 2026-02-28—): el vencimiento y el primer día deducible son los que aseveran los tests, en los cuatro backends."
     },
     {
       "article": "12 y 13",
-      "adr": "011",
-      "summary": "La metadata congelada del Planner no se ha tocado: el bloque `catala-metadata` del módulo es byte a byte el del ticket `W4-IS-01` de `docs/wave4_backlog/sociedades.json` (4.524 caracteres, sha256 `a153e481fe5d4cd2e4eb6af151b5eb2fb2aa3e36e907d06bc2850a384fa62c0d`, recalculado aquí) y los `produces` y `consumes` del contrato siguen siendo los `output` e `input` de los siete scopes. El módulo está registrado en `clerk.toml` (target `lis_2026`) y en `docs/COVERAGE.md:378`; la fila se deja en `pendiente` porque el estado de la cola lo mueve el Integrador y nada de este cierre es validación AEAT."
+      "adr": null,
+      "summary": "El texto legal transcrito es literal y completo para el articulado modelado. Cotejo línea a línea de las líneas crudas: los arts. 12 y 13 del módulo (:144-242 y :488-520) son idénticos a sources/lis_27_2014/2026/BOE-A-2014-12328.md:466-571 y :576-592, y la tabla :152-194 es idéntica a la fuente :475-517, incluidos los defectos del original («Periodo de años máximo», «Sistemas y programas informáticos.» con punto). `python3 scripts/check_legal_text.py --file` informa 89 párrafos, 83 idénticos byte a byte y 2 avisos, y los 6 restantes son prosa del agente, no texto del BOE. Vigencia 2026 confirmada: el módulo no transcribe `<small>` ni bloques «Redacción anterior», la entrada `LIS_27_2014` de sources/MANIFEST.json tiene el sha256 `6c1ea52f…17ba` del fichero fijado y el commit `c6bcc005` que el módulo cita, y ni sources/README.md ni el MANIFEST marcan los arts. 12 y 13 con redacción 2027. Excepción: la transcripción de apoyo del art. 21.1 está truncada sin marca de elisión (duda abierta 3)."
     },
     {
-      "article": "12 y 13 (procedencia de la recuperación)",
+      "article": "12 y 13 (metadata congelada)",
+      "adr": "011",
+      "summary": "La `catala-metadata` del módulo (:33-137) es byte a byte la del ticket W4-IS-01 de docs/wave4_backlog/sociedades.json: 4.524 caracteres y sha256 `a153e481fe5d4cd2e4eb6af151b5eb2fb2aa3e36e907d06bc2850a384fa62c0d`, que es el valor declarado en `catala_metadata_sha256` del propio ticket y el que el módulo cita en :29. Los 11 `produces` del ticket son exactamente los 11 `output` del bloque, con nombre y tipo, y los 2 `consumes` (`LisFreeDepreciation.tax_period_days`, `LisCreditImpairmentDeduction.accrual_date`) están presentes con su tipo y su nota. Los 7 `scope` coinciden en nombre y orden y los 8 `internal` no figuran en el contrato, como corresponde. Registro correcto en clerk.toml (target `lis_2026`, tests `src/lis/tests/`) y en docs/COVERAGE.md:378."
+    },
+    {
+      "article": "12.1.a), 12.1.b), 12.1.c), 12.2 y 12.3.e)",
+      "adr": "003",
+      "summary": "Redondeo único y aritmética verificados contra el texto, no contra la implementación. Las 33 filas de la tabla del art. 12.1.a) coinciden fila por fila con las 33 filas con cifras del BOE, sin desplazamiento y sin las 7 cabeceras; recomputé 33 importes del Oracle y 16 clases más con céntimos impares (Cristalería 50 %, Moldes 33 %, Autocamiones 20 %, Obra civil 2 %, Maquinaria 12 %, Lencería 25 %…) y todas dan el céntimo que asevera el test. Cada magnitud se compone en `decimal` y se convierte una sola vez (`$1.00 * (…)` en :392, :453 y :467), sin productos ni divisiones encadenados sobre `money` (ADR 003 §3.c.1 y §3.d). Los tres tramos de ponderación (1,5 / 2 / 2,5), el suelo del 11 por ciento y la veinteava parte (5 %) están bien leídos, y el tope de 25.000 euros se prorratea en `decimal` y se acota en [0, 1] en los dos extremos. La tabla y la aritmética del art. 12.1.c) —suma n(n+1)/2 y cuota del primer ejercicio n/suma— son correctas en todos los casos, aunque el orden de reparto de los dígitos no está en el texto fijado (duda 5)."
+    },
+    {
+      "article": "13.1 y 13.2",
+      "adr": "003",
+      "summary": "La estructura de excepciones es la del texto y no un atajo anti-conflicto. En el art. 13.1 la regla general es el `$0`, la circunstancia concurrente abre la deducción del importe íntegro y las exclusiones del párrafo final la cierran con un `label` que es `exception` del anterior (:604-628), que es la cadena que ADR 003 §4.3 y docs/CATALA_1X_SPEC.md §6 exigen frente a dos `exception` hermanas. Los dos avisos de condición negativa de `check_legal_text.py` (:623 y :653) son literales: el primero reproduce «excepto que sean objeto de un procedimiento arbitral o judicial» y «salvo que estén en situación de concurso y se haya producido la apertura de la fase de liquidación», y el segundo «no se cumpla el requisito establecido en la letra a) del apartado 1 del artículo 21». El art. 13.2 invierte la regla como el texto («No serán deducibles»): base deducible y una sola exclusión con la disyunción de las letras a) a c). El importe no deducible es el resto con suelo 0 en cada sumando. Salvo la conjunción del ordinal 2.º del art. 13.1 (duda 1), las exclusiones son literales."
+    },
+    {
+      "article": "13.2.b) 2.ª",
       "adr": null,
-      "summary": "Las dos entregas se recuperan de las ramas locales `wave-2c/W4-IS-01/coder` (`4b8b67ac`, `9acb1ab6`) y `wave-2c/W4-IS-01/oracle` (`1ccb078d`, `7e878677`, `ad84ace9`, `507caef5`), que comparten el commit de origen `a045ab91` (ancestro de `origin/main`), traídas con `git cherry-pick -x` sin conflictos. Cada entrega respeta su contrato de archivos por separado: el Coder toca el módulo, su test y su cierre; el Oracle, su test y su cierre. El diff de la rama cruzada muestra los cinco ficheros y por eso `verify-scope --role coder|oracle --base origin/main` señala los del otro rol, que es el comportamiento previsto del cruce (AGENTS.md §5.13). **Independencia:** este cierre se redacta en la misma rama y por el mismo agente que ejecutó la recuperación y la corrección del operador del art. 13.1.a); sus comprobaciones son reales pero no constituyen una auditoría ciega independiente y el ticket no puede pasar a `auditado` con él. Requiere una pasada nueva de un auditor que no haya escrito ni corregido el módulo."
+      "summary": "La lectura del módulo (:657-661) es la de la letra del BOE y no hay divergencia de resultado que resolver. La 2.ª del art. 13.2.b) (sources :606) pide que, en participaciones en entidades no residentes, «se cumpla el requisito establecido en la letra b) del apartado 1 del artículo 21», de modo que la exclusión es participación en el capital ∧ incumplimiento del art. 21.1.a) ∧ (no residente → cumplimiento del 21.1.b). Es lo que implementa el `if` positivo y lo que aseveran las cuatro combinaciones del Oracle (`Asset_Equity_5_Percent_Met`, `Asset_Equity_Below_5_Percent`, `Asset_Equity_Non_Resident_Both` y `Asset_Equity_Non_Resident_No_Foreign_Tax`), incluida la consecuencia llamativa de que una participación no residente que incumpla a la vez el 5 por ciento y el 10 por ciento genere deterioro deducible: esa rareza es del precepto, no del modelo. La duda del cierre del Coder (`open_doubts[0]`, severidad media, `needs_adr` false) pide al Planner que ratifique si la redacción consolidada es un error del texto; no es una divergencia del módulo y no requiere ADR para fusionar, pero los dos cierres deben alinearse (duda 7)."
+    },
+    {
+      "article": "12 y 13 (cobertura de tests)",
+      "adr": null,
+      "summary": "Los 183 casos (119 del Oracle y 64 del Coder) pasan en `interpret`, `ocaml`, `python` y `c`, y las tres `edge_classes` del ticket están cubiertas. Comprobé por mi cuenta la estructura de fronteras: $300.00 (299,99 / 300,00 / 300,01), $25.000,00 (24.999,99 / 25.000,00 / 25.000,01), 5 años (4 / 5 / 6), 8 años (7 / 8 / 9), el suelo del 11 por ciento (20 años = 12,5 % y 25/50/100 años = 0,11) y la veinteava parte (19,99 / 20,00 / 20,01); `zero_divisor` se ejerce sobre `amortisation_years` y sobre la suma de dígitos, `boundary_dates` sobre aniversario, día anterior y día siguiente con dos fines de mes y el 29 de febrero, y `negative_money` sobre los cinco campos monetarios de cada fichero. Los seis casos del Coder que la recuperación b080d7a5 ajustó (`SixMonthsExact`, `MonthEndClamp`, `PublicLawEntity`, `PublicLawEntityInProceedings`, `GlobalEstimate`, `OneCentLoss`) tienen la expectativa que se sigue del texto con el `>` y no están acomodados a la implementación. Los huecos que quedan están en las dudas 8 y 9."
+    },
+    {
+      "article": "12 y 13 (independencia de esta pasada)",
+      "adr": null,
+      "summary": "Esta auditoría no la firma quien escribió ni corrigió el módulo: el cierre anterior (docs/ticket_reports/W4-IS-01__auditor.json en 63b9fcb2) se redactó en la misma rama y por el mismo agente que ejecutó la recuperación y la corrección del operador, y lo dice en su propio texto, de modo que no certifica la independencia del flujo de cuatro roles. Se ha recuperado su evidencia (typecheck, tablas de tests y gates) y se ha vuelto a medir aquí; sus tres dudas de severidad baja se confirman como hallazgos reales salvo en lo que este cierre corrige. Esta pasada no cambia ni el módulo, ni los dos ficheros de tests, ni ninguna expectativa: se limita a informar y a escalar. En consecuencia, y mientras las dudas 1 y 2 queden abiertas, el ticket NO pasa a `auditado` y docs/COVERAGE.md:378 sigue en `pendiente`. Nada de este cierre es validación AEAT."
     }
   ],
   "open_doubts": [
     {
-      "article": "12.1.b)",
-      "summary": "Con `amortisation_years = 0` el divisor se blinda a 1 y el porcentaje constante sale 1,5, fuera del rango `[0, 1]` que ADR 003 §3.e.2 reserva a un tipo; el caso del Oracle `Constant_Years_0_Divisor_Safe` lo asevera así, después de que el mismo informe retirase el caso de 1 año por ese motivo. Un período de cero años no es un supuesto regulado (el mínimo de la tabla del art. 12.1.a) es 4 años) y el llamador no lo entrega; queda anotada la tensión para que la cierre el Integrador o el Planner. No se toca ninguna expectativa del Oracle.",
+      "article": "13.1, párrafo final, ordinal 2.º",
+      "summary": "El ordinal 2.º exige DOS hechos para que ceda la exclusión —«salvo que estén en situación de concurso y se haya producido la apertura de la fase de liquidación por el juez» (sources/lis_27_2014/2026/BOE-A-2014-12328.md:592)— y el módulo modela solo el segundo: `credit_owed_by_related_party and not (related_party_liquidation_phase_opened)` (src/lis/2026/lis_value_corrections.catala_en.md:626). REPRODUCCIÓN: con `credit_owed_by_related_party = true`, `related_party_liquidation_phase_opened = true` y `debtor_declared_in_insolvency_proceedings = false`, vencimiento |2026-01-15| y devengo |2026-08-01|, el módulo devuelve `deductible_impairment_loss = $1,000.00` y `non_deductible_impairment_loss = $0.00`, mientras que la lectura literal del ordinal da `$0.00` y `$1,000.00`. Ninguno de los 183 casos lo detecta porque los dos ficheros ponen los dos hechos a `true` (oracle `:1597` y `:1603`, coder `:762` y `:768`). El estado (fase de liquidación abierta sin concurso) es jurídicamente incohérente, y por eso la severidad no es alta, pero la conjunción del texto no está modelada y las dos entradas necesarias ya existen en el contrato congelado: la corrección es una condición —`not (debtor_declared_in_insolvency_proceedings and related_party_liquidation_phase_opened)`— más el caso que falta, sin recongelar la metadata y sin tocar ninguna expectativa existente. Si el Planner prefiere declarar que `related_party_liquidation_phase_opened` significa el «salvo» completo, el módulo queda conforme y lo que falta es el contrato del campo, que hoy no está escrito: la decisión es suya y no del auditor. Fix en PR aparte; no se toca aquí.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1.b) con amortisation_years = 0",
+      "summary": "El blindaje `Integer.max of (amortisation_years, 1)` (:411) hace que un período de cero años devuelva un porcentaje constante de 1,5, y los dos ficheros de tests lo aseveran (`Test_Oracle_LIS_W4IS01_Constant_Years_0_Divisor_Safe`, oracle:825-833, y `Test_LisValueCorrections_ConstantPercentage_ZeroYears`, coder:205-210). Ese valor no se sigue del texto —el coeficiente «obtenido a partir del período» no existe con período 0 y el suelo del 11 por ciento no tiene nada que elevar—, excede el coeficiente máximo de toda la tabla (50 por ciento, Cristalería) y contradice la convención que el propio Oracle invoca en :174-178 y que ADR 003 §3.e.2 fija («un tipo es una fracción en [0, 1]»). Es, además, el mismo 1,5 que produce el período de 1 año, caso que el informe del Oracle retiró por ese motivo: se retiró el caso derivable y se conservó el indefinido con el mismo valor. La tensión es del contrato congelado —la clase `zero_divisor` exige blindar el divisor y el `output` es `decimal`, no `optional`—, así que no se cierra en el módulo: pide una decisión del Planner (qué debe devolver un dato fuera de dominio) y por eso no se toca ninguna expectativa ni se cambia el módulo como parte de esta auditoría. Mientras siga abierta, el ticket no pasa a `auditado`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "21.1, letra b), texto de apoyo",
+      "summary": "Bajo el epígrafe «Artículo 21. Apartado 1. Requisitos de la exención que el art. 13.2.b) toma por referencia» (:670) el módulo transcribe el encabezado del apartado, la letra a) completa y de la letra b) solo su primer párrafo (:688), y corta en seco sin marca de elisión. Quedan fuera seis párrafos vigentes que son continuación de esa misma letra b) (sources/lis_27_2014/2026/BOE-A-2014-12328.md:1204-1214), entre ellos «Se considerará cumplido este requisito, cuando la entidad participada sea residente en un país con el que España tenga suscrito un convenio para evitar la doble imposición internacional…», que es precisamente cómo se determina el hecho `article_21_1_b_requirement_met` que el llamador tiene que entregar. No cambia ningún resultado del módulo y `check_legal_text.py` no lo detecta porque solo coteja lo transcrito, nunca lo que falta; el arreglo es transcribir esos párrafos o marcar la elisión, y es documental. Severidad baja por eso, no porque la omisión sea inocua para el contrato del llamador. Fix en PR aparte.",
       "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "ADR 003 (cierre)",
-      "summary": "El cierre de ADR 003 dice que el Código Civil no está fijado en `sources/MANIFEST.json` y que las citas al CC deben apoyarse en el ADR 001; ya no es cierto (`CODIGO_CIVIL` está en el MANIFEST con su sha256 y este módulo lo cita directamente). Corregir la frase es una enmienda documental de un ADR aceptado y la decide el Planner; no se hace en esta recuperación.",
+      "article": "12.3.e), prorrateo del tope",
+      "summary": "El módulo divide por la constante 365 (:467) y lo justifica diciendo que es «la constante de 365 días del precepto»; el precepto (sources :568) dice «multiplicar 25.000 euros por la proporción existente entre la duración del período impositivo respecto del año» y no fija la duración del año. Los 365 días son una decisión del Planner, que sí está escrita donde toca: `rounding_notes` del ticket W4-IS-01 de docs/wave4_backlog/sociedades.json, «25.000 × días ÷ 365». El valor es correcto para los períodos de 2026 y 2027 (años no bisiestos) y solo se separaría del texto en un período de año bisiesto con duración inferior al año (180 días: 12.328,77 con 365 y 12.295,08 con 366), así que no hay defecto de resultado en el ejercicio modelado; lo que sobra es la atribución al precepto. Además el repositorio tiene las dos prácticas: los módulos de la Oleada 1 reciben `days_in_year` (365 o 366) como dato del llamador (src/lirpf/2026/imputed_income.catala_en.md:34) y los autonómicos fijan 365 en el código. Duda documental: corregir la frase basta, salvo que el Planner quiera alinear la convención entre oleadas.",
       "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "13.2.b) 2.ª",
-      "summary": "La duda del Coder sobre la letra 2.ª del art. 13.2.b) —leída literalmente, el cumplimiento del art. 21.1.b) es condición de la exclusión— figura abierta en el cierre del Coder y cerrada en el del Oracle. El código sigue la letra del BOE y no hay divergencia de resultado; queda como estado dispar entre los dos cierres para que el Integrador los alinee.",
+      "article": "12.1.c), orden de los dígitos",
+      "summary": "El texto fijado (sources :536) solo manda determinar «la suma de dígitos … en función del período de amortización»; no dice en qué orden se reparten, y la cuota del primer ejercicio n ÷ suma (dos dígitos del período, el mayor primero) es una convención de práctica administrativa, no letra del BOE. Todos los casos de los dos ficheros usan el mismo orden y ninguno asume el inverso, de modo que no hay incoherencia interna; queda anotado que la magnitud publicada `first_year_depreciation_share` no es deducible del articulado y que, si la oleada quiere el reparto ejercicio a ejercicio, el orden tendrá que fijarse con fuente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 y 13 (contrato de las entradas)",
+      "summary": "La prosa del módulo afirma que «cada entrada lleva en el `scope` el contrato de lo que entrega el llamador y con qué cita del BOE» (:140), pero el bloque congelado solo declara tipos y el ticket solo documenta 2 de las 29 entradas en `consumes` (`tax_period_days` y `accrual_date`). Las demás —los cuatro booleanos del art. 13.1, los dos del ordinal 1.º y 2.º, `related_party_liquidation_phase_opened`, los tres del art. 13.2 y las dos letras del art. 21.1— no tienen contrato escrito, y esa ausencia es lo que deja abierta la duda 1: nadie ha declarado si `related_party_liquidation_phase_opened` incluye el concurso. La frase es inexacta y el hueco es documental; escribirlo es del Planner (el bloque está congelado, la prosa del módulo no).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 y 13 (estado dispar entre cierres)",
+      "summary": "El cierre del Coder deja abierta y con severidad media la duda del art. 13.2.b) 2.ª, y el del Oracle la da por cerrada con la misma lectura literal que aplica el módulo. Esta auditoría confirma que el código sigue la letra (decisión 6) y que no hay divergencia de resultado, así que la duda del Coder no es un defecto sino una petición de ratificación al Planner; aun así, dos cierres del mismo ticket no pueden quedar en estados opuestos sobre el mismo precepto. Lo alinea el Integrador al reconciliar la cola, o el Planner si decide que la redacción consolidada es un error del texto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 y 13 (cobertura de tests)",
+      "summary": "Los 183 casos cubren las tres clases de entrada y todas las fronteras en dinero, pero faltan cuatro puntos que un cierre de la oleada debería tener: (i) el punto «−0,01» de los suelos `$0` no existe (se usan −1.000,00, −5.000,00, −750,00 y −500,00, que prueban el signo pero no la frontera); (ii) ningún fichero recorta el vencimiento de seis meses en un año bisiesto (vencimiento 31-08 → 29-02-2024); lo comprobé con una sonda y el módulo acierta, así que es hueco de cobertura y no defecto; (iii) el Coder no tiene el «día siguiente al recorte de fin de mes» que sí tiene el Oracle; (iv) el año en que se dispara el suelo del 11 por ciento (23 años, 10,8696 %) no se asevera en el Oracle, solo la frontera superior del Coder. Añadirlos es trabajo del Test & Oracle y no cambia ninguna expectativa existente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 y 13 (fuzzing)",
+      "summary": "No hay shard de fuzzing para este módulo: tests/fuzzing/test_invariants.py cubre los módulos de LIRPF y de la Oleada 2 y ninguno de src/lis/. No bloquea `auditado` —la nota de docs/COVERAGE.md exige para ese estado texto verificado, cero hacks anti-conflicto y la suite en ocaml/python/c— pero sí la Wave Gate 3 y `validado_aeat`, y conviene que no se lea como cobertura existente. El módulo no recibe listas, así que la clase `empty_and_singleton_list` no aplica y el ticket no la declara.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 y 13 (estado de la cola)",
+      "summary": "docs/COVERAGE.md:374 encabeza la sección como «Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)» aunque los ocho módulos de la oleada existen en src/lis/2026/ y están registrados en clerk.toml. Es un epígrafe caducado y no afecta a ninguna puerta; lo corrige el Integrador al mover la fila. Esta auditoría no mueve el estado de la cola: docs/COVERAGE.md:378 sigue en `pendiente` porque las dudas 1 y 2 no están cerradas, y nada de este cierre es validación AEAT.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd <worktree> && clerk typecheck'",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 234.0
     },
     {
-      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119 tras la corrección b080d7a5; antes de ella, 115 de 119 con los cuatro casos del aniversario en rojo)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd <worktree> && clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md' (119 de 119)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 4.0
     },
     {
-      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md (64 de 64 tras ajustar los seis casos del art. 13.1.a); antes de la corrección, 60 de 64)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd <worktree> && clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md' (64 de 64)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 3.0
     },
     {
-      "command": "clerk test --backend ocaml --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119) y con el fichero del Coder en el mismo cruce (183 de 183)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd <worktree> && clerk test --backend ocaml --color=never <oracle>' (119 de 119) y el mismo backend con <coder> (64 de 64)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 74.0
     },
     {
-      "command": "clerk test --backend python --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119) y con el fichero del Coder en el mismo cruce (183 de 183)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd <worktree> && clerk test --backend python --color=never <oracle>' (119 de 119) y el mismo backend con <coder> (64 de 64)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 3.0
     },
     {
-      "command": "clerk test --backend c --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (119 de 119) y con el fichero del Coder en el mismo cruce (183 de 183)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd <worktree> && clerk test --backend c --color=never <oracle>' (119 de 119) y el mismo backend con <coder> (64 de 64)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 6.0
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md (89 párrafos, 83 idénticos byte a byte, 2 avisos)",
+      "command": "Sonda propia en /tmp sobre copia byte a byte del módulo (sha256 f2bcd787 de las dos copias), ejecutada y con su resultado leído: clerk test --backend interpret con los dos casos del art. 13.1 ordinal 2.º. El caso «fase de liquidación sin concurso» FALLA ($1.000,00 deducible frente a $0,00 literal, y $0,00 no deducible frente a $1.000,00) y el caso «los dos hechos» pasa. La sonda no mide una puerta del módulo sino la lectura literal del ordinal, y su resultado se registra como defecto abierto en la duda 1.",
+      "status": "ok",
+      "duration_seconds": 5.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md (89 párrafos, 83 idénticos byte a byte al BOE, 2 avisos, ambos de condición negativa literal)",
       "status": "ok",
       "duration_seconds": 5.45
     },
     {
-      "command": "python3 scripts/check_legal_text.py (9230 párrafos, 6296 idénticos byte a byte, 28 avisos en 350 módulos y 41 fuentes)",
-      "status": "ok",
-      "duration_seconds": 202.51
-    },
-    {
       "command": "python3 scripts/check_boundaries.py (238/244 tickets con las tres fronteras, 301/301 con sus clases de entrada, 26 sin módulo todavía)",
       "status": "ok",
-      "duration_seconds": 1.3
+      "duration_seconds": 0.72
     },
     {
       "command": "python3 scripts/check_contracts.py (contratos coherentes: 105 mismatch, 709 pending, 28 avisos registrados)",
       "status": "ok",
-      "duration_seconds": 1.48
+      "duration_seconds": 0.57
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict (784 informes, 0 errores, 0 avisos, 0 dudas de severidad alta y 0 que exijan ADR)",
+      "command": "python3 scripts/collect_reports.py --strict (786 informes, 0 errores, 0 avisos, 0 dudas de severidad alta y 0 que exijan ADR)",
       "status": "ok",
-      "duration_seconds": 0.31
+      "duration_seconds": 0.3
     },
     {
-      "command": "python3 scripts/check_repo.py (estructura, marcadores, backlogs, cierres, índice de símbolos, texto legal y fronteras: OK con 49 avisos)",
+      "command": "python3 scripts/check_repo.py (estructura, marcadores, backlogs, cierres, índice de símbolos, texto legal y fronteras: OK con 49 avisos, los dos del módulo son las condiciones negativas literales de :623 y :653)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "git diff --name-only origin/main...9acb1ab6 y origin/main...507caef5 frente a los ficheros que orchestrate_wave2.allowed_files declara para cada rol (el Coder toca sus 3 y el Oracle sus 2, coincidencia exacta); en la rama cruzada verify-scope --base origin/main señala los ficheros del otro rol, que es el comportamiento previsto del cruce",
+      "command": "Cotejo del bloque catala-metadata contra docs/wave4_backlog/sociedades.json (4524 caracteres, sha256 a153e481fe5d4cd2e4eb6af151b5eb2fb2aa3e36e907d06bc2850a384fa62c0d, idéntico byte a byte) y de produces/consumes contra los output/input del bloque",
       "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Cotejo línea a línea del texto legal transcrito contra sources/lis_27_2014/2026/BOE-A-2014-12328.md:466-608 y :1194-1214 y sources/aux/2026/BOE-A-1889-4763.md:128, más sha256 y bytes de la fuente contra sources/MANIFEST.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "Búsqueda de comparaciones `>=` sobre el vencimiento de un plazo de meses o años en src/ (ninguna: los cuatro usos de `>` con add_round_down son el art. 13.1.a) LIS, el 27.2.a) y el 27.5 LGT y el 14.2.d) LIRPF)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/scan_symbolic.py --group 03_w4b_lis --out /tmp/is01_audit/symbolic --max-workers 2 --scope-timeout 240 (26 scopes de src/lis: 6 de este módulo `clean`; `LisAssetImpairmentDeduction` `unsupported` en :650 por el if anidado del art. 13.2.b); 0 reproduced, 0 mismatch, 0 error)",
+      "status": "ok",
+      "duration_seconds": 110.9
+    },
+    {
+      "command": "Fuzzing: no ejecutado. tests/fuzzing/test_invariants.py no tiene ningún invariante para src/lis/, así que no hay shard que correr para este módulo",
+      "status": "skipped",
       "duration_seconds": null
     }
   ]
