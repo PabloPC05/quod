@@ -90,6 +90,11 @@
       "article": "25",
       "summary": "No se modela la reserva de capitalización: se transcribe porque el art. 26.1 la nombra, y su única consecuencia aquí es el contrato de `prior_taxable_base`, que es la base previa a esa reserva y a esta compensación.",
       "adr": null
+    },
+    {
+      "article": "26.1",
+      "summary": "El 70 por ciento se compone en `decimal` y se convierte a `money` una sola vez (`$1.00 * (70% * decimal de la base sujeta)`), que es lo que exige la nota de redondeo congelada del ticket («no con `money * decimal`»). El saldo de un ejercicio con una sola entrada es una resta exacta, `pendiente − compensado del ejercicio`, sin redondeo; la prorrata queda solo para varias entradas del mismo ejercicio, con el residuo de un céntimo por elemento que ADR 040 §2 declara como límite.",
+      "adr": "040"
     }
   ],
   "open_doubts": [
@@ -104,53 +109,49 @@
       "summary": "`offset_limit_applies` exime el 70 por ciento cuando el ordinal de períodos con base positiva es 1, 2 o 3 sin mirar la base del período que se liquida: el contrato de `positive_base_periods_as_new_entity` declara que el período cuenta solo si su base previa es positiva, así que un llamador que envíe 0 (período sin base positiva) también queda exento. El resultado material del límite no cambia (el 70 por ciento de una base nula es `$0.00`, y la compensación ya es `$0.00` por el recorte en la base previa), pero sí el valor de la salida booleana en ese supuesto.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "26.1",
+      "summary": "El reparto del saldo de un ejercicio entre varias entradas del mismo `generation_tax_year` no puede ser exacto y simétrico a la vez en céntimos enteros: con tres bases de $0.01 y $0.01 compensado, el saldo del ejercicio son $0.02 y dos entradas tendrían que recibir un céntimo y la tercera ninguno, pero el lenguaje no expone la posición del elemento en la lista. El total del ejercicio se conserva y cada elemento puede desviarse como máximo un céntimo; ningún caso asevera el residuo. Queda como límite declarado en ADR 040 §2, no como cifra.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "git rev-parse --short HEAD",
       "status": "ok",
-      "duration_seconds": 1094.0
+      "duration_seconds": 0.01
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' (proyecto entero)",
       "status": "ok",
-      "duration_seconds": 7.0
+      "duration_seconds": 90.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml|python|c src/lis/tests/test_lis_non_deductible_expenses.catala_en.md src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md src/lis/tests/test_lis_related_party_transactions.catala_en.md src/lis/tests/test_lis_loss_offset.catala_en.md' (220/220 en cada backend)",
       "status": "ok",
-      "duration_seconds": 10.0
+      "duration_seconds": 210.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "command": "python3 scripts/check_repo.py",
       "status": "ok",
-      "duration_seconds": 5.0
-    },
-    {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md",
-      "status": "ok",
-      "duration_seconds": 8.57
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 16.2
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 1.93
+      "duration_seconds": 30.0
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 3.43
+      "duration_seconds": 0.7
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role coder",
+      "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.43
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.5
     }
   ]
 }
