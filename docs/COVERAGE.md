@@ -395,6 +395,19 @@ reservado a las cuestiones del art. 11.4 y `W4-IS-09` al art. 11.3.2.º. Las ent
 siguen anuladas por el recongelado y sus dos PR abiertas como evidencia. Ningún ticket de esta tanda se
 declara auditado ni validado, y el lanzamiento sigue parado hasta la revisión personal del diff.
 
+El 2026-12-15 se recuperaron sobre `origin/main` los dos commits de rol de la r5 (`bd4d8e50` del Coder y
+`7d46fff9` del Oracle) en un worktree aislado. El cruce ciego da 44 casos del Coder y 54 del Oracle en
+verde en `interpret`, `ocaml`, `python` y `c`, y la revisión independiente del Integrador —21 casos
+calculados desde el BOE— demostró un defecto material que el rol Coder corrigió: la materialidad del
+ordinal 2.º del art. 11.3.1.º se decidía por fecha y no por período impositivo, de modo que el caso
+ordinario de un gasto devengado y contabilizado en el mismo ejercicio devolvía
+`ImputationEvidenceIncomplete` sin cifra. Tras la corrección son 47 del Coder (44 originales intactas más
+tres de la frontera corregida) y 54 del Oracle, en los cuatro backends. La fila de `W4-IS-07` **sigue en
+`pendiente`**: implementar y cruzar no es auditar, no hay golden AEAT ni fuzzing, y la duda residual de la
+materialidad cuando las dos fechas caen fuera del período calculado necesita un dato más en el contrato,
+que es decisión del Planner. Evidencia en `docs/reports/W4-IS-07_cruce_ciego_20261215.md` e interfaz de
+consumo en `docs/W4-IS-07_INTERFAZ_VERTICAL.md`.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -411,7 +424,7 @@ declara auditado ni validado, y el lanzamiento sigue parado hasta la revisión p
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 
-Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024) y las decisiones de modelado en `docs/ADR/012-dudas-planner-isd-donaciones.md` y `docs/ADR/024-dudas-oracle-isd-donaciones.md`. Los once ficheros existen en `src/` y están cableados en los targets `isd_2026` y `ccaa_2026` de `clerk.toml`. La evidencia ejecutada de cada fila y el motivo de lo que sigue `pendiente` están en `docs/AUDIT_W5_ISD_2026-12-15.md`.
+Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024, con la recongelación de `W5-ISD-02` del ADR 042) y las decisiones de modelado en `docs/ADR/012-dudas-planner-isd-donaciones.md`, `docs/ADR/024-dudas-oracle-isd-donaciones.md` y `docs/ADR/042-recongelado-isd-02-ga-01-y-base-no-sujeta.md`. Los once ficheros existen en `src/` y están cableados en los targets `isd_2026` y `ccaa_2026` de `clerk.toml`, junto con el adaptador de liquidación ordinaria `Galicia_isd_ordinary_liquidation`. La evidencia ejecutada de cada fila y el motivo de lo que sigue `pendiente` están en `docs/AUDIT_W5_ISD_2026-12-15.md` y, para la entrega ordinaria de ISD-02 y GA-01, en `docs/AUDIT_W5_ISD_PAZOS_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -420,12 +433,13 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 | W5-ISD-03 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | `auditado` |
 | W5-ISD-04 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | `auditado` |
 | W5-ISD-05 | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | `auditado` |
-| W5-ISD-GA-01 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | `pendiente` |
+| W5-ISD-GA-01 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | `auditado` |
 | W5-ISD-GA-02 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-03 | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-04 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `auditado` |
 | W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `auditado` |
+| — (adaptador) | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` | `pendiente` |
 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
@@ -577,7 +591,7 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `pendiente` |
+| W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `auditado` |
 | W4-SS-02 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | `auditado` |
 | W4-SS-03 | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | `pendiente` |
 | W4-SS-04 | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | `pendiente` |
@@ -585,12 +599,24 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
 | W4-SS-06 | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | `pendiente` |
 | W4-SS-07 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | `pendiente` |
 
-- **W4-SS-07 no pasa a `auditado`** aunque su contrato se recongela en `docs/ADR/046-base-elegida-negativa-w4-ss-07.md`.
-  Una base de cotización elegida negativa deja de convertirse en cuantía: `definitive_base_status` la publica
-  como `ChosenBaseOutOfDomain` y `definitive_base` queda `Absent`, con cota del grupo 7 y sin ella, porque
-  elevar a la cota una base negativa fabricaba una cotización válida sobre un dato inválido. El cierre de
-  auditor anterior y los esperados ciegos de las entradas válidas se conservan como evidencia. La fila espera
-  la auditoría independiente del contrato nuevo y el cruce de sus expectativas ciegas; **no es**
+- **W4-SS-01 pasa a `auditado`** con su cierre único de auditoría
+  (`docs/ticket_reports/W4-SS-01__auditor.json`), extraído como PR propio de la segunda pasada de la
+  tanda SS/PF: la base es `origin/main` `a8471d18`, las dos ramas de arreglo
+  (`t3/fix-ss01-sixth-boundaries` `1e435274` y `t3/fix-ss01-oracle-quote` `0e389da3`) ya están en
+  `main` y el único contenido que faltaba —la cita del art. 19.2 del comentario del test del Coder— lo
+  devuelve esta rama a la forma del BOE, «incrementadas en un sexto, salvo disposición expresa en
+  contrario» (`sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375`). Sin cambios de aritmética: los
+  cuatro `clerk test` dan 100/100 y el recálculo independiente de las 179 aserciones desde el texto no
+  encuentra ninguna divergencia. **No es `validado_aeat`**: el Modelo 111 se aprueba por Orden y no hay
+  casilla del Manual Práctico en `tests/golden_aeat/`.
+- **W4-SS-07 sigue `pendiente`** aunque su contrato se recongela en
+  `docs/ADR/046-base-elegida-negativa-w4-ss-07.md`. Una base de cotización elegida negativa deja de
+  convertirse en cuantía: `definitive_base_status` la publica como `ChosenBaseOutOfDomain` y
+  `definitive_base` queda `Absent`, con cota del grupo 7 y sin ella, porque elevar a la cota una base
+  negativa fabricaba una cotización válida sobre un dato inválido. El consumidor recibe el resultado como
+  `optional` y debe desenvolverlo y rechazarlo en vez de tratarlo como cuantía. El cierre de auditor
+  anterior y los esperados ciegos de las entradas válidas se conservan como evidencia. La fila espera la
+  auditoría independiente del contrato nuevo y el cruce de sus expectativas ciegas; **no es**
   `validado_aeat`.
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)

@@ -290,8 +290,8 @@ declaration scope Test_Minimum_Base_Formula_Of_The_Sixth:
   output unit scope Ss_general_regime_contribution_base.SsGeneralRegimeMinimumContributionBase
 
 scope Test_Minimum_Base_Formula_Of_The_Sixth:
-  # Art. 19.2: el salario mínimo interprofesional vigente «incrementado en un sexto»,
-  # sin disposición expresa en contrario. 1.134,00 × 7/6 = 1.323,00.
+  # Art. 19.2: las cuantías del salario mínimo interprofesional vigente «incrementadas en
+  # un sexto, salvo disposición expresa en contrario». 1.134,00 × 7/6 = 1.323,00.
   definition unit.minimum_interprofessional_wage equals $1,134.00
   definition unit.minimum_base_fixed_by_the_budget_law equals Absent
   assertion unit.minimum_contribution_base = $1,323.00
