@@ -451,8 +451,8 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
 Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
-`catala-metadata` `46615805a2c091e495c550d80fc0f0f375262e706d1021a0c4236b3e1482545e`, recongelada el
-2026-12-13 por el ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
+`catala-metadata` `c3d15015e0187d1126390b43d39f13afc1d5ec145f73192b13f1bd2c42d9e3fb`, recongelada el
+2026-12-15 por los ADR 048 y 049 sobre la del ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
 con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos
 calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
 `src/` y están registrados en el target `lsc_2026` de `clerk.toml`.
@@ -475,6 +475,25 @@ euros. **Ninguno es `validado_aeat`.**
 | W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
 | W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
+
+- **W4-LSC-05 no pasa a `auditado`** en la segunda pasada
+  (`docs/ADR/049-remuneracion-lsc-05-por-conceptos-y-estado-de-validez.md`). El art. 249.4 se modela por
+  conceptos y **sin acotar los datos inválidos**: un devengo negativo, unos conceptos no previstos mayores que
+  lo devengado o una cuantía contractual negativa ya no se convierten en `$0,00`; se publican como
+  `InputOutOfDomain` y las dos cuantías del art. 249.4 (`payable_executive_remuneration` y
+  `non_contractual_remuneration`) quedan `Absent`, con una salida nueva `remuneration_status`. Los esperados de
+  los casos válidos conservan su importe y los cuatro de magnitud inválida pasan a esperar `Absent`. **Falta la
+  auditoría independiente del contrato recongelado.** El art. 218.3 de `W4-LSC-06` se corrige en su propia rama
+  (`ADR 048`), no aquí. **Ninguno es `validado_aeat`.**
+- **W4-LSC-06 no pasa a `auditado`** en la segunda pasada
+  (`docs/ADR/048-base-del-art-218-3-beneficios-liquidos-del-ejercicio.md`). El art. 218.3 pasa a detraerse
+  de los beneficios líquidos del ejercicio (`profit_for_the_year`) y no del máximo distribuible del art.
+  273.2, que incluye reservas de libre disposición: con beneficio cero y reservas positivas la
+  participación es `$0,00`. Ningún esperado anterior cambia de valor; los casos nuevos son el de beneficio
+  cero con reservas de libre disposición y su gemelo del Oracle. `W4-LSC-05` se corrige en su propia rama
+  y con su propio ADR. **Falta la auditoría independiente del contrato recongelado** y, en el art. 218.2,
+  la decisión del Planner sobre si «beneficios repartibles» incluye también las reservas de libre
+  disposición en la limitada. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 

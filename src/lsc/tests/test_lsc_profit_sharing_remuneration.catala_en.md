@@ -156,6 +156,7 @@ declaration scope Test_Priority_Dividend_Statutory_Rate_399:
 scope Test_Priority_Dividend_Statutory_Rate_399:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $10,000.00
+  definition result.profit_for_the_year equals $10,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -174,6 +175,7 @@ declaration scope Test_Priority_Dividend_Statutory_Rate_4:
 scope Test_Priority_Dividend_Statutory_Rate_4:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $10,000.00
+  definition result.profit_for_the_year equals $10,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -192,6 +194,7 @@ declaration scope Test_Priority_Dividend_Statutory_Rate_401:
 scope Test_Priority_Dividend_Statutory_Rate_401:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $10,000.00
+  definition result.profit_for_the_year equals $10,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -210,6 +213,7 @@ declaration scope Test_Priority_Dividend_Statutory_Rate_6:
 scope Test_Priority_Dividend_Statutory_Rate_6:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $10,000.00
+  definition result.profit_for_the_year equals $10,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -230,7 +234,8 @@ declaration scope Test_Profit_Sharing_Amount_Reserves_Covered:
 
 scope Test_Profit_Sharing_Amount_Reserves_Covered:
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $5,000.00
+  definition result.distributable_profit equals $4,000.00
+  definition result.profit_for_the_year equals $5,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $1,000.00
   definition result.statutory_reserve_endowment equals $500.00
@@ -249,7 +254,8 @@ declaration scope Test_Profit_Sharing_Amount_Reserves_Exhaust_Profit:
 
 scope Test_Profit_Sharing_Amount_Reserves_Exhaust_Profit:
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $1,000.00
+  definition result.distributable_profit equals $400.00
+  definition result.profit_for_the_year equals $1,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $600.00
   definition result.statutory_reserve_endowment equals $400.00
@@ -271,6 +277,7 @@ declaration scope Test_Profit_Sharing_Amount_Llc_Base:
 scope Test_Profit_Sharing_Amount_Llc_Base:
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $10,000.00
+  definition result.profit_for_the_year equals $10,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $2,000.00
   definition result.statutory_reserve_endowment equals $1,000.00
@@ -291,6 +298,7 @@ declaration scope Test_Profit_Sharing_Amount_Base_0:
 scope Test_Profit_Sharing_Amount_Base_0:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $0.00
+  definition result.profit_for_the_year equals $0.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -310,6 +318,7 @@ declaration scope Test_Profit_Sharing_Amount_Base_0_01:
 scope Test_Profit_Sharing_Amount_Base_0_01:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $0.01
+  definition result.profit_for_the_year equals $0.01
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -328,6 +337,7 @@ declaration scope Test_Profit_Sharing_Amount_Llc_Base_0_01:
 scope Test_Profit_Sharing_Amount_Llc_Base_0_01:
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $0.01
+  definition result.profit_for_the_year equals $0.01
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -349,6 +359,7 @@ declaration scope Test_Profit_Sharing_Amount_Negative_Profit_Sa:
 scope Test_Profit_Sharing_Amount_Negative_Profit_Sa:
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals -$5,000.00
+  definition result.profit_for_the_year equals -$5,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -368,6 +379,7 @@ declaration scope Test_Profit_Sharing_Amount_Negative_Profit_Llc:
 scope Test_Profit_Sharing_Amount_Negative_Profit_Llc:
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals -$5,000.00
+  definition result.profit_for_the_year equals -$5,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -518,4 +530,27 @@ scope Test_Share_Based_Remuneration_No_Agreement_Zero_Assigned:
   definition result.shares_assigned_in_the_year equals 0
   assertion result.share_based_remuneration_applicable = false
   assertion result.shares_exceeding_agreement = 0
+```
+
+```catala
+# Art. 218.3: la base son los beneficios líquidos **del ejercicio**, no el máximo distribuible del
+# art. 273.2. Con el ejercicio en $0,00 y $200.000,00 de reservas de libre disposición, el máximo
+# distribuible es $200.000,00 y el diez por ciento de él serían $20.000,00; la participación es
+# $0,00 porque el dividendo preferente ($100.000,00 × 4 % = $4.000,00) ya agota un beneficio que el
+# ejercicio no ha generado (ADR 048).
+#[test]
+declaration scope Test_Profit_Sharing_Zero_Year_Profit_With_Free_Reserves:
+  output result scope Lsc_profit_sharing_remuneration.LscDirectorProfitSharingAmount
+
+scope Test_Profit_Sharing_Zero_Year_Profit_With_Free_Reserves:
+  definition result.is_limited_liability_company equals false
+  definition result.distributable_profit equals $200,000.00
+  definition result.profit_for_the_year equals $0.00
+  definition result.percentage_applicable equals 10%
+  definition result.legal_reserve_endowment equals $0.00
+  definition result.statutory_reserve_endowment equals $0.00
+  definition result.nominal_share_value equals $100,000.00
+  definition result.statutory_preferential_dividend_percentage equals 0%
+  assertion result.priority_dividend_amount = $4,000.00
+  assertion result.profit_sharing_amount = $0.00
 ```

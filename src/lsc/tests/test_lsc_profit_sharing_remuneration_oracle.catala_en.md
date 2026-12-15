@@ -11,9 +11,9 @@ con el cierre JSON, no se ajusta el caso.
 Texto fijado: `sources/lsc_1_2010/2026/BOE-A-2010-10544.md` (BOE-A-2010-10544, commit
 71d07b76177e89a689b272407a8a08ec108cd77c) [LSC_1_2010]. La interfaz que se prueba es la
 `catala-metadata` congelada en `docs/wave4_backlog/lsc.json`, con huella
-`ffaee9e695e02cb017e1030100b61bca7d939251f252bb3a79eab7d42833674f` (la que fija el recongelado
-de `ADR 030 §8.6`; la huella anterior, `9f42eb13…f9609a`, solo cambiaba el comentario del alcance
-del art. 219). Las dos lecturas que el árbitro fijó para este ticket son `ADR 030 §6.2` (el exceso
+`7d4965ebb0ab6c45af6bd6a7801e3aaf092805a7457c29bd7f620cd943828fbd` (la que fija el recongelado de `ADR 048`, que añade la entrada `profit_for_the_year`; la
+anterior, `ffaee9e6…83674f`, era la del `ADR 030 §8.6` y la de antes, `9f42eb13…f9609a`, solo
+cambiaba el comentario del alcance del art. 219). Las dos lecturas que el árbitro fijó para este ticket son `ADR 030 §6.2` (el exceso
 del art. 219 es aritmético) y `ADR 030 §6.3` (el suelo `$0` de la cadena del art. 218.3 recae sobre
 la detracción y no sobre el remanente).
 
@@ -332,7 +332,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Preferential_Dividend_3_Percent_Below_Fo
   # nominal_share_value: $50,000.00 — valor nominal de las acciones (art. 218.3).
   # statutory_preferential_dividend_percentage: 3% — tipo estatutario por debajo del legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $100,000.00
+  definition result.distributable_profit equals $90,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -360,7 +361,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Preferential_Dividend_4_Percent_Exact:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 4% — el tipo estatutario coincide con el legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $100,000.00
+  definition result.distributable_profit equals $90,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -387,7 +389,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Preferential_Dividend_5_Percent_Above_Fo
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 5% — tipo estatutario más alto que el legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $100,000.00
+  definition result.distributable_profit equals $90,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -415,7 +418,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_No_Statutory_Preferential_Dividend:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 0% — los estatutos no fijan tipo más alto.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $100,000.00
+  definition result.distributable_profit equals $90,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -442,7 +446,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Preferential_Dividend_6_Percent:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 6% — tipo estatutario alto.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $100,000.00
+  definition result.distributable_profit equals $90,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -477,6 +482,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Ten_Percent_Of_Distributable_Profit:
   # statutory_preferential_dividend_percentage: 6% — tipo estatutario que en la anónima sería el preferente.
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $100,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -506,6 +512,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Zero_Distributable_Profit:
   # statutory_preferential_dividend_percentage: 0% — sin tipo estatutario.
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $0.00
+  definition result.profit_for_the_year equals $0.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -531,6 +538,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_One_Cent_Distributable_Profit:
   # statutory_preferential_dividend_percentage: 0% — sin tipo estatutario.
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $0.01
+  definition result.profit_for_the_year equals $0.01
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -556,6 +564,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Ten_Cents_Distributable_Profit:
   # statutory_preferential_dividend_percentage: 0% — sin tipo estatutario.
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $0.10
+  definition result.profit_for_the_year equals $0.10
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -586,7 +595,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Available_Exactly_Zero:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $17,000.00
+  definition result.distributable_profit equals $7,000.00
+  definition result.profit_for_the_year equals $17,000.00
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -613,7 +623,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Available_Fifty_Cents:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $17,000.50
+  definition result.distributable_profit equals $7,000.50
+  definition result.profit_for_the_year equals $17,000.50
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -640,7 +651,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Available_One_Cent_Of_Profit:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $17,000.10
+  definition result.distributable_profit equals $7,000.10
+  definition result.profit_for_the_year equals $17,000.10
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -666,7 +678,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Available_Negative_One_Cent:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $16,999.99
+  definition result.distributable_profit equals $6,999.99
+  definition result.profit_for_the_year equals $16,999.99
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -693,7 +706,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Reserves_Exceed_Profit:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 4% — tipo estatutario del cuatro por ciento.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $10,000.00
+  definition result.distributable_profit equals $2,000.00
+  definition result.profit_for_the_year equals $10,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $8,000.00
   definition result.statutory_reserve_endowment equals $4,000.00
@@ -728,6 +742,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Negative_Distributable_Profit:
   # statutory_preferential_dividend_percentage: 0% — sin tipo estatutario.
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals -$1,000.00
+  definition result.profit_for_the_year equals -$1,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -755,6 +770,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Negative_Distributable_Profit:
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals -$1,000.00
+  definition result.profit_for_the_year equals -$1,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -784,7 +800,8 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Zero_Percentage_Applicable:
   # nominal_share_value: $50,000.00 — valor nominal de las acciones.
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
-  definition result.distributable_profit equals $100,000.00
+  definition result.distributable_profit equals $90,000.00
+  definition result.profit_for_the_year equals $100,000.00
   definition result.percentage_applicable equals 0.00
   definition result.legal_reserve_endowment equals $10,000.00
   definition result.statutory_reserve_endowment equals $5,000.00
@@ -811,6 +828,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Srl_Half_Cent_Rounding:
   # statutory_preferential_dividend_percentage: 0% — sin tipo estatutario.
   definition result.is_limited_liability_company equals true
   definition result.distributable_profit equals $10.10
+  definition result.profit_for_the_year equals $10.10
   definition result.percentage_applicable equals 5%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -837,6 +855,7 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Preferential_Dividend_Fractional_Cent:
   # statutory_preferential_dividend_percentage: 0% — rige el cuatro por ciento legal.
   definition result.is_limited_liability_company equals false
   definition result.distributable_profit equals $1,000.00
+  definition result.profit_for_the_year equals $1,000.00
   definition result.percentage_applicable equals 10%
   definition result.legal_reserve_endowment equals $0.00
   definition result.statutory_reserve_endowment equals $0.00
@@ -847,6 +866,36 @@ scope Test_Lsc_Profit_Sharing_Amount_Sa_Preferential_Dividend_Fractional_Cent:
   # $1,000.00 − $0.00 − $0.00 − $49.38 = $950.62 disponibles.
   # $950.62 × 10% = $95.062 → $95.06.
   assertion result.profit_sharing_amount = $95.06
+```
+
+### 3.4 Beneficios líquidos del ejercicio frente a máximo distribuible
+
+```catala
+#[test]
+declaration scope Test_Lsc_Profit_Sharing_Amount_Sa_Zero_Year_Profit_Free_Reserves:
+  output result scope Lsc_profit_sharing_remuneration.LscDirectorProfitSharingAmount
+
+scope Test_Lsc_Profit_Sharing_Amount_Sa_Zero_Year_Profit_Free_Reserves:
+  # is_limited_liability_company: false — sociedad anónima.
+  # profit_for_the_year: $0.00 — el ejercicio no ha generado beneficio.
+  # distributable_profit: $200,000.00 — máximo distribuible del art. 273.2, que incluye reservas de
+  #   libre disposición y no es la base del art. 218.3.
+  # percentage_applicable: 10% — participación aprobada.
+  # legal_reserve_endowment y statutory_reserve_endowment: $0.00 — sin dotaciones que hacer.
+  # nominal_share_value: $100,000.00 y 0% estatutario — rige el cuatro por ciento legal.
+  definition result.is_limited_liability_company equals false
+  definition result.distributable_profit equals $200,000.00
+  definition result.profit_for_the_year equals $0.00
+  definition result.percentage_applicable equals 10%
+  definition result.legal_reserve_endowment equals $0.00
+  definition result.statutory_reserve_endowment equals $0.00
+  definition result.nominal_share_value equals $100,000.00
+  definition result.statutory_preferential_dividend_percentage equals 0.00
+  # $100,000.00 × 4% = $4,000.00 de dividendo preferente.
+  assertion result.priority_dividend_amount = $4,000.00
+  # $0.00 − $0.00 − $0.00 − $4,000.00 = −$4,000.00 disponibles: el suelo $0 recae sobre la
+  # detracción, así que la participación es $0.00 y no $0.00 × 10% de $200,000.00 = $20,000.00.
+  assertion result.profit_sharing_amount = $0.00
 ```
 
 ## 4. Alcance `LscShareBasedDirectorRemuneration` (art. 219)
