@@ -148,7 +148,7 @@ el cierre del Coder no tenía: su `checks_run` solo corría `interpret`.
 | Test del Coder, `ocaml` / `python` / `c` | 15/15, 15/15, 15/15 |
 | Test del Oracle, `ocaml` / `python` / `c` | 30/30, 30/30, 30/30 |
 | Test de los dos ficheros en `interpret` | 45/45, rc 0 |
-| `collect_reports.py --strict` con el cierre nuevo | rc 0 (792 informes, 0 `alta`, 0 `needs_adr`) |
+| `collect_reports.py --strict` con el cierre nuevo | rc 0 (793 informes, 0 `alta`, 0 `needs_adr`) |
 
 La auditoría concluye **apto** con cuatro dudas `baja`, ninguna con `needs_adr`: (1) la cabecera del
 módulo atribuye el art. 101.4 a una instantánea `pre2027` cuyo `use_for` no lo incluye y etiqueta un
