@@ -60,8 +60,18 @@
     },
     {
       "article": "15",
-      "summary": "Cada partida deducible y las dos salidas de cada scope se acotan en $0 (una atención, una indemnización o una disminución negativas no restan de las demás) y las dos salidas suman el importe entregado por el llamador: la partida no deducible conserva el signo del gasto de entrada.",
-      "adr": "003 §4.1"
+      "summary": "Revisión r2: el suelo $0 sale de la parte deducible del gasto. La parte deducible de cada partida, la de las atenciones a clientes o proveedores, la de las indemnizaciones y las dos salidas de cada scope se calculan con el signo del importe. La parte deducible y la no deducible son componentes de la base del art. 10.3, no deducciones en cuota: ADR 003 §4.1 acota «solo donde la ley lo dice» y su regla de las deducciones se autolimita a la deducción en cuota, ADR 028 §0.2 lo cierra en tabla y ADR 023 §2.1 lo aplica al reparto del art. 14. El ticket declara `negative_money` como clase de entrada obligatoria, así que un importe negativo no es un dato fuera de dominio. Se retiran los suelos de :288, :293, :310, :314, :318, :322, :332 y :364 del módulo.",
+      "adr": "003 §4.1; 023 §2.1; 028 §0.2"
+    },
+    {
+      "article": "15.e), párrafo tercero",
+      "summary": "El suelo que queda en el límite del 1 por 100 es del techo y no del gasto: con una cifra de negocios negativa el 1 por 100 es negativo y un techo negativo dejaría a las atenciones con un deducible negativo mayor que su importe, así que el límite vale $0 y no hay atención deducible. No lo manda ningún precepto: es una lectura del módulo (decisión 13) y queda abierta en la propuesta de ADR 038 §2.",
+      "adr": null
+    },
+    {
+      "article": "15.l)",
+      "summary": "El suelo del `prior_increase_in_taxable_base` se conserva porque es del importe previamente integrado, que la letra nombra como magnitud ya integrada, y no del gasto: ADR 028 §7.2 fija `min(mayor(0, disminución), mayor(0, incremento previo))` y solo se retira el suelo de la disminución (decisión 14).",
+      "adr": "028 §7.2"
     },
     {
       "article": "15.j)",
@@ -83,52 +93,73 @@
       "needs_adr": false
     },
     {
-      "article": "15.i)",
-      "summary": "El `clerk typecheck` global de esta rama a solas tiene un único ERROR y no es del módulo: `src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:480` sigue escribiendo `-- expense_class: SeverancePayments`, constructor que ADR 028 §7.1 retira, y su actualización es del retry del Oracle (ADR 028 §7.7), que este rol no puede tocar. En un worktree temporal de esta rama sin ese fichero, `clerk typecheck` del proyecto entero está en verde (115 s); la fusión de las dos ramas deja el typecheck en verde y lo verifica `cross_check_wave2.py`.",
-      "severity": "baja",
+      "article": "15.l), reversión de la disminución de valor",
+      "summary": "El reparto deducible/no deducible de una reversión de `FairValueDecreases` (importe negativo) no está cerrado: la fórmula implementada, `min(importe, mayor(0, incremento previo))`, da -500,00 / 0,00 con 200,00 integrados antes, y la lectura que acota la reversión por el incremento en valor absoluto daría -200,00 / -300,00. El art. 11.5 («no se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles») favorece la segunda, pero la interfaz congelada no lleva el importe deducido en el período anterior. Queda abierto en la propuesta de ADR 038 §1 y el reparto no se asevera en ningún test mientras no se arbitre: el cálculo afectado no se declara validado.",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "article": "15.e), párrafo tercero",
+      "summary": "Con cifra de negocios negativa el texto no dice qué es el «límite del 1 por ciento». El módulo acota el techo en $0 (lectura A: 500,00 de atención con -50.000,00 de INCN dan 0,00 / 500,00); arrastrar el techo con su signo daría un deducible negativo mayor que el gasto y no aplicar límite dejaría la atención entera deducible. Es una lectura del módulo y no una cita: queda en la propuesta de ADR 038 §2.",
+      "severity": "media",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en un worktree temporal de esta rama (mktemp -d) sin src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md, el fichero del Oracle que ADR 028 §7.7 relanza: 0 ERROR y «Typechecking successful!» sobre el proyecto entero, con el módulo y los tests del Coder dentro",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'scripts/clerk_slot.sh clerk typecheck' (proyecto entero, rama del Coder)",
       "status": "ok",
-      "duration_seconds": 115.0
+      "duration_seconds": 128.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en la rama tal cual: 1 solo ERROR, el esperado del reparto de ADR 028 §7.1 en el fichero del Oracle (src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md:480, «The name of this constructor has not been defined before» sobre -- expense_class: SeverancePayments), que este rol no puede tocar y cuyo retry lo retira; el módulo y los tests del Coder tipan sin error",
-      "status": "skipped",
-      "duration_seconds": 103.0
+      "command": "python3 scripts/cross_check_wave2.py W4-IS-03 --coder-branch review-fix/is03-fix-r2-20261215 --oracle-branch review-fix/is03-oracle-r2-20261215 --json: typecheck exit 0, fichero del Coder 40/40 en ocaml, python y c, fichero del Oracle 71/71 en los tres, boundaries y contratos sin problemas, ok=true",
+      "status": "ok",
+      "duration_seconds": 300.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md' (ALL TESTS PASSED, 33/33 interpretados)",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'scripts/clerk_slot.sh clerk test --backend ocaml lis_2026' y lo mismo con --backend python y --backend c (target completo, con los dos ficheros de W4-IS-03 dentro)",
       "status": "ok",
-      "duration_seconds": 2.0
+      "duration_seconds": 214.0
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md",
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md (31 párrafos, 26 idénticos byte a byte, 0 avisos)",
       "status": "ok",
-      "duration_seconds": 6.49
+      "duration_seconds": 2.78
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 scripts/check_legal_text.py (9231 párrafos, 28 avisos de otros módulos, ninguno de W4-IS-03)",
       "status": "ok",
-      "duration_seconds": 6.82
+      "duration_seconds": 170.1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (238/244 fronteras y 301/301 clases; W4-IS-03 sin avisos)",
+      "status": "ok",
+      "duration_seconds": 1.25
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.97
+      "duration_seconds": 0.93
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/check_repo.py",
       "status": "ok",
-      "duration_seconds": 0.97
+      "duration_seconds": 167.0
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder",
+      "command": "python3 -m unittest discover -s scripts/tests (OK, 6 saltados)",
+      "status": "ok",
+      "duration_seconds": 183.7
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder --base origin/main",
       "status": "ok",
       "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict: 1 error, la duda `needs_adr` de la reversión de 15.l) registrada en este cierre; el resto del repositorio sigue en verde",
+      "status": "fail",
+      "duration_seconds": null
     }
   ]
 }
