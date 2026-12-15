@@ -20,9 +20,10 @@
   El 060 está libre en todas las ramas publicadas a fecha de este ADR.
 - **Fuentes fijadas:**
   - `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`, `source_norm: LIRPF_35_2006` en
-    `sources/MANIFEST.json`. El art. 14.2.d) está en la **línea 560** (párrafo primero), **562**
-    (párrafo segundo) y **564** (párrafo tercero). La instantánea `pre2027` es idéntica en este
-    artículo.
+    `sources/MANIFEST.json`. El art. 14.1.c) está en la **línea 548** (la 554 es el párrafo segundo
+    del art. 14.2.b, error de referencia corregido tras la primera lectura del Coder), el art. 14.2.d)
+    en la **560** (párrafo primero), **562** (párrafo segundo) y **564** (párrafo tercero), y el
+    art. 14.3 en la **622**. La instantánea `pre2027` es idéntica en este artículo.
   - `src/lirpf/2026/exemptions_and_accrual.catala_en.md` §3: `TemporalImputation` (W1-01, `auditado`)
     ya decide la condición del aplazamiento y el año de la alteración. Este módulo **consume** esas dos
     salidas; no las recalcula como regla propia.
@@ -249,11 +250,21 @@ Notación, toda en céntimos o en `decimal` exacto:
      hecho que el artículo distingue.
 
    Con `CashCalendarNotAccredited` los dos campos son `Absent`: no se publica un cero que nadie ha
-   acreditado.
+   acreditado. Los dos campos de caja se publican en **los dos** estados que llevan importe
+   (`DeferredAllocationComputed` e `IncomeImputedAtAlterationYear`): la caja es un hecho del
+   calendario, no un subproducto del reparto, y en el estado del art. 14.1.c el lector necesita ver
+   igualmente qué se cobró frente a qué era exigible.
 
 7. **Ningún estado inventa un importe.** `amounts` es `Absent` en todo estado que no sea
    `DeferredAllocationComputed` o `IncomeImputedAtAlterationYear`. Prohibido el `$0` de relleno, la
    `assertion` como sustituto de un estado y el reparto a partes iguales por número de plazos.
+
+8. **La `catala-metadata` no declara `internal`.** Todo lo que el contrato quiere publicar es salida
+   (`income_imputable_to_period`, `income_imputable_through_period`,
+   `income_pending_after_period` y los dos campos de caja), y las magnitudes derivadas
+   intermedias no necesitan nombre propio ni superficie de prueba: si un consumidor las necesita,
+   se recongela el bloque. No es una omisión del Coder: añadir un `internal` cambia el `sha256`
+   congelado.
 
 ## 4. Invariantes (el Oracle las usa como aserciones)
 
@@ -382,6 +393,11 @@ prueba de que ningún esperado se cambió «por conveniencia».
 
 Tres supuestos del propio art. 14 quedan **fuera** y se nombran con su estado, sin fallback a la regla
 general y sin importe:
+
+Los dos primeros son párrafos del art. 14.2.d y, por el mismo razonamiento que en §3.3, **solo se
+nombran cuando la operación es a plazo** (`temporal_imputation_deferral_exceeds_one_year = true`): sin
+plazo superior al año el art. 14.2.d no llega a aplicarse y no hay tratamiento especial que excluir. El
+tercero es del art. 14.3 y no depende de esa condición.
 
 1. **Efectos cambiarios (art. 14.2.d, párrafo segundo).** Si el pago se instrumentó con efectos
    cambiarios transmitidos en firme antes del vencimiento, la renta se imputa al período de la
