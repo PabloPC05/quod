@@ -428,6 +428,7 @@ cruzado no es auditado, no hay golden AEAT, no hay fuzzing y no hay auditor inde
 | W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
 | W4-IS-11 | `Lis_non_deductible_expense_reversal` | `src/lis/2026/lis_non_deductible_expense_reversal.catala_en.md` | `pendiente` |
 | — (adaptador) | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | `pendiente` |
+| — (adaptador, art. 30.2) | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 

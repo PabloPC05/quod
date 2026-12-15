@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 352 |
-| Scopes | 777 |
-| Estructuras | 79 |
-| Enumeraciones | 94 |
-| Variantes de enumeración | 441 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7420 |
+| Módulos | 353 |
+| Scopes | 778 |
+| Estructuras | 80 |
+| Enumeraciones | 96 |
+| Variantes de enumeración | 447 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7442 |
 
 ## 1. Resumen por módulo
 
@@ -359,6 +359,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lis_gross_tax` | `src/lis/2026/lis_gross_tax.catala_en.md` | 1 | 1 | 1 | `Fiscal_math`, `Lis_tax_rate`, `Lis_taxable_base` |
 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` | 1 | 1 | 2 | `Lis_gross_tax`, `Lis_taxable_base` |
 | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
@@ -8340,6 +8341,35 @@ Dependencias: `Fiscal_types`
 
 - datos: `generation_tax_year` (integer), `pending_amount` (money)
 
+### `Lis_net_tax` — `src/lis/2026/lis_net_tax.catala_en.md`
+
+Dependencias: `Lis_gross_tax`, `Lis_taxable_base`
+
+#### Scopes
+
+**`LisNetTax`**
+
+- entradas: `accounting_result` (money), `adjustments_certification` (Lis_taxable_base.LisAdjustmentsCertification), `entity_applies_article_105` (boolean), `entity_is_asset_holding_entity` (boolean), `entity_is_newly_created` (boolean), `entity_meets_article_101` (boolean), `entity_subject_to_article_30_bis` (boolean), `loss_offset_limit_certification` (Lis_taxable_base.LisLossOffsetLimitCertification), `net_tax_adjustments_certification` (LisNetTaxAdjustmentsCertification), `net_turnover_previous_period` (money), `positive_base_period_ordinal_as_new_entity` (integer), `prior_period_loss_offset` (money), `tax_adjustments` (list of Lis_taxable_base.LisTaxAdjustment), `tax_period_days` (integer)
+- internos: `gross_tax_amount` (optional of money), `gross_tax_status` (Lis_gross_tax.LisGrossTaxStatus), `net_tax_amount` (optional of money), `net_tax_status` (LisNetTaxStatus)
+- sub-scopes: `gross_scope` (scope `Lis_gross_tax.LisGrossTax`)
+- salidas: `outcome` (LisNetTaxOutcome)
+
+#### Estructuras
+
+**`LisNetTaxOutcome`**
+
+- datos: `net_tax` (optional of money), `net_tax_status` (LisNetTaxStatus)
+
+#### Enumeraciones
+
+**`LisNetTaxAdjustmentsCertification`**
+
+- variantes: `NetTaxAdjustmentsCertifiedNil`, `NetTaxAdjustmentsPresentOrNotCertified`
+
+**`LisNetTaxStatus`**
+
+- variantes: `NetTaxDetermined`, `GrossTaxNotDetermined`, `NetTaxAdjustmentsPresent`, `Article30BisNotModeled`
+
 ### `Lis_non_deductible_expenses` — `src/lis/2026/lis_non_deductible_expenses.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -9557,6 +9587,10 @@ Dependencias: `Fiscal_types`
 | `LisMarketValueIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
 | `LisNegativeBaseCarryforward` | structure | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
 | `LisNetFinancialExpensesDeduction` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisNetTax` | scope | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
+| `LisNetTaxAdjustmentsCertification` | enumeration | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
+| `LisNetTaxOutcome` | structure | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
+| `LisNetTaxStatus` | enumeration | `Lis_net_tax` | `src/lis/2026/lis_net_tax.catala_en.md` |
 | `LisNonDeductibleExpenseClass` | enumeration | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisNonDeductibleExpenses` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
 | `LisPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |

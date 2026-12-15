@@ -45,20 +45,24 @@ class Gap:
 GAPS: tuple[Gap, ...] = (
     Gap(
         id="G-01",
-        title="Base imponible y renta por período del Impuesto sobre Sociedades",
+        title="Base imponible y cuota del Impuesto sobre Sociedades",
         tickets=("W4-IS-07",),
         module="src/lis/2026/lis_taxable_base.catala_en.md",
         blocks=("impuesto_sociedades",),
         route_behaviour=(
             "la ruta por defecto entra por `UnavailableCompanyTaxPort`; el smoke conjunto ejecuta "
-            "`CatalaCompanyTaxPort`, que publica la base del art. 10 y el régimen de tipos del art. 29 "
+            "`CatalaCompanyTaxPort`, que publica la base del art. 10, el régimen de tipos del art. 29 "
             "—tipo único cuando `single_tax_rate_applies`, escala real tramo a tramo cuando "
-            "`scale_applies`, nunca el 25 % testigo— y deja la cuota íntegra `unavailable` con "
-            "`cuota_integra_is` como hueco declarado, porque su *scope* propio va en una PR aparte"
+            "`scale_applies`, nunca el 25 % testigo—, la cuota íntegra del art. 30.1 y, cuando el "
+            "llamador acredita el caso nulo de bonificaciones y deducciones y la no sujeción al "
+            "art. 30 bis, la cuota líquida ordinaria del art. 30.2. Siguen fuera el resto del "
+            "art. 30.2, la cuota líquida mínima del art. 30 bis y la cuota diferencial con los pagos "
+            "a cuenta, así que la líquida publicada no es la cuota a ingresar"
         ),
         unlocks=(
-            "un *scope* que publique la cuota íntegra y diferencial del IS a partir de la base y el "
-            "tipo, con su recongelado y su Oracle ciego"
+            "un *scope* de la cuota diferencial y de los pagos a cuenta (arts. 17, 40 y 41) y, para "
+            "el resto del art. 30.2, los módulos de bonificaciones y deducciones y el de la "
+            "tributación mínima; la líquida ordinaria no se sustituye por la íntegra"
         ),
     ),
     Gap(

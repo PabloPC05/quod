@@ -78,6 +78,34 @@ def test_mismo_resultado_con_distinto_tiempo():
     assert deferred.signature.differences_from(cash_sale.signature) == ()
 
 
+def test_pago_inmediato_y_aplazado_son_la_misma_operacion_con_distinta_liquidez():
+    """El par prioritario: misma transmisión, mismo precio, mismos actores y misma titularidad.
+
+    Lo único que cambia es cuándo se cobra —y con ello la liquidez de cada ejercicio—: el precio se
+    cobra de una vez en S1 y repartido en dos ejercicios en S3. No se declara equivalencia entre las
+    dos ni se ordena: mientras el tiempo no cueste nada modelado (G-09), el orden no procede.
+    """
+    case = facts.synthetic_case()
+    catalog = scen.catalog(case)
+    immediate, deferred = scen.find(catalog, "S1"), scen.find(catalog, "S3")
+    price = case.transmission.price_cents
+    year = case.transmission.transmission_date.year
+
+    # Mismo negocio: la suma de los plazos es el precio pactado, no una cantidad nueva.
+    assert immediate.signature.cash == ((case.person.id, year, price),)
+    assert sum(amount for _, amount in case.collections.instalments) == price
+    # Mismos actores y mismas participaciones al final del horizonte.
+    assert deferred.signature.total_by_actor() == immediate.signature.total_by_actor()
+    assert deferred.signature.end_units == immediate.signature.end_units
+    assert deferred.signature.channels == immediate.signature.channels == ("venta",)
+    # Varios ejercicios: la liquidez cambia aunque el total no.
+    assert len({day.year for day, _ in case.collections.instalments}) > 1
+    assert deferred.signature.total_by_actor_exercise() != immediate.signature.total_by_actor_exercise()
+    # Ni equivalencia forzada ni orden: la diferencia es de tiempo y se publica como tal.
+    assert deferred.signature.differences_from(immediate.signature) == ()
+    assert deferred.signature.timing_differences(immediate.signature)
+
+
 def test_venta_frente_a_venta_mas_retribucion_no_es_equivalente():
     catalog = scen.catalog(facts.synthetic_case())
     sale, work = scen.find(catalog, "S1"), scen.find(catalog, "S2")
