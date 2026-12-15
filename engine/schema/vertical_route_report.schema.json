@@ -102,12 +102,28 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["actor", "exercise", "state", "cents"],
+        "required": ["actor", "exercise", "state", "subtotal_cents", "total_cents", "complete", "blocking_taxes"],
         "properties": {
           "actor": {"type": "string", "minLength": 1},
           "exercise": {"type": "integer"},
           "state": {"$ref": "#/$defs/state"},
-          "cents": {"type": "integer"}
+          "subtotal_cents": {
+            "type": "integer",
+            "description": "Suma de los términos cuantificados del par. Es un subtotal, no el total: un `unavailable` no aporta cero, aporta un hueco."
+          },
+          "total_cents": {
+            "type": ["integer", "null"],
+            "description": "Total del par, o `null` mientras algún término del perímetro no esté `determined` ni sea `not_applicable`."
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "Si el perímetro del par está cerrado (todo `determined` o `not_applicable`)."
+          },
+          "blocking_taxes": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Impuestos del par que impiden publicar el total, con su estado."
+          }
         }
       }
     },

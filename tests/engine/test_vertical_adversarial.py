@@ -119,8 +119,11 @@ def test_dos_actores_con_el_mismo_impuesto_no_se_funden(synthetic_case):
 
 
 def test_dos_ejercicios_del_mismo_impuesto_no_se_suman(synthetic_case):
-    terms = _full_perimeter(actor="socio_a", exercise=2026) + _full_perimeter(
-        actor="socio_a", exercise=2027
+    terms = (
+        _full_perimeter(actor="socio_a", exercise=2026)
+        + _full_perimeter(actor="socio_a", exercise=2027)
+        # La sociedad del caso también entra: su perímetro no se acredita con el del socio.
+        + _full_perimeter(actor="sociedad_x", exercise=2026)
     )
     report = _report(synthetic_case, terms)
     assert report_module.validate(report).ok
@@ -131,7 +134,7 @@ def test_dos_ejercicios_del_mismo_impuesto_no_se_suman(synthetic_case):
     assert report.total_cents(actor="socio_a", exercise=2026) == report.total_cents(
         actor="socio_a", exercise=2027
     )
-    assert len(report.actor_exercise_pairs()) == 2
+    assert len(report.actor_exercise_pairs()) == 3
 
 
 # --------------------------------------------------------------------------- #
@@ -346,7 +349,11 @@ def test_un_delta_negativo_se_publica_con_su_signo(synthetic_case):
     )
     assert point.delta_cents == -100_00
     assert point.as_json()["delta_cents"] == -100_00
-    report = _report(synthetic_case, _full_perimeter(actor="socio_a"), marginal=(_marginal(point),))
+    report = _report(
+        synthetic_case,
+        _full_perimeter(actor="socio_a") + _full_perimeter(actor="sociedad_x"),
+        marginal=(_marginal(point),),
+    )
     assert report_module.validate(report).ok, report_module.validate(report).errors
 
 

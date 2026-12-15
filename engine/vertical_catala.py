@@ -224,6 +224,39 @@ class ScopeRun:
         )
 
 
+def evidence(
+    module_name: str,
+    scope: str,
+    output: str,
+    detail: str,
+    value_cents: int | None = None,
+) -> Any:
+    """Evidencia de una salida concreta, cuando el importe no es un campo plano del resultado.
+
+    `ScopeRun` sirve para una salida monetaria de primer nivel; los resultados discriminados
+    (`LisTaxableBaseOutcome`, `GaliciaIsdOrdinaryLiquidation`) llevan su cifra dentro de un
+    `optional`, y quien la lee necesita la misma evidencia sin inventar un `ScopeRun`. La huella y
+    el estado de cobertura se leen del fichero y de `docs/COVERAGE.md`, igual que en `reading`.
+    """
+    import vertical_coverage as coverage
+    import vertical_states as states
+
+    path = relative_module_path(module_name)
+    return states.Evidence(
+        kind="catala",
+        reference=f"{module_name}.{scope}.{output}",
+        detail=detail,
+        module=path or module_name,
+        scope=scope,
+        output=output,
+        coverage_state=coverage.state_of(path) or "",
+        backend=BACKEND,
+        module_sha256=module_sha256(module_name),
+        commit=repo_commit(),
+        value_cents=value_cents,
+    )
+
+
 def reading(module_name: str, scope: str, result: Any, output: str) -> ScopeRun:
     """Salida monetaria de una estructura ya calculada, con su estado de cobertura."""
     if not hasattr(result, output):

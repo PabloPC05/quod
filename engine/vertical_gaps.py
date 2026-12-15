@@ -50,12 +50,15 @@ GAPS: tuple[Gap, ...] = (
         module="src/lis/2026/lis_taxable_base.catala_en.md",
         blocks=("impuesto_sociedades",),
         route_behaviour=(
-            "el término entra por `UnavailableCompanyTaxPort` con el hueco del contrato; nunca como "
-            "un tipo fijo del 25 %"
+            "la ruta por defecto entra por `UnavailableCompanyTaxPort`; el smoke conjunto ejecuta "
+            "`CatalaCompanyTaxPort`, que publica la base del art. 10 y el régimen de tipos del art. 29 "
+            "—tipo único cuando `single_tax_rate_applies`, escala real tramo a tramo cuando "
+            "`scale_applies`, nunca el 25 % testigo— y deja la cuota íntegra `unavailable` con "
+            "`cuota_integra_is` como hueco declarado, porque su *scope* propio va en una PR aparte"
         ),
         unlocks=(
-            "ADR con base de renta separada y una entrada por período, recongelado de la "
-            "`catala-metadata` y Oracle nuevo ciego"
+            "un *scope* que publique la cuota íntegra y diferencial del IS a partir de la base y el "
+            "tipo, con su recongelado y su Oracle ciego"
         ),
     ),
     Gap(
@@ -68,12 +71,14 @@ GAPS: tuple[Gap, ...] = (
         module="src/isd/2026/isd_donation_taxpayer.catala_en.md",
         blocks=("isd",),
         route_behaviour=(
-            "la donación se cae por admisibilidad si el acto no es separable; si lo es, la cuota va "
-            "por `UnavailableGiftTaxPort` y el parentesco del art. 20.6 no se supone"
+            "la donación se cae por admisibilidad si el acto no es separable; si lo es, la ruta por "
+            "defecto entra por `UnavailableGiftTaxPort` y el smoke conjunto ejecuta "
+            "`CatalaGiftTaxPort`, que liquida con el adaptador gallego y publica el sujeto pasivo del "
+            "art. 5.b) como hecho, no como acreditación de W5-ISD-02"
         ),
         unlocks=(
-            "cerrar W5-ISD-02 y la reducción gallega W5-ISD-GA-01, más una pasada de auditor "
-            "independiente nueva sobre W5-ISD-04"
+            "cerrar W5-ISD-02 (sujeto pasivo) y una pasada de auditor independiente nueva sobre la "
+            "cadena estatal 01-03"
         ),
     ),
     Gap(
