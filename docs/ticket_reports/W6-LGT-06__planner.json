@@ -26,6 +26,11 @@
       "article": "67.2",
       "adr": null,
       "summary": "Los responsables tienen reglas propias: el día siguiente a la finalización del plazo de pago en período voluntario del deudor principal, el momento de los hechos cuando son posteriores y la notificación de la última actuación recaudatoria para los subsidiarios."
+    },
+    {
+      "article": "art. 67",
+      "summary": "Recongelado por el ADR 043 §3: prescription_start_date pasa a optional of date y la huella a 0ab0af2ec946799a8f2e6c2e7fa95e7aa816730bb28b7e441ba40c6058e1ab98. La rama Absent deja de escribirse con filing_deadline_date.",
+      "adr": "043"
     }
   ],
   "open_doubts": [],

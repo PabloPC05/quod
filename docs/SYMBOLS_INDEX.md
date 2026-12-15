@@ -13,9 +13,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Módulos | 350 |
 | Scopes | 776 |
 | Estructuras | 70 |
-| Enumeraciones | 80 |
-| Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7279 |
+| Enumeraciones | 81 |
+| Variantes de enumeración | 403 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7289 |
 
 ## 1. Resumen por módulo
 
@@ -325,7 +325,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` | 3 | 0 | 1 | `Fiscal_types`, `Lgt_penalty_common_rules` |
 | `Lgt_penalty_norm_conflict` | `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md` | 1 | 0 | 1 | `Fiscal_types`, `Lgt_penalty_common_rules` |
 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | 1 | 0 | 1 | — |
-| `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | 1 | 1 | 1 | `Lgt_prescription_periods` |
+| `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | 1 | 1 | 2 | `Lgt_prescription_periods` |
 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | 2 | 0 | 1 | — |
 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | 2 | 0 | 0 | — |
@@ -7101,7 +7101,7 @@ Dependencias: —
 
 **`LgtDefaultInterestAccrual`**
 
-- entradas: `executive_or_reduced_enforcement_surcharge_chargeable` (boolean), `improperly_refunded_amount` (money), `interest_trigger` (LgtDefaultInterestTrigger), `late_filing_surcharge_regime_applies` (boolean), `unpaid_in_time_amount` (money)
+- entradas: `executive_or_reduced_enforcement_surcharge_chargeable` (boolean), `improperly_refunded_amount` (money), `interest_trigger` (LgtDefaultInterestTrigger), `late_filing_surcharge_regime_applies` (boolean), `sanction_suspension_before_voluntary_period_end` (boolean), `unpaid_in_time_amount` (money)
 - internos: `trigger_excludes_interest` (boolean)
 - sub-scopes: —
 - salidas: `default_interest_base` (money), `default_interest_due` (boolean)
@@ -7303,7 +7303,7 @@ Dependencias: —
 - entradas: `accrual_date` (optional of date), `filing_deadline_date` (date), `latest_collection_action_notice_date` (optional of date), `refund_deadline_date` (optional of date), `responsibility_facts_date` (optional of date), `start_rule` (LgtPrescriptionStartRule), `voluntary_period_end_date` (date)
 - internos: —
 - sub-scopes: —
-- salidas: `prescription_start_date` (date)
+- salidas: `prescription_start_date` (optional of date)
 
 #### Enumeraciones
 
@@ -7319,10 +7319,10 @@ Dependencias: `Lgt_prescription_periods`
 
 **`LgtPrescriptionInterruption`**
 
-- entradas: `administrative_court_suspension_agreed` (boolean), `claim_limited_to_one_obligor` (boolean), `connected_obligations_with_different_taxation` (boolean), `firm_resolution_notice_date` (optional of date), `initial_prescription_start_date` (date), `insolvency_conclusion_firm_date` (optional of date), `interruptive_acts` (list of LgtInterruptiveAct), `obligation_is_joint_shared` (boolean), `prescribed_right` (Lgt_prescription_periods.LgtPrescribedRight)
-- internos: `applicable_acts` (list of LgtInterruptiveAct)
+- entradas: `administrative_court_suspension_agreed` (boolean), `claim_limited_to_one_obligor` (boolean), `connected_obligations_with_different_taxation` (boolean), `convenio_approval_date` (optional of date), `convenio_debt_exigible_date` (optional of date), `debt_subject_to_convenio` (boolean), `firm_resolution_notice_date` (optional of date), `insolvency_conclusion_firm_date` (optional of date), `interruptive_acts` (list of LgtInterruptiveAct), `obligation_is_joint_shared` (boolean), `prescribed_right` (Lgt_prescription_periods.LgtPrescribedRight), `prescription_expiry_date` (optional of date), `prosecutor_file_return_notice_date` (optional of date)
+- internos: `applicable_acts` (list of LgtInterruptiveAct), `awaiting_state` (LgtPrescriptionRestartState), `latest_milestone_date` (optional of date), `prescription_expired_before_last_act` (boolean)
 - sub-scopes: —
-- salidas: `interruption_extends_to_connected_obligations` (boolean), `interruption_extends_to_other_obligors` (boolean), `interruption_occurred` (boolean), `interruptive_acts_count` (integer), `prescription_restart_date` (date), `restart_waits_for_firm_resolution` (boolean)
+- salidas: `acts_chronologically_ordered` (boolean), `interruption_extends_to_connected_obligations` (boolean), `interruption_extends_to_other_obligors` (boolean), `interruption_occurred` (boolean), `interruptive_acts_count` (integer), `prescription_restart_date` (optional of date), `restart_state` (LgtPrescriptionRestartState), `restart_waits_for_firm_resolution` (boolean)
 
 #### Estructuras
 
@@ -7335,6 +7335,10 @@ Dependencias: `Lgt_prescription_periods`
 **`LgtInterruptiveActKind`**
 
 - variantes: `AdministrationAssessmentAction`, `ClaimOrAppealFiled`, `ActDuringClaimOrAppeal`, `CriminalReferralOrProsecutorComplaint`, `JudicialStayOrder`, `TaxpayerAssessmentAction`, `AdministrationCollectionAction`, `TaxpayerPaymentAction`, `InsolvencyDeclaration`, `CivilOrCriminalCollectionAction`, `TaxpayerRefundRequest`, `AdministrationRefundAction`, `TaxpayerRectificationAction`, `MutualAssistanceAct`
+
+**`LgtPrescriptionRestartState`**
+
+- variantes: `Restarted`, `AwaitingFirmResolutionNotice`, `AwaitingProsecutorFileReturn`, `AwaitingInsolvencyConclusion`, `AwaitingConvenioDebtExigibility`, `NoInterruption`, `NoChronologicalOrder`, `PrescriptionAlreadyExpired`
 
 ### `Lgt_prescription_periods` — `src/lgt/2026/lgt_prescription_periods.catala_en.md`
 
@@ -9392,6 +9396,7 @@ Dependencias: `Fiscal_types`
 | `LgtPrescribedRight` | enumeration | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` |
 | `LgtPrescriptionInterruption` | scope | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` |
 | `LgtPrescriptionPeriod` | scope | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` |
+| `LgtPrescriptionRestartState` | enumeration | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` |
 | `LgtPrescriptionStartDate` | scope | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` |
 | `LgtPrescriptionStartRule` | enumeration | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` |
 | `LgtQualification` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |

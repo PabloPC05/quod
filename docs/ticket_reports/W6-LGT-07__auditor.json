@@ -1,0 +1,73 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "auditor",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68.7",
+      "summary": "El NO-GO de la revisión 6355466491 queda cerrado: con el hito ausente la fecha es Absent y el estado dice a qué se espera; no queda ninguna rama que devuelva el día siguiente al acto como reinicio. Verificado leyendo el bloque catala completo.",
+      "adr": "043"
+    },
+    {
+      "article": "68.6",
+      "summary": "List.last_element ya no se usa a ciegas: acts_chronologically_ordered publica la condición y el estado NoChronologicalOrder impide calcular fecha sobre un orden que no consta.",
+      "adr": "043"
+    },
+    {
+      "article": "66",
+      "summary": "El acto posterior al vencimiento no revive la prescripción (PrescriptionAlreadyExpired) y el vencimiento lo compone el llamador: el módulo no escribe la cifra de cuatro años.",
+      "adr": "043"
+    },
+    {
+      "article": "68.7, párrafo segundo",
+      "summary": "El convenio concursal no se excluye en silencio: tiene sus dos fechas y su booleano, y las tres ramas del párrafo se leen por separado contra el texto.",
+      "adr": "043"
+    },
+    {
+      "article": "68 completo",
+      "summary": "Texto literal byte a byte (check_legal_text.py) y sin condición negativa artificial: la única negación es la del párrafo tercero del 68.7, que el precepto enuncia en negativo y entra como hecho positivo del llamador (ADR 029 §2.2).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "La clase que agrupa tanto de culpa y denuncia ante el Fiscal deja la elección del hito en qué fecha acredite el expediente. No inventa fecha, pero un recongelado con dos clases sería más fiel.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "El recurso contencioso-administrativo sigue sin clase propia (duda del Coder reproducida): separarlo exige ADR y recongelado, como ya dejó escrito el ADR 029 §2.4.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c lgt_2026",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
