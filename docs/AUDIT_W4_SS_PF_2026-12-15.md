@@ -237,9 +237,13 @@ existía: la misma base negativa sin los noventa días. El recuento del Oracle p
 ### 9.2. `W4-SS-01` — las dos correcciones ya estaban en `main`; un cierre único
 
 Las dos ramas locales que el encargo mandaba integrar son **contenido idéntico** a `origin/main`
-`e5bdd775`: `git diff --stat HEAD t3/fix-ss01-sixth-boundaries` y `… t3/fix-ss01-oracle-quote` devuelven 0
-ficheros en sus módulos, tests y cierres, y `git merge --no-ff` de cualquiera de las dos produce un commit
-sin cambios (el commit vacío se descartó). La fusión de la PR #40 ya había llevado a `main` la frontera del
+`e5bdd775`, comparadas fichero a fichero del ticket contra el HEAD de esa rama (`41ab27bd`): el módulo, el
+test del Oracle y los dos cierres son idénticos byte a byte —`git diff --stat 41ab27bd <rama> -- <esas rutas>`
+no devuelve nada— y del test del Coder solo difieren las 2 líneas de «incrementado» → «incrementadas en un
+sexto» que esta pasada corrige, porque la rama de arreglo aún traía la forma divergente. A nivel de repositorio
+las dos ramas están cortadas de un `main` anterior y su diff completo lista 168 y 175 ficheros, que son los
+avances de `main` que las ramas no tienen. Con eso, `git merge --no-ff` de cualquiera de las dos produce un
+commit sin cambios (el commit vacío se descartó). La fusión de la PR #40 ya había llevado a `main` la frontera del
 sexto en 999,99 / 1.000,00 / 1.000,01 → 1.166,66 / 1.166,67 / 1.166,68 (`1e435274`), la cita del art. 19.2
 en la línea 375 del BOE (`964dc503`) y la prueba del céntimo del tope de vacaciones a un día
 (`0e389da3`). Se comprueba una a una contra `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375` y con
