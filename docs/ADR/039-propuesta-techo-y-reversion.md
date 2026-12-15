@@ -499,7 +499,7 @@ base `f1f4ead0` y con este diff, que es documental y de contrato:
 | `python3 scripts/check_boundaries.py` | **0** | 238/244 fronteras y 301/301 clases |
 | `python3 scripts/generate_symbol_index.py --check` | **0** | índice al día; esta PR no añade símbolos porque **no implementa** el contrato |
 | `clerk typecheck` (proyecto entero, con `scripts/clerk_slot.sh`) | **0** | «Typechecking successful!» |
-| `clerk test --backend ocaml lis_2026` | **0** | 623/623 casos en verde |
+| `clerk test --backend ocaml|python|c lis_2026` | **0** en los tres | ocaml 623/623 casos; python y c «ALL TESTS PASSED» |
 | `python3 -m unittest discover -s scripts/tests -p test_contract_states.py` | **0** | 35 pruebas de las puertas de contrato |
 
 `clerk` se ejecuta con `scripts/clerk_slot.sh` y una sola plaza. CI de GitHub sigue bloqueado por
