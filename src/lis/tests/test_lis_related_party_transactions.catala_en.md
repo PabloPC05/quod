@@ -1170,3 +1170,75 @@ scope Test_W4IS04_Coder_Art18_11_Porcentaje_Negativo:
   assertion result.partner_profit_distribution_amount = $0.00
   assertion result.partner_income_amount = $20,000.00
 ```
+
+## 13. Prueba de la corrección — el reparto del art. 18.11 suma la diferencia al céntimo
+
+Prueba separada de la corrección de ADR 040 §1, que aplica la nota de redondeo congelada del ticket:
+la parte que corresponde al porcentaje es un solo producto sobre `money` y el resto es una resta
+exacta. Los tres casos tienen diferencias de céntimos, que es donde los dos productos independientes
+dejaban de sumar la diferencia (con `$0.03` al 50 por ciento daban `$0.02 + $0.02 = $0.04`).
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Tres_Centimos_Al_Cincuenta_Por_Ciento:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Tres_Centimos_Al_Cincuenta_Por_Ciento:
+  # Diferencia de $0.03 a favor del socio con el 50 por ciento: `$0.03 × 50% = $0.015` se redondea a
+  # `$0.02` de participación en beneficios y el resto es `0,03 - 0,02 = $0.01` de utilidad percibida.
+  # Los dos tramos suman los $0.03 de la diferencia; con dos productos independientes sumaban $0.04.
+  definition result.agreed_value equals $100.03
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 50%
+  assertion result.own_funds_remuneration_amount = $0.03
+  assertion result.partner_profit_distribution_amount = $0.02
+  assertion result.partner_income_amount = $0.01
+  assertion result.partner_liberality_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Tres_Centimos_Al_Veinticinco_Por_Ciento:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Tres_Centimos_Al_Veinticinco_Por_Ciento:
+  # La frontera complementaria del mismo importe: `$0.03 × 25% = $0.0075` se redondea a `$0.01` de
+  # participación en beneficios y el resto es `0,03 - 0,01 = $0.02`. El tramo grande es ahora el que
+  # absorbe el céntimo, y lo absorbe por resta, no por un segundo redondeo.
+  definition result.agreed_value equals $100.03
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 25%
+  assertion result.partner_profit_distribution_amount = $0.01
+  assertion result.partner_income_amount = $0.02
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Un_Centimo_Al_Cincuenta_Por_Ciento:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Un_Centimo_Al_Cincuenta_Por_Ciento:
+  # `$0.01 × 50% = $0.005`: `money` redondea alejándose de cero, así que la participación en
+  # beneficios es `$0.01` y el resto `0,01 - 0,01 = $0.00`. Ningún tramo puede ser negativo ni
+  # mayor que la diferencia.
+  definition result.agreed_value equals $100.01
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 50%
+  assertion result.partner_profit_distribution_amount = $0.01
+  assertion result.partner_income_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Diferencia_De_Un_Euro_Al_Treinta_Y_Tres_Por_Ciento:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Diferencia_De_Un_Euro_Al_Treinta_Y_Tres_Por_Ciento:
+  # El reparto aditivo no cambia los importes grandes: `$1.00 × 33% = $0.33` y el resto `$0.67`; los
+  # dos tramos suman el euro de la diferencia sin residuo.
+  definition result.agreed_value equals $100.00
+  definition result.market_value equals $99.00
+  definition result.participation_percentage equals 33%
+  assertion result.partner_profit_distribution_amount = $0.33
+  assertion result.partner_income_amount = $0.67
+```

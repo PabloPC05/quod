@@ -115,7 +115,12 @@ Decisiones de modelado que el texto legal no cierra y que se aplican aquí:
     positiva cuando está «a favor del socio o partícipe» (letra a) y negativa cuando está «a favor
     de la entidad» (letra b). El precepto es simétrico y no fija convenio; se elige este porque la
     operación se lee desde la entidad que declara, y sin él el signo de las cuatro salidas sería
-    indeterminado.
+    indeterminado. **Reparto aditivo (ADR 040 §1).** El precepto parte «la diferencia» en dos partes
+    complementarias y no dice cuál absorbe el céntimo. La nota de redondeo congelada del ticket fija el
+    reparto: la parte que corresponde al porcentaje es `diferencia × porcentaje` —un solo producto sobre
+    `money`, un solo redondeo— y el resto es una **resta exacta**, de modo que los dos tramos suman la
+    diferencia sin redondeo adicional: con `$0.03` al 50 por ciento, `$0.02` de participación en beneficios y
+    `$0.01` de utilidad percibida, nunca `$0.02 + $0.02 = $0.04`.
 12. **`net_financial_expenses` llega ya depurado (ADR 025 §1.7).** El art. 16.1 define los gastos
     financieros netos «excluidos aquellos gastos no deducibles a que se refieren las letras g) y h)
     del artículo 15 y el artículo 15 bis de esta ley»: son gastos no deducibles por su naturaleza,
@@ -728,10 +733,13 @@ scope LisRelatedPartyDifferenceAllocation:
 
   # Art. 18.11.a): la parte de la diferencia a favor del socio que «no se corresponda con aquel
   # porcentaje» es para él «utilidad percibida de una entidad por la condición de socio, accionista,
-  # asociado o partícipe», la renta del art. 25.1.d) LIRPF.
+  # asociado o partícipe», la renta del art. 25.1.d) LIRPF. El precepto parte «la diferencia» en dos
+  # partes complementarias, así que el resto se obtiene por **sustracción** del tramo proporcional ya
+  # redondeado y no con un segundo producto: es la nota de redondeo congelada del ticket y ADR 040 §1.
+  # Con dos productos independientes, una diferencia de `$0.03` al 50 por ciento daría `$0.02` y `$0.02`
+  # y los dos tramos sumarían `$0.04`, un céntimo más que la diferencia repartida.
   definition partner_income_amount equals
-    difference_favouring_partner
-    * (100% - (Decimal.max of 0%, (Decimal.min of participation_percentage, 100%)))
+    difference_favouring_partner - partner_profit_distribution_amount
 
   # Art. 18.11.b): la parte de la diferencia a favor de la entidad que no se corresponde con el
   # porcentaje «tendrá la consideración de renta para la entidad, y de liberalidad para el socio o

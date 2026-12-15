@@ -1003,3 +1003,90 @@ scope Test_Lis_Loss_Offset_Una_Sola_Base_Pendiente:
   assertion result.applied_loss_offset = $1,000.00
   assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 }]
 ```
+
+## 8. Prueba de la corrección — saldo del ejercicio por resta exacta y 70 por ciento en `decimal`
+
+Prueba separada de la corrección de ADR 040 §2. El contrato de `pending_negative_bases` es «saldo
+pendiente de compensación por ejercicio de generación»: con un elemento por ejercicio el saldo no
+lleva producto ni división y se obtiene con la resta `pendiente − compensado del ejercicio`. Donde el
+ejercicio trae varias entradas, el importe del año se reparte a prorrata y se comprueba que el total
+del ejercicio se conserva; el residuo de un céntimo por elemento que ese reparto puede dejar cuando
+hay iguales sigue declarado como límite en ADR 040 §2 y no se aserta ningún caso con él.
+
+```catala
+#[test]
+declaration scope Test_Lis_Loss_Offset_Correccion_Saldo_Por_Ejercicio_Con_Centimos:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Correccion_Saldo_Por_Ejercicio_Con_Centimos:
+  # Período de extinción: el techo es la base previa positiva. Con base de `$3.33` y un saldo de
+  # `$10.00` del ejercicio 2020 se compensan `$3.33` y el saldo es `10,00 - 3,33 = $6.67`, una resta
+  # exacta sobre `money`, sin producto ni división (ADR 040 §2).
+  definition result.prior_taxable_base equals $3.33
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals true
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $10.00 }]
+  assertion result.applied_loss_offset = $3.33
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $6.67 }]
+```
+
+```catala
+#[test]
+declaration scope Test_Lis_Loss_Offset_Correccion_Saldo_De_Un_Centimo_Por_Ejercicio:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Correccion_Saldo_De_Un_Centimo_Por_Ejercicio:
+  # Frontera de `$0`: base previa de `$0.01` en extinción con un saldo de `$0.03` compensa ese céntimo
+  # y el saldo exacto es `0,03 - 0,01 = $0.02`. El importe entregado se conserva: 0,01 + 0,02 = 0,03.
+  definition result.prior_taxable_base equals $0.01
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals true
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.03 }]
+  assertion result.applied_loss_offset = $0.01
+  assertion result.remaining_negative_bases = [Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.02 }]
+```
+
+```catala
+#[test]
+declaration scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_Conservan_El_Total:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Lis_Loss_Offset_Correccion_Dos_Entradas_Del_Mismo_Ejercicio_Conservan_El_Total:
+  # Fuera del contrato de un elemento por ejercicio, el importe del año se reparte a prorrata y el
+  # total del ejercicio se conserva al céntimo: `[$0.01; $0.02]` con `$0.01` compensado deja un saldo
+  # de `$0.02` repartido en `$0.01 + $0.01`, que suma exactamente el saldo del ejercicio (ADR 040 §2).
+  definition result.prior_taxable_base equals $0.01
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals true
+  definition result.debt_waiver_income equals $0
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.pending_negative_bases equals
+    [
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.02 }]
+  assertion result.applied_loss_offset = $0.01
+  assertion result.remaining_negative_bases = [
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }
+    ; Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.01 }]
+```

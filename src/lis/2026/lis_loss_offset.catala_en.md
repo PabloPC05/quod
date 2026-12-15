@@ -39,10 +39,13 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    supuesto de compensación incondicional, no una ampliación del techo porcentual: acumular los dos
    importes dejaría el «en todo caso» sin efecto. Los dos son importes legales ya redondeados, así que
    el máximo no añade ningún redondeo (ADR 003 §3.c.2).
-4. **El 70 por ciento se compone en una sola conversión a `money`.** La base sujeta al límite es la
-   base previa menos las rentas de quitas y esperas del párrafo tercero, acotada en `$0`, y el
-   producto por el 70 por ciento se hace en `decimal` con una única conversión al final (ADR 003
-   §3.d), sin encadenar dos operaciones sobre `money`.
+4. **El 70 por ciento se compone en `decimal` y se convierte a `money` una sola vez.** La base sujeta
+   al límite es la base previa menos las rentas de quitas y esperas del párrafo tercero, acotada en
+   `$0`, y el producto se compone como `$1.00 × (70% × decimal de la base sujeta)`: un solo producto
+   sobre `money`, que es la forma que fija la nota de redondeo congelada del ticket («no con
+   `money * decimal`», ADR 003 §3.a y §3.d.1) y la corrección del auditor. El importe coincide al
+   céntimo con `sujeta × 70%`, porque la resta previa es exacta y el producto redondea una sola vez;
+   el caso de `$1,428,571.44` de base (`70 por ciento = $1,000,000.01`) lo discrimina.
 5. **El millón se prorratea con 365 días de denominador** (ADR 011 §7): el art. 26.2 dice «la
    proporción existente entre la duración del período impositivo respecto del año» y el
    art. 29.1 de la misma Ley declara ese denominador expresamente. La proporción se acota en
@@ -72,10 +75,15 @@ Decisiones de modelado que la letra de los artículos no cierra sola y que se ap
    arbitrario y el que el contribuyente necesita para acreditar la antigüedad que el art. 26.5 le
    exige. El saldo se devuelve con una entrada por cada elemento de la lista de entrada, en el mismo
    orden, y un ejercicio totalmente consumido aparece con `$0.00` para no perder la correspondencia
-   con la entrada. El importe compensado se descuenta una sola vez por elemento: dentro de un mismo
-   ejercicio los elementos se consumen a prorrata de su importe, que es la imputación que conserva el
-   total del ejercicio sin depender de la posición del elemento en la lista, dato que el lenguaje no
-   expone (`AGENTS.md` §1.2 prohíbe inventar un orden que la entrada no lleva).
+   con la entrada. El importe compensado se descuenta una sola vez por ejercicio (ADR 025 §2.4.3), y
+   el contrato del campo `pending_negative_bases` es «saldo pendiente de compensación por ejercicio de
+   generación»: un elemento por ejercicio. Con un solo elemento por año —el caso del contrato— el saldo
+   se obtiene con una **resta exacta**, `pendiente − lo compensado del ejercicio`, sin ningún redondeo;
+   es la lectura que fija la nota de redondeo congelada («solo suma y resta: no añade redondeos»).
+   Si el llamador entrega dos o más elementos del mismo ejercicio (fuera de ese contrato), el importe
+   del año se reparte a prorrata de su importe: el total del año se conserva y cada elemento puede
+   desviarse como máximo un céntimo, que es el residuo que ningún reparto simétrico en céntimos puede
+   evitar cuando el ejercicio tiene varias entradas (ADR 040 §2, límite declarado).
 10. **Suelo de `$0` en cada sumando y en el resultado** (ADR 003 §4.1): cada base pendiente entra
    acotada en `$0` antes de sumar, la base sujeta al límite porcentual se acota en `$0`, el importe
    compensado se acota en `$0` y el saldo de cada ejercicio se acota en `$0` para que una base
@@ -234,13 +242,15 @@ scope LisLossOffset:
   # Art. 26.1, párrafo primero: «el límite del 70 por ciento de la base imponible previa a la
   # aplicación de la reserva de capitalización … y a su compensación», sin las rentas de quitas y
   # esperas del párrafo tercero (nota 2): la base sujeta es el resto que deja el tramo de quita,
-  # acotado en `$0`, y el producto se hace con una sola conversión a `money` (nota 4 y ADR 003 §3.d).
+  # acotado en `$0`. El porcentaje se compone en `decimal` y se convierte a `money` una sola vez
+  # (`$1.00 * (70% * decimal de la base)`), que es la forma de la nota de redondeo congelada —«no con
+  # `money * decimal`»— y de ADR 003 §3.a, §3.d.1 (nota 4 y ADR 040 §2).
   definition seventy_percent_limit equals
     let positive_base equals Money.max of $0, prior_taxable_base in
     let debt_waiver_tranche equals
       Money.min of (positive_base, (Money.max of $0, debt_waiver_income))
     in
-    (positive_base - debt_waiver_tranche) * 70%
+    $1.00 * (70% * (decimal of (positive_base - debt_waiver_tranche)))
 
   # Art. 26.1, párrafo segundo, y art. 26.2: «hasta el importe de 1 millón de euros», multiplicado
   # «por la proporción existente entre la duración del período impositivo respecto del año». La
@@ -302,10 +312,12 @@ scope LisLossOffset:
 
   # Art. 26.1 con el art. 26.5, el ADR 011 §5 y el ADR 025 §2.4: saldo por elemento, aplicando primero
   # las bases de generación más antigua. El importe que alcanza a un ejercicio es el que no han
-  # consumido los ejercicios anteriores, y el que alcanza a cada elemento es el del ejercicio repartido
-  # a prorrata de su importe: así el importe compensado se descuenta una sola vez por elemento y el
-  # total del ejercicio no depende de la posición en la lista (nota 9). El suelo de `$0` impide un
-  # saldo negativo (nota 10).
+  # consumido los ejercicios anteriores, y el importe compensado se descuenta una sola vez por ejercicio
+  # (ADR 025 §2.4.3). Con un solo elemento por ejercicio —el contrato del campo, «saldo pendiente de
+  # compensación por ejercicio de generación»— el saldo es una resta exacta, `pendiente − compensado del
+  # ejercicio`, sin redondeo alguno (nota 9 y ADR 040 §2). Solo si el llamador entrega varias entradas
+  # del mismo ejercicio se reparte el importe del año a prorrata, con el residuo de un céntimo por
+  # elemento que ADR 040 §2 declara como límite. El suelo de `$0` impide un saldo negativo (nota 10).
   definition remaining_negative_bases equals
     map each carryforward among pending_negative_bases to
       LisNegativeBaseCarryforward {
@@ -331,11 +343,18 @@ scope LisLossOffset:
                (Money.min of (year_total,
                  (applied_loss_offset - applied_to_older_years)))
            in
+           let entries_in_year equals
+             number of (list of sibling among pending_negative_bases such that
+               sibling.generation_tax_year = carryforward.generation_tax_year)
+           in
+           let pending_amount equals Money.max of $0, (carryforward.pending_amount) in
            if year_total > $0
            then
-             Money.max of $0,
-               ((Money.max of $0, (carryforward.pending_amount))
-                 * ((year_total - applied_to_this_year) / year_total))
+             (if entries_in_year = 1
+              then Money.max of $0, (pending_amount - applied_to_this_year)
+              else
+                Money.max of $0,
+                  (pending_amount * ((year_total - applied_to_this_year) / year_total)))
            else $0)
       }
 ```

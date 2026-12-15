@@ -14,8 +14,12 @@ letra e), párrafo tercero, se prueba con la cifra de negocios de 100.000,00 eur
 por arriba.
 
 **Clases de entrada del ticket.** `empty_and_singleton_list`: la lista de gastos y la de perceptores se
-prueban vacías y con un solo elemento. `negative_money`: se prueban un gasto negativo, una atención negativa
-y una indemnización negativa, que son importes fuera de dominio y no minoran las demás partidas.
+prueban vacías y con un solo elemento. `negative_money`: el ticket la declara como clase de entrada
+obligatoria, así que un importe negativo no es un dato fuera de dominio: se prueban un gasto negativo, una
+atención negativa, una liberalidad negativa y una indemnización negativa, y en todos los
+casos el importe llega con su signo —resta de las demás partidas en lugar de acotarse en `$0`— porque la
+parte deducible es un componente de la base del art. 10.3 y no una deducción en cuota (ADR 003 §4.1,
+ADR 023 §2.1 y ADR 028 §0.2).
 
 ## 1. `LisNonDeductibleExpenses` — lista vacía y letras no deducibles
 
@@ -399,8 +403,10 @@ declaration scope Test_W4IS03_Coder_Cifra_De_Negocios_Negativa:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_W4IS03_Coder_Cifra_De_Negocios_Negativa:
-  # Una cifra de negocios negativa (fuera de dominio) no habilita límite alguno: el 1 por 100 sería
-  # negativo y el suelo en `$0` lo lleva a cero (ADR 003 §4.1), de modo que la atención no se deduce.
+  # Una cifra de negocios negativa no habilita límite alguno: el 1 por 100 sería negativo y el suelo del
+  # techo lo lleva a cero (decisión 13), de modo que la atención no se deduce. El suelo es del límite y no
+  # del gasto: lo que se acota es el techo, que no puede ser negativo, y el importe de la atención conserva
+  # su valor. La lectura del techo queda abierta en la propuesta de ADR 039 §2.
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
       -- expense_amount: $500.00
@@ -648,7 +654,7 @@ scope Test_W4IS03_Coder_Disminucion_Con_Incremento_Parcial:
   assertion result.non_deductible_expenses = $300.00
 ```
 
-## 6. Clase `negative_money` — importes fuera de dominio
+## 6. Clase `negative_money` — importes con signo
 
 ```catala
 #[test]
@@ -656,9 +662,10 @@ declaration scope Test_W4IS03_Coder_Gasto_Negativo:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_W4IS03_Coder_Gasto_Negativo:
-  # Un gasto negativo no es una base de deducción: el suelo en `$0` de cada partida (ADR 003 §4.1) lo
-  # deja sin importe deducible y el importe negativo se conserva en la partida no deducible, de modo
-  # que las dos salidas siguen sumando el gasto del llamador.
+  # Una multa negativa —la rectificación de una sanción devengada— es de una clase que la letra c)
+  # excluye por completo: vale `$0` como importe deducible porque la letra la excluye, no porque se
+  # acote, y el importe negativo se conserva en la partida no deducible, de modo que las dos salidas
+  # siguen sumando el gasto del llamador (decisión 10 y ADR 023 §2.1).
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
       -- expense_amount: -$1,234.56
@@ -682,8 +689,10 @@ declaration scope Test_W4IS03_Coder_Atencion_Negativa:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_W4IS03_Coder_Atencion_Negativa:
-  # Una atención negativa no resta del límite del 1 por 100 ni de las demás atenciones: se acota en
-  # `$0` antes de sumarse y no habilita deducción.
+  # Una atención negativa es la devolución o la rectificación de una atención: resta de las demás en
+  # el agregado y llega con su signo al deducible, porque ninguna partida de la base se acota en `$0`
+  # (decisión 9, ADR 023 §2.1 y ADR 028 §0.2). Con el límite en 1.000,00 el agregado es -100,00 y el
+  # tope no lo alcanza, así que la atención deduce -100,00 y no deja nada no deducible.
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
       -- expense_amount: -$100.00
@@ -697,8 +706,8 @@ scope Test_W4IS03_Coder_Atencion_Negativa:
       -- is_high_management_director_remuneration: false
       -- prior_increase_in_taxable_base: $0.00 }]
   definition result.net_turnover_amount equals $100,000.00
-  assertion result.deductible_expenses = $0.00
-  assertion result.non_deductible_expenses = -$100.00
+  assertion result.deductible_expenses = -$100.00
+  assertion result.non_deductible_expenses = $0.00
 ```
 
 ```catala
@@ -760,6 +769,195 @@ scope Test_W4IS03_Coder_Mixto_Las_Dos_Salidas:
   assertion result.deductible_expenses = $1,000.00
   assertion result.non_deductible_expenses = $2,550.00
   assertion (result.deductible_expenses + result.non_deductible_expenses) = $3,550.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Coder_Atenciones_Mixtas_Bajo_El_Limite:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Coder_Atenciones_Mixtas_Bajo_El_Limite:
+  # Mezcla de signos bajo el tope: una atención de 1.200,00 y la devolución de otra de 300,00 suman un
+  # agregado de 900,00, que cabe entero en el límite de 1.000,00 (1 por 100 de 100.000,00). Deducible
+  # 900,00 y nada no deducible; las dos salidas suman las dos atenciones (decisión 8).
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: $1,200.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: true
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 };
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$300.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: true
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $900.00
+  assertion result.non_deductible_expenses = $0.00
+  assertion (result.deductible_expenses + result.non_deductible_expenses) = $900.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Coder_Atenciones_Mixtas_Sobre_El_Limite:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Coder_Atenciones_Mixtas_Sobre_El_Limite:
+  # La misma mezcla con el tope mordiendo: 1.200,00 menos 100,00 dan un agregado de 1.100,00 frente al
+  # límite de 1.000,00, así que se deducen 1.000,00 y quedan 100,00 no deducibles. El tope se aplica una
+  # sola vez al agregado y no por partida, de modo que el orden de las dos atenciones no cambia el par.
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: $1,200.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: true
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 };
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$100.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: true
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = $1,000.00
+  assertion result.non_deductible_expenses = $100.00
+  assertion (result.deductible_expenses + result.non_deductible_expenses) = $1,100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Coder_Paraiso_Fiscal_Negativo_Con_Prueba:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Coder_Paraiso_Fiscal_Negativo_Con_Prueba:
+  # Letra g): el gasto con una entidad de paraíso fiscal es deducible si el contribuyente prueba la
+  # operación. Un importe negativo probado —la rectificación de un servicio ya deducido— llega con su
+  # signo al deducible, sin suelo (decisión 9 y ADR 023 §2.1).
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$800.00
+      -- expense_class: TaxHavenServices
+      -- effective_transaction_proven: true
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = -$800.00
+  assertion result.non_deductible_expenses = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Coder_Intragrupo_Negativo_Con_Motivos:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Coder_Intragrupo_Negativo_Con_Motivos:
+  # Letra h): con motivos económicos válidos acreditados el gasto financiero intragrupo es deducible, y
+  # un importe negativo llega con su signo (decisión 9 y ADR 028 §0.2).
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$400.00
+      -- expense_class: IntragroupAcquisitionFinancingExpenses
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: true
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = -$400.00
+  assertion result.non_deductible_expenses = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Coder_Mezcla_De_Signos_Conservacion:
+  output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
+
+scope Test_W4IS03_Coder_Mezcla_De_Signos_Conservacion:
+  # Cuatro partidas con los dos signos: una atención de -100,00 (deduce -100,00), una multa de -50,00
+  # (letra c), no deducible entera), un donativo de 30,00 (letra e), no deducible) y una liberalidad de
+  # -20,00 sin ninguna excepción de la letra e). La atención deduce -100,00 y la liberalidad, la multa y el
+  # donativo no deducen nada, de modo que el deducible es -100,00 y el no deducible -40,00: las dos salidas
+  # suman las partidas entregadas (-140,00) y ninguna se acota en `$0` (decisiones 9 y 10).
+  definition result.expenses equals [
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$100.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: true
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 };
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$50.00
+      -- expense_class: FinesAndPenalties
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 };
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: $30.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 };
+    Lis_non_deductible_expenses.LisExpenseItem {
+      -- expense_amount: -$20.00
+      -- expense_class: GiftsAndLiberalities
+      -- effective_transaction_proven: false
+      -- valid_economic_reasons_proven: false
+      -- is_customer_or_supplier_entertainment: false
+      -- is_customary_personnel_expense: false
+      -- is_sales_promotion_expense: false
+      -- is_correlated_with_income: false
+      -- is_high_management_director_remuneration: false
+      -- prior_increase_in_taxable_base: $0.00 }]
+  definition result.net_turnover_amount equals $100,000.00
+  assertion result.deductible_expenses = -$100.00
+  assertion result.non_deductible_expenses = -$40.00
+  assertion (result.deductible_expenses + result.non_deductible_expenses) = -$140.00
 ```
 
 ## 7. `LisSeverancePaymentDeduction` — frontera de `$0` y del millón
@@ -895,10 +1093,31 @@ declaration scope Test_W4IS03_Coder_Indemnizacion_Negativa:
   output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
 
 scope Test_W4IS03_Coder_Indemnizacion_Negativa:
-  # Una indemnización negativa (fuera de dominio) no genera gasto deducible: la partida se acota en
-  # `$0` y el importe negativo se conserva en lo no deducible (ADR 003 §4.1).
+  # Una indemnización negativa es la devolución de una indemnización satisfecha: llega con su signo y
+  # resta de las demás, porque la indemnización es un gasto de la base y el artículo no la acota
+  # (decisión 9, ADR 023 §2.1 y ADR 028 §0.2). El umbral es el mayor de 1.000.000,00 y 0,00 y no la
+  # alcanza, así que deduce -1.234,56 y no deja nada no deducible.
   definition result.severance_payment_for_each_recipient equals [-$1,234.56]
   definition result.mandatory_employment_statute_amount equals $0.00
-  assertion result.deductible_severance_payments = $0.00
-  assertion result.non_deductible_severance_payments = -$1,234.56
+  assertion result.deductible_severance_payments = -$1,234.56
+  assertion result.non_deductible_severance_payments = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS03_Coder_Indemnizacion_Mixta_Con_Devolucion:
+  output result scope Lis_non_deductible_expenses.LisSeverancePaymentDeduction
+
+scope Test_W4IS03_Coder_Indemnizacion_Mixta_Con_Devolucion:
+  # Mezcla de signos con el umbral del millón: 2.000.000,00 dejan 1.000.000,00 deducibles y 1.000.000,00
+  # no deducibles, y la devolución de 1.234,56 resta del deducible en lugar de acotarse en `$0`, de modo
+  # que el par es 998.765,44 / 1.000.000,00 y las dos salidas suman lo satisfecho (1.998.765,44). El
+  # perceptor es cada importe de la lista: la devolución no compensa el exceso del otro perceptor
+  # (decisión 9 y decisión 10).
+  definition result.severance_payment_for_each_recipient equals [$2,000,000.00; -$1,234.56]
+  definition result.mandatory_employment_statute_amount equals $0.00
+  assertion result.deductible_severance_payments = $998,765.44
+  assertion result.non_deductible_severance_payments = $1,000,000.00
+  assertion (result.deductible_severance_payments + result.non_deductible_severance_payments)
+    = $1,998,765.44
 ```
