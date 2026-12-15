@@ -20,8 +20,10 @@ cuantificadas del Estado y de la Comunidad Autónoma, las aplica en el orden que
 la base liquidable.
 
 La `catala-metadata` es la que congeló el Planner (huella
-`440116518ce3dd42b151c099df580e8bbde3ed7c43ae3f32d41ac94e11122b34`, `docs/wave5_backlog/isd_donaciones.json`);
-no lleva sub-scopes y se reproduce completa y sin cambios.
+`0f94ab2c065df5f3809afdc33bd841ff1228e223955645ff29b3970325c262d0`, `docs/wave5_backlog/isd_donaciones.json`),
+recongelada tras el arbitraje de ADR 031 §3.1 para que el apartado 6 reciba el parentesco del donatario,
+que el texto pone en su supuesto igual que el apartado 7; no lleva sub-scopes y se reproduce completa y sin
+cambios.
 
 ## Artículo 20. Base liquidable.
 
@@ -90,8 +92,13 @@ declaration structure IsdDonationReduction:
   data replaced_state_reduction_amount content optional of money
 
 declaration scope IsdFamilyBusinessDonationReduction:
-  # Art. 20.6 ISD: «se aplicará una reducción en la base imponible para determinar la liquidable
-  # del 95 por 100 del valor de adquisición».
+  # Art. 20.6 ISD: «En los casos de transmisión de participaciones "ínter vivos", en favor del
+  # cónyuge, descendientes o adoptados, de una empresa individual, un negocio profesional o de
+  # participaciones en entidades del donante [...] se aplicará una reducción en la base imponible
+  # para determinar la liquidable del 95 por 100 del valor de adquisición». El parentesco del
+  # donatario forma parte del supuesto, igual que en el apartado 7, y se declara con la misma
+  # entrada que allí (ADR 031 §4).
+  input donee_relationship_within_allowed_degrees content boolean
   input donated_business_acquisition_value content money
   # Art. 20.6.a) ISD: «Que el donante tuviese sesenta y cinco o más años o se encontrase en
   # situación de incapacidad permanente, en grado de absoluta o gran invalidez». La edad entra
@@ -155,12 +162,17 @@ declaration scope IsdDonationTaxableBaseReductions:
 
 ```catala
 scope IsdFamilyBusinessDonationReduction:
-  # Art. 20.6 ISD: las cuatro condiciones del apartado concurren copulativamente («siempre que
-  # concurran las condiciones siguientes»). La letra a) es disyuntiva por dentro: basta la edad
-  # o la incapacidad permanente absoluta o de gran invalidez, y la edad ya llega calculada en
-  # años cumplidos, de modo que «sesenta y cinco o más años» es `>= 65` (ADR 002).
+  # Art. 20.6 ISD: el parentesco del donatario es parte del supuesto —«en favor del cónyuge,
+  # descendientes o adoptados»—, no una condición de las letras a) a c); las condiciones son esas
+  # tres letras, más la exención del apartado octavo del art. 4 de la Ley 19/1991 que el precepto
+  # exige en su oración principal. Todo concurre copulativamente («siempre que concurran las
+  # condiciones siguientes»), así que se encadena con `and` y no es una excepción de nada (ADR 031
+  # §3.2). La letra a) es disyuntiva por dentro: basta la edad o la incapacidad permanente absoluta
+  # o de gran invalidez, y la edad ya llega calculada en años cumplidos, de modo que «sesenta y
+  # cinco o más años» es `>= 65` (ADR 002).
   definition conditions_met equals
-    assets_covered_by_wealth_tax_business_exemption
+    donee_relationship_within_allowed_degrees
+    and assets_covered_by_wealth_tax_business_exemption
     and (donor_completed_age >= 65 or donor_permanent_absolute_or_greater_disability)
     and donor_ceased_director_functions_and_remuneration
     and donee_keeps_assets_and_wealth_tax_exemption
@@ -298,3 +310,10 @@ scope IsdDonationTaxableBaseReductions:
    propiedad) queda fuera, como el art. 20.5 advierte al salvarla. Las reducciones estatales de la
    disposición final primera y las que no se modelan en la oleada llegan compuestas por el llamador
    dentro de la lista `state_reductions`; ningún *scope* del fragmento publica esa lista completa.
+
+7. **El parentesco del donatario en el apartado 6 (ADR 031 §3.1 y §3.2).** El art. 20.6 concede la
+   reducción a la transmisión «en favor del cónyuge, descendientes o adoptados», de modo que el
+   parentesco es parte del supuesto y no una cuarta condición de las letras a) a c). Se declara con la
+   misma entrada que el apartado 7 —`donee_relationship_within_allowed_degrees`— y `conditions_met` lo
+   encadena con `and`, como el resto: no es una excepción ni un límite de un `Conflict`, y un donatario
+   fuera de esos grados deja la reducción en `$0`.

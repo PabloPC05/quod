@@ -12,8 +12,12 @@ ejecutar el módulo y sin haber leído el código del Coder ni sus tests (`AGENT
 2. Ley 22/2009: `sources/aux/2026/BOE-A-2009-20375.md` (BOE-A-2009-20375, commit
    `52f471acaaa29b4edb7a2f2d197186acfdeebf6e`), art. 48 en las líneas 1278-1296.
 
-La interfaz que se prueba es la `catala-metadata` congelada por el Planner, con huella
-`440116518ce3dd42b151c099df580e8bbde3ed7c43ae3f32d41ac94e11122b34`. El ticket declara tres
+La interfaz que se prueba es la `catala-metadata` recongelada por el Planner, con huella
+`0f94ab2c065df5f3809afdc33bd841ff1228e223955645ff29b3970325c262d0`. Frente a la huella anterior
+(`440116518ce3dd42b151c099df580e8bbde3ed7c43ae3f32d41ac94e11122b34`) el *scope*
+`IsdFamilyBusinessDonationReduction` gana `input donee_relationship_within_allowed_degrees content
+boolean`, que es el puerto con el que el art. 20.6 deja de conceder el 95 por 100 a cualquier
+donatario (ADR 031 §3.1 y §3.3). El ticket declara tres
 *scope* —`IsdFamilyBusinessDonationReduction`, `IsdHistoricalHeritageDonationReduction` e
 `IsdDonationTaxableBaseReductions`— más el enumerado `IsdReductionOrigin` y la estructura
 `IsdDonationReduction`. Todos los escenarios se declaran con el prefijo
@@ -47,14 +51,15 @@ reducción. Los dos casos están probados por separado en §3.
 ### 0.2 Entradas base de cada *scope*
 
 Los escenarios que no dicen otra cosa parten de la misma situación: donatario dentro de los grados
-del precepto (cónyuge, descendiente o adoptado, premisa externa a la interfaz —§1.0—), bienes
-cubiertos por la exención o la protección que exige el precepto, donante que ha dejado las funciones
-de dirección y donatario que mantiene lo adquirido con derecho a la exención del Impuesto sobre el
-Patrimonio.
+del precepto (cónyuge, descendiente o adoptado: el puerto `donee_relationship_within_allowed_degrees`
+en `true`, §1.0), bienes cubiertos por la exención o la protección que exige el precepto, donante que
+ha dejado las funciones de dirección y donatario que mantiene lo adquirido con derecho a la exención
+del Impuesto sobre el Patrimonio.
 
 | *Scope* | Entrada | Valor base | Precepto |
 | :--- | :--- | :--- | :--- |
-| `IsdFamilyBusinessDonationReduction` | `donated_business_acquisition_value` | `$200,000.00` | art. 20.6, línea 366 |
+| `IsdFamilyBusinessDonationReduction` | `donee_relationship_within_allowed_degrees` | `true` | art. 20.6, línea 366 |
+| | `donated_business_acquisition_value` | `$200,000.00` | art. 20.6, línea 366 |
 | | `donor_completed_age` | `70` | art. 20.6.a), línea 368 |
 | | `donor_permanent_absolute_or_greater_disability` | `false` | art. 20.6.a), línea 368 |
 | | `donor_ceased_director_functions_and_remuneration` | `true` | art. 20.6.b), línea 371 |
@@ -128,21 +133,26 @@ donatario mantiene lo adquirido y tiene derecho a la exención del Impuesto sobr
 durante diez años—, más el requisito del cuerpo del precepto: que sean bienes «a los que sea de
 aplicación la exención regulada en el apartado octavo del artículo 4 de la Ley 19/1991».
 
-Los escenarios de condiciones se leen en conjunción: `conditions_met` es la conjunción de las cuatro
-condiciones y `family_business_reduction_applies` la publica. Con una sola en falso, la reducción es
-`$0.00`, que es lo que el último párrafo del apartado resuelve («deberá pagarse la parte del impuesto
-que se hubiere dejado de ingresar»).
+Los escenarios de condiciones se leen en conjunción: `conditions_met` es la conjunción de las
+condiciones de las letras a) a c), más la exención del art. 4.8 de la Ley 19/1991 que el cuerpo del
+precepto exige, más el parentesco del donatario, que es el **primer elemento del supuesto** y no una
+condición de la enumeración (ADR 031 §3.1). `family_business_reduction_applies` la publica. Con una
+sola en falso, la reducción es `$0.00`, que es lo que el último párrafo del apartado resuelve
+(«deberá pagarse la parte del impuesto que se hubiere dejado de ingresar»).
 
-Los escenarios de este apartado suponen que el donatario es cónyuge, descendiente o adoptado del
-donante, porque el art. 20.6 limita la reducción a las transmisiones «en favor del cónyuge,
-descendientes o adoptados» y la interfaz congelada no tiene entrada de parentesco para este *scope*
-(el art. 20.7 sí la tiene). Es la duda abierta del cierre y no cambia ningún valor esperado de §1.
+El parentesco entra por `donee_relationship_within_allowed_degrees`, con el mismo nombre de campo que
+el art. 20.7, porque el apartado 6 limita la reducción a las transmisiones «**en favor del cónyuge,
+descendientes o adoptados**» (línea 366) y el apartado 7 repite la fórmula palabra por palabra
+(línea 382). Los dieciséis escenarios de §1.1 a §1.16 lo declaran en `true`; §1.17 lo apaga y comprueba
+que la reducción desaparece aunque concurran todas las letras. Que el falso positivo no se queda en
+el ISD lo dice el art. 33.3.c) LIRPF tal como lo encadena ADR 012 §2: este booleano es
+`assets_covered_by_article_20_6` para la ganancia del donante.
 
-### 1.1 Situación base: las cuatro condiciones en verdadero
+### 1.1 Situación base: el supuesto y las condiciones en verdadero
 
-Valor `$200,000.00`, donante de `70` años, sin incapacidad, que ha dejado las funciones de
-dirección, donatario que mantiene lo adquirido y bienes cubiertos por la exención del art. 4.8:
-`$200,000.00 × 0,95 = $190,000.00`.
+Valor `$200,000.00`, donatario cónyuge, donante de `70` años, sin incapacidad, que ha dejado las
+funciones de dirección, donatario que mantiene lo adquirido y bienes cubiertos por la exención del
+art. 4.8: `$200,000.00 × 0,95 = $190,000.00`.
 
 ```catala
 #[test]
@@ -150,6 +160,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Base_Conditions_Met
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Base_Conditions_Met:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -171,6 +182,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Age_64:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Age_64:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 64
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -192,6 +204,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Age_65:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Age_65:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 65
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -212,6 +225,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Age_66:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Age_66:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 66
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -234,6 +248,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Age_30_Absolute_Dis
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Age_30_Absolute_Disability:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 30
   definition result.donor_permanent_absolute_or_greater_disability equals true
@@ -255,6 +270,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Age_64_No_Disabilit
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Age_64_No_Disability:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 64
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -277,6 +293,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Director_Functions_
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Director_Functions_Kept:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -300,6 +317,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Donee_Fails_Mainten
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Donee_Fails_Maintenance:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -322,6 +340,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Assets_Outside_Arti
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Assets_Outside_Article_4_8:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -332,10 +351,11 @@ scope Test_Oracle_Isd_Donation_Reductions_Family_Assets_Outside_Article_4_8:
   assertion result.family_business_reduction = $0.00
 ```
 
-### 1.10 Las cuatro condiciones en falso a la vez
+### 1.10 Las condiciones de las letras a) a c) y la exención en falso a la vez
 
 Donante de `50` años sin incapacidad, que sigue dirigiendo, donatario que no mantiene y bienes fuera
-de la exención: sigue sin haber reducción. Ninguna condición se compensa con otra.
+de la exención: sigue sin haber reducción. Ninguna condición se compensa con otra. El parentesco se
+deja en `true` a propósito, para que el falso venga de las letras y del art. 4.8 y no del supuesto.
 
 ```catala
 #[test]
@@ -343,6 +363,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_All_Conditions_Fail
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_All_Conditions_Fail:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $200,000.00
   definition result.donor_completed_age equals 50
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -364,6 +385,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Value_Zero:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Value_Zero:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $0.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -385,6 +407,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Value_0_20:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Value_0_20:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $0.20
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -406,6 +429,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Value_333_40:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Value_333_40:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $333.40
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -427,6 +451,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Value_12345_60:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Value_12345_60:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $12,345.60
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -447,6 +472,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Value_1000000:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Value_1000000:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals $1,000,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -470,6 +496,7 @@ declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Value_Negative:
   output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
 
 scope Test_Oracle_Isd_Donation_Reductions_Family_Value_Negative:
+  definition result.donee_relationship_within_allowed_degrees equals true
   definition result.donated_business_acquisition_value equals -$1,000.00
   definition result.donor_completed_age equals 70
   definition result.donor_permanent_absolute_or_greater_disability equals false
@@ -477,6 +504,38 @@ scope Test_Oracle_Isd_Donation_Reductions_Family_Value_Negative:
   definition result.donee_keeps_assets_and_wealth_tax_exemption equals true
   definition result.assets_covered_by_wealth_tax_business_exemption equals true
   assertion result.family_business_reduction_applies = true
+  assertion result.family_business_reduction = $0.00
+```
+
+### 1.17 El supuesto del apartado 6: donatario fuera de los grados del precepto
+
+El art. 20.6 no concede la reducción a cualquier donatario: la concede «en los casos de transmisión
+de participaciones "ínter vivos", **en favor del cónyuge, descendientes o adoptados**» (línea 366).
+El parentesco está en la oración principal y no en la enumeración de condiciones, así que falla el
+supuesto y no una letra: con todas las condiciones de a) a c) en verdadero, con la exención del
+art. 4.8 acreditada y con `donee_relationship_within_allowed_degrees` en `false`,
+`family_business_reduction_applies` es `false` y la reducción `$0.00`.
+
+El cálculo a mano de lo que se deja de conceder: `$200,000.00 × 0,95 = $190,000.00` de reducción y
+`$10,000.00` de base que no se minoran. Es el caso que ADR 031 §3.3 pide y el que la interfaz
+anterior, sin este puerto, no podía expresar: el escenario se distingue de §1.1 únicamente en el
+parentesco, de modo que un módulo que no lo incorpore a la conjunción devuelve `true` y
+`$190,000.00`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Isd_Donation_Reductions_Family_Relationship_Outside_Degrees:
+  output result scope Isd_donation_reductions.IsdFamilyBusinessDonationReduction
+
+scope Test_Oracle_Isd_Donation_Reductions_Family_Relationship_Outside_Degrees:
+  definition result.donee_relationship_within_allowed_degrees equals false
+  definition result.donated_business_acquisition_value equals $200,000.00
+  definition result.donor_completed_age equals 70
+  definition result.donor_permanent_absolute_or_greater_disability equals false
+  definition result.donor_ceased_director_functions_and_remuneration equals true
+  definition result.donee_keeps_assets_and_wealth_tax_exemption equals true
+  definition result.assets_covered_by_wealth_tax_business_exemption equals true
+  assertion result.family_business_reduction_applies = false
   assertion result.family_business_reduction = $0.00
 ```
 
@@ -1193,7 +1252,7 @@ de aplicación que el propio texto fija.
 
 | Sección | Escenarios | Qué fija |
 | :--- | ---: | :--- |
-| §1 art. 20.6 | 16 | conjunción de las cuatro condiciones, frontera de 65 años en 64 / 65 / 66, el «o» de la incapacidad, el 95 % exacto en seis importes y el suelo `$0` |
+| §1 art. 20.6 | 17 | el supuesto (parentesco y exención del art. 4.8) y las condiciones de a) a c) en conjunción, frontera de 65 años en 64 / 65 / 66, el «o» de la incapacidad, el 95 % exacto en seis importes, el suelo `$0` y el caso con parentesco en falso (§1.17) |
 | §2 art. 20.7 | 13 | solo las letras a) y c), el parentesco y la protección, la misma frontera de 65 años y el mismo 95 % |
 | §3 arts. 20.1, 20.5 y 48.1.a) | 16 | orden Estado y después Comunidad, sustitución de la mejora, las dos hipótesis del apartado 5, listas vacías y de uno y dos elementos, suelo en los dos escalones, base y reducción negativas, frontera `$0` y `$0.01` |
-| **Total** | **45** | |
+| **Total** | **46** | |

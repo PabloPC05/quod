@@ -17,8 +17,13 @@
   "decisions": [
     {
       "article": "20.6",
-      "summary": "Las cuatro condiciones del apartado concurren copulativamente («siempre que concurran las condiciones siguientes») y la letra a) es disyuntiva por dentro: basta la edad o la incapacidad permanente absoluta o de gran invalidez. La conjunción se publica en el `internal` `conditions_met` que fija la spec congelada y `family_business_reduction_applies` lo devuelve sin recomputarlo.",
-      "adr": null
+      "summary": "El parentesco del donatario es supuesto y no condición: el precepto concede la reducción a la transmisión «en favor del cónyuge, descendientes o adoptados», así que el `scope` recibe `donee_relationship_within_allowed_degrees` —la misma entrada del apartado 7— y `conditions_met` lo encadena con `and`, sin `label` ni `exception`, porque las condiciones del apartado concurren copulativamente y el parentesco no es excepción de nada. El caso con parentesco fuera de los grados y todas las demás condiciones en verdadero prueba el resultado: no aplica y el importe es $0.00.",
+      "adr": "031"
+    },
+    {
+      "article": "20.6",
+      "summary": "El comentario de `conditions_met` ya no habla de «las cuatro condiciones del apartado»: las condiciones son las de las letras a) a c) —con la disyunción interna de la letra a)— más la exención del apartado octavo del art. 4 de la Ley 19/1991 que la oración principal del precepto exige, y el parentesco se declara aparte, como parte del supuesto.",
+      "adr": "031"
     },
     {
       "article": "20.6.a)",
@@ -31,14 +36,19 @@
       "adr": "003"
     },
     {
-      "article": "20 y 20.6 y 20.7",
-      "summary": "Suelo de `$0` en cada reducción, en cada sumando de las dos listas y en la base liquidable: un importe negativo del llamador no puede engordar la base ni producir una reducción negativa. Se prueba con un valor de adquisición de -$1,234.56, con una reducción de -$5,000.00 y con una base imponible de -$1,234.56 (clase `negative_money`).",
-      "adr": "003"
+      "article": "20, 20.6 y 20.7",
+      "summary": "Suelo de `$0` donde el ADR 031 §1 lo deja: en el importe de las dos reducciones —que son la minoración de la base liquidable, no un sumando ni una base de cálculo— y en la base liquidable misma, que el art. 20.5 y la estructura del tributo no admiten negativa. Se prueba con un valor de adquisición de -$1,234.56 y con una base imponible de -$1,234.56 (clase `negative_money`).",
+      "adr": "031"
+    },
+    {
+      "article": "20.1",
+      "summary": "`IsdDonationTaxableBaseReductions` no cambia con el ADR 031 (§3.2.5): conserva el suelo por sumando de las dos listas de reducciones —un importe de reducción negativo no puede engordar la base—, el tope de cada reducción a la parte positiva de la base que encuentra y el suelo de la base liquidable. El caso de la reducción negativa de -$5,000.00 y -$2,000.00 lo fija.",
+      "adr": "031"
     },
     {
       "article": "20.7",
-      "summary": "El apartado 7 se remite a «las condiciones señaladas en sus letras a) y c)», de modo que la letra b) —el cese en las funciones de dirección y en sus remuneraciones— no se exige al patrimonio histórico: el `scope` no la recibe siquiera. Se añaden los dos requisitos propios del apartado: el parentesco del donatario y la integración de los bienes en el Patrimonio Histórico.",
-      "adr": null
+      "summary": "El apartado 7 se remite a «las condiciones señaladas en sus letras a) y c)», de modo que la letra b) —el cese en las funciones de dirección y en sus remuneraciones— no se exige al patrimonio histórico: el `scope` no la recibe siquiera. Se añaden los dos requisitos propios del apartado: el parentesco del donatario, con su propia entrada y sin compartir `scope` con el apartado 6, y la integración de los bienes en el Patrimonio Histórico.",
+      "adr": "031"
     },
     {
       "article": "20.6.c) y 20.7",
@@ -79,44 +89,107 @@
       "article": "20",
       "summary": "El módulo no divide por ninguna magnitud: no hay base, denominador, período ni cotitulares, así que no se blindó ningún divisor y la clase `zero_divisor` no aplica a este ticket (tampoco la declara el backlog).",
       "adr": "003"
+    },
+    {
+      "article": "20.6",
+      "summary": "Cierre cruzado con la entrega del Oracle, con las dos causas reproducidas por separado en copias fuera del repo: (a) solo la rama del Coder deja 1 error, «This subscope variable is a mandatory input but no definition was provided» en src/isd/tests/test_isd_donation_reductions_oracle.catala_en.md:150, porque el fichero ciego de 45 escenarios no define la entrada nueva; (b) solo la rama del Oracle deja 17 errores, «donee_relationship_within_allowed_degrees: unknown identifier», uno por cada escenario de §1.1 a §1.17, porque el módulo de origin/main bf66ee8e todavía no tiene el puerto. Con las dos entregas cruzadas el `clerk typecheck` del proyecto entero termina en «Typechecking successful!» (EXIT=0, 0 errores) y los 86 casos pasan en interpret, ocaml, python y c. El fallo de cada rama sola queda registrado aquí y no se ha maquillado en el informe del Oracle.",
+      "adr": "031"
     }
   ],
-  "open_doubts": [],
+  "open_doubts": [
+    {
+      "article": "ISD 20.6 y la catala-metadata recongelada",
+      "summary": "El comentario del bloque congelado atribuye el puerto del parentesco a «ADR 031 §4», que es la parte de la tarifa (W5-ISD-05); la decisión está en §3.1. No lo puede corregir el Coder: el bloque se reproduce byte a byte y su huella (0f94ab2c…) es la que el ticket declara, así que la errata se cierra recongelando con el Planner o no se cierra. El cuerpo del módulo sí cita §3.1 en su nota de modelado. Queda anotado para que un auditor no lo lea como una desviación del Coder.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 20.6 y la procedencia del término en el glosario",
+      "summary": "docs/glossary_proposals/W5-ISD.md sigue atribuyendo donee_relationship_within_allowed_degrees solo al art. 20.7 y no al 20.6, que ahora comparte el puerto. El ADR 031 §Consecuencias.8 declara expresamente que ese fichero no cambia, así que no se toca aquí; la procedencia del término queda incompleta para quien lea el glosario en lugar del ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_reductions.catala_en.md' (iteración)",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'catala typecheck -I /tmp/isd04-hist -I src/core -I src/core/tests /tmp/isd04-hist/test_isd_donation_reductions_oracle.catala_en.md' sobre el módulo de origin/main bf66ee8e y el fichero de 46 escenarios del Oracle: reproducción de la causa (b), EXIT=123 y 17 errores «unknown identifier», uno por escenario de §1.1 a §1.17",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_donation_reductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'catala typecheck -I /tmp/isd04-hist2 -I src/core -I src/core/tests /tmp/isd04-hist2/test_isd_donation_reductions_oracle.catala_en.md' sobre el módulo ya cruzado y el fichero de 45 escenarios de origin/main: reproducción de la causa (a), EXIT=123 y 1 error «mandatory input but no definition» en la línea 150",
       "status": "ok",
-      "duration_seconds": 194.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_reductions.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' en el árbol cruzado (Coder + Oracle + índice de símbolos): «Typechecking successful!», EXIT=0, 0 ERROR y 805 WARNING, todos de módulos ajenos al ticket (ninguno cita isd_donation_reductions ni sus tres scopes); duración no medida porque el log se volcó a fichero",
       "status": "ok",
-      "duration_seconds": 2.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_reductions.catala_en.md' — 0 fallidos, 40 pasados de 40",
       "status": "ok",
-      "duration_seconds": 5.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_contracts.py",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_reductions_oracle.catala_en.md' — 0 fallidos, 46 pasados de 46",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "clerk test --backend ocaml de los dos ficheros del ticket: 40/40 y 46/46, 0 fallidos",
       "status": "ok",
-      "duration_seconds": 0.7
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-04 --role coder",
+      "command": "clerk test --backend python de los dos ficheros del ticket: 40/40 y 46/46, 0 fallidos",
       "status": "ok",
-      "duration_seconds": 0.3
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c de los dos ficheros del ticket: 40/40 y 46/46, 0 fallidos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret' de los dos ficheros de W5-ISD-01 (frontera donación real frente a remuneración encubierta): 20/20 y 41/41, 0 fallidos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_reductions.catala_en.md — 28 párrafos revisados, 18 idénticos byte a byte al BOE, 0 avisos",
+      "status": "ok",
+      "duration_seconds": 7.03
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check tras regenerar el índice por la entrada nueva — 350 módulos, 776 scopes, 0 diferencias",
+      "status": "ok",
+      "duration_seconds": 0.63
+    },
+    {
+      "command": "python3 scripts/check_repo.py (completo: texto legal, índice de símbolos, contratos del backlog, fronteras, cierres y collect_reports) — solo avisos de otros módulos, 0 errores",
+      "status": "ok",
+      "duration_seconds": 253.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py — contratos coherentes, 105 mismatch y 709 pending ya registrados en el backlog, que no bloquean",
+      "status": "ok",
+      "duration_seconds": 2.77
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py — 300/300 tickets con sus clases de entrada cubiertas, 237/243 con las tres fronteras, 27 sin módulo todavía",
+      "status": "ok",
+      "duration_seconds": 2.93
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict — 782 informes, 0 errores y 0 avisos con los dos informes del ticket actualizados",
+      "status": "ok",
+      "duration_seconds": 1.33
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-04 --role coder sobre la rama del Coder (diff contra su merge-base): 0 archivos fuera del contrato; en la rama de integración la puerta de un solo rol lista el fichero del Oracle, que es suyo y no del Coder",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
