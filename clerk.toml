@@ -7,7 +7,7 @@ default_targets = ["lirpf_2026", "ccaa_2026", "lis_2026", "isd_2026", "iva_2026"
 
 [[target]]
 name = "lirpf_2026"
-modules = ["Fiscal_types", "Fiscal_math", "Exemptions_and_accrual", "Employment_gross", "Employment_net", "Real_estate_income", "Movable_capital_income", "Business_direct_estimation", "Business_objective_and_reductions", "Capital_gains_rules", "Capital_gains_exemptions", "Imputed_income", "Minimo_personal", "Joint_filing", "Tax_bases_integration", "Tax_base_reductions", "State_gross_tax", "State_deductions", "Differential_deductions", "Withholdings", "Beckham_regime", "Filing_obligation_and_modelo100", "Pf_objective_estimation_installment", "Pf_urban_lease_withholding", "Pf_professional_activity_withholding", "Pf_farming_forestry_and_objective_withholding", "Pf_other_income_withholding", "Pf_payments_in_kind_on_account"]
+modules = ["Fiscal_types", "Fiscal_math", "Exemptions_and_accrual", "Deferred_price_allocation", "Employment_gross", "Employment_net", "Real_estate_income", "Movable_capital_income", "Business_direct_estimation", "Business_objective_and_reductions", "Capital_gains_rules", "Capital_gains_exemptions", "Imputed_income", "Minimo_personal", "Joint_filing", "Tax_bases_integration", "Tax_base_reductions", "State_gross_tax", "State_deductions", "Differential_deductions", "Withholdings", "Beckham_regime", "Filing_obligation_and_modelo100", "Pf_objective_estimation_installment", "Pf_urban_lease_withholding", "Pf_professional_activity_withholding", "Pf_farming_forestry_and_objective_withholding", "Pf_other_income_withholding", "Pf_payments_in_kind_on_account"]
 tests = ["src/core/tests/", "src/lirpf/tests/"]
 backends = ["ocaml", "python", "c"]
 
