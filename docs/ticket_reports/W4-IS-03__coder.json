@@ -94,7 +94,7 @@
     },
     {
       "article": "15.l), reversión de la disminución de valor",
-      "summary": "El reparto deducible/no deducible de una reversión de `FairValueDecreases` (importe negativo) no está cerrado: la fórmula implementada, `min(importe, mayor(0, incremento previo))`, da -500,00 / 0,00 con 200,00 integrados antes, y la lectura que acota la reversión por el incremento en valor absoluto daría -200,00 / -300,00. El art. 11.5 («no se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles») favorece la segunda, pero la interfaz congelada no lleva el importe deducido en el período anterior. Queda abierto en la propuesta de ADR 038 §1 y el reparto no se asevera en ningún test mientras no se arbitre: el cálculo afectado no se declara validado.",
+      "summary": "El reparto deducible/no deducible de una reversión de `FairValueDecreases` (importe negativo) no está cerrado: la fórmula implementada, `min(importe, mayor(0, incremento previo))`, da -500,00 / 0,00 con 200,00 integrados antes, y la lectura que acota la reversión por el incremento en valor absoluto daría -200,00 / -300,00. El art. 11.5 («no se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles») favorece la segunda, pero la interfaz congelada no lleva el importe deducido en el período anterior. Queda abierto en la propuesta de ADR 038 §1 y el reparto no se asevera en ningún test mientras no se arbitre: el cálculo afectado no se declara validado. Mientras no se arbitre, `collect_reports.py --strict` (y con él `check_repo.py`) queda en rojo con esta única duda.",
       "severity": "media",
       "needs_adr": true
     },
@@ -155,11 +155,6 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder --base origin/main",
       "status": "ok",
       "duration_seconds": 0.4
-    },
-    {
-      "command": "python3 scripts/collect_reports.py --strict: 1 error, la duda `needs_adr` de la reversión de 15.l) registrada en este cierre; el resto del repositorio sigue en verde",
-      "status": "fail",
-      "duration_seconds": null
     }
   ]
 }
