@@ -86,6 +86,11 @@
       "article": "13.1.a) (quinta entrega: cruce ciego y cierre de la duda)",
       "adr": "011",
       "summary": "Cruce del 2026-12-15 con la entrega del Coder tal como llegó: 115 en verde y 4 en rojo de 119 en el backend interpret, y en los backends compilados el programa se detiene en la primera aserción del día del aniversario, de modo que ejecuta 88 casos y deja 31 sin ejecutar de los 119 (el «29 de 117» de la cuarta entrega es el mismo artefacto sobre los 117 casos que había entonces). Los cuatro en rojo eran los del aniversario exacto: `Credit_Six_Months_Exact_Day`, `Credit_Leap_Day_Exact_Month`, `Credit_Month_End_Expiry_Day` y `Credit_Month_End_Clipped_Expiry_Day`. La duda se resuelve en el sentido del texto fijado y de los ADR ya vigentes, sin ADR nuevo y sin enmendar ninguno: el art. 5.1 del Código Civil computa el plazo de meses «de fecha a fecha» y lo hace vencer el día del aniversario —o el último del mes si no hay día equivalente—, que es el último día del plazo y se cuenta entero, así que «haya transcurrido» solo se cumple al día siguiente; lo fija ADR 011 §11 con el operador estricto, ADR 003 §2.1 da ese mismo operador a la fórmula análoga y el módulo ya fusionado del art. 27.2.a) LGT lo aplica citando el ADR 011 §11 (ADR 018 §9). El Coder pasa a `accrual_date > Date.add_round_down of due_date, 6 month` en b080d7a5 y ajusta sus propios casos. Este fichero no cambia: ninguna expectativa se ha tocado y los 119 casos pasan enteros en interpret, ocaml, python y c. Las dos comprobaciones en rojo de la cuarta entrega quedan como historia en este resumen y en el commit 91c1ca98, que conserva el informe anterior sin retocar. Los cuatro escenarios son los de siempre, sin cambios: vencimiento |2025-01-15| con devengo |2025-07-15|, |2025-01-31| con |2025-07-31|, |2024-02-29| con |2024-08-29| y el recorte |2025-08-31| → |2026-02-28|; en los cuatro la expectativa es 10.000,00 no deducible y 0,00 deducible, que es lo que el módulo devuelve ahora."
+    },
+    {
+      "article": "13.1, párrafo final, ordinal 2.º (pasada del fix r3)",
+      "adr": null,
+      "summary": "La matriz de las cuatro combinaciones del «salvo» del ordinal 2.º entra con dos casos nuevos en este fichero: `..._Related_Party_Insolvency_Only` (concurso sí, apertura de la fase no) y `..._Related_Party_Liquidation_Only` (concurso no, apertura sí), junto a los dos que ya estaban (`..._Related_Party_Excluded` y `..._Related_Party_Exception`). Los dos casos se calcularon a mano desde el texto fijado —«salvo que estén en situación de concurso y se haya producido la apertura de la fase de liquidación por el juez» (sources/lis_27_2014/2026/BOE-A-2014-12328.md:592)— en la pasada ciega de la PR #23 (worktree y rama disjuntos, commit 9c268348, sin abrir el módulo ni el test del Coder) y esta rama los recoge sin reescribirlos (cherry-pick 60e5cf4e). Ninguna expectativa anterior se ha tocado: el fichero pasa de 119 a 121 casos y los 121 están en verde en interpret, ocaml, python y c contra el módulo corregido. El control negativo con la condición de origin/main deja 120 de 121, con el único rojo en `..._Related_Party_Liquidation_Only`, que es la combinación que el módulo no cubría."
     }
   ],
   "open_doubts": [
@@ -93,6 +98,12 @@
       "article": "12.3.e)",
       "summary": "El prorrateo del límite de 25.000 euros usa 365 días como denominador (ADR 011 §7), pero el texto solo manda prorratear «si el período impositivo tuviera una duración inferior a un año». Con un período de 366 días (año bisiesto) el prorrateo uniforme daría 25.068,49 y la lectura literal del precepto 25.000,00. Los tests no fijan ese punto: lo resuelve el módulo al documentar el contrato y la auditoría debe comprobar que el comentario lo dice.",
       "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1.b), caso de cero años",
+      "summary": "`Test_Oracle_LIS_W4IS01_Constant_Years_0_Divisor_Safe` (este fichero, líneas 825-834) asevera 1,5 con un período de 0 años. Se conserva tal cual, sin arreglarlo y sin retirarlo, porque la instrucción de la revisión 6352541714 es no reinterpretar el 0 ni cerrar el art. 12.1.b) antes de que el Planner recongele el contrato de período, elegibilidad y dato inválido. Ese resultado NO es legalmente válido y queda excluido de uso decisional: pasa porque la implementación conserva el blindaje `Integer.max of (amortisation_years, 1)`, no porque el 1,5 sea un tipo del precepto, y no puede citarse como evidencia de que el art. 12.1.b) esté modelado. Lo tiene que rehacer un Oracle nuevo y ciego cuando el Planner decida; la propuesta está en docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md.",
+      "severity": "media",
       "needs_adr": false
     }
   ],
@@ -129,6 +140,26 @@
     },
     {
       "command": "clerk test --backend c --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (cruce con b080d7a5: 119 de 119)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (121 de 121 en la rama del fix r3)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c --color=never <los dos ficheros> (187 de 187 en cada backend: 66 del Coder y 121 del Oracle)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo: condición del ordinal 2.º revertida a la de origin/main, interpret sobre este fichero (120 de 121; único rojo ..._Related_Party_Liquidation_Only)",
       "status": "ok",
       "duration_seconds": null
     }

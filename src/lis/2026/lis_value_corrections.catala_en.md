@@ -547,26 +547,51 @@ c) Las pérdidas por deterioro de los valores representativos de deuda.
    riesgo de insolvencias. Cada «excepto» y cada «salvo» es una negación del presupuesto de la
    exclusión, y por eso las dos primeras se escriben con `and not (…)` sobre el hecho que las salva:
    no son condiciones artificiales, son el texto del ordinal (AGENTS.md §1.2).
-4. **La exclusión se encadena sobre la deducción, no se hermana con ella.** La regla general del
+4. **El «salvo» del ordinal 2.º es una conjunción de dos hechos, no uno.** El texto
+   (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:592`) exige que la entidad vinculada «esté en
+   situación de concurso **y** se haya producido la apertura de la fase de liquidación por el juez»,
+   y el contrato congelado da los dos hechos por separado:
+   `debtor_declared_in_insolvency_proceedings` (el concurso, que es además la circunstancia b) del
+   art. 13.1) y `related_party_liquidation_phase_opened` (la apertura de la fase de liquidación). La
+   exclusión cede con los dos a la vez y solo con los dos: con la apertura de la fase de liquidación
+   y sin el concurso, el «salvo» no se cumple y el crédito vinculado sigue excluido. Las cuatro
+   combinaciones de la tabla siguiente están en los tests y no hay quinta:
+
+   | Concurso (art. 13.1.b) | Apertura de la fase de liquidación | Efecto del ordinal 2.º |
+   | :---: | :---: | :--- |
+   | No | No | Excluye: la pérdida no es deducible (aunque hayan pasado los seis meses). |
+   | Sí | No | Excluye: el concurso abre la deducción por la letra b) y la exclusión la cierra. |
+   | No | Sí | Excluye: el «salvo» pide los dos hechos, y la apertura sin concurso no es un supuesto regulado. |
+   | Sí | Sí | No excluye: la pérdida es deducible por concurrir además la circunstancia b). |
+
+   La última fila es el único caso en que el ordinal 2.º deja pasar la pérdida de un crédito
+   vinculado. La fila tercera es un estado que el proceso concursal no produce —la apertura de la
+   fase de liquidación presupone el concurso— y el módulo no la rechaza con una condición artificial
+   ni la convierte en deducible: la resuelve con la conjunción del texto, que es lo que la letra
+   dice. Si el Planner quiere declarar además que
+   `related_party_liquidation_phase_opened` implica el concurso, o rechazar la pareja incoherente en
+   el contrato, es una decisión suya sobre el contrato de la entrada y no cambia esta condición; la
+   propuesta está en `docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md` (§4).
+5. **La exclusión se encadena sobre la deducción, no se hermana con ella.** La regla general del
    `scope` es el `$0` (sin circunstancia del art. 13.1 no hay pérdida deducible), la circunstancia
    concurrente abre la deducción del importe íntegro y las exclusiones del párrafo final la cierran
    con un tercer `label` que es `exception` del segundo. Es una cadena en el orden de prelación del
    texto y no dos `exception` hermanas del mismo `label`, que lanzarían `Conflict` cuando el crédito
    de una entidad pública estuviera además en litigio (CATALA_1X_SPEC §3.3 y §6).
-5. **El importe no deducible es el resto.** `non_deductible_impairment_loss` es la diferencia entre
+6. **El importe no deducible es el resto.** `non_deductible_impairment_loss` es la diferencia entre
    el importe de la pérdida y la parte deducible, con suelo `0` en los dos sumandos por separado
    (ADR 003 §4.1): un importe negativo del llamador no genera una pérdida deducible ni una no
    deducible positivas.
-6. **El art. 13.2 invierte la regla general: la pérdida es deducible salvo que el apartado la
+7. **El art. 13.2 invierte la regla general: la pérdida es deducible salvo que el apartado la
    excluya.** El apartado 2 empieza por «No serán deducibles», de modo que la regla base del `scope`
    es la deducción del importe íntegro y la exclusión es una `exception` de un solo `label` con la
    disyunción de las letras a) a c) del apartado.
-7. **Las letras a) y c) del art. 13.2 son exclusiones de clase y la letra b) lo es por requisitos.**
+8. **Las letras a) y c) del art. 13.2 son exclusiones de clase y la letra b) lo es por requisitos.**
    La letra a) excluye las pérdidas del inmovilizado material, las inversiones inmobiliarias y el
    inmovilizado intangible, «incluido el fondo de comercio»; la letra c) las de los valores
    representativos de deuda. Las tres entran como hechos del llamador y la disyunción es la de la
    exclusión.
-8. **La letra b) se lee literalmente: el requisito del art. 21.1.b) tiene que **cumplirse**.** La
+9. **La letra b) se lee literalmente: el requisito del art. 21.1.b) tiene que **cumplirse**.** La
    1.ª exige que en el período en que se registra el deterioro «no se cumpla el requisito establecido
    en la letra a) del apartado 1 del artículo 21» (participación de al menos el 5 por ciento poseída
    el año anterior), y la 2.ª que «en caso de participación en el capital o en los fondos propios de
@@ -576,7 +601,7 @@ c) Las pérdidas por deterioro de los valores representativos de deuda.
    exclusión de la letra b) pide el incumplimiento de la letra a) del art. 21.1 y, solo cuando la
    participación es en una entidad no residente, el cumplimiento de su letra b). Las dos letras del
    art. 21.1 se copian al final de este módulo como texto de apoyo.
-9. **El importe no deducible del art. 13.2 es el resto, con suelo `0` en cada sumando.** Igual que en
+10. **El importe no deducible del art. 13.2 es el resto, con suelo `0` en cada sumando.** Igual que en
    el apartado 1, `non_deductible_asset_impairment_loss` es la diferencia entre el importe de la
    pérdida y la parte deducible (ADR 003 §4.1). El apartado 2 in fine, que remite al art. 20 de la
    Ley para la deducibilidad posterior, es materia de otro ticket.
@@ -600,12 +625,12 @@ scope LisCreditImpairmentDeduction:
     or obligations_claimed_judicially_or_in_litigation
 
   # Regla general del art. 13.1: sin ninguna de las circunstancias de las letras a) a d) la pérdida
-  # no es deducible (nota 4).
+  # no es deducible (nota 5).
   label no_deductible_impairment_loss_art_13_1
   definition deductible_impairment_loss equals $0
 
   # Art. 13.1: con una circunstancia concurrente la pérdida por deterioro del crédito es deducible,
-  # con suelo 0 para un importe fuera de dominio (notas 4 y 5 y ADR 003 §4.1).
+  # con suelo 0 para un importe fuera de dominio (notas 5 y 6 y ADR 003 §4.1).
   label deductible_impairment_loss_art_13_1
   exception no_deductible_impairment_loss_art_13_1
   definition deductible_impairment_loss
@@ -614,21 +639,24 @@ scope LisCreditImpairmentDeduction:
 
   # Art. 13.1, párrafo final, ordinales 1.º a 3.º: los créditos de entidades de derecho público
   # —salvo que sean objeto de un procedimiento arbitral o judicial sobre su existencia o cuantía—,
-  # los de personas o entidades vinculadas —salvo concurso con apertura de la fase de liquidación—
-  # y las estimaciones globales del riesgo de insolvencias no son deducibles. La exclusión se
-  # encadena sobre la deducción en el orden de prelación del texto (notas 3 y 4).
+  # los de personas o entidades vinculadas —«salvo que estén en situación de concurso y se haya
+  # producido la apertura de la fase de liquidación por el juez»: DOS hechos, no uno (nota 4)— y las
+  # estimaciones globales del riesgo de insolvencias no son deducibles. La exclusión se encadena
+  # sobre la deducción en el orden de prelación del texto (notas 3 y 5).
   label excluded_impairment_loss_art_13_1
   exception deductible_impairment_loss_art_13_1
   definition deductible_impairment_loss
   under condition
     (credit_owed_by_public_law_entity
      and not (credit_subject_to_arbitral_or_judicial_proceedings))
-    or (credit_owed_by_related_party and not (related_party_liquidation_phase_opened))
+    or (credit_owed_by_related_party
+        and not (debtor_declared_in_insolvency_proceedings
+                 and related_party_liquidation_phase_opened))
     or global_estimate_of_insolvency_risk
   consequence equals $0
 
   # Art. 13.1: el resto del importe es la pérdida no deducible, con suelo 0 en cada sumando
-  # (nota 5 y ADR 003 §4.1).
+  # (nota 6 y ADR 003 §4.1).
   definition non_deductible_impairment_loss equals
     Money.max of $0, (impairment_loss_amount - deductible_impairment_loss)
 ```
@@ -636,7 +664,7 @@ scope LisCreditImpairmentDeduction:
 ```catala
 scope LisAssetImpairmentDeduction:
   # Art. 13.2: el apartado invierte la regla del art. 13.1 y parte de que la pérdida es deducible,
-  # con suelo 0 para un importe fuera de dominio (notas 6 y 9 y ADR 003 §4.1).
+  # con suelo 0 para un importe fuera de dominio (notas 7 y 10 y ADR 003 §4.1).
   label deductible_asset_impairment_loss_art_13_2
   definition deductible_asset_impairment_loss equals
     Money.max of $0, asset_impairment_loss_amount
@@ -646,7 +674,7 @@ scope LisAssetImpairmentDeduction:
   # las de los valores representativos de la participación en el capital o en los fondos propios en
   # los supuestos de la letra b) —incumplimiento del art. 21.1.a) y, en entidades no residentes,
   # cumplimiento del art. 21.1.b)— y las de los valores representativos de deuda (letra c)
-  # (notas 7 y 8).
+  # (notas 8 y 9).
   label non_deductible_asset_impairment_loss_art_13_2
   exception deductible_asset_impairment_loss_art_13_2
   definition deductible_asset_impairment_loss
@@ -662,7 +690,7 @@ scope LisAssetImpairmentDeduction:
   consequence equals $0
 
   # Art. 13.2: el resto del importe es la pérdida no deducible, con suelo 0 en cada sumando
-  # (nota 9 y ADR 003 §4.1).
+  # (nota 10 y ADR 003 §4.1).
   definition non_deductible_asset_impairment_loss equals
     Money.max of $0, (asset_impairment_loss_amount - deductible_asset_impairment_loss)
 ```

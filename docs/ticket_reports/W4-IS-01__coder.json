@@ -29,7 +29,7 @@
     },
     {
       "article": "12.1.b)",
-      "summary": "El coeficiente lineal de la ponderación se obtiene del período recibido como `1 / período` («coeficiente de amortización lineal obtenido a partir del período de amortización»), con el divisor blindado con `Integer.max of (amortisation_years, 1)` porque un período de cero años no es un supuesto regulado.",
+      "summary": "El coeficiente lineal de la ponderación se obtiene del período recibido como `1 / período` («coeficiente de amortización lineal obtenido a partir del período de amortización»). El módulo fusionado blinda el divisor con `Integer.max of (amortisation_years, 1)`, de modo que un período de cero y uno de un año publican el mismo 1,5. **Ese blindaje no es una decisión de modelo cerrada**: la revisión personal de la PR #23 (6352541714) lo declara un dato fuera de dominio enmascarado con una cifra inventada (ADR 003 §4.4) y fuera de la convención «un tipo es una fracción en `[0, 1]`» (ADR 003 §3.e.2). En la rama del ordinal 2.º (r3) la implementación del art. 12.1.b) **no se toca**: el dominio del período, la elegibilidad por clase de activo y la forma de declarar un dato inválido quedan propuestos al Planner en `docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md`, sin aprobar y sin aplicar, y el cálculo queda bloqueado y excluido de uso decisional.",
       "adr": "003"
     },
     {
@@ -96,6 +96,11 @@
       "article": "13.1.a)",
       "summary": "Corrección del 2026-12-15 en la recuperación del ticket (b080d7a5): la primera entrega contaba como transcurrido el propio día del aniversario (`accrual_date >= vencimiento + 6 meses`) y el cruce ciego con el Oracle lo desmintió con cuatro casos en ese día. El módulo pasa al operador estricto y el test propio se ajusta en seis puntos sin cambiar ninguna expectativa del Oracle: `SixMonthsExact` y `MonthEndClamp` esperan no deducible el día del vencimiento del plazo (aniversario y recorte al último día de febrero) y `PublicLawEntity`, `PublicLawEntityInProceedings`, `GlobalEstimate` y `OneCentLoss` se devengan el día siguiente (`|2026-08-01|`) para seguir probando la exclusión del ordinal 1.º, la del ordinal 3.º y el céntimo con el plazo ya cumplido. Tras la corrección el fichero pasa 64 de 64.",
       "adr": "011"
+    },
+    {
+      "article": "13.1, ordinal 2.º",
+      "summary": "El «salvo» del ordinal 2.º del párrafo final exige DOS hechos —«estén en situación de concurso y se haya producido la apertura de la fase de liquidación por el juez» (sources/lis_27_2014/2026/BOE-A-2014-12328.md:592)— y el módulo fusionado modelaba solo el segundo: con la apertura de la fase de liquidación y el deudor no declarado en concurso, el crédito vinculado se deducía. La exclusión pasa a la conjunción de los dos hechos que el contrato congelado ya declaraba (`debtor_declared_in_insolvency_proceedings` and `related_party_liquidation_phase_opened`), con las cuatro combinaciones en los tests (0,00 deducible en las tres primeras y 1.000,00 en la cuarta). El control negativo —condición anterior contra el fichero ciego del Oracle— deja 120 de 121 con un solo rojo, `..._Related_Party_Liquidation_Only`, que es la combinación que el módulo no cubría. No cambia la `catala-metadata` congelada ni ninguna expectativa ajena.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -122,46 +127,67 @@
       "summary": "El contrato congelado declara `internal maximum_amortisation_years` (la columna «Periodo de años máximo» de la tabla) pero ningún `output` de `LisStraightLineDepreciation` lo consume: la amortización lineal máxima solo aplica el coeficiente al valor del elemento, y el período llega por `input` a los scopes de porcentaje constante y números dígitos. `clerk typecheck` avisa de la variable sin uso, y el aviso es del contrato y no del código: la columna se transcribe fila por fila para que la tabla quede completa, pero queda inerte. Si la oleada quiere que el período de la tabla llegue al llamador, el cambio es de contrato y lo decide el Planner.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "12.1.b)",
+      "summary": "Con un período de cero o de un año el módulo publica 1,5 por el blindaje `Integer.max of (amortisation_years, 1)`: un dato fuera de dominio con una cifra inventada, fuera del rango de un tipo. La revisión personal de la PR #23 (6352541714) pide no reinterpretar el 0 como tipo y recongelar el contrato de período (tabla o elección), elegibilidad y dato inválido antes de tocar el cálculo. En la rama del ordinal 2.º no se ha modificado la implementación: el caso histórico del Oracle de cero años se conserva sin arreglar, no se marca como legalmente válido y el cálculo del art. 12.1.b) queda bloqueado y excluido de uso decisional. La propuesta, con las opciones y la fuente reglamentaria pendiente de fijar, está en docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_value_corrections.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 230
-    },
-    {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md",
-      "status": "ok",
-      "duration_seconds": 4.63
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 5.82
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 1.48
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 1.28
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-01 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.4
-    },
-    {
-      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md (tras la corrección de b080d7a5)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend ocaml|python|c --color=never src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (183 de 183 en cada backend)",
+      "command": "clerk test --backend interpret --color=never src/lis/tests/test_lis_value_corrections.catala_en.md src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (187 de 187: 66 del Coder y 121 del Oracle)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never <los dos ficheros> (187 de 187)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --color=never <los dos ficheros> (187 de 187)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never <los dos ficheros> (187 de 187)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo: condición del ordinal 2.º revertida a la de origin/main, clerk test --backend interpret sobre el fichero del Oracle (120 de 121; único rojo ..._Related_Party_Liquidation_Only)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md (96 párrafos, 83 idénticos, 2 avisos)",
+      "status": "ok",
+      "duration_seconds": 1.52
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (105 mismatch, 709 pending, 28 avisos registrados)",
+      "status": "ok",
+      "duration_seconds": 0.61
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (238/244 con las tres fronteras, 301/301 con sus clases)",
+      "status": "ok",
+      "duration_seconds": 0.57
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (789 informes, 0 dudas altas, 0 que exijan ADR)",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
       "status": "ok",
       "duration_seconds": null
     }
