@@ -422,7 +422,7 @@ euros. **Ninguno es `validado_aeat`.**
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-LSC-01 | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | `auditado` |
-| W4-LSC-02 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | `auditado` |
+| W4-LSC-02 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | `pendiente` |
 | W4-LSC-03 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | `auditado` |
 | W4-LSC-04 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | `auditado` |
 | W4-LSC-05 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | `pendiente` |
