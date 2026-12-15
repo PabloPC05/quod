@@ -1170,3 +1170,110 @@ scope Test_W4IS04_Coder_Art18_11_Porcentaje_Negativo:
   assertion result.partner_profit_distribution_amount = $0.00
   assertion result.partner_income_amount = $20,000.00
 ```
+
+## 13. Prueba de la corrección — el reparto del art. 18.11 suma la diferencia en las dos letras
+
+Prueba separada de la corrección que aplica la nota de redondeo congelada del ticket: la parte que
+corresponde al porcentaje es un solo producto sobre `money` y el resto es una resta exacta. Los seis
+casos usan diferencias de uno, tres y cinco céntimos, que es donde los dos productos independientes
+dejaban de sumar la diferencia, y cubren las dos letras del apartado (a favor del socio y a favor de
+la entidad). El redondeo de `money` es mitad hacia arriba en valor absoluto (`src/core/fiscal_types.catala_en.md`
+§4), y cada caso deja escrito el producto del tramo para que la resta se pueda leer a mano.
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Socio_Un_Centimo_Al_Cincuenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Socio_Un_Centimo_Al_Cincuenta:
+  # Letra a), un céntimo al 50 por ciento: `$0.01 × 50% = $0.005` se redondea alejándose de cero a
+  # `$0.01` de participación en beneficios y el resto es `0,01 − 0,01 = $0.00` de utilidad percibida.
+  # Los dos tramos suman el céntimo de la diferencia.
+  definition result.agreed_value equals $100.01
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 50%
+  assertion result.own_funds_remuneration_amount = $0.01
+  assertion result.partner_profit_distribution_amount = $0.01
+  assertion result.partner_income_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Socio_Tres_Centimos_Al_Cincuenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Socio_Tres_Centimos_Al_Cincuenta:
+  # Letra a), tres céntimos al 50 por ciento: `$0.03 × 50% = $0.015` se redondea a `$0.02` de
+  # participación en beneficios y el resto es `0,03 − 0,02 = $0.01`. Con dos productos independientes
+  # los tramos sumaban `$0.02 + $0.02 = $0.04`.
+  definition result.agreed_value equals $100.03
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 50%
+  assertion result.partner_profit_distribution_amount = $0.02
+  assertion result.partner_income_amount = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Socio_Cinco_Centimos_Al_Cincuenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Socio_Cinco_Centimos_Al_Cincuenta:
+  # Letra a), cinco céntimos al 50 por ciento: `$0.05 × 50% = $0.025` se redondea a `$0.03` de
+  # participación en beneficios y el resto es `0,05 − 0,03 = $0.02`. Es el caso en que el tramo del
+  # porcentaje gana el céntimo: la resta lo devuelve al tramo complementario en vez de duplicarlo.
+  definition result.agreed_value equals $100.05
+  definition result.market_value equals $100.00
+  definition result.participation_percentage equals 50%
+  assertion result.partner_profit_distribution_amount = $0.03
+  assertion result.partner_income_amount = $0.02
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Entidad_Un_Centimo_Al_Cincuenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Entidad_Un_Centimo_Al_Cincuenta:
+  # Letra b), un céntimo a favor de la entidad al 50 por ciento: la aportación a fondos propios
+  # (sin salida) es `$0.01 × 50% = $0.005` redondeada a `$0.01` y la liberalidad es
+  # `0,01 − 0,01 = $0.00`. Con el segundo producto independiente la liberalidad habría sido
+  # `$0.01 × 50% = $0.01` y el céntimo se habría contado dos veces.
+  definition result.agreed_value equals $100.00
+  definition result.market_value equals $100.01
+  definition result.participation_percentage equals 50%
+  assertion result.own_funds_remuneration_amount = $0.00
+  assertion result.partner_profit_distribution_amount = $0.00
+  assertion result.partner_income_amount = $0.00
+  assertion result.partner_liberality_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Entidad_Tres_Centimos_Al_Cincuenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Entidad_Tres_Centimos_Al_Cincuenta:
+  # Letra b), tres céntimos al 50 por ciento: aportación `$0.03 × 50% = $0.015` redondeada a `$0.02`
+  # y liberalidad `0,03 − 0,02 = $0.01`. El segundo producto independiente daba `$0.02` de
+  # liberalidad y los dos tramos sumaban `$0.04`.
+  definition result.agreed_value equals $100.00
+  definition result.market_value equals $100.03
+  definition result.participation_percentage equals 50%
+  assertion result.partner_liberality_amount = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Correccion_Art18_11_Entidad_Cinco_Centimos_Al_Cincuenta:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Correccion_Art18_11_Entidad_Cinco_Centimos_Al_Cincuenta:
+  # Letra b), cinco céntimos al 50 por ciento: aportación `$0.05 × 50% = $0.025` redondeada a
+  # `$0.03` y liberalidad `0,05 − 0,03 = $0.02`. El segundo producto independiente daba `$0.03` de
+  # liberalidad.
+  definition result.agreed_value equals $100.00
+  definition result.market_value equals $100.05
+  definition result.participation_percentage equals 50%
+  assertion result.partner_liberality_amount = $0.02
+```

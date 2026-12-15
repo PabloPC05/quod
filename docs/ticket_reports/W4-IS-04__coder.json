@@ -101,6 +101,11 @@
       "article": "18.1, 18.2, 18.4, 18.5, 18.7, 18.8, 18.9, 18.12, 18.13 y 18.14",
       "summary": "Quedan fuera del módulo: la definición de vinculación y de grupo entra como hecho del llamador, los métodos de valoración no se recalculan (el valor de mercado llega ya determinado), y los acuerdos de reparto de costes, los establecimientos permanentes, los acuerdos previos, la comprobación, las infracciones y los efectos en otros impuestos no tienen superficie en la spec congelada.",
       "adr": "011"
+    },
+    {
+      "article": "18.11",
+      "summary": "El reparto de la diferencia es aditivo en las dos letras: la parte proporcional al porcentaje es un solo producto sobre `money` (`diferencia × porcentaje`, con el porcentaje acotado en `[0, 1]`) y el tramo complementario es una resta exacta de ese producto. En la letra a) la participación en beneficios más la utilidad percibida, y en la letra b) la aportación a fondos propios más la liberalidad, suman la diferencia sin redondeo adicional, como exige la nota de redondeo congelada del ticket. Con `$0.03` al 50 por ciento los tramos suman `$0.03` (`$0.02 + $0.01`) y no `$0.04` (`$0.02 + $0.02`).",
+      "adr": "025"
     }
   ],
   "open_doubts": [
@@ -125,34 +130,34 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_related_party_transactions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml lis_2026'",
       "status": "ok",
-      "duration_seconds": 186
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_related_party_transactions.catala_en.md",
+      "command": "python3 scripts/check_repo.py",
       "status": "ok",
-      "duration_seconds": 4.8
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 11.2
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 2.1
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.6
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_related_party_transactions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role coder",
       "status": "ok",
-      "duration_seconds": 0.5
+      "duration_seconds": null
     }
   ]
 }
