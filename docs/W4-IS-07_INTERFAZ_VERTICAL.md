@@ -94,18 +94,25 @@ Cómo se consume:
 Entradas: `item_is_expense`, `item_amount`, `accounting_record` (`ProfitAndLossAccount` |
 `ReserveAccount` | `NotRecordedInAccounts`),
 `reserve_account_backed_by_legal_or_regulatory_norm`,
-`freely_or_accelerated_depreciable_asset`, `accrual_date`, `accounting_record_date`,
-`period_end_date`, `previous_period_end_date`, `affected_period_ends` (`list of date`) y
-`no_lower_taxation_evidence` (`list of LisLowerTaxationComparison` con `evidence_period_end`,
-`quota_under_preceding_apartados` y `quota_under_accounting_record`).
+`freely_or_accelerated_depreciable_asset`, `accrual_date`, `accrual_period_end_date`,
+`accounting_record_date`, `accounting_record_period_end_date`, `period_end_date`,
+`previous_period_end_date` y `no_lower_taxation_evidence` (`list of LisLowerTaxationComparison` con
+`evidence_period_end`, `quota_under_preceding_apartados` y `quota_under_accounting_record`).
+
+Los dos `…_period_end_date` son el cierre del período impositivo al que pertenece cada fecha,
+**acreditado por el llamador**: el contrato comprueba que la fecha cae de verdad en él (cierre igual
+a `period_end_date` si y solo si la fecha está en el período que se calcula; cierre posterior a
+`period_end_date` si y solo si la fecha es posterior; en el resto, cierre no posterior a
+`previous_period_end_date` ni anterior a la fecha) y no presupone que el período sea el año natural.
+El conjunto afectado **no se declara**: se deriva de los dos cierres (uno si son iguales, dos si no).
 
 Salida `LisAccountingImputationOutcome`:
 
 | `outcome_status` | `determination` | Qué puede hacer el consumidor |
 | :--- | :--- | :--- |
 | `ImputationDetermined` | `Present { deductible_expense, integrable_income, imputation_outcome, exception_status }` | Única rama con cifra y calificación |
-| `ImputationDatesIncoherent` | `Absent` | El cierre anterior no es anterior al del período. No hay período que calificar |
-| `ImputationEvidenceIncomplete` | `Absent` | La excepción del ¶2 es material y la prueba de no tributación inferior no cubre todos los períodos afectados (§17.9) |
+| `ImputationDatesIncoherent` | `Absent` | El cierre anterior no es anterior al del período, o una fecha no pertenece al período que declara. No hay período que calificar |
+| `ImputationEvidenceIncomplete` | `Absent` | La excepción del ¶2 es material y la evidencia de cuotas no es exactamente el conjunto afectado: falta un período, sobra uno o viene repetido (§17.9 y §18.2) |
 
 `lower_taxation_proof` se publica siempre y distingue tres cosas que no son lo mismo:
 `ProvenNoLowerTaxation` (la excepción opera), `ProvenLowerTaxation` (prueba negativa: seguir el
@@ -114,11 +121,21 @@ acredita nada y no se confunde con la negativa).
 
 Cómo se consume:
 
-- **`affected_period_ends` es la lista de períodos que la excepción alcanza**, sin repetir y con una
-  comparación por período. Si el devengo y el registro contable caen en el **mismo** período, la
-  excepción del ¶2 no aplica, la lista trae un solo período y la evidencia puede ir vacía: la
-  calificación será `ImputedInPeriodByAccrual` con
-  `AccountingRecordExceptionNotApplicable`.
+- **La evidencia es exactamente el conjunto afectado.** Una comparación por período afectado, sin
+  duplicados, sin ausencias y **sin ningún período que no sea de los dos**: la cuota de un ejercicio
+  ajeno a las dos fechas no puede mover la deducción de período (A-3 de la revisión #66). Con la
+  lista incompleta, repetida o con una fila de más, el estado es `ImputationEvidenceIncomplete` y no
+  hay cifra.
+- **Si el devengo y el registro contable caen en el mismo período impositivo**, la excepción del ¶2
+  no aplica y no hay prueba que aportar: la evidencia puede ir vacía, la calificación es la de la
+  regla general del apartado 1 y el motivo, `AccountingRecordExceptionNotApplicable`. Es el caso
+  ordinario de un gasto devengado y contabilizado en el mismo ejercicio y el que la r6 arregló (A-1 y
+  A-2 de la revisión #66): con las dos fechas fuera del período calculado el consumidor ya no recibe
+  `Absent`, sino `ImputedInAnotherPeriod` con `$0.00`.
+- **Un gasto devengado en un período antiguo y registrado en el período que se calcula** se deduce en
+  este último, con `ImputedInPeriodByAccountingRecord`, y exige la prueba de los dos períodos. En el
+  período del devengo el mismo ítem publica `$0.00` con `ImputedInAnotherPeriod`: la serie suma el
+  importe una sola vez.
 - **La deducibilidad del gasto y la integración del ingreso son excluyentes.** Exactamente uno de
   `deductible_expense` e `integrable_income` es distinto de `$0.00`, salvo que el ítem se impute en
   otro período, en cuyo caso los dos son `$0.00` y lo dice `imputation_outcome`.

@@ -408,6 +408,21 @@ materialidad cuando las dos fechas caen fuera del período calculado necesita un
 que es decisión del Planner. Evidencia en `docs/reports/W4-IS-07_cruce_ciego_20261215.md` e interfaz de
 consumo en `docs/W4-IS-07_INTERFAZ_VERTICAL.md`.
 
+El 2026-12-15, tras la revisión `6358194205` del PR #66 —auditoría independiente de la r5 con 49 casos
+propios en verde y una sonda que falló como debía—, `W4-IS-07` queda **recongelado en su revisión r6
+(con la corrección de redacción r7)** por `docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` §18
+(huella `e3b42581398017f758ad01835602996486555a508c17f701a1ac22211a0d25d4`). Cambia solo el contrato
+de la materialidad del ordinal 2.º del art. 11.3.1.º, no la letra de los arts. 10, 11.3.1.º y 11.4 ni
+el contrato de cuotas: cada fecha entra con el cierre del período impositivo al que pertenece, el
+conjunto afectado se deriva de los dos cierres, la evidencia tiene que ser exactamente ese conjunto
+—sin duplicados, sin ausencias y sin períodos ajenos— y con los dos cierres iguales no hay prueba que
+aportar. Cierra los hallazgos A-1 (los dos hechos en el mismo período, fuera del período calculado, ya
+no devuelven `Absent`), A-2 y A-3 (la cuota de un ejercicio no afectado ya no puede mover la deducción
+de período) sin tocar `W4-IS-10` ni `W4-IS-11`, que siguen bloqueados. La fila de `W4-IS-07` **sigue en
+`pendiente`**: implementar, cruzar y revisar no es auditar, no hay golden AEAT ni fuzzing y el
+lanzamiento sigue pendiente de la revisión personal del diff. Evidencia en
+`docs/reports/W4-IS-07_materialidad_ordinal2_20261215.md`.
+
 El adaptador `Lis_gross_tax` cierra el hueco de la cuota **íntegra** del art. 30.1 componiendo `LisTaxableBase`
 (W4-IS-07) y `LisTaxRate` (W4-IS-06) con `Fiscal_math.ProgressiveScale`: no crea preceptos, no reimplementa
 ningún tipo y no publica cuota líquida. Su fila de la tabla es de adaptador y queda `pendiente`: implementado y
@@ -451,8 +466,8 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
 Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
-`catala-metadata` `46615805a2c091e495c550d80fc0f0f375262e706d1021a0c4236b3e1482545e`, recongelada el
-2026-12-13 por el ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
+`catala-metadata` `c3d15015e0187d1126390b43d39f13afc1d5ec145f73192b13f1bd2c42d9e3fb`, recongelada el
+2026-12-15 por los ADR 048 y 049 sobre la del ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
 con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos
 calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
 `src/` y están registrados en el target `lsc_2026` de `clerk.toml`.
@@ -475,6 +490,25 @@ euros. **Ninguno es `validado_aeat`.**
 | W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
 | W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
+
+- **W4-LSC-05 no pasa a `auditado`** en la segunda pasada
+  (`docs/ADR/049-remuneracion-lsc-05-por-conceptos-y-estado-de-validez.md`). El art. 249.4 se modela por
+  conceptos y **sin acotar los datos inválidos**: un devengo negativo, unos conceptos no previstos mayores que
+  lo devengado o una cuantía contractual negativa ya no se convierten en `$0,00`; se publican como
+  `InputOutOfDomain` y las dos cuantías del art. 249.4 (`payable_executive_remuneration` y
+  `non_contractual_remuneration`) quedan `Absent`, con una salida nueva `remuneration_status`. Los esperados de
+  los casos válidos conservan su importe y los cuatro de magnitud inválida pasan a esperar `Absent`. **Falta la
+  auditoría independiente del contrato recongelado.** El art. 218.3 de `W4-LSC-06` se corrige en su propia rama
+  (`ADR 048`), no aquí. **Ninguno es `validado_aeat`.**
+- **W4-LSC-06 no pasa a `auditado`** en la segunda pasada
+  (`docs/ADR/048-base-del-art-218-3-beneficios-liquidos-del-ejercicio.md`). El art. 218.3 pasa a detraerse
+  de los beneficios líquidos del ejercicio (`profit_for_the_year`) y no del máximo distribuible del art.
+  273.2, que incluye reservas de libre disposición: con beneficio cero y reservas positivas la
+  participación es `$0,00`. Ningún esperado anterior cambia de valor; los casos nuevos son el de beneficio
+  cero con reservas de libre disposición y su gemelo del Oracle. `W4-LSC-05` se corrige en su propia rama
+  y con su propio ADR. **Falta la auditoría independiente del contrato recongelado** y, en el art. 218.2,
+  la decisión del Planner sobre si «beneficios repartibles» incluye también las reservas de libre
+  disposición en la limitada. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 
@@ -594,7 +628,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 
 ## Oleada 4A — Cotizaciones a la Seguridad Social
 
-Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `5d37151139aeb5ad174d121ca5f29b493f68fe930459799e310de380bb5ceb23`) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `3fab14cf435053b04d3f662c6036fb249c00ac0f12937508f502c1df663a80ac`, recongelada el 2026-12-15 por el ADR 052) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -625,6 +659,16 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
   anterior y los esperados ciegos de las entradas válidas se conservan como evidencia. La fila espera la
   auditoría independiente del contrato nuevo y el cruce de sus expectativas ciegas; **no es**
   `validado_aeat`.
+- **W4-SS-07 publica los datos fuera de dominio en lugar de acotarlos**
+  (`docs/ADR/052-datos-fuera-de-dominio-w4-ss-07.md`, sucesor del ADR 046 y de la PR #60, que se conserva
+  aprobada y separada). `SsDefinitiveBaseStatus` distingue ya cada caso: `BaseDeterminedWithGroup7Minimum`,
+  `Group7MinimumNotApplicableInsufficientDays` (0 a 89 días: no hay cota que publicar), `ChosenBaseOutOfDomain`,
+  `DaysOutOfDomain` y `Group7MinimumOutOfDomain`. `minimum_contribution_base` pasa a `optional of money` y deja
+  de valer `$0,00` cuando no hay cota; con cualquiera de los tres datos inválidos las dos cuantías quedan
+  `Absent`. El módulo **no** certifica que la base elegida pertenezca al tramo de cotización: el contrato no
+  recibe el máximo del tramo ni un hecho de pertenencia, así que la acreditación es del llamador y el
+  consumidor (`W4-SS-04`, todavía sin código) tiene que desenvolver el `optional`, rechazar los estados de
+  invalidez y exigir esa acreditación. **No es `auditado` ni `validado_aeat`.**
 
 ## Oleada 5B — ISD donaciones, capa de Madrid (spec congelada, sin módulo)
 
