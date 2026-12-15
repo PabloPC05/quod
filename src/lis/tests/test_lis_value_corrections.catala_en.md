@@ -31,7 +31,9 @@ la representación del `decimal`.
 Clases de entrada obligatorias: importes negativos en los tres `scope` de dinero con suelo `0`, el
 divisor `amortisation_years` a `0` en el porcentaje constante y en los números dígitos, y fechas de
 fin de mes en el cómputo de los seis meses del art. 13.1.a), con el recorte al último día del mes
-cuando el día equivalente no existe.
+cuando el día equivalente no existe. El cero del divisor ya no se enmascara: el porcentaje constante
+no fabrica una cifra con un período fuera de su dominio (nota 4 del módulo y ADR 003 §4.4) y los
+casos de frontera del método son `0`, `1` y `2` años, con `2` como primer período de dominio.
 
 Las cuatro combinaciones del «salvo» del art. 13.1, ordinal 2.º —concurso y apertura de la fase de
 liquidación— tienen su caso: la exclusión solo cede con los dos hechos a la vez.
@@ -209,9 +211,42 @@ declaration scope Test_LisValueCorrections_ConstantPercentage_ZeroYears:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 
 scope Test_LisValueCorrections_ConstantPercentage_ZeroYears:
+  # Art. 12.1.b) con un período de cero años: no hay cociente que calcular, el supuesto no está
+  # regulado y el scope no lo enmascara con un período de un año (ADR 003 §4.4 y §3.e.2). No publica
+  # un tipo del cero por ciento: declara el método no aplicable.
   definition result.amortisation_years equals 0
   definition result.asset_is_building_furniture_or_fixtures equals false
-  assertion result.constant_amortisation_percentage = 1.5
+  assertion result.constant_percentage_applicable = false
+  assertion result.constant_amortisation_percentage = 0.0
+```
+
+```catala
+#[test]
+declaration scope Test_LisValueCorrections_ConstantPercentage_OneYear:
+  output result scope Lis_value_corrections.LisConstantPercentageDepreciation
+
+scope Test_LisValueCorrections_ConstantPercentage_OneYear:
+  # Art. 12.1.b) con un período de un año: la fórmula literal daría 1,5, que no es una fracción en
+  # `[0, 1]` (ADR 003 §3.e.2) y ningún elemento de la tabla del art. 12.1.a) tiene un período máximo
+  # inferior a cuatro años. Dato fuera de dominio: el método no es aplicable y no se recorta a cien.
+  definition result.amortisation_years equals 1
+  definition result.asset_is_building_furniture_or_fixtures equals false
+  assertion result.constant_percentage_applicable = false
+  assertion result.constant_amortisation_percentage = 0.0
+```
+
+```catala
+#[test]
+declaration scope Test_LisValueCorrections_ConstantPercentage_TwoYears:
+  output result scope Lis_value_corrections.LisConstantPercentageDepreciation
+
+scope Test_LisValueCorrections_ConstantPercentage_TwoYears:
+  # Art. 12.1.b): primer período de dominio del método. El coeficiente de ponderación es 1,5 (período
+  # inferior a 5 años) y el porcentaje es 1/2 × 1,5 = 0,75, que sí es una fracción en `[0, 1]`.
+  definition result.amortisation_years equals 2
+  definition result.asset_is_building_furniture_or_fixtures equals false
+  assertion result.constant_percentage_applicable = true
+  assertion result.constant_amortisation_percentage = 0.75
 ```
 
 ```catala

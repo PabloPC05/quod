@@ -259,17 +259,30 @@ Las cantidades aplicadas a la libertad de amortización minorarán, a efectos fi
 3. **El coeficiente lineal del art. 12.1.b) se obtiene del período: `1 / período`.** El precepto
    ordena ponderar «el coeficiente de amortización lineal obtenido a partir del período de
    amortización según tablas de amortización oficialmente aprobadas», y el `scope` recibe ese período
-   —no el tipo de elemento—, así que el coeficiente es el inverso del período. El divisor se blinda
-   con `Integer.max of (amortisation_years, 1)`: un período de cero años no es un supuesto regulado y
-   no puede tumbar el cálculo (ADR 003 §4.4).
+   —no el tipo de elemento—, así que el coeficiente es el inverso del período. El período es un dato
+   del llamador y **no se blinda el divisor**: sustituirlo por un período de un año cuando llega cero
+   —lo que hacía `Integer.max of (amortisation_years, 1)`— es enmascarar un dato fuera de dominio y
+   fabricar con él una cifra, que es justo lo que prohíbe ADR 003 §4.4 («el *scope* no lo corrige ni
+   inventa un resultado»). Con un período de cero años no hay cociente que calcular.
 4. **Los tres tramos del art. 12.1.b) son los del texto, y el 11 por ciento es un suelo.** El
    coeficiente de ponderación es `1,5` si el período es inferior a 5 años, `2` si es igual o superior
    a 5 años e inferior a 8, y `2,5` si es igual o superior a 8; «inferior» es `<` y «igual o
    superior» es `>=` (ADR 003 §1.1). El porcentaje constante resultante se acota por abajo con
    `Decimal.max of (0.11, …)` porque el propio precepto fija que «no podrá ser inferior al 11 por
-   ciento». No se acota por arriba: la ley no fija techo al porcentaje constante y un período de un
-   año con ponderación 1,5 da un 150 por ciento que es la aplicación literal del método sobre el
-   valor pendiente de cada ejercicio.
+   ciento». No se acota por arriba **ni se recorta a cien**: la ley no fija techo al porcentaje
+   constante. Lo que sí fija ADR 003 §3.e.2 es que un tipo es una fracción en `[0, 1]`, y con eso se
+   distingue el cálculo correcto del dato fuera de dominio: con un período de un año la fórmula
+   literal daría `1,5` y con cero años no hay fórmula, de modo que en los dos casos el llamador está
+   fuera del dominio del método —ningún elemento de la tabla del art. 12.1.a) tiene un período máximo
+   inferior a cuatro años— y el `scope` no publica un tipo: deja
+   `constant_amortisation_percentage` en `0` y `constant_percentage_applicable` en `false`. El `0` no
+   es un tipo del cero por ciento, es la ausencia de método —el contrato congelado declara la salida
+   `decimal` y no `optional`, así que no hay otra forma de no publicar una cifra—; el contrato
+   definitivo, por clase de activo y período legal, está propuesto al Planner en
+   `docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md`, sin aprobar y sin aplicar aquí. El
+   umbral no es un recorte arbitrario: es la frontera del propio método (`período >= coeficiente de
+   ponderación`, es decir, porcentaje `<= 1`), y por eso un período de dos años sí es de dominio y
+   devuelve `0,75`.
 5. **La exclusión de los edificios, mobiliario y enseres es una sola entrada booleana.** El art.
    12.1.b) y el art. 12.1.c) repiten la misma exclusión («Los edificios, mobiliario y enseres no
    podrán acogerse…»), y el contrato congelado la da como
@@ -402,17 +415,22 @@ scope LisConstantPercentageDepreciation:
     else 2.5
 
   # Art. 12.1.b): «el coeficiente de amortización lineal obtenido a partir del período de
-  # amortización» ponderado por el coeficiente del tramo (notas 3 y 4). El divisor se blinda con
-  # `Integer.max of (amortisation_years, 1)` y el resultado no baja del 11 por ciento que fija el
-  # propio precepto.
+  # amortización» ponderado por el coeficiente del tramo (notas 3 y 4). No hay blindaje del divisor:
+  # el cociente solo existe cuando el período es de dominio (`período >= coeficiente de ponderación`,
+  # es decir, porcentaje `<= 1`), que es el caso de todo período de dos años o más; con 0 o 1 años el
+  # llamador está fuera del dominio del método y no se fabrica una cifra (nota 4 y ADR 003 §4.4).
+  # Cuando el cociente existe, el resultado no baja del 11 por ciento que fija el propio precepto.
   definition constant_percentage equals
-    Decimal.max of
-      (0.11,
-       (1.0 / (decimal of (Integer.max of (amortisation_years, 1)))) * weighting_factor)
+    if (decimal of amortisation_years) >= weighting_factor then
+      Decimal.max of (0.11, (1.0 / (decimal of amortisation_years)) * weighting_factor)
+    else 0.0
 
   # Art. 12.1.b): «Los edificios, mobiliario y enseres no podrán acogerse a la amortización mediante
-  # porcentaje constante» (nota 5).
-  definition constant_percentage_applicable equals not (asset_is_building_furniture_or_fixtures)
+  # porcentaje constante» (nota 5). El método tampoco es aplicable cuando el período del llamador
+  # cae fuera de su dominio (nota 4).
+  definition constant_percentage_applicable equals
+    not (asset_is_building_furniture_or_fixtures)
+    and (decimal of amortisation_years) >= weighting_factor
 
   definition constant_amortisation_percentage equals constant_percentage
 ```
