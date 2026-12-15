@@ -66,10 +66,34 @@ class ShareTransmission:
 
 @dataclass(frozen=True)
 class CollectionPlan:
-    """Calendario de cobros del precio (art. 14.2.d) LIRPF)."""
+    """Vencimientos del precio (art. 14.2.d) LIRPF): fechas **exigibles**, no fechas de cobro.
+
+    `instalments` son los vencimientos pactados y `collections` la caja efectiva, que es un hecho
+    distinto y no mueve la imputación (ADR 060 §5.2 y §5.3). Si la caja no consta acreditada,
+    `cash_calendar_accredited` es `False` y no se publica un cero.
+    """
 
     delivery_date: date | None
     instalments: tuple[tuple[date, int], ...] = ()
+    collections: tuple[tuple[date, int], ...] = ()
+    cash_calendar_accredited: bool = False
+    # Art. 14.2.d), párrafo segundo: efectos cambiarios transmitidos en firme antes del vencimiento.
+    # Se declara como hecho y el reparto no se aplica (estado propio, sin importe).
+    bills_of_exchange_transmitted_before_maturity: bool = False
+    # Art. 14.2.d), párrafo tercero: contraprestación en renta vitalicia o temporal, excluida del
+    # tratamiento y no modelada aquí.
+    consideration_is_life_or_temporary_annuity: bool = False
+    # Art. 14.3: pérdida de residencia antes de imputar toda la renta; no modelada.
+    loses_residence_before_full_imputation: bool = False
+    # Art. 14.2.d): opción del contribuyente. `None` es «no consta» y no se lee como ninguna rama.
+    deferred_price_election: bool | None = None
+
+    @property
+    def deferred_price_election_label(self) -> str:
+        """Constructor de `DeferredAllocationElection` que corresponde al hecho declarado."""
+        if self.deferred_price_election is None:
+            return "ElectionNotAccredited"
+        return "ElectionExercised" if self.deferred_price_election else "ElectionNotExercised"
 
     @property
     def last_installment_due_date(self) -> date | None:
@@ -80,6 +104,12 @@ class CollectionPlan:
     @property
     def total_cents(self) -> int:
         return sum(amount for _, amount in self.instalments)
+
+    def due_in(self, year: int) -> int:
+        return sum(amount for day, amount in self.instalments if day.year == year)
+
+    def collected_in(self, year: int) -> int:
+        return sum(amount for day, amount in self.collections if day.year == year)
 
 
 @dataclass(frozen=True)
@@ -153,6 +183,12 @@ class Case:
     # consta si se ejerció» (y entonces la cuota del ejercicio siguiente es condicional), `True` la
     # ejerce y `False` la descarta (la renta se imputa por la regla general, en la alteración).
     deferred_price_election: bool | None = None
+    # Renta del ahorro que un *scope* de imputación temporal ya ha situado en este ejercicio
+    # (`DeferredPriceIncomeAllocation`, art. 14.2.d). Cuando consta, es la renta del ejercicio y
+    # sustituye a la ganancia de la transmisión, que pertenece al ejercicio de la alteración
+    # (art. 14.1.c): sumar las dos computaría la misma renta dos veces. `None` es «este ejercicio
+    # no trae renta imputada» y la ganancia sale de `transmission`, como siempre.
+    imputed_savings_capital_gain_cents: int | None = None
     pending_general_capital_losses_cents: int = 0
     pending_movable_capital_losses_cents: int = 0
     pending_savings_capital_losses_cents: int = 0
