@@ -525,8 +525,13 @@ dicho importe»: la porción exige la cuota, que aún no existe en este punto de
    letra anterior»—. El *scope* `GaliciaIsdTariff` publica `applicable_scale` y `gross_tax`.
 7. **El céntimo del tramo sexto de la letra c) se transcribe literalmente.** La amplitud publicada es
    `7.987,46` euros frente a `7.987,45` del resto de la tabla y del art. 21.2 del ISD
-   (`sources/ccaa/2026/galicia/BOE-A-2011-18161.md:1168`). Con esa cifra la columna «Cuota íntegra» no
-   cierra al céntimo en ese tramo. **Decisión: se copia el BOE y no se corrige** (`AGENTS.md` §1.1), el
+   (`sources/ccaa/2026/galicia/BOE-A-2011-18161.md:1168`). Con esa cifra la tabla gallega cierra al
+   céntimo: `7.987,46 × 11,90 % = 950,50774 → 950,51`, `3.734,59 + 950,51 = 4.685,10`, que es la cuota
+   publicada en la fila, y `39.943,26 + 7.987,46 = 47.930,72`, que es el límite de la siguiente. El
+   céntimo que no encadena está en la tabla del art. 21.2 del ISD, donde `39.943,26 + 7.987,45 =
+   47.930,71` frente al límite publicado `47.930,72` (`sources/isd_29_1987/2026/BOE-A-1987-28141.md:443-444`),
+   y tampoco mueve la cuota, que en esa fila es también `4.685,10`.
+   **Decisión: se copia el BOE y no se corrige** (`AGENTS.md` §1.1), el
    Oracle debe probar la frontera con la cifra publicada y la duda queda registrada como `D-6` en el
    fragmento con severidad `media` y `needs_adr: false`.
 8. **La donación en Galicia no tiene bonificación ni deducción de cuota.** El art. 11 alcanza solo a las
