@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 78 |
 | Enumeraciones | 90 |
 | Variantes de enumeración | 427 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7343 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7344 |
 
 ## 1. Resumen por módulo
 
@@ -6831,7 +6831,7 @@ Dependencias: —
 
 **`SsCorporateAutonomoControlTest`**
 
-- entradas: `administration_proves_effective_control` (boolean), `capital_share` (decimal), `family_holds_at_least_half_of_the_capital` (boolean), `performs_direction_and_management_functions` (boolean)
+- entradas: `administration_proves_effective_control` (boolean), `capital_share` (decimal), `family_holds_at_least_half_of_the_capital` (boolean), `performs_direction_and_management_functions` (boolean), `presumptions_rebutted` (boolean)
 - internos: —
 - sub-scopes: —
 - salidas: `compulsorily_included_in_reta` (boolean)
