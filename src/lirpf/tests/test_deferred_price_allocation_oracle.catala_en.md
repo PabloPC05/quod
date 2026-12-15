@@ -1,16 +1,18 @@
 > Using Deferred_price_allocation
-> Using Fiscal_types
 
 # Tests (Oracle ciego) — reparto por exigibilidad del precio aplazado (LIRPF art. 14.2.d)
 
 Oracle ciego del *scope* `DeferredPriceIncomeAllocation` del módulo
-`Deferred_price_allocation`, contra el contrato **congelado r2.2** de
+`Deferred_price_allocation`, contra el contrato **congelado r2.3** de
 `docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md` (bloque
 `catala-metadata` con `sha256`
 `2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`, comprobado con `sha256sum`
-sobre el texto del ADR después de cada recongelado). El recongelado r2.1 cambió el ejercicio liquidado
-(`context period` → `input tax_year`); el r2.2 no toca el bloque y aclara que `ElectionNotAccredited`
-solo se nombra si la operación es a plazo.
+sobre el texto del ADR después de cada recongelado). Las revisiones posteriores no tocan el bloque: r2.1
+cambió el ejercicio liquidado (`context period` → `input tax_year`), r2.2 aclaró que
+`ElectionNotAccredited` solo se nombra si la operación es a plazo y r2.3 fijó que la ausencia de renta se
+nombra también cuando no hay plazo, que con la lista de plazos vacía no se comprueba la coherencia con
+`TemporalImputation` y el orden en que se nombran las tres exclusiones del §9. Este fichero no usa
+`Fiscal_types`: el *scope* recibe `tax_year` como `integer` y no un `TaxPeriod`.
 
 Cada valor esperado de este fichero está deducido **a mano** del texto legal fijado y del contrato, con
 la aritmética escrita al lado del caso; **no** procede de ninguna ejecución del módulo ni de la lectura
@@ -2011,7 +2013,9 @@ scope Test_ART142D_E14_S2026:
 # ============================================================================================
 # E15 · Lista de plazos vacía — ejercicio 2026
 # ============================================================================================
-# Sin ningún plazo no hay operación a plazo; la lista vacía tiene su propio estado.
+# Sin ningún plazo no hay operación a plazo y la lista vacía tiene su propio estado. La coherencia
+# con TemporalImputation no se comprueba aquí: necesita el máximo de los vencimientos y no existe
+# (ADR 060 §3.3, precisión de r2.3).
 #
 # Sin plazos: no hay reparto posible → NoInstalment.
 #[test]
@@ -2391,6 +2395,76 @@ scope Test_ART142D_E21b_S2026:
   definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
   definition result.collections equals []
   definition result.bills_of_exchange_transmitted_before_maturity equals true
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeNotDetermined
+  assertion result.outcome.amounts = Absent
+```
+
+```catala
+# ============================================================================================
+# E21c · Renta ausente en una operación que no es a plazo — ejercicio 2026
+# ============================================================================================
+# Sin renta no hay ni reparto ni imputación en la alteración que publicar: el estado nombra la
+# ausencia de la renta y no una rama, así que es `IncomeNotDetermined` también cuando la operación
+# no es a plazo (ADR 060 §3.3, precisión de r2.3).
+#
+# Sin aritmética: el estado no publica cifra.
+#[test]
+declaration scope Test_ART142D_E21c_S2026:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E21c_S2026:
+  definition result.tax_year equals 2026
+  definition result.total_income equals Absent
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionExercised
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
+  definition result.consideration_is_life_or_temporary_annuity equals false
+  definition result.loses_residence_before_full_imputation equals false
+  assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeNotDetermined
+  assertion result.outcome.amounts = Absent
+```
+
+```catala
+# ============================================================================================
+# E21d · Renta ausente y opción no acreditada en una operación que no es a plazo — ejercicio 2026
+# ============================================================================================
+# Las dos precisiones nuevas actúan a la vez: la opción no se consulta porque no hay operación a
+# plazo (r2.2) y la ausencia de renta se nombra igualmente (r2.3), de modo que el estado es
+# `IncomeNotDetermined` y no `ElectionNotAccredited` ni la regla general.
+#
+# Sin aritmética: el estado no publica cifra.
+#[test]
+declaration scope Test_ART142D_E21d_S2026:
+  output result scope Deferred_price_allocation.DeferredPriceIncomeAllocation
+
+scope Test_ART142D_E21d_S2026:
+  definition result.tax_year equals 2026
+  definition result.total_income equals Absent
+  definition result.total_price equals $100,000.00
+  definition result.delivery_date equals |2026-06-30|
+  definition result.temporal_imputation_imputed_tax_year equals 2026
+  definition result.temporal_imputation_deferral_exceeds_one_year equals false
+  definition result.election equals Deferred_price_allocation.DeferredAllocationElection.ElectionNotAccredited
+  definition result.instalments equals [
+    Deferred_price_allocation.PriceInstalment {
+      -- due_date: |2026-06-30|
+      -- instalment_amount: $100,000.00
+    }]
+  definition result.cash_calendar equals Deferred_price_allocation.CashCalendarAccreditation.CashCalendarNotAccredited
+  definition result.collections equals []
+  definition result.bills_of_exchange_transmitted_before_maturity equals false
   definition result.consideration_is_life_or_temporary_annuity equals false
   definition result.loses_residence_before_full_imputation equals false
   assertion result.outcome.allocation_status = Deferred_price_allocation.DeferredAllocationStatus.IncomeNotDetermined

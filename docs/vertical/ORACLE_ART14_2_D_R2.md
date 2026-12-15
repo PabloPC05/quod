@@ -5,10 +5,12 @@
   `src/lirpf/2026/deferred_price_allocation.catala_en.md`, ni `engine/`, ni `tests/engine/`, ni la rama
   del Coder. Ninguna cifra de este documento procede de una ejecución del módulo.
 - **Contrato:** `docs/ADR/060-recongelado-art-14-2-d-exigibilidad-y-redondeo-acumulado.md`, **revisión
-  r2.2**. Dos recongelados del Planner sobre la misma base: el de r2.1 cambió el ejercicio liquidado de
-  `context period content Fiscal_types.TaxPeriod` a `input tax_year content integer`; el de r2.2 **no
-  toca el `catala-metadata`** y solo aclara que `ElectionNotAccredited` se nombra únicamente si la
-  operación es a plazo. El `sha256` del bloque es, en las dos,
+  r2.3**. Tres recongelados del Planner sobre la misma base: r2.1 cambió el ejercicio liquidado de
+  `context period content Fiscal_types.TaxPeriod` a `input tax_year content integer`; r2.2 aclaró que
+  `ElectionNotAccredited` se nombra únicamente si la operación es a plazo; r2.3 fijó que la ausencia de
+  renta se nombra también cuando no hay plazo, que con la lista de plazos vacía no se comprueba la
+  coherencia con `TemporalImputation` y el orden en que se nombran las tres exclusiones del §9 (§12).
+  Ninguna de las tres toca el `catala-metadata`: el `sha256` del bloque es, en las tres,
   **`2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`**, y lo he comprobado yo sobre el
   texto del ADR después de cada recongelado (§10).
 - **Texto legal fijado:** `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`.
@@ -24,7 +26,7 @@
     (rentas vitalicias o temporales).
   - art. 14.3, **línea 622** (pérdida de residencia).
 - **Ficheros de este Oracle:**
-  - `src/lirpf/tests/test_deferred_price_allocation_oracle.catala_en.md` — **63 `#[test]`** sobre 38
+  - `src/lirpf/tests/test_deferred_price_allocation_oracle.catala_en.md` — **65 `#[test]`** sobre 40
     escenarios.
   - `docs/vertical/oracle_art14_2_d_cases_r2.json` — los mismos casos legibles por máquina, en céntimos.
   - este documento.
@@ -33,7 +35,7 @@
   Coder no lo cree, y `src/lirpf/tests/` se compila entero con ese target: cualquier `clerk typecheck`
   fallaría en el `> Using`, que es lo normal en el rol ciego. No se ha ejecutado `clerk`.
 
-## 1. Lo que se congela (resumen operativo del r2.1)
+## 1. Lo que se congela (resumen operativo del r2.3)
 
 1. **Año de la alteración:** `alteration_year = temporal_imputation_imputed_tax_year`; el *scope* no
    recibe un año aparte.
@@ -47,6 +49,11 @@
    (`temporal_imputation_deferral_exceeds_one_year = true`). Si no lo es, el art. 14.2.d) no llega a
    aplicarse, no hay opción que ejercer y manda el art. 14.1.c **con independencia de la opción**
    (`E1b`, `E6b`).
+   **Precisiones de r2.3:** (i) `IncomeNotDetermined` **no depende del plazo**, así que una operación de
+   un solo pago con la renta ausente sigue publicando `IncomeNotDetermined` y no la regla general
+   (`E21c`, `E21d`); (ii) con `instalments` vacía **no se comprueba** la coherencia con
+   `TemporalImputation`, porque no hay máximo de vencimientos, y el estado es `NoInstalment` (`E15`);
+   (iii) las tres exclusiones del §9 se nombran **en el orden en que se listan**.
 4. **Sin reparto (art. 14.1.c):** renta entera al año de la alteración; los años posteriores acumulan la
    renta y no imputan; los anteriores no imputan nada.
 5. **Reparto por exigibilidad (art. 14.2.d):** `cuota = exigible_hasta(fin y) / precio` en `decimal`,
@@ -98,7 +105,7 @@ empate no depende de la precisión con que se represente el `decimal`.
 | `E18` vencimientos desordenados | `E18` | `CalendarNotOrdered` |
 | `E19` hechos de `TemporalImputation` incoherentes | `E19a`, `E19b`, `E19c` | `TemporalImputationFactsIncoherent` |
 | `E20` caja distinta de la exigibilidad | `E20a`, `E20b`, `E20c` | `DeferredAllocationComputed` (I7) |
-| `E21` renta ausente | `E21`, `E21b` | `IncomeNotDetermined` |
+| `E21` renta ausente | `E21`, `E21b`, `E21c`/`E21d` (sin plazo) | `IncomeNotDetermined` |
 | `E22` efectos cambiarios | `E22` | `BillsOfExchangeRuleNotModeled` |
 | `E23` renta vitalicia o temporal | `E23` | `LifeAnnuityConsiderationNotModeled` |
 | `E24` pérdida de residencia | `E24` | `ResidencyChangeNotModeled` |
@@ -143,6 +150,8 @@ frontera pero sí como guarda ejecutable.
 | `G_Negativo_SumaDistinta` | Guarda (orden) | $30,000.00 / $100,000.00 | |2026-09-30|: $50,000.00; |2027-12-31|: -$10,000.00 | `InstalmentAmountNegative` |
 | `E21` | E21 | `Absent` / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `IncomeNotDetermined` |
 | `E21b` | E21 | `Absent` / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `IncomeNotDetermined` |
+| `E21c` | E21 | `Absent` / $100,000.00 | |2026-06-30|: $100,000.00 | `IncomeNotDetermined` |
+| `E21d` | E21/E13 | `Absent` / $100,000.00 | |2026-06-30|: $100,000.00 | `IncomeNotDetermined` |
 | `E22` | E22 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `BillsOfExchangeRuleNotModeled` |
 | `E23` | E23 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `LifeAnnuityConsiderationNotModeled` |
 | `E24` | E24 | $30,000.00 / $100,000.00 | |2026-06-30|: $50,000.00; |2027-12-31|: $50,000.00 | `ResidencyChangeNotModeled` |
@@ -417,6 +426,18 @@ Entrada: renta `Absent`, precio $100,000.00, entrega |2026-06-30|, opción `Elec
 
 - Sin aritmética.
 
+#### `E21c` — Renta ausente en una operación que no es a plazo
+
+Entrada: renta `Absent`, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = false, caja `CashCalendarNotAccredited`.
+
+- Sin aritmética: el estado no publica cifra.
+
+#### `E21d` — Renta ausente y opción no acreditada en una operación que no es a plazo
+
+Entrada: renta `Absent`, precio $100,000.00, entrega |2026-06-30|, opción `ElectionNotAccredited`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = false, caja `CashCalendarNotAccredited`.
+
+- Sin aritmética: el estado no publica cifra.
+
 #### `E22` — Efectos cambiarios transmitidos antes del vencimiento
 
 Entrada: renta $30,000.00, precio $100,000.00, entrega |2026-06-30|, opción `ElectionExercised`, `temporal_imputation_imputed_tax_year` = 2026, `temporal_imputation_deferral_exceeds_one_year` = true, caja `CashCalendarNotAccredited`.
@@ -504,7 +525,7 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
 
 ## 9. Dudas, ambigüedades y hallazgos
 
-1. **«Siempre» el art. 14.1.c en operaciones que no son a plazo (r2.2), frente a las guardas previas.**
+1. **(Resuelta en r2.3 → §12.) «Siempre» el art. 14.1.c en operaciones que no son a plazo (r2.2), frente a las guardas previas.**
    La aclaración de r2.2 dice que, si la operación no es a plazo, el estado es «siempre»
    `IncomeImputedAtAlterationYear` con independencia de la opción. Leído al pie de la letra chocaría con
    los pasos 1 a 4 del §3.3, que van antes del desenlace: con `instalments` incoherentes, precio no
@@ -516,7 +537,7 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
    que la aclaración de r2.2 desplaza también al paso 4, el ADR necesita una frase que lo diga.
    En lo sustantivo estoy de acuerdo con la aclaración: el art. 14.2.d) solo se aplica a operaciones a
    plazos, y sin operación a plazo no hay nada que optar ni que acreditar.
-2. **Lista de plazos vacía contra la comprobación de coherencia (afecta a `E15`).** El ADR §3.2 manda
+2. **(Resuelta en r2.3 → §12.) Lista de plazos vacía contra la comprobación de coherencia (afecta a `E15`).** El ADR §3.2 manda
    recalcular `ultimo > entrega + 1 año`, pero con `instalments` vacía no existe `ultimo = max(Y*)`. El
    texto no dice si la comprobación se omite cuando no hay plazos (y se publica `NoInstalment`, guarda
    explícita del §3.3.2) o si la falta de `ultimo` se resuelve antes como incoherencia con
@@ -525,7 +546,7 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
    no hay último plazo— y espero `NoInstalment`. **Si el Coder publica
    `TemporalImputationFactsIncoherent`, el contrato necesita una frase que ordene ese cruce**; el caso no
    se ha retocado para taparlo.
-3. **Orden interno de las tres exclusiones del §9.** El §3.3 las mete en un mismo paso 5
+3. **(Resuelta en r2.3 → §12.) Orden interno de las tres exclusiones del §9.** El §3.3 las mete en un mismo paso 5
    (`BillsOfExchangeRuleNotModeled`, `LifeAnnuityConsiderationNotModeled`, `ResidencyChangeNotModeled`)
    sin decir cuál se nombra si coinciden dos. Mis casos (`E22`, `E23`, `E24`) activan **una sola** cada
    uno, así que no dependen de ese orden; queda como hueco del contrato, no como error de los casos.
@@ -545,12 +566,14 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
    `income_pending_after_period` = `$0.00`; la suma de los importes anuales afirmados es ese acumulado.
    La suma explícita, año por año, está en el §5 y en `sum_income_imputable_cents` del JSON. No es una
    desviación del contrato, es la forma ejecutable de la misma igualdad.
-7. **`> Using Fiscal_types` sin uso efectivo.** Tras el recongelado r2.1 el *scope* ya no recibe
-   `Fiscal_types.TaxPeriod`, así que el fichero de tests no menciona ese módulo. Lo mantengo en la
-   cabecera porque el encargo lo pide y porque el módulo del Coder lo importa; si `clerk` lo marca como
-   innecesario, se puede retirar sin tocar ningún caso.
-8. **Línea del art. 14.1.c).** El encargo la situaba en la línea 554; en el fichero fijado está en la
-   **548** (la 554 es el art. 14.2.b)). No afecta a ningún cálculo: la cita del documento es la 548.
+7. **`> Using Fiscal_types` retirado.** Tras el recongelado r2.1 el *scope* ya no recibe
+   `Fiscal_types.TaxPeriod`, así que el fichero de tests no usaba ese módulo: la cabecera se queda solo
+   con `> Using Deferred_price_allocation` para no dejar un `> Using` decorativo. La cita del redondeo
+   (`Fiscal_types` §4.2) sigue en el texto como referencia documental, no como dependencia.
+8. **Línea del art. 14.1.c): la correcta es la 548.** El encargo inicial la situaba en la 554; comprobado
+   con `grep -n` sobre `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`, el 14.1.c) está en la **548** y
+   la 554 es el art. 14.2.b) (autoliquidación complementaria por percepción posterior), que este
+   contrato no modela. Todas las citas de este documento y del fichero de tests usan la 548.
 9. **Precisión del `decimal` en cuotas periódicas.** `E3` usa 1/7 y 3/7: si la implementación truncase la
    cuota antes de multiplicar, el producto podría separarse un céntimo del esperado sólo si el valor
    cayera a menos de 10⁻¹⁵ de la frontera del medio céntimo. Mis cifras quedan lejos de esa frontera, y
@@ -562,10 +585,10 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
 - **Huella del contrato.** Extraído el bloque `catala-metadata` del ADR 060 con Python y calculado su
   `sha256` con `\n` final por línea y sin las vallas:
   `2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`. Coincide con la que declaran las
-  revisiones r2.1 y r2.2; la de r2.0 (`2db3d889…`) corresponde al bloque con `context period`, y el
-  recongelado r2.2 no cambia el bloque ni, por tanto, la huella.
-- **Estructura del fichero de tests.** Comprobado con un script propio sobre el fichero generado: 63
-  `#[test]`, 63 declaraciones y 63 cuerpos de `scope` con el mismo nombre (sin duplicados), cada cuerpo
+  revisiones r2.1, r2.2 y r2.3; la de r2.0 (`2db3d889…`) corresponde al bloque con `context period`.
+  Los recongelados r2.2 y r2.3 no cambian el bloque ni, por tanto, la huella.
+- **Estructura del fichero de tests.** Comprobado con un script propio sobre el fichero generado: 65
+  `#[test]`, 65 declaraciones y 65 cuerpos de `scope` con el mismo nombre (sin duplicados), cada cuerpo
   con las **13** entradas definidas y exactamente **2** aserciones (estado y `amounts`), llaves
   equilibradas y todo `money` con dos decimales. El JSON se ha validado con `json.load`.
 - **Lo que no se ha podido ejecutar:** `clerk typecheck` y `clerk test` (el módulo no existe en esta
@@ -585,3 +608,29 @@ esperados se reproducen porque ninguna de sus cuotas intermedias se redondea al 
 - No calcula la cuota de ningún año: la normativa de 2027 y posteriores no está fijada como escala
   auditada en `sources/` para este contrato.
 - No acredita nada ante la AEAT ni cierra cobertura: todos los datos son sintéticos.
+
+## 12. Historial y regla r2.3
+
+El contrato se ha recongelado tres veces sobre la misma base y **sin tocar el `catala-metadata`**: r2.1
+(`tax_year` como entrada en lugar de `context period`), r2.2 (la opción no acreditada solo se nombra si
+la operación es a plazo) y r2.3, que cierra las tres ambigüedades que este Oracle había reportado:
+
+1. **`IncomeNotDetermined` no depende del plazo.** Sin renta no hay ni reparto ni imputación en la
+   alteración que publicar, así que el estado es `IncomeNotDetermined` también cuando la operación no es
+   a plazo y la opción no se consulta: el paso 4 del §3.3 se aplica en ese caso. Casos: `E21c` (un solo
+   pago, renta ausente) y `E21d` (un solo pago, renta ausente y opción no acreditada, donde actúan a la
+   vez la regla de r2.2 y esta).
+2. **Con `instalments` vacía no se comprueba la coherencia con `TemporalImputation`**: esa comprobación
+   necesita el máximo de los vencimientos y no existe. El estado es `NoInstalment`, que es un error de
+   hechos del llamador. Caso: `E15`, que ya lo esperaba así.
+3. **Las tres exclusiones del §9 se nombran en el orden en que se listan**: efectos cambiarios, renta
+   vitalicia o temporal y pérdida de residencia. Los casos `E22`, `E23` y `E24` activan una sola cada
+   uno, así que no dependen del orden, pero queda fijado para cuando coincidan dos.
+
+**Aviso sobre `E10`.** El caso de renta `$0.02` con precio `$0.04` en cuatro plazos iguales de `$0.01`
+(`E10`, años 2026 a 2029, importes `$0.01 / $0.00 / $0.01 / $0.00`) es **exactamente el que el contrato
+r1 habría publicado como `-$0.01` en el último año**: con reparto por plazo y residuo al último año, los
+tres primeros ejercicios redondean `0,005` al alza a `0,01` y el cierre resta `0,02 − 0,03 = −0,01`, con
+una renta negativa que la ley no autoriza y con I3 e I6 rotas. El r1 no tenía ningún caso con tres o más
+años de cuotas no exactas, por eso sus trece esperados no lo detectaron; `E10` es la prueba de que la
+técnica de acumulados del r2 no es un cambio cosmético.
