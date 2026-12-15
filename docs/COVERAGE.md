@@ -463,36 +463,66 @@ Los nueve módulos están congelados en `docs/wave4_backlog/iva_regimenes.json` 
 | W4-IVR-08 | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | `pendiente` |
 | W4-IVR-09 | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` | `pendiente` |
 
-## Oleada 6A — LGT, deuda tributaria (spec congelada, sin módulo)
+## Oleada 6A — LGT, deuda tributaria (módulos cableados; cuatro auditados)
 
-Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Los catorce módulos de la oleada 6 están cableados: hay fichero en `src/lgt/2026/`, target `lgt_2026` en `clerk.toml` con `tests = ["src/lgt/tests/"]` y sus dos ficheros de test por ticket. La evidencia de la revisión de esta tanda está en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W6-LGT-01 | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | `pendiente` |
-| W6-LGT-02 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | `pendiente` |
-| W6-LGT-03 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | `pendiente` |
-| W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `pendiente` |
-| W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `pendiente` |
+| W6-LGT-02 | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | `auditado` |
+| W6-LGT-03 | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | `auditado` |
+| W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `auditado` |
+| W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `auditado` |
 | W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `pendiente` |
 | W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `pendiente` |
 
-## Oleada 6A — LGT, sanciones y calificación (spec congelada, sin módulo)
+- **W6-LGT-02 a W6-LGT-05 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`: texto literal byte a byte
+  contra `sources/lgt_58_2003/2026/` (`check_legal_text.py`), sin condiciones negativas artificiales, cierres de
+  Coder, Oracle y Auditor presentes y posteriores al código, y suite `lgt_2026` en verde en interpret, OCaml,
+  Python y C (741/741 en cada uno). **No es `validado_aeat`**: no hay ningún caso de `tests/golden_aeat/` que
+  recorra un módulo de LGT, ni perfiles de fuzzing sobre él.
+- **W6-LGT-01** sigue `pendiente` y su fichero es un esqueleto sin código Catala: el art. 26.2.b) se calcula sobre
+  la deuda del art. 68 y `W6-LGT-07` no está fusionado, así que no hay contrato que consumir.
+- **W6-LGT-06** tiene Coder y Oracle cerrados y módulo con código, pero le falta el cierre de auditoría; la puerta
+  de `collect_reports.py --strict` no lo exige para el conjunto, pero sin auditor no se declara `auditado`.
+- **W6-LGT-07** tiene implementación (504 líneas) y Oracle (36 escenarios) en las ramas archivadas
+  `archive/adr029/wave-2c/W6-LGT-07/{coder,oracle}`, **no fusionadas** y sin auditoría: es el trabajo pendiente que
+  hay que recuperar antes de tocar `W6-LGT-01`.
+
+## Oleada 6A — LGT, sanciones y calificación (módulos cableados; dos auditados)
 
 Los siete módulos están congelados en `docs/wave6_backlog/lgt_sanciones.json` (spec del Planner,
 huella `fd7982fb48664a171794606f1fcb07391f3895b321ee124fb32615790733f8e8`) y las decisiones de modelado en
-`docs/ADR/019-dudas-planner-lgt-sanciones.md`. Todavía no hay fichero en `src/` ni entrada en
-`clerk.toml`: los crea el Integrador al cablear la tanda W6-A y, después, la W6-B.
+`docs/ADR/019-dudas-planner-lgt-sanciones.md`. Los siete están cableados en `src/lgt/2026/` y en el target
+`lgt_2026` de `clerk.toml`. La evidencia de la revisión de esta tanda está en
+`docs/AUDIT_W6_LGT_SAN_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W6-SAN-01 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | `pendiente` |
-| W6-SAN-02 | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` | `pendiente` |
+| W6-SAN-01 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | `auditado` |
+| W6-SAN-02 | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` | `auditado` |
 | W6-SAN-03 | `Lgt_penalty_failure_to_pay` | `src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md` | `pendiente` |
 | W6-SAN-04 | `Lgt_penalty_assessment_and_refunds` | `src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md` | `pendiente` |
 | W6-SAN-05 | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` | `pendiente` |
 | W6-SAN-06 | `Lgt_penalty_norm_conflict` | `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md` | `pendiente` |
 | W6-SAN-07 | `Lgt_penalty_gradation_and_reductions` | `src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md` | `pendiente` |
+
+- **W6-SAN-01 y W6-SAN-02 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`, con el mismo criterio que
+  los cuatro de deuda: literalidad byte a byte, sin hacks anti-conflicto, los tres cierres presentes y posteriores
+  al código, y la suite `lgt_2026` en verde en interpret, OCaml, Python y C. **Tampoco aquí hay AEAT**: los dos
+  módulos publican clasificación y reglas comunes, no cuotas contrastadas con Renta WEB.
+- **W6-SAN-02 deja una duda de severidad `media`** abierta y documentada en su cierre: la enumeración
+  `LgtInfringementClass` se declara pero ningún scope la publica, así que `unitary_classification` es una salida
+  constante y la clase concreta de cada infracción la fijan los arts. 191 a 206 (`W6-SAN-03` a `W6-SAN-07`). No
+  exige ADR ni invierte el veredicto, pero el Integrador que necesite publicar la clase tiene que recongelar la
+  spec.
+- **W6-SAN-03, W6-SAN-05, W6-SAN-06 y W6-SAN-07** tienen sus cuatro cierres, pero esta revisión no los audita: se
+  quedan `pendiente` para una tanda posterior. `W6-SAN-03` arrastra además la única condición negativa avisada por
+  `check_legal_text.py` en `src/lgt/` (`lgt_penalty_failure_to_pay.catala_en.md:320`), que hay que confirmar literal
+  contra el art. 191 antes de auditarlo.
+- **W6-SAN-04** tiene Coder y Oracle y módulo con código, pero le falta el cierre de auditoría, igual que
+  `W6-LGT-06`.
 
 ## Oleada 4A — Pagos fraccionados y retenciones (spec congelada, sin módulo)
 
