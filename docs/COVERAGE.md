@@ -386,7 +386,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones
 
-Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024) y las decisiones de modelado en `docs/ADR/012-dudas-planner-isd-donaciones.md` y `docs/ADR/024-dudas-oracle-isd-donaciones.md`. Los once ficheros existen en `src/` y están cableados en los targets `isd_2026` y `ccaa_2026` de `clerk.toml`. La evidencia ejecutada de cada fila y el motivo de lo que sigue `pendiente` están en `docs/AUDIT_W5_ISD_2026-12-15.md`.
+Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024, con la recongelación de `W5-ISD-02` del ADR 042) y las decisiones de modelado en `docs/ADR/012-dudas-planner-isd-donaciones.md`, `docs/ADR/024-dudas-oracle-isd-donaciones.md` y `docs/ADR/042-recongelado-isd-02-ga-01-y-base-no-sujeta.md`. Los once ficheros existen en `src/` y están cableados en los targets `isd_2026` y `ccaa_2026` de `clerk.toml`, junto con el adaptador de liquidación ordinaria `Galicia_isd_ordinary_liquidation`. La evidencia ejecutada de cada fila y el motivo de lo que sigue `pendiente` están en `docs/AUDIT_W5_ISD_2026-12-15.md` y, para la entrega ordinaria de ISD-02 y GA-01, en `docs/AUDIT_W5_ISD_PAZOS_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -395,12 +395,13 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 | W5-ISD-03 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | `auditado` |
 | W5-ISD-04 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | `auditado` |
 | W5-ISD-05 | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | `auditado` |
-| W5-ISD-GA-01 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | `pendiente` |
+| W5-ISD-GA-01 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | `auditado` |
 | W5-ISD-GA-02 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-03 | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-04 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `auditado` |
 | W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `auditado` |
+| — (adaptador) | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` | `pendiente` |
 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
