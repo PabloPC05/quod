@@ -540,7 +540,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-PF-01 | `Pf_objective_estimation_installment` | `src/lirpf/2026/pf_objective_estimation_installment.catala_en.md` | `pendiente` |
-| W4-PF-02 | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` | `pendiente` |
+| W4-PF-02 | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` | `auditado` |
 | W4-PF-03 | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | `pendiente` |
 | W4-PF-04 | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` | `pendiente` |
 | W4-PF-05 | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | `pendiente` |
@@ -553,7 +553,7 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-SS-01 | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | `pendiente` |
-| W4-SS-02 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | `pendiente` |
+| W4-SS-02 | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | `auditado` |
 | W4-SS-03 | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | `pendiente` |
 | W4-SS-04 | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | `pendiente` |
 | W4-SS-05 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | `pendiente` |
