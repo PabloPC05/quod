@@ -9,63 +9,62 @@
   ],
   "decisions": [
     {
-      "article": "68.6 y 68.7",
-      "summary": "prescription_restart_date pasa a optional of date: la fecha solo se publica cuando hay día que la ley fije. Con el hito del 68.7 sin acreditar no se devuelve el día siguiente al acto, que es justo el reinicio que el apartado excluye.",
-      "adr": "043"
-    },
-    {
-      "article": "68.7",
-      "summary": "restart_state publica la causa de la ausencia (cuatro Awaiting del 68.7, NoInterruption, NoChronologicalOrder y PrescriptionAlreadyExpired) para que una fecha Absent no signifique cuatro cosas distintas.",
-      "adr": "043"
-    },
-    {
-      "article": "68.7, párrafo primero",
-      "summary": "Los dos hitos se separan: la resolución firme para las acciones civiles o penales y la paralización judicial, y la notificación del Ministerio Fiscal para la denuncia. La clase CriminalReferralOrProsecutorComplaint agrupa dos causas con hitos alternativos y para ella se toma el Fiscal si consta y la resolución firme si no.",
-      "adr": "043"
-    },
-    {
-      "article": "68.7, párrafo segundo",
-      "summary": "Las tres ramas del concurso se modelan por separado: firmeza de la conclusión, aprobación del convenio para las deudas no sometidas y exigibilidad de la deuda sometida al convenio (convenio_approval_date, debt_subject_to_convenio y convenio_debt_exigible_date).",
-      "adr": "043"
-    },
-    {
       "article": "68.6",
-      "summary": "acts_chronologically_ordered comprueba que ningún acto acreditado es posterior al último de la lista, que es la condición que List.last_element necesita; si falla, no se calcula fecha y el estado lo dice.",
-      "adr": "043"
+      "summary": "acts_chronologically_ordered comprueba el orden de la lista entera por pares consecutivos con List.sequence y List.nth_element: que el último sea un máximo no acredita el orden (la lista 2023, 2021, 2024 lo pasa sin estar ordenada). El módulo no reordena el expediente y, si la comprobación falla, no publica fecha (NoChronologicalOrder).",
+      "adr": "044"
     },
     {
       "article": "66 con el 68",
-      "summary": "prescription_expiry_date entra como vencimiento compuesto por el llamador y un acto posterior no interrumpe (PrescriptionAlreadyExpired): el módulo no revive una prescripción vencida ni recalcula el plazo.",
+      "summary": "prescription_expiry_date Absent ya no significa plazo vivo: prescription_expiry_accredited publica que el vencimiento no consta y el estado es AwaitingExpiryAccreditation sin fecha, para no resucitar una deuda cuya extinción se desconoce.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "La clase agrupada CriminalReferralOrProsecutorComplaint se sustituye por CriminalReferralToCriminalJurisdiction (hito: resolución firme que pone fin al proceso judicial) y ProsecutorComplaintFiled (hito: notificación del Ministerio Fiscal devolviendo el expediente). Cada causa toma su fecha y solo la suya, así que una notificación del Fiscal de otro expediente no se convierte en el hito de una remisión del tanto de culpa.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "milestone_before_accredited_act bloquea el reinicio cuando el hito acreditado es anterior al acto que cierra la interrupción: un hito anterior no puede ser el día desde el que vuelve a contarse un plazo que empieza después de él (MilestoneBeforeAccreditedAct, sin fecha).",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafos primero a tercero",
+      "summary": "El dominio judicial y concursal queda delimitado y bloqueado: mientras el hito de su causa no conste el módulo no publica fecha y lo dice con el estado (cuatro Awaiting), de modo que un caso con litigio o insolvencia no recibe el tratamiento del art. 68.6 por parecerse.",
+      "adr": "044"
+    },
+    {
+      "article": "68 completo",
+      "summary": "Se conservan las decisiones del ADR 043: prescription_restart_date sigue siendo optional of date, las tres ramas del párrafo segundo del 68.7 (conclusión del concurso, convenio para deudas no sometidas y exigibilidad de la deuda sometida) siguen separadas y la extensión del 68.8 mantiene su excepción con label/exception.",
       "adr": "043"
     },
     {
       "article": "68.8 y 68.9",
-      "summary": "La extensión a los demás obligados mantiene la excepción de la obligación mancomunada reclamada en parte con label/exception, y la de obligaciones conexas cuelga del derecho a) y del hecho de tributación distinta.",
+      "summary": "Sin cambios en esta pasada: la extensión a los demás obligados con su excepción mancomunada y la extensión a obligaciones conexas del derecho a) siguen como en el ADR 029.",
       "adr": "029"
+    },
+    {
+      "article": "68.7, párrafo primero",
+      "summary": "El recurso ante la jurisdicción contencioso-administrativa tiene clase propia, ContentiousAdministrativeAppealFiled: interrumpe los cuatro derechos del art. 66 (68.1.b, 68.2.b, 68.3.b y 68.4.c dicen «recursos de cualquier clase») y difiere el reinicio al hito del párrafo primero. El párrafo tercero exceptúa solo el plazo para exigir el pago sin suspensión: con b) el diferimiento exige la suspensión acordada y con a), c) y d) rige siempre. ClaimOrAppealFiled sigue reiniciando al día siguiente. Cierra el hallazgo del auditor independiente y enmienda la premisa del ADR 029 §2.4.",
+      "adr": "044"
     }
   ],
   "open_doubts": [
     {
-      "article": "68.7, párrafo primero",
-      "summary": "La enumeración congelada tiene una sola clase para la remisión del tanto de culpa y la denuncia ante el Fiscal, que el texto cierra con hitos alternativos. Separarlas con su hito propio exige un constructor nuevo; hoy se elige entre dos fechas acreditadas, sin inventar ninguna.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "68.6",
-      "summary": "La comprobación de orden es necesaria y no suficiente: acredita que el último elemento es un acto de fecha máxima (con empates admitidos), no que la lista esté ordenada elemento a elemento. Es lo que la regla del 68.6 necesita.",
+      "article": "68.7, párrafo segundo",
+      "summary": "La guarda de hito anterior al acto se aplica a las cuatro causas judiciales y a la concursal, pero la prueba solo ejercita la resolución firme: no hay escenario con conclusión de concurso, aprobación de convenio o exigibilidad anteriores a la declaración de concurso.",
       "severity": "baja",
       "needs_adr": false
     },
     {
-      "article": "68.7, párrafo primero",
-      "summary": "El recurso ante la jurisdicción contencioso-administrativa no tiene clase propia: ClaimOrAppealFiled cubre también el recurso judicial y el módulo le aplica el reinicio del 68.6, no el del párrafo primero (ADR 029 §2.4).",
+      "article": "68.6",
+      "summary": "El contrato exige que la lista llegue en el orden en que los actos constan: un expediente que la entregue desordenada no recibe fecha. Es la lectura de la revisión (no inventar orden), pero traslada al llamador la carga de ordenar y no hay campo para declarar que el expediente carece de orden por una causa legítima.",
       "severity": "media",
       "needs_adr": false
     },
     {
-      "article": "68.8, párrafo tercero",
-      "summary": "La extensión del efecto de la suspensión (litigio, concurso u otras causas legales) sigue sin campo en la interfaz: es una causa distinta de la interrupción.",
+      "article": "68.8, párrafo segundo",
+      "summary": "Que la interrupción solo afecte a la deuda a la que se refiera cuando hay varias liquidadas de un mismo obligado no se modela: la interfaz no recibe la lista de deudas.",
       "severity": "baja",
       "needs_adr": false
     }

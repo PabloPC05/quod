@@ -82,7 +82,10 @@ scope Test_Art68_1_Singleton_AccionDeLaAdministracion:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-12-31|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.prescription_restart_date = Present content |2027-01-01|
@@ -114,7 +117,10 @@ scope Test_Art68_1_ActoDeDevolucion_NoInterrumpeElDerechoA:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 0
   assertion result.interruption_occurred = false
   assertion result.prescription_restart_date = Absent
@@ -145,7 +151,10 @@ scope Test_Art68_2_Recaudacion_ReinicioAlDiaSiguiente:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2028-02-29|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.prescription_restart_date = Present content |2024-03-01|
@@ -178,7 +187,10 @@ scope Test_Art68_7_Concurso_EsperaLaFirmezaDeLaConclusion:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-01-31|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = true
@@ -187,17 +199,19 @@ scope Test_Art68_7_Concurso_EsperaLaFirmezaDeLaConclusion:
 
 ```catala
 #[test]
-declaration scope Test_Art68_7_Denuncia_EsperaLaResolucionFirme:
+declaration scope Test_Art68_7_TantoDeCulpa_EsperaLaResolucionFirme:
   output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
 
-scope Test_Art68_7_Denuncia_EsperaLaResolucionFirme:
-  # Art. 68.7, párrafo primero: interrumpido el plazo por la presentación de denuncia ante el
-  # Ministerio Fiscal, el cómputo se reinicia cuando la Administración recibe la notificación de la
-  # resolución firme que pone fin al proceso, y empieza el día siguiente (ADR 029 §2.1).
+scope Test_Art68_7_TantoDeCulpa_EsperaLaResolucionFirme:
+  # Art. 68.7, párrafo primero, primer hito: interrumpido el plazo por la remisión del tanto de culpa
+  # a la jurisdicción penal, el cómputo se reinicia cuando la Administración recibe la notificación
+  # de la resolución firme que pone fin al proceso judicial, y empieza el día siguiente (ADR 029
+  # §2.1). El hito no es la notificación del Ministerio Fiscal, que además no consta aquí: la
+  # denuncia tiene el suyo y se prueba en el §9 (ADR 044 §2).
   definition result.prescribed_right equals DetermineTaxDebtByAssessment
   definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
     -- act_date: |2026-03-15|
-    -- act_kind: CriminalReferralOrProsecutorComplaint }]
+    -- act_kind: CriminalReferralToCriminalJurisdiction }]
   definition result.firm_resolution_notice_date equals Present content |2027-02-28|
   definition result.insolvency_conclusion_firm_date equals Absent
   definition result.administrative_court_suspension_agreed equals false
@@ -208,7 +222,10 @@ scope Test_Art68_7_Denuncia_EsperaLaResolucionFirme:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-03-15|
   assertion result.interruptive_acts_count = 1
   assertion result.restart_waits_for_firm_resolution = true
   assertion result.prescription_restart_date = Present content |2027-03-01|
@@ -239,7 +256,10 @@ scope Test_Art68_7_ParalizacionSinFechaFirme_VuelveAl68_6:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-12-31|
   assertion result.interruptive_acts_count = 1
   assertion result.restart_waits_for_firm_resolution = true
   assertion result.prescription_restart_date = Absent
@@ -273,7 +293,10 @@ scope Test_Art68_1_DosActos_ElUltimoFijaElReinicio:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-12-31|
   assertion result.interruptive_acts_count = 2
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = false
@@ -307,7 +330,10 @@ scope Test_Art68_1_DosActos_ElUltimoNoInterrumpe:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-12-31|
   assertion result.interruptive_acts_count = 1
   assertion result.restart_waits_for_firm_resolution = false
   assertion result.prescription_restart_date = Present content |2026-07-01|
@@ -335,7 +361,10 @@ scope Test_Art68_3_DevolucionSolicitada:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.prescription_restart_date = Present content |2026-07-01|
@@ -365,7 +394,10 @@ scope Test_Art68_3_RectificacionDeLaAutoliquidacion:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-01-31|
   assertion result.interruptive_acts_count = 1
   assertion result.prescription_restart_date = Present content |2026-02-01|
 ```
@@ -392,7 +424,10 @@ scope Test_Art68_4_RectificacionNoInterrumpeElDerechoD:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 0
   assertion result.interruption_occurred = false
   assertion result.prescription_restart_date = Absent
@@ -422,7 +457,10 @@ scope Test_Art68_4_AccionDeLaAdministracionParaDevolver:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.prescription_restart_date = Present content |2026-07-01|
@@ -450,7 +488,10 @@ scope Test_Art68_5_AsistenciaMutua_DerechoA:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 1
   assertion result.prescription_restart_date = Present content |2026-07-01|
 ```
@@ -477,7 +518,10 @@ scope Test_Art68_5_AsistenciaMutua_DerechoB:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 1
   assertion result.prescription_restart_date = Present content |2026-07-01|
 ```
@@ -504,7 +548,10 @@ scope Test_Art68_5_AsistenciaMutua_DerechoC:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 1
   assertion result.prescription_restart_date = Present content |2026-07-01|
 ```
@@ -531,7 +578,10 @@ scope Test_Art68_5_AsistenciaMutua_DerechoD:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 1
   assertion result.prescription_restart_date = Present content |2026-07-01|
 ```
@@ -559,7 +609,10 @@ scope Test_Art68_8_MancomunadaReclamadaEnParte_NoExtiende:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruption_occurred = true
   assertion result.interruption_extends_to_other_obligors = false
 ```
@@ -587,7 +640,10 @@ scope Test_Art68_8_MancomunadaReclamadaEntera_Extiende:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruption_occurred = true
   assertion result.interruption_extends_to_other_obligors = true
 ```
@@ -614,7 +670,10 @@ scope Test_Art68_8_Solidaria_ExtiendeAunqueSeReclameAUno:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruption_occurred = true
   assertion result.interruption_extends_to_other_obligors = true
 ```
@@ -667,7 +726,10 @@ scope Test_Art68_9_ObligacionesConexas_DerechoA:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruption_occurred = true
   assertion result.interruption_extends_to_connected_obligations = true
 ```
@@ -694,7 +756,10 @@ scope Test_Art68_9_ObligacionesConexas_DerechoC_NoExtiende:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruption_occurred = true
   assertion result.interruption_extends_to_connected_obligations = false
 ```
@@ -723,7 +788,10 @@ scope Test_Art68_7_DerechoB_SinSuspension_NoDifiere:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-04-30|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = false
@@ -752,7 +820,10 @@ scope Test_Art68_7_DerechoB_ConSuspension_Difiere:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-04-30|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = true
@@ -782,7 +853,10 @@ scope Test_Art68_7_DerechoB_Concurso_SinSuspension_NoDifiere:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-01-31|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = false
@@ -796,13 +870,13 @@ declaration scope Test_Art68_7_DerechoA_SinSuspension_SiempreDifiere:
 
 scope Test_Art68_7_DerechoA_SinSuspension_SiempreDifiere:
   # Art. 68.7, párrafo tercero, control cruzado: la exclusión alcanza solo al plazo para exigir el
-  # pago. Para el derecho a liquidar el booleano es irrelevante y el diferimiento rige siempre; la
-  # fecha se elige por la causa —remisión del tanto de culpa o denuncia, párrafo primero— y se suma un
-  # día (ADR 029 §2.2 y §2.1).
+  # pago. Para el derecho a liquidar el booleano es irrelevante y el diferimiento rige siempre; el
+  # hito es el de la causa acreditada —el tanto de culpa espera la resolución firme— y se suma un
+  # día (ADR 029 §2.2 y §2.1, ADR 044 §2).
   definition result.prescribed_right equals DetermineTaxDebtByAssessment
   definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
     -- act_date: |2026-04-30|
-    -- act_kind: CriminalReferralOrProsecutorComplaint }]
+    -- act_kind: CriminalReferralToCriminalJurisdiction }]
   definition result.firm_resolution_notice_date equals Present content |2026-09-30|
   definition result.insolvency_conclusion_firm_date equals Present content |2026-11-30|
   definition result.administrative_court_suspension_agreed equals false
@@ -813,7 +887,10 @@ scope Test_Art68_7_DerechoA_SinSuspension_SiempreDifiere:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-04-30|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = true
@@ -853,7 +930,10 @@ scope Test_Art68_7_ConvenioAprobado_DeudaNoSometida:
   definition result.convenio_approval_date equals Present content |2026-09-30|
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
   assertion result.interruptive_acts_count = 1
   assertion result.interruption_occurred = true
   assertion result.restart_waits_for_firm_resolution = true
@@ -884,7 +964,10 @@ scope Test_Art68_7_Convenio_DeudaSometida_Exigible:
   definition result.convenio_approval_date equals Present content |2026-09-30|
   definition result.debt_subject_to_convenio equals true
   definition result.convenio_debt_exigible_date equals Present content |2027-01-31|
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
   assertion result.restart_waits_for_firm_resolution = true
   assertion result.prescription_restart_date = Present content |2027-02-01|
   assertion result.restart_state = Restarted
@@ -913,7 +996,10 @@ scope Test_Art68_7_Convenio_DeudaSometida_SinFecha:
   definition result.convenio_approval_date equals Present content |2026-09-30|
   definition result.debt_subject_to_convenio equals true
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-04-30|
   assertion result.restart_waits_for_firm_resolution = true
   assertion result.prescription_restart_date = Absent
   assertion result.restart_state = AwaitingConvenioDebtExigibility
@@ -926,12 +1012,13 @@ declaration scope Test_Art68_7_MinisterioFiscal_DevuelveExpediente:
 
 scope Test_Art68_7_MinisterioFiscal_DevuelveExpediente:
   # Art. 68.7, párrafo primero, segundo hito: «o cuando se reciba la notificación del Ministerio
-  # Fiscal devolviendo el expediente». Es una fecha distinta de la resolución firme y el módulo la
-  # elige por la clase del acto; la resolución firme se declara más tarde a propósito.
+  # Fiscal devolviendo el expediente». Es el hito propio de la denuncia, no de la remisión del tanto
+  # de culpa, y el módulo lo toma por la clase del acto y no porque prefiera una de las dos fechas:
+  # la resolución firme se declara más tarde a propósito y no desplaza a la del Fiscal (ADR 044 §2).
   definition result.prescribed_right equals DetermineTaxDebtByAssessment
   definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
     -- act_date: |2026-03-31|
-    -- act_kind: CriminalReferralOrProsecutorComplaint }]
+    -- act_kind: ProsecutorComplaintFiled }]
   definition result.firm_resolution_notice_date equals Present content |2027-01-31|
   definition result.insolvency_conclusion_firm_date equals Absent
   definition result.administrative_court_suspension_agreed equals false
@@ -942,7 +1029,10 @@ scope Test_Art68_7_MinisterioFiscal_DevuelveExpediente:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-03-31|
   assertion result.restart_waits_for_firm_resolution = true
   assertion result.prescription_restart_date = Present content |2026-07-01|
   assertion result.restart_state = Restarted
@@ -976,7 +1066,10 @@ scope Test_Art68_OrdenCronologico_Roto:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.interruptive_acts_count = 2
   assertion result.interruption_occurred = true
   assertion result.acts_chronologically_ordered = false
@@ -1011,7 +1104,10 @@ scope Test_Art68_OrdenCronologico_Conservado:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
   assertion result.acts_chronologically_ordered = true
   assertion result.prescription_restart_date = Present content |2026-07-01|
   assertion result.restart_state = Restarted
@@ -1100,9 +1196,348 @@ scope Test_Art68_EjerciciosVarios_DosInterrupciones:
   definition result.convenio_approval_date equals Absent
   definition result.debt_subject_to_convenio equals false
   definition result.convenio_debt_exigible_date equals Absent
-  definition result.prescription_expiry_date equals Absent
+  # Vencimiento del plazo en curso acreditado por el llamador (art. 66): cuatro años desde el
+  # último acto de la prueba, para que el acto esté acreditadamente dentro de un plazo vivo
+  # (ADR 044 §3). No es el plazo que el expediente compone: es la fecha de esta prueba.
+  definition result.prescription_expiry_date equals Present content |2030-01-31|
   assertion result.interruptive_acts_count = 2
   assertion result.acts_chronologically_ordered = true
   assertion result.prescription_restart_date = Present content |2026-02-01|
+  assertion result.restart_state = Restarted
+```
+
+## 9. El contrato v2: orden de la lista entera, vencimiento acreditado y el hito de cada causa (ADR 044)
+
+La revisión `#pullrequestreview-6356628204` encontró tres defectos que la sección 8 no cerraba: que
+`acts_chronologically_ordered` solo miraba si el último era un máximo —y una lista `2023, 2021, 2024`
+lo es sin estar ordenada—, que un vencimiento `Absent` se leía como «plazo vivo» y que la clase que
+agrupaba el tanto de culpa y la denuncia dejaba al módulo eligiendo entre dos notificaciones. Los
+cinco escenarios de esta sección prueban el contrato recongelado por el ADR 044, con las fechas
+calculadas a mano desde el texto fijado.
+
+```catala
+#[test]
+declaration scope Test_Art68_OrdenCronologico_UltimoMaximoPeroDesordenado:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_OrdenCronologico_UltimoMaximoPeroDesordenado:
+  # Art. 68.6 con el art. 68.7: el último acto de la lista (`2024-02-29`) es el más reciente de los
+  # tres, pero la lista no está ordenada porque `2021-05-31` sigue a `2023-01-31`. Que el último sea
+  # un máximo no acredita el orden, así que no se publica reinicio y el estado lo dice (ADR 044 §1).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [
+    Lgt_prescription_interruption.LgtInterruptiveAct {
+      -- act_date: |2023-01-31|
+      -- act_kind: AdministrationAssessmentAction };
+    Lgt_prescription_interruption.LgtInterruptiveAct {
+      -- act_date: |2021-05-31|
+      -- act_kind: AdministrationAssessmentAction };
+    Lgt_prescription_interruption.LgtInterruptiveAct {
+      -- act_date: |2024-02-29|
+      -- act_kind: AdministrationAssessmentAction }
+  ]
+  definition result.firm_resolution_notice_date equals Absent
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2031-12-31|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 3
+  assertion result.acts_chronologically_ordered = false
+  assertion result.prescription_restart_date = Absent
+  assertion result.restart_state = NoChronologicalOrder
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_VencimientoNoAcreditado_NoReinicia:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_VencimientoNoAcreditado_NoReinicia:
+  # Art. 66 con el art. 68: el acto consta y es de la clase que el derecho a) admite, pero el
+  # vencimiento del plazo que estaba corriendo no consta. La ausencia de evidencia no es prueba de
+  # que el plazo siguiera vivo: el módulo no publica reinicio y deja el caso en espera en lugar de
+  # resucitar una deuda que quizá estaba extinguida (ADR 044 §3).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-03-31|
+    -- act_kind: AdministrationAssessmentAction }]
+  definition result.firm_resolution_notice_date equals Absent
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Absent
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 1
+  assertion result.acts_chronologically_ordered = true
+  assertion result.prescription_restart_date = Absent
+  assertion result.restart_state = AwaitingExpiryAccreditation
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_7_HitoAnteriorAlActo_NoReinicia:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_HitoAnteriorAlActo_NoReinicia:
+  # Art. 68.7, párrafo primero: la resolución firme acreditada (`2026-01-31`) es anterior al acto que
+  # cierra la interrupción (`2026-06-30`). Un hito anterior no puede ser el día desde el que vuelve a
+  # contarse un plazo que empieza después de él, así que el reinicio queda indeterminado en lugar de
+  # publicarse con una fecha que el precepto no autoriza (ADR 044 §2).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-06-30|
+    -- act_kind: CriminalReferralToCriminalJurisdiction }]
+  definition result.firm_resolution_notice_date equals Present content |2026-01-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-06-30|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.restart_waits_for_firm_resolution = true
+  assertion result.prescription_restart_date = Absent
+  assertion result.restart_state = MilestoneBeforeAccreditedAct
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_7_Denuncia_SinNotificacionFiscal_Espera:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_Denuncia_SinNotificacionFiscal_Espera:
+  # Art. 68.7, párrafo primero, segundo hito: el acto es la denuncia ante el Ministerio Fiscal, así
+  # que el hito es la notificación del Fiscal devolviendo el expediente. Hay una resolución firme
+  # declarada, pero es de otro proceso y no es el hito de esta causa: el módulo no la toma y espera
+  # (ADR 044 §2).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-05-31|
+    -- act_kind: ProsecutorComplaintFiled }]
+  definition result.firm_resolution_notice_date equals Present content |2026-12-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-05-31|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.restart_waits_for_firm_resolution = true
+  assertion result.prescription_restart_date = Absent
+  assertion result.restart_state = AwaitingProsecutorFileReturn
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_7_TantoDeCulpa_SinResolucionFirme_Espera:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_TantoDeCulpa_SinResolucionFirme_Espera:
+  # Art. 68.7, párrafo primero, primer hito: el acto es la remisión del tanto de culpa, así que el
+  # hito es la resolución firme que pone fin al proceso judicial. La notificación del Fiscal consta,
+  # pero es el hito de la denuncia y no de esta causa: el módulo espera (ADR 044 §2).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-05-31|
+    -- act_kind: CriminalReferralToCriminalJurisdiction }]
+  definition result.firm_resolution_notice_date equals Absent
+  definition result.prosecutor_file_return_notice_date equals Present content |2026-08-31|
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-05-31|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.restart_waits_for_firm_resolution = true
+  assertion result.prescription_restart_date = Absent
+  assertion result.restart_state = AwaitingFirmResolutionNotice
+```
+
+## 10. El recurso contencioso-administrativo frente a la reclamación: dos actos, dos efectos (ADR 044 §5)
+
+El art. 68.7, párrafo primero, nombra como primera causa que difiere el reinicio «la interposición del
+recurso ante la jurisdicción contencioso-administrativa», y el hito es la notificación de la
+resolución firme que pone fin al proceso judicial. La reclamación económico-administrativa no está en
+ese párrafo: interrumpe por el art. 68.1.b) y reinicia al día siguiente por el art. 68.6. Los dos
+escenarios siguientes fijan esa diferencia, que el contrato anterior no podía expresar porque las dos
+causas compartían la clase `ClaimOrAppealFiled`.
+
+```catala
+#[test]
+declaration scope Test_Art68_7_RecursoContenciosoAdministrativo_Difiere:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_RecursoContenciosoAdministrativo_Difiere:
+  # Art. 68.7, párrafo primero, primera causa: el recurso ante la jurisdicción
+  # contencioso-administrativa interrumpido el 28-02-2026 no reinicia al día siguiente, sino cuando la
+  # Administración recibe la notificación de la resolución firme (31-01-2027) y desde el día siguiente
+  # (ADR 044 §5 y §2).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-02-28|
+    -- act_kind: ContentiousAdministrativeAppealFiled }]
+  definition result.firm_resolution_notice_date equals Present content |2027-01-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 1
+  assertion result.restart_waits_for_firm_resolution = true
+  assertion result.prescription_restart_date = Present content |2027-02-01|
+  assertion result.restart_state = Restarted
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_7_ReclamacionEconomicoAdministrativa_NoDifiere:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_ReclamacionEconomicoAdministrativa_NoDifiere:
+  # Art. 68.1.b) con el art. 68.6: la interposición de la reclamación es «reclamaciones o recursos de
+  # cualquier clase» e interrumpe, pero no está entre las causas del apartado 7, así que el cómputo se
+  # reinicia el día siguiente al acto aunque una resolución firme conste después (ADR 044 §5).
+  definition result.prescribed_right equals DetermineTaxDebtByAssessment
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-02-28|
+    -- act_kind: ClaimOrAppealFiled }]
+  definition result.firm_resolution_notice_date equals Present content |2027-01-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 1
+  assertion result.restart_waits_for_firm_resolution = false
+  assertion result.prescription_restart_date = Present content |2026-03-01|
+  assertion result.restart_state = Restarted
+```
+
+## 11. El recurso contencioso-administrativo interrumpe los cuatro derechos y solo difiere donde el texto lo manda (ADR 044 §5)
+
+El art. 68.2.b), el 68.3.b) y el 68.4.c) dicen «reclamaciones o recursos de cualquier clase», así que el
+recurso ante la jurisdicción contencioso-administrativa interrumpe también los derechos b), c) y d). El
+párrafo tercero del art. 68.7 exceptúa **solo** el plazo para exigir el pago cuando no se hubiera
+acordado la suspensión: con ese derecho el diferimiento exige la suspensión, y con los otros tres rige
+siempre. Los tres escenarios siguientes fijan las tres combinaciones.
+
+```catala
+#[test]
+declaration scope Test_Art68_7_RecursoContencioso_DerechoB_ConSuspension_Difiere:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_RecursoContencioso_DerechoB_ConSuspension_Difiere:
+  # Art. 68.2.b) con el art. 68.7, párrafos primero y tercero: el recurso interrumpe el derecho a exigir
+  # el pago y, con la suspensión acordada en vía contencioso-administrativa, el cómputo espera la
+  # resolución firme: 31-01-2027 y reinicio el 01-02-2027 (ADR 044 §5).
+  definition result.prescribed_right equals EnforcePaymentOfLiquidatedDebt
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-02-28|
+    -- act_kind: ContentiousAdministrativeAppealFiled }]
+  definition result.firm_resolution_notice_date equals Present content |2027-01-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
+  definition result.administrative_court_suspension_agreed equals true
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 1
+  assertion result.restart_waits_for_firm_resolution = true
+  assertion result.prescription_restart_date = Present content |2027-02-01|
+  assertion result.restart_state = Restarted
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_7_RecursoContencioso_DerechoB_SinSuspension_ReiniciaAlDiaSiguiente:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_RecursoContencioso_DerechoB_SinSuspension_ReiniciaAlDiaSiguiente:
+  # Art. 68.7, párrafo tercero: «no será aplicable al plazo de prescripción del derecho … para exigir el
+  # pago cuando no se hubiera acordado la suspensión». Sin suspensión, el recurso sigue interrumpiendo
+  # (art. 68.2.b) pero el cómputo se reinicia el día siguiente al acto, 01-03-2026, aunque la
+  # resolución firme conste después (ADR 044 §5).
+  definition result.prescribed_right equals EnforcePaymentOfLiquidatedDebt
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-02-28|
+    -- act_kind: ContentiousAdministrativeAppealFiled }]
+  definition result.firm_resolution_notice_date equals Present content |2027-01-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 1
+  assertion result.restart_waits_for_firm_resolution = false
+  assertion result.prescription_restart_date = Present content |2026-03-01|
+  assertion result.restart_state = Restarted
+```
+
+```catala
+#[test]
+declaration scope Test_Art68_7_RecursoContencioso_DerechoC_DifiereSinSuspension:
+  output result scope Lgt_prescription_interruption.LgtPrescriptionInterruption
+
+scope Test_Art68_7_RecursoContencioso_DerechoC_DifiereSinSuspension:
+  # Art. 68.3.b) con el art. 68.7: la interposición, tramitación o resolución de recursos de cualquier
+  # clase interrumpe el derecho a solicitar las devoluciones, y el párrafo tercero no exceptúa ese
+  # plazo, así que el cómputo espera la resolución firme aunque no haya suspensión (ADR 044 §5).
+  definition result.prescribed_right equals RequestRefunds
+  definition result.interruptive_acts equals [Lgt_prescription_interruption.LgtInterruptiveAct {
+    -- act_date: |2026-02-28|
+    -- act_kind: ContentiousAdministrativeAppealFiled }]
+  definition result.firm_resolution_notice_date equals Present content |2027-01-31|
+  definition result.prosecutor_file_return_notice_date equals Absent
+  definition result.insolvency_conclusion_firm_date equals Absent
+  definition result.convenio_approval_date equals Absent
+  definition result.debt_subject_to_convenio equals false
+  definition result.convenio_debt_exigible_date equals Absent
+  definition result.prescription_expiry_date equals Present content |2030-02-28|
+  definition result.administrative_court_suspension_agreed equals false
+  definition result.obligation_is_joint_shared equals false
+  definition result.claim_limited_to_one_obligor equals false
+  definition result.connected_obligations_with_different_taxation equals false
+  assertion result.interruptive_acts_count = 1
+  assertion result.restart_waits_for_firm_resolution = true
+  assertion result.prescription_restart_date = Present content |2027-02-01|
   assertion result.restart_state = Restarted
 ```

@@ -22,12 +22,13 @@ reformas; la del apartado 9 se cita en la sección 10 porque es la que fecha su 
   publica como `optional` la fecha en que se reinicia el cómputo con su estado (reiniciado, a la
   espera de un hito procesal que no consta o sin efecto) y el alcance del efecto a los demás
   obligados y a las obligaciones conexas.
-- `acts_chronologically_ordered` — comprobación de que ningún acto acreditado es posterior al último
-  de la lista, que es la condición que el art. 68.6 necesita para reiniciar desde el acto más
-  reciente (ADR 043 §1).
+- `acts_chronologically_ordered` — comprobación de que la lista entera de actos está ordenada por
+  fecha, par a par consecutivo, que es la condición que el art. 68.6 necesita para reiniciar desde el
+  acto más reciente sin que el último sea un máximo de una lista desordenada (ADR 044 §1).
 - `restart_state` — el estado del reinicio (`LgtPrescriptionRestartState`): `Restarted`, uno de los
-  cuatro estados de espera del art. 68.7, `NoInterruption`, `NoChronologicalOrder` o
-  `PrescriptionAlreadyExpired`. La fecha `optional` y el estado se publican juntos porque una fecha
+  cuatro estados de espera del art. 68.7, `AwaitingExpiryAccreditation`, `MilestoneBeforeAccreditedAct`,
+  `NoInterruption`, `NoChronologicalOrder` o `PrescriptionAlreadyExpired`. La fecha `optional` y el
+  estado se publican juntos porque una fecha
   ausente puede significar cuatro cosas distintas y el consumidor no debe adivinarlas (ADR 043 §1).
 
 *Preceptos del bloque que **no** se modelan aquí:*
@@ -183,10 +184,12 @@ c) Por la interposición, tramitación o resolución de reclamaciones o recursos
   vuelve a poner el contador a cero, de modo que la que manda es la más reciente. Se lee con
   `List.last_element` sobre la lista ya filtrada, y esa lectura solo es correcta si el último
   elemento es además el más reciente en el tiempo. Por eso el módulo no lo supone: publica
-  `acts_chronologically_ordered` —ningún acto acreditado es posterior al último de la lista— y, si
-  la comprobación falla, no calcula ninguna fecha (`restart_state` es `NoChronologicalOrder`). La
-  garantía de orden es del expediente; el módulo la verifica en lugar de inventar un orden que no
-  consta (ADR 043 §1).
+  `acts_chronologically_ordered` —la lista entera está ordenada por fecha, comprobada par a par
+  consecutivo— y, si la comprobación falla, no calcula ninguna fecha (`restart_state` es
+  `NoChronologicalOrder`). Que el último sea un máximo no basta: la lista `2023, 2021, 2024` lo tiene
+  por último sin estar ordenada, y el módulo no reordena el expediente por su cuenta. La garantía de
+  orden es del expediente; el módulo la verifica en lugar de inventar un orden que no consta
+  (ADR 044 §1).
 - Sin actos interruptivos no hay interrupción y no hay reinicio que publicar: la fecha queda
   `Absent` y `restart_state` es `NoInterruption`. El módulo no devuelve el día inicial del art. 67
   como si fuera un reinicio: un reinicio que no se ha producido no tiene fecha, y confundir el día
@@ -197,6 +200,11 @@ c) Por la interposición, tramitación o resolución de reclamaciones o recursos
   `prescription_expiry_date`, que compone el llamador con el plazo del art. 66 (W6-LGT-05) y, si
   hubo interrupciones anteriores, desde el reinicio anterior; el módulo no revive una prescripción
   vencida ni recalcula el plazo por su cuenta (ADR 043 §1).
+- **El vencimiento hay que acreditarlo.** Un `prescription_expiry_date` `Absent` no significa que el
+  plazo siguiera vivo: significa que no consta si el acto interrumpió un plazo vivo o uno ya
+  extinguido. En ese caso el módulo no publica fecha y el estado es `AwaitingExpiryAccreditation`, de
+  modo que la ausencia de evidencia no resucita una deuda (ADR 044 §3). El módulo no compone la fecha:
+  la recibe.
 
 ## 8. El reinicio que espera una resolución firme (art. 68.7)
 
@@ -208,20 +216,23 @@ Lo dispuesto en este apartado no será aplicable al plazo de prescripción del d
 
 - **Modelado.** `restart_waits_for_firm_resolution` publica que el reinicio no es el día siguiente al
   acto sino el día siguiente a un hito procesal: es verdadero cuando el último acto interruptivo es
-  la remisión del tanto de culpa o la denuncia (`CriminalReferralOrProsecutorComplaint`), las
-  acciones civiles o penales dirigidas al cobro (`CivilOrCriminalCollectionAction`), la comunicación
-  judicial de paralización (`JudicialStayOrder`) o la declaración de concurso del deudor
-  (`InsolvencyDeclaration`).
+  el recurso ante la jurisdicción contencioso-administrativa (`ContentiousAdministrativeAppealFiled`),
+  la remisión del tanto de culpa (`CriminalReferralToCriminalJurisdiction`) o la denuncia ante el
+  Ministerio Fiscal (`ProsecutorComplaintFiled`), las acciones civiles o penales dirigidas al cobro
+  (`CivilOrCriminalCollectionAction`), la comunicación judicial de paralización (`JudicialStayOrder`)
+  o la declaración de concurso del deudor (`InsolvencyDeclaration`).
 - Art. 68.7, párrafo primero: el hito es la recepción de la notificación de la resolución firme que
   pone fin al proceso judicial o levanta la paralización (`firm_resolution_notice_date`) o la
   notificación del Ministerio Fiscal devolviendo el expediente
-  (`prosecutor_file_return_notice_date`). Son dos hitos distintos y el módulo los separa por la
-  clase del acto: las acciones civiles o penales y la paralización judicial usan la resolución
-  firme, y la denuncia ante el Ministerio Fiscal usa la notificación del Fiscal. La clase
-  `CriminalReferralOrProsecutorComplaint` agrupa dos causas del precepto —la remisión del tanto de
-  culpa a la jurisdicción penal y la denuncia ante el Fiscal— con hitos alternativos, y para ella se
-  toma la notificación del Fiscal si consta y la resolución firme si no, sin preferir una fecha que
-  el expediente no acredita (ADR 043 §2).
+  (`prosecutor_file_return_notice_date`). Son dos hitos distintos y cada causa tiene el suyo: la
+  remisión del tanto de culpa y las acciones civiles o penales usan la resolución firme, y la
+  denuncia ante el Ministerio Fiscal usa la notificación del Fiscal que devuelve el expediente. El
+  módulo no elige entre las dos fechas acreditadas: una notificación del Fiscal de otro expediente no
+  es el hito de una remisión del tanto de culpa, y por eso la enumeración separa las dos causas en
+  dos clases (ADR 044 §2).
+- Art. 68.7, párrafo primero, y el acto: un hito **anterior** al acto cuya interrupción cierra el
+  cómputo no reinicia nada —no puede ser el día desde el que vuelve a contarse un plazo que empieza
+  después de él—, así que el estado es `MilestoneBeforeAccreditedAct` y no hay fecha (ADR 044 §2).
 - Art. 68.7, párrafo segundo: el hito es la firmeza de la resolución judicial de conclusión del
   concurso (`insolvency_conclusion_firm_date`); si se aprobó un convenio, es la fecha de su
   aprobación para las deudas **no** sometidas al mismo (`convenio_approval_date`), y la fecha en que
@@ -232,28 +243,40 @@ Lo dispuesto en este apartado no será aplicable al plazo de prescripción del d
 - Art. 68.7, párrafo tercero: «Lo dispuesto en este apartado no será aplicable al plazo de
   prescripción del derecho de la Administración tributaria para exigir el pago cuando no se hubiera
   acordado la suspensión en vía contencioso-administrativa». El hecho entra como booleano positivo
-  del llamador, `administrative_court_suspension_agreed`, y el módulo lo niega al aplicarlo: con el
-  derecho a exigir el pago (`EnforcePaymentOfLiquidatedDebt`) y sin suspensión acordada, el
+  del llamador, `administrative_court_suspension_agreed`, y el módulo lo aplica solo a ese derecho:
+  con el derecho a exigir el pago (`EnforcePaymentOfLiquidatedDebt`) y sin suspensión acordada, el
   apartado 7 no se aplica, rige el apartado 6 y `restart_waits_for_firm_resolution` es falso
-  (ADR 029 §2.2). Para el derecho a liquidar el booleano es irrelevante y el diferimiento rige
-  siempre.
+  (ADR 029 §2.2). Para los derechos a liquidar, a solicitar devoluciones y a obtener devoluciones el
+  booleano es irrelevante y el diferimiento rige siempre, porque el párrafo tercero no los exceptúa
+  (ADR 044 §5).
 - `prescription_restart_date` es `optional of date` y tiene valor solo cuando hay un día que la ley
   fije: el día siguiente al último acto (art. 68.6) o el día siguiente al hito que la causa exige
-  (art. 68.7). Es `Absent` en los cuatro casos en que una fecha con apariencia jurídica sería una
-  invención: no hay interrupción, el expediente entrega los actos desordenados, el derecho ya estaba
-  prescrito en la fecha del último acto o el hito no consta. La rama `Absent` de cada `match` es la
-  respuesta, no un relleno: el apartado 7 excluye expresamente el día siguiente al acto mientras la
-  resolución no conste, así que devolverlo sería fabricar un reinicio que el precepto no autoriza
-  (ADR 043 §1).
-- `restart_state` distingue los cuatro motivos y los cuatro hitos de espera. Una fecha `Absent` sola
-  no dice si el reinicio está pendiente de una resolución, si el derecho ya estaba prescrito o si el
-  acto no interrumpió nada; el consumidor necesita esa diferencia y el módulo la publica en vez de
-  dejarla a una convención de la ausencia (ADR 043 §1).
-- El recurso ante la jurisdicción contencioso-administrativa del párrafo primero no tiene clase
-  propia en la enumeración congelada. `ClaimOrAppealFiled` es «la interposición de reclamaciones o
-  recursos de cualquier clase», así que cubre también el recurso judicial, y el módulo le aplica el
-  reinicio del apartado 6 al día siguiente, no el del párrafo primero; separar las dos cosas exige
-  una clase nueva y un recongelado de la spec, y queda como duda abierta del cierre (ADR 029 §2.4).
+  (art. 68.7). Es `Absent` en los cinco casos en que una fecha con apariencia jurídica sería una
+  invención: no hay interrupción, el expediente entrega los actos desordenados, el vencimiento del
+  plazo en curso no consta, el derecho ya estaba prescrito en la fecha del último acto o el hito no
+  consta (o consta antes del acto). La rama `Absent` de cada `match` es la respuesta, no un relleno:
+  el apartado 7 excluye expresamente el día siguiente al acto mientras la resolución no conste, así
+  que devolverlo sería fabricar un reinicio que el precepto no autoriza (ADR 043 §1 y ADR 044).
+- `restart_state` distingue esos cinco motivos y los cuatro hitos de espera. Una fecha `Absent` sola
+  no dice si el reinicio está pendiente de una resolución, si falta el vencimiento del plazo, si el
+  derecho ya estaba prescrito o si el acto no interrumpió nada; el consumidor necesita esa diferencia
+  y el módulo la publica en vez de dejarla a una convención de la ausencia (ADR 043 §1 y ADR 044 §3).
+- **El dominio del art. 68.7 queda delimitado y bloqueado.** Los actos judiciales y concursales no
+  son la ruta ordinaria: mientras el hito de su causa no conste, el módulo no publica fecha y lo dice
+  con el estado (`AwaitingFirmResolutionNotice`, `AwaitingProsecutorFileReturn`,
+  `AwaitingInsolvencyConclusion`, `AwaitingConvenioDebtExigibility`), y si consta antes del acto,
+  con `MilestoneBeforeAccreditedAct`. Un caso con litigio o insolvencia no recibe el tratamiento del
+  art. 68.6 por parecerse, salvo la única excepción que el propio texto escribe: el plazo para
+  exigir el pago sin suspensión acordada, que el párrafo tercero devuelve al apartado 6. Todo lo
+  demás del apartado 7 espera su hito (ADR 044 §4 y §5).
+- El recurso ante la jurisdicción contencioso-administrativa es la **primera** causa que el párrafo
+  primero nombra, y tiene clase propia: `ContentiousAdministrativeAppealFiled`. El módulo le aplica el
+  reinicio desde la notificación de la resolución firme, no el día siguiente al acto. `ClaimOrAppealFiled`
+  sigue siendo «la interposición de reclamaciones o recursos de cualquier clase» del apartado 1.b) y
+  conserva el reinicio del apartado 6: son dos actos distintos con dos efectos distintos, y colapsarlos
+  hacía que un caso contencioso-administrativo se calculase como ordinario. La premisa del ADR 029 §2.4
+  —que el 68.7 no distingue por la clase de recurso— no se sostiene contra el texto, y este recongelado
+  la enmienda (ADR 044 §5).
 
 ## 9. La extensión a los demás obligados (art. 68.8)
 
@@ -370,28 +393,37 @@ Salidas de `LgtPrescriptionInterruption`
   hay literales `u-0.01` / `u+0.01` que probar. Las fronteras que sí tienen dos lados son las de la
   lista de actos —vacía y de un solo elemento— y las de la fecha, y los tests las cubren en fin de
   mes, en 28 de febrero de un año común y en el 29 de febrero bisiesto.
-- Las listas se recorren con `list of … such that`, `number of` y `List.last_element`. Sí hay un
-  campo de estado —`restart_state`— porque la fecha es `optional` y su ausencia tiene cuatro causas
-  distintas; no se ordena la lista, se comprueba el orden, que es lo que el precepto necesita
-  (ADR 043 §1).
+- Las listas se recorren con `list of … such that`, `number of`, `List.sequence`,
+  `List.nth_element` y `List.last_element`. Sí hay un campo de estado —`restart_state`— porque la
+  fecha es `optional` y su ausencia tiene cinco causas distintas; no se ordena la lista, se comprueba
+  su orden par a par, que es lo que el precepto necesita, y `List.last_element` solo se lee sobre una
+  lista cuya ordenación está acreditada (ADR 043 §1 y ADR 044 §1).
 
-## 13. La `catala-metadata` recongelada por el ADR 043
+## 13. La `catala-metadata` recongelada por el ADR 043 y el ADR 044
 
-La spec congelada del ticket (`docs/wave6_backlog/lgt_deuda.json`) se recongela una sola vez, con el
-alcance del ADR 043 §1 y §2: `prescription_restart_date` pasa a `optional of date`, se añaden el
-estado del reinicio, la comprobación de orden cronológico, la fecha de vencimiento del plazo y los
-hitos del convenio concursal y de la notificación del Ministerio Fiscal. Los nombres y los tipos de
-las demás entradas y salidas no cambian. El texto se pega completo y sin cambios; la huella que
-declara el fragmento es la de este bloque.
+La spec congelada del ticket (`docs/wave6_backlog/lgt_deuda.json`) se recongeló con el alcance del
+ADR 043 §1 y §2 —`prescription_restart_date` pasa a `optional of date`, con el estado del reinicio, la
+comprobación de orden, el vencimiento del plazo y los hitos del convenio y del Ministerio Fiscal— y se
+recongela por segunda vez con el alcance del ADR 044: la enumeración de actos separa la remisión del
+tanto de culpa de la denuncia ante el Ministerio Fiscal, el estado del reinicio añade
+`AwaitingExpiryAccreditation` y `MilestoneBeforeAccreditedAct`, y se declaran los dos internos que los
+calculan. Ni una entrada ni una salida cambia de nombre ni de tipo. El texto se pega completo y sin
+cambios; la huella que declara el ticket es la de este bloque.
 
 ```catala-metadata
 declaration enumeration LgtInterruptiveActKind:
   # Art. 68: actos con eficacia interruptiva de los derechos del art. 66. Los apartados 1 a 4 dan una
-  # lista distinta por derecho y los apartados 5 a 9 fijan los efectos del acto.
+  # lista distinta por derecho y los apartados 5 a 9 fijan los efectos del acto. La remisión del
+  # tanto de culpa y la denuncia ante el Ministerio Fiscal son dos causas distintas y tienen dos
+  # hitos distintos en el art. 68.7; el recurso ante la jurisdicción contencioso-administrativa es la
+  # primera causa que ese párrafo nombra y también tiene el suyo. Son tres clases con tres efectos
+  # distintos de las reclamaciones y recursos del apartado 1.b) (ADR 044 §2 y §5).
   -- AdministrationAssessmentAction
   -- ClaimOrAppealFiled
   -- ActDuringClaimOrAppeal
-  -- CriminalReferralOrProsecutorComplaint
+  -- ContentiousAdministrativeAppealFiled
+  -- CriminalReferralToCriminalJurisdiction
+  -- ProsecutorComplaintFiled
   -- JudicialStayOrder
   -- TaxpayerAssessmentAction
   -- AdministrationCollectionAction
@@ -410,13 +442,17 @@ declaration structure LgtInterruptiveAct:
 
 declaration enumeration LgtPrescriptionRestartState:
   # Art. 68: estado del reinicio del cómputo. `Restarted` es el reinicio con fecha; los cuatro
-  # `Awaiting…` son los hitos del art. 68.7 que el expediente todavía no acredita; los tres últimos
-  # son los casos en que no hay fecha de reinicio que publicar.
+  # `Awaiting…` son los hitos del art. 68.7 que el expediente todavía no acredita; `AwaitingExpiryAccreditation`
+  # es el vencimiento del plazo en curso sin acreditar (ausencia de evidencia no es plazo vivo);
+  # `MilestoneBeforeAccreditedAct` es el hito acreditado que no puede reiniciar el cómputo de un acto
+  # posterior; los tres últimos son los casos en que no hay fecha de reinicio que publicar.
   -- Restarted
   -- AwaitingFirmResolutionNotice
   -- AwaitingProsecutorFileReturn
   -- AwaitingInsolvencyConclusion
   -- AwaitingConvenioDebtExigibility
+  -- AwaitingExpiryAccreditation
+  -- MilestoneBeforeAccreditedAct
   -- NoInterruption
   -- NoChronologicalOrder
   -- PrescriptionAlreadyExpired
@@ -443,7 +479,9 @@ declaration scope LgtPrescriptionInterruption:
   internal applicable_acts content list of LgtInterruptiveAct
   internal awaiting_state content LgtPrescriptionRestartState
   internal latest_milestone_date content optional of date
+  internal prescription_expiry_accredited content boolean
   internal prescription_expired_before_last_act content boolean
+  internal milestone_before_accredited_act content boolean
   output interruptive_acts_count content integer
   output interruption_occurred content boolean
   output acts_chronologically_ordered content boolean
@@ -461,14 +499,16 @@ scope LgtPrescriptionInterruption:
   # actos, y el art. 68.5 añade los actos de la asistencia mutua a las cuatro.
   # -- prescribed_right: el derecho del art. 66 cuyo plazo se interrumpe; elige la lista aplicable.
   # Contrato del llamador (art. 68): «las actuaciones a las que se refieren los apartados
-  # anteriores», cada una con su fecha y su clase.
+  # anteriores», cada una con su fecha y su clase, en el orden en que el expediente las acredita.
   # -- interruptive_acts: los actos interruptivos acreditados en el expediente, con su fecha.
   # Contrato del llamador (art. 68.7, párrafo primero): «cuando la Administración tributaria reciba
   # la notificación de la resolución firme que ponga fin al proceso judicial o que levante la
-  # paralización».
+  # paralización». Es el hito de la remisión del tanto de culpa y de las acciones civiles o penales
+  # dirigidas al cobro, y no el de la denuncia.
   # -- firm_resolution_notice_date: fecha de la resolución firme que cierra el proceso judicial.
   # Contrato del llamador (art. 68.7, párrafo primero, segundo hito): «o cuando se reciba la
-  # notificación del Ministerio Fiscal devolviendo el expediente».
+  # notificación del Ministerio Fiscal devolviendo el expediente». Es el hito propio de la denuncia
+  # ante el Ministerio Fiscal; la notificación de otro expediente no es este hito.
   # -- prosecutor_file_return_notice_date: fecha de esa notificación del Ministerio Fiscal.
   # Contrato del llamador (art. 68.7, párrafo segundo): «cuando adquiera firmeza la resolución
   # judicial de conclusión del concurso».
@@ -484,8 +524,9 @@ scope LgtPrescriptionInterruption:
   # -- convenio_debt_exigible_date: fecha en que esa deuda resulta exigible al deudor.
   # Contrato del llamador (art. 66 y art. 68): el último día del plazo que estaba corriendo antes del
   # último acto, compuesto con el plazo de W6-LGT-05 y, si hubo interrupciones, desde el reinicio
-  # anterior. Sirve para no revivir una prescripción ya vencida (ADR 043 §1).
-  # -- prescription_expiry_date: vencimiento del plazo en curso.
+  # anterior. Sin ese vencimiento acreditado el módulo no puede saber si el acto interrumpió un plazo
+  # vivo o uno ya extinguido, así que no publica reinicio (ADR 044 §3).
+  # -- prescription_expiry_date: vencimiento del plazo en curso; `Absent` no es «plazo vivo».
   # Contrato del llamador (art. 68.7, párrafo tercero): «cuando no se hubiera acordado la suspensión
   # en vía contencioso-administrativa». Hecho positivo: sin suspensión acordada, el apartado 7 no se
   # aplica al plazo para exigir el pago (ADR 029 §2.2).
@@ -507,13 +548,16 @@ scope LgtPrescriptionInterruption:
       (match prescribed_right with pattern
        # Art. 68.1: acción de la Administración conducente al reconocimiento, regularización,
        # comprobación, inspección, aseguramiento y liquidación (letra a); reclamaciones y recursos,
-       # actuaciones en su curso, remisión del tanto de culpa o denuncia y paralización judicial
-       # (letra b); actuación fehaciente del obligado conducente a la liquidación (letra c).
+       # actuaciones en su curso, remisión del tanto de culpa a la jurisdicción penal, denuncia ante
+       # el Ministerio Fiscal y paralización judicial (letra b); actuación fehaciente del obligado
+       # conducente a la liquidación (letra c).
        -- DetermineTaxDebtByAssessment:
           act.act_kind = AdministrationAssessmentAction
           or act.act_kind = ClaimOrAppealFiled
           or act.act_kind = ActDuringClaimOrAppeal
-          or act.act_kind = CriminalReferralOrProsecutorComplaint
+          or act.act_kind = ContentiousAdministrativeAppealFiled
+          or act.act_kind = CriminalReferralToCriminalJurisdiction
+          or act.act_kind = ProsecutorComplaintFiled
           or act.act_kind = JudicialStayOrder
           or act.act_kind = TaxpayerAssessmentAction
           or act.act_kind = MutualAssistanceAct
@@ -524,6 +568,7 @@ scope LgtPrescriptionInterruption:
           act.act_kind = AdministrationCollectionAction
           or act.act_kind = ClaimOrAppealFiled
           or act.act_kind = ActDuringClaimOrAppeal
+          or act.act_kind = ContentiousAdministrativeAppealFiled
           or act.act_kind = InsolvencyDeclaration
           or act.act_kind = CivilOrCriminalCollectionAction
           or act.act_kind = JudicialStayOrder
@@ -537,6 +582,7 @@ scope LgtPrescriptionInterruption:
           or act.act_kind = TaxpayerRectificationAction
           or act.act_kind = ClaimOrAppealFiled
           or act.act_kind = ActDuringClaimOrAppeal
+          or act.act_kind = ContentiousAdministrativeAppealFiled
           or act.act_kind = MutualAssistanceAct
        # Art. 68.4: acción de la Administración dirigida a efectuar la devolución o el reembolso
        # (letra a); actuación fehaciente del obligado que exija el pago de la devolución o el
@@ -546,6 +592,7 @@ scope LgtPrescriptionInterruption:
           or act.act_kind = TaxpayerRefundRequest
           or act.act_kind = ClaimOrAppealFiled
           or act.act_kind = ActDuringClaimOrAppeal
+          or act.act_kind = ContentiousAdministrativeAppealFiled
           or act.act_kind = MutualAssistanceAct)
 
   # Art. 68: cuántos actos de la lista interrumpen el derecho computado. La lista vacía —y la lista
@@ -557,18 +604,26 @@ scope LgtPrescriptionInterruption:
   definition interruption_occurred equals interruptive_acts_count > 0
 
   # Art. 68.6: el reinicio se cuenta desde el acto más reciente, y `List.last_element` devuelve el
-  # último de la lista. La comprobación de que no queda ningún acto posterior al último es la que
-  # hace correcta esa lectura; si falla, no se calcula ninguna fecha (ADR 043 §1).
+  # último de la lista. La comprobación recorre la lista entera por pares consecutivos: ningún acto
+  # es anterior al que le precede. Que el último sea un máximo no basta —una lista `2023, 2021, 2024`
+  # lo tendría por último sin estar ordenada—, y el módulo no reordena el expediente por su cuenta:
+  # si la comprobación falla, no se calcula ninguna fecha (`NoChronologicalOrder`) y el llamador
+  # entrega la lista en el orden en que los actos constan (ADR 044 §1).
   definition acts_chronologically_ordered equals
-    match (List.last_element of applicable_acts) with pattern
-    -- Absent: true
-    -- Present content last:
-       number of (list of act among applicable_acts such that act.act_date > last.act_date) = 0
+    number of (list of position among
+      (List.sequence of 1, number of applicable_acts) such that
+        (match (List.nth_element of applicable_acts, position) with pattern
+         -- Absent: false
+         -- Present content earlier:
+            (match (List.nth_element of applicable_acts, (position + 1)) with pattern
+             -- Absent: false
+             -- Present content later: earlier.act_date > later.act_date)))
+    = 0
 
   # Art. 68.7: el reinicio espera a un hito procesal cuando el último acto interruptivo es la
-  # remisión del tanto de culpa o la denuncia, las acciones civiles o penales dirigidas al cobro, la
-  # comunicación judicial de paralización o la declaración de concurso. Los demás actos reinician el
-  # cómputo al día siguiente (art. 68.6).
+  # remisión del tanto de culpa a la jurisdicción penal, la denuncia ante el Ministerio Fiscal, las
+  # acciones civiles o penales dirigidas al cobro, la comunicación judicial de paralización o la
+  # declaración de concurso. Los demás actos reinician el cómputo al día siguiente (art. 68.6).
   # Párrafo tercero: con el derecho a exigir el pago y sin suspensión acordada en vía
   # contencioso-administrativa, el apartado 7 no se aplica y rige el apartado 6 (ADR 029 §2.2).
   definition restart_waits_for_firm_resolution equals
@@ -576,21 +631,26 @@ scope LgtPrescriptionInterruption:
     -- Absent: false
     -- Present content act:
        (act.act_kind = CivilOrCriminalCollectionAction
-        or act.act_kind = CriminalReferralOrProsecutorComplaint
+        or act.act_kind = ContentiousAdministrativeAppealFiled
+        or act.act_kind = CriminalReferralToCriminalJurisdiction
+        or act.act_kind = ProsecutorComplaintFiled
         or act.act_kind = JudicialStayOrder
         or act.act_kind = InsolvencyDeclaration)
+       # Art. 68.7, párrafo tercero: la exclusión alcanza solo al plazo para exigir el pago. Con el
+       # derecho b) el diferimiento exige la suspensión acordada; con los derechos a), c) y d) rige
+       # siempre, porque el precepto no los exceptúa (ADR 044 §5).
        and (prescribed_right = DetermineTaxDebtByAssessment
+            or prescribed_right = RequestRefunds
+            or prescribed_right = ObtainRefunds
             or administrative_court_suspension_agreed)
 
-  # Art. 68.7: el hito que la causa exige. El párrafo primero distingue la notificación de la
-  # resolución firme de la notificación del Ministerio Fiscal; el párrafo segundo, la firmeza de la
-  # conclusión del concurso, la aprobación del convenio para las deudas no sometidas y la
-  # exigibilidad de la deuda sometida al convenio.
-  # La clase `CriminalReferralOrProsecutorComplaint` agrupa las dos causas del párrafo primero —la
-  # remisión del tanto de culpa y la denuncia ante el Ministerio Fiscal—, que el precepto cierra con
-  # dos hitos alternativos: la resolución firme o la notificación del Fiscal devolviendo el
-  # expediente. Para esa clase se toma la notificación del Fiscal si consta y la resolución firme en
-  # otro caso, sin preferir una fecha que el expediente no acredita (ADR 043 §2).
+  # Art. 68.7: el hito que la causa exige, y solo el de esa causa. El párrafo primero da a la
+  # remisión del tanto de culpa la resolución firme que pone fin al proceso judicial y a la denuncia
+  # ante el Ministerio Fiscal la notificación que devuelve el expediente: una notificación del
+  # Fiscal de otro expediente no es el hito de una remisión del tanto de culpa, y el módulo ya no
+  # elige entre las dos fechas porque cada clase tiene la suya (ADR 044 §2). El párrafo segundo
+  # distingue la firmeza de la conclusión del concurso, la aprobación del convenio para las deudas
+  # no sometidas y la exigibilidad de la deuda sometida al convenio.
   definition latest_milestone_date equals
     match (List.last_element of applicable_acts) with pattern
     -- Absent: Absent
@@ -601,15 +661,12 @@ scope LgtPrescriptionInterruption:
                  -- Absent: insolvency_conclusion_firm_date
                  -- Present content approval: Present content approval))
         else
-          (if act.act_kind = CriminalReferralOrProsecutorComplaint then
-             (match prosecutor_file_return_notice_date with pattern
-              -- Absent: firm_resolution_notice_date
-              -- Present content notice: Present content notice)
+          (if act.act_kind = ProsecutorComplaintFiled then prosecutor_file_return_notice_date
            else firm_resolution_notice_date))
 
   # Estado de espera: a qué hito hay que esperar cuando el reinicio no es el día siguiente al acto.
-  # Se calcula en paralelo a la fecha —`Restarted` exactamente cuando hay fecha de hito— para que la
-  # salida de fecha y su estado no puedan decir cosas distintas.
+  # Se calcula en paralelo a la fecha —`Restarted` exactamente cuando el hito de esa causa consta—
+  # para que la salida de fecha y su estado no puedan decir cosas distintas.
   definition awaiting_state equals
     match (List.last_element of applicable_acts) with pattern
     -- Absent: NoInterruption
@@ -626,20 +683,27 @@ scope LgtPrescriptionInterruption:
                      -- Present content conclusion: Restarted)
                  -- Present content approval: Restarted))
         else
-          (if act.act_kind = CriminalReferralOrProsecutorComplaint then
+          (if act.act_kind = ProsecutorComplaintFiled then
              (match prosecutor_file_return_notice_date with pattern
-              -- Absent:
-                 (match firm_resolution_notice_date with pattern
-                  -- Absent: AwaitingProsecutorFileReturn
-                  -- Present content firm: Restarted)
+              -- Absent: AwaitingProsecutorFileReturn
               -- Present content notice: Restarted)
            else
-             (if act.act_kind = CivilOrCriminalCollectionAction
+             (if act.act_kind = ContentiousAdministrativeAppealFiled
+                 or act.act_kind = CriminalReferralToCriminalJurisdiction
+                 or act.act_kind = CivilOrCriminalCollectionAction
                  or act.act_kind = JudicialStayOrder then
                 (match firm_resolution_notice_date with pattern
                  -- Absent: AwaitingFirmResolutionNotice
                  -- Present content firm: Restarted)
               else Restarted)))
+
+  # Art. 66 con el art. 68: el vencimiento del plazo en curso es el hecho que decide si el acto
+  # interrumpió un plazo vivo. Sin él acreditado la pregunta no tiene respuesta y el módulo no la
+  # supone: la ausencia de evidencia no es prueba de que el plazo siguiera abierto (ADR 044 §3).
+  definition prescription_expiry_accredited equals
+    match prescription_expiry_date with pattern
+    -- Absent: false
+    -- Present content expiry: true
 
   # Art. 66 con el art. 68: un acto posterior al vencimiento no interrumpe un derecho ya extinguido.
   # El vencimiento lo compone el llamador con el plazo del art. 66 y el módulo solo lo compara.
@@ -651,30 +715,48 @@ scope LgtPrescriptionInterruption:
         -- Absent: false
         -- Present content act: act.act_date > expiry)
 
+  # Art. 68.7: el hito tiene que ser posterior al acto cuya interrupción cierra el cómputo. Un hito
+  # anterior no reinicia nada: no puede ser el día desde el que vuelve a contarse un plazo que
+  # empieza después de él, así que el reinicio queda indeterminado en vez de publicarse con una
+  # fecha que la ley no autoriza (ADR 044 §2).
+  definition milestone_before_accredited_act equals
+    match latest_milestone_date with pattern
+    -- Absent: false
+    -- Present content milestone:
+       (match (List.last_element of applicable_acts) with pattern
+        -- Absent: false
+        -- Present content act: milestone < act.act_date)
+
   # Art. 68: la fecha de reinicio y su estado. La fecha es `optional` porque el apartado 7 no
   # autoriza a reiniciar el día siguiente al acto mientras la resolución no conste, y porque sin
-  # interrupción, con el orden roto o con el plazo vencido no hay reinicio que publicar. La rama
-  # `Absent` de cada `match` es la respuesta del precepto, no un relleno (ADR 043 §1).
+  # interrupción, con el orden roto, con el vencimiento del plazo sin acreditar, con un hito anterior
+  # al acto o con el plazo ya vencido no hay reinicio que publicar. La rama `Absent` de cada `match`
+  # es la respuesta del precepto, no un relleno (ADR 043 §1 y ADR 044 §1 y §3).
   definition restart_state equals
     if not acts_chronologically_ordered then NoChronologicalOrder
     else (if not interruption_occurred then NoInterruption
-          else (if prescription_expired_before_last_act then PrescriptionAlreadyExpired
-                else (if not restart_waits_for_firm_resolution then Restarted
-                      else awaiting_state)))
+          else (if not prescription_expiry_accredited then AwaitingExpiryAccreditation
+                else (if prescription_expired_before_last_act then PrescriptionAlreadyExpired
+                      else (if not restart_waits_for_firm_resolution then Restarted
+                            else (if milestone_before_accredited_act then
+                                    MilestoneBeforeAccreditedAct
+                                  else awaiting_state)))))
 
   definition prescription_restart_date equals
     if not acts_chronologically_ordered then Absent
     else (if not interruption_occurred then Absent
-          else (if prescription_expired_before_last_act then Absent
-                else (if not restart_waits_for_firm_resolution then
-                        (match (List.last_element of applicable_acts) with pattern
-                         -- Absent: Absent
-                         -- Present content act:
-                            Present content (Date.add_round_down of act.act_date, 1 day))
-                      else (match latest_milestone_date with pattern
-                            -- Absent: Absent
-                            -- Present content milestone:
-                               Present content (Date.add_round_down of milestone, 1 day)))))
+          else (if not prescription_expiry_accredited then Absent
+                else (if prescription_expired_before_last_act then Absent
+                      else (if not restart_waits_for_firm_resolution then
+                              (match (List.last_element of applicable_acts) with pattern
+                               -- Absent: Absent
+                               -- Present content act:
+                                  Present content (Date.add_round_down of act.act_date, 1 day))
+                            else (if milestone_before_accredited_act then Absent
+                                  else (match latest_milestone_date with pattern
+                                        -- Absent: Absent
+                                        -- Present content milestone:
+                                           Present content (Date.add_round_down of milestone, 1 day)))))))
 
   # Art. 68.8, párrafo primero: «Interrumpido el plazo de prescripción para un obligado tributario,
   # dicho efecto se extiende a todos los demás obligados, incluidos los responsables». Es la regla

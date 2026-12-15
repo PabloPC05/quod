@@ -538,9 +538,22 @@ los tres tickets que cierran la ruta de deuda, en `docs/AUDIT_W6_LGT_REV45_2026-
   `docs/ADR/043-recongelado-lgt-deuda-art68-art67-art26.md`. **No es `validado_aeat`**: no hay caso del Manual
   Práctico AEAT ni de Renta WEB Open sobre la LGT, ni perfil de fuzzing sobre ella; el techo sigue siendo
   `auditado`.
-- **`W6-LGT-07` recupera el trabajo archivado** (`archive/adr029/wave-2c/W6-LGT-07/{coder,oracle}`) y lo rehace
-  contra el contrato nuevo: 36 escenarios del Coder y 50 del Oracle, con los casos del convenio concursal, de la
-  notificación del Ministerio Fiscal, del orden cronológico, del plazo ya vencido y de varios ejercicios.
+- **W6-LGT-07 cierra el NO-GO de la revisión `6356628204`** en `docs/AUDIT_W6_LGT_REV6356628204_2026-12-15.md`
+  con un segundo recongelado acotado (`docs/ADR/044-recongelado-lgt07-orden-vencimiento-y-causas-art68-7.md`,
+  huella del ticket `83189add…`): la comprobación de orden recorre la lista entera por pares —que el último sea un
+  máximo no acredita el orden—, un `prescription_expiry_date` `Absent` ya no significa plazo vivo
+  (`AwaitingExpiryAccreditation`, sin fecha), el recurso contencioso-administrativo, la remisión del tanto de culpa
+  y la denuncia ante el Ministerio Fiscal son tres clases con su hito propio, y un hito anterior al acto no reinicia
+  (`MilestoneBeforeAccreditedAct`).
+  **El dominio del art. 68.7 queda delimitado y bloqueado**: el recurso contencioso-administrativo interrumpe los
+  cuatro derechos del art. 66 y difiere el reinicio en a), c) y d) siempre y en b) si hay suspensión acordada, y un
+  caso con litigio o insolvencia no recibe fecha de este módulo hasta que acredite el hito de su causa, salvo la
+  excepción que el propio párrafo tercero escribe.
+- **`W6-LGT-07` conserva el trabajo archivado** (`archive/adr029/wave-2c/W6-LGT-07/{coder,oracle}`) y lo amplía
+  contra el contrato v2: 46 escenarios del Coder y 62 del Oracle ciego nuevo, con los casos del convenio
+  concursal, de la notificación del Ministerio Fiscal, del recurso contencioso-administrativo frente a la
+  reclamación, del orden roto, del vencimiento sin acreditar, del hito anterior al acto y de varios ejercicios.
+  Ningún escenario se retira.
 - **`W6-LGT-01` extrae el caso ordinario del art. 26** con la salvedad del art. 27.2 ya auditada (W6-LGT-02): dos
   escenarios nuevos componen exigencia y cálculo sobre la regularización voluntaria de ejercicios previos y sobre
   el mismo caso con requerimiento, con las tasas y las fechas declaradas como entradas del llamador (ADR 018 §4)
