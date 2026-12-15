@@ -399,8 +399,11 @@ declaration scope Test_W4IS03_Coder_Cifra_De_Negocios_Negativa:
   output result scope Lis_non_deductible_expenses.LisNonDeductibleExpenses
 
 scope Test_W4IS03_Coder_Cifra_De_Negocios_Negativa:
-  # Una cifra de negocios negativa (fuera de dominio) no habilita límite alguno: el 1 por 100 sería
-  # negativo y el suelo en `$0` lo lleva a cero (ADR 003 §4.1), de modo que la atención no se deduce.
+  # **Caso bloqueado (ADR 039 §2).** Con cifra de negocios negativa el texto no dice qué es el «límite
+  # del 1 por ciento»: acotar el techo en `$0` (lectura A, la implementada), arrastrarlo con su signo
+  # o dejarlo sin efecto dan importes distintos y no hay fuente que decida. El caso deja de aseverar
+  # el reparto y solo conserva la suma, hasta que haya arbitraje; el dubte queda en el cierre con
+  # severidad alta y `needs_adr`.
   definition result.expenses equals [
     Lis_non_deductible_expenses.LisExpenseItem {
       -- expense_amount: $500.00
@@ -414,8 +417,7 @@ scope Test_W4IS03_Coder_Cifra_De_Negocios_Negativa:
       -- is_high_management_director_remuneration: false
       -- prior_increase_in_taxable_base: $0.00 }]
   definition result.net_turnover_amount equals -$50,000.00
-  assertion result.deductible_expenses = $0.00
-  assertion result.non_deductible_expenses = $500.00
+  assertion result.deductible_expenses + result.non_deductible_expenses = $500.00
 ```
 
 ```catala
@@ -579,8 +581,10 @@ fiscalmente deducibles»), que no está entre los artículos congelados de `W4-I
 está **bloqueado en `W4-IS-11`** (`docs/ADR/039-propuesta-techo-y-reversion.md` §1 y §3). Este fichero
 no entrega ningún importe negativo de `FairValueDecreases` ni asevera su reparto, y la duda queda
 registrada en el cierre del ticket con la severidad que fija el ADR 039 §1 (puede cambiar un
-resultado). La evidencia histórica del Oracle sobre ese supuesto se conserva tal cual en su fichero:
-no la retoca el Coder.
+resultado). Este rol no toca el fichero ni el cierre del Oracle. La evidencia de la reversión que la
+PR #47 borró de su propio diff vive hoy solo en la rama del Oracle `review-fix/is03-oracle-r2-20261215`,
+no fusionada: reponerla en `main` es paso del Oracle y del Planner, no de este rol, y queda declarado
+como pendiente en vez de afirmar que ya está restaurada.
 
 ```catala
 #[test]
