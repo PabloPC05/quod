@@ -118,7 +118,10 @@ declaration structure DeferredAllocationOutcome:
   data amounts content optional of DeferredAllocationAmounts
 
 declaration scope DeferredPriceIncomeAllocation:
-  context period content Fiscal_types.TaxPeriod
+  # Ejercicio que se liquida. Se consume como hecho y no se redeclara el período impositivo
+  # (`Fiscal_types.TaxPeriod` es de `TaxPeriod`, no de este contrato), igual que en
+  # `Exemptions_and_accrual.TemporalImputation`.
+  input tax_year content integer
   input total_income content optional of money
   input total_price content money
   input delivery_date content date
@@ -135,7 +138,7 @@ declaration scope DeferredPriceIncomeAllocation:
 ```
 
 `sha256` del texto del bloque anterior (contenido entre las vallas, con `\n` final de cada línea y sin
-las vallas): **`2db3d88948e0b2cdce463a5d80c4e3b251a283fe913b9eee07f3e210fe0b5b6a`**.
+las vallas): **`2baa96cf434a8a68d5d94f5769f6999b0353b630050871161f604e0849dfbb53`**.
 
 ### Dueño declarado de cada entrada
 
@@ -152,7 +155,7 @@ las vallas): **`2db3d88948e0b2cdce463a5d80c4e3b251a283fe913b9eee07f3e210fe0b5b6a
 | `bills_of_exchange_transmitted_before_maturity` | hecho del llamador | activa la exclusión del párrafo segundo, que este *scope* no modela |
 | `consideration_is_life_or_temporary_annuity` | hecho del llamador | activa la exclusión del párrafo tercero, que este *scope* no modela |
 | `loses_residence_before_full_imputation` | hecho del llamador | el art. 14.3 no se modela (§9) |
-| `period` | contexto `Fiscal_types.TaxPeriod` | el ejercicio se consume, no se redeclara |
+| `tax_year` | hecho del llamador (el ejercicio que se liquida) | el período impositivo no se redeclara aquí; `TaxPeriod` es de su propio *scope* |
 
 ## 3. Semántica congelada (lo que el Coder tiene que implementar)
 
@@ -196,9 +199,9 @@ Notación, toda en céntimos o en `decimal` exacto:
    (`temporal_imputation_deferral_exceeds_one_year = false`) o la opción no se ejerce
    (`ElectionNotExercised`), el estado es `IncomeImputedAtAlterationYear` y
 
-   - `income_imputable_to_period = total_income` si `period.tax_year = alteration_year`, `$0` en
+   - `income_imputable_to_period = total_income` si `tax_year = alteration_year`, `$0` en
      cualquier otro año;
-   - `income_imputable_through_period = total_income` si `period.tax_year >= alteration_year`, `$0` en
+   - `income_imputable_through_period = total_income` si `tax_year >= alteration_year`, `$0` en
      los anteriores;
    - `income_pending_after_period = total_income − income_imputable_through_period`.
 
@@ -211,9 +214,9 @@ Notación, toda en céntimos o en `decimal` exacto:
    - `cuota_exigible(f) = exigible_hasta(f) / total_price` en `decimal`;
    - `acumulado(f) = total_income * cuota_exigible(f)` — **un solo** producto `money × decimal`, que es
      la única conversión a `money` (ADR 003 §3.d);
-   - `income_imputable_through_period = acumulado(fin(period.tax_year))`;
-   - `income_imputable_to_period = acumulado(fin(period.tax_year)) −
-     acumulado(fin(period.tax_year − 1))` — resta exacta de dos acumulados ya redondeados;
+   - `income_imputable_through_period = acumulado(fin(tax_year))`;
+   - `income_imputable_to_period = acumulado(fin(tax_year)) −
+     acumulado(fin(tax_year − 1))` — resta exacta de dos acumulados ya redondeados;
    - `income_pending_after_period = total_income − income_imputable_through_period` — resta exacta.
 
    Nada se prorratea plazo a plazo. El último año no «absorbe un residuo»: su importe es la diferencia
@@ -223,8 +226,8 @@ Notación, toda en céntimos o en `decimal` exacto:
    de `collections` ni de `cash_calendar`. Si `cash_calendar = CashCalendarAccredited`:
 
    - `cash_collected_in_period = Money.sum` de los cobros con `Date.get_year of collection_date =
-     period.tax_year`;
-   - `cash_gap_through_period = exigible_hasta(fin(period.tax_year)) − caja_hasta(fin(period.tax_year))`,
+     tax_year`;
+   - `cash_gap_through_period = exigible_hasta(fin(tax_year)) − caja_hasta(fin(tax_year))`,
      con el signo que resulte: positivo es precio vencido y no cobrado (**impago**), negativo es caja
      por delante del vencimiento (**anticipo**). No se acota a cero: acotarlo escondería justo el
      hecho que el artículo distingue.
