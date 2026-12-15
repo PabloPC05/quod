@@ -207,7 +207,7 @@
     }
   },
   "$defs": {
-    "state": {"enum": ["determined", "conditional", "unavailable"]},
+    "state": {"enum": ["determined", "conditional", "unavailable", "not_applicable"]},
     "evidence": {
       "type": "object",
       "additionalProperties": false,
@@ -222,7 +222,8 @@
         "backend",
         "module_sha256",
         "commit",
-        "value_cents"
+        "value_cents",
+        "golden_cases"
       ],
       "properties": {
         "kind": {"enum": ["catala", "hecho", "cobertura", "contrato"]},
@@ -235,7 +236,8 @@
         "backend": {"type": "string"},
         "module_sha256": {"type": "string"},
         "commit": {"type": "string"},
-        "value_cents": {"type": ["integer", "null"]}
+        "value_cents": {"type": ["integer", "null"]},
+        "golden_cases": {"type": "array", "items": {"type": "string"}}
       }
     },
     "term": {
@@ -277,6 +279,10 @@
         {
           "if": {"properties": {"state": {"const": "determined"}}},
           "then": {"properties": {"amount_cents": {"type": "integer"}}}
+        },
+        {
+          "if": {"properties": {"state": {"const": "not_applicable"}}},
+          "then": {"properties": {"amount_cents": {"type": "null"}}}
         }
       ]
     },

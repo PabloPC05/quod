@@ -102,6 +102,10 @@ class Report:
     def actors(self) -> tuple[str, ...]:
         return tuple(sorted({t.actor for t in self.terms}))
 
+    def actor_exercise_pairs(self) -> tuple[tuple[str, int], ...]:
+        """Pares (actor, ejercicio) que el informe publica de verdad, sin producto cartesiano."""
+        return tuple(sorted({(t.actor, t.exercise) for t in self.terms}))
+
     def terms_of(self, *, actor: str | None = None, exercise: int | None = None) -> tuple[states.Term, ...]:
         return tuple(
             t
@@ -151,8 +155,7 @@ class Report:
                     "state": self.state_of(actor=actor, exercise=exercise).value,
                     "cents": self.total_cents(actor=actor, exercise=exercise),
                 }
-                for actor in self.actors()
-                for exercise in self.exercises()
+                for actor, exercise in self.actor_exercise_pairs()
             ],
             "scenarios": [
                 {
@@ -204,17 +207,19 @@ def _zero_term(tax: str, actor: str, exercise: int, reason: str, blocked_by: tup
     )
 
 
-def _fact_zero(tax: str, actor: str, exercise: int, detail: str) -> states.Term:
+def _not_applicable(tax: str, actor: str, exercise: int, detail: str) -> states.Term:
+    """Impuesto que no existe en el perímetro de estos hechos: no es un cero ni un desconocido."""
     return states.Term(
         tax=tax,
         actor=actor,
         exercise=exercise,
-        state=states.State.DETERMINED,
-        amount_cents=0,
+        state=states.State.NOT_APPLICABLE,
+        amount_cents=None,
         evidence=(
             states.Evidence(kind="hecho", reference=f"hechos del caso, {detail}", detail=detail),
         ),
-        label="sin base en el perímetro del caso",
+        reason=detail,
+        label="sin hecho imponible en el perímetro del caso",
     )
 
 
@@ -260,6 +265,12 @@ def build(
             flow_list.extend(assessment.flows)
             invariants.extend(assessment.invariants)
             notes.extend(assessment.notes)
+        except irpf.FactsIncomplete as error:
+            for tax in ("irpf_estatal", "irpf_autonomico"):
+                term_list.append(
+                    _zero_term(tax, case.person.id, case.exercise, str(error), blocked_by=("hechos",))
+                )
+            notes.append(f"cadena del IRPF no ejecutada: {error}")
         except (vc.BridgeUnavailable, vc.ScopeError) as error:
             for tax in ("irpf_estatal", "irpf_autonomico"):
                 term_list.append(
@@ -329,8 +340,18 @@ def build(
         if (exercise, reason) in seen:
             continue
         seen.add((exercise, reason))
-        for tax in ("irpf_estatal", "irpf_autonomico"):
-            term_list.append(_zero_term(tax, case.person.id, exercise, reason, blocked_by=("G-04",)))
+        # El perímetro de ese ejercicio se publica completo: si solo se nombraran los dos IRPF, el
+        # resto de impuestos del socio se leería como inexistente en un ejercicio que no es el suyo.
+        for tax in PERSON_TAXES:
+            extra_reason = reason
+            if tax not in {"irpf_estatal", "irpf_autonomico"}:
+                extra_reason = (
+                    reason + f"; el perímetro de {exercise} no se acredita con los hechos de "
+                    f"{case.exercise}"
+                )
+            term_list.append(
+                _zero_term(tax, case.person.id, exercise, extra_reason, blocked_by=("G-04",))
+            )
     if imputation_note:
         notes.append(imputation_note)
 
@@ -347,7 +368,7 @@ def build(
             blocked_by=("W4-SS-02", "W4-SS-03", "W4-SS-07"),
         )
     )
-    if case.compensation is not None and case.compensation.contract_kind == "factura":
+    if case.professional_activity_applicable:
         term_list.append(
             _zero_term(
                 "iva",
@@ -359,17 +380,34 @@ def build(
         )
     else:
         term_list.append(
-            _fact_zero(
+            _not_applicable(
                 "iva",
                 case.person.id,
                 case.exercise,
                 "el perímetro del caso no contiene entregas de bienes ni prestaciones de servicios",
             )
         )
+    # Un impuesto del perímetro que los hechos no activan se publica `not_applicable`; uno que
+    # depende de hechos que el caso no aporta se publica `unavailable`, nunca como cero.
+    term_list.append(
+        _not_applicable(
+            "itpajd",
+            case.person.id,
+            case.exercise,
+            "la única transmisión del perímetro es de participaciones, no de un bien sujeto a ITPAJD",
+        )
+    )
     for tax, reason in (
-        ("ip_itsgf", "los hechos no aportan patrimonio ni participaciones propias del IP/ITSGF"),
-        ("itpajd", "no hay transmisión sujeta a ITPAJD en el perímetro"),
-        ("tributos_locales", "no hay inmuebles ni actividad sujeta a tributos locales en el perímetro"),
+        (
+            "ip_itsgf",
+            "los hechos no acreditan patrimonio ni participaciones propias del IP/ITSGF: no se "
+            "presume un patrimonio cero",
+        ),
+        (
+            "tributos_locales",
+            "los hechos no acreditan inmuebles ni actividad sujeta a tributos locales: no se "
+            "presume la ausencia de base",
+        ),
     ):
         term_list.append(_zero_term(tax, case.person.id, case.exercise, reason))
 
@@ -379,12 +417,12 @@ def build(
         facts=(("gift_declared", str(case.gift is not None)),),
     )
     gift_result = gift_port.gift_tax(gift_request)
-    if case.gift is None and gift_result.state is states.State.UNAVAILABLE:
+    if case.gift is None or not case.gift.separable_from_business:
         gift_reason = (
-            "los hechos no declaran donación; sin acto gratuito separable no hay ISD que calcular "
-            "(G-02)"
+            "los hechos no declaran una donación separable del negocio: sin acto gratuito no hay "
+            "hecho imponible del ISD (G-02)"
         )
-        term_list.append(_zero_term("isd", case.person.id, case.exercise, gift_reason, blocked_by=gift_result.blocked_by))
+        term_list.append(_not_applicable("isd", case.person.id, case.exercise, gift_reason))
     else:
         term_list.append(gift_result.as_term("isd", case.person.id, case.exercise, "ISD de la donación"))
 
@@ -405,8 +443,15 @@ def build(
         )
     )
     for tax, reason in (
-        ("iva", "la sociedad no aporta hechos de IVA propio en este perímetro"),
-        ("tributos_locales", "la sociedad no aporta hechos de tributos locales"),
+        (
+            "iva",
+            "los hechos no aportan las liquidaciones de IVA de la sociedad: su cifra de negocios no "
+            "es la base de un IVA que no se declara",
+        ),
+        (
+            "tributos_locales",
+            "los hechos no aportan inmuebles ni actividad de la sociedad sujeta a tributos locales",
+        ),
     ):
         term_list.append(_zero_term(tax, case.company.id, case.exercise, reason))
 
@@ -419,19 +464,18 @@ def build(
     if assessment is not None and case.compensation is not None:
         try:
             baseline_terms = assess(baseline_case).terms
-        except (vc.BridgeUnavailable, vc.ScopeError):  # pragma: no cover - ya se ejecutó arriba
+        except (irpf.FactsIncomplete, vc.BridgeUnavailable, vc.ScopeError):  # pragma: no cover
             baseline_terms = ()
 
-    sale = scen.find(scenarios, "S1")
+    sale, both = scen.first_pair(case)
     work = scen.find(scenarios, "S2")
     deferred_sale = scen.find(scenarios, "S3")
     deferred_work = scen.find(scenarios, "S4")
-    both = scen.combined(sale, work, "S1+S2", "Venta al contado y retribución cobrada en el ejercicio")
 
     comparisons: list[Comparison] = []
-    # Delta respecto a la línea base: el mismo caso sin la retribución. El resultado económico no es
-    # equivalente (hay caja y participaciones distintas), así que se publica la diferencia y no se
-    # ordena; lo que sí se publica es cuánto sube cada cuota.
+    # Primer par: venta directa frente a retribución real + transmisión. El resultado económico solo
+    # es equivalente si los hechos lo permiten (misma caja por actor, mismas participaciones y mismo
+    # canal); cuando no lo es, se publica la diferencia y no se ordena.
     comparisons.append(
         _compare_scenarios(sale, both, baseline_terms, tuple(term_list))
     )
@@ -445,7 +489,7 @@ def build(
     if assessment is not None:
         try:
             marginal = delta.marginal(case, increment_cents=increment_cents, assess=assess)
-        except (vc.BridgeUnavailable, vc.ScopeError) as error:  # pragma: no cover
+        except (irpf.FactsIncomplete, vc.BridgeUnavailable, vc.ScopeError) as error:  # pragma: no cover
             notes.append(f"delta marginal no calculado: {error}")
 
     ordering = ordering_for(tuple(term_list), comparisons)
@@ -468,7 +512,8 @@ def build(
 
 LIMITS: tuple[str, ...] = (
     "ningún módulo está en `validado_aeat`: `auditado` es el techo y el informe lo escribe tal cual",
-    "no hay ningún ahorro recomendado: el informe publica cargas y huecos, no una recomendación",
+    "no hay ningún ahorro recomendado ni una `Recommendation`: el informe publica cargas y huecos",
+    "la evidencia no cita todavía ningún caso de contraste oficial identificable",
     "el perfil es sintético y genérico; no hay datos de personas ni sociedades reales",
     "la calificación jurídica de los hechos la fija el asesor, no este motor",
     "el total de un actor con un término `unavailable` no es comparable como «el menor»",
@@ -491,6 +536,10 @@ def _delta_points(
             state = states.State.UNAVAILABLE
             missing = "baseline" if b is None else ("candidato" if c is None else "término sin cifra")
             note = f"sin cifra en {missing}"
+        elif b.state is states.State.NOT_APPLICABLE or c.state is states.State.NOT_APPLICABLE:
+            state = states.State.UNAVAILABLE
+            side = "baseline" if b.state is states.State.NOT_APPLICABLE else "candidato"
+            note = f"el impuesto no existe en el perímetro del {side}: no hay delta comparable"
         elif b.state is states.State.CONDITIONAL or c.state is states.State.CONDITIONAL:
             state = states.State.CONDITIONAL
             note = "condición pendiente en uno de los dos lados"
@@ -585,10 +634,24 @@ def validate(report: Report) -> ReportCheck:
 
     # 1. Términos: estado, importe y evidencia (el dataclass ya lo impide; se repite por contrato).
     for term in report.terms:
-        if term.state is states.State.UNAVAILABLE and term.amount_cents is not None:
-            check.errors.append(f"{term.tax}/{term.actor}/{term.exercise}: `unavailable` con importe")
+        if term.state is not states.State.DETERMINED and term.amount_cents is not None:
+            check.errors.append(
+                f"{term.tax}/{term.actor}/{term.exercise}: `{term.state.value}` con importe"
+            )
         if term.state is states.State.DETERMINED and not term.evidence:
             check.errors.append(f"{term.tax}/{term.actor}/{term.exercise}: `determined` sin evidencia")
+
+    # 1.bis. Clave única: un impuesto de un actor en un ejercicio se publica una sola vez. Dos
+    # términos con la misma clave son un doble cómputo silencioso, no una suma.
+    seen: dict[tuple[str, str, int], int] = {}
+    for term in report.terms:
+        key = (term.tax, term.actor, term.exercise)
+        seen[key] = seen.get(key, 0) + 1
+    for (tax, actor, exercise), count in sorted(seen.items()):
+        if count > 1:
+            check.errors.append(
+                f"{tax}/{actor}/{exercise}: {count} términos con la misma clave (doble cómputo)"
+            )
 
     # 2. Doble cómputo: retención y IVA recuperable no son carga.
     for flow in report.flows:
@@ -606,7 +669,11 @@ def validate(report: Report) -> ReportCheck:
 
     # 3. Un total no se ordena si está incompleto.
     if report.ordering.allowed:
-        incomplete = [t for t in report.terms if t.state is not states.State.DETERMINED]
+        incomplete = [
+            t
+            for t in report.terms
+            if t.state not in (states.State.DETERMINED, states.State.NOT_APPLICABLE)
+        ]
         if incomplete:
             check.errors.append("se ordena un total con términos no determinados")
         for comparison in report.comparisons:
@@ -615,12 +682,16 @@ def validate(report: Report) -> ReportCheck:
                     f"se ordena con la comparación {comparison.baseline}/{comparison.candidate} abierta"
                 )
 
-    # 4. Perímetro completo por actor: un impuesto que falte se publica, no se omite.
-    for actor, required in _perimeter(report):
-        present = {t.tax for t in report.terms if t.actor == actor}
+    # 4. Perímetro completo por **par (actor, ejercicio)**: un impuesto que falte se publica como
+    #    `unavailable` o `not_applicable`, no se omite; y el perímetro de un ejercicio no se
+    #    acredita con los términos de otro.
+    for actor, exercise, required in _perimeter(report):
+        present = {t.tax for t in report.terms if t.actor == actor and t.exercise == exercise}
         missing = sorted(set(required) - present)
         if missing:
-            check.errors.append(f"{actor}: faltan términos del perímetro ({', '.join(missing)})")
+            check.errors.append(
+                f"{actor} en {exercise}: faltan términos del perímetro ({', '.join(missing)})"
+            )
 
     # 5. Evidencia `catala` completa y sin rebajar la cobertura.
     for term in report.terms:
@@ -636,30 +707,77 @@ def validate(report: Report) -> ReportCheck:
             ):
                 if not value:
                     check.errors.append(f"{term.tax}/{term.actor}/{term.exercise}: evidencia catala sin {name}")
-            if evidence.coverage_state == "validado_aeat" and not evidence.output:
-                check.errors.append("un término no puede declararse `validado_aeat` sin salida contrastada")
-
-    # 6. Delta marginal no negativo y con su base.
-    for point in report.marginal:
-        for item in point.points:
-            if item.delta_cents is not None and item.delta_cents < 0:
+            declared = coverage.state_of(evidence.module) if evidence.module.startswith("src/") else None
+            if declared is None:
                 check.errors.append(
-                    f"delta negativo en {item.tax} de {item.actor}: revisar el cableado de la cadena"
+                    f"{term.tax}/{term.actor}/{term.exercise}: la evidencia cita `{evidence.module}`, "
+                    "que no está en docs/COVERAGE.md"
+                )
+            elif declared != evidence.coverage_state:
+                check.errors.append(
+                    f"{term.tax}/{term.actor}/{term.exercise}: la evidencia declara "
+                    f"`{evidence.coverage_state}` y docs/COVERAGE.md dice `{declared}`"
+                )
+            if evidence.module_sha256:
+                actual = vc.module_sha256(_module_name(evidence.module))
+                if actual and actual != evidence.module_sha256:
+                    check.errors.append(
+                        f"{term.tax}/{term.actor}/{term.exercise}: el sha256 de `{evidence.module}` no "
+                        "coincide con el fichero (procedencia falsa)"
+                    )
+            elif evidence.kind == "catala":
+                check.errors.append(
+                    f"{term.tax}/{term.actor}/{term.exercise}: evidencia `catala` sin sha256 del módulo"
                 )
 
-    # 7. Huecos: cada término `unavailable` debe poder nombrar por qué.
+    # 6. Delta: la diferencia se publica con su signo y tiene que ser la resta de sus dos bases.
+    #    Un delta negativo no es un error de la ruta —una regla puede hacer caer la cuota—, pero
+    #    tiene que ir nombrado como anomalía en vez de desaparecer.
+    for point in report.marginal:
+        for item in point.points:
+            if item.state is states.State.DETERMINED:
+                if item.delta_cents is None:
+                    check.errors.append(
+                        f"delta determinado sin diferencia en {item.tax} de {item.actor}"
+                    )
+                elif item.delta_cents != (item.candidate_cents or 0) - (item.baseline_cents or 0):
+                    check.errors.append(
+                        f"delta incoherente en {item.tax} de {item.actor}: no es candidato − base"
+                    )
+                elif item.delta_cents < 0 and not item.note.strip():
+                    check.errors.append(
+                        f"delta negativo en {item.tax} de {item.actor} sin anomalía declarada"
+                    )
+
+    # 7. Huecos: cada término `unavailable` nombra por qué falta y cada `not_applicable` el hecho
+    #    del perímetro que lo excluye.
     for term in report.terms:
         if term.state is states.State.UNAVAILABLE and not (term.reason or term.blocked_by):
             check.errors.append(f"{term.tax}/{term.actor}/{term.exercise}: hueco sin motivo ni ticket")
+        if term.state is states.State.NOT_APPLICABLE and not term.evidence:
+            check.errors.append(
+                f"{term.tax}/{term.actor}/{term.exercise}: `not_applicable` sin el hecho que lo excluye"
+            )
 
     return check
 
 
-def _perimeter(report: Report) -> list[tuple[str, tuple[str, ...]]]:
-    return [
-        (report.case.person.id, PERSON_TAXES),
-        (report.case.company.id, COMPANY_TAXES),
-    ]
+def _module_name(module_path: str) -> str:
+    """Nombre del `> Module` a partir de su ruta, para recalcular su sha256."""
+    for name, path in vc.module_index().items():
+        if str(path.relative_to(vc.REPO_ROOT)) == module_path:
+            return name
+    return ""
+
+
+def _perimeter(report: Report) -> list[tuple[str, int, tuple[str, ...]]]:
+    """Perímetro exigido a cada par (actor, ejercicio) que el informe publica."""
+    pairs = report.actor_exercise_pairs()
+    out: list[tuple[str, int, tuple[str, ...]]] = []
+    for actor, exercise in pairs:
+        is_person = actor == report.case.person.id
+        out.append((actor, exercise, PERSON_TAXES if is_person else COMPANY_TAXES))
+    return out
 
 
 def coverage_snapshot() -> dict[str, str | None]:

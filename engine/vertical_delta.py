@@ -165,26 +165,21 @@ def marginal(
         candidate = assess(candidate_case)
         cand_by_tax = {t.tax: t.amount_cents for t in candidate.terms}
         points = tuple(
-            DeltaPoint(
+            _delta_point(
                 tax=tax,
                 actor=case.person.id,
                 exercise=case.exercise,
                 baseline_cents=base_by_tax.get(tax),
                 candidate_cents=cand_by_tax.get(tax),
-                state=(
-                    states.State.DETERMINED
-                    if base_by_tax.get(tax) is not None and cand_by_tax.get(tax) is not None
-                    else states.State.UNAVAILABLE
-                ),
-                note=(
-                    "cuota líquida estatal con y sin el incremento"
-                    if tax == "irpf_estatal"
-                    else "cuota líquida autonómica gallega con y sin el incremento"
-                ),
             )
             for tax in ("irpf_estatal", "irpf_autonomico")
         )
-        non_negative = all((p.delta_cents or 0) >= 0 for p in points)
+        anomalies = tuple(
+            f"{point.tax} cae {abs(point.delta_cents or 0) / 100:.2f} al subir la renta: se publica "
+            "con su signo, sin suponer que un delta es siempre positivo"
+            for point in points
+            if point.state is states.State.DETERMINED and (point.delta_cents or 0) < 0
+        )
         out.append(
             MarginalPoint(
                 component=component,
@@ -194,7 +189,46 @@ def marginal(
                     "Δcuota calculado con dos ejecuciones de la misma cadena; no es un tipo fijo",
                     "la retención no se suma: minora la cuota diferencial y ya está en la cuota líquida",
                 )
-                + (() if non_negative else ("aviso: un delta negativo de cuota exige revisar el cableado",)),
+                + anomalies,
             )
         )
     return tuple(out)
+
+
+def _delta_point(
+    *,
+    tax: str,
+    actor: str,
+    exercise: int,
+    baseline_cents: int | None,
+    candidate_cents: int | None,
+) -> DeltaPoint:
+    """Punto con su diferencia y su signo; un descenso se nombra, no se recorta a cero."""
+    base_note = (
+        "cuota líquida estatal con y sin el incremento"
+        if tax == "irpf_estatal"
+        else "cuota líquida autonómica gallega con y sin el incremento"
+    )
+    if baseline_cents is None or candidate_cents is None:
+        return DeltaPoint(
+            tax=tax,
+            actor=actor,
+            exercise=exercise,
+            baseline_cents=baseline_cents,
+            candidate_cents=candidate_cents,
+            state=states.State.UNAVAILABLE,
+            note=f"{base_note}: falta una de las dos cifras, así que no hay tasa",
+        )
+    delta = candidate_cents - baseline_cents
+    note = base_note
+    if delta < 0:
+        note += f"; anomalía: la cuota cae {abs(delta) / 100:.2f} con más renta y se publica así"
+    return DeltaPoint(
+        tax=tax,
+        actor=actor,
+        exercise=exercise,
+        baseline_cents=baseline_cents,
+        candidate_cents=candidate_cents,
+        state=states.State.DETERMINED,
+        note=note,
+    )

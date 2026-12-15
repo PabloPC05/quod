@@ -83,6 +83,22 @@ class CollectionPlan:
 
 
 @dataclass(frozen=True)
+class ProfessionalWithholdingFacts:
+    """Hechos del art. 95.1 RIRPF que el contribuyente comunica al pagador (W4-PF-03).
+
+    Son hechos, no criterios del motor: el tramo de inicio del 7 por ciento, la comunicación al
+    pagador y el supuesto del párrafo cuarto los declara el contribuyente y el pagador los conserva
+    (art. 95.1, párrafos segundo y tercero). Ninguno se presume.
+    """
+
+    start_up_tax_period_index: int
+    activity_exercised_in_year_before_start: bool
+    start_up_conditions_communicated_to_payer: bool
+    ceuta_or_melilla_deduction: bool
+    four_supports_seven_percent: bool  # art. 95.1, párrafo cuarto, letras a) a d)
+
+
+@dataclass(frozen=True)
 class Compensation:
     """Trabajo ya prestado y su retribución: contrato, funciones, devengo, exigibilidad y pago."""
 
@@ -97,6 +113,9 @@ class Compensation:
     withholding_cents: int
     social_security_cents: int
     invoice_recoverable_iva_cents: int = 0
+    # Canal factura (renta de actividad económica): hechos del art. 95.1 RIRPF. `None` es «no
+    # constan» y entonces la retención no se calcula; no se supone el 15 por ciento.
+    professional_withholding: ProfessionalWithholdingFacts | None = None
 
 
 @dataclass(frozen=True)
@@ -125,6 +144,11 @@ class Case:
     # Rendimiento del capital mobiliario del ejercicio (intereses, dividendos): es un hecho del
     # caso, no una estimación, y entra por `Movable_capital_income`.
     movable_capital_income_cents: int = 0
+    # Renta neta de actividad económica/profesional del ejercicio (arts. 27-32 LIRPF), **neta** de
+    # gastos y ya con las reducciones que el contribuyente declare: la ruta no reimplementa esa
+    # cadena. `None` es «no consta» y no se lee como cero: si el canal es factura, el ingreso es de
+    # actividad y sin este hecho la cuota del IRPF se publica `unavailable`, no a cero.
+    business_income_cents: int | None = None
     # Art. 14.2.d) LIRPF: la imputación por cobros es una OPCIÓN del contribuyente. `None` es «no
     # consta si se ejerció» (y entonces la cuota del ejercicio siguiente es condicional), `True` la
     # ejerce y `False` la descarta (la renta se imputa por la regla general, en la alteración).
@@ -137,6 +161,16 @@ class Case:
     # ------------------------------------------------------------------ #
     # Validación de hechos esenciales
     # ------------------------------------------------------------------ #
+
+    @property
+    def professional_activity_applicable(self) -> bool:
+        """Si el perímetro tiene renta de actividad económica (canal factura, con IVA).
+
+        El canal `factura` es el único de los tres que no es rendimiento del trabajo: se emite
+        factura, se repercute IVA y la renta es de actividad económica. Con este hecho, cero no es
+        un valor por defecto: es una cifra que hay que declarar.
+        """
+        return self.compensation is not None and self.compensation.contract_kind == "factura"
 
     def gaps(self) -> list[FactGap]:
         """Datos esenciales que faltan. Una lista vacía no significa «caso válido»: significa que
@@ -178,6 +212,20 @@ class Case:
                 out.append(FactGap("compensation.functions", "art. 17 LIRPF frente a art. 15.e) LIS: sin funciones no se separa trabajo de retribución de administrador", ("irpf_estatal", "impuesto_sociedades")))
             if c.contract_kind not in {"laboral", "administrador", "factura"}:
                 out.append(FactGap("compensation.contract_kind", "el canal de pago cambia la calificación y la cotización", ("cotizaciones_ss",)))
+        if self.professional_activity_applicable and self.business_income_cents is None:
+            # El canal factura no es rendimiento del trabajo: es renta de actividad económica
+            # (arts. 27-32 LIRPF) y su cuota no se aproxima con un cero. Sin este hecho la cadena
+            # del IRPF no se ejecuta y el término se publica `unavailable`, no a cero.
+            out.append(
+                FactGap(
+                    "business_income_cents",
+                    (
+                        "arts. 27-32 LIRPF: el canal factura es renta de actividad económica y no "
+                        "consta su renta neta; no se asume cero ni se reutiliza el bruto del trabajo"
+                    ),
+                    ("irpf_estatal", "irpf_autonomico", "iva"),
+                )
+            )
         if self.gift is not None and self.gift.separable_from_business:
             if self.gift.amount_cents is None or self.gift.donee_relationship_degrees is None or self.gift.donor_age is None:
                 out.append(FactGap("gift", "arts. 3, 20 y 21 ISD: sin importe, parentesco y edad del donante no hay base ni reducción", ("isd",)))
@@ -273,4 +321,37 @@ def synthetic_case() -> Case:
             "perfil sintético: no corresponde a ninguna persona ni sociedad real",
             "el precio pactado queda por debajo del mínimo del art. 37.1.b)",
         ),
+    )
+
+
+def invoice_case() -> Case:
+    """Mismo perfil, canal factura: renta de actividad profesional con retención del art. 95.1 RIRPF.
+
+    El importe de la actividad viaja como **renta neta declarada** (`business_income_cents`) y la
+    retención la calcula la cadena auditada (`Withholdings.FixedWithholdings` →
+    `Pf_professional_activity_withholding`, W1-18 y W4-PF-03), no un 15 por ciento escrito aquí.
+    """
+    base = synthetic_case()
+    compensation = replace(
+        base.compensation,
+        contract_kind="factura",
+        functions="servicios profesionales de dirección, facturados",
+        accrual_date=date(2026, 12, 31),
+        exigibility_date=date(2026, 12, 31),
+        payment_date=date(2026, 12, 31),
+        withholding_cents=0,
+        invoice_recoverable_iva_cents=2_100 * EUR,
+        professional_withholding=ProfessionalWithholdingFacts(
+            start_up_tax_period_index=5,
+            activity_exercised_in_year_before_start=True,
+            start_up_conditions_communicated_to_payer=False,
+            ceuta_or_melilla_deduction=False,
+            four_supports_seven_percent=False,
+        ),
+    )
+    return replace(
+        base,
+        compensation=compensation,
+        business_income_cents=12_000 * EUR,
+        notes=base.notes + ("canal factura: la renta es de actividad profesional y el IVA es flujo",),
     )

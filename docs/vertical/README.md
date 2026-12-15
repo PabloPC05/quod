@@ -15,6 +15,9 @@ de trabajo ya prestado. No es un informe fiscal ni asesoramiento: es la orquesta
 | Separa caja (retención, IVA recuperable) de carga | No suma una retención a la cuota ni cuenta el IVA deducible como coste |
 | Rechaza ordenar un total con algún término sin cifra | No presenta un total incompleto como «el menor» |
 | Publica la matriz de huecos concretos con su ticket | No declara `validado_aeat` nada: `auditado` es el techo |
+| Calcula la retención de la actividad profesional con W1-18 y W4-PF-03 | No escribe ningún porcentaje: ni el 15 % ni el 7 % de inicio |
+| Distingue el hecho que no existe (`not_applicable`) del que no consta (`unavailable`) | No rellena con cero ni un impuesto ausente ni uno desconocido |
+| Publica los bloqueos de la puerta de carga total, término a término | No emite una `Recommendation`: faltan dos escenarios reales y evidencia oficial |
 
 ## 2. Piezas
 
@@ -60,6 +63,11 @@ comando que falta: el puente no fabrica cifras.
 | `determined` | Calculado por un *scope* ejecutado, o dato exacto del caso. Lleva evidencia. | Sí |
 | `conditional` | Solo existe si se cumple una condición declarada (una opción, una prueba). | Sí, condicionado |
 | `unavailable` | **No hay importe.** Falta módulo, contrato o hecho esencial; lleva motivo y ticket. | Nunca |
+| `not_applicable` | El impuesto no existe en el perímetro de estos hechos; lleva el hecho que lo excluye. No es un cero. | Nunca |
+
+Un `determined` con importe `0` es un cero **acreditado** (una liquidación sin cuota, con su
+evidencia). Un `not_applicable` no lleva cifra porque no hay hecho imponible. Un `unavailable` es
+«no consta»: ni cero ni aplicación. El validador rechaza el importe en los dos últimos.
 
 La evidencia de un término `catala` no es una etiqueta: lleva módulo, *scope*, salida, estado de
 `docs/COVERAGE.md` **leído en el momento**, backend, `sha256` del `.catala_en.md` y *commit*.
@@ -91,6 +99,11 @@ Tres consecuencias del caso, todas del módulo y no de este código:
 comparación queda abierta. En esta ruta siempre ocurre —falta el IS, el ISD y el coste de caja— y por
 eso el informe publica la comparación **desglosada** con sus motivos, que es lo que el caso permite:
 
+El primer par que se publica es el del caso: **venta directa** (`S1`) frente a **retribución real
+del trabajo + transmisión** (`S1+S2`). La equivalencia no la declara la ruta: la decide la huella
+económica de los hechos (caja por actor y ejercicio, participaciones al final y canal). Con estos
+hechos no son equivalentes y se publica el Δ de cuota sin ordenar.
+
 - `S1` frente a `S1+S2`: resultado económico distinto (más caja y otras participaciones). Se
   publica el Δ de cuota, no un orden.
 - `S1` frente a `S3`: mismo resultado, distinto reparto temporal, sin coste de caja declarado (G-09).
@@ -102,10 +115,28 @@ La matriz completa, con estado de la fuente y desbloqueo, está en
 [`GAP_MATRIX.md`](GAP_MATRIX.md). Los contratos de los dos puertos que faltan, en
 [`IS07_PORT_CONTRACT.md`](IS07_PORT_CONTRACT.md) y [`ISD_PORT_CONTRACT.md`](ISD_PORT_CONTRACT.md).
 
-## 8. Límites
+## 8. Canal factura y renta de actividad
+
+El caso sintético es un contrato laboral; `facts.invoice_case()` es el mismo perfil por **canal
+factura**. Ahí la renta es de actividad profesional (arts. 27-32 LIRPF) y la ruta no la aproxima:
+
+- el **neto** de la actividad viaja como hecho (`business_income_cents`); si no consta, la cuota del
+  IRPF se publica `unavailable` con el motivo, nunca a cero y nunca reutilizando el bruto como renta
+  del trabajo;
+- la **retención** del art. 95.1 RIRPF la calcula la cadena auditada: `Withholdings.FixedWithholdings`
+  (W1-18) entrega el tipo y `Pf_professional_activity_withholding` (W4-PF-03) resuelve el tramo de
+  inicio del 7 % y aplica un solo redondeo. Los hechos del artículo (tramo, comunicación al pagador,
+  párrafo cuarto) se declaran; ninguno se presume;
+- la retención y la cotización acreditada salen como **flujos** (`retencion`, `cotizacion_ss`), no
+  como carga, y la cuota diferencial solo se cierra si la retención está calculada.
+
+## 9. Límites
 
 - **Nada está validado**: ningún módulo de la ruta está en `validado_aeat`; el informe escribe
   `auditado` y el adaptador de carga total se niega a publicarlo como `catala` (ADR 010 §6).
+- **Sin `Recommendation`**: la conversión al contrato de carga total está retirada. Publicar una
+  propuesta exige dos escenarios completos y reales —no dos copias del mismo informe— y evidencia
+  oficial identificable en cada término; hoy no se cumple ninguna de las dos cosas.
 - **Sin cifras reales**: el perfil es sintético, los nombres genéricos y ninguna cifra es un dato de
   cliente ni un ahorro recomendado.
 - **Sin calificación jurídica**: el motor recibe hechos ya calificados. Un escenario que exige

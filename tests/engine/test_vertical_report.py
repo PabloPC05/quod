@@ -46,17 +46,23 @@ def test_terminos_del_socio_en_el_ejercicio(report):
 def test_el_ejercicio_siguiente_se_publica_sin_cifra(report):
     person = report.case.person.id
     terms = [t for t in report.terms_of(actor=person, exercise=2027)]
-    assert {t.tax for t in terms} == {"irpf_estatal", "irpf_autonomico"}
+    # El perímetro entero del ejercicio se publica: no se omite un impuesto por no tener hechos.
+    assert {t.tax for t in terms} == set(report_module.PERSON_TAXES)
     assert all(t.state is states.State.UNAVAILABLE for t in terms)
     assert all("art. 14.2.d" in t.reason for t in terms)
     assert all("G-04" in t.blocked_by for t in terms)
 
 
-def test_perimetro_completo_por_actor(report):
+def test_perimetro_completo_por_par_actor_ejercicio(report):
     person = report.case.person.id
     company = report.case.company.id
     assert {t.tax for t in report.terms_of(actor=person, exercise=2026)} == set(report_module.PERSON_TAXES)
-    assert set(report_module.COMPANY_TAXES) <= {t.tax for t in report.terms_of(actor=company)}
+    assert set(report_module.COMPANY_TAXES) <= {
+        t.tax for t in report.terms_of(actor=company, exercise=2026)
+    }
+    # Un par (actor, ejercicio) no acredita el perímetro de otro: 2027 también tiene sus ocho.
+    assert {t.tax for t in report.terms_of(actor=person, exercise=2027)} == set(report_module.PERSON_TAXES)
+    assert len(report.actor_exercise_pairs()) == 3
 
 
 def test_la_retencion_no_entra_en_la_carga(report):
@@ -108,7 +114,11 @@ def test_invariantes_de_la_cadena(report):
 def test_json_del_informe(report):
     payload = report.as_json()
     assert payload["schema"] == "quod.vertical_route/1"
-    assert {t["state"] for t in payload["terms"]} == {"determined", "unavailable"}
+    # Los tres estados que el caso usa: calculado, hueco y no aplicable (nunca un cero supuesto).
+    assert {t["state"] for t in payload["terms"]} == {"determined", "unavailable", "not_applicable"}
+    assert {t["actor"] + str(t["exercise"]) for t in payload["totals"]} == {
+        t["actor"] + str(t["exercise"]) for t in payload["terms"]
+    }
     assert all(g["id"].startswith("G-") for g in payload["gaps"])
     assert payload["ordering"]["allowed"] is False
     # Ningún ahorro recomendado: el informe no publica una cifra de ahorro.

@@ -1,18 +1,25 @@
 """Adaptador de la ruta vertical al contrato de carga total (`engine/total_burden.py`).
 
-El adaptador **no rebaja la puerta** de ADR 010 §6: `total_burden` solo admite procedencia `catala`
-para un impuesto con módulos en `validado_aeat` y, hoy, ninguna pieza de la ruta lo está. Por eso el
-adaptador:
+El adaptador **no rebaja la puerta** de ADR 010 §6 y, desde la revisión de esta ruta, tampoco
+convierte el informe en una `Recommendation`: el contrato de carga total publica **una fila por
+impuesto**, y la ruta publica un término por impuesto, actor y ejercicio. Elegir una de las filas
+—lo que hacía `matches[0]`— perdía cuotas del mismo impuesto de otro actor o de otro ejercicio, así
+que el adaptador:
 
-- convierte en `fuera_de_alcance` los términos `unavailable` (con su motivo, sin importe), que es
-  exactamente lo que el contrato permite;
-- **se niega** (`GateNotMet`) a convertir en `catala` un término `determined` cuyo módulo esté en
-  `auditado`, en vez de subir su estado o de disfrazarlo de `parametrico`;
-- **se niega** también a convertir un término `conditional`: una condición pendiente no es una cifra.
+- agrupa **por impuesto sin perder ningún término**: si un impuesto aparece en más de un par
+  (actor, ejercicio), se niega a elegir uno y lo dice con los pares concretos;
+- convierte en `fuera_de_alcance` lo que el contrato sí puede nombrar sin cifra (`unavailable` y
+  `not_applicable`), con su motivo;
+- **se niega** a convertir en `catala` un término `determined` cuyo módulo esté en `auditado`, en
+  vez de subir su estado o disfrazarlo de `parametrico`;
+- **se niega** también a convertir un término `conditional`: una condición pendiente no es una
+  cifra;
+- **no fabrica** los casos de contraste: `golden_cases_for` lee identificadores reales de la
+  evidencia y devuelve vacío cuando no los hay. Un nombre de módulo no es un caso golden.
 
-`gate_report()` devuelve esa lista de bloqueos sin lanzar, para que el informe la publique. Un test
-con un término `validado_aeat` sintético comprueba que el mapeo funciona cuando la puerta se cumple;
-ese caso es no decisional y no toca `src/`.
+`gate_report()` y `recommendation_blockers()` devuelven esas listas sin lanzar, para que el informe
+las publique. `recommendation_ready()` es la respuesta corta: hoy siempre `False`, porque no hay dos
+escenarios reales completos ni evidencia oficial identificable.
 """
 
 from __future__ import annotations
@@ -26,6 +33,8 @@ import vertical_states as states
 # de carga total y el adaptador los nombra, no los disfraza.
 NON_ENUM_TAXES = ("regularizacion", "orden", "carga_total")
 
+ENUM_TAXES = frozenset(tax.value for tax in tb.Tax)
+
 
 class GateNotMet(RuntimeError):
     """El informe no cumple la puerta de procedencia del contrato de carga total."""
@@ -37,17 +46,51 @@ class GateNotMet(RuntimeError):
         )
 
 
-def _golden_cases(module: str) -> tuple[str, ...]:
-    return (f"COVERAGE:{module}",)
+def golden_cases_for(term: states.Term) -> tuple[str, ...]:
+    """Casos de contraste **reales** que la evidencia del término declara.
+
+    No se deduce del nombre del módulo: un módulo auditado no es un caso golden. Si la evidencia no
+    trae identificadores, la lista vuelve vacía y la puerta lo nombra.
+    """
+    out: list[str] = []
+    for evidence in term.evidence:
+        if evidence.kind == "catala":
+            out.extend(evidence.golden_cases)
+    return tuple(dict.fromkeys(item for item in out if item.strip()))
+
+
+def perimeter_terms(report: report_module.Report) -> dict[str, tuple[states.Term, ...]]:
+    """Términos del informe agrupados por impuesto del enum, **sin perder** actor ni ejercicio."""
+    grouped: dict[str, list[states.Term]] = {}
+    for term in report.terms:
+        if term.tax not in ENUM_TAXES:
+            continue
+        grouped.setdefault(term.tax, []).append(term)
+    return {tax: tuple(terms) for tax, terms in sorted(grouped.items())}
 
 
 def gate_report(report: report_module.Report) -> list[str]:
     """Qué impide hoy publicar la ruta como informe de carga total, término a término."""
     blockers: list[str] = []
-    for term in report.terms:
-        if term.state is states.State.UNAVAILABLE:
+    grouped = perimeter_terms(report)
+
+    for tax in sorted(ENUM_TAXES - set(grouped)):
+        blockers.append(
+            f"{tax}: el perímetro de la ruta no publica este impuesto; el contrato exige nombrarlo "
+            "como `fuera_de_alcance` y la ruta no inventa su motivo"
+        )
+
+    for tax, terms in grouped.items():
+        pairs = sorted({(term.actor, term.exercise) for term in terms})
+        if len(pairs) > 1:
+            detail = ", ".join(f"{actor} en {exercise}" for actor, exercise in pairs)
+            blockers.append(
+                f"{tax}: el contrato publica una fila por impuesto y la ruta tiene {len(pairs)} "
+                f"pares (actor, ejercicio) [{detail}]; sumarlos o elegir uno perdería cuotas"
+            )
             continue
-        if term.tax not in {tax.value for tax in tb.Tax}:
+        term = terms[0]
+        if term.state in (states.State.UNAVAILABLE, states.State.NOT_APPLICABLE):
             continue
         if term.state is states.State.CONDITIONAL:
             blockers.append(
@@ -63,69 +106,52 @@ def gate_report(report: report_module.Report) -> list[str]:
                 f"{term.tax} de {term.actor}: módulo en "
                 f"{', '.join(sorted(coverage_states))} y el contrato exige `validado_aeat` (G-06)"
             )
+            continue
+        if not golden_cases_for(term):
+            blockers.append(
+                f"{term.tax} de {term.actor}: sin caso de contraste identificable en la evidencia; "
+                "el nombre del módulo no es un golden"
+            )
     return blockers
 
 
-def to_total_burden(report: report_module.Report) -> tb.Recommendation:
-    """Convierte el informe si la puerta se cumple; si no, lanza `GateNotMet` con los bloqueos."""
-    blockers = gate_report(report)
-    if blockers:
-        raise GateNotMet(blockers)
+def recommendation_blockers(report: report_module.Report) -> list[str]:
+    """Qué falta para emitir una `Recommendation` del contrato de carga total.
 
-    def scenario(name: str) -> tb.Scenario:
-        terms: list[tb.ObjectiveTerm] = []
-        for tax in tb.Tax:
-            matches = [t for t in report.terms if t.tax == tax.value]
-            if not matches:
-                terms.append(
-                    tb.ObjectiveTerm(
-                        tax=tax,
-                        provenance=tb.Provenance.FUERA_DE_ALCANCE,
-                        amount_cents=None,
-                        out_of_scope_reason="el perímetro de la ruta no incluye este impuesto",
-                    )
-                )
-                continue
-            term = matches[0]
-            if term.state is states.State.UNAVAILABLE:
-                terms.append(
-                    tb.ObjectiveTerm(
-                        tax=tax,
-                        provenance=tb.Provenance.FUERA_DE_ALCANCE,
-                        amount_cents=None,
-                        out_of_scope_reason=term.reason or "sin cuantificar en la ruta vertical",
-                    )
-                )
-                continue
-            catala = next((e for e in term.evidence if e.kind == "catala"), None)
-            if catala is None:  # pragma: no cover - la puerta ya lo habría rechazado
-                raise GateNotMet([f"{tax.value}: término determinado sin evidencia de *scope*"])
-            terms.append(
-                tb.ObjectiveTerm(
-                    tax=tax,
-                    provenance=tb.Provenance.CATALA,
-                    amount_cents=term.amount_cents,
-                    catala=tb.CatalaSource(
-                        module=catala.module,
-                        scope=catala.scope,
-                        output=catala.output,
-                        coverage_state=catala.coverage_state,
-                        golden_cases=_golden_cases(catala.module),
-                    ),
-                )
-            )
-        return tb.Scenario(name, tuple(terms))
+    Tres condiciones, ninguna negociable con esta ruta: (1) la puerta de procedencia por término,
+    (2) **dos escenarios completos y reales** que comparar —no dos copias del mismo informe— y
+    (3) evidencia oficial identificable en cada término determinado.
+    """
+    blockers = list(gate_report(report))
 
-    recommendation = tb.Recommendation(
-        baseline=scenario("ruta vertical: hechos del caso"),
-        candidate=scenario("ruta vertical: hechos del caso (mismos hechos)"),
-        levers=("venta de participaciones no cotizadas",),
-        provenance_breakdown_shown=True,
-        affected_out_of_scope=tuple(
-            tax for tax in tb.Tax if any(t.tax == tax.value and t.state is states.State.UNAVAILABLE for t in report.terms)
-        ),
+    complete = [
+        scenario
+        for scenario in report.scenarios
+        if scenario.admissible and scenario.case is not None and scenario.rejection == ()
+    ]
+    if len(complete) < 2:
+        blockers.append(
+            "faltan dos escenarios completos y reales: la comparación de una propuesta exige dos "
+            f"resultados económicos distintos con hechos propios; hay {len(complete)} admisible(s)"
+            + (f" ({', '.join(s.id for s in complete)})" if complete else "")
+        )
+
+    without_golden = sorted(
+        {
+            term.tax
+            for term in report.terms
+            if term.state is states.State.DETERMINED and not golden_cases_for(term)
+        }
     )
-    check = tb.validate_recommendation(recommendation)
-    if not check.ok:  # pragma: no cover - la puerta y el validador tienen que coincidir
-        raise GateNotMet(check.errors)
-    return recommendation
+    if without_golden:
+        blockers.append(
+            "sin evidencia oficial identificable en "
+            + ", ".join(without_golden)
+            + ": ningún término cita un caso de contraste oficial"
+        )
+    return list(dict.fromkeys(blockers))
+
+
+def recommendation_ready(report: report_module.Report) -> bool:
+    """Si la ruta puede emitir una `Recommendation`; hoy, con este perímetro, nunca."""
+    return not recommendation_blockers(report)

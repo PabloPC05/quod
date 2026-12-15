@@ -96,8 +96,11 @@ def test_el_adaptador_se_niega_sin_validado_aeat(synthetic_case):
     report = report_module.build(synthetic_case)
     blockers = adapter.gate_report(report)
     assert blockers
-    with pytest.raises(adapter.GateNotMet):
-        adapter.to_total_burden(report)
+    # La conversión a `Recommendation` está retirada hasta que haya dos escenarios completos y
+    # evidencia oficial identificable: el adaptador publica los bloqueos, no una propuesta.
+    assert not hasattr(adapter, "to_total_burden")
+    assert adapter.recommendation_ready(report) is False
+    assert any("sin evidencia oficial identificable" in b for b in adapter.recommendation_blockers(report))
 
 
 def _validated_term(tax: str, cents: int) -> states.Term:
@@ -121,27 +124,48 @@ def _validated_term(tax: str, cents: int) -> states.Term:
     )
 
 
-def test_el_adaptador_mapea_cuando_la_puerta_se_cumple(synthetic_case):
-    """Caso no decisional: la cobertura `validado_aeat` se fabrica para probar el mapeo."""
-    report = report_module.Report(
-        case=synthetic_case,
-        terms=(
-            _validated_term("irpf_estatal", 4_405_50),
-            _validated_term("irpf_autonomico", 4_264_95),
-        ),
-        flows=(),
-        scenarios=(),
-        comparisons=(),
-        marginal=(),
-        ordering=report_module.Ordering(allowed=False, reasons=("caso de contrato",)),
+def test_el_adaptador_no_fabrica_los_casos_golden(synthetic_case):
+    """El nombre del módulo no es un caso de contraste: sin identificador real, la lista es vacía."""
+    report = report_module.build(synthetic_case)
+    determined = [t for t in report.terms if t.state is states.State.DETERMINED]
+    assert determined
+    for term in determined:
+        assert adapter.golden_cases_for(term) == ()
+    assert all(
+        not e.golden_cases for term in determined for e in term.evidence if e.kind == "catala"
     )
-    assert adapter.gate_report(report) == []
-    recommendation = adapter.to_total_burden(report)
-    check = __import__("total_burden").validate_recommendation(recommendation)
-    assert check.ok, check.errors
-    taxes = {term.tax.value: term for term in recommendation.baseline.terms}
-    assert taxes["irpf_estatal"].amount_cents == 4_405_50
-    assert taxes["isd"].provenance.value == "fuera_de_alcance"
+    assert any("caso de contraste identificable" in b or "sin evidencia oficial" in b
+               for b in adapter.gate_report(report) + adapter.recommendation_blockers(report))
+
+
+def test_el_adaptador_no_elige_entre_dos_actores_ni_dos_ejercicios(synthetic_case):
+    """`matches[0]` perdía cuotas: con el mismo impuesto en dos pares, la puerta lo dice."""
+    report = report_module.build(synthetic_case)
+    grouped = adapter.perimeter_terms(report)
+    # El IVA del socio y el IVA de la sociedad son dos términos del mismo impuesto: los dos están
+    # en el grupo y la puerta nombra los dos pares en vez de quedarse con uno.
+    assert len(grouped["iva"]) == 3
+    assert {(t.actor, t.exercise) for t in grouped["iva"]} == {
+        (synthetic_case.person.id, 2026),
+        (synthetic_case.company.id, 2026),
+        (synthetic_case.person.id, 2027),
+    }
+    assert any("iva" in b and "pares (actor, ejercicio)" in b for b in adapter.gate_report(report))
+    assert adapter.recommendation_ready(report) is False
+
+    two_exercises = report_module.build(synthetic_case)
+    pairs = {t.exercise for t in two_exercises.terms if t.tax == "irpf_estatal"}
+    assert pairs == {2026, 2027}
+    assert len(adapter.perimeter_terms(two_exercises)["irpf_estatal"]) == 2
+
+
+def test_el_adaptador_exige_dos_escenarios_completos(synthetic_case):
+    """Sin dos escenarios admisibles no hay comparación: la puerta lo nombra en vez de suponerlo."""
+    bare = facts.synthetic_case().with_transmission(None).with_compensation(None).with_collections(None)
+    report = report_module.build(bare)
+    blockers = adapter.recommendation_blockers(report)
+    assert any("dos escenarios completos" in blocker for blocker in blockers)
+    assert adapter.recommendation_ready(report) is False
 
 
 def test_el_contrato_de_carga_total_conserva_su_puerta():

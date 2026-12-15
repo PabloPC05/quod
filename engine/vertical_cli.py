@@ -151,7 +151,11 @@ def main(argv: list[str] | None = None) -> int:
             for blocker in blockers:
                 print(f"- {blocker}")
         else:
-            print("publicable")
+            print("publicable como informe de carga total")
+        print("")
+        print("recomendación: no emitible")
+        for blocker in adapter.recommendation_blockers(report):
+            print(f"- {blocker}")
     else:
         print(f"comando desconocido: {command}", file=sys.stderr)
         return 2

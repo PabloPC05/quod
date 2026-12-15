@@ -33,6 +33,14 @@ LIRPF = "lirpf_2026"
 CCAA = "ccaa_2026"
 
 
+class FactsIncomplete(RuntimeError):
+    """Faltan hechos sin los cuales la cadena no se puede ejecutar sin inventar una cifra.
+
+    No es un error de programación: el informe lo convierte en términos `unavailable` con el
+    motivo, en vez de publicar un cero que nadie ha acreditado.
+    """
+
+
 def _zero() -> object:
     return vc.money(0)
 
@@ -160,6 +168,84 @@ def installment_condition(case: Case) -> Imputation | None:
 
 
 # --------------------------------------------------------------------------- #
+# Retención de la actividad profesional (W1-18 → W4-PF-03)
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class ProfessionalWithholding:
+    """Retención del art. 95.1 RIRPF, calculada por dos *scope* auditados.
+
+    `Withholdings.FixedWithholdings` (W1-18) entrega el tipo del artículo y
+    `Pf_professional_activity_withholding` (W4-PF-03) resuelve el tramo de inicio y aplica el tipo
+    una sola vez sobre los ingresos íntegros. Este módulo no escribe ningún porcentaje.
+    """
+
+    rate_run: vc.ScopeRun
+    amount_run: vc.ScopeRun
+    amount_cents: int
+    detail: str
+
+
+def professional_withholding(case: Case) -> ProfessionalWithholding:
+    """Retención de la renta de actividad profesional del caso, con la cadena auditada."""
+    compensation = case.compensation
+    if compensation is None or compensation.gross_cents is None:
+        raise FactsIncomplete("la retención de la actividad profesional exige los ingresos íntegros")
+    facts = compensation.professional_withholding
+    if facts is None:
+        raise FactsIncomplete(
+            "el tipo del art. 95.1 RIRPF exige los hechos que el contribuyente comunica al pagador "
+            "(tramo de inicio, comunicación y supuesto del párrafo cuarto); no se supone el 15 %"
+        )
+    fixed = vc.run(
+        "Withholdings",
+        "FixedWithholdings",
+        LIRPF,
+        income_class=_enum("Withholdings", "WithholdingIncomeClass", "ProfessionalActivity"),
+        payer_net_turnover=vc.money(case.company.prior_year_net_turnover_cents or 0),
+        prior_year_arts_works_gross_income=_zero(),
+        prior_year_economic_and_employment_gross_income=_zero(),
+        seven_percent_intellectual_property_rate_applies=vc.boolean(False),
+        professional_seven_percent_rate_applies=vc.boolean(facts.four_supports_seven_percent),
+        pork_or_poultry_fattening_livestock=vc.boolean(False),
+        capital_gain_not_computed_under_art_94_1_a=vc.boolean(False),
+        income_obtained_in_ceuta_or_melilla_with_deduction=vc.boolean(facts.ceuta_or_melilla_deduction),
+        payment_on_account_art_92_8=vc.boolean(False),
+    )
+    rate = vc.reading_decimal("Withholdings", "FixedWithholdings", fixed, "withholding_rate")
+    applied = vc.run(
+        "Pf_professional_activity_withholding",
+        "PfProfessionalActivityWithholding",
+        LIRPF,
+        gross_income_paid=vc.money(compensation.gross_cents),
+        withholding_rate=vc.decimal(rate.rate_text),
+        tax_periods_since_activity_start=vc.integer(facts.start_up_tax_period_index),
+        professional_activity_exercised_in_year_before_start=vc.boolean(
+            facts.activity_exercised_in_year_before_start
+        ),
+        start_up_conditions_communicated_to_payer=vc.boolean(facts.start_up_conditions_communicated_to_payer),
+        income_obtained_in_ceuta_or_melilla_with_deduction=vc.boolean(facts.ceuta_or_melilla_deduction),
+    )
+    amount = vc.reading(
+        "Pf_professional_activity_withholding",
+        "PfProfessionalActivityWithholding",
+        applied,
+        "withholding_amount",
+    )
+    return ProfessionalWithholding(
+        rate_run=rate,
+        amount_run=amount,
+        amount_cents=int(amount.value or 0),
+        detail=(
+            "art. 95.1 RIRPF: tipo aplicado "
+            f"{float(applied.applicable_withholding_rate):.4f} sobre los ingresos íntegros, con el "
+            "tramo de inicio resuelto por W4-PF-03 y el tipo entregado por W1-18"
+        ),
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Cadena completa
 # --------------------------------------------------------------------------- #
 
@@ -177,10 +263,36 @@ def assess(case: Case) -> Assessment:
     # 1. Rentas del trabajo (arts. 17-20) e imputación temporal
     # ------------------------------------------------------------------ #
     employment_cents = 0
-    withholding_cents = 0
+    business_net_cents = 0
+    withholding_cents: int | None = 0
+    professional: ProfessionalWithholding | None = None
+    social_security_flow_cents = 0
     company_ss_cents = 0
     imputation: Imputation | None = None
-    if case.compensation is not None:
+    if case.compensation is not None and case.professional_activity_applicable:
+        # Canal factura: la renta es de actividad económica (arts. 27-32 LIRPF). Su neto lo declara
+        # el hecho y la ruta no reimplementa la cadena de gastos ni las reducciones; sin el hecho,
+        # cero no es un valor por defecto y la cuota se publica `unavailable`.
+        if case.business_income_cents is None:
+            raise FactsIncomplete(
+                "el canal factura es renta de actividad económica y no consta su renta neta "
+                "(arts. 27-32 LIRPF): no se asume cero ni se reutiliza el bruto como renta del trabajo"
+            )
+        accrual = case.compensation.accrual_date
+        if accrual is None or accrual.year != case.exercise:
+            raise FactsIncomplete(
+                "la renta de actividad se imputa al ejercicio de su devengo y los hechos la sitúan "
+                f"fuera de {case.exercise}: ese ejercicio no forma parte de los hechos aportados"
+            )
+        business_net_cents = case.business_income_cents
+        professional = professional_withholding(case)
+        withholding_cents = professional.amount_cents
+        social_security_flow_cents = case.compensation.social_security_cents
+        notes.append(
+            "renta de actividad profesional declarada como neta (arts. 27-32 LIRPF); la retención "
+            f"del art. 95.1 la calcula la cadena: {professional.detail}"
+        )
+    elif case.compensation is not None:
         imputation = impute_income(case, case.compensation.exigibility_date)
         if imputation.imputed_tax_year == case.exercise:
             employment_cents = case.compensation.gross_cents or 0
@@ -348,7 +460,7 @@ def assess(case: Case) -> Assessment:
         net_employment_income=net_employment.net_employment_income,
         net_real_estate_income=_zero(),
         net_general_movable_capital_income=_zero(),
-        business_net_income_after_reductions=_zero(),
+        business_net_income_after_reductions=vc.money(business_net_cents),
         imputed_real_estate_income=_zero(),
         cfc_imputed_income=_zero(),
         image_rights_imputed_income=_zero(),
@@ -560,7 +672,7 @@ def assess(case: Case) -> Assessment:
         net_employment_income=net_employment.net_employment_income,
         net_real_estate_income=_zero(),
         net_general_movable_capital_income=_zero(),
-        business_net_income_after_reductions=_zero(),
+        business_net_income_after_reductions=vc.money(business_net_cents),
         imputed_real_estate_income=_zero(),
         cfc_imputed_income=_zero(),
         image_rights_imputed_income=_zero(),
@@ -602,7 +714,7 @@ def assess(case: Case) -> Assessment:
         article_91_and_92_deductions=_zero(),
         withholdings_art_99_11=_zero(),
         prior_regime_payments_on_residence_change=_zero(),
-        withholdings_and_payments_on_account=vc.money(withholding_cents),
+        withholdings_and_payments_on_account=vc.money(withholding_cents or 0),
         maternity_deduction_against_final_tax_due=_zero(),
         large_family_and_disability_deduction_against_final_tax_due=_zero(),
     )
@@ -647,12 +759,18 @@ def assess(case: Case) -> Assessment:
         raise ValueError("art. 62/73: la cuota íntegra total no coincide con las dos cadenas")
     invariants.append("arts. 62 y 73: cuota íntegra total = estatal + autonómica")
 
-    if int(declaration.final_tax_due) != total_net - withholding_cents:
+    if withholding_cents is None:
+        notes.append(
+            "la cuota diferencial no se cierra: falta la retención del art. 95.1 RIRPF y no se "
+            "supone un tipo (W4-PF-03)"
+        )
+    elif int(declaration.final_tax_due) != total_net - withholding_cents:
         raise ValueError(
             "art. 79 y 99: la cuota diferencial no es la cuota líquida menos las retenciones "
             f"({int(declaration.final_tax_due)} != {total_net - withholding_cents})"
         )
-    invariants.append("art. 79 con art. 99: cuota diferencial = cuota líquida − retenciones")
+    else:
+        invariants.append("art. 79 con art. 99: cuota diferencial = cuota líquida − retenciones")
 
     # ------------------------------------------------------------------ #
     # 10. Términos (solo los dos IRPF: el resto va por `vertical_ports`)
@@ -699,7 +817,27 @@ def assess(case: Case) -> Assessment:
                 concept="retencion",
                 amount_cents=withholding_cents,
                 counted_in_burden=False,
-                detail="art. 99 LIRPF: minora la cuota diferencial; ya está dentro de la cuota líquida",
+                detail=(
+                    "art. 99 LIRPF: minora la cuota diferencial; ya está dentro de la cuota líquida"
+                    + (f" ({professional.detail})" if professional is not None else "")
+                ),
+            )
+        )
+    if social_security_flow_cents:
+        # Canal factura: la cotización la paga el propio contribuyente y es un flujo de caja, no
+        # una carga añadida. La cuota marginal de RETA sigue sin módulo (G-05): aquí solo se
+        # publica el importe que los hechos acreditan.
+        flows.append(
+            states.Flow(
+                actor=person.id,
+                exercise=case.exercise,
+                concept="cotizacion_ss",
+                amount_cents=social_security_flow_cents,
+                counted_in_burden=False,
+                detail=(
+                    "cotización acreditada por los hechos: es caja del actor y gasto de la actividad; "
+                    "la cuota marginal de RETA sigue bloqueada (G-05)"
+                ),
             )
         )
     if case.compensation is not None and case.compensation.invoice_recoverable_iva_cents:

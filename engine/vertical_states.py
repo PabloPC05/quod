@@ -9,11 +9,15 @@ Los tres estados son cerrados y no se degradan entre sí:
   contribuyente, una prueba documental pendiente). Lleva importe condicionado y la condición.
 - ``UNAVAILABLE``: **no hay importe**. Falta un módulo, un contrato o un hecho esencial, y el
   término se nombra con su motivo y los tickets que lo bloquean. Nunca se suma.
+- ``NOT_APPLICABLE``: el impuesto **no existe en el perímetro de estos hechos** (ni entrega de
+  bienes, ni inmueble, ni acto gratuito) y no hay importe porque no hay hecho imponible. No es un
+  cero acreditado (``DETERMINED`` con importe 0) ni un desconocido (``UNAVAILABLE``): es una
+  ausencia afirmada con su hecho y su motivo. Tampoco se suma.
 
 Reglas que este módulo hace cumplir y que el validador de ``vertical_report`` comprueba:
 
-1. Un término ``UNAVAILABLE`` no lleva importe; un término ``DETERMINED`` lo lleva y cita
-   evidencia.
+1. Un término ``UNAVAILABLE`` o ``NOT_APPLICABLE`` no lleva importe; un término ``DETERMINED`` lo
+   lleva y cita evidencia.
 2. La evidencia de un cálculo ``catala`` lleva módulo, *scope*, salida, estado de
    ``docs/COVERAGE.md``, backend, ``sha256`` del ``.catala_en.md`` y *commit* del árbol. Un
    cálculo ejecutado no es un módulo validado: ``auditado`` se escribe tal cual.
@@ -37,6 +41,7 @@ class State(str, Enum):
     DETERMINED = "determined"
     CONDITIONAL = "conditional"
     UNAVAILABLE = "unavailable"
+    NOT_APPLICABLE = "not_applicable"
 
 
 # Procedencia de la evidencia. ``catala`` es un *scope* ejecutado; ``hecho`` es un dato del caso
@@ -61,6 +66,10 @@ class Evidence:
     module_sha256: str = ""
     commit: str = ""
     value_cents: int | None = None
+    # Identificadores de los casos de contraste **reales** que respaldan la salida (manual de la
+    # AEAT, caso del repositorio con su huella). Vacío no es «no importa»: es «no hay evidencia
+    # oficial identificable», y `vertical_total_burden` lo publica así.
+    golden_cases: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.kind not in EVIDENCE_KINDS:
@@ -81,6 +90,7 @@ class Evidence:
             "module_sha256": self.module_sha256,
             "commit": self.commit,
             "value_cents": self.value_cents,
+            "golden_cases": list(self.golden_cases),
         }
 
 
@@ -100,21 +110,27 @@ class Term:
     label: str = ""
 
     def __post_init__(self) -> None:
-        if self.state is State.UNAVAILABLE and self.amount_cents is not None:
-            raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `unavailable` no lleva importe")
-        if self.state is not State.UNAVAILABLE and self.amount_cents is None:
-            raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `{self.state.value}` exige importe")
+        if self.state in (State.UNAVAILABLE, State.NOT_APPLICABLE) and self.amount_cents is not None:
+            raise ValueError(
+                f"{self.tax}/{self.actor}/{self.exercise}: `{self.state.value}` no lleva importe"
+            )
+        if self.state is State.DETERMINED and self.amount_cents is None:
+            raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `determined` exige importe")
         if self.state is State.UNAVAILABLE and not self.reason.strip():
             raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `unavailable` sin motivo")
+        if self.state is State.NOT_APPLICABLE and not self.reason.strip():
+            raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `not_applicable` sin motivo")
         if self.state is State.CONDITIONAL and not self.condition.strip():
             raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `conditional` sin condición")
-        if self.state is State.DETERMINED and not self.evidence:
-            raise ValueError(f"{self.tax}/{self.actor}/{self.exercise}: `determined` sin evidencia")
+        if self.state is not State.UNAVAILABLE and not self.evidence:
+            raise ValueError(
+                f"{self.tax}/{self.actor}/{self.exercise}: `{self.state.value}` sin evidencia"
+            )
 
     @property
     def counted(self) -> bool:
-        """Si el término entra en la suma de carga. ``unavailable`` no entra nunca."""
-        return self.state is not State.UNAVAILABLE
+        """Si el término entra en la suma de carga. Solo `determined` y `conditional` suman."""
+        return self.state in (State.DETERMINED, State.CONDITIONAL)
 
     def as_json(self) -> dict[str, object]:
         return {
@@ -151,6 +167,7 @@ class Flow:
     NON_BURDEN_CONCEPTS = (
         "retencion",
         "pago_a_cuenta",
+        "cotizacion_ss",
         "iva_repercutido_recuperable",
         "iva_soportado_deducible",
         "cobro_precio",
@@ -193,7 +210,9 @@ class TermSet:
         return sum(t.amount_cents or 0 for t in self.terms if t.counted)
 
     def complete(self) -> bool:
-        return all(t.state is State.DETERMINED for t in self.terms) and bool(self.terms)
+        return all(t.state in (State.DETERMINED, State.NOT_APPLICABLE) for t in self.terms) and bool(
+            self.terms
+        )
 
     def by_tax(self) -> dict[str, Term]:
         return {t.tax: t for t in self.terms}
@@ -206,7 +225,9 @@ def aggregate_state(terms: list[Term]) -> State:
     """Estado del agregado: el peor de sus términos.
 
     Un total con un hueco no es un total: si algo es ``UNAVAILABLE`` el conjunto lo es, y si algo
-    es ``CONDITIONAL`` el conjunto no es ``DETERMINED``.
+    es ``CONDITIONAL`` el conjunto no es ``DETERMINED``. ``NOT_APPLICABLE`` no degrada el agregado
+    —el impuesto no existe en el perímetro—, pero si **todo** el conjunto no es aplicable se dice
+    así en vez de publicar un cero.
     """
     if not terms:
         return State.UNAVAILABLE
@@ -214,4 +235,6 @@ def aggregate_state(terms: list[Term]) -> State:
         return State.UNAVAILABLE
     if any(t.state is State.CONDITIONAL for t in terms):
         return State.CONDITIONAL
+    if all(t.state is State.NOT_APPLICABLE for t in terms):
+        return State.NOT_APPLICABLE
     return State.DETERMINED

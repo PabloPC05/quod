@@ -168,6 +168,11 @@ def integer(value: int) -> Any:
     return _runtime().Integer(int(value))
 
 
+def decimal(value: str) -> Any:
+    """Fracción exacta del runtime, a partir de su texto (`"0.15"`), sin pasar por `float`."""
+    return _runtime().Decimal(value)
+
+
 def array(items: list[Any]) -> Any:
     return _runtime().Array(items)
 
@@ -199,6 +204,7 @@ class ScopeRun:
     value: int | None
     is_money: bool = True
     coverage_state: str = ""
+    rate_text: str = ""
 
     def evidence(self, detail: str) -> Any:
         import vertical_states as states
@@ -229,6 +235,29 @@ def reading(module_name: str, scope: str, result: Any, output: str) -> ScopeRun:
         output=output,
         value=int(getattr(result, output)),
         coverage_state=state or "",
+    )
+
+
+def reading_decimal(module_name: str, scope: str, result: Any, output: str) -> ScopeRun:
+    """Salida fraccionaria (un tipo) de una estructura ya calculada.
+
+    El valor se guarda como la fracción exacta del runtime (`"7/100"`), no como `float`, para que
+    el tipo que consume el siguiente *scope* sea el que publicó el anterior y no una aproximación.
+    """
+    if not hasattr(result, output):
+        raise ScopeError(f"{module_name}.{scope} no publica la salida {output!r}")
+    state = coverage.state_of(relative_module_path(module_name))
+    value = getattr(result, output)
+    if not hasattr(value, "to_json"):
+        raise ScopeError(f"{module_name}.{scope}.{output} no es una fracción del runtime")
+    return ScopeRun(
+        module=module_name,
+        scope=scope,
+        output=output,
+        value=None,
+        is_money=False,
+        coverage_state=state or "",
+        rate_text=str(value.to_json()).strip('"'),
     )
 
 

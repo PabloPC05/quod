@@ -425,6 +425,31 @@ def combined(first: Scenario, second: Scenario, scenario_id: str, name: str) -> 
     )
 
 
+# Primer par que la ruta publica: la venta directa de las participaciones frente al mismo hecho
+# con retribución real del trabajo y transmisión. La equivalencia no se declara: la decide la
+# huella económica de los hechos (caja por actor y ejercicio, participaciones al final y canal).
+FIRST_PAIR = ("S1", "S1+S2")
+
+
+def first_pair(case: Case) -> tuple[Scenario, Scenario]:
+    """«Venta directa» frente a «retribución real + transmisión», con la equivalencia de los hechos.
+
+    Los dos escenarios son admisibles por separado y el de la derecha no es una variante del
+    izquierdo: suma un hecho más (el trabajo prestado y retribuido). Si la huella no coincide, la
+    comparación publica la diferencia y **no** ordena; si coincidiera, sería el mismo resultado por
+    dos caminos y seguiría sin ordenarse mientras falte el coste de caja (G-09).
+    """
+    catalog_ = catalog(case)
+    sale = find(catalog_, FIRST_PAIR[0])
+    work = find(catalog_, "S2")
+    return sale, combined(
+        sale,
+        work,
+        FIRST_PAIR[1],
+        "Retribución real del trabajo cobrada en el ejercicio y transmisión de las participaciones",
+    )
+
+
 def find(scenarios: tuple[Scenario, ...], scenario_id: str) -> Scenario:
     for scenario in scenarios:
         if scenario.id == scenario_id:
