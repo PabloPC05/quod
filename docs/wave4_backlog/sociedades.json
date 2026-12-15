@@ -16,8 +16,8 @@
     "title": "Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades"
   },
   "planner_freeze": {
-    "catala_metadata": "declaration enumeration LisDepreciationAssetClass:\n  # Art. 12.1.a): tipos de elemento de la tabla de coeficientes de amortización lineal.\n  -- CivilWorksGeneral\n  -- Pavements\n  -- MiningInfrastructureAndWorks\n  -- HydroelectricPowerPlants\n  -- NuclearPowerPlants\n  -- CoalPowerPlants\n  -- RenewablePowerPlants\n  -- OtherPowerPlants\n  -- IndustrialBuildings\n  -- LandExclusivelyForSlagHeaps\n  -- WarehousesAndDeposits\n  -- CommercialAdministrativeServiceBuildingsAndDwellings\n  -- SubstationsTransmissionAndDistributionNetworks\n  -- Cables\n  -- OtherInstallations\n  -- Machinery\n  -- MedicalAndSimilarEquipment\n  -- LocomotivesWagonsAndTractionEquipment\n  -- ShipsAndAircraft\n  -- InternalTransportElements\n  -- ExternalTransportElements\n  -- Lorries\n  -- Furniture\n  -- Linen\n  -- Glassware\n  -- Tools\n  -- MouldsMatricesAndModels\n  -- OtherFixtures\n  -- ElectronicEquipment\n  -- DataProcessingEquipment\n  -- ComputerSystemsAndPrograms\n  -- CinematographicPhonographicVideoAndAudiovisualProductions\n  -- OtherElements\n\ndeclaration scope LisStraightLineDepreciation:\n  # Art. 12.1.a): coeficiente lineal máximo y período de años máximo de la tabla.\n  input asset_class content LisDepreciationAssetClass\n  input asset_value content money\n  internal maximum_linear_coefficient content decimal\n  internal maximum_amortisation_years content integer\n  output maximum_linear_depreciation content money\n\ndeclaration scope LisConstantPercentageDepreciation:\n  # Art. 12.1.b): porcentaje constante sobre el valor pendiente de amortización.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal weighting_factor content decimal\n  internal constant_percentage content decimal\n  output constant_percentage_applicable content boolean\n  output constant_amortisation_percentage content decimal\n\ndeclaration scope LisSumOfDigitsDepreciation:\n  # Art. 12.1.c): método de los números dígitos.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal sum_of_digits content integer\n  output sum_of_digits_applicable content boolean\n  output first_year_depreciation_share content decimal\n\ndeclaration scope LisIntangibleDepreciationLimit:\n  # Art. 12.2: límite anual máximo de la veinteava parte del importe.\n  input intangible_or_goodwill_amount content money\n  output annual_depreciation_limit content money\n\ndeclaration scope LisFreeDepreciation:\n  # Art. 12.3.e): elementos nuevos de valor unitario no superior a 300 euros, hasta 25.000 euros\n  # referidos al período impositivo.\n  input new_asset_unit_value content money\n  input investment_in_new_assets content money\n  input tax_period_days content integer\n  internal free_depreciation_period_limit content money\n  output deductible_free_depreciation content money\n\ndeclaration scope LisCreditImpairmentDeduction:\n  # Art. 13.1: pérdidas por deterioro de los créditos derivadas de las posibles insolvencias.\n  input impairment_loss_amount content money\n  input due_date content date\n  input accrual_date content date\n  input debtor_declared_in_insolvency_proceedings content boolean\n  input debtor_prosecuted_for_asset_concealment content boolean\n  input obligations_claimed_judicially_or_in_litigation content boolean\n  input credit_owed_by_public_law_entity content boolean\n  input credit_subject_to_arbitral_or_judicial_proceedings content boolean\n  input credit_owed_by_related_party content boolean\n  input related_party_liquidation_phase_opened content boolean\n  input global_estimate_of_insolvency_risk content boolean\n  internal six_month_period_elapsed content boolean\n  internal circumstance_concurring content boolean\n  output deductible_impairment_loss content money\n  output non_deductible_impairment_loss content money\n\ndeclaration scope LisAssetImpairmentDeduction:\n  # Art. 13.2: pérdidas por deterioro de los elementos patrimoniales no deducibles.\n  input asset_impairment_loss_amount content money\n  input relates_to_property_plant_equipment_or_investment_property content boolean\n  input relates_to_intangible_assets_including_goodwill content boolean\n  input relates_to_equity_instruments content boolean\n  input relates_to_debt_securities content boolean\n  input article_21_1_a_requirement_met content boolean\n  input article_21_1_b_requirement_met content boolean\n  input participation_in_non_resident_entity content boolean\n  output deductible_asset_impairment_loss content money\n  output non_deductible_asset_impairment_loss content money\n\ndeclaration enumeration LisProvisionClass:\n  # Art. 14.1 a 14.6: clases de gastos por provisiones y otros gastos del art. 14. Los dos pagos\n  # basados en instrumentos de patrimonio van separados: satisfecho en efectivo (art. 14.3.e) y\n  # satisfecho mediante la entrega de los instrumentos (art. 14.6).\n  -- PensionPlanContingencyProvision\n  -- LongTermEmployeeBenefit\n  -- ImplicitOrTacitObligationProvision\n  -- OnerousContractProvision\n  -- RestructuringProvision\n  -- SalesReturnRiskProvision\n  -- CashSettledShareBasedPaymentExpense\n  -- EquitySettledShareBasedPaymentExpense\n  -- EnvironmentalActionExpense\n\ndeclaration scope LisProvisionDeduction:\n  # Art. 14.1 a 14.6: deducibilidad de los gastos por provisiones y de los pagos con instrumentos\n  # de patrimonio. `contributions_meet_article_14_2_requirements` es verdadero si concurre\n  # cualquiera de los títulos del art. 14.2: contribución de promotor de plan de pensiones o a\n  # plan de previsión social empresarial, o contingencia análoga con los requisitos 1.º a 3.º.\n  # `restructuring_refers_to_legal_or_contractual_obligations` es la excepción del art. 14.3.c).\n  # El reparto entre la parte deducible y la no deducible conserva el signo de la dotación: el\n  # art. 14 no acota ningún importe a cero (ADR 023 §2).\n  input provision_expense_amount content money\n  input provision_class content LisProvisionClass\n  input contributions_meet_article_14_2_requirements content boolean\n  input environmental_plan_approved_by_tax_administration content boolean\n  input equity_instruments_delivered_to_employees content boolean\n  input restructuring_refers_to_legal_or_contractual_obligations content boolean\n  internal provision_is_deductible content boolean\n  output deductible_provision_expense content money\n  output non_deductible_provision_expense content money\n\ndeclaration scope LisWarrantyProvisionLimit:\n  # Art. 14.9: gastos inherentes a los riesgos derivados de garantías de reparación y revisión.\n  input live_sales_with_warranty content money\n  input warranty_expenses_in_period_and_previous_two content money\n  input sales_with_warranty_in_period_and_previous_two content money\n  internal warranty_expense_ratio content decimal\n  output maximum_warranty_provision_balance content money\n\ndeclaration enumeration LisNonDeductibleExpenseClass:\n  # Art. 15, letras a) a n) salvo la i): gastos que no tienen la consideración de fiscalmente\n  # deducibles. La letra i) no declara un gasto íntegramente no deducible, sino el exceso sobre\n  # el mayor del millón de euros y del importe obligatorio del Estatuto, y se modela en\n  # `LisSeverancePaymentDeduction` (ADR 028 §7.1).\n  -- OwnFundsRemuneration\n  -- CorporateIncomeTaxAccounting\n  -- FinesAndPenalties\n  -- GamblingLosses\n  -- GiftsAndLiberalities\n  -- ActsContraryToLegalOrder\n  -- TaxHavenServices\n  -- IntragroupAcquisitionFinancingExpenses\n  -- EquityImpairmentLosses\n  -- FairValueDecreases\n  -- DocumentedLegalActsDuty\n  -- Article38BisDeductedExpenses\n\ndeclaration structure LisExpenseItem:\n  # Art. 15: un gasto del período con los hechos que el precepto exige para calificarlo.\n  data expense_amount content money\n  data expense_class content LisNonDeductibleExpenseClass\n  data effective_transaction_proven content boolean\n  data valid_economic_reasons_proven content boolean\n  data is_customer_or_supplier_entertainment content boolean\n  data is_customary_personnel_expense content boolean\n  data is_sales_promotion_expense content boolean\n  data is_correlated_with_income content boolean\n  data is_high_management_director_remuneration content boolean\n  # Art. 15.l): incremento de valor de valores homogéneos integrado con carácter previo en la\n  # base imponible; la disminución es deducible hasta ese importe (ADR 028 §7.2).\n  data prior_increase_in_taxable_base content money\n\ndeclaration scope LisNonDeductibleExpenses:\n  # Art. 15: calificación de los gastos del período y límite del 1 por ciento de la cifra de\n  # negocios para las atenciones a clientes o proveedores.\n  input expenses content list of LisExpenseItem\n  input net_turnover_amount content money\n  internal customer_entertainment_limit content money\n  internal customer_entertainment_deductible_amount content money\n  internal deductible_amount_by_item content list of money\n  output deductible_expenses content money\n  output non_deductible_expenses content money\n\ndeclaration scope LisSeverancePaymentDeduction:\n  # Art. 15.i): límite del mayor de 1 millón de euros y del importe obligatorio del Estatuto.\n  input severance_payment_for_each_recipient content list of money\n  input mandatory_employment_statute_amount content money\n  internal deductible_threshold_per_recipient content money\n  output deductible_severance_payments content money\n  output non_deductible_severance_payments content money\n\ndeclaration scope LisNetFinancialExpensesDeduction:\n  # Art. 16.1 a 16.6: límite del 30 por ciento del beneficio operativo y umbral de 1 millón.\n  input net_financial_expenses content money\n  input operating_profit content money\n  input tax_period_days content integer\n  input entity_is_credit_institution_or_insurer content boolean\n  input period_is_entity_extinction content boolean\n  input acquisition_debt_at_most_70_percent_of_price content boolean\n  internal thirty_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_financial_expense_limit content money\n  output deductible_net_financial_expenses content money\n  output non_deductible_net_financial_expenses content money\n  output unused_limit_to_carry_forward content money\n\ndeclaration scope LisMarketValueIncome:\n  # Art. 17.5: integración de la diferencia entre el valor de mercado y el valor fiscal.\n  input market_value_of_element content money\n  input tax_value_of_element content money\n  output integrated_income content money\n\ndeclaration scope LisCapitalReductionIncome:\n  # Art. 17.6, 17.7 y 17.10: reducción de capital, prima de emisión y distribución de beneficios.\n  input market_value_of_element_received content money\n  input tax_value_of_participation content money\n  input capital_reduction_returns_contributions content boolean\n  output integrated_income content money\n\ndeclaration scope LisRelatedPartyDocumentation:\n  # Art. 18.3: documentación específica, contenido simplificado y sus excepciones.\n  input net_turnover_amount content money\n  input counterparty_transactions_amount content money\n  input transaction_is_business_transfer content boolean\n  input transaction_is_share_transfer content boolean\n  input transaction_is_real_estate content boolean\n  input transaction_is_intangible_asset content boolean\n  input entity_and_counterparty_in_same_fiscal_group content boolean\n  input objective_estimation_related_party_transaction content boolean\n  internal simplified_documentation_applicable content boolean\n  output simplified_documentation_required content boolean\n  output specific_documentation_required content boolean\n\ndeclaration scope LisRelatedPartyProfessionalServices:\n  # Art. 18.6: presunción de valor de mercado en los servicios del socio profesional.\n  input professional_activity_income_share content decimal\n  input partners_remuneration_over_prior_result content decimal\n  input partner_remuneration_amount content money\n  input average_salary_of_comparable_employees content money\n  input public_multiple_income_indicator content money\n  input comparable_employees_exist content boolean\n  internal minimum_remuneration_per_partner content money\n  output market_value_presumption_applicable content boolean\n\ndeclaration scope LisRelatedPartyDifferenceAllocation:\n  # Art. 18.11: tratamiento de la diferencia entre el valor convenido y el valor de mercado.\n  input agreed_value content money\n  input market_value content money\n  input participation_percentage content decimal\n  internal difference_favouring_partner content money\n  internal difference_favouring_entity content money\n  output own_funds_remuneration_amount content money\n  output partner_profit_distribution_amount content money\n  output partner_income_amount content money\n  output partner_liberality_amount content money\n\ndeclaration structure LisNegativeBaseCarryforward:\n  # Art. 26.1: base imponible negativa de un período anterior pendiente de compensación.\n  data generation_tax_year content integer\n  data pending_amount content money\n\ndeclaration scope LisLossOffset:\n  # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.\n  input prior_taxable_base content money\n  input pending_negative_bases content list of LisNegativeBaseCarryforward\n  input tax_period_days content integer\n  input entity_is_newly_created content boolean\n  input positive_base_periods_as_new_entity content integer\n  input period_is_entity_extinction content boolean\n  input debt_waiver_income content money\n  input ownership_acquired_after_period_end content boolean\n  input acquirer_prior_participation_below_25_percent content boolean\n  input entity_inactive_three_months_before_acquisition content boolean\n  input entity_is_asset_holding content boolean\n  internal total_pending_negative_bases content money\n  internal seventy_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_offset_limit content money\n  output offset_limit_applies content boolean\n  output applied_loss_offset content money\n  output remaining_negative_bases content list of LisNegativeBaseCarryforward\n\ndeclaration scope LisTaxRate:\n  # Art. 29.1: tipo general, escala de las entidades con cifra de negocios inferior a 1 millón,\n  # tipo de las entidades del art. 101 y tipo de las entidades de nueva creación. La DT 44.ª.2\n  # fija las especialidades de los períodos impositivos que se inicien dentro de 2026.\n  input net_turnover_previous_period content money\n  input entity_meets_article_101 content boolean\n  input entity_is_newly_created content boolean\n  input positive_base_period_ordinal_as_new_entity content integer\n  input entity_is_asset_holding_entity content boolean\n  input tax_period_days content integer\n  internal microenterprise_scale_first_limit content money\n  internal microenterprise_scale_applies content boolean\n  internal reduced_dimension_rate_applies content boolean\n  internal new_creation_rate_applies content boolean\n  output single_tax_rate content decimal\n  output single_tax_rate_applies content boolean\n  output applicable_scale content list of Fiscal_math.ScaleBracket\n  output scale_applies content boolean\n\ndeclaration structure LisTaxAdjustment:\n  # Art. 10.3: corrección del resultado contable por aplicación de los preceptos de esta Ley, con\n  # el signo que resulte (positiva si aumenta la base imponible, negativa si la disminuye).\n  data adjustment_amount content money\n\ndeclaration scope LisTaxableBase:\n  # Art. 10.1 y 10.3: la base imponible es la renta obtenida en el período minorada por la\n  # compensación de bases imponibles negativas de períodos anteriores.\n  input accounting_result content money\n  input tax_adjustments content list of LisTaxAdjustment\n  input prior_period_loss_offset content money\n  internal income_before_loss_offset content money\n  output taxable_base content money\n\ndeclaration scope LisDeferredPriceOperation:\n  # Art. 11.4: operaciones a plazos o con precio aplazado.\n  input total_consideration content money\n  input collected_instalments content list of money\n  input accrual_date content date\n  input last_or_only_instalment_due_date content date\n  input entity_applies_accrual_criterion content boolean\n  internal deferred_price_period_exceeds_one_year content boolean\n  internal collected_share content decimal\n  output deferral_applies content boolean\n  output imputable_income content money\n\ndeclaration scope LisDeferredInstalmentCreditImpairment:\n  # Art. 11.4, párrafo cuarto: el deterioro de los créditos no es deducible en la parte no\n  # integrada en la base imponible por aplicación del criterio de cobro.\n  input impairment_loss_amount content money\n  input income_not_yet_integrated content money\n  output deductible_impairment_loss content money\n\ndeclaration scope LisAccountingImputation:\n  # Art. 11.3.1.º, 11.5 y 11.6: inscripción contable de ingresos y gastos y reversión de gastos y\n  # deterioros.\n  input expense_amount content money\n  input expense_recorded_in_profit_and_loss_account content boolean\n  input freely_or_accelerated_depreciable_asset content boolean\n  input reversal_amount content money\n  input reversal_of_non_deductible_expense content boolean\n  output deductible_expense content money\n  output imputable_reversal_income content money\n\ndeclaration scope LisInstalmentPaymentObligation:\n  # Art. 40.1 y 40.3: obligación de efectuar el pago fraccionado y modalidad aplicable.\n  input entity_under_article_29_4_or_5 content boolean\n  input net_turnover_previous_twelve_months content money\n  input period_instalment_option_exercised content boolean\n  output instalment_payment_required content boolean\n  output period_instalment_modality_compulsory content boolean\n  output period_instalment_modality_applies content boolean\n\ndeclaration scope LisPriorPeriodInstalmentPayment:\n  # Art. 40.2: base de la cuota íntegra del último período con plazo de declaración vencido y\n  # porcentaje del 18 por ciento.\n  input prior_period_gross_tax content money\n  input prior_period_deductions_and_bonuses content money\n  input prior_period_withholdings_and_payments_on_account content money\n  internal instalment_payment_base content money\n  output instalment_payment_amount content money\n\ndeclaration scope LisPeriodInstalmentPayment:\n  # Art. 40.3: cinco séptimos del tipo de gravamen sobre la base imponible del período.\n  input partial_period_taxable_base content money\n  input applicable_tax_rate content decimal\n  input period_bonuses content money\n  input withholdings_and_payments_on_account content money\n  input prior_instalments_of_the_period content money\n  internal instalment_percentage content decimal\n  internal gross_instalment_payment content money\n  output instalment_payment_amount content money",
-    "catala_metadata_sha256": "925e705dbe2e8f300b4fb9b07937f308f398cd00026c7ef3b40e478dae292831",
+    "catala_metadata": "declaration enumeration LisDepreciationAssetClass:\n  # Art. 12.1.a): tipos de elemento de la tabla de coeficientes de amortización lineal.\n  -- CivilWorksGeneral\n  -- Pavements\n  -- MiningInfrastructureAndWorks\n  -- HydroelectricPowerPlants\n  -- NuclearPowerPlants\n  -- CoalPowerPlants\n  -- RenewablePowerPlants\n  -- OtherPowerPlants\n  -- IndustrialBuildings\n  -- LandExclusivelyForSlagHeaps\n  -- WarehousesAndDeposits\n  -- CommercialAdministrativeServiceBuildingsAndDwellings\n  -- SubstationsTransmissionAndDistributionNetworks\n  -- Cables\n  -- OtherInstallations\n  -- Machinery\n  -- MedicalAndSimilarEquipment\n  -- LocomotivesWagonsAndTractionEquipment\n  -- ShipsAndAircraft\n  -- InternalTransportElements\n  -- ExternalTransportElements\n  -- Lorries\n  -- Furniture\n  -- Linen\n  -- Glassware\n  -- Tools\n  -- MouldsMatricesAndModels\n  -- OtherFixtures\n  -- ElectronicEquipment\n  -- DataProcessingEquipment\n  -- ComputerSystemsAndPrograms\n  -- CinematographicPhonographicVideoAndAudiovisualProductions\n  -- OtherElements\n\ndeclaration scope LisStraightLineDepreciation:\n  # Art. 12.1.a): coeficiente lineal máximo y período de años máximo de la tabla.\n  input asset_class content LisDepreciationAssetClass\n  input asset_value content money\n  internal maximum_linear_coefficient content decimal\n  internal maximum_amortisation_years content integer\n  output maximum_linear_depreciation content money\n\ndeclaration scope LisConstantPercentageDepreciation:\n  # Art. 12.1.b): porcentaje constante sobre el valor pendiente de amortización.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal weighting_factor content decimal\n  internal constant_percentage content decimal\n  output constant_percentage_applicable content boolean\n  output constant_amortisation_percentage content decimal\n\ndeclaration scope LisSumOfDigitsDepreciation:\n  # Art. 12.1.c): método de los números dígitos.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal sum_of_digits content integer\n  output sum_of_digits_applicable content boolean\n  output first_year_depreciation_share content decimal\n\ndeclaration scope LisIntangibleDepreciationLimit:\n  # Art. 12.2: límite anual máximo de la veinteava parte del importe.\n  input intangible_or_goodwill_amount content money\n  output annual_depreciation_limit content money\n\ndeclaration scope LisFreeDepreciation:\n  # Art. 12.3.e): elementos nuevos de valor unitario no superior a 300 euros, hasta 25.000 euros\n  # referidos al período impositivo.\n  input new_asset_unit_value content money\n  input investment_in_new_assets content money\n  input tax_period_days content integer\n  internal free_depreciation_period_limit content money\n  output deductible_free_depreciation content money\n\ndeclaration scope LisCreditImpairmentDeduction:\n  # Art. 13.1: pérdidas por deterioro de los créditos derivadas de las posibles insolvencias.\n  input impairment_loss_amount content money\n  input due_date content date\n  input accrual_date content date\n  input debtor_declared_in_insolvency_proceedings content boolean\n  input debtor_prosecuted_for_asset_concealment content boolean\n  input obligations_claimed_judicially_or_in_litigation content boolean\n  input credit_owed_by_public_law_entity content boolean\n  input credit_subject_to_arbitral_or_judicial_proceedings content boolean\n  input credit_owed_by_related_party content boolean\n  input related_party_liquidation_phase_opened content boolean\n  input global_estimate_of_insolvency_risk content boolean\n  internal six_month_period_elapsed content boolean\n  internal circumstance_concurring content boolean\n  output deductible_impairment_loss content money\n  output non_deductible_impairment_loss content money\n\ndeclaration scope LisAssetImpairmentDeduction:\n  # Art. 13.2: pérdidas por deterioro de los elementos patrimoniales no deducibles.\n  input asset_impairment_loss_amount content money\n  input relates_to_property_plant_equipment_or_investment_property content boolean\n  input relates_to_intangible_assets_including_goodwill content boolean\n  input relates_to_equity_instruments content boolean\n  input relates_to_debt_securities content boolean\n  input article_21_1_a_requirement_met content boolean\n  input article_21_1_b_requirement_met content boolean\n  input participation_in_non_resident_entity content boolean\n  output deductible_asset_impairment_loss content money\n  output non_deductible_asset_impairment_loss content money\n\ndeclaration enumeration LisProvisionClass:\n  # Art. 14.1 a 14.6: clases de gastos por provisiones y otros gastos del art. 14. Los dos pagos\n  # basados en instrumentos de patrimonio van separados: satisfecho en efectivo (art. 14.3.e) y\n  # satisfecho mediante la entrega de los instrumentos (art. 14.6).\n  -- PensionPlanContingencyProvision\n  -- LongTermEmployeeBenefit\n  -- ImplicitOrTacitObligationProvision\n  -- OnerousContractProvision\n  -- RestructuringProvision\n  -- SalesReturnRiskProvision\n  -- CashSettledShareBasedPaymentExpense\n  -- EquitySettledShareBasedPaymentExpense\n  -- EnvironmentalActionExpense\n\ndeclaration scope LisProvisionDeduction:\n  # Art. 14.1 a 14.6: deducibilidad de los gastos por provisiones y de los pagos con instrumentos\n  # de patrimonio. `contributions_meet_article_14_2_requirements` es verdadero si concurre\n  # cualquiera de los títulos del art. 14.2: contribución de promotor de plan de pensiones o a\n  # plan de previsión social empresarial, o contingencia análoga con los requisitos 1.º a 3.º.\n  # `restructuring_refers_to_legal_or_contractual_obligations` es la excepción del art. 14.3.c).\n  # El reparto entre la parte deducible y la no deducible conserva el signo de la dotación: el\n  # art. 14 no acota ningún importe a cero (ADR 023 §2).\n  input provision_expense_amount content money\n  input provision_class content LisProvisionClass\n  input contributions_meet_article_14_2_requirements content boolean\n  input environmental_plan_approved_by_tax_administration content boolean\n  input equity_instruments_delivered_to_employees content boolean\n  input restructuring_refers_to_legal_or_contractual_obligations content boolean\n  internal provision_is_deductible content boolean\n  output deductible_provision_expense content money\n  output non_deductible_provision_expense content money\n\ndeclaration scope LisWarrantyProvisionLimit:\n  # Art. 14.9: gastos inherentes a los riesgos derivados de garantías de reparación y revisión.\n  input live_sales_with_warranty content money\n  input warranty_expenses_in_period_and_previous_two content money\n  input sales_with_warranty_in_period_and_previous_two content money\n  internal warranty_expense_ratio content decimal\n  output maximum_warranty_provision_balance content money\n\ndeclaration enumeration LisNonDeductibleExpenseClass:\n  # Art. 15, letras a) a n) salvo la i): gastos que no tienen la consideración de fiscalmente\n  # deducibles. La letra i) no declara un gasto íntegramente no deducible, sino el exceso sobre\n  # el mayor del millón de euros y del importe obligatorio del Estatuto, y se modela en\n  # `LisSeverancePaymentDeduction` (ADR 028 §7.1).\n  -- OwnFundsRemuneration\n  -- CorporateIncomeTaxAccounting\n  -- FinesAndPenalties\n  -- GamblingLosses\n  -- GiftsAndLiberalities\n  -- ActsContraryToLegalOrder\n  -- TaxHavenServices\n  -- IntragroupAcquisitionFinancingExpenses\n  -- EquityImpairmentLosses\n  -- FairValueDecreases\n  -- DocumentedLegalActsDuty\n  -- Article38BisDeductedExpenses\n\ndeclaration structure LisExpenseItem:\n  # Art. 15: un gasto del período con los hechos que el precepto exige para calificarlo.\n  data expense_amount content money\n  data expense_class content LisNonDeductibleExpenseClass\n  data effective_transaction_proven content boolean\n  data valid_economic_reasons_proven content boolean\n  data is_customer_or_supplier_entertainment content boolean\n  data is_customary_personnel_expense content boolean\n  data is_sales_promotion_expense content boolean\n  data is_correlated_with_income content boolean\n  data is_high_management_director_remuneration content boolean\n  # Art. 15.l): incremento de valor de valores homogéneos integrado con carácter previo en la\n  # base imponible; la disminución es deducible hasta ese importe (ADR 028 §7.2).\n  data prior_increase_in_taxable_base content money\n\ndeclaration scope LisNonDeductibleExpenses:\n  # Art. 15: calificación de los gastos del período y límite del 1 por ciento de la cifra de\n  # negocios para las atenciones a clientes o proveedores.\n  input expenses content list of LisExpenseItem\n  input net_turnover_amount content money\n  internal customer_entertainment_limit content money\n  internal customer_entertainment_deductible_amount content money\n  internal deductible_amount_by_item content list of money\n  output deductible_expenses content money\n  output non_deductible_expenses content money\n\ndeclaration scope LisSeverancePaymentDeduction:\n  # Art. 15.i): límite del mayor de 1 millón de euros y del importe obligatorio del Estatuto.\n  input severance_payment_for_each_recipient content list of money\n  input mandatory_employment_statute_amount content money\n  internal deductible_threshold_per_recipient content money\n  output deductible_severance_payments content money\n  output non_deductible_severance_payments content money\n\ndeclaration scope LisNetFinancialExpensesDeduction:\n  # Art. 16.1 a 16.6: límite del 30 por ciento del beneficio operativo y umbral de 1 millón.\n  input net_financial_expenses content money\n  input operating_profit content money\n  input tax_period_days content integer\n  input entity_is_credit_institution_or_insurer content boolean\n  input period_is_entity_extinction content boolean\n  input acquisition_debt_at_most_70_percent_of_price content boolean\n  internal thirty_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_financial_expense_limit content money\n  output deductible_net_financial_expenses content money\n  output non_deductible_net_financial_expenses content money\n  output unused_limit_to_carry_forward content money\n\ndeclaration scope LisMarketValueIncome:\n  # Art. 17.5: integración de la diferencia entre el valor de mercado y el valor fiscal.\n  input market_value_of_element content money\n  input tax_value_of_element content money\n  output integrated_income content money\n\ndeclaration scope LisCapitalReductionIncome:\n  # Art. 17.6, 17.7 y 17.10: reducción de capital, prima de emisión y distribución de beneficios.\n  input market_value_of_element_received content money\n  input tax_value_of_participation content money\n  input capital_reduction_returns_contributions content boolean\n  output integrated_income content money\n\ndeclaration scope LisRelatedPartyDocumentation:\n  # Art. 18.3: documentación específica, contenido simplificado y sus excepciones.\n  input net_turnover_amount content money\n  input counterparty_transactions_amount content money\n  input transaction_is_business_transfer content boolean\n  input transaction_is_share_transfer content boolean\n  input transaction_is_real_estate content boolean\n  input transaction_is_intangible_asset content boolean\n  input entity_and_counterparty_in_same_fiscal_group content boolean\n  input objective_estimation_related_party_transaction content boolean\n  internal simplified_documentation_applicable content boolean\n  output simplified_documentation_required content boolean\n  output specific_documentation_required content boolean\n\ndeclaration scope LisRelatedPartyProfessionalServices:\n  # Art. 18.6: presunción de valor de mercado en los servicios del socio profesional.\n  input professional_activity_income_share content decimal\n  input partners_remuneration_over_prior_result content decimal\n  input partner_remuneration_amount content money\n  input average_salary_of_comparable_employees content money\n  input public_multiple_income_indicator content money\n  input comparable_employees_exist content boolean\n  internal minimum_remuneration_per_partner content money\n  output market_value_presumption_applicable content boolean\n\ndeclaration scope LisRelatedPartyDifferenceAllocation:\n  # Art. 18.11: tratamiento de la diferencia entre el valor convenido y el valor de mercado.\n  input agreed_value content money\n  input market_value content money\n  input participation_percentage content decimal\n  internal difference_favouring_partner content money\n  internal difference_favouring_entity content money\n  output own_funds_remuneration_amount content money\n  output partner_profit_distribution_amount content money\n  output partner_income_amount content money\n  output partner_liberality_amount content money\n\ndeclaration structure LisNegativeBaseCarryforward:\n  # Art. 26.1: base imponible negativa de un período anterior pendiente de compensación.\n  data generation_tax_year content integer\n  data pending_amount content money\n\ndeclaration scope LisLossOffset:\n  # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.\n  input prior_taxable_base content money\n  input pending_negative_bases content list of LisNegativeBaseCarryforward\n  input tax_period_days content integer\n  input entity_is_newly_created content boolean\n  input positive_base_periods_as_new_entity content integer\n  input period_is_entity_extinction content boolean\n  input debt_waiver_income content money\n  input ownership_acquired_after_period_end content boolean\n  input acquirer_prior_participation_below_25_percent content boolean\n  input entity_inactive_three_months_before_acquisition content boolean\n  input entity_is_asset_holding content boolean\n  internal total_pending_negative_bases content money\n  internal seventy_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_offset_limit content money\n  output offset_limit_applies content boolean\n  output applied_loss_offset content money\n  output remaining_negative_bases content list of LisNegativeBaseCarryforward\n\ndeclaration scope LisTaxRate:\n  # Art. 29.1: tipo general, escala de las entidades con cifra de negocios inferior a 1 millón,\n  # tipo de las entidades del art. 101 y tipo de las entidades de nueva creación. La DT 44.ª.2\n  # fija las especialidades de los períodos impositivos que se inicien dentro de 2026.\n  input net_turnover_previous_period content money\n  input entity_meets_article_101 content boolean\n  input entity_is_newly_created content boolean\n  input positive_base_period_ordinal_as_new_entity content integer\n  input entity_is_asset_holding_entity content boolean\n  input tax_period_days content integer\n  internal microenterprise_scale_first_limit content money\n  internal microenterprise_scale_applies content boolean\n  internal reduced_dimension_rate_applies content boolean\n  internal new_creation_rate_applies content boolean\n  output single_tax_rate content decimal\n  output single_tax_rate_applies content boolean\n  output applicable_scale content list of Fiscal_math.ScaleBracket\n  output scale_applies content boolean\n\ndeclaration structure LisTaxAdjustment:\n  # Art. 10.3: corrección del resultado contable por aplicación de los preceptos de esta Ley, con\n  # el signo que resulte (positiva si aumenta la base imponible, negativa si la disminuye).\n  data adjustment_amount content money\n\ndeclaration scope LisTaxableBase:\n  # Art. 10.1 y 10.3: la base imponible es la renta obtenida en el período minorada por la\n  # compensación de bases imponibles negativas de períodos anteriores. El scope no calcula las\n  # correcciones: las recibe agregadas y no las presume. La salida es una suma de lo que aporta el\n  # llamador: no publica estado y no acredita que tax_adjustments sea completo (ADR 038 §13 bis).\n  input accounting_result content money\n  input tax_adjustments content list of LisTaxAdjustment\n  input prior_period_loss_offset content money\n  internal income_before_loss_offset content money\n  output taxable_base content money\n\ndeclaration structure LisDeferredInstalment:\n  # Art. 11.4, párrafo segundo: cada pago sucesivo (o el único) con su importe y su vencimiento.\n  data instalment_amount content money\n  data instalment_due_date content date\n\ndeclaration enumeration LisImputationCriterion:\n  # Art. 11.4, párrafo primero: criterio que el núcleo determinista puede afirmar. La opción por el\n  # criterio del devengo no se presume (ADR 038 §12 O-3): su caso devuelve\n  # AccrualElectionNotAccredited y no publica importe.\n  -- DueInstalmentsOfDeferredPrice\n  -- AccrualNotADeferredOperation\n\ndeclaration enumeration LisDeferredRentStatus:\n  # Art. 11.4: estado del contrato. Solo DeterministicRentComputed publica importes; los demás\n  # estados no son una cifra y no se pueden consumir como renta (ADR 038 §10.8 y §16).\n  -- DeterministicRentComputed\n  -- DeferredPriceInputsIncoherent\n  -- NotADeferredPriceOperation\n  -- FinancialComponentNotSeparable\n  -- AccrualElectionNotAccredited\n  -- PartialEarlyRealisationNotDeterminable\n\ndeclaration structure LisDeferredRentAmounts:\n  # Art. 11.4, párrafos primero a tercero, y arts. 10.1 y 10.3: importes del período. Solo existen\n  # cuando outcome_status es DeterministicRentComputed.\n  data period_rent content money\n  data pending_rent_not_integrated content money\n  data tax_adjustment_amount content money\n\ndeclaration structure LisDeferredRentOutcome:\n  # Art. 11.4: resultado discriminado. `amounts` es `Absent` en todo estado distinto del\n  # determinista, también cuando el motivo es una cuestión interpretativa abierta.\n  data outcome_status content LisDeferredRentStatus\n  data imputation_criterion content LisImputationCriterion\n  data amounts content optional of LisDeferredRentAmounts\n\ndeclaration scope LisDeferredPriceOperation:\n  # Art. 11.4, párrafos primero a tercero: renta de la operación imputable al período y ajuste\n  # fiscal-contable que la lleva al resultado contable. La renta (operation_rent) y la\n  # contraprestación (total_consideration) son magnitudes distintas: la proporción se forma con\n  # los cobros exigibles sobre la contraprestación total y se aplica a la renta, nunca a los\n  # cobros (ADR 038 §1 y §4). El componente financiero, la opción por el devengo y el anticipo\n  # parcial quedan fuera del núcleo (ADR 038 §12): con ellos el estado no es determinista y no\n  # hay importe publicable.\n  input total_consideration content money\n  input operation_rent content money\n  input accounting_rent_in_period content money\n  input instalments content list of LisDeferredInstalment\n  input operation_accrual_date content date\n  input last_or_only_instalment_due_date content date\n  input period_end_date content date\n  input previous_period_end_date content date\n  input deferred_price_has_financial_component content boolean\n  input entity_applies_accrual_criterion content boolean\n  input early_realisation_date content optional of date\n  input early_realisation_covers_all_deferred_amounts content boolean\n  internal deferred_price_period_exceeds_one_year content boolean\n  internal period_closes_are_ordered content boolean\n  internal instalments_are_ordered_and_not_before_operation_accrual content boolean\n  internal last_instalment_matches_maximum_due_date content boolean\n  internal instalments_sum_matches_total_consideration content boolean\n  internal amounts_are_not_negative content boolean\n  internal early_realisation_not_before_operation_accrual content boolean\n  internal deferred_price_inputs_are_coherent content boolean\n  internal due_instalments_through_period_end content money\n  internal due_instalments_through_previous_period_end content money\n  internal payable_share_through_period_end content decimal\n  internal payable_share_through_previous_period_end content decimal\n  internal rent_imputable_through_period_end content money\n  internal rent_imputable_through_previous_period_end content money\n  internal period_rent_amount content money\n  internal pending_rent_amount content money\n  internal tax_adjustment_delta content money\n  internal outcome_status content LisDeferredRentStatus\n  output outcome content LisDeferredRentOutcome\n\ndeclaration enumeration LisAccountingRecord:\n  # Art. 11.3.1.º, párrafo primero: dónde quedó registrado contablemente el ingreso o el gasto.\n  -- ProfitAndLossAccount\n  -- ReserveAccount\n  -- NotRecordedInAccounts\n\ndeclaration enumeration LisImputationOutcome:\n  # Art. 11.3.1.º, párrafos primero y segundo: qué se integra en el período que se calcula.\n  -- ImputedInPeriodByAccrual\n  -- ImputedInPeriodByAccountingRecord\n  -- ImputedInAnotherPeriod\n  -- ExpenseNotDeductible\n\ndeclaration structure LisLowerTaxationComparison:\n  # Art. 11.3.1.º, párrafo segundo, in fine: la prueba se refiere al cálculo real de las dos\n  # liquidaciones del período —cuota por los apartados anteriores y cuota siguiendo el registro\n  # contable—, no a una fecha ni a un importe aislado (ADR 038 §8.c y §16.3).\n  data evidence_period_end content date\n  data quota_under_preceding_apartados content money\n  data quota_under_accounting_record content money\n\ndeclaration enumeration LisLowerTaxationProof:\n  # Art. 11.3.1.º, párrafo segundo, in fine: resultado de la prueba de no tributación inferior.\n  # ProofNotAvailable es un estado propio: no acredita nada y no se confunde con la prueba\n  # negativa, que sí decide la excepción (ADR 038 §8.c).\n  -- ProvenNoLowerTaxation\n  -- ProvenLowerTaxation\n  -- ProofNotAvailable\n\ndeclaration enumeration LisAccountingRecordExceptionStatus:\n  # Art. 11.3.1.º, párrafo segundo: por qué la excepción del registro contable se aplica o no.\n  -- AccountingRecordExceptionNotApplicable\n  -- AccountingRecordExceptionApplied\n  -- AccountingRecordExceptionRejectedLowerTaxation\n  -- AccountingRecordExceptionRejectedProofNotAvailable\n\ndeclaration structure LisAccountingImputationDetermination:\n  # Art. 11.3.1.º, párrafos primero y segundo, y arts. 11.5 y 11.6: calificación e importes del\n  # período. O están todos o no hay determinación: el estado y el bloque no se pueden separar.\n  data deductible_expense content money\n  data integrable_income content money\n  data imputable_reversal_income content money\n  data imputation_outcome content LisImputationOutcome\n  data exception_status content LisAccountingRecordExceptionStatus\n\ndeclaration enumeration LisAccountingImputationStatus:\n  # Art. 11.3.1.º: estado del contrato del ordinal 2.º. Con las fechas incoherentes no se publica\n  # importe; el estado no se sustituye por un cero (ADR 038 §10.8 y §16.2).\n  -- ImputationDetermined\n  -- ImputationDatesIncoherent\n\ndeclaration structure LisAccountingImputationOutcome:\n  data outcome_status content LisAccountingImputationStatus\n  data lower_taxation_proof content LisLowerTaxationProof\n  data determination content optional of LisAccountingImputationDetermination\n\ndeclaration scope LisAccountingImputation:\n  # Art. 11.3.1.º, párrafos primero y segundo, y arts. 11.5 y 11.6: registro contable, período\n  # correcto de imputación y reversión de gastos y deterioros (ADR 038 §8). La prueba de no\n  # tributación inferior se deriva de cuotas comparadas, no de fechas.\n  input item_is_expense content boolean\n  input item_amount content money\n  input accounting_record content LisAccountingRecord\n  input reserve_account_backed_by_legal_or_regulatory_norm content boolean\n  input freely_or_accelerated_depreciable_asset content boolean\n  input accrual_date content date\n  input accounting_record_date content date\n  input period_end_date content date\n  input previous_period_end_date content date\n  input no_lower_taxation_evidence content list of LisLowerTaxationComparison\n  input reversal_amount content money\n  input reversal_of_non_deductible_expense content boolean\n  internal dates_are_coherent content boolean\n  internal accounting_record_is_effective content boolean\n  internal expense_recording_requirement_not_met content boolean\n  internal accounting_record_later_than_accrual content boolean\n  internal accounting_record_earlier_than_accrual content boolean\n  internal no_lower_taxation_proof_is_complete content boolean\n  internal no_lower_taxation_proof_from_evidence content LisLowerTaxationProof\n  internal exception_applies_to_accounting_record_period content boolean\n  internal imputation_period_is_accounting_record_period content boolean\n  internal imputation_outcome_when_determined content LisImputationOutcome\n  internal exception_status_when_determined content LisAccountingRecordExceptionStatus\n  output outcome content LisAccountingImputationOutcome\n\ndeclaration scope LisInstalmentPaymentObligation:\n  # Art. 40.1 y 40.3: obligación de efectuar el pago fraccionado y modalidad aplicable.\n  input entity_under_article_29_4_or_5 content boolean\n  input net_turnover_previous_twelve_months content money\n  input period_instalment_option_exercised content boolean\n  output instalment_payment_required content boolean\n  output period_instalment_modality_compulsory content boolean\n  output period_instalment_modality_applies content boolean\n\ndeclaration scope LisPriorPeriodInstalmentPayment:\n  # Art. 40.2: base de la cuota íntegra del último período con plazo de declaración vencido y\n  # porcentaje del 18 por ciento.\n  input prior_period_gross_tax content money\n  input prior_period_deductions_and_bonuses content money\n  input prior_period_withholdings_and_payments_on_account content money\n  internal instalment_payment_base content money\n  output instalment_payment_amount content money\n\ndeclaration scope LisPeriodInstalmentPayment:\n  # Art. 40.3: cinco séptimos del tipo de gravamen sobre la base imponible del período.\n  input partial_period_taxable_base content money\n  input applicable_tax_rate content decimal\n  input period_bonuses content money\n  input withholdings_and_payments_on_account content money\n  input prior_instalments_of_the_period content money\n  internal instalment_percentage content decimal\n  internal gross_instalment_payment content money\n  output instalment_payment_amount content money",
+    "catala_metadata_sha256": "516f09b2c014640fa78f4ad80502a68abcda635c20144b42087a2e5919d475e3",
     "module_order": [
       "Lis_value_corrections",
       "Lis_provisions",
@@ -29,7 +29,9 @@
       "Lis_instalment_payment"
     ],
     "frozen_at": "2026-12-12",
-    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los ocho módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los ocho módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt.",
+    "refrozen_at": "2026-12-15",
+    "refrozen_note": "La congelación inicial es del 2026-12-12. El 2026-12-15 se sustituyó dentro de ella el bloque de `W4-IS-07` por la spec r3 del ADR 038, para que el fragmento no publique dos contratos contradictorios de los mismos scopes. Los otros siete bloques no cambian."
   },
   "batch_order": {
     "W4-A": "paralela: W4-IS-01 a W4-IS-06, archivos disjuntos",
@@ -138,6 +140,58 @@
       "severity": "baja",
       "needs_adr": false,
       "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §8: el participio concierta con «tipo de gravamen» y el truncamiento es inmaterial con los tipos enteros de 2026."
+    },
+    {
+      "id": "D-7",
+      "article": "LIS 11.4, párrafo primero",
+      "summary": "O-1 · Alcance de «las rentas» sobre el componente financiero del precio aplazado: si la proporcionalidad alcanza solo al precio de la transmisión o también a la remuneración del tiempo. Las dos lecturas dan importes distintos. El núcleo no lo reparte y devuelve estado no determinista; la implementación queda en W4-IS-10.",
+      "severity": "alta",
+      "needs_adr": true,
+      "status": "abierta",
+      "blocks": [
+        "W4-IS-10"
+      ],
+      "closing_condition": "Fuente fijada (Código de Comercio o PGC en sources/) o ADR con firma de revisor jurídico que fije el reparto del componente financiero.",
+      "resolution": null
+    },
+    {
+      "id": "D-8",
+      "article": "LIS 11.4, párrafo cuarto",
+      "summary": "O-2 · El «importe que no haya sido objeto de integración» puede medirse sobre el crédito pendiente (lectura con reparto proporcional) o sobre la renta pendiente de integrar. Las dos dan deducciones distintas. El núcleo no publica la deducción: el scope se modela en W4-IS-10 con salida discriminada y sin cablear el crédito a la renta pendiente.",
+      "severity": "alta",
+      "needs_adr": true,
+      "status": "abierta",
+      "blocks": [
+        "W4-IS-10"
+      ],
+      "closing_condition": "ADR nuevo o enmienda del 038 con firma de revisor jurídico, y fuente fijada de la magnitud del crédito.",
+      "resolution": null
+    },
+    {
+      "id": "D-9",
+      "article": "LIS 11.4, párrafo primero",
+      "summary": "O-3 · Forma, plazo e irrevocabilidad de la opción por el criterio del devengo: el texto solo dice «excepto que la entidad decida aplicar el criterio del devengo». El núcleo no la presume: con el hecho a `true` devuelve `AccrualElectionNotAccredited`. Su implementación queda en W4-IS-10.",
+      "severity": "media",
+      "needs_adr": true,
+      "status": "abierta",
+      "blocks": [
+        "W4-IS-10"
+      ],
+      "closing_condition": "Fuente fijada (norma contable o modelo de declaración) o ADR con firma de revisor jurídico sobre la forma y la irrevocabilidad de la opción.",
+      "resolution": null
+    },
+    {
+      "id": "D-10",
+      "article": "LIS 11.4, párrafo tercero",
+      "summary": "O-4 · Renta que se entiende obtenida en un endoso, descuento o cobro anticipado parcial: el texto no fija si se imputa toda la renta pendiente o la parte proporcional al importe anticipado. El núcleo declara el caso `PartialEarlyRealisationNotDeterminable`; la implementación queda en W4-IS-10.",
+      "severity": "media",
+      "needs_adr": true,
+      "status": "abierta",
+      "blocks": [
+        "W4-IS-10"
+      ],
+      "closing_condition": "Fuente fijada (norma contable o consulta vinculante) o ADR con firma de revisor jurídico.",
+      "resolution": null
     }
   ],
   "decisions": [
@@ -185,6 +239,36 @@
       "article": "LIS 10.1",
       "summary": "La base imponible se conserva con signo cuando es negativa: el art. 26.1 habla de «bases imponibles negativas» y el art. 10.1 no manda acotarla.",
       "adr": "003"
+    },
+    {
+      "article": "LIS 11.4",
+      "summary": "La renta de la operación a plazos y la contraprestación son magnitudes distintas: la proporción se forma con los cobros exigibles sobre la contraprestación total y se aplica a la renta, nunca a los cobros, que es lo que devolvía el contrato anterior al cancelarse los factores.",
+      "adr": "038"
+    },
+    {
+      "article": "LIS 11.4",
+      "summary": "El importe que se publica es el del período, como diferencia de dos acumulados sobre los vencimientos; así no se imputa dos veces, la suma de períodos telescopa a la renta total y el importe pendiente queda disponible para el párrafo cuarto.",
+      "adr": "038"
+    },
+    {
+      "article": "LIS 10.1 y 10.3",
+      "summary": "La renta a plazos entra en la base por su delta fiscal-contable: `tax_adjustment_amount` = renta fiscal del período − renta ya contabilizada. La diferencia de valoración de W4-IS-04 se ajusta aparte y el delta no la incluye, para no contarla dos veces.",
+      "adr": "038"
+    },
+    {
+      "article": "LIS 11.3.1.º",
+      "summary": "El ordinal 2.º se modela con tres registros contables, dos direcciones asimétricas y una prueba de no tributación inferior derivada de cuotas comparadas de al menos dos períodos, no de fechas: `ProofNotAvailable` no acredita nada y no se confunde con la prueba negativa.",
+      "adr": "038"
+    },
+    {
+      "article": "LIS 11.4",
+      "summary": "El contrato del núcleo es discriminado: `LisDeferredRentOutcome` y `LisAccountingImputationOutcome` publican estado y un bloque `amounts` opcional, de modo que un estado no determinista no se puede consumir como renta ni como `$0.00`. El deterioro (O-2) y los demás casos excluidos se modelan en W4-IS-10.",
+      "adr": "038"
+    },
+    {
+      "article": "LIS 11.4, párrafos primero a cuarto",
+      "summary": "Separación formal por ticket, scope y estado de contrato: W4-IS-07 publica los tres scopes deterministas; W4-IS-10 queda `bloqueado`, sin metadata, sin lanzar y con cuatro scopes bloqueados por O-1 a O-4. Las dudas conservan severidad `alta`/`alta`/`media`/`media` y `needs_adr: true`.",
+      "adr": "038"
     }
   ],
   "out_of_scope": [
@@ -197,7 +281,9 @@
     "Régimen de las asimetrías híbridas (art. 15 bis) y de las operaciones con paraísos fiscales (art. 19).",
     "Infracciones y sanciones (art. 18.13 y LGT) y los acuerdos previos de valoración (art. 18.9).",
     "Ceuta y Melilla (arts. 33 y 34, DA 5.ª y DA 20.ª) e Impuesto sobre la Renta de no Residentes.",
-    "Las remisiones al RIS (RD 634/2015) y al Código de Comercio, que no están fijados en sources/: entran como entradas del llamador."
+    "Las remisiones al RIS (RD 634/2015) y al Código de Comercio, que no están fijados en sources/: entran como entradas del llamador.",
+    "Art. 11.3.2.º (cargos y abonos a reservas por cambios de criterio contable): pasa al ticket sucesor W4-IS-09, congelado, con `contract_state: bloqueado` y `needs_adr: true` (ADR 038 §11).",
+    "Los cuatro casos interpretativos del art. 11.4 que el núcleo no implementa —componente financiero del precio aplazado (O-1), medición del «importe no integrado» del párrafo cuarto (O-2), opción por el criterio del devengo (O-3) y renta imputable en un anticipo parcial (O-4)— pasan a W4-IS-10, congelado como `bloqueado`, sin `catala_metadata` y sin lanzar (ADR 038 §12 y §16)."
   ],
   "tickets": [
     {
@@ -1013,9 +1099,10 @@
         "W4-IS-01",
         "W4-IS-02",
         "W4-IS-03",
+        "W4-IS-04",
         "W4-IS-05"
       ],
-      "title": "Concepto y determinación de la base imponible e imputación temporal",
+      "title": "Concepto y determinación de la base imponible, imputación temporal y núcleo determinista de la renta de la operación a plazos",
       "module_name": "Lis_taxable_base",
       "module_header": "> Module Lis_taxable_base\n> Using Fiscal_types",
       "target_file": "src/lis/2026/lis_taxable_base.catala_en.md",
@@ -1033,15 +1120,15 @@
         "base_imponible_art_10": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:390-398",
         "imputacion_temporal_art_11": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:400-464",
         "inscripcion_contable_art_11_3_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:406",
-        "operaciones_a_plazos_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:418-424",
-        "reversion_art_11_5_y_11_6": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:426-430",
+        "operaciones_a_plazos_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:414-420",
+        "reversion_art_11_5_y_11_6": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:422-424",
         "devengo_art_28": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1536-1542",
-        "compensacion_art_26_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1478-1480"
+        "compensacion_art_26_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1478-1480",
+        "componente_financiero_y_opcion_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:414"
       },
       "scopes": [
         "LisTaxableBase",
         "LisDeferredPriceOperation",
-        "LisDeferredInstalmentCreditImpairment",
         "LisAccountingImputation"
       ],
       "boundary_thresholds": [
@@ -1070,28 +1157,13 @@
         },
         {
           "scope": "LisDeferredPriceOperation",
-          "name": "deferral_applies",
-          "type": "boolean"
-        },
-        {
-          "scope": "LisDeferredPriceOperation",
-          "name": "imputable_income",
-          "type": "money"
-        },
-        {
-          "scope": "LisDeferredInstalmentCreditImpairment",
-          "name": "deductible_impairment_loss",
-          "type": "money"
+          "name": "outcome",
+          "type": "LisDeferredRentOutcome"
         },
         {
           "scope": "LisAccountingImputation",
-          "name": "deductible_expense",
-          "type": "money"
-        },
-        {
-          "scope": "LisAccountingImputation",
-          "name": "imputable_reversal_income",
-          "type": "money"
+          "name": "outcome",
+          "type": "LisAccountingImputationOutcome"
         }
       ],
       "consumes": [
@@ -1113,7 +1185,7 @@
           "from_scope": null,
           "from_name": null,
           "status": "pending",
-          "note": "Agregado de las correcciones que publican W4-IS-01 (arts. 12 y 13), W4-IS-02 (art. 14), W4-IS-03 (art. 15) y W4-IS-04 (arts. 16 a 18): el llamador convierte cada importe deducible y no deducible en una entrada de la lista, con su signo."
+          "note": "Agregado de las correcciones que publican W4-IS-01 (arts. 12 y 13), W4-IS-02 (art. 14), W4-IS-03 (art. 15) y W4-IS-04 (arts. 16 a 18), más el delta fiscal-contable de la operación a plazos que publica `LisDeferredPriceOperation.outcome.amounts.tax_adjustment_amount` cuando el estado es `DeterministicRentComputed` (ADR 038 §4 bis). El llamador convierte cada importe en una entrada de la lista con su signo. La renta a plazos entra por su **diferencia** con la ya contabilizada en el período: con resultado contable de 400 en Y y 0 en Y+1 y renta fiscal de 200 y 200, los ajustes son −200 y +200, no +200 y +200. El ajuste de valoración de los arts. 16 a 18 va por su propio ajuste y no se mezcla con este delta: contarlo dos veces, o pasar la renta fiscal como corrección, rompe la identidad de la serie (ADR 038 §13.5)."
         },
         {
           "scope": "LisTaxableBase",
@@ -1121,37 +1193,360 @@
           "type": "money",
           "from": "W4-IS-05",
           "from_scope": "LisLossOffset",
-          "from_name": "applied_loss_offset"
+          "from_name": "applied_loss_offset",
+          "note": "Compensación de bases imponibles negativas aplicada; la publica `LisLossOffset` (W4-IS-05) y aquí solo se resta."
         },
         {
           "scope": "LisDeferredPriceOperation",
+          "name": "total_consideration",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: contraprestación total de la operación, sin componente financiero (ADR 038 §7). Es el denominador de la proporción del art. 11.4, no la renta."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "operation_rent",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: renta que la operación genera en la base del art. 10.1, con su signo y sin componente financiero. La LIS no la calcula en el art. 11; la produce la regla de valoración aplicable (arts. 10.3, 15 y 17, o el valor de mercado de los arts. 16 a 18). Con coste cero coincide con `total_consideration` (ADR 038 §1)."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "accounting_rent_in_period",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: parte de la renta de la operación ya imputada en el resultado contable del período (art. 10.3). Es el sustraendo del delta fiscal-contable; sin él, sumar la renta fiscal al resultado contable la duplica (ADR 038 §4 bis). No incluye la diferencia de valoración de los arts. 16 a 18."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "instalments",
+          "type": "list of LisDeferredInstalment",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Datos del llamador con evidencia: cada pago sucesivo o el único, con importe y vencimiento (art. 11.4, párrafo segundo). Gobierna la exigibilidad, no el cobro. El calendario se valida: cierres ordenados, vencimientos ordenados y no anteriores al devengo, último plazo igual al máximo, suma igual a la contraprestación y ausencia de negativos (ADR 038 §3 y §10.6)."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "operation_accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: fecha de devengo de la operación, no la del art. 28 (ADR 038 §2). Es la que el art. 11.4, párrafo segundo, compara con el vencimiento del último o único plazo."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "last_or_only_instalment_due_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: vencimiento del último o único plazo; el art. 11.4, párrafo segundo, exige que el período entre el devengo y esta fecha sea superior al año."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "period_end_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cierre del período impositivo que se calcula (arts. 27 y 28 LIS). `Fiscal_types.TaxPeriod` publica `period_end`, pero ningún ticket lo declara en su `produces`: el dato llega del llamador."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "previous_period_end_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: cierre del período impositivo anterior, que es el otro extremo de la diferencia del ADR 038 §4; no lo publica ningún ticket porque depende de la serie de períodos del contribuyente. Para el primer período de la operación, el día anterior a su devengo."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "deferred_price_has_financial_component",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: el precio aplazado tiene un componente financiero explícito o implícito. El núcleo no lo reparte: con `true` el estado es `FinancialComponentNotSeparable` y no hay importe publicable (ADR 038 §7 y §12 O-1)."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "entity_applies_accrual_criterion",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la entidad ha decidido aplicar el criterio del devengo (art. 11.4, párrafo primero). El núcleo no presume la opción ni su irrevocabilidad: con `true` el estado es `AccrualElectionNotAccredited` y no hay cifra (ADR 038 §12 O-3)."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "early_realisation_date",
+          "type": "optional of date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: fecha del endoso, descuento o cobro anticipado (art. 11.4, párrafo tercero). `Present` imputa toda la renta pendiente en ese período; `Absent` no altera la regla de los vencimientos."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "early_realisation_covers_all_deferred_amounts",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador con evidencia: el suceso alcanza a todos los importes aplazados. El párrafo tercero no fija el reparto de un anticipo parcial y el contrato no lo inventa: con `false` el estado es `PartialEarlyRealisationNotDeterminable` (ADR 038 §12 O-4)."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "item_is_expense",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: el ítem es un gasto (art. 11.3.1.º, párrafo primero) y no un ingreso."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "item_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: importe del ingreso o del gasto, con su signo."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "accounting_record",
+          "type": "LisAccountingRecord",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: dónde quedó registrado contablemente el ítem (pérdidas y ganancias, reservas con norma legal o reglamentaria, o sin registro)."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "reserve_account_backed_by_legal_or_regulatory_norm",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador con evidencia: el registro en reservas lo establece una norma legal o reglamentaria (art. 11.3.1.º, párrafo primero)."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "freely_or_accelerated_depreciable_asset",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: elemento patrimonial que puede amortizarse libremente o de forma acelerada, la excepción del art. 11.3.1.º, párrafo primero."
+        },
+        {
+          "scope": "LisAccountingImputation",
           "name": "accrual_date",
           "type": "date",
           "from": null,
           "from_scope": null,
           "from_name": null,
           "status": "pending",
-          "note": "Dato del llamador: fecha de devengo (art. 28, el último día del período impositivo)."
+          "note": "Dato del llamador: fecha de devengo del ítem según los apartados anteriores del art. 11."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "accounting_record_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: fecha de la imputación contable del ítem."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "period_end_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cierre del período impositivo que se calcula (arts. 27 y 28 LIS)."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "previous_period_end_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: cierre del período impositivo anterior, para decidir si el ítem pertenece a otro período."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "no_lower_taxation_evidence",
+          "type": "list of LisLowerTaxationComparison",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Datos del llamador con evidencia del cálculo real: por cada período comparado, su cierre y las dos cuotas completas —la de los apartados anteriores y la que resulta de seguir el registro contable—. Sin al menos dos comparaciones el estado es `ProofNotAvailable`; con una cuota inferior en cualquier período, `ProvenLowerTaxation` (ADR 038 §8.c y §16.3). Una lista de fechas no acredita nada y no se admite."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "reversal_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: importe de la reversión del art. 11.5 o 11.6, con su signo."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "reversal_of_non_deductible_expense",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: la reversión corresponde a un gasto que no fue fiscalmente deducible (art. 11.5) y por tanto no se integra."
         }
       ],
       "rounding_notes": [
         "La base imponible es una suma y una resta de importes legales: `accounting_result` más las correcciones y menos la compensación. Solo suma en `money`, sin producto ni división que redondee (ADR 003 §3.c.3).",
         "La base imponible puede ser negativa y el signo se conserva: el art. 26.1 habla de «bases imponibles negativas» y el art. 10.1 no autoriza a acotarla en cero (ADR 003 §4.1).",
-        "La parte imputable de una operación a plazos se compone en `decimal` (cobros exigibles ÷ contraprestación total) y se aplica una sola vez a la renta, con un único redondeo (ADR 003 §3.c.1)."
+        "La proporción de la operación a plazos se compone en `decimal` (cobros exigibles ÷ contraprestación total) y se aplica **una sola vez a la renta de la operación**; el importe del período es la diferencia de dos acumulados ya redondeados, y una resta no redondea (ADR 038 §10.1 a §10.3).",
+        "La suma de los importes de período telescopa al último acumulado: la conservación es exacta y no hay período de cierre que absorba un residuo (ADR 038 §10.3).",
+        "El delta fiscal-contable es otra resta de `money` ya redondeados (`period_rent` menos `accounting_rent_in_period`) y tampoco redondea: la serie conserva que la suma de los ajustes sea cero cuando la renta contabilizada total iguala la fiscal, y que lo que reste sea exactamente el ajuste de valoración de W4-IS-04 (ADR 038 §4 bis y §10.7).",
+        "El tope del 100 % de la proporción es una guarda aritmética para una entrada incoherente y no un umbral legal: no entra en `boundary_thresholds`, y `outcome_status` publica la incoherencia en vez de esconderla (ADR 038 §10.6).",
+        "Un estado distinto de `DeterministicRentComputed` (o de `ImputationDetermined` en el scope contable) no es una cifra: `amounts` es `Absent` y ningún consumidor puede sustituirlo por `$0.00` (ADR 038 §10.8 y §16)."
       ],
       "notes": [
-        "Art. 10.1: «La base imponible estará constituida por el importe de la renta obtenida en el período impositivo minorada por la compensación de bases imponibles negativas de períodos impositivos anteriores». La compensación no se recalcula en este módulo: entra como `prior_period_loss_offset`, que publica `LisLossOffset` (W4-IS-05), y aquí solo se resta.",
-        "Art. 10.2 y 10.4: los métodos de estimación objetiva e indirecta y sus signos, índices o módulos quedan fuera; el módulo modela la estimación directa del art. 10.3, que es el método general.",
+        "Art. 10.1: «La base imponible estará constituida por el importe de la renta obtenida en el período impositivo minorada por la compensación de bases imponibles negativas de períodos impositivos anteriores». La compensación no se recalcula aquí: entra como `prior_period_loss_offset`, que publica `LisLossOffset` (W4-IS-05), y aquí solo se resta.",
         "Art. 10.3: el resultado contable se corrige «mediante la aplicación de los preceptos establecidos en esta Ley», de modo que la lista `tax_adjustments` es el agregado de las correcciones de los arts. 12 a 18 y cada corrección conserva el nombre y el signo que le da el precepto que la produce.",
-        "Art. 11.3.1.º: «No serán fiscalmente deducibles los gastos que no se hayan imputado contablemente en la cuenta de pérdidas y ganancias o en una cuenta de reservas ..., a excepción de lo previsto en esta Ley respecto de los elementos patrimoniales que puedan amortizarse libremente o de forma acelerada»: es el único requisito de registro que el texto fijado impone y se modela con dos entradas booleanas.",
-        "Art. 11.4: son operaciones a plazos las que cumplen «que el período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año»; el cómputo se hace con `Date.add_round_down` y la comparación estricta del ADR 003 §2.1 («superior al año»), no con una suma de meses.",
-        "Art. 11.4 párrafo cuarto: «No resultará fiscalmente deducible el deterioro de valor de los créditos respecto de aquel importe que no haya sido objeto de integración en la base imponible por aplicación del criterio establecido en este apartado, hasta que esta se realice»: la parte no integrada entra como input y el módulo la excluye de la deducción.",
-        "Art. 11.5 y 11.6: «No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles» y, en cambio, la reversión de un deterioro que sí fue deducible se imputa al período en que se produce.",
-        "Justificación del gasto (ADR 011 §3): el art. 28 no tiene apartados —su texto completo es «El impuesto se devengará el último día del período impositivo»—, así que no existe un art. 28.2 y el texto fijado de la LIS no contiene ninguna regla general de justificación del gasto. Lo que se modela del registro es el art. 11.3.1.º, y la exigencia de prueba entra como hecho del llamador.",
-        "Fuera y documentado en el ADR 011: art. 11.2 (criterios de imputación excepcionales, sujetos a aprobación administrativa), art. 11.3.2.º (cambios de criterio contable), art. 11.8 (seguros de vida con riesgo de inversión), art. 11.9 y 11.10 (rentas negativas intragrupo), art. 11.12 (límite del 70 por ciento de las dotaciones con activos por impuesto diferido) y art. 11.13 (quitas y esperas concursales)."
+        "Art. 10.3 y delta fiscal-contable (ADR 038 §4 bis): la renta a plazos no se suma al resultado contable, porque ya está contabilizada. Se suma su delta `tax_adjustment_amount` = renta fiscal del período − renta contabilizada en el período. Con resultado contable de 400 en Y y 0 en Y+1 y renta fiscal de 200 en cada período, los ajustes son −200 y +200; la suma de la serie es cero. La diferencia de valoración de los arts. 16 a 18 se ajusta por separado: la identidad de la serie con esa diferencia residual es la prueba de integración del §13.5.",
+        "Art. 11.4, párrafo primero (ADR 038 §1): «las rentas se entenderán obtenidas proporcionalmente a medida que sean exigibles los correspondientes cobros». La contraprestación es el denominador de la proporción y la renta de la operación es lo que se imputa: el contrato los recibe separados porque el producto de los cobros por la proporción devuelve cobros, no renta, en cuanto el valor contable no sea cero.",
+        "Art. 11.4, párrafo segundo (ADR 038 §2 y §3): son operaciones a plazos aquellas «cuya contraprestación sea exigible, total o parcialmente, mediante pagos sucesivos o mediante un solo pago, siempre que el período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año». Gobierna la exigibilidad, no el cobro. El corte se hace con `Date.add_round_down` y la comparación estricta del ADR 003 §2.1. El calendario es entrada validada: `outcome_status` publica si los cierres están ordenados, si los vencimientos están ordenados y no son anteriores al devengo, si el último plazo es el máximo, si la suma de importes iguala la contraprestación y si ningún importe es negativo.",
+        "Art. 11.4, párrafo primero, opción por el devengo (ADR 038 §12 O-3): «excepto que la entidad decida aplicar el criterio del devengo» es una opción cuya forma, plazo e irrevocabilidad no están en el texto fijado. El núcleo no la presume ni la implementa: con el hecho a `true` el estado es `AccrualElectionNotAccredited` y no hay importe. La implementación de la opción queda en W4-IS-10, bloqueada.",
+        "Art. 11.4, párrafo tercero (ADR 038 §6): «En caso de producirse el endoso, descuento o cobro anticipado de los importes aplazados, se entenderá obtenida, en dicho momento, la renta pendiente de imputación». El suceso total imputa toda la renta pendiente y es determinista; el importe del suceso no entra en el cálculo. El suceso parcial no está resuelto por el texto fijado: el contrato recibe el hecho de si alcanza a todos los importes y, si no alcanza, publica `PartialEarlyRealisationNotDeterminable` (O-4, W4-IS-10).",
+        "Art. 11.4, párrafo cuarto (ADR 038 §9 y §12 O-2): el deterioro de los créditos aplazados se modela en W4-IS-10, bloqueado. Este ticket **no** publica `deductible_impairment_loss` y no cablea el importe del crédito a `pending_rent_not_integrated`: una magnitud es crédito y la otra renta, y su equivalencia solo se da con valor contable cero.",
+        "Art. 11.3.1.º, párrafo primero (ADR 038 §8.a): «No serán fiscalmente deducibles los gastos que no se hayan imputado contablemente en la cuenta de pérdidas y ganancias o en una cuenta de reservas si así lo establece una norma legal o reglamentaria, a excepción de lo previsto en esta Ley respecto de los elementos patrimoniales que puedan amortizarse libremente o de forma acelerada». De ahí la enumeración de tres registros y las dos condiciones de respaldo.",
+        "Art. 11.3.1.º, párrafo segundo (ADR 038 §8.b a §8.d): la regla general imputa el ingreso o el gasto en el período que corresponde por los apartados anteriores; la excepción alcanza solo a gastos contabilizados después de su devengo y a ingresos contabilizados antes, y solo si de ello no se deriva una tributación inferior. Las dos direcciones son asimétricas y el módulo las distingue con internos propios. La prueba se deriva de cuotas comparadas en `no_lower_taxation_evidence` (al menos dos períodos, con las dos cuotas completas): el desconocido (`ProofNotAvailable`) no acredita nada y no se confunde con la prueba negativa (`ProvenLowerTaxation`); `exception_status` publica el motivo del rechazo.",
+        "Art. 11.5 y 11.6: «No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles» y, en cambio, la reversión de un deterioro que sí fue deducible se imputa al período en que se produce. Este bloque conserva el contrato de la congelación anterior: su lectura no tenía defecto.",
+        "Dependencias y efectos (ADR 038 §13 bis): `tax_adjustments` agrega lo que publican W4-IS-01, W4-IS-03 y W4-IS-04. El módulo no calcula esas correcciones ni las presume, y la base compuesta no se cita como final mientras sus contratos no estén cerrados. El ajuste de valoración de W4-IS-04 va por su propio camino y el delta de imputación no lo incluye: esa separación evita el doble ajuste.",
+        "Exclusiones exigibles (ADR 038 §16): W4-IS-07 no implementa el componente financiero (O-1), la medición del «importe no integrado» del párrafo cuarto (O-2), la opción por el devengo (O-3) ni el anticipo parcial (O-4). Los cuatro casos devuelven estado no determinista o quedan en W4-IS-10, y `scope_states`/`exclusions` de este ticket lo declaran. Ninguna severidad se ha rebajado: O-1 y O-2 siguen en `alta` y los cuatro siguen en `needs_adr: true`.",
+        "Fuera y documentado en el ADR 038 §11: art. 11.2 (criterios de imputación excepcionales, sujetos a aprobación administrativa), art. 11.3.2.º (cambios de criterio contable, ticket sucesor W4-IS-09), art. 11.8 (seguros de vida con riesgo de inversión), arts. 11.9 y 11.10 (rentas negativas intragrupo), art. 11.12 (límite del 70 por ciento de las dotaciones con activos por impuesto diferido), art. 11.13 (quitas y esperas concursales) y la disposición transitoria del art. 11.4 para operaciones realizadas en períodos iniciados antes de 2015.",
+        "Justificación del gasto (ADR 011 §3): el art. 28 no tiene apartados —su texto completo es «El impuesto se devengará el último día del período impositivo»—, así que no existe un art. 28.2 y el texto fijado de la LIS no contiene ninguna regla general de justificación del gasto. Lo que se modela del registro es el art. 11.3.1.º, y la exigencia de prueba entra como hecho del llamador."
       ],
-      "catala_metadata": "declaration structure LisTaxAdjustment:\n  # Art. 10.3: corrección del resultado contable por aplicación de los preceptos de esta Ley, con\n  # el signo que resulte (positiva si aumenta la base imponible, negativa si la disminuye).\n  data adjustment_amount content money\n\ndeclaration scope LisTaxableBase:\n  # Art. 10.1 y 10.3: la base imponible es la renta obtenida en el período minorada por la\n  # compensación de bases imponibles negativas de períodos anteriores.\n  input accounting_result content money\n  input tax_adjustments content list of LisTaxAdjustment\n  input prior_period_loss_offset content money\n  internal income_before_loss_offset content money\n  output taxable_base content money\n\ndeclaration scope LisDeferredPriceOperation:\n  # Art. 11.4: operaciones a plazos o con precio aplazado.\n  input total_consideration content money\n  input collected_instalments content list of money\n  input accrual_date content date\n  input last_or_only_instalment_due_date content date\n  input entity_applies_accrual_criterion content boolean\n  internal deferred_price_period_exceeds_one_year content boolean\n  internal collected_share content decimal\n  output deferral_applies content boolean\n  output imputable_income content money\n\ndeclaration scope LisDeferredInstalmentCreditImpairment:\n  # Art. 11.4, párrafo cuarto: el deterioro de los créditos no es deducible en la parte no\n  # integrada en la base imponible por aplicación del criterio de cobro.\n  input impairment_loss_amount content money\n  input income_not_yet_integrated content money\n  output deductible_impairment_loss content money\n\ndeclaration scope LisAccountingImputation:\n  # Art. 11.3.1.º, 11.5 y 11.6: inscripción contable de ingresos y gastos y reversión de gastos y\n  # deterioros.\n  input expense_amount content money\n  input expense_recorded_in_profit_and_loss_account content boolean\n  input freely_or_accelerated_depreciable_asset content boolean\n  input reversal_amount content money\n  input reversal_of_non_deductible_expense content boolean\n  output deductible_expense content money\n  output imputable_reversal_income content money",
-      "catala_metadata_sha256": "470699b87edb8971dbe8c7c90c0e683d5ea1113d9f11b43b9affd15c3423ff97"
+      "catala_metadata": "declaration structure LisTaxAdjustment:\n  # Art. 10.3: corrección del resultado contable por aplicación de los preceptos de esta Ley, con\n  # el signo que resulte (positiva si aumenta la base imponible, negativa si la disminuye).\n  data adjustment_amount content money\n\ndeclaration scope LisTaxableBase:\n  # Art. 10.1 y 10.3: la base imponible es la renta obtenida en el período minorada por la\n  # compensación de bases imponibles negativas de períodos anteriores. El scope no calcula las\n  # correcciones: las recibe agregadas y no las presume. La salida es una suma de lo que aporta el\n  # llamador: no publica estado y no acredita que tax_adjustments sea completo (ADR 038 §13 bis).\n  input accounting_result content money\n  input tax_adjustments content list of LisTaxAdjustment\n  input prior_period_loss_offset content money\n  internal income_before_loss_offset content money\n  output taxable_base content money\n\ndeclaration structure LisDeferredInstalment:\n  # Art. 11.4, párrafo segundo: cada pago sucesivo (o el único) con su importe y su vencimiento.\n  data instalment_amount content money\n  data instalment_due_date content date\n\ndeclaration enumeration LisImputationCriterion:\n  # Art. 11.4, párrafo primero: criterio que el núcleo determinista puede afirmar. La opción por el\n  # criterio del devengo no se presume (ADR 038 §12 O-3): su caso devuelve\n  # AccrualElectionNotAccredited y no publica importe.\n  -- DueInstalmentsOfDeferredPrice\n  -- AccrualNotADeferredOperation\n\ndeclaration enumeration LisDeferredRentStatus:\n  # Art. 11.4: estado del contrato. Solo DeterministicRentComputed publica importes; los demás\n  # estados no son una cifra y no se pueden consumir como renta (ADR 038 §10.8 y §16).\n  -- DeterministicRentComputed\n  -- DeferredPriceInputsIncoherent\n  -- NotADeferredPriceOperation\n  -- FinancialComponentNotSeparable\n  -- AccrualElectionNotAccredited\n  -- PartialEarlyRealisationNotDeterminable\n\ndeclaration structure LisDeferredRentAmounts:\n  # Art. 11.4, párrafos primero a tercero, y arts. 10.1 y 10.3: importes del período. Solo existen\n  # cuando outcome_status es DeterministicRentComputed.\n  data period_rent content money\n  data pending_rent_not_integrated content money\n  data tax_adjustment_amount content money\n\ndeclaration structure LisDeferredRentOutcome:\n  # Art. 11.4: resultado discriminado. `amounts` es `Absent` en todo estado distinto del\n  # determinista, también cuando el motivo es una cuestión interpretativa abierta.\n  data outcome_status content LisDeferredRentStatus\n  data imputation_criterion content LisImputationCriterion\n  data amounts content optional of LisDeferredRentAmounts\n\ndeclaration scope LisDeferredPriceOperation:\n  # Art. 11.4, párrafos primero a tercero: renta de la operación imputable al período y ajuste\n  # fiscal-contable que la lleva al resultado contable. La renta (operation_rent) y la\n  # contraprestación (total_consideration) son magnitudes distintas: la proporción se forma con\n  # los cobros exigibles sobre la contraprestación total y se aplica a la renta, nunca a los\n  # cobros (ADR 038 §1 y §4). El componente financiero, la opción por el devengo y el anticipo\n  # parcial quedan fuera del núcleo (ADR 038 §12): con ellos el estado no es determinista y no\n  # hay importe publicable.\n  input total_consideration content money\n  input operation_rent content money\n  input accounting_rent_in_period content money\n  input instalments content list of LisDeferredInstalment\n  input operation_accrual_date content date\n  input last_or_only_instalment_due_date content date\n  input period_end_date content date\n  input previous_period_end_date content date\n  input deferred_price_has_financial_component content boolean\n  input entity_applies_accrual_criterion content boolean\n  input early_realisation_date content optional of date\n  input early_realisation_covers_all_deferred_amounts content boolean\n  internal deferred_price_period_exceeds_one_year content boolean\n  internal period_closes_are_ordered content boolean\n  internal instalments_are_ordered_and_not_before_operation_accrual content boolean\n  internal last_instalment_matches_maximum_due_date content boolean\n  internal instalments_sum_matches_total_consideration content boolean\n  internal amounts_are_not_negative content boolean\n  internal early_realisation_not_before_operation_accrual content boolean\n  internal deferred_price_inputs_are_coherent content boolean\n  internal due_instalments_through_period_end content money\n  internal due_instalments_through_previous_period_end content money\n  internal payable_share_through_period_end content decimal\n  internal payable_share_through_previous_period_end content decimal\n  internal rent_imputable_through_period_end content money\n  internal rent_imputable_through_previous_period_end content money\n  internal period_rent_amount content money\n  internal pending_rent_amount content money\n  internal tax_adjustment_delta content money\n  internal outcome_status content LisDeferredRentStatus\n  output outcome content LisDeferredRentOutcome\n\ndeclaration enumeration LisAccountingRecord:\n  # Art. 11.3.1.º, párrafo primero: dónde quedó registrado contablemente el ingreso o el gasto.\n  -- ProfitAndLossAccount\n  -- ReserveAccount\n  -- NotRecordedInAccounts\n\ndeclaration enumeration LisImputationOutcome:\n  # Art. 11.3.1.º, párrafos primero y segundo: qué se integra en el período que se calcula.\n  -- ImputedInPeriodByAccrual\n  -- ImputedInPeriodByAccountingRecord\n  -- ImputedInAnotherPeriod\n  -- ExpenseNotDeductible\n\ndeclaration structure LisLowerTaxationComparison:\n  # Art. 11.3.1.º, párrafo segundo, in fine: la prueba se refiere al cálculo real de las dos\n  # liquidaciones del período —cuota por los apartados anteriores y cuota siguiendo el registro\n  # contable—, no a una fecha ni a un importe aislado (ADR 038 §8.c y §16.3).\n  data evidence_period_end content date\n  data quota_under_preceding_apartados content money\n  data quota_under_accounting_record content money\n\ndeclaration enumeration LisLowerTaxationProof:\n  # Art. 11.3.1.º, párrafo segundo, in fine: resultado de la prueba de no tributación inferior.\n  # ProofNotAvailable es un estado propio: no acredita nada y no se confunde con la prueba\n  # negativa, que sí decide la excepción (ADR 038 §8.c).\n  -- ProvenNoLowerTaxation\n  -- ProvenLowerTaxation\n  -- ProofNotAvailable\n\ndeclaration enumeration LisAccountingRecordExceptionStatus:\n  # Art. 11.3.1.º, párrafo segundo: por qué la excepción del registro contable se aplica o no.\n  -- AccountingRecordExceptionNotApplicable\n  -- AccountingRecordExceptionApplied\n  -- AccountingRecordExceptionRejectedLowerTaxation\n  -- AccountingRecordExceptionRejectedProofNotAvailable\n\ndeclaration structure LisAccountingImputationDetermination:\n  # Art. 11.3.1.º, párrafos primero y segundo, y arts. 11.5 y 11.6: calificación e importes del\n  # período. O están todos o no hay determinación: el estado y el bloque no se pueden separar.\n  data deductible_expense content money\n  data integrable_income content money\n  data imputable_reversal_income content money\n  data imputation_outcome content LisImputationOutcome\n  data exception_status content LisAccountingRecordExceptionStatus\n\ndeclaration enumeration LisAccountingImputationStatus:\n  # Art. 11.3.1.º: estado del contrato del ordinal 2.º. Con las fechas incoherentes no se publica\n  # importe; el estado no se sustituye por un cero (ADR 038 §10.8 y §16.2).\n  -- ImputationDetermined\n  -- ImputationDatesIncoherent\n\ndeclaration structure LisAccountingImputationOutcome:\n  data outcome_status content LisAccountingImputationStatus\n  data lower_taxation_proof content LisLowerTaxationProof\n  data determination content optional of LisAccountingImputationDetermination\n\ndeclaration scope LisAccountingImputation:\n  # Art. 11.3.1.º, párrafos primero y segundo, y arts. 11.5 y 11.6: registro contable, período\n  # correcto de imputación y reversión de gastos y deterioros (ADR 038 §8). La prueba de no\n  # tributación inferior se deriva de cuotas comparadas, no de fechas.\n  input item_is_expense content boolean\n  input item_amount content money\n  input accounting_record content LisAccountingRecord\n  input reserve_account_backed_by_legal_or_regulatory_norm content boolean\n  input freely_or_accelerated_depreciable_asset content boolean\n  input accrual_date content date\n  input accounting_record_date content date\n  input period_end_date content date\n  input previous_period_end_date content date\n  input no_lower_taxation_evidence content list of LisLowerTaxationComparison\n  input reversal_amount content money\n  input reversal_of_non_deductible_expense content boolean\n  internal dates_are_coherent content boolean\n  internal accounting_record_is_effective content boolean\n  internal expense_recording_requirement_not_met content boolean\n  internal accounting_record_later_than_accrual content boolean\n  internal accounting_record_earlier_than_accrual content boolean\n  internal no_lower_taxation_proof_is_complete content boolean\n  internal no_lower_taxation_proof_from_evidence content LisLowerTaxationProof\n  internal exception_applies_to_accounting_record_period content boolean\n  internal imputation_period_is_accounting_record_period content boolean\n  internal imputation_outcome_when_determined content LisImputationOutcome\n  internal exception_status_when_determined content LisAccountingRecordExceptionStatus\n  output outcome content LisAccountingImputationOutcome",
+      "catala_metadata_sha256": "999284407369b4f1383247e11da26c2a6962cd829d0ca5f996030c002ba0a687",
+      "contract_state": "determinista_implementable",
+      "launch": false,
+      "launch_gate": "No se emite prompt de Coder ni de Oracle hasta la revisión personal del diff por ChatGPT (ADR 038 §16.6). El estado del contrato es determinista; el lanzamiento no.",
+      "scope_states": [
+        {
+          "scope": "LisTaxableBase",
+          "state": "determinista",
+          "note": "Art. 10.1 y 10.3: suma y resta de importes legales. No calcula las correcciones que recibe (ADR 038 §13 bis)."
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "state": "determinista",
+          "note": "Art. 11.4: solo la regla de los cobros exigibles, sin componente financiero, sin opción por el devengo y sin anticipo parcial (ADR 038 §12)."
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "state": "determinista",
+          "note": "Art. 11.3.1.º, 11.5 y 11.6: registro contable, período y reversión, con la prueba de no tributación inferior referida a cuotas comparadas."
+        }
+      ],
+      "exclusions": [
+        {
+          "question": "D-7",
+          "scope": "LisDeferredPriceOperation",
+          "behavior": "unknown",
+          "note": "Con `deferred_price_has_financial_component = true` el estado es `FinancialComponentNotSeparable` y `amounts` es `Absent`. No se reparte el componente financiero."
+        },
+        {
+          "question": "D-8",
+          "scope": null,
+          "behavior": "out_of_scope",
+          "note": "El deterioro del párrafo cuarto se modela en W4-IS-10. Este ticket no publica `deductible_impairment_loss` y no cablea el crédito a la renta pendiente."
+        },
+        {
+          "question": "D-9",
+          "scope": "LisDeferredPriceOperation",
+          "behavior": "unknown",
+          "note": "Con `entity_applies_accrual_criterion = true` el estado es `AccrualElectionNotAccredited` y no hay importe: la forma y la irrevocabilidad de la opción no están en el texto fijado."
+        },
+        {
+          "question": "D-10",
+          "scope": "LisDeferredPriceOperation",
+          "behavior": "unknown",
+          "note": "Un endoso, descuento o cobro anticipado que no alcanza a todos los importes aplazados devuelve `PartialEarlyRealisationNotDeterminable`, sin cifra."
+        }
+      ],
+      "validation_blockers": [
+        "D-7",
+        "D-8",
+        "D-9",
+        "D-10"
+      ],
+      "dependency_effects": [
+        {
+          "ticket": "W4-IS-01",
+          "state": "pendiente",
+          "effect": "Sus correcciones de los arts. 12 y 13 entran como entradas de `tax_adjustments`; el módulo no las calcula ni las presume. Mientras no estén cerradas, la base compuesta no es citable como final y el optimizador la marca `fuera_de_alcance`."
+        },
+        {
+          "ticket": "W4-IS-02",
+          "state": "pendiente",
+          "effect": "Sus provisiones del art. 14 entran como entradas de `tax_adjustments` y sus límites pueden depender del período; el módulo no las calcula ni las presume. La serie de ajustes solo se cierra cuando su contrato está cerrado."
+        },
+        {
+          "ticket": "W4-IS-03",
+          "state": "pendiente",
+          "effect": "Sus gastos no deducibles del art. 15 entran como entradas de `tax_adjustments`. La reversión del art. 11.5 y 11.6 se modela aquí, pero el módulo no deduce el gasto: si IS-03 no está cerrado, el llamador no puede componer la serie y la base no se cita como final."
+        },
+        {
+          "ticket": "W4-IS-04",
+          "state": "pendiente",
+          "effect": "Su ajuste de valoración de los arts. 16 a 18 es un concepto propio y no se mezcla con el delta de imputación. La prueba de integración exige que el residuo de la serie sea exactamente ese ajuste (ADR 038 §4 bis y §13.5)."
+        },
+        {
+          "ticket": "W4-IS-05",
+          "state": "implementado",
+          "effect": "Publica `applied_loss_offset`; el módulo solo la resta. Su entrega sigue en `pendiente` de validación, pero el contrato no cambia."
+        }
+      ],
+      "adr": [
+        "038"
+      ]
     },
     {
       "id": "W4-IS-08",
@@ -1286,6 +1681,166 @@
       ],
       "catala_metadata": "declaration scope LisInstalmentPaymentObligation:\n  # Art. 40.1 y 40.3: obligación de efectuar el pago fraccionado y modalidad aplicable.\n  input entity_under_article_29_4_or_5 content boolean\n  input net_turnover_previous_twelve_months content money\n  input period_instalment_option_exercised content boolean\n  output instalment_payment_required content boolean\n  output period_instalment_modality_compulsory content boolean\n  output period_instalment_modality_applies content boolean\n\ndeclaration scope LisPriorPeriodInstalmentPayment:\n  # Art. 40.2: base de la cuota íntegra del último período con plazo de declaración vencido y\n  # porcentaje del 18 por ciento.\n  input prior_period_gross_tax content money\n  input prior_period_deductions_and_bonuses content money\n  input prior_period_withholdings_and_payments_on_account content money\n  internal instalment_payment_base content money\n  output instalment_payment_amount content money\n\ndeclaration scope LisPeriodInstalmentPayment:\n  # Art. 40.3: cinco séptimos del tipo de gravamen sobre la base imponible del período.\n  input partial_period_taxable_base content money\n  input applicable_tax_rate content decimal\n  input period_bonuses content money\n  input withholdings_and_payments_on_account content money\n  input prior_instalments_of_the_period content money\n  internal instalment_percentage content decimal\n  internal gross_instalment_payment content money\n  output instalment_payment_amount content money",
       "catala_metadata_sha256": "3b46fca6ec7d5a9253cd3251b18e76fa8da8b7ebbc3f749d6f86af61c2d88419"
+    },
+    {
+      "id": "W4-IS-09",
+      "wave": "4",
+      "batch": "W4-B",
+      "depends_on": [],
+      "needs_adr": true,
+      "title": "Cargos y abonos a partidas de reservas por cambios de criterios contables",
+      "module_name": "Lis_accounting_policy_change",
+      "module_header": "> Module Lis_accounting_policy_change\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_accounting_policy_change.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_accounting_policy_change.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_accounting_policy_change_oracle.catala_en.md",
+      "articles": [
+        "LIS 11"
+      ],
+      "source_lines": {
+        "cambios_de_criterio_contable_art_11_3_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:410-412"
+      },
+      "scopes": [
+        "LisAccountingPolicyChange"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 11.3.2.º, párrafo segundo: los cargos y abonos relacionados con ingresos o gastos ya integrados en la base de períodos anteriores no se integran (importe cero)"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "adr": [
+        "038"
+      ],
+      "produces": [],
+      "consumes": [
+        {
+          "scope": "LisAccountingPolicyChange",
+          "name": "reserve_charge_or_credit_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: importe del cargo o abono a la partida de reservas, con su signo."
+        },
+        {
+          "scope": "LisAccountingPolicyChange",
+          "name": "integrated_in_prior_period_taxable_base",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador con evidencia: el ingreso o el gasto a que se refiere el cargo o abono se integró en la base imponible de los períodos anteriores en que se devengó y contabilizó con los criterios contables anteriores."
+        }
+      ],
+      "rounding_notes": [
+        "El ticket no compone ninguna magnitud: publica el importe del cargo o abono o `$0.00`. No hay producto, división ni redondeo que fijar (ADR 003 §3.c.3).",
+        "El signo del cargo o abono se conserva: un abono a reservas que aumente la base y un cargo que la disminuya son el mismo importe con signo distinto, y el art. 11.3.2.º no acota en cero."
+      ],
+      "notes": [
+        "Art. 11.3.2.º, párrafo primero: «Los cargos o abonos a partidas de reservas, registrados como consecuencia de cambios de criterios contables, se integrarán en la base imponible del período impositivo en que los mismos se realicen».",
+        "Art. 11.3.2.º, párrafo segundo: «no se integrarán en la base imponible los referidos cargos y abonos a reservas que estén relacionados con ingresos o gastos, respectivamente, devengados y contabilizados de acuerdo con los criterios contables existentes en los períodos impositivos anteriores, siempre que se hubiesen integrado en la base imponible de dichos períodos». Las dos condiciones son acumulativas: la relación con ítems de períodos anteriores y la integración efectiva en aquella base.",
+        "Art. 11.3.2.º, párrafo segundo, segunda frase: «Tampoco se integrarán en la base imponible esos gastos e ingresos contabilizados de nuevo con ocasión de su devengo, de acuerdo con el cambio de criterio contable». Es la cara de no doble cómputo de la misma regla: el ítem ya integrado no vuelve a entrar cuando se registra de nuevo al devengarse, y por eso este módulo no tiene una segunda salida para él.",
+        "Alta como ticket sucesor del recongelado de W4-IS-07 (ADR 038 §11) y con `needs_adr: true`: la spec queda escrita y congelada, pero **no se lanza**. La revisión 6350916191 del 2026-12-15 lo mantiene bloqueado: el alta efectiva en la cola, su revisión y el orden respecto de W4-IS-07 son del Integrador, y ninguna puerta de este cambio lo desbloquea.",
+        "Este ticket no recibe `empty_and_singleton_list` ni `zero_divisor` ni `boundary_dates` porque su contrato no tiene listas, ni divisores, ni fechas: declarar clases que no se pueden probar sería una promesa falsa (ADR 038 §11).",
+        "Mientras su `contract_state` sea `bloqueado` no publica salidas: `produces` queda vacío y la `catala_metadata` congelada se conserva solo como spec de lo que se implementará cuando el Integrador lo dé de alta. Un ticket bloqueado no promete un contrato consumible (ADR 038 §16.4)."
+      ],
+      "catala_metadata": "declaration scope LisAccountingPolicyChange:\n  # Art. 11.3.2.º: cargos y abonos a partidas de reservas registrados como consecuencia de cambios\n  # de criterios contables. Se integran en el período en que se realizan, salvo que estén\n  # relacionados con ingresos o gastos devengados y contabilizados con los criterios contables\n  # anteriores y ya integrados en la base imponible de aquellos períodos (ADR 038 §11).\n  input reserve_charge_or_credit_amount content money\n  input arises_from_accounting_criterion_change content boolean\n  input relates_to_prior_period_income_or_expense content boolean\n  input integrated_in_prior_period_taxable_base content boolean\n  internal within_scope_of_the_ordinal content boolean\n  internal excluded_by_prior_period_integration content boolean\n  output amount_integrated_in_period content money",
+      "catala_metadata_sha256": "76aa8737898bd2e7741e809681c8ef353f62e69c68e4d2ea54893fb37ffbd847",
+      "contract_state": "bloqueado",
+      "launch": false,
+      "launch_gate": "Spec congelada y no lanzada: el alta en la cola la decide el Integrador y ninguna puerta de este cambio la autoriza. `needs_adr: true` (ADR 038 §11 y §16.6)."
+    },
+    {
+      "id": "W4-IS-10",
+      "wave": "4",
+      "batch": "W4-B",
+      "depends_on": [
+        "W4-IS-07"
+      ],
+      "needs_adr": true,
+      "contract_state": "bloqueado",
+      "launch": false,
+      "launch_gate": "No se emite prompt de Coder ni de Oracle mientras O-1, O-2, O-3 u O-4 no tengan fuente fijada o firma de revisor jurídico. El ticket existe para que los casos excluidos tengan dueño y no se cuelen en el núcleo (ADR 038 §12 y §16).",
+      "title": "Operaciones a plazos: cuestiones interpretativas abiertas (componente financiero, medición del importe no integrado, opción por el devengo y anticipo parcial)",
+      "module_name": "Lis_deferred_price_open_interpretations",
+      "module_header": "> Module Lis_deferred_price_open_interpretations\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_deferred_price_open_interpretations.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_deferred_price_open_interpretations_oracle.catala_en.md",
+      "articles": [
+        "LIS 11"
+      ],
+      "source_lines": {
+        "componente_financiero_art_11_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:402",
+        "opcion_por_devengo_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:414",
+        "anticipo_parcial_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:418",
+        "deterioro_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:420"
+      },
+      "scopes": [
+        "LisDeferredPriceFinancialComponent",
+        "LisDeferredPriceAccrualElection",
+        "LisDeferredInstalmentCreditImpairment",
+        "LisDeferredPricePartialEarlyRealisation"
+      ],
+      "scope_states": [
+        {
+          "scope": "LisDeferredPriceFinancialComponent",
+          "state": "bloqueado",
+          "blocked_by": [
+            "D-7"
+          ],
+          "note": "Art. 11.4, párrafo primero, y art. 11.1: el reparto del componente financiero no está en el texto fijado."
+        },
+        {
+          "scope": "LisDeferredPriceAccrualElection",
+          "state": "bloqueado",
+          "blocked_by": [
+            "D-9"
+          ],
+          "note": "Art. 11.4, párrafo primero: forma, plazo e irrevocabilidad de la opción por el devengo."
+        },
+        {
+          "scope": "LisDeferredInstalmentCreditImpairment",
+          "state": "bloqueado",
+          "blocked_by": [
+            "D-8"
+          ],
+          "note": "Art. 11.4, párrafo cuarto: magnitud del «importe que no haya sido objeto de integración»."
+        },
+        {
+          "scope": "LisDeferredPricePartialEarlyRealisation",
+          "state": "bloqueado",
+          "blocked_by": [
+            "D-10"
+          ],
+          "note": "Art. 11.4, párrafo tercero: renta imputable en un endoso, descuento o cobro anticipado parcial."
+        }
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [],
+      "consumes": [],
+      "notes": [
+        "Este ticket no tiene `catala_metadata` congelada a propósito: sin fuente o firma jurídica no hay contrato que el Coder pueda implementar, y congelarlo publicaría una lectura no aprobada (ADR 038 §12 y §16). Su `contract_state` es `bloqueado`, su `launch` es `false` y sus cuatro scopes llevan el id de la duda que los bloquea.",
+        "O-1 (componente financiero del precio aplazado, severidad `alta`), O-2 (medición del importe no integrado del párrafo cuarto, `alta`), O-3 (forma e irrevocabilidad de la opción por el devengo, `media`) y O-4 (renta imputable en un anticipo parcial, `media`) se conservan con la severidad con la que el fragmento las registró. Las cuatro exigen ADR o fuente fijada y firma de revisor jurídico; ninguna se cierra por conveniencia de una suite en verde.",
+        "El deterioro del art. 11.4, párrafo cuarto, entra aquí con salida discriminada: estado y `deductible_impairment_loss` opcional. Un `money` sin estado permitiría consumir `$0.00` como deducción válida mientras O-2 siga abierta, que es justo lo que hay que impedir.",
+        "No declara `edge_classes` todavía: las clases exigibles se fijan al congelar la metadata. Declarar clases que el contrato aún no puede probar sería una promesa falsa.",
+        "Depends_on W4-IS-07: cuando O-1 a O-4 se cierren, este ticket amplía el núcleo con los casos que hoy devuelven estado no determinista. No se lanza antes de esa revisión."
+      ],
+      "adr": [
+        "038"
+      ]
     }
   ]
 }

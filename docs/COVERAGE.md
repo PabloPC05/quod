@@ -373,6 +373,20 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 ## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)
 
+`W4-IS-07` está **recongelado en su revisión r3** el 2026-12-15 por
+`docs/ADR/038-recongelado-w4-is-07-renta-y-devengo.md` (huella
+`999284407369b4f1383247e11da26c2a6962cd829d0ca5f996030c002ba0a687`, revisión GitHub `6352541136`): el
+ticket publica solo el núcleo determinista —renta proporcional sobre vencimientos, delta fiscal-contable,
+base del art. 10 y ordinal 2.º del art. 11.3.1.º con reversiones— con **resultado discriminado** (estado
+más un bloque opcional: `amounts` en la renta y `determination` en el contable), de modo que un estado no determinista no se puede consumir como renta ni como
+`$0.00`. El componente financiero (O-1), la medición del importe no integrado y el deterioro (O-2), la
+opción por el devengo (O-3) y el anticipo parcial (O-4) quedan **excluidos** del núcleo y registrados con
+su severidad original (`alta`, `alta`, `media`, `media`) y `needs_adr: true`; bloquean `W4-IS-10` y el
+`validado_aeat` de este módulo, no el modelado. Las entregas de las PR #14 y #15 quedan anuladas por esa
+spec y sus dos PR siguen abiertas como evidencia. `W4-IS-09` y `W4-IS-10` son los tickets sucesores:
+spec escrita, `contract_state: bloqueado`, `launch: false` y sin lanzar. El ticket está además con
+`launch: false` hasta la revisión personal del diff.
+
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
 | W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |
@@ -383,6 +397,8 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W4-IS-06 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | `pendiente` |
 | W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |
 | W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |
+| W4-IS-09 | `Lis_accounting_policy_change` | `src/lis/2026/lis_accounting_policy_change.catala_en.md` | `pendiente` |
+| W4-IS-10 | `Lis_deferred_price_open_interpretations` | `src/lis/2026/lis_deferred_price_open_interpretations.catala_en.md` | `pendiente` |
 
 ## Oleada 5B — Impuesto sobre Sucesiones y Donaciones, solo donaciones (spec congelada, sin módulo)
 
