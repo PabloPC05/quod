@@ -20,10 +20,12 @@ esos ejemplos.
 
 Reparto por shard (`QUOD_FUZZ_SHARD`): la suite se corta por el **target de
 `clerk.toml` que ejercita cada test** —`lirpf` para la Oleada 1 (`lirpf_2026`) y
-`ccaa.<ccaa>` para cada comunidad de la Oleada 2 (`ccaa_2026`)—, con la tabla
-`_TESTS_BY_SHARD` de este fichero como única fuente. Sin `QUOD_FUZZ_SHARD` se
-ejecuta la suite entera (uso local); con un shard, solo los tests que declara ese
-shard o sus descendientes (`ccaa` cubre `ccaa.galicia` y `ccaa.madrid`), de modo
+`ccaa.<ccaa>` para cada comunidad de la Oleada 2 (`ccaa_2026`)—, más `isd` para
+los cinco módulos estatales del Impuesto sobre Sucesiones y Donaciones
+(`isd_2026`, Oleada 5), con la tabla `_TESTS_BY_SHARD` de este fichero como única
+fuente. Sin `QUOD_FUZZ_SHARD` se ejecuta la suite entera (uso local); con un
+shard, solo los tests que declara ese shard o sus descendientes (`ccaa` cubre
+`ccaa.galicia` y `ccaa.madrid`), de modo
 que la Oleada 2B solo añade comunidades a la tabla y a la matriz de CI. La
 clasificación se valida en cada recogida **de esta suite**: un test de `tests/fuzzing/`
 sin shard o un nombre que ya no existe fallan la sesión en lugar de quedar sin
@@ -249,6 +251,46 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_regional_deductions_are_not_negative_with_out_of_domain_inputs",
         "test_adr_004_9_article_68_halves_agree_across_layers",
     ),
+    # Oleada 5: los cinco módulos estatales del ISD con implementación
+    # (`W5-ISD-01` a `W5-ISD-05`, target `isd_2026` de `clerk.toml`; en
+    # `docs/COVERAGE.md` solo el -04 está `auditado`, el resto sigue
+    # `pendiente`). La capa autonómica del impuesto (`Galicia_isd_*`,
+    # `Isd_madrid_*`) está implementada y hoy no la ejerce ningún shard, así que
+    # no entra aquí. El reparto por módulo y las pruebas de infraestructura del
+    # shard están en `isd_shard.py`, que declara esta lista completa.
+    "isd": (
+        "test_isd_transfer_classification_does_not_treat_every_transfer_as_a_donation",
+        "test_isd_transfer_classification_income_and_gain_follow_the_subjection",
+        "test_isd_donation_taxable_event_never_charges_both_taxes",
+        "test_isd_classification_and_taxable_event_agree_on_the_subjection",
+        "test_isd_donation_taxpayer_contributor_and_the_two_presumptions",
+        "test_isd_donation_asset_value_respects_the_valuation_rules",
+        "test_isd_donation_asset_value_is_monotone_in_the_market_value",
+        "test_isd_donation_deductible_amounts_require_article_12_and_article_17",
+        "test_isd_donation_taxable_base_is_the_net_value_and_keeps_its_sign",
+        "test_isd_donation_taxable_base_never_grows_with_the_deductible_amounts",
+        "test_isd_family_business_reduction_requires_every_condition_of_article_20_6",
+        "test_isd_historical_heritage_reduction_requires_the_conditions_of_article_20_7",
+        "test_isd_donation_reductions_never_make_the_liquidable_base_negative",
+        "test_isd_donation_reductions_ignore_regional_lists_that_do_not_apply",
+        "test_isd_donation_reductions_add_up_regardless_of_the_article_20_1_order",
+        "test_isd_regional_improvement_replaces_the_state_reduction_of_the_community",
+        "test_isd_state_tariff_only_applies_in_the_cases_of_articles_21_2_and_21_3",
+        "test_isd_state_tariff_is_monotone_in_the_taxable_base",
+        "test_isd_multiplier_coefficient_grows_with_the_distance_of_the_relationship",
+        "test_isd_multiplier_coefficient_never_decreases_with_preexisting_wealth",
+        "test_isd_multiplier_liability_bounds_and_the_excess_of_the_state_table",
+        "test_isd_multiplier_liability_never_drops_when_the_gross_tax_grows",
+        "test_isd_multiplier_excess_reduction_keeps_the_liability_continuous",
+        "test_isd_vertical_route_is_monotone_from_the_net_value_to_the_liability",
+        "test_isd_scopes_are_deterministic_and_reproducible",
+        "test_isd_shard_is_registered_in_the_single_source_of_truth",
+        "test_isd_shard_covers_every_module_of_the_isd_target",
+        "test_isd_shard_properties_are_not_empty_stubs",
+        "test_isd_shard_fails_instead_of_skipping_without_the_target",
+        "test_isd_shard_fails_when_only_the_isd_package_is_missing",
+        "test_isd_shard_skip_message_names_the_build_command",
+    ),
 }
 
 
@@ -286,8 +328,9 @@ def _classification_error(orphans: list[str], stale: list[str]) -> str:
         lines.append(
             "Tests sin shard en _TESTS_BY_SHARD (tests/fuzzing/conftest.py): "
             + ", ".join(orphans)
-            + ". Añádelos a `lirpf` si ejercitan `lirpf_2026`, o a "
-            "`ccaa.<ccaa>` si ejercitan un módulo de `src/ccaa/2026/<ccaa>/`."
+            + ". Añádelos a `lirpf` si ejercitan `lirpf_2026`, a "
+            "`ccaa.<ccaa>` si ejercitan un módulo de `src/ccaa/2026/<ccaa>/`, o a "
+            "`isd` si ejercitan `isd_2026`."
         )
     if stale:
         lines.append(

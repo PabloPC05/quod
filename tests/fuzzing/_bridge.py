@@ -1,13 +1,14 @@
 """Acceso al backend Python que genera `clerk build` en `_target/python`.
 
 `clerk build` deja un paquete por cada `[[target]]` de `clerk.toml` en
-`_target/python` —`lirpf_2026` (Oleada 1) y `ccaa_2026` (Oleada 2)— más
-`libcatala` (el runtime de Catala 1.3.2). Los módulos generados importan el
-runtime con imports relativos a su propio paquete (`from . import Stdlib_en`),
-pero `clerk` solo copia el runtime dentro del paquete en los artefactos de
-`clerk test`, no en los de `clerk build`. Este módulo resuelve esa diferencia
-registrando cada módulo de `libcatala` como submódulo de `lirpf_2026` y de
-`ccaa_2026`, sin tocar los artefactos generados.
+`_target/python` —`lirpf_2026` (Oleada 1), `ccaa_2026` (Oleada 2) e `isd_2026`
+(Oleada 5), entre otros— más `libcatala` (el runtime de Catala 1.3.2). Los
+módulos generados importan el runtime con imports relativos a su propio paquete
+(`from . import Stdlib_en`), pero `clerk` solo copia el runtime dentro del
+paquete en los artefactos de `clerk test`, no en los de `clerk build`. Este
+módulo resuelve esa diferencia registrando cada módulo de `libcatala` como
+submódulo de `lirpf_2026` y de `ccaa_2026`, sin tocar los artefactos
+generados.
 
 El runtime usa además `import dates` en términos absolutos, así que
 `_target/python/libcatala` debe estar en `sys.path`.
@@ -24,6 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 TARGET_DIR = REPO_ROOT / "_target" / "python"
 PACKAGE = "lirpf_2026"
 CCAA_PACKAGE = "ccaa_2026"
+ISD_PACKAGE = "isd_2026"
 
 # Los dos `[[target]]` de `clerk.toml` (`default_targets`) generan un paquete
 # cada uno, y cada uno lleva su propia copia de `libcatala` y de los módulos
@@ -41,6 +43,16 @@ def target_available() -> bool:
         (TARGET_DIR / package / "__init__.py").is_file()
         for package in (PACKAGE, CCAA_PACKAGE)
     ) and (TARGET_DIR / "libcatala" / "catala_runtime.py").is_file()
+
+
+def package_available(package: str) -> bool:
+    """Si `clerk build` generó el paquete de un `[[target]]` concreto.
+
+    `target_available()` cubre los dos paquetes históricos (`lirpf_2026` y
+    `ccaa_2026`); un shard de un target estatal necesita además el suyo, porque un
+    `_target/python` viejo sin él revienta al importar en vez de avisar.
+    """
+    return (TARGET_DIR / package / "__init__.py").is_file()
 
 
 def build_command() -> str:
@@ -125,3 +137,15 @@ def ccaa_module(name: str) -> ModuleType:
     """
     bootstrap()
     return importlib.import_module(f"{CCAA_PACKAGE}.{name}")
+
+
+def isd_module(name: str) -> ModuleType:
+    """Módulo generado del ISD estatal (`Isd_donation_reductions`, `Isd_state_tariff_and_tax`…).
+
+    La Oleada 5 fija sus tipos en el propio paquete `isd_2026` (no en
+    `Fiscal_types`), así que sus enumeraciones —`IsdTransferNature`,
+    `IsdRelationshipGroup`…— son clases distintas de las de `lirpf_2026` y de las
+    de `ccaa_2026`: el shard `isd` las toma siempre de aquí.
+    """
+    bootstrap()
+    return importlib.import_module(f"{ISD_PACKAGE}.{name}")
