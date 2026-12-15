@@ -41,6 +41,11 @@
       "article": "Madrid 26",
       "summary": "No se prueban importes, divisores, listas ni fechas: el art. 26 no cuantifica nada y el ticket declara edge_classes vacío y zero_divisor_fields vacío. Se documenta en el fichero para que el cruce automático no eche en falta las clases cerradas.",
       "adr": null
+    },
+    {
+      "article": "Madrid 26",
+      "summary": "Reparación del propio fichero del Oracle (2026-12-15), sin tocar ninguna expectativa: el fichero no declaraba `> Using Isd_state_tariff_and_tax`, que es de donde la `catala-metadata` congelada toma `IsdRelationshipGroup` (ADR 021 §2.2), así que el `clerk typecheck` sobre 0564fede daba 45 errores «The name of this constructor has not been defined before», uno por cada uso de GroupI, GroupII, GroupIII y GroupIV. Se añadió esa única línea: el typecheck pasa a 0 errores y el diff del fichero es una línea; los 23 escenarios, los valores esperados y las tres dudas abiertas quedan intactos. `clerk test` ve los 23 casos en ocaml, python y c, y ninguno es ejecutable contra la base sin implementación, porque el error es «no applicable rule to define this variable» en el esqueleto del módulo.",
+      "adr": "021"
     }
   ],
   "open_doubts": [
@@ -76,6 +81,31 @@
     },
     {
       "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (ejecutado solo para comprobar que el arnés ve los 23 escenarios: 23 casos, 0 pasados y 0 fallidos por aserción; el único error es «no applicable rule to define this variable in this situation» sobre el esqueleto del módulo, que el Coder debe definir. Las aserciones no son ejecutables contra la base sin implementación: el cruce corresponde al integrador)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (mismo recuento: 23 casos vistos por el backend, ninguno ejecutable contra la base sin implementación)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never src/ccaa/tests/test_isd_madrid_relationship_assimilation_oracle.catala_en.md (mismo recuento: 23 casos vistos por el backend, ninguno ejecutable contra la base sin implementación)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
       "status": "ok",
       "duration_seconds": null
     }
