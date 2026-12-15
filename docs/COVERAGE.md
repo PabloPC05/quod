@@ -411,13 +411,18 @@ con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran lo
 calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
 `src/` y están registrados en el target `lsc_2026` de `clerk.toml`.
 
-Cinco pasan a `auditado` con la auditoría del 2026-12-15 (`docs/AUDIT_W4-LSC_2026-12-15.md`): texto
-literal verificado contra `sources/`, lógica derivada del precepto, y los 548 casos de
-`src/lsc/tests/` en verde en los backends `ocaml`, `python` y `c`. Los otros tres siguen en
-`pendiente` con el defecto localizado y documentado en el mismo informe (§3): W4-LSC-05 por dos citas
-que no son el BOE y un `input` sin consecuencia, W4-LSC-06 por una doble detracción de la reserva
-legal en el art. 218.3 y W4-LSC-08 porque el test del Oracle llama «mínimo legal» a los tres mil
-euros. **Ninguno es `validado_aeat`.**
+La revisión principal del 2026-12-15 (PR #34, revisión `6354512279`) aceptó **cuatro** módulos
+—W4-LSC-01, 03, 04 y 07— y dejó W4-LSC-02 en `pendiente` con el contraejemplo del techo de un céntimo
+(decisión de integración al final de `docs/AUDIT_W4-LSC_2026-12-15.md`). La segunda pasada del mismo
+día cierra **W4-LSC-08** (§9.1): el test del Oracle sembraba los tres mil euros del art. 4.1, párrafo
+segundo, como mínimo legal, y se ha resembrado con el mínimo real de cada tipo social (`$1.00` la
+limitada, `$60,000.00` la anónima) conservando el caso histórico como evidencia de la primera pasada.
+Siguen en `pendiente` con el defecto localizado y la reparación asignada a un rol que no es el Coder:
+W4-LSC-02 (criterio del techo alcanzable y prueba de progreso en el ADR 038, **propuesto**, §9.2),
+W4-LSC-05 (las dos citas del BOE ya corregidas; los dos requisitos del art. 249.4 que faltan exigen
+recongelación del Planner, §9.3) y W4-LSC-06 (la reserva legal del art. 218.3 se resta dos veces; el
+contrato de `distributable_profit` está en el ADR 039, **propuesto**, §9.4). **Ninguno es
+`validado_aeat`.**
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -428,7 +433,7 @@ euros. **Ninguno es `validado_aeat`.**
 | W4-LSC-05 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
-| W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
+| W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `auditado` |
 
 ## Oleada 4C — IVA, núcleo
 
