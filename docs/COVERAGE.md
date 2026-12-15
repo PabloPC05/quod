@@ -430,7 +430,7 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 ## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (módulos cableados; cinco auditados)
 
 Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
-`catala-metadata` `46615805a2c091e495c550d80fc0f0f375262e706d1021a0c4236b3e1482545e`, recongelada el
+`catala-metadata` `33d0313e22eecdcd1613daf8c6c29891515fbb70eea7f3ac455ae871d2b350c6`, recongelada el
 2026-12-13 por el ADR 030) y las decisiones de modelado, con la tabla «artículo LSC → norma fiscal
 con la que se encadena», en `docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos
 calculables con efecto directo en la carga fiscal (ADR 013 §3). Los ocho ficheros existen en
@@ -454,6 +454,17 @@ euros. **Ninguno es `validado_aeat`.**
 | W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
 | W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `auditado` |
 | W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |
+
+- **W4-LSC-05 y W4-LSC-06 no pasan a `auditado`** en la segunda pasada
+  (`docs/ADR/047-remuneracion-lsc-por-conceptos-y-beneficio-del-ejercicio.md`). El art. 249.4 se modela por
+  conceptos y con las magnitudes validadas (devengo no negativo, conceptos no previstos acotados en lo
+  devengado, cuantía contractual no negativa), y el art. 218.3 pasa a detraerse de los beneficios líquidos del
+  ejercicio (`profit_for_the_year`) y no del máximo distribuible del art. 273.2, que incluye reservas de libre
+  disposición: con beneficio cero y reservas positivas la participación es `$0,00`. Un solo esperado anterior
+  cambia de valor —el devengo negativo de `W4-LSC-05`, que pasa de `-$2.000,00` a `$0,00`—; los del art. 218.3
+  conservan su importe. **Falta la auditoría independiente del contrato recongelado** y, en el art. 218.2, la
+  decisión del Planner sobre si «beneficios repartibles» incluye también las reservas de libre disposición en la
+  limitada. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 

@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 78 |
 | Enumeraciones | 90 |
 | Variantes de enumeración | 427 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7344 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7349 |
 
 ## 1. Resumen por módulo
 
@@ -8593,8 +8593,8 @@ Dependencias: `Fiscal_types`
 
 **`LscExecutiveDirectorContract`**
 
-- entradas: `all_concepts_provided_in_contract` (boolean), `amount_provided_in_contract` (money), `contract_approved_by_the_board` (boolean), `executive_functions_remuneration` (money)
-- internos: `non_contractual_amount` (money)
+- entradas: `amount_provided_in_contract` (money), `contract_approved_by_the_board` (boolean), `contract_conforms_to_remuneration_policy` (boolean), `executive_functions_remuneration` (money), `unforeseeable_concepts_remuneration` (money)
+- internos: `accrued_executive_remuneration` (money), `contractual_amount_applied` (money), `foreseeable_executive_remuneration` (money), `unforeseeable_concepts_applied` (money)
 - sub-scopes: —
 - salidas: `non_contractual_remuneration` (money), `payable_executive_remuneration` (money)
 
@@ -8786,7 +8786,7 @@ Dependencias: `Fiscal_types`
 
 **`LscDirectorProfitSharingAmount`**
 
-- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
+- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `profit_for_the_year` (money), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
 - internos: `priority_dividend_percentage` (decimal), `profit_available_for_sharing` (money)
 - sub-scopes: —
 - salidas: `priority_dividend_amount` (money), `profit_sharing_amount` (money)
