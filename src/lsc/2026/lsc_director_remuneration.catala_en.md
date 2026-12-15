@@ -84,9 +84,10 @@ Contrato de las entradas, con su cita:
 - `executive_functions_remuneration`: retribución devengada por el desempeño de funciones
   ejecutivas (art. 249.4).
 - `amount_provided_in_contract`: la cuantía que el contrato del art. 249.4 detalla para esas
-  funciones ejecutivas. El llamador acredita además que el contrato «será conforme con la política
-  de retribuciones aprobada, en su caso, por la junta general» (art. 249.4, párrafo último): es una
-  precondición suya y no un importe, así que no cambia ninguna cifra del módulo (ADR 030 §5.3.1).
+  funciones ejecutivas. El llamador acredita además que el contrato «deberá ser conforme con la
+  política de retribuciones aprobada, en su caso, por la junta general» (art. 249.4, párrafo último,
+  `sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2623`): es una precondición suya y no un importe, así
+  que no cambia ninguna cifra del módulo (ADR 030 §5.3.1).
 - `all_concepts_provided_in_contract`: el llamador acredita que el contrato detalla «todos los
   conceptos por los que pueda obtener una retribución por el desempeño de funciones ejecutivas»
   (art. 249.4, párrafo primero). Es un hecho que califica el motivo de la parte no contractual y no
@@ -173,10 +174,11 @@ scope LscDirectorRemunerationMaximum:
 ```catala
 scope LscExecutiveDirectorContract:
   # Art. 249.3 y 249.4: la retribución ejecutiva se percibe con el contrato aprobado previamente por
-  # el consejo, y lo percibible es lo devengado «hasta la cuantía que el contrato prevé»: el art.
-  # 249.4 prohíbe la retribución «cuyas cantidades o conceptos no estén previstos en ese contrato»,
-  # partida por partida, y no la que el contrato sí prevé. Sin contrato aprobado no hay «ese
-  # contrato» al que el párrafo cuarto remite y no hay previsión alguna (ADR 030 §5.2 y ADR 020 §9).
+  # el consejo. El art. 249.4 prohíbe la retribución «cuyas cantidades o conceptos no estén previstos
+  # en ese contrato» (`sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2621`), partida por partida, y no
+  # la que el contrato sí prevé: lo percibible es lo devengado menos esa parte no prevista, que es la
+  # lectura del ADR 030 §5.2 y no una frase del BOE. Sin contrato aprobado no hay «ese contrato» al
+  # que el párrafo cuarto remite y no hay previsión alguna (ADR 020 §9).
   definition payable_executive_remuneration equals
     if contract_approved_by_the_board then
       Money.min of executive_functions_remuneration, amount_provided_in_contract
@@ -245,3 +247,18 @@ scope LscExecutiveDirectorContract:
 10. **Este módulo no califica el gasto.** Publica el importe y los hechos que el art. 15.a) y el
    art. 15.e), párrafo cuarto, de la LIS necesitan para decidir la deducibilidad y la calificación
    fiscal, que son de la Oleada 4B (ADR 020 §7).
+11. **Lo que falta para cerrar el ticket es de la spec, no de la prosa.** Dos hechos del art. 249.4 no
+   tienen consecuencia en este contrato de datos y no se pueden dar sin recongelar la
+   `catala-metadata`, que es del Planner: (a) `all_concepts_provided_in_contract` es un `input` que
+   ninguna definición lee —el aviso «Unused variable» de `clerk typecheck` es la prueba mecánica— y
+   (b) el requisito de que el contrato «deberá ser conforme con la política de retribuciones» no tiene
+   ni `input` ni salida: se acredita como precondición del llamador (ADR 030 §5.3.1) y el módulo no lo
+   comprueba. Con una sola cuantía prevista y un solo importe devengado no hay forma de dar efecto al
+   punto (a) sin inventar el reparto por conceptos, porque la prohibición del párrafo primero es por
+   partidas (nota 7) y la cuantía del concepto ausente ya queda fuera de
+   `amount_provided_in_contract`; y con la interfaz congelada no hay dónde publicar el punto (b). Por
+   eso este módulo **no se declara `auditado`**: la reparación es del Planner —retirar el `input`
+   inerte y el `internal non_contractual_amount`, que tampoco consume ninguna salida, o añadir el
+   detalle por conceptos y el hecho de la conformidad—, no del Coder ni del auditor. El texto literal
+   sí queda corregido en esta pasada: las dos citas del art. 249.4 que se habían apartado del BOE
+   están ahora transcritas y fechadas por línea (`:2621` y `:2623`).
