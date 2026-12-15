@@ -29,7 +29,9 @@ engine/vertical_irpf.py         cadena IRPF estatal + Galicia, de las rentas al 
 engine/vertical_facts.py        hechos del caso (perfil sintético) y validación de esenciales
 engine/vertical_scenarios.py    catálogo S1…S7, admisibilidad y huella económica
 engine/vertical_delta.py        Δcuota por Δrenta, por actor y ejercicio
-engine/vertical_ports.py        puertos de IS (W4-IS-07) e ISD (W5-ISD-04) + sus contratos
+engine/vertical_ports.py        puertos de IS (W4-IS-07) e ISD (W5-ISD-04) + sus contratos,
+                                con las dos implementaciones que ejecutan Catala
+engine/vertical_joint_smoke.py  smoke conjunto de dos alternativas sintéticas (IS + donación gallega)
 engine/vertical_gaps.py         matriz de huecos (genera GAP_MATRIX.md)
 engine/vertical_report.py       informe, comparaciones, orden y validador de publicación
 engine/vertical_total_burden.py adaptador al contrato de carga total (sin rebajar la puerta)
@@ -49,6 +51,9 @@ python3 engine/vertical_cli.py run              # informe JSON (esquema vertical
 python3 engine/vertical_cli.py gate             # qué impide publicarlo como carga total
 python3 engine/vertical_cli.py gaps --markdown   # matriz de huecos
 python3 engine/vertical_cli.py docs --write      # regenera GAP_MATRIX y los contratos
+python3 engine/vertical_joint_smoke.py run       # smoke conjunto de las dos alternativas (JSON)
+python3 engine/vertical_joint_smoke.py summary   # el mismo smoke en Markdown
+python3 engine/vertical_joint_smoke.py doc --write  # regenera docs/vertical/JOINT_SMOKE.md
 
 LD_LIBRARY_PATH= nix develop --command python3 -m pytest tests/engine -q
 ```
@@ -115,7 +120,9 @@ La matriz completa, con estado de la fuente y desbloqueo, está en
 [`GAP_MATRIX.md`](GAP_MATRIX.md). Los contratos de los dos puertos que faltan, en
 [`IS07_PORT_CONTRACT.md`](IS07_PORT_CONTRACT.md) y [`ISD_PORT_CONTRACT.md`](ISD_PORT_CONTRACT.md).
 El registro del smoke sintético de Catala, con el SHA de cada dependencia ejecutada, en
-[`SMOKE_CATALA.md`](SMOKE_CATALA.md).
+[`SMOKE_CATALA.md`](SMOKE_CATALA.md), y el del smoke conjunto de las dos alternativas —con la base y
+el tipo del IS determinados, la cuota del IS ausente y la donación gallega liquidada— en
+[`JOINT_SMOKE.md`](JOINT_SMOKE.md).
 
 ## 8. Canal factura y renta de actividad
 
