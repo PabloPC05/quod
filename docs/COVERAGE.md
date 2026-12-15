@@ -553,9 +553,9 @@ y 08) y tres siguen esqueleto (W4-IVR-03, 05 y 09). El núcleo del IVA es otro f
 | W4-IVR-08 | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | `auditado` |
 | W4-IVR-09 | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` | `pendiente` |
 
-## Oleada 6A — LGT, deuda tributaria (módulos cableados; seis auditados)
+## Oleada 6A — LGT, deuda tributaria (módulos cableados; siete auditados)
 
-Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Los catorce módulos de la oleada 6 están cableados: hay fichero en `src/lgt/2026/`, target `lgt_2026` en `clerk.toml` con `tests = ["src/lgt/tests/"]` y sus dos ficheros de test por ticket. La evidencia de la revisión de esta tanda está en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md` y, para el art. 26 y el art. 67, en `docs/AUDIT_W6_LGT_DEUDA_016_2026-12-15.md`.
+Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spec del Planner, huella `e9885a5c24b43a33d702e2fa6a1ec048b9b892c97bf1b9becb1424e62d9f8fb8`) y las decisiones de modelado en `docs/ADR/018-dudas-planner-lgt-deuda.md`. Los catorce módulos de la oleada 6 están cableados: hay fichero en `src/lgt/2026/`, target `lgt_2026` en `clerk.toml` con `tests = ["src/lgt/tests/"]` y sus dos ficheros de test por ticket. La evidencia de la revisión de esta tanda está en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md` para el art. 26 y el art. 67 en `docs/AUDIT_W6_LGT_DEUDA_016_2026-12-15.md` y, para el art. 68, en `docs/AUDIT_W6_LGT07_EFECTOS_2026-12-15.md` junto con `docs/AUDIT_W6_LGT_REV6356628204_2026-12-15.md`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -565,7 +565,7 @@ Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spe
 | W6-LGT-04 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | `auditado` |
 | W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `auditado` |
 | W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `auditado` |
-| W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `pendiente` |
+| W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `auditado` |
 
 - **W6-LGT-02 a W6-LGT-05 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`: texto literal byte a byte
   contra `sources/lgt_58_2003/2026/` (`check_legal_text.py`), sin condiciones negativas artificiales, cierres de
@@ -579,10 +579,13 @@ Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spe
   Práctico AEAT ni de Renta WEB Open sobre la LGT, ni perfil de fuzzing sobre ella; el techo sigue siendo
   `auditado`. El recongelado acotado de los dos tickets está en
   `docs/ADR/043-recongelado-lgt-deuda-art68-art67-art26.md` (Partes 2, 3 y 4).
-- **W6-LGT-07 sigue `pendiente` y no se certifica.** Su `catala_metadata` queda recongelada (ADR 043 Parte 1)
-  para que el fragmento no consuma una fecha `optional` como si fuera obligatoria, pero el fichero sigue siendo
-  un esqueleto sin código Catala: ni la interrupción del art. 68 ni el alcance del art. 68.8 y 68.9 se entregan
-  aquí, y no hay prueba ejecutada que sostenga su auditoría. Es el trabajo que continúa en su propia revisión.
+- **W6-LGT-07 pasa a `auditado`** en `docs/AUDIT_W6_LGT07_EFECTOS_2026-12-15.md` sobre el contrato del
+  ADR 044 más el recongelado acotado del ADR 054: la interrupción se filtra por derecho, el reinicio espera al
+  hito del art. 68.7 y no se publica fecha sin el vencimiento acreditado, y el alcance del efecto del art. 68.8
+  y 68.9 se deduce de una interrupción **acreditada** (`LgtInterruptionExtension`: `Extends`, `DoesNotExtend`
+  o `IndeterminateNotAccredited`). **No se certifica la prescripción completa**: el módulo publica el reinicio
+  y el alcance del efecto, no la composición del período final, y no hay caso del Manual Práctico AEAT ni de
+  Renta WEB Open sobre la LGT. El techo sigue siendo `auditado`.
 
 ## Oleada 6A — LGT, sanciones y calificación (módulos cableados; dos auditados)
 

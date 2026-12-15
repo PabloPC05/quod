@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W6-LGT-07",
+  "role": "auditor",
+  "module": "Lgt_prescription_interruption",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "68 completo",
+      "summary": "Literalidad verificada sobre la instantánea actual (módulo 9501b7ba…): los párrafos del art. 68.7 copiados en el módulo son byte a byte los de sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1368-1418, y check_legal_text.py sale OK sin ningún aviso nuevo para este fichero (el único aviso de la ruta LGT es el previo de lgt_penalty_failure_to_pay.catala_en.md:320).",
+      "adr": null
+    },
+    {
+      "article": "68.7, párrafo primero (recurso contencioso-administrativo)",
+      "summary": "HALLAZGO CERRADO. El recurso ante la jurisdicción contencioso-administrativa tiene clase propia y se admite en las cuatro listas: derecho a) art. 68.1.b) (módulo:558), b) art. 68.2.b) (módulo:571), c) art. 68.3.b) (módulo:585) y d) art. 68.4.c) (módulo:595), que es lo que dicen los tres preceptos con «reclamaciones o recursos de cualquier clase» y con «la interposición, tramitación o resolución de reclamaciones o recursos» (:1374, :1382, :1392). El diferimiento lo publica restart_waits_for_firm_resolution (módulo:634) y el estado de espera awaiting_state (módulo:691-697) con firm_resolution_notice_date. ClaimOrAppealFiled no cambia y sigue reiniciando por el 68.6. Lo prueban tres escenarios del Coder y cuatro del Oracle ciego, uno por combinación: b) con suspensión difiere (|2027-02-01| desde la firme del 31-01-2027), b) sin suspensión reinicia al día siguiente (|2026-03-01|) y c) y d) difieren sin suspensión. Ninguna rama calcula ya el recurso contencioso por el 68.6 fuera de la excepción del párrafo tercero.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7, párrafo tercero (la guarda)",
+      "summary": "La guarda enumera en positivo los derechos a), c) y d) —que el precepto no exceptúa— y reserva el booleano administrative_court_suspension_agreed para el único derecho que el párrafo tercero nombra (:1408, «el plazo … para exigir el pago cuando no se hubiera acordado la suspensión»), de modo que b) con suspensión sí difiere y b) sin suspensión reinicia por el 68.6. Como el diferimiento se lee sobre List.last_element of applicable_acts, el acto que lo dispara siempre pasó el filtro del derecho computado: ningún acto ajeno a la interrupción puede diferir el reinicio.",
+      "adr": "044"
+    },
+    {
+      "article": "68.7 (prosa, ADR 044, COVERAGE e informe de la tanda)",
+      "summary": "DOCUMENTACIÓN ALINEADA CON EL CONTRATO, y por tanto sin ninguna afirmación que el texto desmienta. Las tres frases que sustentaban la duda alta de la auditoría anterior quedaron corregidas y verificadas frase a frase contra :1408 y contra el módulo: (a) ADR 044:95-97, «Ruta ordinaria (art. 68.6)» añade que también cae ahí el plazo para exigir el pago sin suspensión acordada «aunque el acto sea un recurso contencioso-administrativo»; (b) ADR 044:109-111, el párrafo de la ruta ordinaria de la entrega, cierra con «la única excepción que el propio párrafo tercero escribe (el plazo para exigir el pago sin suspensión acordada, que vuelve al apartado 6)» y con «salvo donde el texto lo devuelve expresamente al apartado 6»; (c) AUDIT_W6_LGT_REV6356628204:42-45 añade la misma excepción y cita el escenario Test_Art68_7_RecursoContencioso_DerechoB_SinSuspension_ReiniciaAlDiaSiguiente (test:1486-1520, |2026-03-01|), que es el caso de contraste correcto. La «Decisión 5» del ADR (:137) ya lo decía, el módulo lo escribe en §8 y en la nota del dominio (:219-224, :263-271) y COVERAGE.md:548-551 lo reproduce; los cinco textos dicen ahora lo mismo que la guarda del módulo.",
+      "adr": "044"
+    },
+    {
+      "article": "68.6",
+      "summary": "acts_chronologically_ordered recorre la lista entera por pares consecutivos (módulo:611-621) y List.sequence of 1, n enumera 1..n-1, es decir los n-1 pares adyacentes. Verificado con la lista vacía (publica true, Test_Art68_ListaVacia) y con [2023-01-31, 2021-05-31, 2024-02-29] (publica false, NoChronologicalOrder y sin fecha), en el fichero del Coder y en el del Oracle.",
+      "adr": "044"
+    },
+    {
+      "article": "66 con 68",
+      "summary": "prescription_expiry_date Absent no se lee como plazo vivo (prescription_expiry_accredited, módulo:703-706). Revisadas las ramas de restart_state (módulo:735-745) y prescription_restart_date (módulo:747-758), las dos únicas que devuelven el día siguiente al acto exigen el vencimiento acreditado y no prescripción vencida, y un hito anterior al acto no reinicia (milestone_before_accredited_act, módulo:722-728).",
+      "adr": "044"
+    },
+    {
+      "article": "68 (catala-metadata)",
+      "summary": "El bloque catala-metadata del módulo es byte a byte el congelado en docs/wave6_backlog/lgt_deuda.json y su SHA-256 coincide con la huella declarada del ticket (83189addd110379d3f74342ea42dfc262f18d774313fe452ddfb24d13fd205af). Ni una entrada ni una salida cambia de nombre o de tipo en este tercer recongelado: solo entran la clase de acto nueva y los filtros.",
+      "adr": "044"
+    },
+    {
+      "article": "68 (alcance de la entrega)",
+      "summary": "No se amplía ninguna sanción ni se toca nada fuera de la ruta: W6-SAN-*, PLAN.md, el pool compartido y engine/ quedan fuera; COVERAGE.md mantiene el techo en «auditado» y la frase «No es validado_aeat».",
+      "adr": null
+    },
+    {
+      "article": "68.8 y 68.9 (alcance del efecto)",
+      "summary": "El defecto de la revisión 6359267565 queda cerrado: las dos salidas del alcance no se extienden sin interrupción acreditada y distinguen el estado indeterminado del falso con un tercer constructor. La discrepancia entre el Coder y el Oracle sobre las conexas se resolvió en el ADR 054 (el supuesto del apartado decide antes que la acreditación) y el caso del Oracle se reconció contra el ADR, no contra el código. No se certifica la prescripción completa ni se amplía el litigio, el concurso ni las sanciones.",
+      "adr": "054"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "68.6",
+      "summary": "Duda baja: con la lista desordenada pero con el acto más reciente al final (2023, 2021, 2024) el módulo no publica fecha (NoChronologicalOrder). El art. 68.6 manda reiniciar desde el acto más reciente, que el llamador podría identificar sin que el motor reordene nada; el módulo prefiere no informar antes que informar mal, y no fabrica ninguna fecha, pero deja sin fecha un caso que la ley sí resuelve.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "68.7 (precedencia de guardas)",
+      "summary": "Duda baja: el vencimiento se evalúa antes que el hito de la causa, así que un caso judicial con prescription_expiry_date Absent publica AwaitingExpiryAccreditation y no el Awaiting… de su causa. Un estado único no puede decir las dos cosas y la precedencia está documentada, pero el consumidor no ve que además falta el hito procesal.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git branch --show-current && git log --oneline -1 && sha256sum del módulo y de los dos ficheros de test + lectura de las cuatro listas, de la guarda y de las tres frases documentales corregidas",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk typecheck 2>&1 | tail -5'",
+      "status": "ok",
+      "duration_seconds": 146
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend interpret lgt_2026 2>&1 | tail -12'",
+      "status": "ok",
+      "duration_seconds": 67
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend ocaml lgt_2026 2>&1 | tail -8' (misma instantánea, módulo 9501b7ba…)",
+      "status": "ok",
+      "duration_seconds": 21
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend python lgt_2026 2>&1 | tail -8' (misma instantánea)",
+      "status": "ok",
+      "duration_seconds": 9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'cd /home/pablo/.t3/worktrees/quod/pazos-next-lgt-ordinary-a40f9b032b637969 && clerk test --backend c lgt_2026 2>&1 | tail -8' (misma instantánea)",
+      "status": "ok",
+      "duration_seconds": 44
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 107
+    }
+  ]
+}

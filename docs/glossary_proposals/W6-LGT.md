@@ -227,8 +227,8 @@ Constructores de `LgtPrescriptionStartRule`: `AssessmentFromFilingDeadline` (67.
 | Número de actos interruptivos | `interruptive_acts_count` | `integer` | Art. 68 |
 | Hubo interrupción | `interruption_occurred` | `boolean` | Art. 68.6 |
 | El reinicio espera a la resolución firme | `restart_waits_for_firm_resolution` | `boolean` | Art. 68.7 |
-| La interrupción alcanza a los demás obligados | `interruption_extends_to_other_obligors` | `boolean` | Art. 68.8 |
-| La interrupción alcanza a las obligaciones conexas | `interruption_extends_to_connected_obligations` | `boolean` | Art. 68.9 |
+| La interrupción alcanza a los demás obligados | `interruption_extends_to_other_obligors` | `LgtInterruptionExtension` | Art. 68.8 |
+| La interrupción alcanza a las obligaciones conexas | `interruption_extends_to_connected_obligations` | `LgtInterruptionExtension` | Art. 68.9 |
 
 Constructores de `LgtInterruptiveActKind`: `AdministrationAssessmentAction` (68.1.a),
 `ClaimOrAppealFiled` (68.1.b, 68.2.b, 68.3.b y 68.4.c), `ActDuringClaimOrAppeal` (68.1.b),
