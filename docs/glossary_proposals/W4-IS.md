@@ -353,6 +353,54 @@ Estatuto, por perceptor: su `scope` es `LisSeverancePaymentDeduction`, que ya pu
 | Porcentaje de cinco séptimos del tipo de gravamen | `instalment_percentage` | `decimal` | Art. 40.3, párrafo quinto |
 | Cuota del pago fraccionado antes de las minoraciones | `gross_instalment_payment` | `money` | Art. 40.3, párrafo quinto |
 
+## W4-IS-10 (**propuesta**, sin ticket congelado) — `Lis_non_deductible_expense_reversal` (art. 11.5)
+
+Filas que introduce el contrato propuesto en `docs/ADR/039-propuesta-techo-y-reversion.md` §3 y en
+`docs/reports/W4-IS-03_reversion_11_5_contrato_plan.md` §2. **Ninguna está en `src/`**: el ticket no se ha
+creado ni la spec se ha recongelado, y el nombre `LisNonDeductibleExpenseReversal` es una propuesta al
+Planner. Se proponen aquí porque, cuando se congele, el módulo necesitará un identificador canónico para
+cada símbolo y no conviene que el Coder los invente.
+
+| Término BOE | Identificador Catala | Tipo | Artículo |
+| :--- | :--- | :--- | :--- |
+| Estado de la evidencia del gasto de origen de una reversión | `LisReversalOriginEvidence` | `enumeration` | Art. 11.5 |
+| La clase del gasto decide por sí sola que no era deducible | `ReversalOriginDeterminedByExpenseClass` | constructor | Art. 15, letras sin hechos ni límites |
+| El llamador acredita lo deducido y lo no deducido en origen | `ReversalOriginEvidenced` | constructor | Art. 11.5 |
+| No hay evidencia del gasto de origen | `ReversalOriginNotAvailable` | constructor | Art. 11.5 |
+| La evidencia de origen no cuadra con sus propios importes | `ReversalOriginInconsistent` | constructor | Art. 11.5 |
+| Parte del gasto de origen a la que se imputa la reversión | `LisReversalAttribution` | `enumeration` | Art. 11.5 |
+| Reversión de la parte que se dedujo | `AttributedToDeductedPart` | constructor | Art. 11.5 (a contrario) |
+| Reversión de la parte que no se dedujo | `AttributedToNonDeductedPart` | constructor | Art. 11.5 |
+| Reversión que alcanza a las dos partes | `AttributedToBothParts` | constructor | Art. 11.5 |
+| Reversión parcial cuya correspondencia no se puede acreditar | `AttributionNotTraceable` | constructor | Art. 11.5 (silencio del texto) |
+| Gasto de origen y lo que en su día resultó deducible | `LisReversalOrigin` | `structure` | Art. 11.5 |
+| Importe del gasto de origen | `origin_expense_amount` | `money` | Art. 11.5 |
+| Importe que se dedujo en el período de origen | `origin_deducted_amount` | `money` | Art. 11.5 |
+| Importe que no se dedujo en el período de origen | `origin_non_deducted_amount` | `money` | Art. 11.5 |
+| Techo de la deducción de origen (art. 15.l) | `origin_deduction_cap` | `money` | Art. 15.l) |
+| Reversiones anteriores ya atribuidas a la parte deducida | `already_reversed_deducted_amount` | `money` | Art. 11.5 |
+| Reversiones anteriores ya atribuidas a la parte no deducida | `already_reversed_non_deducted_amount` | `money` | Art. 11.5 |
+| Evidencia de origen que acompaña a la partida | `origin_evidence` | `LisReversalOriginEvidence` | Art. 11.5 |
+| Reversión del período con su gasto de origen | `LisExpenseReversal` | `structure` | Art. 11.5 |
+| Importe de la reversión, con el signo del abono | `reversal_amount` | `money` | Art. 11.5 |
+| Clase del gasto de origen de la reversión | `reversal_expense_class` | `LisNonDeductibleExpenseClass` | Art. 15, letras |
+| Atribución de la reversión a una parte del gasto de origen | `reversal_attribution` | `LisReversalAttribution` | Art. 11.5 |
+| Gasto de origen al que corresponde la reversión | `origin` | `LisReversalOrigin` | Art. 11.5 |
+| Estado del reparto de la reversión | `LisReversalDeterminationStatus` | `enumeration` | Art. 11.5 |
+| El reparto se ha podido determinar | `ReversalDetermined` | constructor | Art. 11.5 |
+| Bloqueado por falta de evidencia de origen | `ReversalBlockedByMissingOriginEvidence` | constructor | Art. 11.5 |
+| Bloqueado por atribución no trazable | `ReversalBlockedByUntraceableAttribution` | constructor | Art. 11.5 |
+| Bloqueado por importes incoherentes | `ReversalBlockedByInconsistentAmounts` | constructor | Art. 11.5 |
+| Parte de la reversión que no se integra en la base imponible | `non_integrated_reversal_amount` | `money` | Art. 11.5 |
+| Parte de la reversión que queda en el resultado contable | `integrable_reversal_amount` | `money` | Arts. 10.3 y 11.5 |
+| Estado del reparto (salida) | `reversal_status` | `LisReversalDeterminationStatus` | Art. 11.5 |
+
+**Si el Planner acepta el delta del §5 del ADR en `W4-IS-07`**, las dos filas de ese ticket
+`reversal_of_non_deductible_expense` (`boolean`) e `imputable_reversal_income` (`money`) quedan
+**sustituidas**: el booleano no puede expresar una reversión parcial ni una con reversiones previas, y el
+ajuste pasa a publicarlo `non_integrated_reversal_amount`. Hasta que se congele, se conservan tal cual y no
+se reinterpretan.
+
 ## Notas para el Integrador
 
 - **`taxable_base` es polisémico.** En `docs/GLOSSARY.md` §5 el identificador `taxable_base`
