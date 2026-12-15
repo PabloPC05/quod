@@ -1,0 +1,200 @@
+{
+  "ticket_id": "W4-SS-01",
+  "role": "auditor",
+  "module": "Ss_general_regime_contribution_base",
+  "thresholds_verified": [
+    "$0",
+    "12 meses",
+    "un sexto",
+    "tope máximo de la base de cotización (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "147 y 148",
+      "summary": "Literalidad medida, no a ojo: los 26 párrafos legales del módulo (17 del art. 147, 4 del art. 148, 3 del art. 19 y los 2 de vacaciones repetidos en su propio epígrafe) son idénticos byte a byte a las líneas 2533-2565, 2571-2577, 375 y 381-383 del fichero fijado, y 0 de ellos divergen. Ninguna línea del fichero empieza por `>` fuera de la directiva `> Module` y no se copió ninguna nota `<small>` de consolidación (la única aparición de la palabra en el fichero es la frase que explica que se omiten).",
+      "adr": null
+    },
+    {
+      "article": "19.2",
+      "summary": "La prioridad del ticket queda cerrada en los dos ficheros que la citan. El bloque de texto del test del Oracle es la línea 375 del BOE entera, una sola línea y contigua (localizada como tirada exacta en la fuente, no por comparación parcial) y coincide byte a byte con `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375`, comprobado en esta pasada con `python3 scripts/check_legal_text.py --file` sobre el módulo (37 párrafos revisados, 26 idénticos byte a byte, 0 avisos) y con comparación directa del bloque del Oracle contra esa línea; el módulo copia la misma línea 375 y las citas cortas del módulo usan la forma del BOE, «incrementadas en un sexto», en sus apariciones (líneas 49, 306, 319 y 323). De las 42 citas entre «» de los tres ficheros (25 módulo, 6 test Coder, 11 test Oracle), 39 aparecen literalmente en la fuente una vez normalizado el salto de línea de los comentarios y 3 llevan elisión explícita («…» o «...»); **ninguna diverge**. La única que divergía en la pasada anterior —«incrementado en un sexto» en el comentario del test del Coder— se ha corregido en esta rama (última decisión de este cierre).",
+      "adr": null
+    },
+    {
+      "article": "147.1, párrafo primero",
+      "summary": "La base es la mayor de la debida y la percibida, con suelo en `$0`, y las dos direcciones están probadas en ambos ficheros (2.000/2.250 → 2.250 y 2.000/1.800 → 2.000). No se modela con alternativa condicional, así que el caso de igualdad no queda sin regla.",
+      "adr": "003"
+    },
+    {
+      "article": "147.1, párrafo segundo",
+      "summary": "El prorrateo suma primero y divide después por el doce literal, con el cociente arrastrado en `decimal` y una sola conversión a `money`: (1.000,00 + 1,00)/12 = 83,42 en el test del Coder frente a 83,33 + 0,08 = 83,41 si se prorrateara sumando, y el Oracle fija el mismo fenómeno por el otro lado ((1,00 + 1,00)/12 = 0,17 frente a 0,16). Los dos ficheros prueban el umbral con 11.999,88/12.000,00/12.000,12 → 999,99/1.000,00/1.000,01.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2",
+      "summary": "Las cinco letras son una enumeración cerrada y el módulo resta lo que entrega el llamador con suelo en `$0` sumando a sumando. `grep` de `not` en el bloque Catala: cero ocurrencias; no hay condición negativa que silencie nada.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2.e) y art. 19.4",
+      "summary": "Las horas extraordinarias se publican aparte en `overtime_remuneration` y salen de la base general; los dos ficheros afirman las dos magnitudes a la vez, también cuando la exclusión agota la remuneración (1.000,00 con 1.500,00 excluidos → base $0.00 y 1.500,00 aparte). El modelo de dos bases es la lectura del precepto y no un atajo: no hay campo con dos definiciones ni excepción hermana.",
+      "adr": "016"
+    },
+    {
+      "article": "148.3 con el art. 19.2",
+      "summary": "La excepción va encadenada (`label` → `exception`) y no hermana, como exige `AGENTS.md` §1.2: una sola `label` general y una sola `exception`, con la cuantía de la LPGE sustituyendo a la fórmula. La sustitución, y no la maximización, se prueba en las dos direcciones: 1.500,00 de la LPGE por debajo de 1.543,50 prevalece, y 1.600,00 por encima también. La rama la decide la presencia del dato, no su importe, y el test del Oracle lo fija con la cuantía igual a la fórmula (1.543,50).",
+      "adr": "003"
+    },
+    {
+      "article": "19.2",
+      "summary": "Redondeo único del sexto en la frontera de céntimo del salario 1.000,00: 999,99 × 7/6 = 1.166,655 → $1.166,66 en el empate exacto, 1.000,00 → $1.166,67 y 1.000,01 → $1.166,68, los tres en el test del Coder y los tres en verde en los tres backends. El caso del empate es el que discrimina: con un truncamiento de `1.0 / 6.0` en vez de un redondeo daría 1.166,65 y el test fallaría, así que el 1.166,66 acreditado prueba que el factor se compone sin perder el céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "148.1 y 148.2",
+      "summary": "El tope máximo entra como parámetro del llamador, se aplica después del mínimo y se prueba en 4.909,49/4.909,50/4.909,51 en ambos ficheros, más el pluriempleo (6.000,00 → 4.909,50). El orden mínimo→máximo y la prelación cuando el máximo quedara por debajo del mínimo son decisión documentada, no un atajo.",
+      "adr": "016"
+    },
+    {
+      "article": "147.1, párrafos tercero y cuarto",
+      "summary": "La liquidación de vacaciones se calcula «sin prorrateo alguno» (22 × 100,00 = 2.200,00 con dos meses afectados, y no 1.100,00) y se acota en el tope del mes o meses afectados (90 × 109,11 = 9.819,90 → 9.819,00 = 2 × 4.909,50; 90 × 109,10 = 9.819,00 no se recorta). El céntimo exacto que pedía el ticket está: 1 día × 4.909,49 → 4.909,49 y 1 día × 4.909,51 → 4.909,50, con 4.909,50 exacto en el tope.",
+      "adr": "003"
+    },
+    {
+      "article": "devengo",
+      "summary": "El devengo de las vacaciones no se calcula en el módulo: los días devengados y no disfrutados y los meses afectados entran como hechos del llamador (`vacation_days`, `affected_months`), que es lo que el precepto describe como días de duración y meses afectados. No hay ninguna fórmula de devengo escondida en el bloque Catala ni ninguna fecha derivada, así que la auditoría de devengo se limita a comprobar que el scope no inventa una regla: ver duda abierta.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Recálculo independiente de los dos ficheros de tests sin ejecutar el módulo: 100 escenarios y 179 aserciones (50 y 85 en el del Coder; 50 y 94 en el del Oracle) recalculados desde el texto con aritmética racional exacta y redondeo al céntimo alejándose de cero, y 0 divergencias contra los valores escritos. No es una comprobación de cobertura por informe previo: cada aserción se rehizo con el precepto delante y solo después se contrastó contra la ejecución.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Fronteras y clases de entrada del ticket, contadas en los ficheros: `$0` en 0,00 y 0,01 en los cuatro scopes; los doce meses con el cociente por ambos lados; el sexto con 999,99/1.000,00/1.000,01 y, en el Oracle, con el salario 1.322,99/1.323,00/1.323,01 → 1.543,49/1.543,50/1.543,51; el tope máximo en 4.909,49/4.909,50/4.909,51 también en la liquidación de vacaciones. `negative_money`: seis literales -$1,234.56 en el test del Coder (las cuatro entradas monetarias y las dos listas) y -$50.00 y -$100.00 en el del Oracle. `empty_and_singleton_list`: lista vacía y de un elemento en las dos listas de entrada. `check_boundaries.py` no emite ningún aviso sobre W4-SS-01.",
+      "adr": null
+    },
+    {
+      "article": "contrato de archivos",
+      "summary": "El diff de la rama desde la base solo toca módulo, los dos tests y los cierres: el commit del Coder (`aef37940`) no abre el fichero del Oracle, cuyas dos correcciones (`964dc503` y `62e267e0`) son del propio Oracle. Ningún rol escribió fuera de su contrato. La `catala-metadata` del módulo reproduce la spec congelada (`sha256` 5ac85c2e32155ba5e413e704b2821a0b3d96c118603c89af86dd8ed2f1ceec1d, igual al declarado en el ticket; el bloque del fichero añade el salto de línea que precede a la valla de cierre).",
+      "adr": null
+    },
+    {
+      "article": "Integración del ticket",
+      "adr": null,
+      "summary": "Cierre único de auditoría de `W4-SS-01`, extraído como PR independiente de la segunda pasada de la tanda SS/PF. Base `origin/main` `a8471d189579f606676cf858261023f6b9434df8`. Las dos correcciones que el ticket pedía ya estaban en `main`: `t3/fix-ss01-sixth-boundaries` (`1e435274`) y `t3/fix-ss01-oracle-quote` (`0e389da3`). Comparadas fichero a fichero contra el árbol de esta rama, `git diff --stat HEAD <rama> -- <módulo> <cierre>` no devuelve nada para el módulo ni para el cierre del Coder, ni para el test del Oracle ni para su cierre, y el test del Coder tampoco difiere ya: las dos únicas líneas que le faltaban a la rama de arreglo («incrementado» → «incrementadas en un sexto») las aporta esta rama, así que los cinco ficheros del ticket son byte a byte los de las dos ramas de arreglo y no hay commit de fusión que revisar. El rechazo `wave-2c/W4-SS-01/auditor` (`9f05ee49`) **tenía razón sobre la rama vieja** (`wave-2c/W4-SS-01/oracle`, `1e05b296`): citaba como literal un párrafo del art. 19.2 que no está en la línea 375 y su frontera del sexto era u y u + 0,02. Este cierre lo sustituye y lo dice por escrito. La fila de `docs/COVERAGE.md` pasa a `auditado` en esta misma rama."
+    },
+    {
+      "article": "19.2",
+      "adr": null,
+      "summary": "Reparación documental de esta rama (la única que aporta contenido propio): el comentario del escenario `Test_Minimum_Base_Formula_Of_The_Sixth` citaba entre «» «incrementado en un sexto» (`src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md:293-294`) y el BOE dice «incrementadas en un sexto, salvo disposición expresa en contrario» (`sources/lgss_8_2015/2026/BOE-A-2015-11724.md:375`), porque el participio concierta con «las cuantías del salario mínimo interprofesional vigente en cada momento». Se ha devuelto la forma literal del BOE y no cambia ninguna aritmética ni ningún esperado (el escenario sigue siendo 1.134,00 × 7/6 = 1.323,00). Con la reparación aplicada, el cotejo de las 42 citas entre «» de los tres ficheros da 39 literales exactas, 3 con elisión explícita y **0 divergentes**. La paráfrasis de la `catala-metadata` congelada —singular y masculino, sin comillas— se queda como duda `baja`: tocarla exige recongelación del Planner."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "19.2",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "El comentario de la `catala-metadata` congelada (línea 143 de `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md`) describe el tope mínimo como «mínimo interprofesional vigente incrementado en un sexto»: es una paráfrasis en singular y masculino, no una cita entre «», y el Coder no puede tocarla sin romper la congelación (`sha256` 5ac85c2e32155ba5e413e704b2821a0b3d96c118603c89af86dd8ed2f1ceec1d, que `check_repo.py` verifica). Si el Integrador quiere alinear la redacción con el BOE hace falta que el Planner recongele la metadata: es un cambio de texto congelado, no un hallazgo de modelado, y no afecta a ningún resultado."
+    },
+    {
+      "article": "147.1, párrafo tercero",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "La decisión 9 del módulo dice que un número de días negativo se acota en `$0`, pero `settlement_remuneration` acota el producto, no los días (`src/lgss/2026/ss_general_regime_contribution_base.catala_en.md:373-375`): con −10 días y retribución diaria −50,00 el producto es +500,00 y la liquidación sale 500,00 en vez de $0,00, mientras que −10 días con retribución positiva sí da $0.00. Es un dato fuera de dominio con doble signo, no hay caso que lo fije en ninguno de los dos ficheros y el comentario es el que no se sostiene: o se acotan los días (`Decimal.max of 0.0, …`) o se corrige la frase. No cambia ningún resultado en dominio."
+    },
+    {
+      "article": "147.1, párrafo tercero",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "El devengo de las vacaciones no se calcula en el módulo: `vacation_days` y `affected_months` entran como hechos del llamador y el comentario del `scope` lo declara como contrato del llamador (src/lgss/2026/ss_general_regime_contribution_base.catala_en.md:363-366, «los días de vacaciones devengadas y no disfrutadas, su retribución diaria, los meses naturales que alcanza la liquidación —entero ≥ 1—»), así que lo que queda no es una precondición sin declarar sino que la interfaz congelada no permite comprobar el devengo: ni «los días de duración de las vacaciones» ni el «mes o meses que resulten afectados» se derivan de una fecha de extinción. El caso `Test_Vacation_Zero_Affected_Months` (src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md:747-758) fija el comportamiento fuera de contrato en `$0,00`, que es «no inventar un tope» y no una lectura del texto. No exige ADR: es el límite del contrato, no una interpretación del precepto."
+    },
+    {
+      "article": "Artículo 19, apartados 2 y 4",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "El módulo copia también los dos párrafos de las líneas 381-383 del fichero fijado (`sources/lgss_8_2015/2026/BOE-A-2015-11724.md:381-383`), que pertenecen al art. 19.4 y que ninguna definición del módulo usa, y el epígrafe de la sección (`src/lgss/2026/ss_general_regime_contribution_base.catala_en.md:302`) puede leerse como que el art. 148.3 incorpora por remisión el art. 19.4: el art. 148.3 remite solo al 19.2 y el art. 19.4 solo entra por la mención de las horas extraordinarias del art. 147.2.e). El texto copiado es literal y no hay tergiversación, pero es texto legal sin uso y con una justificación inexacta; además, al copiar 381-383 sin la primera frase del apartado 4 (línea 379) el extracto pierde el sujeto del que dependen."
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git log --oneline -1 t3/fix-ss01-sixth-boundaries -> 1e435274; git log --oneline -1 t3/fix-ss01-oracle-quote -> 0e389da3",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git diff --stat HEAD t3/fix-ss01-sixth-boundaries -- src/lgss/2026/ss_general_regime_contribution_base.catala_en.md docs/ticket_reports/W4-SS-01__coder.json src/lgss/tests/test_ss_general_regime_contribution_base.catala_en.md -> sin salida (0 ficheros); git diff --stat HEAD t3/fix-ss01-oracle-quote -- src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md docs/ticket_reports/W4-SS-01__oracle.json -> sin salida (0 ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_general_regime_contribution_base.catala_en.md -> 37 párrafos revisados, 26 idénticos byte a byte al BOE, 0 avisos",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 - (cotejo de las 42 citas entre «» de los tres ficheros contra sources/lgss_8_2015/2026/BOE-A-2015-11724.md, con el salto de línea y el marcador de comentario normalizados) -> citas=42 exactas=39 con_elision=3 divergentes=0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (recálculo independiente de los dos ficheros de test desde el texto: arts. 147, 148 y 19.2 reimplementados en decimal con redondeo al céntimo alejándose de cero, sin leer el bloque `catala` del módulo) -> escenarios=100 aserciones=179 divergencias=0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (sha256 del bloque catala-metadata del módulo contra `catala_metadata` de W4-SS-01 en docs/wave4_backlog/cotizaciones.json, comparado con rstrip) -> 5ac85c2e32155ba5e413e704b2821a0b3d96c118603c89af86dd8ed2f1ceec1d, iguales byte a byte",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck -> «Typechecking successful!», rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -lc 'clerk test --backend interpret <los dos ficheros de W4-SS-01>' -> 100/100, 0 fallidas, rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "… --backend ocaml -> 100/100, 0 fallidas, rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "… --backend python -> 100/100, 0 fallidas, rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "… --backend c -> 100/100, 0 fallidas, rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py -> rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py -> rc 0, sin avisos sobre W4-SS-01",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py -> rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict -> rc 0",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

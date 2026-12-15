@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "oracle",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "10.1 y 10.3",
+      "summary": "La renta del período es el resultado contable más la suma de las correcciones recibidas y la base es esa renta menos la compensación ya acreditada; es una suma y una resta de money, sin producto que redondee. Cinco casos deterministas lo fijan, incluido el de resultado contable negativo, en el que la base conserva el signo y no se acota en $0 (art. 26.1, ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1 y 26.1",
+      "summary": "Con la compensación acreditada pero el agregado de correcciones sin certificar, y con el agregado certificado pero la compensación sin acreditar su límite, la base no publica cifra: base_status lo dice y amounts es Absent. Los dos estados se prueban por separado con las mismas cifras del caso determinado, para que se vea que la aritmética posible no basta.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "La renta de la operación y la contraprestación son magnitudes distintas: la proporción se forma con los cobros exigibles sobre la contraprestación y se aplica a la renta. Todos los casos deterministas usan coste distinto del precio (operation_rent distinto de total_consideration), que es donde derivar la renta de los cobros se vería.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero, y 10.1",
+      "summary": "El importe del período es la diferencia de dos acumulados ya redondeados y el pendiente es la renta menos el acumulado. La serie de tres períodos con proporciones de un tercio (2.333,33 + 2.333,34 + 2.333,33) fija el redondeo único al céntimo más próximo, mitad al alza, y el telescopaje exacto al último acumulado.",
+      "adr": "003 y 038"
+    },
+    {
+      "article": "10.3",
+      "summary": "El ajuste que la operación a plazos lleva a la base es el delta fiscal-contable (renta del período menos renta contabilizada en el período) y nunca la renta fiscal: el caso del ADR 038 §4 bis da -200 y +200 con base 200 en cada período y suma cero, y el caso con renta contabilizada igual a la fiscal deja como residuo exactamente el ajuste de valoración de W4-IS-04.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo segundo",
+      "summary": "«El período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año» se prueba con la comparación estricta sobre Date.add_round_down: el año exacto no es operación a plazos y un día más sí, y el 29 de febrero de un bisiesto vence el 28 de febrero del año siguiente (art. 5.1 CC).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafos primero y segundo",
+      "summary": "Gobierna la exigibilidad y no el cobro: un vencimiento que cae en el cierre del período está exigible y uno que cae al día siguiente no. El corte se fija por los dos lados con las mismas cifras.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo tercero",
+      "summary": "El endoso, descuento o cobro anticipado que alcanza a todos los importes aplazados imputa toda la renta pendiente en el período del suceso y los posteriores publican cero; el suceso parcial devuelve PartialEarlyRealisationNotDeterminable y no publica importe (O-4, W4-IS-10).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "El componente financiero (O-1) y la opción por el criterio del devengo (O-3) devuelven estado no determinista con amounts Absent: el núcleo no reparte el componente ni presume la opción, y ninguno de los dos se sustituye por un cero consumible como renta.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafos primero y segundo",
+      "summary": "El calendario incoherente se publica en vez de taparse: suma de vencimientos distinta de la contraprestación, último plazo que no es el máximo, vencimiento anterior al devengo, cierres de período invertidos, importe negativo en un vencimiento y suceso anterior al devengo. Cada caso rompe una sola condición y el contrato vence en más de un año, así que la única causa del estado es la incoherencia.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo primero",
+      "summary": "El gasto no registrado en la cuenta de pérdidas y ganancias ni en una cuenta de reservas amparada por norma legal o reglamentaria no es deducible (ExpenseNotDeductible, sin importe), y la excepción de los elementos amortizables libremente o de forma acelerada lo devuelve al período de su devengo. La reserva con norma y sin norma se prueban con el mismo importe.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "La excepción solo alcanza a gastos contabilizados después de su devengo y a ingresos contabilizados antes, con registro efectivo; las dos direcciones contrarias se prueban y mandan la regla general aunque la prueba de tributación acredite que seguir el registro contable no tributa menos. El mismo ítem se evalúa en los dos períodos afectados y el importe aparece en uno solo.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "summary": "La prueba se deriva de cuotas comparadas y no de fechas: con la excepción material y la evidencia incompleta (falta un período afectado) o con un período duplicado, el estado es ImputationEvidenceIncomplete y la determinación es Absent, con ProofNotAvailable; ese estado no se confunde con la prueba negativa ProvenLowerTaxation, que sí decide la excepción. El ADR 038 §17.9 prevalece sobre la lectura conservadora de §8.c y así se prueba.",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Fuera del par asimétrico no hay excepción que acreditar: un gasto contabilizado antes de su devengo se determina por la regla general aunque la lista de evidencia venga vacía, y ProofNotAvailable no bloquea nada en ese caso. Es la comprobación de que el estado nuevo de §17.9 no se ha convertido en una puerta general.",
+      "adr": "038"
+    },
+    {
+      "article": "11.5 y 11.6",
+      "summary": "La reversión no se prueba porque no es una entrada de este contrato: su dueño único es W4-IS-11. Que el llamador no certifique completo un agregado al que le falta una reversión aplicable es un hecho suyo que el scope no puede verificar, y queda declarado como límite de la entrega.",
+      "adr": "039 y 038"
+    },
+    {
+      "article": "10.1 y 10.3",
+      "summary": "No se prueba la combinación de las dos certificaciones ausentes a la vez: el contrato enumera los dos estados de denegación pero no fija cuál prevalece cuando fallan las dos, y el Oracle no elige por el Planner. No se promueve a duda bloqueante porque la consecuencia en los dos casos es la misma (no hay cifra publicable) y ningún consumidor recibe un importe distinto; queda a la vista en el fichero de tests y en el cuerpo de la PR.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4",
+      "summary": "imputation_criterion solo se asevera en los dos casos que el contrato nombra (DueInstalmentsOfDeferredPrice en la operación determinista y AccrualNotADeferredOperation en la no aplazada). No se asevera en los estados no deterministas porque el contrato no declara qué criterio los acompaña.",
+      "adr": "038"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/lis/tests/test_lis_taxable_base_oracle.catala_en.md' (informativa y no puerta del rol: el módulo es el esqueleto sin definiciones, resultado 54 fallidos / 0 pasados con NoValue en el primer caso)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role oracle --base f65583416c9bafbf475933447e632c4f1f9a8518",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

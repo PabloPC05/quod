@@ -48,6 +48,15 @@ declaration scope LscDirectorRemunerationMaximum:
   output excess_remuneration content money
   output remuneration_within_approved_maximum content boolean
 
+declaration enumeration LscExecutiveRemunerationStatus:
+  # Art. 249.3 y 249.4: estado del reparto de la retribución ejecutiva. `RemunerationDetermined`
+  # publica las dos cuantías; `InputOutOfDomain` declara que una magnitud del llamador está fuera
+  # de dominio —importe negativo, conceptos no previstos mayores que lo devengado o cuantía
+  # contractual negativa— y deja las dos salidas en `Absent`. Un dato inválido no se acota ni se
+  # sustituye por `$0.00`: ese cero sería una cifra que nadie ha acreditado (ADR 049).
+  -- RemunerationDetermined
+  -- InputOutOfDomain
+
 declaration scope LscExecutiveDirectorContract:
   # Art. 249.3 y 249.4: el consejero delegado o con funciones ejecutivas necesita un contrato
   # aprobado previamente por el consejo y conforme con la política de retribuciones, y no puede
@@ -55,7 +64,10 @@ declaration scope LscExecutiveDirectorContract:
   # previstos en ese contrato. Lo percibible es lo devengado por los conceptos previstos, sin el
   # importe de los no previstos y dentro de la cuantía del contrato; las dos salidas suman el
   # devengado. Sin contrato aprobado o no conforme, no hay previsión que ampare percepción alguna
-  # (ADR 045).
+  # (ADR 045 §1 y §3).
+  # Las magnitudes se validan publicando su estado, no acotándolas (ADR 049): `remuneration_status`
+  # separa el reparto determinado del dato fuera de dominio y, en ese caso, las dos salidas quedan
+  # `Absent` para que el consumidor rechace la entrada.
   input contract_approved_by_the_board content boolean
   input contract_conforms_to_remuneration_policy content boolean
   input executive_functions_remuneration content money
@@ -65,8 +77,11 @@ declaration scope LscExecutiveDirectorContract:
   internal unforeseeable_concepts_applied content money
   internal foreseeable_executive_remuneration content money
   internal contractual_amount_applied content money
-  output payable_executive_remuneration content money
-  output non_contractual_remuneration content money
+  internal remuneration_input_out_of_domain content boolean
+  internal payable_determined content money
+  output remuneration_status content LscExecutiveRemunerationStatus
+  output payable_executive_remuneration content optional of money
+  output non_contractual_remuneration content optional of money
 ```
 
 Contrato de las entradas, con su cita:
@@ -102,8 +117,9 @@ Contrato de las entradas, con su cita:
   que el contrato no prevé (art. 249.4, párrafo primero, `:2621`). El precepto prohíbe percibir esa
   retribución, y por eso se entrega aparte de `amount_provided_in_contract` en lugar de exigir al
   llamador que reparta el devengado concepto a concepto: el módulo resta el importe que el llamador
-  declara no previsto (ADR 045 §2). Un importe negativo es un dato fuera de dominio que se publica
-  tal cual (ADR 003 §4.4).
+  declara no previsto (ADR 045 §2). Un importe negativo, o mayor que lo devengado, es un dato fuera
+  de dominio del llamador: no se acota ni se publica como cuantía, sino que deja el reparto en
+  `InputOutOfDomain` con las dos salidas `Absent` (ADR 049).
 
 ## Artículo 217. Remuneración de los administradores.
 
@@ -193,36 +209,50 @@ scope LscExecutiveDirectorContract:
   # contrato» al que remite el párrafo cuarto, y sin contrato conforme con la política no hay
   # contrato que la ley reconozca: en los dos casos no hay previsión alguna (ADR 045 §1 y §3, y
   # ADR 020 §9).
-  # Validación de magnitudes (ADR 047 §2): lo devengado es un importe no negativo; el importe de los
+  # Validación de magnitudes (ADR 049). Lo devengado no puede ser negativo; el importe de los
   # conceptos no previstos no puede exceder de lo devengado —una parte no excede el todo— ni ser
-  # negativo; y la cuantía del contrato no puede ser negativa. Un dato fuera de dominio del llamador
-  # se acota en `$0` (ADR 003 §4.1 y §4.4) en lugar de propagarse a la detracción, que es lo que
-  # producía una retribución percibible mayor que lo devengado cuando la resta se invertía.
-  definition accrued_executive_remuneration equals
-    Money.max of $0, executive_functions_remuneration
+  # negativo; y la cuantía del contrato no puede ser negativa. Nada de eso se acota: un dato fuera
+  # de dominio del llamador se publica en `remuneration_status` como `InputOutOfDomain` y las dos
+  # cuantías quedan `Absent`, porque acotarlo en `$0` o en el devengado convertía un dato inválido
+  # en una retribución válida —una cifra que nadie había acreditado— y el consumidor no podía
+  # distinguirla de un reparto realmente determinado.
+  definition accrued_executive_remuneration equals executive_functions_remuneration
 
-  definition unforeseeable_concepts_applied equals
-    Money.max of $0,
-      (Money.min of unforeseeable_concepts_remuneration, accrued_executive_remuneration)
+  definition unforeseeable_concepts_applied equals unforeseeable_concepts_remuneration
 
   definition foreseeable_executive_remuneration equals
     accrued_executive_remuneration - unforeseeable_concepts_applied
 
-  definition contractual_amount_applied equals
-    Money.max of $0, amount_provided_in_contract
+  definition contractual_amount_applied equals amount_provided_in_contract
 
-  definition payable_executive_remuneration equals
+  definition remuneration_input_out_of_domain equals
+    executive_functions_remuneration < $0 or
+    unforeseeable_concepts_remuneration < $0 or
+    amount_provided_in_contract < $0 or
+    unforeseeable_concepts_remuneration > executive_functions_remuneration
+
+  definition remuneration_status equals
+    if remuneration_input_out_of_domain then InputOutOfDomain else RemunerationDetermined
+
+  # Art. 249.3 y 249.4: sin contrato aprobado por el consejo, o sin contrato conforme con la
+  # política de retribuciones, no hay previsión que ampare percepción alguna y lo percibible es
+  # `$0.00`. Ese cero sí es una cifra legal: es la consecuencia que el precepto anuda a un hecho
+  # acreditado por el llamador, no un dato corregido.
+  definition payable_determined equals
     if contract_approved_by_the_board and contract_conforms_to_remuneration_policy then
       Money.min of foreseeable_executive_remuneration, contractual_amount_applied
-    else $0
+    else $0.00
 
-  # Art. 249.4: las dos salidas reparten el devengado y suman siempre la retribución ejecutiva. La no
-  # contractual es la resta exacta de lo percibible, con el signo del devengado, de modo que ninguna
-  # partida se pierde ni se cuenta dos veces y un devengo negativo se publica tal cual (ADR 045 §1 y
-  # ADR 023 §2). Se calcula una sola vez, como resta exacta: un segundo importe acotado en `$0`
-  # duplicaba la misma cifra con otra forma y quedaba sin uso.
+  definition payable_executive_remuneration equals
+    if remuneration_input_out_of_domain then Absent else Present content payable_determined
+
+  # Art. 249.4: las dos salidas reparten el devengado y suman siempre lo devengado cuando el reparto
+  # está determinado. La no contractual es la resta exacta de lo percibible, de modo que ninguna
+  # partida se pierde ni se cuenta dos veces; con `InputOutOfDomain` no hay resta que publicar y la
+  # salida queda `Absent`, igual que la percibible (ADR 049).
   definition non_contractual_remuneration equals
-    accrued_executive_remuneration - payable_executive_remuneration
+    if remuneration_input_out_of_domain then Absent
+    else Present content (accrued_executive_remuneration - payable_determined)
 ```
 
 ## Notas de modelado
@@ -260,21 +290,22 @@ scope LscExecutiveDirectorContract:
    El art. 249.4, párrafo primero, manda detallar «todos los conceptos» en el contrato y el párrafo
    segundo prohíbe percibir la retribución cuyas cantidades o conceptos no estén previstos. El
    módulo no clasifica conceptos ni reparte el devengado: recibe el importe de lo no previsto y lo
-   detrae. Un importe negativo es un dato fuera de dominio: no se publica tal cual y se acota en
-   `$0` (ADR 003 §4.1 y §4.4, ADR 047 §2), y lo mismo el importe de los conceptos no previstos que
-   exceda de lo devengado, porque una parte no excede el todo: se acota en el devengado antes de
-   restar.
+   detrae. Un importe negativo es un dato fuera de dominio del llamador, y también lo es el importe
+   de los conceptos no previstos que exceda de lo devengado —una parte no excede el todo—: los dos
+   se publican como `InputOutOfDomain` con las dos salidas `Absent`, sin sustituirlos por `$0` ni por
+   el devengado (ADR 049). Corregir el dato a un cero o al total era publicar como retribución una
+   cifra que nadie había acreditado.
 9. **`contract_conforms_to_remuneration_policy` es un hecho acreditado con consecuencia en la
    percepción.** El párrafo último del art. 249.4 es imperativo («deberá ser conforme») y habla de
    «ese contrato», el mismo al que el párrafo anterior anuda la percepción: un contrato que no es
    conforme con la política de retribuciones aprobada por la junta general no es el contrato que el
    precepto reconoce, y sin él lo percibible es `$0` (ADR 045 §3). El módulo no lee la política ni
    la compara con el contrato: el llamador acredita la conformidad.
-10. **Las dos salidas del contrato reparten el devengado y suman siempre lo devengado acotado.** Se
-   publica primero el devengado no negativo (`accrued_executive_remuneration`), porque un importe
-   negativo es un dato fuera de dominio (ADR 003 §4.1) y no una retribución; `payable` es la parte
-   de los conceptos previstos dentro de la cuantía contractual y `non_contractual` la resta exacta,
-   de modo que las dos suman el devengado sin perder ninguna partida (ADR 045 §1 y ADR 023 §2).
+10. **Las dos salidas del contrato reparten el devengado y suman siempre lo devengado cuando el
+   reparto está determinado.** `payable` es la parte de los conceptos previstos dentro de la cuantía
+   contractual y `non_contractual` la resta exacta, de modo que las dos suman el devengado sin perder
+   ninguna partida (ADR 045 §1 y ADR 023 §2). Con `InputOutOfDomain` no hay reparto que publicar y
+   las dos quedan `Absent` (ADR 049).
 11. **Este módulo no califica el gasto.** Publica el importe y los hechos que el art. 15.a) y el
    art. 15.e), párrafo cuarto, de la LIS necesitan para decidir la deducibilidad y la calificación
    fiscal, que son de la Oleada 4B (ADR 020 §7).
@@ -282,7 +313,12 @@ scope LscExecutiveDirectorContract:
    sea «consejero delegado» o tenga «funciones ejecutivas» (art. 249.3) es un hecho mercantil
    acreditado, no algo que el módulo deduzca del nombre del cargo, del contenido del contrato ni de
    un porcentaje de dedicación.
-13. **La validación de magnitudes no sustituye a la acreditación del llamador.** Acotar en `$0` y en
-   el devengado los importes fuera de dominio no convierte un contrato en conforme ni una política
-   en aplicable: la aprobación del consejo y la conformidad con la política de retribuciones siguen
-   siendo hechos que el llamador acredita y el módulo solo recibe (ADR 047 §2).
+13. **La validación de magnitudes no sustituye a la acreditación del llamador.** Publicar el estado
+   del reparto no convierte un contrato en conforme ni una política en aplicable: la aprobación del
+   consejo y la conformidad con la política de retribuciones siguen siendo hechos que el llamador
+   acredita y el módulo solo recibe (ADR 049 §2).
+14. **La calificación previa del llamador queda escrita, no supuesta.** El módulo no deduce de los
+   importes que el consejero sea ejecutivo, que el contrato esté aprobado, que sea conforme con la
+   política ni que los conceptos estén previstos: esas cuatro calificaciones llegan acreditadas y el
+   módulo solo publica su consecuencia. Un `InputOutOfDomain` no las revisa ni las presume: dice que
+   el reparto no se puede determinar con los datos recibidos (ADR 049 §2).

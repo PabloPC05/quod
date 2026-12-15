@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 350 |
-| Scopes | 775 |
+| Módulos | 351 |
+| Scopes | 776 |
 | Estructuras | 78 |
-| Enumeraciones | 90 |
-| Variantes de enumeración | 427 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7349 |
+| Enumeraciones | 93 |
+| Variantes de enumeración | 433 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7401 |
 
 ## 1. Resumen por módulo
 
@@ -198,6 +198,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` | 1 | 0 | 2 | `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_donation_reductions`, `Isd_donation_taxable_base`, `Isd_state_tariff_and_tax`, `Isd_transfer_and_taxable_event` |
 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
@@ -363,7 +364,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | 3 | 9 | 10 | `Fiscal_types` |
 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | 7 | 0 | 1 | `Fiscal_types` |
-| `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | 3 | 1 | 1 | `Fiscal_types` |
+| `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | 3 | 1 | 2 | `Fiscal_types` |
 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
@@ -4000,6 +4001,29 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `wildfire_repair_reduction` (money), `wildfire_repair_reduction_applies` (boolean)
 
+### `Galicia_isd_ordinary_liquidation` — `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md`
+
+Dependencias: `Galicia_isd_multiplier_coefficient`, `Galicia_isd_tariff`, `Isd_donation_reductions`, `Isd_donation_taxable_base`, `Isd_state_tariff_and_tax`, `Isd_transfer_and_taxable_event`
+
+#### Scopes
+
+**`GaliciaIsdOrdinaryLiquidation`**
+
+- entradas: `asset_value` (money), `assets_covered_by_article_20_6` (boolean), `deductible_charges` (money), `deductible_debts` (money), `donation_formalized_in_public_deed` (boolean), `donee_acceptance_proven` (boolean), `donee_bears_charge_below_value` (boolean), `liberality_proven` (boolean), `merit_or_service_rendered_to_donor` (boolean), `onerous_consideration_paid` (boolean), `preexisting_wealth` (money), `real_estate_located_abroad` (boolean), `real_obligation_to_contribute` (boolean), `recipient_is_legal_person` (boolean), `recipient_is_physical_person` (boolean), `regional_coefficients_approved` (boolean), `regional_reductions` (list of Isd_donation_reductions.IsdDonationReduction), `regional_reductions_regulated` (boolean), `regional_regulation_applicable` (boolean), `regional_scale_approved` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `service_constitutes_payable_debt` (boolean), `state_reductions` (list of Isd_donation_reductions.IsdDonationReduction), `taxpayer_or_donor_not_resident` (boolean), `title_is_succession_or_life_insurance` (boolean)
+- internos: `applicable_coefficient` (decimal), `applicable_gross_tax` (money), `applicable_tax_liability` (money), `donation_transfer` (boolean), `lucrative_inter_vivos_transfer` (boolean), `ordinary_galicia_resident_scope` (boolean), `recipient_facts_coherent` (boolean), `regional_coefficient_applies` (boolean), `regional_tariff_applies` (boolean)
+- sub-scopes: `base_scope` (scope `Isd_donation_taxable_base.IsdDonationTaxableBase`), `classification_scope` (scope `Isd_transfer_and_taxable_event.IsdTransferClassification`), `reductions_scope` (scope `Isd_donation_reductions.IsdDonationTaxableBaseReductions`), `regional_tariff_scope` (scope `Galicia_isd_tariff.GaliciaIsdTariff`), `regional_tax_scope` (scope `Galicia_isd_multiplier_coefficient.GaliciaIsdDonationTaxLiability`), `state_coefficient_scope` (scope `Isd_state_tariff_and_tax.IsdMultiplierCoefficient`), `state_tariff_scope` (scope `Isd_state_tariff_and_tax.IsdStateTariff`), `taxable_event_scope` (scope `Isd_transfer_and_taxable_event.IsdDonationTaxableEvent`)
+- salidas: `gross_tax` (optional of money), `liquidation_status` (IsdOrdinaryLiquidationStatus), `multiplier_coefficient` (optional of decimal), `tariff_origin` (optional of IsdOrdinaryTariffOrigin), `tax_liability` (optional of money), `taxable_base` (optional of money), `taxable_base_after_reductions` (optional of money), `transfer_nature` (Isd_transfer_and_taxable_event.IsdTransferNature)
+
+#### Enumeraciones
+
+**`IsdOrdinaryLiquidationStatus`**
+
+- variantes: `Determined`, `NotSubjectArticle3Two`, `Indeterminate`
+
+**`IsdOrdinaryTariffOrigin`**
+
+- variantes: `StateTariff`, `GaliciaRegionalTariff`
+
 ### `Galicia_isd_tariff` — `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
@@ -5982,7 +6006,7 @@ Dependencias: —
 
 **`IsdDonationTaxpayerKind`**
 
-- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`
+- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`
 
 ### `Isd_state_tariff_and_tax` — `src/isd/2026/isd_state_tariff_and_tax.catala_en.md`
 
@@ -8594,9 +8618,9 @@ Dependencias: `Fiscal_types`
 **`LscExecutiveDirectorContract`**
 
 - entradas: `amount_provided_in_contract` (money), `contract_approved_by_the_board` (boolean), `contract_conforms_to_remuneration_policy` (boolean), `executive_functions_remuneration` (money), `unforeseeable_concepts_remuneration` (money)
-- internos: `accrued_executive_remuneration` (money), `contractual_amount_applied` (money), `foreseeable_executive_remuneration` (money), `unforeseeable_concepts_applied` (money)
+- internos: `accrued_executive_remuneration` (money), `contractual_amount_applied` (money), `foreseeable_executive_remuneration` (money), `payable_determined` (money), `remuneration_input_out_of_domain` (boolean), `unforeseeable_concepts_applied` (money)
 - sub-scopes: —
-- salidas: `non_contractual_remuneration` (money), `payable_executive_remuneration` (money)
+- salidas: `non_contractual_remuneration` (optional of money), `payable_executive_remuneration` (optional of money), `remuneration_status` (LscExecutiveRemunerationStatus)
 
 #### Estructuras
 
@@ -8609,6 +8633,10 @@ Dependencias: `Fiscal_types`
 **`LscDirectorRemunerationConcept`**
 
 - variantes: `FixedAllowance`, `AttendanceFees`, `ProfitParticipation`, `VariableRemunerationWithIndicators`, `SharesOrShareLinkedRemuneration`, `SeveranceIndemnities`, `SavingsOrPensionSchemes`
+
+**`LscExecutiveRemunerationStatus`**
+
+- variantes: —
 
 ### `Lsc_dividend_distribution` — `src/lsc/2026/lsc_dividend_distribution.catala_en.md`
 
@@ -8786,7 +8814,7 @@ Dependencias: `Fiscal_types`
 
 **`LscDirectorProfitSharingAmount`**
 
-- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `profit_for_the_year` (money), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
+- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
 - internos: `priority_dividend_percentage` (decimal), `profit_available_for_sharing` (money)
 - sub-scopes: —
 - salidas: `priority_dividend_amount` (money), `profit_sharing_amount` (money)
@@ -9221,6 +9249,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaIsdForestLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
 | `GaliciaIsdMultiplierCoefficient` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
 | `GaliciaIsdNewBusinessReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
+| `GaliciaIsdOrdinaryLiquidation` | scope | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
 | `GaliciaIsdRuralLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
 | `GaliciaIsdTariff` | scope | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` |
 | `GaliciaIsdWildfireRepairReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
@@ -9269,6 +9298,8 @@ Dependencias: `Fiscal_types`
 | `IsdMadridRelationshipAssimilation` | scope | `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` |
 | `IsdMadridTariff` | scope | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` |
 | `IsdMultiplierCoefficient` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
+| `IsdOrdinaryLiquidationStatus` | enumeration | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
+| `IsdOrdinaryTariffOrigin` | enumeration | `Galicia_isd_ordinary_liquidation` | `src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md` |
 | `IsdReductionOrigin` | enumeration | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
 | `IsdRelationshipGroup` | enumeration | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
 | `IsdStateTariff` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
@@ -9526,6 +9557,7 @@ Dependencias: `Fiscal_types`
 | `LscDividendDistribution` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
 | `LscDividendDistributionLimit` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
 | `LscExecutiveDirectorContract` | scope | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscExecutiveRemunerationStatus` | enumeration | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
 | `LscInterimDividendMaximum` | scope | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` |
 | `LscInterimDividendRequirement` | scope | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` |
 | `LscLegalReserveAfterCapitalReduction` | scope | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` |

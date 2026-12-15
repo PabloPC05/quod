@@ -38,13 +38,9 @@ declaration scope LscDirectorProfitSharingAmount:
   # y, en la sociedad anónima, de los beneficios líquidos una vez cubiertas las atenciones de la
   # reserva legal y de la estatutaria y reconocido a los accionistas un dividendo del cuatro por
   # ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan
-  # establecido. `distributable_profit` es la base del art. 218.2 (los beneficios repartibles, que
-  # es el máximo distribuible del art. 273.2) y `profit_for_the_year` la del art. 218.3 (los
-  # beneficios líquidos del ejercicio, antes de dotaciones y del dividendo preferente): son dos
-  # bases distintas y no se mezclan (ADR 047).
+  # establecido.
   input is_limited_liability_company content boolean
   input distributable_profit content money
-  input profit_for_the_year content money
   input percentage_applicable content decimal
   input legal_reserve_endowment content money
   input statutory_reserve_endowment content money
@@ -125,16 +121,7 @@ Los dos apartados detraen la participación de bases distintas, y el *scope* las
   líquidos y después de estar cubiertas las atenciones de la reserva legal y de la estatutaria y de
   haberse reconocido a los accionistas un dividendo» del cuatro por ciento del valor nominal «o el
   tipo más alto que los estatutos hayan establecido». La base es, por tanto, los beneficios líquidos
-  **del ejercicio** menos las dos atenciones y menos ese dividendo preferente, y cada atención se
-  detrae una sola vez: `profit_for_the_year` llega antes de las dotaciones, de modo que restar la de
-  la reserva legal no es una segunda detracción de lo mismo.
-
-  La base del art. 218.3 **no es** el máximo distribuible del art. 273.2, que es la del art. 218.2.
-  El 273.2 mide lo que la junta puede repartir e incluye las reservas de libre disposición y el
-  remanente de ejercicios anteriores; usarlo como base de la participación del consejero permitiría
-  retribuir con cargo a reservas un ejercicio sin beneficio. El caso `Test_Profit_Sharing_Zero_Year_Profit_With_Free_Reserves`
-  lo fija: con beneficios líquidos del ejercicio de `$0.00` y un máximo distribuible de `$200,000.00`
-  por reservas de libre disposición, la participación es `$0.00` y no `$20,000.00`.
+  menos las dos atenciones y menos ese dividendo preferente.
 
 El dividendo preferente es el mayor entre el cuatro por ciento legal y el tipo estatutario
 (`priority_dividend_percentage`), y su importe es un solo producto del valor nominal de las acciones
@@ -144,13 +131,6 @@ no recibe el número de acciones, porque el art. 218.3 fija el dividendo en un p
 nominal y no en un importe por acción. El «tipo más alto» puede ser cero si los estatutos no
 establecen ninguno: el suelo legal es el cuatro por ciento, y por eso `Decimal.max` lo impone sin
 ninguna rama especial.
-
-`profit_for_the_year` (art. 218.3): los beneficios líquidos del ejercicio, es decir, el resultado del
-ejercicio después de impuestos **antes** de la dotación de la reserva legal, de la atención de la
-estatutaria y del dividendo preferente, que el llamador entrega ya calculado. No es el máximo
-distribuible del art. 273.2: ese incluye las reservas de libre disposición y el remanente de
-ejercicios anteriores, de modo que usarlo como base de la participación del art. 218.3 permitiría
-retribuir con cargo a reservas un ejercicio que no ha generado beneficio (ADR 047).
 
 `profit_available_for_sharing` es un importe legal —el remanente que el art. 218.3 nombra antes de
 detraer la participación— y por eso se declara en `money` y no en `decimal` (ADR 003 §3.c.2). Conserva
@@ -211,12 +191,10 @@ Se aplica el ADR 003 sin excepciones nuevas:
 
 ## 6. Fuera de alcance
 
-- El cálculo de «los beneficios repartibles entre los socios» del art. 218.2 (el máximo
-  distribuible del art. 273.2, que publica `LscDividendDistributionLimit.distributable_profit`,
-  W4-LSC-03) y el de «los beneficios líquidos» del art. 218.3 (el resultado del ejercicio antes de
-  las dotaciones de la reserva legal y de la estatutaria y del dividendo preferente). Los dos entran
-  ya calculados y son bases distintas (ADR 047): el módulo no recalcula el resultado del ejercicio
-  ni sustituye una base por la otra.
+- El cálculo de «los beneficios repartibles entre los socios» del art. 218.2: es el máximo
+  distribuible del art. 273.2, que publica `LscDividendDistributionLimit.distributable_profit`
+  (W4-LSC-03), y el de «los beneficios líquidos» del art. 218.3, que es el resultado del ejercicio
+  una vez dotadas las reservas que el llamador informa.
 - La determinación de las atenciones de la reserva legal (art. 274.1, W4-LSC-02) y de la reserva
   estatutaria: entran ya cuantificadas como `legal_reserve_endowment` y `statutory_reserve_endowment`
   (ADR 003 §4.2).
@@ -269,15 +247,13 @@ scope LscDirectorProfitSharingAmount:
     else nominal_share_value * priority_dividend_percentage
 
   # Art. 218.2: en la sociedad de responsabilidad limitada la participación se detrae de «los
-  # beneficios repartibles entre los socios», que es el máximo distribuible del art. 273.2, sin
-  # atenciones previas. Art. 218.3: en la anónima se detrae de «los beneficios líquidos» del
-  # ejercicio —`profit_for_the_year`, antes de dotaciones— una sola vez cada atención: la de la
-  # reserva legal, la de la estatutaria y el dividendo preferente. No es el máximo distribuible del
-  # art. 273.2, que incluye reservas de libre disposición (ADR 047). Es el remanente que la ley
-  # nombra, así que se declara en `money` (ADR 003 §3.c.2) y conserva su signo (ADR 023 §2).
+  # beneficios repartibles entre los socios», sin atenciones previas. Art. 218.3: en la anónima se
+  # detrae de «los beneficios líquidos» una vez cubiertas las atenciones de la reserva legal y de la
+  # estatutaria y reconocido el dividendo preferente. Es el remanente que la ley nombra, así que se
+  # declara en `money` (ADR 003 §3.c.2) y conserva su signo (ADR 023 §2).
   definition profit_available_for_sharing equals
     if is_limited_liability_company then distributable_profit
-    else profit_for_the_year - legal_reserve_endowment - statutory_reserve_endowment - priority_dividend_amount
+    else distributable_profit - legal_reserve_endowment - statutory_reserve_endowment - priority_dividend_amount
 
   # Art. 218.2 y 218.3: la participación es el porcentaje aplicable del remanente. Un único producto
   # `money * decimal`, con un solo redondeo al céntimo; el porcentaje viene acotado en `[0, 1]` del

@@ -1,0 +1,190 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "coder",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "1 año (aniversario exacto, un día más y un día menos)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "La proporción del precepto se aplica a la renta de la operación y no a la contraprestación: `total_consideration` es el denominador y `operation_rent` la magnitud imputada. El producto de los cobros por la proporción devuelve cobros y solo coincide con la renta cuando el valor contable del elemento transmitido es cero (ADR 038 §1). El caso con coste distinto de cero está probado en los dos períodos.",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero y 10.1",
+      "summary": "Se publica el importe del período como diferencia de dos acumulados ya redondeados (`rent_imputable_through_period_end − rent_imputable_through_previous_period_end`), no un acumulado: sumar períodos no duplica la renta y la serie telescopa al último acumulado sin céntimos sueltos (ADR 038 §4 y §10.3).",
+      "adr": "038"
+    },
+    {
+      "article": "10.1 y 10.3",
+      "summary": "La renta a plazos ya está en el resultado contable, así que la base recibe el delta `period_rent − accounting_rent_in_period` y no la renta fiscal. Con resultado contable de $400.00 y renta fiscal de $200.00 en Y el ajuste es -$200.00, y +$200.00 en Y+1: la suma de la serie es cero (ADR 038 §4 bis).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo segundo",
+      "summary": "El corte del año se computa con `Date.add_round_down` sobre el devengo de la operación y comparación estricta, porque el precepto exige un período «superior al año»; el aniversario exacto no es una operación a plazos y un día más sí. El devengo de la operación no es el del art. 28 (ADR 003 §2.1 y §2.2; ADR 038 §2).",
+      "adr": "003"
+    },
+    {
+      "article": "11.4, párrafo segundo",
+      "summary": "El calendario de vencimientos se valida con seis condiciones —cierres ordenados, vencimientos no anteriores al devengo y no decrecientes, último plazo igual al máximo de la lista, suma igual a la contraprestación y ausencia de importes negativos— y el estado discriminado publica la incoherencia. El tope del 100 por cien es guarda aritmética y no legitima una entrada incoherente (ADR 038 §3 y §10.6).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "La no decrecencia de los vencimientos se comprueba por adyacencia sobre las posiciones de la lista (`List.nth_element` sobre `List.sequence`): sin posiciones, una lista ordenada y su permutación son indistinguibles, así que la comprobación no puede hacerse con agregados.",
+      "adr": null
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "`total_consideration` es el único divisor del ticket y nunca se usa sin guarda: con $0.00 el estado es `NotADeferredPriceOperation` y no hay cociente, de modo que no puede salir una renta por una división por cero (ADR 038 §10.5).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo tercero",
+      "summary": "El endoso, descuento o cobro anticipado que alcanza a todos los importes aplazados se entiende obtenido en el período del suceso e imputa toda la renta pendiente; los períodos posteriores publican renta cero. El suceso parcial devuelve `PartialEarlyRealisationNotDeterminable` y no hay cifra (O-4, ADR 038 §6 y §12).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo primero",
+      "summary": "El componente financiero (O-1) y la opción por el criterio del devengo (O-3) no se presumen: con esos hechos el estado es `FinancialComponentNotSeparable` o `AccrualElectionNotAccredited` y `amounts` es `Absent`. El componente financiero no se cuela en `operation_rent` ni infla el denominador (ADR 038 §5, §7 y §12).",
+      "adr": "038"
+    },
+    {
+      "article": "11.4, párrafo cuarto",
+      "summary": "`pending_rent_not_integrated` es renta pendiente de integrar y no el importe del crédito pendiente: el deterioro del párrafo cuarto se modela en W4-IS-10 y este ticket no publica deducción alguna (ADR 038 §9).",
+      "adr": "038"
+    },
+    {
+      "article": "10.1 y 10.3",
+      "summary": "`LisTaxableBase` deja de publicar una cifra suelta: publica `outcome` con `base_status` obligatorio y `amounts` opcional, y solo hay importe con el agregado de correcciones certificado completo y la compensación con su límite del art. 26.1 acreditado. El límite no se recalcula aquí, lo aplica su dueño (ADR 038 §17.2).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo primero",
+      "summary": "El requisito de registro contable lo impone el precepto a los gastos y lo cumplen la cuenta de pérdidas y ganancias y la cuenta de reservas amparada por norma legal o reglamentaria, con la excepción del elemento amortizable libre o aceleradamente. Un gasto no registrado es `ExpenseNotDeductible`; un ingreso no registrado se imputa por su devengo (ADR 038 §8.a).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "La excepción es asimétrica: alcanza al gasto contabilizado en un período posterior al del devengo y al ingreso contabilizado en uno anterior, y en la dirección contraria manda la regla general (ADR 038 §8.b).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo, in fine",
+      "summary": "La prueba de no tributación inferior se deriva de las cuotas comparadas de `no_lower_taxation_evidence` y no de fechas: una cuota inferior siguiendo el registro contable es `ProvenLowerTaxation` (prueba negativa, que rechaza la excepción) y `ProofNotAvailable` es la ausencia de prueba, que no acredita nada (ADR 038 §8.c y §16.3).",
+      "adr": "038"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "ADR 038 §17.9 prevalece sobre la lectura conservadora de §8.c: si la excepción es material y la evidencia no cubre todos los períodos de `affected_period_ends` —al menos dos, sin repetir y con una comparación por período—, el estado es `ImputationEvidenceIncomplete` y `determination` es `Absent`. No se presume la regla general ni se publica un cero.",
+      "adr": "038"
+    },
+    {
+      "article": "11.5 y 11.6",
+      "summary": "La reversión de gastos no deducibles no entra en este contrato: su propietario único es `LisNonDeductibleExpenseReversal` (W4-IS-11). Este ticket no recibe su importe ni un booleano que la describa, para que la misma reversión no pueda contarse dos veces (ADR 038 §17.3 y ADR 039 §5).",
+      "adr": "039"
+    },
+    {
+      "article": "10.1 y 10.3",
+      "summary": "El signo se conserva en las tres magnitudes: una base imponible negativa no se acota en cero (el art. 26.1 habla de «bases imponibles negativas»), una renta negativa se imputa negativa y el delta fiscal-contable conserva el signo que resulte (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "La materialidad del par asimétrico se decide por PERÍODO IMPOSITIVO y no por fecha: el texto fijado dice «gastos imputados contablemente en dichas cuentas en un período impositivo posterior … o de ingresos imputados en las mismas en un período impositivo anterior» (sources/lis_27_2014/2026/BOE-A-2014-12328.md:410) y ADR 038 §17.9.3 lo recoge en los mismos términos. Si el devengo y el registro contable caen los dos en el período que se calcula —(previous_period_end_date, period_end_date]—, no hay excepción del párrafo segundo que aplicar y la regla general del apartado 1 imputa el ítem a ese período, sin prueba de cuotas que aportar. Con la comparación de fechas suelta el módulo declaraba material el caso ordinario de gasto devengado en marzo y contabilizado en noviembre del mismo ejercicio, exigía la evidencia de dos períodos afectados y devolvía ImputationEvidenceIncomplete con determination Absent: un bloqueo estructural que el llamador no podía satisfacer, porque el mismo período no se puede declarar dos veces (§17.9.2) y declarando uno solo la cobertura tampoco se completa.",
+      "adr": "038"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.4, párrafo segundo, y 10.5",
+      "summary": "El orden de prelación del estado discriminado es una decisión de contrato, no del texto: se resuelve primero la calificación de la operación (corte del año y divisor cero), después la coherencia del calendario y después las tres cuestiones interpretativas. Con una entrada que incumpla varias condiciones a la vez el estado publicado es el de la primera de la lista. Es el orden que hace determinista el contrato y está documentado en el propio `scope`; no cambia ningún supuesto en el que la entrada sea coherente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º",
+      "summary": "`dates_are_coherent` se limita al orden de los dos cierres de período (el anterior estrictamente anterior al actual), que es la única incoherencia que el contrato puede detectar con las fechas que recibe: una fecha de devengo o de registro contable fuera de su período no es un dato incoherente, sino la descripción de un ítem que se imputa en otro período, y el estado la publica como `ImputedInAnotherPeriod`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3.1.º, párrafo segundo",
+      "summary": "Queda un resto de la misma clase, fuera del caso demostrado y fuera de lo que se puede cerrar con las entradas congeladas: cuando el devengo y el registro contable caen los DOS fuera del período que se calcula, el módulo solo conoce los dos cierres de ese período y no puede afirmar si las dos fechas están en el mismo período anterior —o futuro— o en dos distintos; ahí conserva la comparación de fechas como lectura por defecto y puede declarar material un ítem que en realidad se devengó y se contabilizó en el mismo ejercicio anterior. En ese rincón el ítem acaba en ImputedInAnotherPeriod con $0.00 si la excepción no opera y en el mismo ImputedInAnotherPeriod con $0.00 si opera —la calificación no cambia—, pero el estado publicado sí: ImputationEvidenceIncomplete con determination Absent en vez de ImputationDetermined. Cerrarlo exige un dato más en el contrato (el cierre del período vecino, no solo el que se calcula), que es una decisión del Planner sobre la metadata congelada y no una interpretación legal nueva: el ADR 038 §17.9 ya fija que la materialidad es por período. No se toca la metadata en esta entrega.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck --color=never src/lis/2026/lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c --color=never src/lis/tests/test_lis_taxable_base.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret --color=never src/lis/tests/test_lis_taxable_base.catala_en.md' con el módulo de HEAD (demostración del defecto: 45 pasadas y 2 fallidas, exactamente Gasto_Mismo_Periodo e Ingreso_Mismo_Periodo, con «ImputationEvidenceIncomplete ≠ ImputationDetermined» y «Absent ≠ Present …»; el módulo se restauró byte a byte después y el estado 'ok' se refiere a la demostración, no a que ese run esté en verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck --color=never'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.09
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.88
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-07 --role coder --base d3aea436 — no registrado en verde: señala docs/reports/W4-IS-07_revision_independiente_casos_20261215.catala_en.md, un fichero sin seguimiento que ya estaba en el worktree antes de esta sesión (revisión del Integrador) y que este rol no crea ni borra; con --base a8471d18 señala además los dos ficheros del Oracle ya fusionados en la rama. Los cambios de esta sesión son exactamente los tres ficheros del contrato del rol.",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

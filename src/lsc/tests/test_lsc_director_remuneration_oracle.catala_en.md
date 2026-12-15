@@ -488,8 +488,9 @@ scope Test_W4LSC05_Art249_4_Contrato_Que_Cubre_Lo_Devengado:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $120,000.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $120,000.00
+  assertion result.non_contractual_remuneration = Present content $0.00
 ```
 
 El contrato detalla `$150,000.00` y lo devengado es `$120,000.00`: solo se percibe lo devengado, así que
@@ -508,8 +509,9 @@ scope Test_W4LSC05_Art249_4_Contrato_Con_Cuantia_Superior:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $150,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $120,000.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $120,000.00
+  assertion result.non_contractual_remuneration = Present content $0.00
 ```
 
 Al revés: lo devengado es `$120,000.00` y el contrato solo detalla `$100,000.00`. Los `$20,000.00` que
@@ -527,8 +529,9 @@ scope Test_W4LSC05_Art249_4_Contrato_Con_Cuantia_Inferior:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $100,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $100,000.00
-  assertion result.non_contractual_remuneration = $20,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $100,000.00
+  assertion result.non_contractual_remuneration = Present content $20,000.00
 ```
 
 La frontera del céntimo en la resta: previsto `$99,999.99`, devengado `$120,000.00`, y el importe no
@@ -546,8 +549,9 @@ scope Test_W4LSC05_Art249_4_Cuantia_Prevista_Un_Centimo_Menos:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $99,999.99
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $99,999.99
-  assertion result.non_contractual_remuneration = $20,000.01
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $99,999.99
+  assertion result.non_contractual_remuneration = Present content $20,000.01
 ```
 
 ### 4.2 El umbral `$0` en la cuantía prevista por el contrato
@@ -568,8 +572,9 @@ scope Test_W4LSC05_Art249_4_Cuantia_Prevista_Cero:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $0.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $120,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $120,000.00
 ```
 
 Sin devengo y sin cuantía prevista: `$0.00` percibible y `$0.00` no contractual. Es el caso nulo del
@@ -587,8 +592,9 @@ scope Test_W4LSC05_Art249_4_Sin_Devengo_Ni_Cuantia:
   definition result.executive_functions_remuneration equals $0.00
   definition result.amount_provided_in_contract equals $0.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $0.00
 ```
 
 Un céntimo devengado que el contrato no prevé (previsto `$0.00`) es el punto `$0 + 0.01` del umbral:
@@ -606,8 +612,9 @@ scope Test_W4LSC05_Art249_4_Un_Centimo_Devengado_Sin_Prevision:
   definition result.executive_functions_remuneration equals $0.01
   definition result.amount_provided_in_contract equals $0.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $0.01
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $0.01
 ```
 
 El mismo céntimo, pero previsto en el contrato: es percibible y no hay retribución no contractual.
@@ -624,8 +631,9 @@ scope Test_W4LSC05_Art249_4_Un_Centimo_Devengado_Y_Previsto:
   definition result.executive_functions_remuneration equals $0.01
   definition result.amount_provided_in_contract equals $0.01
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.01
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.01
+  assertion result.non_contractual_remuneration = Present content $0.00
 ```
 
 ### 4.3 El concepto no previsto (art. 249.4, «cantidades o conceptos»)
@@ -651,8 +659,9 @@ scope Test_W4LSC05_Art249_4_Concepto_No_Previsto:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $100,000.00
   definition result.unforeseeable_concepts_remuneration equals $20,000.00
-  assertion result.payable_executive_remuneration = $100,000.00
-  assertion result.non_contractual_remuneration = $20,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $100,000.00
+  assertion result.non_contractual_remuneration = Present content $20,000.00
 ```
 
 El mismo concepto ausente con lo devengado **dentro** de la cuantía prevista: `$100,000.00`
@@ -675,8 +684,9 @@ scope Test_W4LSC05_Art249_4_Concepto_No_Previsto_Devengo_Dentro_De_La_Cuantia:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
   definition result.unforeseeable_concepts_remuneration equals $20,000.00
-  assertion result.payable_executive_remuneration = $100,000.00
-  assertion result.non_contractual_remuneration = $20,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $100,000.00
+  assertion result.non_contractual_remuneration = Present content $20,000.00
 ```
 
 ### 4.4 El contrato no conforme con la política de retribuciones (art. 249.4, párrafo último)
@@ -701,8 +711,9 @@ scope Test_W4LSC05_Art249_4_Contrato_No_Conforme_Con_La_Politica:
   definition result.executive_functions_remuneration equals $90,000.00
   definition result.amount_provided_in_contract equals $90,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $90,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $90,000.00
 ```
 
 ### 4.5 Sin contrato aprobado por el consejo (art. 249.3)
@@ -723,8 +734,9 @@ scope Test_W4LSC05_Art249_3_Contrato_Sin_Aprobar:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $120,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $120,000.00
 ```
 
 El mismo defecto sin devengo: los dos importes son `$0.00`, que es el suelo del umbral en la rama del
@@ -742,18 +754,17 @@ scope Test_W4LSC05_Art249_3_Sin_Aprobar_Y_Sin_Devengo:
   definition result.executive_functions_remuneration equals $0.00
   definition result.amount_provided_in_contract equals $0.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $0.00
 ```
 
 ### 4.6 Retribución devengada negativa
 
 Un devengo negativo de `-$2,000.00` (la reversión de una retribución ejecutiva devengada de más) con
-`$0.00` de cuantía prevista conserva su signo en lo percibible: es un importe devengado, no una cuota,
-así que no se acota en `$0` (ADR 023 §2). `Money.min of (-$2,000.00, $0.00) = -$2,000.00`. La
-retribución no contractual sí es una resta acotada y se queda en `-$2,000.00 - $0.00 = -$2,000.00`
-acotado en `$0.00` (ADR 003 §4.1). El par suma el devengado: `-2,000.00 + 0.00 = -2,000.00`
-(ADR 030 §5.2).
+`$0.00` de cuantía prevista no es una retribución: es un dato fuera de dominio del llamador. El
+reparto se publica como `InputOutOfDomain` y las dos cuantías quedan `Absent`, sin acotar el devengo
+en `$0.00` ni publicar un par que sume lo devengado sobre un importe que no existe (ADR 049).
 
 ```catala
 #[test]
@@ -761,16 +772,17 @@ declaration scope Test_W4LSC05_Art249_4_Devengo_Negativo:
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
 
 scope Test_W4LSC05_Art249_4_Devengo_Negativo:
-  # Art. 249.4 con ADR 047 §2: devengo de -$2,000.00 y previsto $0.00. Un devengo negativo es un
-  # dato fuera de dominio del llamador y se acota en $0.00 antes de repartir, de modo que lo
-  # percibible es $0.00 y no -$2,000.00 (ADR 003 §4.1 y §4.4).
+  # Art. 249.4 con ADR 049: devengo de -$2,000.00 y previsto $0.00. Un devengo negativo es un dato
+  # fuera de dominio del llamador: el estado es `InputOutOfDomain` y las dos salidas quedan
+  # `Absent`, sin sustituirlas por $0.00 ni publicar el signo.
   definition result.contract_approved_by_the_board equals true
   definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals -$2,000.00
   definition result.amount_provided_in_contract equals $0.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = InputOutOfDomain
+  assertion result.payable_executive_remuneration = Absent
+  assertion result.non_contractual_remuneration = Absent
 ```
 
 ## 5. Fronteras y clases de entrada cubiertas
@@ -779,7 +791,7 @@ scope Test_W4LSC05_Art249_4_Devengo_Negativo:
 | :--- | :--- | :--- |
 | `$0` en `$0.00` | `Art217_3_Lista_Vacia_Con_Techo_Cero`, `Art217_3_Asignacion_Fija_Cero`, `Art217_3_Total_Negativo_Con_Techo_Cero`, `Art249_4_Cuantia_Prevista_Cero`, `Art249_4_Sin_Devengo_Ni_Cuantia`, `Art249_3_Sin_Aprobar_Y_Sin_Devengo` | techo `$0.00` y cuantía prevista `$0.00` |
 | `$0` en `$0.01` | `Art217_3_Un_Centimo_Con_Techo_Cero`, `Art249_4_Un_Centimo_Devengado_Sin_Prevision`, `Art249_4_Un_Centimo_Devengado_Y_Previsto` | exceso `$0.01` y no contractual `$0.01` |
-| `negative_money` | `Art217_3_Sumando_Negativo_En_El_Techo`, `Art217_3_Sumando_Negativo_Sobre_El_Techo`, `Art217_3_Total_Negativo_Con_Techo_Cero`, `Art249_4_Devengo_Negativo` | `-$1,200.00`, `-$500.00`, `-$2,000.00` literales |
+| `negative_money` | `Art217_3_Sumando_Negativo_En_El_Techo`, `Art217_3_Sumando_Negativo_Sobre_El_Techo`, `Art217_3_Total_Negativo_Con_Techo_Cero`, `Art249_4_Devengo_Negativo` | `-$1,200.00`, `-$500.00`, `-$2,000.00` literales; el devengo negativo del art. 249.4 queda `Absent` |
 | `empty_and_singleton_list` | `Art217_3_Lista_Vacia_Con_Techo_Cero` (lista vacía) y `Art217_3_Asignacion_Fija_Cero` (un solo administrador) | `[]` y una lista de un elemento |
 | Frontera del techo `u`, `u - 0.01`, `u + 0.01` | `Art217_3_Total_Igual_Al_Techo`, `Art217_3_Un_Centimo_Sobre_El_Techo`, `Art217_3_Un_Centimo_Bajo_El_Techo` | `$60,000.00`, `$60,000.01`, `$59,999.99` |
 | Frontera de la cuantía prevista | `Art249_4_Contrato_Con_Cuantia_Inferior`, `Art249_4_Cuantia_Prevista_Un_Centimo_Menos`, `Art249_4_Un_Centimo_Devengado_Y_Previsto` | `$99,999.99`, `$0.01` |
@@ -796,8 +808,9 @@ no tienen fechas ni divisores.
 | `total_annual_remuneration` | suma de `amount` de la lista (sin redondeo) | art. 217.2 y 217.3 |
 | `excess_remuneration` | `Money.max of $0, (total - techo)` | art. 217.3 y ADR 003 §4.1 |
 | `remuneration_within_approved_maximum` | `total <= techo` | art. 217.3 |
-| `non_contractual_remuneration` | `devengado − payable`, con el signo del devengado | art. 249.4; ADR 045 §1 |
-| `payable_executive_remuneration` | `$0.00` sin contrato aprobado o no conforme con la política; si no, `Money.min of (devengado − importe no previsto, previsto)` | art. 249.3, 249.4 y 249.4 párrafo último; ADR 045 §2 y §3 |
+| `remuneration_status` | `InputOutOfDomain` si alguna magnitud está fuera de dominio; si no, `RemunerationDetermined` | art. 249.3 y 249.4; ADR 049 |
+| `non_contractual_remuneration` | `devengado − payable`, exacta; `Absent` con `InputOutOfDomain` | art. 249.4; ADR 045 §1 |
+| `payable_executive_remuneration` | `$0.00` sin contrato aprobado o no conforme con la política; si no, `Money.min of (devengado − importe no previsto, previsto)`; `Absent` con `InputOutOfDomain` | art. 249.3, 249.4 y 249.4 párrafo último; ADR 045 §2 y §3 |
 
 Las dos salidas suman siempre el devengado, y el importe de los conceptos no previstos se detrae de lo
 percibible sin anular la parte que el contrato sí prevé (ADR 030 §5.2 y ADR 045 §2). Las dudas de

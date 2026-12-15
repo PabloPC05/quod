@@ -222,8 +222,9 @@ scope Test_Art249_4_Contrato_Completo_Devengado_Igual_Al_Contrato:
   definition result.executive_functions_remuneration equals $50,000.00
   definition result.amount_provided_in_contract equals $50,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $50,000.00
-  assertion result.non_contractual_remuneration = $0
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $50,000.00
+  assertion result.non_contractual_remuneration = Present content $0
 ```
 
 ```catala
@@ -239,8 +240,9 @@ scope Test_Art249_4_Devengado_Un_Centimo_Por_Debajo_Del_Contrato:
   definition result.executive_functions_remuneration equals $49,999.99
   definition result.amount_provided_in_contract equals $50,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $49,999.99
-  assertion result.non_contractual_remuneration = $0
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $49,999.99
+  assertion result.non_contractual_remuneration = Present content $0
 ```
 
 ```catala
@@ -256,8 +258,9 @@ scope Test_Art249_4_Devengado_Un_Centimo_Por_Encima_Del_Contrato:
   definition result.executive_functions_remuneration equals $50,000.01
   definition result.amount_provided_in_contract equals $50,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $50,000.00
-  assertion result.non_contractual_remuneration = $0.01
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $50,000.00
+  assertion result.non_contractual_remuneration = Present content $0.01
 ```
 
 ```catala
@@ -273,8 +276,9 @@ scope Test_Art249_4_Exceso_Sobre_El_Contrato:
   definition result.executive_functions_remuneration equals $60,000.00
   definition result.amount_provided_in_contract equals $50,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $50,000.00
-  assertion result.non_contractual_remuneration = $10,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $50,000.00
+  assertion result.non_contractual_remuneration = Present content $10,000.00
 ```
 
 ```catala
@@ -291,8 +295,9 @@ scope Test_Art249_3_Sin_Contrato_Aprobado_Nada_Percibible:
   definition result.executive_functions_remuneration equals $50,000.00
   definition result.amount_provided_in_contract equals $50,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0
-  assertion result.non_contractual_remuneration = $50,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0
+  assertion result.non_contractual_remuneration = Present content $50,000.00
 ```
 
 ```catala
@@ -310,8 +315,9 @@ scope Test_Art249_4_Contrato_No_Conforme_Con_La_Politica:
   definition result.executive_functions_remuneration equals $80,000.00
   definition result.amount_provided_in_contract equals $80,000.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $80,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $80,000.00
 ```
 
 ```catala
@@ -331,8 +337,9 @@ scope Test_Art249_4_Conceptos_No_Detallados_Se_Percibe_Lo_Previsto:
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $100,000.00
   definition result.unforeseeable_concepts_remuneration equals $20,000.00
-  assertion result.payable_executive_remuneration = $100,000.00
-  assertion result.non_contractual_remuneration = $20,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $100,000.00
+  assertion result.non_contractual_remuneration = Present content $20,000.00
 ```
 
 ```catala
@@ -351,8 +358,9 @@ scope Test_Art249_4_Concepto_No_Previsto_No_Se_Percibe_Aunque_La_Cuantia_Cubra_L
   definition result.executive_functions_remuneration equals $120,000.00
   definition result.amount_provided_in_contract equals $120,000.00
   definition result.unforeseeable_concepts_remuneration equals $20,000.00
-  assertion result.payable_executive_remuneration = $100,000.00
-  assertion result.non_contractual_remuneration = $20,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $100,000.00
+  assertion result.non_contractual_remuneration = Present content $20,000.00
 ```
 
 ```catala
@@ -368,8 +376,9 @@ scope Test_Art249_4_Devengado_Cero_Sin_Contrato:
   definition result.executive_functions_remuneration equals $0
   definition result.amount_provided_in_contract equals $0
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0
-  assertion result.non_contractual_remuneration = $0
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0
+  assertion result.non_contractual_remuneration = Present content $0
 ```
 
 ```catala
@@ -385,8 +394,9 @@ scope Test_Art249_4_Devengado_Un_Centimo_Sin_Contrato:
   definition result.executive_functions_remuneration equals $0.01
   definition result.amount_provided_in_contract equals $0
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0
-  assertion result.non_contractual_remuneration = $0.01
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0
+  assertion result.non_contractual_remuneration = Present content $0.01
 ```
 
 ```catala
@@ -395,21 +405,22 @@ declaration scope Test_Art249_4_Devengado_Negativo_Fuera_De_Dominio:
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
 
 scope Test_Art249_4_Devengado_Negativo_Fuera_De_Dominio:
-  # Art. 249.4 con ADR 047 §2: una retribución ejecutiva devengada negativa es un dato fuera de
-  # dominio del llamador y no una retribución, así que se acota en `$0.00` antes de repartir
-  # (ADR 003 §4.1 y §4.4). Esta es la reparación que pide la revisión de la PR #49 («validar
-  # magnitudes no negativas»): la entrega anterior publicaba el signo y con él una retribución
-  # percibible negativa.
+  # Art. 249.4 con ADR 049: una retribución ejecutiva devengada negativa es un dato fuera de
+  # dominio del llamador y no una retribución. No se acota en `$0.00` ni se publica con su signo:
+  # el estado es `InputOutOfDomain` y las dos cuantías quedan `Absent`, porque un cero de
+  # sustitución se leería como una retribución determinada.
   definition result.contract_approved_by_the_board equals true
   definition result.contract_conforms_to_remuneration_policy equals true
   definition result.executive_functions_remuneration equals -$2,000.00
   definition result.amount_provided_in_contract equals $0
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $0.00
+  assertion result.remuneration_status = InputOutOfDomain
+  assertion result.payable_executive_remuneration = Absent
+  assertion result.non_contractual_remuneration = Absent
 
-# Los conceptos no previstos no pueden exceder de lo devengado: se acotan en el devengado antes de
-# restar, de modo que la retribución percibible no puede superar lo devengado (ADR 047 §2).
+# Los conceptos no previstos no pueden exceder de lo devengado —una parte no excede el todo—: el
+# reparto queda `InputOutOfDomain` con las dos salidas `Absent` y no se publica un devengo acotado
+# que parecería determinado (ADR 049).
 #[test]
 declaration scope Test_Art249_4_No_Previsto_Excede_Devengado:
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
@@ -420,11 +431,12 @@ scope Test_Art249_4_No_Previsto_Excede_Devengado:
   definition result.executive_functions_remuneration equals $1,000.00
   definition result.amount_provided_in_contract equals $1,000.00
   definition result.unforeseeable_concepts_remuneration equals $1,500.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $1,000.00
+  assertion result.remuneration_status = InputOutOfDomain
+  assertion result.payable_executive_remuneration = Absent
+  assertion result.non_contractual_remuneration = Absent
 
-# La cuantía del contrato negativa es un dato fuera de dominio y se acota en `$0.00`: lo percibible
-# es `$0.00` y todo el devengado queda como no contractual.
+# La cuantía del contrato negativa es un dato fuera de dominio: el estado es `InputOutOfDomain` y
+# las dos salidas quedan `Absent`, sin convertir el `$0.00` en lo percibible (ADR 049).
 #[test]
 declaration scope Test_Art249_4_Cuantia_Contractual_Negativa:
   output result scope Lsc_director_remuneration.LscExecutiveDirectorContract
@@ -435,8 +447,9 @@ scope Test_Art249_4_Cuantia_Contractual_Negativa:
   definition result.executive_functions_remuneration equals $1,000.00
   definition result.amount_provided_in_contract equals -$500.00
   definition result.unforeseeable_concepts_remuneration equals $0.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $1,000.00
+  assertion result.remuneration_status = InputOutOfDomain
+  assertion result.payable_executive_remuneration = Absent
+  assertion result.non_contractual_remuneration = Absent
 
 # Frontera: los conceptos no previstos igualan exactamente lo devengado; lo percibible es `$0.00`.
 #[test]
@@ -449,6 +462,7 @@ scope Test_Art249_4_No_Previsto_Igual_Al_Devengado:
   definition result.executive_functions_remuneration equals $1,000.00
   definition result.amount_provided_in_contract equals $1,000.00
   definition result.unforeseeable_concepts_remuneration equals $1,000.00
-  assertion result.payable_executive_remuneration = $0.00
-  assertion result.non_contractual_remuneration = $1,000.00
+  assertion result.remuneration_status = RemunerationDetermined
+  assertion result.payable_executive_remuneration = Present content $0.00
+  assertion result.non_contractual_remuneration = Present content $1,000.00
 ```
