@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 78 |
 | Enumeraciones | 93 |
 | Variantes de enumeración | 436 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7395 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7397 |
 
 ## 1. Resumen por módulo
 
@@ -8441,8 +8441,8 @@ Dependencias: `Fiscal_types`
 
 **`LisAccountingImputation`**
 
-- entradas: `accounting_record` (LisAccountingRecord), `accounting_record_date` (date), `accrual_date` (date), `affected_period_ends` (list of date), `freely_or_accelerated_depreciable_asset` (boolean), `item_amount` (money), `item_is_expense` (boolean), `no_lower_taxation_evidence` (list of LisLowerTaxationComparison), `period_end_date` (date), `previous_period_end_date` (date), `reserve_account_backed_by_legal_or_regulatory_norm` (boolean)
-- internos: `accounting_record_earlier_than_accrual` (boolean), `accounting_record_is_effective` (boolean), `accounting_record_later_than_accrual` (boolean), `affected_periods_are_distinct` (boolean), `dates_are_coherent` (boolean), `evidence_covers_every_affected_period` (boolean), `evidence_periods_are_distinct` (boolean), `exception_applies_to_accounting_record_period` (boolean), `exception_is_material` (boolean), `exception_status_when_determined` (LisAccountingRecordExceptionStatus), `expense_recording_requirement_not_met` (boolean), `imputation_outcome_when_determined` (LisImputationOutcome), `imputation_period_is_accounting_record_period` (boolean), `no_lower_taxation_proof_from_evidence` (LisLowerTaxationProof), `no_lower_taxation_proof_is_complete` (boolean)
+- entradas: `accounting_record` (LisAccountingRecord), `accounting_record_date` (date), `accounting_record_period_end_date` (date), `accrual_date` (date), `accrual_period_end_date` (date), `freely_or_accelerated_depreciable_asset` (boolean), `item_amount` (money), `item_is_expense` (boolean), `no_lower_taxation_evidence` (list of LisLowerTaxationComparison), `period_end_date` (date), `previous_period_end_date` (date), `reserve_account_backed_by_legal_or_regulatory_norm` (boolean)
+- internos: `accounting_record_is_effective` (boolean), `accounting_record_period_earlier_than_accrual_period` (boolean), `accounting_record_period_later_than_accrual_period` (boolean), `affected_period_ends` (list of date), `dates_are_coherent` (boolean), `evidence_covers_every_affected_period` (boolean), `evidence_has_no_unaffected_period` (boolean), `evidence_periods_are_distinct` (boolean), `exception_applies_to_accounting_record_period` (boolean), `exception_is_material` (boolean), `exception_status_when_determined` (LisAccountingRecordExceptionStatus), `expense_recording_requirement_not_met` (boolean), `imputation_outcome_when_determined` (LisImputationOutcome), `imputation_period_is_accounting_record_period` (boolean), `no_lower_taxation_proof_from_evidence` (LisLowerTaxationProof), `no_lower_taxation_proof_is_complete` (boolean)
 - sub-scopes: —
 - salidas: `outcome` (LisAccountingImputationOutcome)
 
