@@ -133,6 +133,86 @@ reabren el trabajo que ya estaba verificado. Esto cierra el bug real de la noche
 quedaban en `LAUNCHED`, el trabajo volvía a `PR_READY`/`AUDIT_PENDING` y el DAG se quedaba sin
 candidatas 7,5 h con las plazas libres.
 
+### Auditorías de un SHA ya acreditado
+
+Tres reglas impiden que un SHA verificado vuelva a generar trabajo (bug real del 16-12: `WORK-D`
+estaba `VERIFIED` en `8742b263e51e` con `AUD-WORK-D-r4` y `r5` en `PENDING` tras cinco rondas):
+
+1. **`AUDITED_STALE` es terminal.** Antes se reprocesaba en cada tick, incrementaba `audit_round` y
+   creaba una auditoría nueva por tick: el `audit_round` 5 de `WORK-D` venía de ahí.
+2. **Un SHA no se audita dos veces a la vez.** `ensure_audit` reutiliza la auditoría viva del mismo
+   par `(trabajo, SHA)`; una auditoría ya cerrada (`AUDITED_*`) no se reutiliza, porque una ronda
+   nueva lleva su propio identificador.
+3. **Retirada con motivo.** Al final de cada tick, las auditorías en cola de un SHA ya acreditado o
+   de un trabajo cerrado pasan a `RETIRED_VERIFIED` / `RETIRED_SUPERSEDED` / `RETIRED_DUPLICATE`,
+   con `retired_reason`, `retired_at` y evento `audit-retired` en el log. No se borra historia.
+
+Además, una auditoría que sale `stale` ahora se abre **del head real** (`work.sha = head`), no del SHA
+que ya no está en la rama; si el head vuelve al SHA acreditado no se abre ninguna auditoría.
+
+Simulación sobre una copia del estado real del 16-12 (`tick --dry-run`, sin tocar el servicio):
+`AUD-WORK-D-r4` y `r5` → `RETIRED_VERIFIED` con motivo `already-verified`; `WORK-D` sigue `VERIFIED`
+en `8742b263e51e`; los lanzamientos del tick son 0.
+
+## Mantenimiento de cachés de compilación (simulación)
+
+Cada worktree deja `_build/` (ignorado por git: `.gitignore` líneas 1-2 ignoran `_build/` y
+`_target/`). Es lo que llena el disco, y el disco es el recurso que más veces ha parado la noche.
+`maintain` mide qué se podría recuperar **sin borrar nada**:
+
+```sh
+python3 scripts/night_dag.py maintain --plan <plan.json> \
+  --worktrees-root ~/.t3/worktrees/quod [--cache-dirs _build] [--report-out informe.json]
+```
+
+`--apply` existe solo para fallar con código 2 y el mensaje de que esta versión simula. Reglas de
+elegibilidad (todas obligatorias; el primer fallo es el motivo que se publica):
+
+| Condición | Motivo si falla |
+| :--- | :--- |
+| ruta validada: nombre esperado, dentro del árbol, sin symlink, fuera del estado | `ruta:*` |
+| ni la ruta ni el título del worktree apuntan a un hilo vivo | `hilo-vivo` |
+| dueño identificado por el estado o por la **rama exacta** de una única tarea | `worktree-desconocido` |
+| tarea en estado terminal (`VERIFIED`, `BLOCKED*`, `STALLED`…) | `tarea-no-terminada:<estado>` |
+| commit preservado (PR o `verified_sha`) | `commit-sin-preservar` |
+| `git status --porcelain` limpio | `git:<salida>` |
+
+La atribución por rama es necesaria porque `t3 thread list --json` **no publica `worktreePath`** en
+esta versión (0 de 96 hilos); `t3 thread show` sí lo trae, pero se consulta solo por tarea. Nunca se
+adivina por el nombre de la carpeta, y dos tareas con la misma rama dejan el worktree sin atribuir.
+
+Informe real del 16-12 15:33 CET (`~/.t3/worktrees/quod`):
+
+| Métrica | Valor |
+| :--- | :--- |
+| cachés `_build` inventariadas | 15, **3,76 GB** |
+| elegibles | 2, **0,14 GB** (`WORK-K` PR 97, `WORK-I` PR 96, atribuidas por rama) |
+| mayor caché excluida | **2,89 GB**, `PR_READY` (`pazos-cont-ss-iva-frontera-20261216`) |
+| resto excluido | 6 `AUDITED_BLOCK`, 2 `AUDITED_PASS`, 2 `FIX_DELIVERED`, 1 `REVIEW_FIX_DELIVERED`, 1 `INTEGRATION_PR_READY` |
+| disco libre / umbral | 2,8 GB / 6 GB → `would_unblock: false` (2,8 + 0,14 < 6) |
+| plazas `clerk_slot` | 2 libres en `/run/user/1000/quod-clerk-slots` |
+
+Conclusión medida: **limpiar las cachés elegibles no desbloquea la noche**. El disco es 97 GiB con
+90 GiB usados y no hay espacio sin asignar en el disco virtual (vda 102400 MiB = 512 + 101886 + 2 de
+alineación), ni LVM, ni segundo volumen. `/nix/store` son 24 GB con `nix-store --gc --print-dead` = 0
+rutas muertas: no hay basura que recoger. El `swapfile` de 6 GB es la palanca no destructiva más
+grande sin tocar el hipervisor.
+
+### Qué soporta Clerk para mantenimiento
+
+No hay `clerk clean` ni subcomando de caché: los que aparecen en el repositorio son `clerk start`,
+`clerk typecheck`, `clerk test` y `clerk build`. El mecanismo soportado es de directorio: las salidas
+viven en `_build/` o en `$CLERK_BUILD_DIR` (`scripts/mutation_test.py` ya lo redirige a un sandbox), y
+se regeneran con `clerk start` / `clerk typecheck`. Por eso una activación futura sería: reservar
+**todas** las plazas con `scripts/clerk_slot.sh`, borrar solo `_build/` elegibles y volver a calentar
+cada worktree con `clerk start` dentro del mismo cerrojo de compilación.
+
+Pendiente antes de activar el borrado real: (1) confirmar en la máquina que la versión de `clerk`
+instalada no trae un comando de limpieza propio; (2) reservar el cerrojo con `clerk_slot.sh` y
+verificar que no queda ninguna compilación en marcha; (3) decidir qué hacer con los 2,89 GB de un
+worktree que otra línea de trabajo está usando; (4) medir el coste de regeneración por worktree antes
+de tocar los ~3,7 GB.
+
 ## Modo continuo (sin parada horaria)
 
 `mode: "continuous"` permite un plan sin `deadline`. A cambio, **obliga** a un límite por ventana
@@ -236,7 +316,9 @@ python3 scripts/night_dag.py check   --plan <plan.json>          # valida y resu
 python3 scripts/night_dag.py tick    --plan <plan.json> --dry-run # un tick real, sin lanzar
 python3 scripts/night_dag.py status  --plan <plan.json>          # estado persistente
 python3 scripts/night_dag.py migrate --plan <plan.json> --from <state>.json
+python3 scripts/night_dag.py maintain --plan <plan.json> --worktrees-root ~/.t3/worktrees/quod
 python3 scripts/night_dag.py run     --plan <plan.json> [--until <iso>] [--max-hours N]
 ```
 
-Tests: `python3 -m unittest scripts.tests.test_night_dag`.
+Tests: `python3 -m unittest scripts.tests.test_night_dag` (63 pruebas; incluye mantenimiento con
+árboles sintéticos, deduplicación de auditorías y transiciones de estados terminales).

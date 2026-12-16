@@ -35,6 +35,7 @@ Uso
     python3 scripts/night_dag.py tick    --plan <plan.json> [--dry-run]
     python3 scripts/night_dag.py status  --plan <plan.json>
     python3 scripts/night_dag.py migrate --plan <plan.json> --from <state-antiguo.json>
+    python3 scripts/night_dag.py maintain --plan <plan.json> --worktrees-root <raíz> [--report-out <f>]
     python3 scripts/night_dag.py run     --plan <plan.json> [--until <iso>] [--max-hours N]
 """
 
@@ -46,6 +47,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -70,8 +72,12 @@ SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
 VERDICTS = ("PASS", "BLOCK")
 STOP_STATES = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BLOCKED_LAUNCH",
                "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED", "AUDITED_PASS", "AUDITED_BLOCK",
-               "FIX_DELIVERED", "REVIEW_PASS", "REVIEW_BLOCK", "REVIEW_STALE",
-               "INTEGRATION_PR_READY", "INTEGRATION_NO_PR")
+               "AUDITED_STALE", "FIX_DELIVERED", "REVIEW_PASS", "REVIEW_BLOCK", "REVIEW_STALE",
+               "INTEGRATION_PR_READY", "INTEGRATION_NO_PR",
+               "RETIRED_VERIFIED", "RETIRED_DUPLICATE", "RETIRED_SUPERSEDED")
+# Una auditoría retirada no se relanza ni vuelve a abrir trabajo: queda en el historial con su motivo.
+RETIRED_AUDIT = ("RETIRED_VERIFIED", "RETIRED_DUPLICATE", "RETIRED_SUPERSEDED")
+IDLE_AUDIT = ("PENDING", "REVIEW_PENDING", "INTENDED")
 # Un trabajo verificado (o bloqueado) no vuelve atrás: el hecho queda escrito con su SHA exacto.
 MONOTONIC_WORK = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BLOCKED_LAUNCH",
                   "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED")
@@ -482,6 +488,256 @@ class Wave2cLauncher:
 
 
 # ---------------------------------------------------------------------------------------------
+# Mantenimiento de cachés de compilación (solo simulación)
+# ---------------------------------------------------------------------------------------------
+#
+# Los worktrees de una noche dejan `_build/` (ignorado por git, regenerable con `clerk start` o
+# `clerk typecheck`). El disco es el recurso que más veces ha parado la producción, así que hace
+# falta un inventario **medido** antes de plantear borrar nada. Esta fase es deliberadamente de
+# solo lectura: calcula qué se podría recuperar, con qué condiciones y con qué pruebas, y se niega
+# a borrar. La activación es una decisión aparte, con cerrojo de compilación tomado.
+
+CACHE_DIR_DEFAULT = ("_build",)
+# Estados de trabajo en los que el código ya está acreditado o descartado: su caché no hace falta.
+CLEANABLE_WORK = MONOTONIC_WORK
+
+
+def dir_size_bytes(path: Path) -> int:
+    """Tamaño real en bytes de un árbol, sin seguir enlaces simbólicos."""
+    total = 0
+    for base, _dirs, names in os.walk(path, followlinks=False):
+        for name in names:
+            try:
+                total += os.lstat(os.path.join(base, name)).st_size
+            except OSError:
+                continue
+    return total
+
+
+def clerk_slot_state(*, lock_dir: Path | None = None, slots: int = 2) -> dict:
+    """Lee (sin crear nada) el semáforo `flock` de `scripts/clerk_slot.sh`.
+
+    El contrato es el del propio script: `QUOD_CLERK_SLOTS` ficheros `slot.N` en
+    `QUOD_CLERK_LOCK_DIR` (o `${XDG_RUNTIME_DIR:-/tmp}/quod-clerk-slots`), cada uno con `flock`.
+    Si el directorio no existe, no hay compilaciones en curso. Una plaza ocupada bloquea el
+    mantenimiento: borrar `_build` mientras otro worktree compila obliga a reconstruir a mitad.
+    """
+    directory = Path(lock_dir) if lock_dir else Path(
+        os.environ.get("QUOD_CLERK_LOCK_DIR")
+        or Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "quod-clerk-slots")
+    report = {"dir": str(directory), "slots": int(slots), "observed": directory.is_dir(),
+              "busy": [], "free": list(range(1, int(slots) + 1))}
+    if not directory.is_dir():
+        return report
+    busy, free = [], []
+    for index in range(1, int(slots) + 1):
+        path = directory / f"slot.{index}"
+        if not path.exists():
+            free.append(index)
+            continue
+        try:
+            with open(path, "a+", encoding="utf-8") as handle:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    busy.append(index)
+                else:
+                    fcntl.flock(handle, fcntl.LOCK_UN)
+                    free.append(index)
+        except OSError:
+            busy.append(index)  # no se puede comprobar: se cuenta como ocupada
+    report["busy"], report["free"] = busy, free
+    return report
+
+
+def git_porcelain(path: Path) -> str:
+    """Cambios sin confirmar en un worktree. `\"\"` = limpio; `unknown` = no se pudo comprobar."""
+    try:
+        result = subprocess.run(["git", "-C", str(path), "status", "--porcelain",
+                                 "--untracked-files=no"], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    if result.returncode != 0:
+        return "unknown"
+    return " ".join((result.stdout or "").split())
+
+
+def git_branch(path: Path) -> str:
+    """Rama del worktree, o `\"\"` si no se puede leer. Identifica al dueño sin adivinar."""
+    try:
+        result = subprocess.run(["git", "-C", str(path), "rev-parse", "--abbrev-ref", "HEAD"],
+                                capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if result.returncode != 0:
+        return ""
+    branch = (result.stdout or "").strip()
+    return "" if branch in ("", "HEAD") else branch
+
+
+def path_candidate_problem(path: Path, *, root: Path, cache_name: str,
+                           state_dirs: Sequence[Path] = ()) -> str:
+    """Validación de ruta: destino dentro del árbol, nombre esperado, fuera del estado."""
+    if path.is_symlink():
+        return "symlink"
+    if path.name != cache_name:
+        return "nombre inesperado"
+    try:
+        real = path.resolve()
+        real_root = root.resolve()
+    except OSError:
+        return "ruta ilegible"
+    if real == real_root:
+        return "raíz"
+    try:
+        real.relative_to(real_root)
+    except ValueError:
+        return "fuera del árbol de worktrees"
+    for state_dir in state_dirs or ():
+        try:
+            real.relative_to(Path(state_dir).resolve())
+        except ValueError:
+            continue
+        return "dentro del estado del supervisor"
+    if "night_dag" in real.parts:
+        return "dentro del estado del supervisor"
+    return ""
+
+
+def build_cache_inventory(plan: Mapping[str, Any], state: Mapping[str, Any],
+                          threads: Mapping[str, Mapping[str, Any]], *,
+                          worktrees_root: Path, cache_dirs: Sequence[str] | None = None,
+                          lock_dir: Path | None = None, clerk_slots: int | None = None,
+                          dirty_check: Any = None, branch_of: Any = None,
+                          disk_threshold_gb: float | None = None,
+                          state_dirs: Sequence[Path] = ()) -> dict:
+    """Inventario de cachés de build con elegibilidad y estimación. **No borra nada.**
+
+    Elegible = worktree de una tarea en estado terminal con su commit preservado (PR o SHA
+    acreditado), sin hilo vivo encima, con git limpio y con ruta validada. Todo lo demás se
+    excluye con su motivo; un worktree de dueño desconocido nunca es elegible.
+
+    `t3 thread list` no publica `worktreePath` (0 de 96 hilos en esta máquina), así que la
+    atribución se hace por el estado del supervisor y, si falta, por la **rama** del worktree:
+    igualdad exacta con la rama de una tarea del plan, nunca por parecido del nombre de carpeta.
+    """
+    maintenance = plan.get("maintenance") or {}
+    cache_dirs = list(cache_dirs or maintenance.get("cache_dirs") or CACHE_DIR_DEFAULT)
+    dirty_check = dirty_check or git_porcelain
+    branch_of = branch_of or git_branch
+    root = Path(worktrees_root)
+    threshold = float(disk_threshold_gb if disk_threshold_gb is not None
+                      else (plan.get("resources") or {}).get("disk_free_gb_min", 0) or 0)
+    state_dirs = list(state_dirs) or [DEFAULT_STATE_DIR]
+
+    by_worktree: dict[Path, dict] = {}
+    branch_tasks: dict[str, list[dict]] = {}
+    for task in (state.get("tasks") or {}).values():
+        if task.get("worktree"):
+            by_worktree.setdefault(Path(str(task["worktree"])).resolve(), {"task": task})
+        if task.get("branch"):
+            branch_tasks.setdefault(str(task["branch"]), []).append(task)
+    for row in threads.values():
+        if row.get("worktreePath"):
+            by_worktree.setdefault(Path(str(row["worktreePath"])).resolve(), {}).update(thread=row)
+    by_title = {str(row.get("title") or ""): row for row in threads.values()}
+    live_threads = {Path(str(row["worktreePath"])).resolve() for row in threads.values()
+                    if row.get("worktreePath") and str(row.get("status", "")).lower() in BUSY_STATES}
+
+    report: dict[str, Any] = {
+        "mode": "simulation", "apply": False, "worktrees_root": str(root),
+        "cache_dirs": cache_dirs, "threshold_gb": threshold,
+        "items": [], "eligible": [], "excluded": [], "errors": [],
+        "reclaimable_bytes": 0, "reclaimable_gb": 0.0, "eligible_bytes": 0,
+    }
+    if not root.is_dir():
+        report["errors"].append(f"no existe el árbol de worktrees: {root}")
+        report["clerk"] = clerk_slot_state(lock_dir=lock_dir,
+                                           slots=int(clerk_slots or plan.get("limits", {})
+                                                     .get("clerk_slots", 2) or 2))
+        report["blockers"] = ["worktrees-root-missing"]
+        return report
+
+    for worktree in sorted(root.iterdir()):
+        if not worktree.is_dir() or worktree.is_symlink():
+            continue
+        owner = by_worktree.get(worktree.resolve()) or {}
+        for cache_name in cache_dirs:
+            candidate = worktree / cache_name
+            if not candidate.is_dir():
+                continue
+            size = dir_size_bytes(candidate)
+            row = {"path": str(candidate), "worktree": str(worktree), "cache": cache_name,
+                   "bytes": size, "gb": round(size / 1024 ** 3, 2)}
+            task = owner.get("task") or {}
+            attribution = "estado" if task else ""
+            if not task:
+                matches = branch_tasks.get(branch_of(worktree)) or []
+                if len(matches) == 1:
+                    task, attribution = matches[0], "rama"
+            problem = path_candidate_problem(candidate, root=root, cache_name=cache_name,
+                                             state_dirs=state_dirs)
+            parent_resolved = worktree.resolve()
+            live = parent_resolved in live_threads
+            if not live and task and task.get("title"):
+                named = by_title.get(str(task["title"]))
+                live = bool(named) and str(named.get("status", "")).lower() in BUSY_STATES
+            if problem:
+                reason = f"ruta:{problem}"
+            elif live:
+                reason = "hilo-vivo"
+            elif not task:
+                reason = "worktree-desconocido"
+            elif str(task.get("status")) not in CLEANABLE_WORK:
+                reason = f"tarea-no-terminada:{task.get('status')}"
+            elif not (task.get("pr") or task.get("verified_sha")):
+                reason = "commit-sin-preservar"
+            else:
+                dirty = dirty_check(worktree)
+                reason = "" if dirty == "" else f"git:{dirty}"
+            row.update(task=(task.get("id") or ""), status=str(task.get("status") or ""),
+                       pr=task.get("pr"), reason=reason, eligible=not reason,
+                       attribution=attribution)
+            report["items"].append(row)
+            report["reclaimable_bytes"] += size
+            if reason:
+                report["excluded"].append(row)
+            else:
+                report["eligible"].append(row)
+                report["eligible_bytes"] += size
+    report["reclaimable_gb"] = round(report["reclaimable_bytes"] / 1024 ** 3, 2)
+    report["eligible_gb"] = round(report["eligible_bytes"] / 1024 ** 3, 2)
+    clerk = clerk_slot_state(lock_dir=lock_dir,
+                             slots=int(clerk_slots or maintenance.get("clerk_slots", 2) or 2))
+    report["clerk"] = clerk
+    try:
+        usage = shutil.disk_usage(root)
+        report["disk"] = {"total_gb": round(usage.total / 1024 ** 3, 1),
+                          "free_gb": round(usage.free / 1024 ** 3, 1),
+                          "used_pct": round(100 * usage.used / usage.total, 0)}
+    except OSError:
+        report["disk"] = {}
+    free_gb = float((report.get("disk") or {}).get("free_gb", 0) or 0)
+    report["unlock"] = {
+        "free_gb": free_gb, "eligible_gb": report["eligible_gb"], "threshold_gb": threshold,
+        "would_unblock": bool(threshold) and (free_gb + report["eligible_gb"]) >= threshold,
+        "margin_gb": round(free_gb + report["eligible_gb"] - threshold, 1) if threshold else None,
+    }
+    blockers = []
+    if clerk["busy"]:
+        blockers.append("clerk-slot-busy")
+    if not threshold:
+        blockers.append("sin-umbral-de-disco")
+    report["blockers"] = blockers
+    report["pending"] = [
+        "activación real de borrado: comando `clerk` de mantenimiento verificado en la máquina",
+        "cerrojo de compilación: reservar todas las plazas antes de tocar cualquier `_build`",
+        "regeneración medida: `clerk start` por worktree dentro de `scripts/clerk_slot.sh`",
+    ]
+    return report
+
+
+# ---------------------------------------------------------------------------------------------
 # El DAG de la noche
 # ---------------------------------------------------------------------------------------------
 
@@ -622,7 +878,27 @@ class NightDag:
         return preamble + "\n" + body
 
     # -- transiciones -----------------------------------------------------------------------
+    def find_audit(self, work_id: str, sha: str) -> dict | None:
+        """Auditoría **viva** del par (trabajo, SHA): un mismo SHA no se audita dos veces a la vez.
+
+        Una auditoría ya cerrada (`AUDITED_*`) no se reutiliza: si el trabajo vuelve a la cola es
+        porque una corrección pidió otra ronda, y esa ronda lleva su propio identificador.
+        """
+        for task in self.state["tasks"].values():
+            if task["kind"] != "audit" or task.get("work") != work_id:
+                continue
+            if task["status"] in RETIRED_AUDIT or task["status"] in STOP_STATES:
+                continue
+            if sha and str(task.get("sha") or "") != sha:
+                continue
+            return task
+        return None
+
     def ensure_audit(self, work: dict, round_no: int) -> dict:
+        sha = str(work.get("sha") or "")
+        existing = self.find_audit(work["id"], sha)
+        if existing is not None:
+            return existing
         audit_id = f"AUD-{work['id']}" if round_no == 0 else f"AUD-{work['id']}-r{round_no}"
         existing = self.task(audit_id)
         if existing:
@@ -631,6 +907,57 @@ class NightDag:
                               f"night-audit/{work['id'].lower()}-r{round_no}",
                               work=work["id"], round=round_no, base=work.get("sha") or "",
                               pr=work.get("pr"), sha=work.get("sha") or "")
+
+    def retire_stale_audits(self) -> list[dict]:
+        """Una auditoría de un SHA ya acreditado —o de un trabajo cerrado— no genera trabajo.
+
+        El caso real: `WORK-D` quedó `VERIFIED` en su SHA y dos auditorías pendientes de rondas
+        anteriores (`AUD-WORK-D-r4`, `r5`) seguían en la cola. Al liberarse recursos habrían gastado
+        plazas reauditando código ya acreditado. Se retiran marcadas, con motivo y `retired_at`, sin
+        borrar historia.
+        """
+        live: set[tuple[Any, Any]] = set()
+        for task in self.state["tasks"].values():
+            if task["kind"] == "audit" and task["status"] == "LAUNCHED":
+                live.add((task.get("work"), task.get("sha")))
+        kept: set[tuple[Any, Any]] = set()
+        retired: list[dict] = []
+        ordered = sorted(self.state["tasks"].values(),
+                         key=lambda row: (int(row.get("round", 0) or 0), str(row.get("id"))))
+        for task in ordered:
+            if task["kind"] != "audit" or task["status"] not in IDLE_AUDIT:
+                continue
+            work = self.task(str(task.get("work") or ""))
+            key = (task.get("work"), task.get("sha"))
+            sha = str(task.get("sha") or "")
+            reason = ""
+            if work is None:
+                reason, state_name = "work-missing", "RETIRED_SUPERSEDED"
+            elif work["status"] == "VERIFIED" and sha == str(work.get("verified_sha") or ""):
+                reason, state_name = "already-verified", "RETIRED_VERIFIED"
+            elif work["status"] == "VERIFIED":
+                # Un head distinto del acreditado sí se audita: es el código de ahora.
+                if key in live or key in kept:
+                    reason, state_name = "duplicate", "RETIRED_DUPLICATE"
+                else:
+                    kept.add(key)
+                    continue
+            elif work["status"] in MONOTONIC_WORK:
+                reason, state_name = "work-terminal", "RETIRED_SUPERSEDED"
+            elif key in live or key in kept:
+                reason, state_name = "duplicate", "RETIRED_DUPLICATE"
+            else:
+                kept.add(key)
+                continue
+            task["status"] = state_name
+            task["notes"] = f"auditoría retirada: {reason}"
+            task["retired_at"] = iso(self.clock())
+            task["retired_reason"] = reason
+            retired.append({"task": task["id"], "work": task.get("work"), "sha": sha,
+                            "reason": reason, "state": state_name})
+            self.log("audit-retired", task=task["id"], work=task.get("work"), sha=sha,
+                     reason=reason, state=state_name)
+        return retired
 
     def refresh(self, threads: Mapping[str, Mapping[str, Any]], by_title: Mapping[str, Mapping[str, Any]]) -> None:
         self.state["adopted"] = {}
@@ -738,6 +1065,13 @@ class NightDag:
         if task["verdict"] == "PASS" and head and head != task.get("sha"):
             task["status"] = "AUDITED_STALE"
             task["notes"] = f"PASS de {task.get('sha')} con head {head}: no acredita este código"
+            if head == (work.get("verified_sha") or ""):
+                # El head volvió al SHA ya acreditado: no hay código nuevo que auditar.
+                work["sha"] = head
+                self.log("audit-stale-back-to-verified", task=task["id"], sha=head,
+                         verified=work.get("verified_sha"))
+                return
+            work["sha"] = head  # se audita el código de ahora, no el SHA que ya no está en la rama
             work["audit_round"] = int(work.get("audit_round", 0)) + 1
             self.ensure_audit(work, int(work["audit_round"]))
             self.log("audit-stale-head", task=task["id"], audited=task.get("sha"), head=head,
@@ -792,6 +1126,7 @@ class NightDag:
             # Verificado es un hecho con SHA: si el head cambió se audita el head nuevo, no se
             # retrocede el estado ni se da por bueno el código de después.
             if found["sha"] != (work.get("verified_sha") or ""):
+                work["sha"] = found["sha"]
                 work["audit_round"] = int(work.get("audit_round", 0)) + 1
                 work["head_drift"] = found["sha"]
                 self.ensure_audit(work, int(work["audit_round"]))
@@ -871,7 +1206,7 @@ class NightDag:
 
     def reconcile(self) -> None:
         """Comprueba que el head de cada trabajo verificado sigue siendo el SHA acreditado."""
-        for task in self.state["tasks"].values():
+        for task in list(self.state["tasks"].values()):
             if task["kind"] != "work" or task["status"] != "VERIFIED" or not task.get("pr"):
                 continue
             try:
@@ -883,6 +1218,7 @@ class NightDag:
             if head and head != (task.get("verified_sha") or ""):
                 if task.get("head_drift") != head:
                     task["head_drift"] = head
+                    task["sha"] = head
                     task["audit_round"] = int(task.get("audit_round", 0)) + 1
                     self.ensure_audit(task, int(task["audit_round"]))
                     self.log("verified-head-drift", task=task["id"],
@@ -890,6 +1226,7 @@ class NightDag:
                              reaudit=task["audit_round"])
             elif task.get("head_drift") and head == task.get("verified_sha"):
                 task.pop("head_drift", None)
+                task["sha"] = head
 
     # -- recursos ---------------------------------------------------------------------------
     def relaxed_ok(self) -> bool:
@@ -1001,6 +1338,7 @@ class NightDag:
         self.detect_prs()
         self.transition()
         self.reconcile()
+        retired = self.retire_stale_audits()
 
         self.state["relaxed_streak"] = int(self.state.get("relaxed_streak", 0)) + 1 if self.relaxed_ok() else 0
         cap = capacity(self.plan, self.state, threads, bootstrap_thread=self.bootstrap_thread, now=now)
@@ -1038,6 +1376,7 @@ class NightDag:
             "stop_new_at": iso(self.stop_new_at) if self.stop_new_at else "",
             "launches_total": self.state["launches_total"], "launched": launched,
             "launched_now": len(launched), "blockers": reasons,
+            "audits_retired": retired,
             "capacity": {key: cap[key] for key in ("supervisors_n", "supervisor_cap", "agents_n",
                                                    "agents_cap", "waiting", "children", "useful_n",
                                                    "children_observable")},
@@ -1241,6 +1580,44 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_maintain(args: argparse.Namespace) -> int:
+    """Inventario de cachés de build. Solo simulación: ni borra ni toca el umbral de disco."""
+    plan = load_plan(Path(args.plan))
+    state_path = Path(args.state_dir) / "state.json"
+    state: dict = {}
+    if state_path.exists():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8") or "{}")
+        except (OSError, json.JSONDecodeError) as error:
+            raise SystemExit(f"estado ilegible en {state_path}: {error}") from error
+    launcher = Wave2cLauncher(plan)
+    try:
+        rows = launcher.threads()
+    except Exception as error:  # noqa: BLE001  (sin hilos no hay exclusión de vivos)
+        raise SystemExit(f"no se pudo leer la lista de hilos: {one_line(error, 200)}") from error
+    threads = {str(row.get("threadId")): row for row in rows if row.get("threadId")}
+    root = Path(args.worktrees_root or (plan.get("maintenance") or {}).get("worktrees_root") or "")
+    if not str(root) or str(root) == ".":
+        raise SystemExit("falta --worktrees-root (o maintenance.worktrees_root en el plan)")
+    report = build_cache_inventory(
+        plan, state, threads, worktrees_root=root,
+        cache_dirs=[item for item in (args.cache_dirs or "").split(",") if item] or None,
+        disk_threshold_gb=args.threshold_gb, state_dirs=[Path(args.state_dir)],
+    )
+    report["report_path"] = str(Path(args.report_out)) if args.report_out else ""
+    if args.report_out:
+        target = Path(args.report_out)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True),
+                          encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True))
+    if args.apply:
+        print("mantenimiento: esta versión es de simulación y no borra nada "
+              "(ver docs/NIGHT_DAG.md, «Mantenimiento de cachés»)", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Plan nocturno en DAG sobre el pipeline de Quod")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1249,6 +1626,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ("tick", _cmd_tick, "un tick (lanza lo que quepa)"),
         ("status", _cmd_status, "estado persistente del plan"),
         ("migrate", _cmd_migrate, "importa el estado de un supervisor anterior"),
+        ("maintain", _cmd_maintain, "inventario de cachés de build (solo simulación)"),
         ("run", _cmd_run, "bucle continuo con final explícito"),
     ):
         command = sub.add_parser(name, help=help_text)
@@ -1266,6 +1644,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             command.add_argument("--from", dest="from_state", required=True,
                                  help="state.json del supervisor anterior")
             command.add_argument("--force", action="store_true", help="reemplaza el estado de destino")
+        if name == "maintain":
+            command.add_argument("--worktrees-root", default="",
+                                 help="raíz de worktrees a inventariar (o maintenance.worktrees_root)")
+            command.add_argument("--cache-dirs", default="",
+                                 help="lista de directorios de caché separada por comas (por defecto _build)")
+            command.add_argument("--threshold-gb", type=float, default=None,
+                                 help="umbral de disco a comparar (por defecto resources.disk_free_gb_min)")
+            command.add_argument("--report-out", default="", help="escribe el informe JSON en esa ruta")
+            command.add_argument("--apply", action="store_true",
+                                 help="reservado: esta versión solo simula y se niega a borrar")
         command.set_defaults(handler=handler)
     args = parser.parse_args(argv)
     return args.handler(args)

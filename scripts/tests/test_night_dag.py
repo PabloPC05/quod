@@ -11,7 +11,11 @@ supervisor competidor.
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
+import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -721,6 +725,301 @@ class VersionedLaunchTests(unittest.TestCase):
         self.assertIn(SHA, argv)
         self.assertIn("night/a", argv)
         self.assertEqual(argv[-1], "--json")
+
+
+class AuditDedupTests(unittest.TestCase):
+    """Un SHA ya acreditado no puede volver a generar trabajo de auditoría."""
+
+    def work_d(self):
+        """El estado real que motivó el arreglo: `WORK-D` verificado con dos auditorías vivas."""
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 90, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = build(launcher)
+        dag.make_task("WORK-A", "work", "night/a", status="VERIFIED", sha=PR_SHA,
+                      verified_sha=PR_SHA, pr=90, rounds=2, audit_round=5)
+        dag.make_task("AUD-WORK-A-r4", "audit", "night-audit/work-a-r4", status="PENDING",
+                      work="WORK-A", round=4, sha=PR_SHA, pr=90)
+        dag.make_task("AUD-WORK-A-r5", "audit", "night-audit/work-a-r5", status="PENDING",
+                      work="WORK-A", round=5, sha=PR_SHA, pr=90)
+        dag.save()
+        return dag, launcher
+
+    def test_pending_audits_of_a_verified_sha_are_retired(self):
+        dag, _launcher = self.work_d()
+        summary = dag.tick()
+        self.assertEqual(dag.state["tasks"]["AUD-WORK-A-r4"]["status"], "RETIRED_VERIFIED")
+        self.assertEqual(dag.state["tasks"]["AUD-WORK-A-r5"]["status"], "RETIRED_VERIFIED")
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["status"], "VERIFIED")
+        self.assertEqual(len(summary["audits_retired"]), 2)
+        self.assertNotIn("AUD-WORK-A-r4", summary["launched"])
+        self.assertNotIn("AUD-WORK-A-r5", summary["launched"])
+
+    def test_retired_audits_are_terminal_and_keep_their_history(self):
+        dag, launcher = self.work_d()
+        dag.tick()
+        launches = len(launcher.launches)
+        for _ in range(3):
+            dag.tick()
+        task = dag.state["tasks"]["AUD-WORK-A-r5"]
+        self.assertEqual(task["status"], "RETIRED_VERIFIED")
+        self.assertEqual(task["retired_reason"], "already-verified")
+        self.assertTrue(task["retired_at"])
+        self.assertEqual(len(launcher.launches), launches)
+        log = (dag.state_dir / "night.log").read_text(encoding="utf-8")
+        self.assertIn('"event": "audit-retired"', log)
+        self.assertIn("AUD-WORK-A-r5", log)
+
+    def test_stale_audit_of_a_closed_work_is_retired_as_superseded(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = build(launcher)
+        dag.make_task("WORK-A", "work", "night/a", status="BLOCKED_NO_PR", sha=PR_SHA)
+        dag.make_task("AUD-WORK-A", "audit", "night-audit/work-a", status="PENDING",
+                      work="WORK-A", round=0, sha=PR_SHA)
+        dag.save()
+        dag.tick()
+        self.assertEqual(dag.state["tasks"]["AUD-WORK-A"]["status"], "RETIRED_SUPERSEDED")
+
+    def test_only_one_pending_audit_per_sha_survives(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 90, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = build(launcher)
+        dag.make_task("WORK-A", "work", "night/a", status="AUDIT_PENDING", sha=PR_SHA, pr=90)
+        dag.make_task("AUD-A-1", "audit", "night-audit/a-1", status="PENDING", work="WORK-A",
+                      round=1, sha=PR_SHA)
+        dag.make_task("AUD-A-2", "audit", "night-audit/a-2", status="PENDING", work="WORK-A",
+                      round=2, sha=PR_SHA)
+        dag.save()
+        dag.tick()
+        states = {dag.state["tasks"][key]["status"] for key in ("AUD-A-1", "AUD-A-2")}
+        self.assertIn("RETIRED_DUPLICATE", states)
+        self.assertEqual(len(states - {"RETIRED_DUPLICATE"}), 1, "solo una auditoría queda viva")
+
+    def test_ensure_audit_reuses_a_live_audit_of_the_same_sha(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = build(launcher)
+        work = dag.make_task("WORK-A", "work", "night/a", status="AUDIT_PENDING", sha=PR_SHA, pr=90)
+        first = dag.ensure_audit(work, 0)["id"]
+        second = dag.ensure_audit(work, 1)["id"]
+        self.assertEqual(first, second)
+        self.assertEqual(len([t for t in dag.state["tasks"].values() if t["kind"] == "audit"]), 1)
+
+    def test_stale_pass_audits_the_current_head(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 85, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = build(launcher)
+        dag.tick()
+        launcher.finish(dag.state["tasks"]["WORK-A"]["thread"])
+        dag.tick()
+        audit = dag.state["tasks"]["AUD-WORK-A"]
+        launcher.prs["night/a"]["sha"] = "d" * 40
+        launcher.finish(audit["thread"], verdict="PASS", sha=PR_SHA)
+        dag.tick()
+        self.assertEqual(audit["status"], "AUDITED_STALE")
+        work = dag.state["tasks"]["WORK-A"]
+        self.assertEqual(work["sha"], "d" * 40, "la reauditoría tiene que apuntar al head de ahora")
+        new_audit = dag.state["tasks"]["AUD-WORK-A-r1"]
+        self.assertEqual(new_audit["sha"], "d" * 40)
+
+    def test_stale_audit_is_not_reprocessed_every_tick(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 85, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = build(launcher)
+        dag.tick()
+        launcher.finish(dag.state["tasks"]["WORK-A"]["thread"])
+        dag.tick()
+        audit = dag.state["tasks"]["AUD-WORK-A"]
+        launcher.prs["night/a"]["sha"] = "e" * 40
+        launcher.finish(audit["thread"], verdict="PASS", sha=PR_SHA)
+        dag.tick()
+        rounds_after_first = dag.state["tasks"]["WORK-A"]["audit_round"]
+        for _ in range(4):
+            dag.tick()
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["audit_round"], rounds_after_first)
+        self.assertEqual(len([key for key in dag.state["tasks"] if key.startswith("AUD-WORK-A")]), 2)
+
+    def test_pass_whose_head_returned_to_the_verified_sha_opens_nothing(self):
+        dag, launcher = MonotonicStateTests().verified_dag()
+        launcher.prs["night/a"]["sha"] = "f" * 40
+        dag.tick()  # deriva detectada: nueva auditoría del head
+        audit_id = f"AUD-WORK-A-r{int(dag.state['tasks']['WORK-A']['audit_round'])}"
+        dag.tick()
+        audit = dag.state["tasks"][audit_id]
+        launcher.prs["night/a"]["sha"] = PR_SHA  # el head vuelve al SHA ya acreditado
+        launcher.finish(audit["thread"], verdict="PASS", sha="f" * 40)
+        before = set(dag.state["tasks"])
+        dag.tick()
+        self.assertEqual(set(dag.state["tasks"]), before, "no se abre una auditoría de más")
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["verified_sha"], PR_SHA)
+
+
+def _write_cache(worktree: Path, cache: str = "_build", size: int = 4096) -> Path:
+    target = worktree / cache / "lib"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "beam.bin").write_bytes(b"x" * size)
+    return worktree
+
+
+class MaintenanceTests(unittest.TestCase):
+    """Fase de mantenimiento: inventario, elegibilidad y estimación. Nunca borra."""
+
+    def fixture(self):
+        root = Path(tempfile.mkdtemp(prefix="night-maint-"))
+        trees = root / "worktrees"
+        trees.mkdir()
+        previous = _write_cache(trees / "wt-verified")          # elegible
+        live = _write_cache(trees / "wt-live")                  # hilo vivo
+        unknown = _write_cache(trees / "wt-unknown")            # dueño desconocido
+        no_commit = _write_cache(trees / "wt-no-commit")        # sin PR/SHA preservado
+        (trees / "wt-empty").mkdir()
+        state = {"tasks": {
+            "WORK-OK": {"id": "WORK-OK", "kind": "work", "status": "VERIFIED", "pr": 90,
+                        "sha": PR_SHA, "verified_sha": PR_SHA, "worktree": str(previous)},
+            "WORK-LIVE": {"id": "WORK-LIVE", "kind": "work", "status": "LAUNCHED", "pr": 91,
+                          "sha": PR_SHA, "worktree": str(live)},
+            "WORK-NOPR": {"id": "WORK-NOPR", "kind": "work", "status": "VERIFIED", "pr": None,
+                          "sha": "", "verified_sha": "", "worktree": str(no_commit)},
+        }}
+        threads = {
+            "fake-live": {"threadId": "fake-live", "status": "running", "worktreePath": str(live)},
+        }
+        self.addCleanup(lambda: shutil.rmtree(root, ignore_errors=True))
+        return trees, state, threads, {"previous": previous, "live": live,
+                                       "unknown": unknown, "no_commit": no_commit}
+
+    def inventory(self, trees, state, threads, **kwargs):
+        kwargs.setdefault("dirty_check", lambda path: "")
+        kwargs.setdefault("lock_dir", trees.parent / "no-slots")
+        kwargs.setdefault("disk_threshold_gb", 6)
+        return night_dag.build_cache_inventory(
+            make_plan(), state, threads, worktrees_root=trees,
+            state_dirs=[trees.parent / "state"], **kwargs)
+
+    def test_only_finished_owned_worktrees_with_a_preserved_commit_are_eligible(self):
+        trees, state, threads, _paths = self.fixture()
+        report = self.inventory(trees, state, threads)
+        self.assertEqual(report["mode"], "simulation")
+        self.assertFalse(report["apply"])
+        eligible = [row["task"] for row in report["eligible"]]
+        self.assertEqual(eligible, ["WORK-OK"])
+        reasons = {row["worktree"].split("/")[-1]: row["reason"] for row in report["excluded"]}
+        self.assertEqual(reasons["wt-live"], "hilo-vivo")
+        self.assertEqual(reasons["wt-unknown"], "worktree-desconocido")
+        self.assertEqual(reasons["wt-no-commit"], "commit-sin-preservar")
+        self.assertEqual(report["reclaimable_bytes"], 4 * 4096)
+        self.assertEqual(report["eligible_bytes"], 4096)
+        self.assertEqual(report["eligible_gb"], 0.0)
+
+    def test_attribution_by_branch_when_the_state_lacks_the_worktree(self):
+        """`t3 thread list` no publica `worktreePath`: la rama identificadora es la prueba."""
+        trees, state, threads, _paths = self.fixture()
+        state["tasks"]["WORK-OK"].pop("worktree")
+        state["tasks"]["WORK-OK"]["branch"] = "night/a"
+        report = self.inventory(trees, state, threads,
+                                branch_of=lambda path: "night/a" if path.name == "wt-verified" else "")
+        self.assertEqual([row["task"] for row in report["eligible"]], ["WORK-OK"])
+        self.assertEqual(report["eligible"][0]["attribution"], "rama")
+
+    def test_two_tasks_sharing_a_branch_leave_the_worktree_unattributed(self):
+        trees, state, threads, _paths = self.fixture()
+        state["tasks"]["WORK-OK"].pop("worktree")
+        state["tasks"]["WORK-OK"]["branch"] = "night/dup"
+        state["tasks"]["WORK-EXTRA"] = {"id": "WORK-EXTRA", "kind": "work", "status": "VERIFIED",
+                                        "pr": 92, "verified_sha": PR_SHA, "branch": "night/dup"}
+        report = self.inventory(trees, state, threads, branch_of=lambda path: "night/dup")
+        self.assertEqual(report["eligible"], [])
+        self.assertTrue(any(row["reason"] == "worktree-desconocido" for row in report["excluded"]))
+
+    def test_dirty_worktree_is_excluded(self):
+        trees, state, threads, _paths = self.fixture()
+        report = self.inventory(trees, state, threads, dirty_check=lambda path: "M src/x.catala")
+        self.assertEqual(report["eligible"], [])
+        self.assertTrue(any(row["reason"].startswith("git:") for row in report["excluded"]))
+
+    def test_symlinked_cache_is_not_a_candidate(self):
+        trees, state, threads, paths = self.fixture()
+        outside = trees.parent / "outside"
+        outside.mkdir()
+        (outside / "lib").mkdir()
+        (outside / "lib" / "a.bin").write_bytes(b"y" * 4096)
+        target = paths["previous"] / "_build"
+        shutil.rmtree(target)
+        target.symlink_to(outside)
+        report = self.inventory(trees, state, threads)
+        self.assertEqual(report["eligible"], [])
+        self.assertTrue(any(row["reason"] == "ruta:symlink" for row in report["excluded"]))
+
+    def test_path_validation_rejects_escapes_and_state_directories(self):
+        root = Path(tempfile.mkdtemp(prefix="night-paths-"))
+        self.addCleanup(lambda: shutil.rmtree(root, ignore_errors=True))
+        inside = root / "wt" / "_build"
+        inside.mkdir(parents=True)
+        self.assertEqual(night_dag.path_candidate_problem(inside, root=root, cache_name="_build"), "")
+        self.assertEqual(night_dag.path_candidate_problem(root / "wt" / "deps", root=root,
+                                                          cache_name="_build"), "nombre inesperado")
+        outside = root.parent / "_build"
+        self.assertEqual(night_dag.path_candidate_problem(outside, root=root, cache_name="_build"),
+                         "fuera del árbol de worktrees")
+        state_dir = root / "wt" / "state"
+        state_dir.mkdir()
+        self.assertEqual(night_dag.path_candidate_problem(state_dir / "_build", root=root,
+                                                          cache_name="_build",
+                                                          state_dirs=[state_dir]),
+                         "dentro del estado del supervisor")
+
+    def test_clerk_slot_lock_is_read_before_any_cleanup(self):
+        lock_dir = Path(tempfile.mkdtemp(prefix="night-clerk-"))
+        self.addCleanup(lambda: shutil.rmtree(lock_dir, ignore_errors=True))
+        self.assertFalse(night_dag.clerk_slot_state(lock_dir=lock_dir / "missing", slots=2)["observed"])
+        handle = open(lock_dir / "slot.1", "a+", encoding="utf-8")
+        self.addCleanup(handle.close)
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        state = night_dag.clerk_slot_state(lock_dir=lock_dir, slots=2)
+        self.assertEqual(state["busy"], [1])
+        self.assertEqual(state["free"], [2])
+        trees, tasks, threads, _paths = self.fixture()
+        report = self.inventory(trees, tasks, threads, lock_dir=lock_dir)
+        self.assertIn("clerk-slot-busy", report["blockers"])
+        fcntl.flock(handle, fcntl.LOCK_UN)
+
+    def test_unlock_estimate_compares_free_plus_reclaimable(self):
+        trees, state, threads, _paths = self.fixture()
+        report = self.inventory(trees, state, threads)
+        self.assertIn("disk", report)
+        self.assertLess(report["unlock"]["free_gb"] + report["eligible_gb"] + 1,
+                        report["unlock"]["threshold_gb"], "4 KB no desbloquean 6 GB")
+        self.assertFalse(report["unlock"]["would_unblock"])
+
+    def test_cli_never_deletes_and_refuses_apply(self):
+        from unittest import mock
+        trees, state, threads, paths = self.fixture()
+        state_dir = trees.parent / "state"
+        state_dir.mkdir(exist_ok=True)
+        (state_dir / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        plan_path = trees.parent / "plan.json"
+        plan_path.write_text(json.dumps(make_plan()), encoding="utf-8")
+        report_path = trees.parent / "report.json"
+
+        class FakeCli:
+            def __init__(self, plan, **_kwargs):
+                self.plan = plan
+
+            def threads(self):
+                return [dict(row) for row in threads.values()]
+
+        with mock.patch.object(night_dag, "Wave2cLauncher", FakeCli), \
+                mock.patch.object(night_dag, "git_porcelain", lambda path: ""), \
+                contextlib.redirect_stdout(io.StringIO()):
+            code = night_dag.main(["maintain", "--plan", str(plan_path), "--state-dir", str(state_dir),
+                                   "--worktrees-root", str(trees), "--report-out", str(report_path)])
+            self.assertEqual(code, 0)
+            self.assertTrue(paths["previous"].joinpath("_build", "lib", "beam.bin").exists())
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual([row["task"] for row in report["eligible"]], ["WORK-OK"])
+            refused = night_dag.main(["maintain", "--plan", str(plan_path), "--state-dir", str(state_dir),
+                                      "--worktrees-root", str(trees), "--apply"])
+            self.assertEqual(refused, 2)
+            self.assertTrue(paths["live"].joinpath("_build", "lib", "beam.bin").exists())
+            self.assertTrue(paths["previous"].joinpath("_build", "lib", "beam.bin").exists())
 
 
 if __name__ == "__main__":
