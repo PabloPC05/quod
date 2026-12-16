@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 355 |
-| Scopes | 780 |
+| Módulos | 356 |
+| Scopes | 782 |
 | Estructuras | 84 |
-| Enumeraciones | 102 |
-| Variantes de enumeración | 486 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7540 |
+| Enumeraciones | 104 |
+| Variantes de enumeración | 492 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7614 |
 
 ## 1. Resumen por módulo
 
@@ -331,6 +331,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | 2 | 0 | 1 | — |
 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | 2 | 0 | 0 | — |
+| `Lgt_voluntary_regularisation` | `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md` | 2 | 0 | 2 | `Lgt_late_filing_surcharge`, `Lgt_late_payment_interest`, `Lgt_prescription_computation`, `Lgt_prescription_interruption`, `Lgt_prescription_periods` |
 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | 4 | 0 | 2 | `Differential_deductions`, `Fiscal_math`, `Fiscal_types` |
 | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
@@ -7470,6 +7471,36 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `voluntary_period_end_date` (date)
 
+### `Lgt_voluntary_regularisation` — `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md`
+
+Dependencias: `Lgt_late_filing_surcharge`, `Lgt_late_payment_interest`, `Lgt_prescription_computation`, `Lgt_prescription_interruption`, `Lgt_prescription_periods`
+
+#### Scopes
+
+**`LgtRegularisationCharge`**
+
+- entradas: `accredited_interest_rate_segments` (optional of list of Lgt_late_payment_interest.LgtInterestRateSegment), `administration_delays` (list of Lgt_late_payment_interest.LgtAdministrationDelay), `amount_to_be_paid` (money), `complete_months_of_delay` (integer), `executive_or_reduced_enforcement_surcharge_chargeable` (boolean), `filing_deadline_date` (date), `instalment_granted_with_guarantee` (boolean), `interest_accrual_start_date_general` (date), `interest_delay_days` (integer), `interest_segments_cover_accrual_period` (boolean), `liquidation_derived_from_late_declaration` (boolean), `paid_or_requested_deferral_at_presentation` (boolean), `presentation_date` (date), `presented_after_statutory_deadline` (boolean), `prior_administrative_requirement` (boolean), `sanction_suspension_before_voluntary_period_end` (boolean), `surcharge_paid_within_voluntary_period` (boolean), `tax_debt_paid_within_voluntary_period` (boolean)
+- internos: `interest_excluding_regime_applies` (boolean), `interest_rate_accredited` (boolean)
+- sub-scopes: `accrual_scope` (scope `Lgt_late_payment_interest.LgtDefaultInterestAccrual`), `amount_scope` (scope `Lgt_late_payment_interest.LgtDefaultInterestAmount`), `applicability_scope` (scope `Lgt_late_filing_surcharge.LgtLateFilingSurchargeApplicability`), `period_scope` (scope `Lgt_late_payment_interest.LgtDefaultInterestPeriod`), `reduction_scope` (scope `Lgt_late_filing_surcharge.LgtLateFilingSurchargeReduction`), `surcharge_interest_scope` (scope `Lgt_late_filing_surcharge.LgtLateFilingSurchargeInterest`), `surcharge_scope` (scope `Lgt_late_filing_surcharge.LgtLateFilingSurcharge`)
+- salidas: `default_interest_amount` (optional of money), `enforcement_period_surcharges_also_chargeable` (boolean), `interest_accrual_days` (integer), `interest_accrual_start_date` (optional of date), `interest_excluded_by_surcharge_regime` (boolean), `interest_excluded_days` (integer), `interest_status` (LgtRegularisationInterestStatus), `late_filing_surcharge` (money), `late_filing_surcharge_applies` (boolean), `reduced_surcharge_amount` (money), `surcharge_percentage` (decimal), `surcharge_reduction_amount` (money)
+
+**`LgtRegularisationPrescriptionCheck`**
+
+- entradas: `accredited_prescription_expiry_date` (optional of date), `accredited_restarted_prescription_expiry_date` (optional of date), `accrual_date` (optional of date), `administrative_court_suspension_agreed` (boolean), `claim_limited_to_one_obligor` (boolean), `connected_obligations_with_different_taxation` (boolean), `convenio_approval_date` (optional of date), `convenio_debt_exigible_date` (optional of date), `debt_subject_to_convenio` (boolean), `filing_deadline_date` (date), `firm_resolution_notice_date` (optional of date), `insolvency_conclusion_firm_date` (optional of date), `interruptive_acts` (list of Lgt_prescription_interruption.LgtInterruptiveAct), `latest_collection_action_notice_date` (optional of date), `obligation_is_joint_shared` (boolean), `prescribed_right` (Lgt_prescription_periods.LgtPrescribedRight), `prosecutor_file_return_notice_date` (optional of date), `reference_date` (date), `refund_deadline_date` (optional of date), `responsibility_facts_date` (optional of date), `start_rule` (Lgt_prescription_computation.LgtPrescriptionStartRule), `voluntary_period_end_date` (date)
+- internos: —
+- sub-scopes: `interruption_scope` (scope `Lgt_prescription_interruption.LgtPrescriptionInterruption`), `period_scope` (scope `Lgt_prescription_periods.LgtPrescriptionPeriod`), `start_scope` (scope `Lgt_prescription_computation.LgtPrescriptionStartDate`)
+- salidas: `effective_prescription_expiry_date` (optional of date), `interruption_extends_to_connected_obligations` (Lgt_prescription_interruption.LgtInterruptionExtension), `interruption_extends_to_other_obligors` (Lgt_prescription_interruption.LgtInterruptionExtension), `interruption_occurred` (boolean), `prescription_expiry_date` (optional of date), `prescription_restart_date` (optional of date), `prescription_start_date` (optional of date), `prescription_years` (integer), `restart_state` (Lgt_prescription_interruption.LgtPrescriptionRestartState), `right_status` (LgtRegularisationRightStatus)
+
+#### Enumeraciones
+
+**`LgtRegularisationInterestStatus`**
+
+- variantes: `InterestExcludedByLateFilingSurcharge`, `InterestDueAndComputed`, `InterestDueRateNotAccredited`
+
+**`LgtRegularisationRightStatus`**
+
+- variantes: `PrescriptionPeriodRunning`, `PrescriptionExpired`, `PrescriptionNotAccredited`
+
 ### `Beckham_regime` — `src/lirpf/2026/beckham_regime.catala_en.md`
 
 Dependencias: `Differential_deductions`, `Fiscal_math`, `Fiscal_types`
@@ -9632,6 +9663,10 @@ Dependencias: `Fiscal_types`
 | `LgtPrescriptionStartDate` | scope | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` |
 | `LgtPrescriptionStartRule` | enumeration | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` |
 | `LgtQualification` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LgtRegularisationCharge` | scope | `Lgt_voluntary_regularisation` | `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md` |
+| `LgtRegularisationInterestStatus` | enumeration | `Lgt_voluntary_regularisation` | `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md` |
+| `LgtRegularisationPrescriptionCheck` | scope | `Lgt_voluntary_regularisation` | `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md` |
+| `LgtRegularisationRightStatus` | enumeration | `Lgt_voluntary_regularisation` | `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md` |
 | `LgtSelfAssessmentDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
 | `LgtSimulation` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LgtTaxationRegime` | enumeration | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |

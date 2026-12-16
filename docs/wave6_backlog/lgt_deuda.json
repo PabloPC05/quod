@@ -335,10 +335,10 @@
           "name": "late_filing_surcharge_regime_applies",
           "type": "boolean",
           "from": "W6-LGT-02",
-          "from_scope": "LgtLateFilingSurchargeApplicability",
-          "from_name": "late_filing_surcharge_applies",
+          "from_scope": "LgtLateFilingSurcharge",
+          "from_name": "interest_excluded_by_surcharge",
           "status": null,
-          "note": "Art. 26.2.b) in fine: el interés no se exige en el supuesto cubierto por el recargo del art. 27.2. El booleano es la salida del ticket W6-LGT-02 y llega ya calificado."
+          "note": "Art. 26.2.b) in fine: el interés no se exige en el supuesto cubierto por el recargo del art. 27.2. El extremo es la salida `interest_excluded_by_surcharge` de `LgtLateFilingSurcharge` y no `late_filing_surcharge_applies`: el apartado 2 del art. 27 excluye los intereses en la rama del 1 por ciento y los exige desde el día siguiente al término de los 12 meses en la del 15 por ciento, así que el hecho que la salvedad consume es el régimen que excluye el interés y no la procedencia del recargo (ADR 055 §1). Integrador 2026-12-16: el nombre del input del consumidor, su tipo y el módulo del art. 26 no cambian; el módulo sigue `auditado` sobre la misma instantánea."
         },
         {
           "scope": "LgtDefaultInterestAccrual",
@@ -1315,6 +1315,407 @@
       "catala_metadata": "declaration enumeration LgtInterruptiveActKind:\n  # Art. 68: actos con eficacia interruptiva de los derechos del art. 66. Los apartados 1 a 4 dan una\n  # lista distinta por derecho y los apartados 5 a 9 fijan los efectos del acto. La remisión del\n  # tanto de culpa y la denuncia ante el Ministerio Fiscal son dos causas distintas y tienen dos\n  # hitos distintos en el art. 68.7; el recurso ante la jurisdicción contencioso-administrativa es la\n  # primera causa que ese párrafo nombra y también tiene el suyo. Son tres clases con tres efectos\n  # distintos de las reclamaciones y recursos del apartado 1.b) (ADR 044 §2 y §5).\n  -- AdministrationAssessmentAction\n  -- ClaimOrAppealFiled\n  -- ActDuringClaimOrAppeal\n  -- ContentiousAdministrativeAppealFiled\n  -- CriminalReferralToCriminalJurisdiction\n  -- ProsecutorComplaintFiled\n  -- JudicialStayOrder\n  -- TaxpayerAssessmentAction\n  -- AdministrationCollectionAction\n  -- TaxpayerPaymentAction\n  -- InsolvencyDeclaration\n  -- CivilOrCriminalCollectionAction\n  -- TaxpayerRefundRequest\n  -- AdministrationRefundAction\n  -- TaxpayerRectificationAction\n  -- MutualAssistanceAct\n\ndeclaration structure LgtInterruptiveAct:\n  # Art. 68: cada acto interruptivo, con su fecha y su clase.\n  data act_date content date\n  data act_kind content LgtInterruptiveActKind\n\ndeclaration enumeration LgtPrescriptionRestartState:\n  # Art. 68: estado del reinicio del cómputo. `Restarted` es el reinicio con fecha; los cuatro\n  # `Awaiting…` son los hitos del art. 68.7 que el expediente todavía no acredita; `AwaitingExpiryAccreditation`\n  # es el vencimiento del plazo en curso sin acreditar (ausencia de evidencia no es plazo vivo);\n  # `MilestoneBeforeAccreditedAct` es el hito acreditado que no puede reiniciar el cómputo de un acto\n  # posterior; los tres últimos son los casos en que no hay fecha de reinicio que publicar.\n  -- Restarted\n  -- AwaitingFirmResolutionNotice\n  -- AwaitingProsecutorFileReturn\n  -- AwaitingInsolvencyConclusion\n  -- AwaitingConvenioDebtExigibility\n  -- AwaitingExpiryAccreditation\n  -- MilestoneBeforeAccreditedAct\n  -- NoInterruption\n  -- NoChronologicalOrder\n  -- PrescriptionAlreadyExpired\n\ndeclaration enumeration LgtInterruptionExtension:\n  # Art. 68.8 y 68.9: alcance de una interrupción acreditada. `Extends` es la regla del párrafo\n  # primero del 68.8 y del 68.9; `DoesNotExtend` es la respuesta del precepto cuando el hecho o la\n  # excepción del párrafo primero, segunda frase, la excluyen; e `IndeterminateNotAccredited` es el\n  # caso en que el expediente no acredita el vencimiento del plazo en curso ni el orden de los actos,\n  # de modo que no hay interrupción acreditada ni interrupción negada (ADR 054 §1 y §2).\n  -- Extends\n  -- DoesNotExtend\n  -- IndeterminateNotAccredited\n\ndeclaration scope LgtPrescriptionInterruption:\n  # Arts. 68.1 a 68.9: qué actos interrumpen cada derecho, cuándo se reinicia el cómputo y a qué\n  # obligados y obligaciones alcanza la interrupción. El reinicio del art. 68.7 empieza el día\n  # siguiente al hito que la causa exige —la resolución firme, la notificación del Ministerio\n  # Fiscal, la firmeza de la conclusión del concurso, la aprobación del convenio o la exigibilidad\n  # de la deuda sometida a él— y nunca el día siguiente al acto mientras el hito no conste.\n  input prescribed_right content Lgt_prescription_periods.LgtPrescribedRight\n  input interruptive_acts content list of LgtInterruptiveAct\n  input firm_resolution_notice_date content optional of date\n  input prosecutor_file_return_notice_date content optional of date\n  input insolvency_conclusion_firm_date content optional of date\n  input convenio_approval_date content optional of date\n  input debt_subject_to_convenio content boolean\n  input convenio_debt_exigible_date content optional of date\n  input prescription_expiry_date content optional of date\n  input administrative_court_suspension_agreed content boolean\n  input obligation_is_joint_shared content boolean\n  input claim_limited_to_one_obligor content boolean\n  input connected_obligations_with_different_taxation content boolean\n  internal applicable_acts content list of LgtInterruptiveAct\n  internal awaiting_state content LgtPrescriptionRestartState\n  internal latest_milestone_date content optional of date\n  internal prescription_expiry_accredited content boolean\n  internal prescription_expired_before_last_act content boolean\n  internal milestone_before_accredited_act content boolean\n  internal interruption_accredited content boolean\n  internal interruption_effect_indeterminate content boolean\n  output interruptive_acts_count content integer\n  output interruption_occurred content boolean\n  output acts_chronologically_ordered content boolean\n  output prescription_restart_date content optional of date\n  output restart_state content LgtPrescriptionRestartState\n  output restart_waits_for_firm_resolution content boolean\n  output interruption_extends_to_other_obligors content LgtInterruptionExtension\n  output interruption_extends_to_connected_obligations content LgtInterruptionExtension\n",
       "catala_metadata_sha256": "39472eae3c7a250bbd042960afbaa2e0379469629dfb43fba4277ca44cecd861",
       "scope_count": 1
+    },
+    {
+      "id": "W6-LGT-08",
+      "wave": "6",
+      "batch": "W6-C",
+      "depends_on": [
+        "W6-LGT-01",
+        "W6-LGT-02",
+        "W6-LGT-05",
+        "W6-LGT-06",
+        "W6-LGT-07"
+      ],
+      "title": "Integración de la regularización voluntaria: el recargo del art. 27, el interés del art. 26 y el estado del derecho de los arts. 66 a 68 sobre el expediente sintético",
+      "module_name": "Lgt_voluntary_regularisation",
+      "module_header": "> Module Lgt_voluntary_regularisation",
+      "target_file": "src/lgt/2026/lgt_voluntary_regularisation.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_voluntary_regularisation.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_voluntary_regularisation_oracle.catala_en.md",
+      "articles": [
+        "LGT 27",
+        "LGT 26"
+      ],
+      "additional_articles": [
+        "LGT 66",
+        "LGT 67",
+        "LGT 68"
+      ],
+      "source_lines": {
+        "requerimiento_previo_art_27_1": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:542-544",
+        "escala_del_1_por_ciento_y_15_por_ciento_art_27_2": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:546-550",
+        "intereses_en_las_liquidaciones_extemporaneas_art_27_2": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:552",
+        "compatibilidad_con_el_periodo_ejecutivo_art_27_3": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:568",
+        "reduccion_del_25_por_ciento_art_27_5": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:572-574",
+        "salvedad_del_art_27_2_en_el_interes_art_26_2_b": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:506-518",
+        "base_del_interes_art_26_3": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:520",
+        "dilaciones_imputables_a_la_administracion_art_26_4": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:522-524",
+        "tipo_del_interes_de_demora_art_26_6": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:528-530",
+        "cuatro_anios_art_66": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1316-1324",
+        "regla_general_art_67_1": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1344-1356",
+        "interrupcion_y_efectos_art_68": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md:1370-1418"
+      },
+      "scopes": [
+        "LgtRegularisationCharge",
+        "LgtRegularisationPrescriptionCheck"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "1 %",
+        "15 %",
+        "25 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 26.3 «el importe no ingresado en plazo»: sin importe no hay base y el recargo y el interés son $0",
+        "1 %": "art. 27.2, párrafo primero: «un porcentaje igual al 1 por ciento más otro 1 por ciento adicional por cada mes completo de retraso»",
+        "15 %": "art. 27.2, párrafo tercero: «el recargo será del 15 por ciento» si la presentación es posterior a los 12 meses",
+        "25 %": "art. 27.5: «se reducirá en el 25 por ciento» el importe de los recargos del apartado 2"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "interest_accrual_days",
+        "delay_days"
+      ],
+      "produces": [
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "late_filing_surcharge_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "surcharge_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "late_filing_surcharge",
+          "type": "money"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "surcharge_reduction_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "reduced_surcharge_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "enforcement_period_surcharges_also_chargeable",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "interest_excluded_by_surcharge_regime",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "interest_accrual_start_date",
+          "type": "optional of date"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "interest_accrual_days",
+          "type": "integer"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "interest_excluded_days",
+          "type": "integer"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "interest_status",
+          "type": "LgtRegularisationInterestStatus"
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "default_interest_amount",
+          "type": "optional of money"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "prescription_years",
+          "type": "integer"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "prescription_start_date",
+          "type": "optional of date"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "prescription_expiry_date",
+          "type": "optional of date"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "effective_prescription_expiry_date",
+          "type": "optional of date"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "restart_state",
+          "type": "Lgt_prescription_interruption.LgtPrescriptionRestartState"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "prescription_restart_date",
+          "type": "optional of date"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_occurred",
+          "type": "boolean"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_extends_to_other_obligors",
+          "type": "Lgt_prescription_interruption.LgtInterruptionExtension"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_extends_to_connected_obligations",
+          "type": "Lgt_prescription_interruption.LgtInterruptionExtension"
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "right_status",
+          "type": "LgtRegularisationRightStatus"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "applicability_scope",
+          "type": "boolean",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurchargeApplicability",
+          "from_name": "late_filing_surcharge_applies",
+          "status": null,
+          "note": "Art. 27.1: el régimen del recargo es la primera pregunta del expediente. El alcance del scope no se amplía: la salvedad del art. 26.2.b) se aplica con el hecho combinado que publica este módulo (`interest_excluding_regime_applies`), no con este booleano a secas (ADR 055 §1)."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "surcharge_scope",
+          "type": "decimal",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurcharge",
+          "from_name": "surcharge_percentage",
+          "status": null,
+          "note": "Art. 27.2: la escala del 1 por ciento mensual y el 15 por ciento se leen del módulo que los transcribe; el expediente no teclea ningún tipo."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "surcharge_scope",
+          "type": "money",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurcharge",
+          "from_name": "late_filing_surcharge",
+          "status": null,
+          "note": "Art. 27.2, párrafo segundo: el recargo se calcula sobre el importe a ingresar del expediente."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "surcharge_scope",
+          "type": "boolean",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurcharge",
+          "from_name": "interest_excluded_by_surcharge",
+          "status": null,
+          "note": "Art. 27.2, párrafos segundo y tercero: es el booleano que dice si la rama del período excluye los intereses devengados hasta la presentación. Es el hecho que la salvedad del art. 26.2.b) consume, y no la procedencia del recargo (ADR 055 §1)."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "surcharge_interest_scope",
+          "type": "date",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurchargeInterest",
+          "from_name": "late_filing_interest_start_date",
+          "status": null,
+          "note": "Art. 27.2, párrafo tercero: en la rama del 15 por ciento el interés se devenga «desde el día siguiente al término de los 12 meses» y esa fecha la publica el módulo del recargo."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "reduction_scope",
+          "type": "money",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurchargeReduction",
+          "from_name": "reduced_surcharge_amount",
+          "status": null,
+          "note": "Art. 27.5: la reducción del 25 por ciento del recargo, condicionada a los ingresos, se lee del módulo del recargo."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "accrual_scope",
+          "type": "money",
+          "via": "subscope",
+          "from": "W6-LGT-01",
+          "from_scope": "LgtDefaultInterestAccrual",
+          "from_name": "default_interest_base",
+          "status": null,
+          "note": "Art. 26.3: la base del interés es el importe no ingresado en plazo del expediente y el módulo del art. 26 la deja en $0 cuando el supuesto excluye el interés."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "period_scope",
+          "type": "integer",
+          "via": "subscope",
+          "from": "W6-LGT-01",
+          "from_scope": "LgtDefaultInterestPeriod",
+          "from_name": "interest_accrual_days",
+          "status": null,
+          "note": "Arts. 26.3 y 26.4: días de devengo una vez descontadas las dilaciones imputables a la Administración que el expediente acredite."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "amount_scope",
+          "type": "money",
+          "via": "subscope",
+          "from": "W6-LGT-01",
+          "from_scope": "LgtDefaultInterestAmount",
+          "from_name": "default_interest_amount",
+          "status": null,
+          "note": "Arts. 26.3 y 26.6: el interés por días con los tramos de tipo acreditados; el módulo lo publica y este scope solo lo da a conocer cuando la tasa está acreditada."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "period_scope",
+          "type": "integer",
+          "via": "subscope",
+          "from": "W6-LGT-05",
+          "from_scope": "LgtPrescriptionPeriod",
+          "from_name": "prescription_years",
+          "status": null,
+          "note": "Art. 66: los cuatro años del plazo se leen del módulo que los publica una sola vez (ADR 018 §12); el expediente no teclea la cifra."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "start_scope",
+          "type": "optional of date",
+          "via": "subscope",
+          "from": "W6-LGT-06",
+          "from_scope": "LgtPrescriptionStartDate",
+          "from_name": "prescription_start_date",
+          "status": null,
+          "note": "Art. 67: el día inicial del cómputo, que puede no constar; `Absent` no se rellena con otra fecha (ADR 043 §2)."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_scope",
+          "type": "LgtPrescriptionRestartState",
+          "via": "subscope",
+          "from": "W6-LGT-07",
+          "from_scope": "LgtPrescriptionInterruption",
+          "from_name": "restart_state",
+          "status": null,
+          "note": "Art. 68: el estado del reinicio distingue el acto acreditado del vencimiento que no consta; el expediente no da por interrumpido nada sin acto (ADR 054 §1)."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "applicability_scope",
+          "type": "boolean",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurchargeApplicability",
+          "from_name": "enforcement_period_surcharges_also_chargeable",
+          "status": null,
+          "note": "Art. 27.3: si al tiempo de la presentación no hubo ingreso ni solicitud de aplazamiento, la liquidación por el recargo y el interés no impide los recargos e intereses del período ejecutivo."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "reduction_scope",
+          "type": "money",
+          "via": "subscope",
+          "from": "W6-LGT-02",
+          "from_scope": "LgtLateFilingSurchargeReduction",
+          "from_name": "surcharge_reduction_amount",
+          "status": null,
+          "note": "Art. 27.5: el importe de la reducción del 25 por ciento, que la costura publica con el mismo cero del hecho que no existe cuando el art. 27 no rige."
+        },
+        {
+          "scope": "LgtRegularisationCharge",
+          "name": "period_scope",
+          "type": "integer",
+          "via": "subscope",
+          "from": "W6-LGT-01",
+          "from_scope": "LgtDefaultInterestPeriod",
+          "from_name": "interest_excluded_days",
+          "status": null,
+          "note": "Art. 26.4: los días de dilación imputable a la Administración que el módulo del art. 26 descuenta; no son la exclusión del art. 27.2, que se publica en otro hecho."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_scope",
+          "type": "boolean",
+          "via": "subscope",
+          "from": "W6-LGT-07",
+          "from_scope": "LgtPrescriptionInterruption",
+          "from_name": "interruption_occurred",
+          "status": null,
+          "note": "Art. 68: si el expediente acredita algún acto interruptivo del derecho computado."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_scope",
+          "type": "optional of date",
+          "via": "subscope",
+          "from": "W6-LGT-07",
+          "from_scope": "LgtPrescriptionInterruption",
+          "from_name": "prescription_restart_date",
+          "status": null,
+          "note": "Arts. 68.6 y 68.7: la fecha en que se reinicia el cómputo; `Absent` cuando el hito no consta (ADR 044 §2)."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_scope",
+          "type": "LgtInterruptionExtension",
+          "via": "subscope",
+          "from": "W6-LGT-07",
+          "from_scope": "LgtPrescriptionInterruption",
+          "from_name": "interruption_extends_to_other_obligors",
+          "status": null,
+          "note": "Art. 68.8: el alcance de la interrupción a los demás obligados, con la excepción de la obligación mancomunada reclamada a uno solo (ADR 054)."
+        },
+        {
+          "scope": "LgtRegularisationPrescriptionCheck",
+          "name": "interruption_scope",
+          "type": "LgtInterruptionExtension",
+          "via": "subscope",
+          "from": "W6-LGT-07",
+          "from_scope": "LgtPrescriptionInterruption",
+          "from_name": "interruption_extends_to_connected_obligations",
+          "status": null,
+          "note": "Art. 68.9: el alcance a las obligaciones conexas cuando la liquidación de unas afecta a otras con distinta tributación (ADR 054)."
+        }
+      ],
+      "rounding_notes": "ADR 003 §3.d: las magnitudes del expediente se arrastran en `decimal` y el único producto sobre un importe legal lo hace el módulo del recargo y el del interés; este scope no multiplica `money` por nada ni convierte dos veces. El suelo de todo importe es $0 (ADR 003 §4.1) y vive en los módulos que lo calculan. El tipo medio del art. 26.6 tiene denominador `accrual_days` y su cociente no se publica sin días (ADR 003 §3.e.4).",
+      "notes": [
+        "Ticket de integración: no transcribe ningún precepto nuevo y no reimplementa el recargo del art. 27 ni el interés del art. 26. Conecta los cuatro módulos ya escritos sobre un expediente cuyas fechas, días y tasas aporta el llamador.",
+        "La única regla de la cadena que este módulo decide es la del art. 26.2.b) in fine leída con el art. 27.2: la salvedad que excluye el interés es el régimen que lo excluye (el párrafo segundo del art. 27.2), no la procedencia del recargo, que también existe en la rama del 15 por ciento (ADR 055 §1).",
+        "Las tasas no están en `sources/` (ADR 018 §4): sin tramos acreditados el estado es `InterestDueRateNotAccredited` y el importe queda `Absent`, nunca `$0`.",
+        "El vencimiento de la prescripción es un hecho a acreditar (ADR 044 §3): sin él el estado del derecho es `PrescriptionNotAccredited`.",
+        "Revisión adversarial del 2026-12-16 (subordinada, no es el cierre de aceptación): se cierran tres hallazgos dentro del ticket. (a) Los tres importes del art. 27 se publican en $0.00 cuando el art. 27.1 no rige —hecho que no existe— y el importe de la escala no se da a conocer; la tasa de la escala se sigue publicando. (b) Se añade `effective_prescription_expiry_date`, que es el vencimiento que rige en la fecha de referencia, para que el estado y la fecha no puedan decir cosas distintas del mismo plazo. (c) La ventana que se pasa al art. 26 arranca en el día que el propio scope publica como inicio del devengo, no en el término del plazo de presentación."
+      ],
+      "catala_metadata": "declaration enumeration LgtRegularisationInterestStatus:\n  # Art. 26.2.b) in fine, leído con el art. 27.2: el recargo de la escala del 1 por ciento excluye\n  # «los intereses de demora devengados hasta la presentación» y la rama del 15 por ciento los exige\n  # «desde el día siguiente al término de los 12 meses». El estado separa la exclusión del importe\n  # calculado y de la tasa que el expediente no acredita: sin tasa no hay cero.\n  -- InterestExcludedByLateFilingSurcharge\n  -- InterestDueAndComputed\n  -- InterestDueRateNotAccredited\n\ndeclaration enumeration LgtRegularisationRightStatus:\n  # Arts. 66 y 68: estado del derecho del art. 66 en la fecha de referencia del expediente. El\n  # vencimiento es un hecho que hay que acreditar (ADR 044 §3 y ADR 054 §1): sin él el estado es\n  # `PrescriptionNotAccredited`, que no es «no prescrito».\n  -- PrescriptionPeriodRunning\n  -- PrescriptionExpired\n  -- PrescriptionNotAccredited\n\ndeclaration scope LgtRegularisationCharge:\n  # Arts. 27.1, 27.2, 27.3 y 27.5 sobre el expediente de una autoliquidación presentada fuera de\n  # plazo, y arts. 26.2.b), 26.3, 26.4 y 26.6 para el interés que el art. 27 no excluye. El recargo\n  # lo publica `Lgt_late_filing_surcharge` (W6-LGT-02) y el interés `Lgt_late_payment_interest`\n  # (W6-LGT-01); este scope no recalcula ninguno de los dos.\n  input prior_administrative_requirement content boolean\n  input presented_after_statutory_deadline content boolean\n  input paid_or_requested_deferral_at_presentation content boolean\n  input filing_deadline_date content date\n  input presentation_date content date\n  input complete_months_of_delay content integer\n  input amount_to_be_paid content money\n  input surcharge_paid_within_voluntary_period content boolean\n  input tax_debt_paid_within_voluntary_period content boolean\n  input instalment_granted_with_guarantee content boolean\n  input liquidation_derived_from_late_declaration content boolean\n  input sanction_suspension_before_voluntary_period_end content boolean\n  input executive_or_reduced_enforcement_surcharge_chargeable content boolean\n  input interest_delay_days content integer\n  input administration_delays content list of Lgt_late_payment_interest.LgtAdministrationDelay\n  input interest_accrual_start_date_general content date\n  input accredited_interest_rate_segments content optional of list of Lgt_late_payment_interest.LgtInterestRateSegment\n  input interest_segments_cover_accrual_period content boolean\n  applicability_scope scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeApplicability\n  surcharge_scope scope Lgt_late_filing_surcharge.LgtLateFilingSurcharge\n  reduction_scope scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeReduction\n  surcharge_interest_scope scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeInterest\n  accrual_scope scope Lgt_late_payment_interest.LgtDefaultInterestAccrual\n  period_scope scope Lgt_late_payment_interest.LgtDefaultInterestPeriod\n  amount_scope scope Lgt_late_payment_interest.LgtDefaultInterestAmount\n  internal interest_excluding_regime_applies content boolean\n  internal interest_rate_accredited content boolean\n  output late_filing_surcharge_applies content boolean\n  output surcharge_percentage content decimal\n  output late_filing_surcharge content money\n  output surcharge_reduction_amount content money\n  output reduced_surcharge_amount content money\n  output enforcement_period_surcharges_also_chargeable content boolean\n  output interest_excluded_by_surcharge_regime content boolean\n  output interest_accrual_start_date content optional of date\n  output interest_accrual_days content integer\n  # Art. 26.4: días de dilación imputable a la Administración, no la exclusión del art. 27.2.\n  output interest_excluded_days content integer\n  output interest_status content LgtRegularisationInterestStatus\n  output default_interest_amount content optional of money\n\ndeclaration scope LgtRegularisationPrescriptionCheck:\n  # Arts. 66, 67 y 68 sobre el expediente: el plazo lo publica `Lgt_prescription_periods`\n  # (W6-LGT-05), el día inicial `Lgt_prescription_computation` (W6-LGT-06) y la interrupción\n  # `Lgt_prescription_interruption` (W6-LGT-07). Este scope no añade años ni actos: compone los\n  # tres y publica el estado del derecho en la fecha de referencia.\n  input prescribed_right content Lgt_prescription_periods.LgtPrescribedRight\n  input start_rule content Lgt_prescription_computation.LgtPrescriptionStartRule\n  input filing_deadline_date content date\n  input voluntary_period_end_date content date\n  input accrual_date content optional of date\n  input refund_deadline_date content optional of date\n  input latest_collection_action_notice_date content optional of date\n  input responsibility_facts_date content optional of date\n  input interruptive_acts content list of Lgt_prescription_interruption.LgtInterruptiveAct\n  input firm_resolution_notice_date content optional of date\n  input prosecutor_file_return_notice_date content optional of date\n  input insolvency_conclusion_firm_date content optional of date\n  input convenio_approval_date content optional of date\n  input debt_subject_to_convenio content boolean\n  input convenio_debt_exigible_date content optional of date\n  input accredited_prescription_expiry_date content optional of date\n  input accredited_restarted_prescription_expiry_date content optional of date\n  input administrative_court_suspension_agreed content boolean\n  input obligation_is_joint_shared content boolean\n  input claim_limited_to_one_obligor content boolean\n  input connected_obligations_with_different_taxation content boolean\n  input reference_date content date\n  period_scope scope Lgt_prescription_periods.LgtPrescriptionPeriod\n  start_scope scope Lgt_prescription_computation.LgtPrescriptionStartDate\n  interruption_scope scope Lgt_prescription_interruption.LgtPrescriptionInterruption\n  output prescription_years content integer\n  output prescription_start_date content optional of date\n  output prescription_expiry_date content optional of date\n  output effective_prescription_expiry_date content optional of date\n  output restart_state content Lgt_prescription_interruption.LgtPrescriptionRestartState\n  output prescription_restart_date content optional of date\n  output interruption_occurred content boolean\n  output interruption_extends_to_other_obligors content Lgt_prescription_interruption.LgtInterruptionExtension\n  output interruption_extends_to_connected_obligations content Lgt_prescription_interruption.LgtInterruptionExtension\n  output right_status content LgtRegularisationRightStatus\n",
+      "catala_metadata_sha256": "85582ebe86dc1f86d6acf07034f88533d405d1023ed2c3b17e486ab78deb617d",
+      "scope_count": 2
     }
   ]
 }

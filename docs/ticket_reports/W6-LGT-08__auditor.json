@@ -1,0 +1,101 @@
+{
+  "ticket_id": "W6-LGT-08",
+  "role": "auditor",
+  "module": "Lgt_voluntary_regularisation",
+  "thresholds_verified": [
+    "1 %",
+    "15 %",
+    "25 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "26.2.b) y 27",
+      "adr": "055",
+      "summary": "Revisión subordinada del mismo autor que la implementación, no el cierre de aceptación. Se confirma que el código no teclea ningún tipo ni año del BOE y que la lectura del art. 26.2.b) in fine con el art. 27.2 es la del literal: solo el párrafo segundo excluye los intereses y el párrafo tercero los exige desde el día siguiente al término de los 12 meses."
+    },
+    {
+      "article": "27.1",
+      "adr": "055",
+      "summary": "Hallazgo cerrado: los tres importes del art. 27 se publicaban aunque el artículo no rigiera. Ahora se publican en $0.00 con el booleano que dice que no rige y el importe de la escala no se da a conocer; hay aserción de los tres ceros en el caso de requerimiento previo."
+    },
+    {
+      "article": "68.6 y 68.7",
+      "adr": "055",
+      "summary": "Hallazgo cerrado: el estado del derecho y el vencimiento publicado podían leerse al contrario. Se publica `effective_prescription_expiry_date`, que es el vencimiento que rige según el `restart_state`, y los casos del reinicio lo asertan frente al vencimiento anterior."
+    },
+    {
+      "article": "26.3 y 26.4",
+      "adr": "055",
+      "summary": "Hallazgo cerrado: la ventana que se pasaba al art. 26 arrancaba en el término del plazo de presentación aunque el devengo de la rama del 15 por ciento empieza 12 meses después. Ahora el inicio es el que publica `interest_accrual_start_date`, y `interest_excluded_days` (art. 26.4) se documenta como distinto de la exclusión del art. 27.2."
+    },
+    {
+      "article": "26.3",
+      "adr": "055",
+      "summary": "Los días de devengo de los casos del Coder se recalculan sobre las fechas de su propia ventana y el importe se asienta sobre ellos ($16.78 en el supuesto sin recargo); el caso del reinicio asertado con vencimiento del plazo nuevo queda cubierto."
+    },
+    {
+      "article": "66 y 68",
+      "adr": "044",
+      "summary": "Se añade el caso del acto acreditado sin vencimiento del plazo en curso (`AwaitingExpiryAccreditation`), que era la única rama del estado del derecho sin prueba en el fichero del Coder."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "auditoría",
+      "severity": "media",
+      "needs_adr": false,
+      "summary": "Esta revisión es subordinada: el mismo autor escribió el módulo, los tests del Coder y este cierre. No sustituye al auditor independiente de aceptación y por eso el ticket queda `pendiente` en docs/COVERAGE.md y no se declara `auditado` ni `validado_aeat`."
+    },
+    {
+      "article": "W6-LGT-01",
+      "severity": "media",
+      "needs_adr": false,
+      "summary": "El texto del módulo auditado W6-LGT-01 y sus dos auditorías siguen nombrando el extremo antiguo del contrato. Enmendarlo cambia su instantánea y exige recongelado propio; queda anotado en el ADR 055."
+    },
+    {
+      "article": "26.6",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "No hay fuente del interés legal del dinero en `sources/`: el expediente no puede acreditar la tasa sin salir del repositorio, y por eso el estado `InterestDueRateNotAccredited` es el único honesto con los datos fijados."
+    },
+    {
+      "article": "26.2.c) y 26.2.d)",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "Los dos booleanos de las letras c) y d) son inertes con el supuesto del art. 26.2.b) fijado; se declaran y se documentan como precondición en el ADR 055."
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_voluntary_regularisation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
