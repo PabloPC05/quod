@@ -347,6 +347,49 @@ scope Test_W4IS04_Coder_Art16_Excepcion_Extincion:
   assertion result.unused_limit_to_carry_forward = $0.00
 ```
 
+Las dos excepciones del art. 16.6 publican el gasto neto entero y llevan su propio suelo `$0`. Con
+un gasto neto positivo el suelo no liga, así que ninguna de las dos lo ejecuta. Los dos casos
+siguientes usan un gasto neto de `-$1,000,000.00`: el importe deducible de la excepción solo puede ser
+`$0.00` por el suelo —sin él sería `-$1,000,000.00`—, y el resto de salidas se quedan en `$0.00`.
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Coder_Art16_Excepcion_Entidad_Credito_Gasto_Negativo:
+  output result scope Lis_related_party_transactions.LisNetFinancialExpensesDeduction
+
+scope Test_W4IS04_Coder_Art16_Excepcion_Entidad_Credito_Gasto_Negativo:
+  # Art. 16.6.a) con el suelo `$0` de la consecuencia (ADR 003 §4.1): la excepción publica el gasto
+  # neto entero, y un gasto neto negativo no puede generar una deducción negativa.
+  definition result.net_financial_expenses equals -$1,000,000.00
+  definition result.operating_profit equals $1,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_credit_institution_or_insurer equals true
+  definition result.period_is_entity_extinction equals false
+  definition result.acquisition_debt_at_most_70_percent_of_price equals false
+  assertion result.deductible_net_financial_expenses = $0.00
+  assertion result.non_deductible_net_financial_expenses = $0.00
+  assertion result.unused_limit_to_carry_forward = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Coder_Art16_Excepcion_Extincion_Gasto_Negativo:
+  output result scope Lis_related_party_transactions.LisNetFinancialExpensesDeduction
+
+scope Test_W4IS04_Coder_Art16_Excepcion_Extincion_Gasto_Negativo:
+  # Art. 16.6.b) con el mismo suelo `$0`: el apartado no limita el gasto neto, y el suelo impide que
+  # un gasto neto negativo del llamador se convierta en una deducción negativa.
+  definition result.net_financial_expenses equals -$1,000,000.00
+  definition result.operating_profit equals $1,000,000.00
+  definition result.tax_period_days equals 365
+  definition result.entity_is_credit_institution_or_insurer equals false
+  definition result.period_is_entity_extinction equals true
+  definition result.acquisition_debt_at_most_70_percent_of_price equals false
+  assertion result.deductible_net_financial_expenses = $0.00
+  assertion result.non_deductible_net_financial_expenses = $0.00
+  assertion result.unused_limit_to_carry_forward = $0.00
+```
+
 ```catala
 #[test]
 declaration scope Test_W4IS04_Coder_Art16_Sin_Excepcion:
@@ -1169,6 +1212,49 @@ scope Test_W4IS04_Coder_Art18_11_Porcentaje_Negativo:
   definition result.participation_percentage equals -10%
   assertion result.partner_profit_distribution_amount = $0.00
   assertion result.partner_income_amount = $20,000.00
+```
+
+Los dos casos anteriores sacan el porcentaje del rango `[0 %, 100 %]` con la diferencia a favor del
+socio, de modo que la cota superior se prueba en la letra a) y la inferior no llega a ejecutarse: con
+la diferencia a favor del socio la rama de la letra b) vale `$0`. Los dos casos siguientes invierten
+el signo de la diferencia —convenido `$900.00`, mercado `$1,000.00`, diferencia de `$100.00` a favor
+de la entidad— y ponen el porcentaje fuera de rango: la aportación a fondos propios es el único
+producto donde la cota liga, y la liberalidad es su resta. Sin cota, un 150 por ciento daría
+`$100.00 × 150% = $150.00` de aportación y una liberalidad de `-$50.00`, y un −10 por ciento daría
+`-$10.00` y una liberalidad de `$110.00`.
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Coder_Art18_11_Porcentaje_Sobre_Uno_Letra_B:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Coder_Art18_11_Porcentaje_Sobre_Uno_Letra_B:
+  # ADR 003 §3.e.2: con la diferencia a favor de la entidad, el 150 por ciento llega como el 100 por
+  # ciento, así que la aportación a fondos propios consume la diferencia entera y no hay liberalidad.
+  definition result.agreed_value equals $900.00
+  definition result.market_value equals $1,000.00
+  definition result.participation_percentage equals 150%
+  assertion result.own_funds_remuneration_amount = $0.00
+  assertion result.partner_profit_distribution_amount = $0.00
+  assertion result.partner_income_amount = $0.00
+  assertion result.partner_liberality_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W4IS04_Coder_Art18_11_Porcentaje_Negativo_Letra_B:
+  output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
+
+scope Test_W4IS04_Coder_Art18_11_Porcentaje_Negativo_Letra_B:
+  # ADR 003 §3.e.2: un porcentaje negativo se acota en el 0 por ciento, así que no hay aportación a
+  # fondos propios y la diferencia a favor de la entidad es liberalidad entera para el socio.
+  definition result.agreed_value equals $900.00
+  definition result.market_value equals $1,000.00
+  definition result.participation_percentage equals -10%
+  assertion result.own_funds_remuneration_amount = $0.00
+  assertion result.partner_profit_distribution_amount = $0.00
+  assertion result.partner_income_amount = $0.00
+  assertion result.partner_liberality_amount = $100.00
 ```
 
 ## 13. Prueba de la corrección — el reparto del art. 18.11 suma la diferencia en las dos letras

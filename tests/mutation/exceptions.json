@@ -6,6 +6,28 @@
     "max_invalid_ratio": 0.25
   },
   "modules": {
+    "Lis_value_corrections": {
+      "min_score": 0.95,
+      "exceptions": [
+        {
+          "mutant": "comparador-8430ae54",
+          "reason": "`LisSumOfDigitsDepreciation.first_year_depreciation_share` desvía todo período no positivo con `if amortisation_years <= 0 then 0.0` (art. 12.1.c). Cambiar el corte por `<` no cambia ninguna salida: con 0 años la rama alternativa da `0 / max(0, 1) = 0.0`, y con un período negativo la suma de dígitos vale 0, el cociente es negativo y la acotación `Decimal.max of (0.0, …)` lo devuelve a 0,0. El mutante es equivalente por construcción y ningún `#[test]` puede matarlo: lo que falta no es un caso sino un período negativo en el dominio, que es una decisión de contrato abierta (D3 y D4 de `docs/wave4_backlog/W4-IS-01_recongelado_art_12_1_b.md`).",
+          "reference": "nota 6 de src/lis/2026/lis_value_corrections.catala_en.md · ADR 003 §4.4 · W4-IS-01 D3/D4",
+          "until": "2027-06-30"
+        }
+      ]
+    },
+    "Lis_related_party_transactions": {
+      "min_score": 0.95,
+      "exceptions": [
+        {
+          "mutant": "comparador-a68cc6cd",
+          "reason": "`LisNetFinancialExpensesDeduction.million_euro_limit` prorratea el millón solo cuando el período dura menos de un año (art. 16.4). Cambiar `< 365` por `<= 365` no cambia ninguna salida: con 365 días el prorrateo devuelve exactamente `1.000.000 × 365/365 = 1.000.000,00`, que es el mismo importe de la rama íntegra. El mutante es equivalente por construcción; la frontera observable del apartado 4 es 364 frente a 365, que ya está en los tests del Coder y del Oracle.",
+          "reference": "decisión 4 de src/lis/2026/lis_related_party_transactions.catala_en.md · art. 16.4 LIS",
+          "until": "2027-06-30"
+        }
+      ]
+    },
     "Lsc_legal_reserve": {
       "min_score": 0.95,
       "min_score_by_operator": {

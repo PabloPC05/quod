@@ -912,6 +912,36 @@ scope Test_LisValueCorrections_CreditImpairment_NegativeLoss:
   assertion result.non_deductible_impairment_loss = $0.00
 ```
 
+El caso anterior deja el importe negativo en un crédito cuya circunstancia del art. 13.1 no concurre,
+así que no llega a la deducción y el suelo `$0` del importe deducible no se ejecuta. Con el deudor
+declarado en concurso sí concurre, y entonces la pérdida negativa solo se acota a `$0` por el suelo:
+sin él, la deducción sería `-$500.00` y la pérdida no deducible `$0.00`, que es lo que distingue el
+caso.
+
+```catala
+#[test]
+declaration scope Test_LisValueCorrections_CreditImpairment_NegativeLossWithCircumstance:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+
+scope Test_LisValueCorrections_CreditImpairment_NegativeLossWithCircumstance:
+  definition result.impairment_loss_amount equals -$500.00
+  definition result.due_date equals |2026-01-31|
+  definition result.accrual_date equals |2026-07-31|
+  definition result.debtor_declared_in_insolvency_proceedings equals true
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals false
+  definition result.related_party_liquidation_phase_opened equals false
+  definition result.global_estimate_of_insolvency_risk equals false
+  # Art. 13.1: el concurso del deudor (letra b) abre la deducción del importe íntegro, y el suelo
+  # `$0` de la consecuencia (ADR 003 §4.1) impide que un importe negativo del llamador genere una
+  # pérdida deducible negativa.
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $0.00
+```
+
 ## 7. `LisAssetImpairmentDeduction` — art. 13.2
 
 Las letras a) y c) excluyen por clase de elemento; la letra b) por requisitos del art. 21.1, con la
