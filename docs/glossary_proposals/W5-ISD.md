@@ -20,7 +20,7 @@ donatario), `ProgressiveScale`/`ScaleBracket`/`bracket_floor`/`bracket_width`/`a
 | :--- | :--- | :--- | :--- |
 | Naturaleza de la entrega: donación, donación remuneratoria, entrega gratuita que no es donación, pago de deuda exigible, transmisión onerosa, título sucesorio o seguro | `IsdTransferNature` | `enumeration` (`LucrativeInterVivos`, `RemuneratoryInterVivos`, `OtherGratuitousInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`) | CC 618 y 619; ISD 3.1.a) a 3.1.c) |
 | Grupo de parentesco del contribuyente (grupos I a IV) | `IsdRelationshipGroup` | `enumeration` (`GroupI`, `GroupII`, `GroupIII`, `GroupIV`) | ISD 20.2 y 22.1; Galicia 6.dos y 9 |
-| Sujeto pasivo de la donación: donatario o favorecido, o descendiente menor de la presunción del art. 4.2 | `IsdDonationTaxpayerKind` | `enumeration` (`DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`) | ISD 4.2 y 5.b) |
+| Sujeto pasivo de la donación: donatario o favorecido, descendiente menor de la presunción del art. 4.2, no sujeción del adquirente persona jurídica y clase de adquirente que el texto no resuelve | `IsdDonationTaxpayerKind` | `enumeration` (`DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`, `AcquirerNatureIndeterminate`) | ISD 3.2, 4.2 y 5.b); Reglamento RD 1629/1991 arts. 1.1 y 1.2; LGT 35.4 |
 | Origen de una reducción de la base liquidable: estatal, propia de la Comunidad o mejora de una estatal | `IsdReductionOrigin` | `enumeration` (`State`, `RegionalOwn`, `RegionalImprovementOfStateReduction`) | ISD 20.1; Ley 22/2009 48.1.a) |
 | Reducción de la base liquidable de la donación, con su importe, su origen y la reducción estatal que sustituye | `IsdDonationReduction` | `structure` (`reduction_amount`, `reduction_origin`, `replaced_state_reduction_amount`) | ISD 20.1 y 20.6; Ley 22/2009 48.1.a) |
 
@@ -44,7 +44,7 @@ donatario), `ProgressiveScale`/`ScaleBracket`/`bracket_floor`/`bracket_width`/`a
 | Prueba de la previa existencia de bienes o medios suficientes del menor y de su aplicación | `minor_had_sufficient_prior_means_and_applied_them` | ISD 4.2 |
 | Puesta en conocimiento de la presunción antes de girar la liquidación | `presumption_communicated_before_liquidation` | ISD 4.3 |
 | Valor de los bienes o derechos transmitidos | `transferred_assets_and_rights_value` | ISD 4.2 |
-| Contribuyente de la donación | `taxpayer_kind`, `obligation_to_pay_tax` | ISD 5 |
+| Contribuyente de la donación | `taxpayer_kind`, `obligation_to_pay_tax` (`optional of boolean`: `Absent` cuando el texto no resuelve el perceptor) | ISD 5; ADR 061 §1.3 |
 | Presunción de transmisión lucrativa y su base | `presumption_of_lucrative_transmission`, `presumed_taxable_base`, `presumption_duly_communicated` | ISD 4 |
 | Valor de mercado de los bienes y derechos | `market_value` | ISD 9.2 |
 | Valor declarado por los interesados | `declared_value` | ISD 9.2 y 9.3 |

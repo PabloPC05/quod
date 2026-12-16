@@ -14,8 +14,8 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 778 |
 | Estructuras | 80 |
 | Enumeraciones | 99 |
-| Variantes de enumeración | 466 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7469 |
+| Variantes de enumeración | 467 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7471 |
 
 ## 1. Resumen por módulo
 
@@ -5999,16 +5999,16 @@ Dependencias: —
 
 **`IsdDonationTaxpayer`**
 
-- entradas: `minor_had_sufficient_prior_means_and_applied_them` (boolean), `onerous_acquisition_by_ascendant_as_minor_representative` (boolean), `presumption_communicated_before_liquidation` (boolean), `recipient_is_physical_person` (boolean), `related_party_wealth_increase_within_prescription` (boolean), `transferred_assets_and_rights_value` (money), `wealth_decrease_recorded_by_administration` (boolean)
-- internos: `article_4_1_presumption_applies` (boolean), `article_4_2_presumption_applies` (boolean)
+- entradas: `minor_had_sufficient_prior_means_and_applied_them` (boolean), `onerous_acquisition_by_ascendant_as_minor_representative` (boolean), `presumption_communicated_before_liquidation` (boolean), `recipient_is_legal_person` (boolean), `recipient_is_physical_person` (boolean), `related_party_wealth_increase_within_prescription` (boolean), `transferred_assets_and_rights_value` (money), `wealth_decrease_recorded_by_administration` (boolean)
+- internos: `acquirer_is_contributor` (boolean), `article_4_1_presumption_applies` (boolean), `article_4_2_presumption_applies` (boolean)
 - sub-scopes: —
-- salidas: `obligation_to_pay_tax` (boolean), `presumed_taxable_base` (optional of money), `presumption_duly_communicated` (boolean), `presumption_of_lucrative_transmission` (boolean), `taxpayer_kind` (IsdDonationTaxpayerKind)
+- salidas: `obligation_to_pay_tax` (optional of boolean), `presumed_taxable_base` (optional of money), `presumption_duly_communicated` (boolean), `presumption_of_lucrative_transmission` (boolean), `taxpayer_kind` (IsdDonationTaxpayerKind)
 
 #### Enumeraciones
 
 **`IsdDonationTaxpayerKind`**
 
-- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`
+- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`, `LegalEntityNotSubjectArticle3Two`, `AcquirerNatureIndeterminate`
 
 ### `Isd_state_tariff_and_tax` — `src/isd/2026/isd_state_tariff_and_tax.catala_en.md`
 
