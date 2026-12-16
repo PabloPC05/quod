@@ -237,13 +237,16 @@ declaration scope GaliciaIsdDonationAndDonorIrpf:
   # Arts. 34.1.a) y 36 LIRPF: el importe de la ganancia o pérdida del donante, con su signo.
   # `Present` solo cuando la sujeción está afirmada; `Absent` en los desenlaces que no la tienen.
   output donor_capital_gain_or_loss content optional of money
-  # Art. 5.b) ISD: el contribuyente de la donación, solo sobre una donación del Código Civil. Es
-  # `optional` para que el vértice sin donación no devuelva una categoría falsa.
+  # Art. 5.b) ISD: el contribuyente del precepto —el donatario o el «favorecido»— dentro de la
+  # puerta del art. 3.1.b), no solo en la donación del Código Civil: el negocio gratuito residual
+  # publica favorecido aunque `civil_code_donation_scope_applies` sea `false`. Es `optional` para
+  # que el vértice sin hecho imponible no devuelva una categoría falsa.
   output donee_taxpayer content optional of Isd_donation_taxpayer.IsdDonationTaxpayerKind
-  # Art. 5.b) ISD: la obligación de pago, y `false` cuando la entrega no es donación del Código
-  # Civil.
+  # Art. 5.b) ISD: la obligación de pago dentro de la misma puerta del art. 3.1.b), y `false` fuera
+  # de ella. Dentro conserva la no sujeción subjetiva del art. 3.2 con persona jurídica.
   output donee_obligation_to_pay_tax content boolean
-  # Art. 4.2 ISD: la base presumida, solo sobre una donación del Código Civil.
+  # Art. 4.2 ISD: la base presumida dentro de la puerta del art. 3.1.b), que no exige que la entrega
+  # sea donación del Código Civil: el art. 4 presume el título y no la calificación civil.
   output donee_presumed_taxable_base content optional of money
 ```
 
@@ -402,11 +405,16 @@ scope GaliciaIsdDonationAndDonorIrpf:
 
 `src/ccaa/tests/test_galicia_isd_donation_and_donor_irpf.catala_en.md` cubre: la donación del art.
 618 con ganancia y con pérdida; la donación remuneratoria del art. 619; la retribución encubierta,
-que no obtiene ningún actor; la venta onerosa; el negocio gratuito residual, con favorecido obligado
-al pago del art. 5.b) ISD, fuera de la donación civil y con ganancia del donante; la donación de
-bienes del art. 20.6 ISD, sin ganancia; el adquirente persona jurídica del art. 3.2; el ente sin
-personalidad jurídica y los hechos contradictorios del perceptor; las presunciones del art. 4.1 y
-4.2; y las fronteras del valor transmitido en `$0`, `$0.01` y un importe negativo.
+que no obtiene ningún actor; la venta onerosa; **el título sucesorio o el seguro sobre la vida de
+los arts. 3.1.a) y 3.1.c) ISD**, que no abre esta puerta y no publica actor alguno; el negocio
+gratuito residual, con favorecido obligado al pago del art. 5.b) ISD, fuera de la donación civil y
+con ganancia del donante; la donación de bienes del art. 20.6 ISD, sin ganancia; el adquirente
+persona jurídica del art. 3.2; el ente sin personalidad jurídica y los hechos contradictorios del
+perceptor; las presunciones del art. 4.1 y 4.2; y las fronteras del valor transmitido en `$0`,
+`$0.01` y un importe negativo. Las seis naturalezas de `IsdTransferNature` quedan ejercidas.
 
 `src/ccaa/tests/test_galicia_isd_donation_and_donor_irpf_oracle.catala_en.md` es el test del Oracle
-ciego, escrito desde el texto fijado sin leer este módulo.
+del ticket: sus esperados se derivan del texto fijado y del contrato declarado aquí, no de las
+definiciones de la implementación. Ese fichero **no** acredita una redacción ciega anterior a este
+módulo —ambos entraron en el mismo commit— y su aceptación independiente sigue pendiente
+(`AGENTS.md` §2 y §5.2).

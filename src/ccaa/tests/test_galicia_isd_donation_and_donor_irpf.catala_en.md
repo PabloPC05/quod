@@ -784,3 +784,67 @@ scope Test_Perceptor_Contradictorio:
   assertion result.donee_presumed_taxable_base = Absent
   assertion result.donor_capital_gain_or_loss = Present content $50,000.00
 ```
+
+## 15. Título sucesorio o seguro sobre la vida: fuera de la puerta del art. 3.1.b) ISD
+
+```catala
+#[test]
+declaration scope Test_Titulo_Sucesorio:
+  output result scope Galicia_isd_donation_and_donor_irpf.GaliciaIsdDonationAndDonorIrpf
+
+scope Test_Titulo_Sucesorio:
+  # ISD arts. 3.1.a) y 3.1.c): «por herencia, legado o cualquier otro título sucesorio» y «cantidades
+  # por los beneficiarios de contratos de seguros sobre la vida». La entrega está sujeta al ISD, pero
+  # por otra letra del art. 3.1, de modo que no es la donación ni el negocio gratuito «inter vivos»
+  # del art. 3.1.b): la puerta de este adaptador no se abre y no se publica actor alguno. La base, las
+  # reducciones y la tarifa de esos títulos son de otros tickets y este adaptador no las publica.
+  definition result.liberality_proven equals false
+  definition result.donee_acceptance_proven equals false
+  definition result.merit_or_service_rendered_to_donor equals false
+  definition result.service_constitutes_payable_debt equals false
+  definition result.donee_bears_charge_below_value equals false
+  definition result.onerous_consideration_paid equals false
+  definition result.title_is_succession_or_life_insurance equals true
+  definition result.assets_covered_by_article_20_6 equals false
+  # Art. 5.b) ISD: perceptor persona física, para que el cierre de la puerta no dependa de la
+  # condición subjetiva del art. 3.2.
+  definition result.recipient_is_physical_person equals true
+  definition result.recipient_is_legal_person equals false
+  definition result.wealth_decrease_recorded_by_administration equals false
+  definition result.related_party_wealth_increase_within_prescription equals false
+  definition result.onerous_acquisition_by_ascendant_as_minor_representative equals false
+  definition result.minor_had_sufficient_prior_means_and_applied_them equals false
+  definition result.presumption_communicated_before_liquidation equals false
+  definition result.transferred_assets_and_rights_value equals $100,000.00
+  definition result.asset_kind equals OtherAsset
+  definition result.acquisition_title equals Onerous
+  definition result.acquisition_amount equals $30,000.00
+  definition result.isd_acquisition_value equals $0.00
+  definition result.acquisition_market_value equals $0.00
+  definition result.investment_and_improvement_costs equals $0.00
+  definition result.acquisition_expenses_and_taxes equals $0.00
+  definition result.amortizations equals $0.00
+  definition result.transmission_amount equals $0.00
+  definition result.isd_transmission_value equals $100,000.00
+  definition result.normal_market_value equals $100,000.00
+  definition result.transmission_expenses_and_taxes equals $0.00
+  definition result.quotation_value equals $0.00
+  definition result.net_equity_value equals $0.00
+  definition result.three_year_average_results equals $0.00
+  definition result.independent_parties_price_evidence equals false
+  # La calificación sí nombra el título: la naturaleza no se omite, solo se discrimina.
+  assertion result.transfer_nature = SuccessionOrLifeInsurance
+  # Art. 3.1.b) ISD: fuera del hecho imponible de la donación «inter vivos».
+  assertion result.isd_donation_scope_applies = false
+  # CC arts. 618 y 619: tampoco es donación del Código Civil.
+  assertion result.civil_code_donation_scope_applies = false
+  # CC art. 619 in fine: no hay retribución encubierta, hay título sucesorio.
+  assertion result.hidden_remuneration_outside_donation_scope = false
+  # Arts. 5.b) y 4.2 ISD: sin puerta no hay contribuyente, ni obligación, ni base.
+  assertion result.donee_taxpayer = Absent
+  assertion result.donee_obligation_to_pay_tax = false
+  assertion result.donee_presumed_taxable_base = Absent
+  # Art. 33.3.b) LIRPF: la adquisición por causa de muerte no genera ganancia en el transmitente.
+  assertion result.donor_capital_gain_subject_to_personal_income_tax = false
+  assertion result.donor_capital_gain_or_loss = Absent
+```

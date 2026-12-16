@@ -5,7 +5,7 @@
 
 # Oracle ciego — calificación de la donación, hecho imponible y ganancia del donante (Galicia, 2026)
 
-Escrito **antes** de que exista el módulo: los importes se deducen a mano del texto fijado en
+Los esperados se deducen a mano del texto fijado en
 `sources/` —Código Civil arts. 618, 619, 622, 623 y 625 (`sources/aux/2026/BOE-A-1889-4763.md`);
 Ley 29/1987 arts. 3, 4, 5 y 20.6 (`sources/isd_29_1987/2026/BOE-A-1987-28141.md`); Ley 35/2006
 arts. 33.1, 33.3.c), 34.1.a) y 36 (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`)— y de las
@@ -13,7 +13,13 @@ reglas publicadas de `Capital_gains_rules.CapitalGainOrLoss`, `Isd_transfer_and_
 `Isd_donation_taxpayer`. Todos los datos son **sintéticos**; ninguna cifra corresponde a personas
 reales ni se presenta ante la AEAT.
 
-## Convenciones de cálculo (las mismas en los trece casos)
+**Qué acredita este fichero y qué no.** Acredita que sus esperados se derivan del BOE fijado y del
+contrato declarado en la `catala-metadata` del módulo, no de las definiciones de su implementación.
+No acredita una redacción ciega anterior al módulo: el módulo y este fichero entraron en el
+repositorio en el mismo commit (`a8e5d957`), así que la separación es de contrato y no de
+cronología, y la aceptación por un auditor independiente sigue pendiente (`AGENTS.md` §2 y §5.2).
+
+## Convenciones de cálculo (las mismas en los catorce casos)
 
 - **Ganancia del donante (art. 36 LIRPF).** La invoca el adaptador con título de transmisión
   lucrativo y transmisión existente, así que en `CapitalGainOrLoss`:
@@ -36,7 +42,7 @@ reales ni se presenta ante la AEAT.
   importe del art. 36.
 - **`transmission_amount`** (precio) es `$0.00` en las entregas gratuitas: el art. 36 no lo usa
   cuando el título es lucrativo.
-- **Puerta del perceptor (contrato corregido).** `isd_donation_scope_applies` es el hecho imponible
+- **Puerta del perceptor (art. 3.1.b) ISD).** `isd_donation_scope_applies` es el hecho imponible
   del art. 3.1.b) ISD con hechos coherentes del perceptor: `true` en
   {`LucrativeInterVivos`, `RemuneratoryInterVivos`, `OtherGratuitousInterVivos`} y **exactamente
   una** de `recipient_is_physical_person` / `recipient_is_legal_person` verdadera. `donee_taxpayer`,
@@ -833,7 +839,7 @@ scope Test_Oracle_Ente_Sin_Personalidad_Donacion:
   # CC 618 y 619: la calificación civil es de donación aunque el perceptor no sea persona física ni
   # jurídica; el ámbito civil no es la puerta del sujeto pasivo.
   assertion result.civil_code_donation_scope_applies = true
-  # Contrato corregido: la puerta exige exactamente una condición del perceptor verdadera. Aquí las
+  # Art. 3.1.b) ISD: la puerta exige exactamente una condición del perceptor verdadera. Aquí las
   # dos son falsas, así que el hecho imponible no se abre y no se resuelve por precedencia.
   assertion result.isd_donation_scope_applies = false
   # Art. 619 CC in fine: no hay retribución de deuda exigible.
@@ -901,7 +907,7 @@ scope Test_Oracle_Perceptor_Contradictorio:
   assertion result.transfer_nature = LucrativeInterVivos
   # CC 618: la calificación civil tampoco depende de ellos.
   assertion result.civil_code_donation_scope_applies = true
-  # Contrato corregido: con las dos condiciones verdaderas la puerta se cierra y no se elige entre el
+  # Art. 3.1.b) ISD: con las dos condiciones verdaderas la puerta se cierra y no se elige entre el
   # art. 5.b) y el art. 3.2.
   assertion result.isd_donation_scope_applies = false
   assertion result.hidden_remuneration_outside_donation_scope = false
@@ -917,15 +923,88 @@ scope Test_Oracle_Perceptor_Contradictorio:
   assertion result.donee_presumed_taxable_base = Absent
 ```
 
+## Caso 14. Título sucesorio o seguro sobre la vida: el ISD sí, esta puerta no
+
+Caso añadido en la corrección posterior a la auditoría (`FIX-WORK-B-r1`), porque las seis naturalezas
+de la calificación no estaban todas ejercidas. No reclama ceguera previa al módulo: su esperado se
+contrastó con una derivación hecha desde el BOE fijado sin leer la implementación, y coincide con
+ella. El escenario es una herencia: bienes por 100.000,00 y adquisición del causante por 30.000,00.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Titulo_Sucesorio:
+  output result scope Galicia_isd_donation_and_donor_irpf.GaliciaIsdDonationAndDonorIrpf
+
+scope Test_Oracle_Titulo_Sucesorio:
+  # ISD art. 3.1.a), «por herencia, legado o cualquier otro título sucesorio», y 3.1.c), seguros
+  # sobre la vida: la entrega está sujeta al impuesto, pero no por la letra b) que este adaptador
+  # modela. Art. 620 CC: la donación que produce efectos por muerte del donante se rige por las
+  # reglas de la sucesión.
+  definition result.liberality_proven equals false
+  definition result.donee_acceptance_proven equals false
+  definition result.merit_or_service_rendered_to_donor equals false
+  definition result.service_constitutes_payable_debt equals false
+  definition result.donee_bears_charge_below_value equals false
+  definition result.onerous_consideration_paid equals false
+  definition result.title_is_succession_or_life_insurance equals true
+  definition result.assets_covered_by_article_20_6 equals false
+  # Art. 5.a) ISD: el sujeto pasivo de un título sucesorio es el causahabiente, no el donatario ni
+  # el favorecido del art. 5.b). Persona física, para no mezclar la puerta con el art. 3.2.
+  definition result.recipient_is_physical_person equals true
+  definition result.recipient_is_legal_person equals false
+  definition result.wealth_decrease_recorded_by_administration equals false
+  definition result.related_party_wealth_increase_within_prescription equals false
+  definition result.onerous_acquisition_by_ascendant_as_minor_representative equals false
+  definition result.minor_had_sufficient_prior_means_and_applied_them equals false
+  definition result.presumption_communicated_before_liquidation equals false
+  definition result.transferred_assets_and_rights_value equals $100,000.00
+  definition result.asset_kind equals OtherAsset
+  definition result.acquisition_title equals Onerous
+  definition result.acquisition_amount equals $30,000.00
+  definition result.isd_acquisition_value equals $0.00
+  definition result.acquisition_market_value equals $0.00
+  definition result.investment_and_improvement_costs equals $0.00
+  definition result.acquisition_expenses_and_taxes equals $0.00
+  definition result.amortizations equals $0.00
+  definition result.transmission_amount equals $0.00
+  definition result.isd_transmission_value equals $100,000.00
+  definition result.normal_market_value equals $100,000.00
+  definition result.transmission_expenses_and_taxes equals $0.00
+  definition result.quotation_value equals $0.00
+  definition result.net_equity_value equals $0.00
+  definition result.three_year_average_results equals $0.00
+  definition result.independent_parties_price_evidence equals false
+  # ISD arts. 3.1.a) y 3.1.c): la naturaleza se nombra y no se confunde con la donación.
+  assertion result.transfer_nature = SuccessionOrLifeInsurance
+  # Art. 3.1.b) ISD: no hay donación ni negocio gratuito «inter vivos».
+  assertion result.isd_donation_scope_applies = false
+  # CC arts. 618, 619 y 623: tampoco es donación del Código Civil.
+  assertion result.civil_code_donation_scope_applies = false
+  # CC art. 619: sin méritos, sin servicios y sin gravamen no hay retribución encubierta.
+  assertion result.hidden_remuneration_outside_donation_scope = false
+  # Art. 33.3.b) LIRPF: la transmisión lucrativa por causa de muerte no genera ganancia.
+  assertion result.donor_capital_gain_subject_to_personal_income_tax = false
+  # Sin sujeción no hay importe: 100.000,00 − 30.000,00 no es un esperado de este caso.
+  assertion result.donor_capital_gain_or_loss = Absent
+  # Art. 5.b) ISD: el donatario o el favorecido no es sujeto pasivo de un título sucesorio.
+  assertion result.donee_taxpayer = Absent
+  assertion result.donee_obligation_to_pay_tax = false
+  assertion result.donee_presumed_taxable_base = Absent
+```
+
 ## Límites de este fichero
 
-- **Ceguera.** Los importes y las calificaciones se dedujeron del BOE fijado y de las reglas
-  publicadas de `Capital_gains_rules`, `Isd_transfer_and_taxable_event` e `Isd_donation_taxpayer`.
-  No se leyó el adaptador ni ningún test del repositorio que lo pruebe.
+- **Separación de contrato, no de cronología.** Los importes y las calificaciones se deducen del BOE
+  fijado y del contrato declarado en la `catala-metadata` del adaptador, sin usar las definiciones de
+  su implementación. El adaptador y este fichero entraron en el repositorio en el mismo commit
+  (`a8e5d957`): este fichero no acredita una redacción ciega anterior al módulo y su aceptación
+  independiente sigue pendiente.
 - **Frontera negativa.** El importe negativo exigido (−1.234,56) se ancla en la ganancia del donante
   (caso 2), donde el signo se conserva por el art. 34.1.a) sin tope legal.
-- **Fuera de alcance.** No se ejerce `title_is_succession_or_life_insurance` (arts. 3.1.a y 3.1.c
-  ISD): la lista de casos no lo pide y el contrato declara que la puerta del perceptor es la donación
-  «inter vivos».
+- **Las seis naturalezas quedan ejercidas.** `LucrativeInterVivos` (casos 1 a 3, 8, 12 y 13),
+  `RemuneratoryInterVivos` (caso 3), `OtherGratuitousInterVivos` (caso 6), `PayableServicePayment`
+  (caso 4), `OnerousTransmission` (caso 5) y `SuccessionOrLifeInsurance` (caso 14, añadido en la
+  corrección de la auditoría). El caso 14 ejercía una naturaleza que este fichero declaraba fuera de
+  alcance y que ninguna prueba tocaba.
 - **Sin contraste administrativo.** Ninguna cifra está contrastada con el Manual Práctico ni con
   Renta WEB Open.
