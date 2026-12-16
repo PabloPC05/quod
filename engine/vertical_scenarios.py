@@ -200,6 +200,8 @@ def _s2(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
             admissible=False,
             rejection=("no hay hechos de trabajo prestado y retribuido",),
         )
+    # La huella es de hechos: la cotización patronal no entra porque la calcula `vertical_ss` con
+    # los módulos y su importe no es un dato de la firma (se publica como flujo).
     signature = EconomicSignature(
         cash=(
             (case.person.id, c.payment_date.year, c.gross_cents),
@@ -286,6 +288,8 @@ def _s4(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
             admissible=False,
             rejection=("no hay hechos de devengo y pago separados",),
         )
+    # La huella es de hechos: la cotización patronal no entra porque la calcula `vertical_ss` con
+    # los módulos y su importe no es un dato de la firma (se publica como flujo).
     signature = EconomicSignature(
         cash=(
             (case.person.id, c.payment_date.year, c.gross_cents),
