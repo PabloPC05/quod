@@ -45,7 +45,7 @@ recomendación: el registro no ordena y no emite `Recommendation`.
 
 | Alternativa | Actor | Ejercicio | Impuesto | Estado | Importe | Evidencia |
 | :--- | :--- | :---: | :--- | :--- | ---: | :--- |
-| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
+| A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 20.609,99 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
 | A | socio_a | 2026 | irpf_autonomico | `determined` | 3.742,78 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | irpf_estatal | `determined` | 3.883,59 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | isd | `not_applicable` | — | hechos del caso: retribución del trabajo, sin liberalidad (hecho) |
@@ -74,16 +74,17 @@ la firma. Se paga **además** del salario bruto: en A
 el coste en caja de la sociedad es 40.000,00 de salario más
 12.560,04 de aportación patronal, 52.560,04 en total, y no el salario solo. Es coste
 de la sociedad y no carga del socio, así que no entra en el subtotal ni en el total
-de la sección 5.
+de la sección 5; y como gasto de personal contabilizado del ejercicio baja la base
+imponible del IS (sección 4), donde se cuenta una sola vez.
 
 ## 4. Magnitudes determinadas que no son una cuota
 
 | Alternativa | Magnitud | Estado | Importe o tasa |
 | :--- | :--- | :--- | ---: |
-| A | impuesto_sociedades.cuota_integra | `determined` | 23.750,00 |
-| A | impuesto_sociedades.cuota_liquida | `determined` | 23.750,00 |
+| A | impuesto_sociedades.cuota_integra | `determined` | 20.609,99 |
+| A | impuesto_sociedades.cuota_liquida | `determined` | 20.609,99 |
 | A | impuesto_sociedades.single_tax_rate | `determined` | 1/4 |
-| A | impuesto_sociedades.taxable_base | `determined` | 95.000,00 |
+| A | impuesto_sociedades.taxable_base | `determined` | 82.439,96 |
 | B | impuesto_sociedades.cuota_integra | `determined` | 33.750,00 |
 | B | impuesto_sociedades.cuota_liquida | `determined` | 33.750,00 |
 | B | impuesto_sociedades.single_tax_rate | `determined` | 1/4 |
@@ -105,11 +106,29 @@ Con una cifra de negocios de 1.200.000,00 la escala del art. 29.1 no entra
 (el umbral del millón es estricto) y el tipo único del 25 por ciento es el del ejercicio, no
 un valor testigo.
 
+La base del art. 10 no se publica sin decir de dónde sale. El hecho declara el resultado
+contable del ejercicio **antes** de la aportación patronal, porque la cuota la calculan los
+módulos de cotización y no es un dato de la firma; la ruta la contabiliza como gasto de
+personal devengado en el mismo ejercicio y la resta antes de las correcciones (arts. 10.3,
+11.1 y 11.3.1.º LIS). No está en ninguna letra de la lista cerrada de no deducibles del
+art. 15 LIS, así que baja la base:
+
+| Alternativa | Resultado contable declarado (antes de la cuota patronal) | Aportación patronal contabilizada | Correcciones certificadas (W4-IS-03) | Base del art. 10 |
+| :--- | ---: | ---: | ---: | ---: |
+| A | 90.000,00 | -12.560,04 | 5.000,00 | 82.439,96 |
+| B | 130.000,00 | — | 5.000,00 | 135.000,00 |
+
+Es el mismo importe que la fila de caja de la sección 3: la cuota se cuenta una vez como
+gasto —que minora la base— y ninguna vez más como término de carga. Si no se contabilizara,
+la base del art. 10 sería mayor y el coste que el registro publica como flujo no habría
+entrado en el impuesto; por eso la composición va entera y el registro la comprueba
+aritméticamente al ejecutarse (`_check_company_base_composition`).
+
 ## 5. Subtotal y total
 
 | Alternativa | Subtotal (solo lo determinado) | Total | Motivos de la ausencia de total |
 | :--- | ---: | ---: | :--- |
-| A | 31.376,37 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
+| A | 28.236,36 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
 | B | 35.750,00 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
 
 El **total** es `Absent` (`None`) mientras el perímetro no esté cerrado o quede un término
@@ -127,7 +146,7 @@ queda fuera, y por qué el total no se publica:
 | :--- | :--- |
 | cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2 | la ruta solo publica la líquida ordinaria cuando el hecho acredita que no procede ninguna bonificación ni deducción y que la entidad no tributa al art. 30 bis; el resto del art. 30.2 no está modelado |
 | cuota diferencial del IS, pagos a cuenta y retenciones | arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
-| cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`: la cuota marginal de una revisión de la base no se calcula. Lo que ya está determinado no es un término de carga y por eso tampoco entra en el subtotal: la aportación del trabajador está dentro del rendimiento neto del trabajo y la del empresario es coste de la sociedad, que se publica como flujo y se paga además del salario bruto |
+| cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`: la cuota marginal de una revisión de la base no se calcula. Lo que ya está determinado no es un término de carga y por eso tampoco entra en el subtotal: la aportación del trabajador está dentro del rendimiento neto del trabajo y la del empresario es coste de la sociedad, que se publica como flujo, se paga además del salario bruto y baja la base del art. 10 LIS (sección 4) |
 | IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los módulos de deducción siguen en esqueleto |
 | el donante como contribuyente | el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni declara por él |
 | cuota líquida y cuota diferencial del ISD | el adaptador gallego no aplica deducciones ni retenciones propias del impuesto |
@@ -145,20 +164,22 @@ el salario. En A la sociedad paga además la aportación
 patronal que calculan los módulos (12.560,04), que no forma parte de
 esa firma. El flujo de caja de la sociedad es -52.560,04,
 no -40.000,00: esa parte es coste de la sociedad y no carga del socio, y no se
-cuenta dos veces.
+cuenta dos veces. Ese coste tampoco queda fuera del impuesto: baja la base del art. 10
+(sección 4), y por eso la diferencia de base entre las dos alternativas es el coste en
+caja completo de la sociedad y no el salario.
 
 | Impuesto | Actor | Ejercicio | A | B | Δ | Estado | Motivo cuando no hay Δ |
 | :--- | :--- | :---: | ---: | ---: | ---: | :--- | :--- |
-| impuesto_sociedades | sociedad_x | 2026 | 23.750,00 | 33.750,00 | 10.000,00 | `determined` |  |
+| impuesto_sociedades | sociedad_x | 2026 | 20.609,99 | 33.750,00 | 13.140,01 | `determined` |  |
 | irpf_autonomico | socio_a | 2026 | 3.742,78 | 0,00 | -3.742,78 | `determined` |  |
 | irpf_estatal | socio_a | 2026 | 3.883,59 | 0,00 | -3.883,59 | `determined` |  |
 | isd | socio_a | 2026 | — | 2.000,00 | — | `unavailable` | sin Δ de cuota porque falta un importe en A: not_applicable; una ausencia no se lee como cero |
 
 | Magnitud determinada | A | B | Δ |
 | :--- | ---: | ---: | ---: |
-| impuesto_sociedades.cuota_integra | 23.750,00 | 33.750,00 | 10.000,00 |
-| impuesto_sociedades.cuota_liquida | 23.750,00 | 33.750,00 | 10.000,00 |
-| impuesto_sociedades.taxable_base | 95.000,00 | 135.000,00 | 40.000,00 |
+| impuesto_sociedades.cuota_integra | 20.609,99 | 33.750,00 | 13.140,01 |
+| impuesto_sociedades.cuota_liquida | 20.609,99 | 33.750,00 | 13.140,01 |
+| impuesto_sociedades.taxable_base | 82.439,96 | 135.000,00 | 52.560,04 |
 | isd.gross_tax | — | 2.000,00 | — |
 | isd.tax_liability | — | 2.000,00 | — |
 | isd.taxable_base | — | 40.000,00 | — |
@@ -174,6 +195,7 @@ no declara equivalencia entre dos hechos distintos.
 - el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los términos presentes estén determinados, y el subtotal no es la carga completa
 - la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; `W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente
 - la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`
-- el coste real de la Seguridad Social se cuenta una sola vez: la aportación del empresario es coste de la sociedad y se paga además del salario bruto —la caja declarada de la firma del hecho no la contiene—, y la del trabajador ya está dentro del rendimiento neto (art. 19.2.a LIRPF); ninguna de las dos se suma otra vez como término de carga
+- el coste real de la Seguridad Social se cuenta una sola vez: la aportación del empresario es coste de la sociedad, se paga además del salario bruto —la caja declarada de la firma del hecho no la contiene— y baja la base del art. 10 LIS como gasto de personal devengado y contabilizado en el ejercicio (arts. 10.3 y 11.3.1.º LIS, con el art. 15 como lista cerrada de no deducibles), y la del trabajador ya está dentro del rendimiento neto (art. 19.2.a LIRPF); ninguna de las dos se suma otra vez como término de carga
+- el resultado contable que declara el hecho es posterior al salario y anterior a la aportación patronal, que la calculan los módulos: la composición de la base imponible —resultado declarado, cuota patronal contabilizada y correcciones— se publica entera en la sección 4 para que ninguna de esas piezas se lea como el resultado contable formal del ejercicio
 - el perfil es sintético y genérico; no hay datos de personas ni sociedades reales
 - el smoke no emite una `Recommendation`, no ordena y no presenta A y B como alternativas equivalentes: son dos hechos distintos (retribución de trabajo frente a liberalidad de un ascendiente), con caja y canal distintos

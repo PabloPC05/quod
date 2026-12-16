@@ -10,7 +10,10 @@ Dos hechos distintos, y **ninguna** equivalencia ni recomendación:
 
 - **A — retribución real del trabajo**: la sociedad paga `40.000,00` al socio por trabajo prestado.
   Es gasto deducible en el IS (baja la base del art. 10) y rendimiento del trabajo en el IRPF. No
-  hay donación: la remuneración no se trata como regalo y el ISD se publica `not_applicable`.
+  hay donación: la remuneración no se trata como regalo y el ISD se publica `not_applicable`. La
+  aportación patronal que calculan los módulos del perfil es coste del mismo ejercicio y también
+  baja la base (arts. 10.3 y 11.3.1.º LIS, con el art. 15 como lista cerrada de no deducibles): la
+  base se determina después de contabilizarla, no antes.
 - **B — donación genuina y separable**: la sociedad no paga nada y el ascendiente del socio le dona
   `40.000,00` en escritura pública, con competencia gallega acreditada. El ISD se liquida con el
   adaptador gallego; la sociedad tributa por una base mayor.
@@ -117,8 +120,8 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
         "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`: la cuota marginal de una revisión de la "
         "base no se calcula. Lo que ya está determinado no es un término de carga y por eso tampoco "
         "entra en el subtotal: la aportación del trabajador está dentro del rendimiento neto del "
-        "trabajo y la del empresario es coste de la sociedad, que se publica como flujo y se paga "
-        "además del salario bruto",
+        "trabajo y la del empresario es coste de la sociedad, que se publica como flujo, se paga "
+        "además del salario bruto y baja la base del art. 10 LIS (sección 4)",
     ),
     (
         "IVA",
@@ -151,7 +154,13 @@ SALARY_CENTS = 4_000_000
 # y `Ss_contribution_quota` con los hechos de cotización del perfil, y el resultado se publica como
 # flujo (aportación del trabajador y del empresario) que nunca se suma a la carga.
 GIFT_CENTS = 4_000_000
-ACCOUNTING_RESULT_CENTS = 9_000_000
+# El resultado contable que declara el hecho es **antes** de la aportación patronal del Régimen
+# General, que no es un dato de la firma: la calculan `Ss_general_regime_contribution_base` y
+# `Ss_contribution_quota`. Es un gasto de personal devengado y contabilizado en el mismo ejercicio y
+# la ruta lo resta del resultado contable antes de las correcciones del art. 10.3 LIS (arts. 11.1 y
+# 11.3.1.º LIS), en vez de publicar una base que lo ignore mientras el mismo importe se publica como
+# coste de la sociedad.
+ACCOUNTING_RESULT_BEFORE_EMPLOYER_CONTRIBUTION_CENTS = 9_000_000
 ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS = 13_000_000
 # Corrección sintética de prueba: la procedencia se nombra porque su dueño (W4-IS-03) sigue
 # `pendiente`; no se presenta como una corrección calculada por un módulo fusionado.
@@ -176,9 +185,15 @@ LIMITS: tuple[str, ...] = (
     "`W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente",
     "la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`",
     "el coste real de la Seguridad Social se cuenta una sola vez: la aportación del empresario es "
-    "coste de la sociedad y se paga además del salario bruto —la caja declarada de la firma del hecho "
-    "no la contiene—, y la del trabajador ya está dentro del rendimiento neto (art. 19.2.a LIRPF); "
+    "coste de la sociedad, se paga además del salario bruto —la caja declarada de la firma del hecho "
+    "no la contiene— y baja la base del art. 10 LIS como gasto de personal devengado y contabilizado "
+    "en el ejercicio (arts. 10.3 y 11.3.1.º LIS, con el art. 15 como lista cerrada de no "
+    "deducibles), y la del trabajador ya está dentro del rendimiento neto (art. 19.2.a LIRPF); "
     "ninguna de las dos se suma otra vez como término de carga",
+    "el resultado contable que declara el hecho es posterior al salario y anterior a la aportación "
+    "patronal, que la calculan los módulos: la composición de la base imponible —resultado "
+    "declarado, cuota patronal contabilizada y correcciones— se publica entera en la sección 4 para "
+    "que ninguna de esas piezas se lea como el resultado contable formal del ejercicio",
     "el perfil es sintético y genérico; no hay datos de personas ni sociedades reales",
     "el smoke no emite una `Recommendation`, no ordena y no presenta A y B como alternativas "
     "equivalentes: son dos hechos distintos (retribución de trabajo frente a liberalidad de un "
@@ -418,8 +433,9 @@ def salary_alternative() -> Alternative:
 
     La caja de la sociedad es el salario, y la cotización patronal va como flujo calculado por
     `Ss_general_regime_contribution_base` y `Ss_contribution_quota`: el coste real se cuenta **una
-    sola vez** y no se añade otra vez como término ni como carga. Los hechos de cotización del
-    perfil declaran la base y la tabla de tipos, que no están en `sources/` (ADR 016 §1).
+    sola vez** —como gasto de personal que baja la base del art. 10 y como caja, no como término de
+    carga dos veces— y no se añade otra vez como carga. Los hechos de cotización del perfil
+    declaran la base y la tabla de tipos, que no están en `sources/` (ADR 016 §1).
     """
     compensation = case_facts.Compensation(
         contract_kind="laboral",
@@ -441,7 +457,7 @@ def salary_alternative() -> Alternative:
             _base_case().with_compensation(compensation),
             social_security=case_facts.general_regime_synthetic_facts(SALARY_CENTS),
         ),
-        company=_company_facts(ACCOUNTING_RESULT_CENTS),
+        company=_company_facts(ACCOUNTING_RESULT_BEFORE_EMPLOYER_CONTRIBUTION_CENTS),
         gift=None,
         signature=scenarios.EconomicSignature(
             cash=(
@@ -455,7 +471,8 @@ def salary_alternative() -> Alternative:
             "la retención de 8.000,00 es un flujo: minora la cuota diferencial y no se suma a la carga",
             "la cotización se calcula con W4-SS-01 y W4-SS-02 y se publica como flujo: la del "
             "trabajador ya está dentro del rendimiento neto del trabajo y la del empresario es coste "
-            "de la sociedad; no se añade otra vez como término ni como carga",
+            "de la sociedad que además baja la base del art. 10 LIS como gasto de personal "
+            "contabilizado; no se añade otra vez como término ni como carga",
         ),
     )
 
@@ -531,6 +548,7 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
     terms: list[states.Term] = []
     determinations: list[ports.Determination] = []
     notes: list[str] = list(alternative.notes)
+    assessment: irpf.Assessment | None = None
 
     try:
         assessment = irpf.assess(alternative.case)
@@ -594,7 +612,11 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
                 "coeficiente; la base no se recalcula aquí"
             )
 
-    company_result = ports.CatalaCompanyTaxPort(alternative.company).company_tax(
+    employer_contribution_cents = _employer_contribution_cents(assessment)
+    company_facts = _company_facts_after_employer_contribution(
+        alternative.company, employer_contribution_cents
+    )
+    company_result = ports.CatalaCompanyTaxPort(company_facts).company_tax(
         ports.PortRequest(actor=alternative.case.company.id, exercise=alternative.case.exercise)
     )
     terms.append(
@@ -607,18 +629,75 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
         )
     )
     determinations.extend(company_result.determinations)
+    _check_company_base_composition(company_facts, company_result)
 
     flows: list[states.Flow] = []
     if alternative.id == "A" and assessment is not None and assessment.social_security is not None:
         # El coste real de la Seguridad Social del hecho, publicado como caja y **nunca** como carga:
         # la aportación del trabajador ya está dentro del rendimiento neto del trabajo y la del
-        # empresario es coste de la sociedad. Las dos las calculan W4-SS-01 y W4-SS-02.
+        # empresario es coste de la sociedad, que ya restó la base del art. 10. Las dos las calculan
+        # W4-SS-01 y W4-SS-02.
         flows.extend(assessment.social_security.flows())
 
     _check_perimeter(tuple(terms))
     return AlternativeRun(
         alternative, tuple(terms), tuple(determinations), tuple(notes), tuple(flows)
     )
+
+
+def _employer_contribution_cents(assessment: irpf.Assessment | None) -> int | None:
+    """La aportación del empresario del hecho, tal como la determina `vertical_ss`."""
+    if assessment is None or assessment.social_security is None:
+        return None
+    return assessment.social_security.annual_employer_cents
+
+
+def _company_facts_after_employer_contribution(
+    facts: ports.CompanyTaxFacts, contribution_cents: int | None
+) -> ports.CompanyTaxFacts:
+    """Resta del resultado contable la aportación patronal devengada y contabilizada en el ejercicio.
+
+    El hecho declara el resultado contable **antes** de esa cuota —no es un dato de la firma del
+    hecho: la calculan `Ss_general_regime_contribution_base` y `Ss_contribution_quota`— y la ruta la
+    contabiliza como gasto de personal del mismo ejercicio, que es lo que la hace deducible (art.
+    11.3.1.º, párrafo primero, LIS) y lo que la mete en la base del art. 10.3 LIS: no está en
+    ninguna letra de la lista cerrada de no deducibles del art. 15 LIS. Sin cuota determinada no se
+    resta nada y el resultado contable se publica tal cual.
+    """
+    if contribution_cents is None or facts.accounting_result_cents is None:
+        return facts
+    return dataclasses.replace(
+        facts, accounting_result_cents=facts.accounting_result_cents - contribution_cents
+    )
+
+
+def _check_company_base_composition(
+    facts: ports.CompanyTaxFacts, result: ports.PortResult
+) -> None:
+    """La base publicada tiene que ser la del resultado contable corregido, no otra.
+
+    Si la cuota patronal se resta del resultado contable y la base que se publica no la refleja, el
+    registro diría dos cosas incompatibles del mismo gasto. La comprobación es aritmética y del
+    propio smoke: el resultado contable ya con la cuota, más el agregado certificado de correcciones
+    y sin bases imponibles negativas que compensar.
+    """
+    base = next(
+        (
+            item.amount_cents
+            for item in result.determinations
+            if item.name == "impuesto_sociedades.taxable_base"
+        ),
+        None,
+    )
+    if base is None or facts.accounting_result_cents is None:
+        return
+    expected = facts.accounting_result_cents + TEST_ADJUSTMENT[1]
+    if base != expected:
+        raise ValueError(
+            "la base del art. 10 publicada no es la del resultado contable corregido: "
+            f"{base} frente a {expected} (resultado contable {facts.accounting_result_cents} y "
+            f"correcciones {TEST_ADJUSTMENT})"
+        )
 
 
 def _check_perimeter(terms: tuple[states.Term, ...]) -> None:
@@ -807,6 +886,27 @@ def _employer_contribution_flow(run: AlternativeRun) -> states.Flow | None:
     return None
 
 
+def _company_base_rows(smoke: JointSmoke) -> list[str]:
+    """Composición de la base del art. 10: resultado declarado, cuota patronal y correcciones.
+
+    Las tres primeras piezas son hechos y el cuarto es la cifra que publica `LisTaxableBase`: la fila
+    existe para que la base no se lea sin la cuota patronal que ya la minora.
+    """
+    corrections = TEST_ADJUSTMENT[1]
+    out: list[str] = []
+    for run in smoke.alternatives:
+        declared = run.alternative.company.accounting_result_cents
+        employer = _employer_contribution_flow(run)
+        contribution = employer.amount_cents if employer is not None else None
+        base = _determinations_by_name(run).get("impuesto_sociedades.taxable_base")
+        out.append(
+            f"| {run.alternative.id} | {_eur(declared)} | "
+            + (f"{_eur(-contribution)} | " if contribution is not None else "— | ")
+            + f"{_eur(corrections)} | {_eur(base.amount_cents if base is not None else None)} |"
+        )
+    return out
+
+
 def render_markdown(smoke: JointSmoke | None = None) -> str:
     """Registro del smoke: salidas, huellas, subtotal frente a total y lo que queda sin cifra.
 
@@ -905,7 +1005,8 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
                 f"{_eur(employer.amount_cents)} de aportación patronal, "
                 f"{_eur(declared + employer.amount_cents)} en total, y no el salario solo. Es coste",
                 "de la sociedad y no carga del socio, así que no entra en el subtotal ni en el total",
-                "de la sección 5.",
+                "de la sección 5; y como gasto de personal contabilizado del ejercicio baja la base",
+                "imponible del IS (sección 4), donde se cuenta una sola vez.",
             ]
     lines += [
         "",
@@ -934,6 +1035,25 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         f"Con una cifra de negocios de {_eur(NET_TURNOVER_CENTS)} la escala del art. 29.1 no entra",
         "(el umbral del millón es estricto) y el tipo único del 25 por ciento es el del ejercicio, no",
         "un valor testigo.",
+        "",
+        "La base del art. 10 no se publica sin decir de dónde sale. El hecho declara el resultado",
+        "contable del ejercicio **antes** de la aportación patronal, porque la cuota la calculan los",
+        "módulos de cotización y no es un dato de la firma; la ruta la contabiliza como gasto de",
+        "personal devengado en el mismo ejercicio y la resta antes de las correcciones (arts. 10.3,",
+        "11.1 y 11.3.1.º LIS). No está en ninguna letra de la lista cerrada de no deducibles del",
+        "art. 15 LIS, así que baja la base:",
+        "",
+        "| Alternativa | Resultado contable declarado (antes de la cuota patronal) | Aportación patronal contabilizada | Correcciones certificadas (W4-IS-03) | Base del art. 10 |",
+        "| :--- | ---: | ---: | ---: | ---: |",
+    ]
+    lines += _company_base_rows(smoke)
+    lines += [
+        "",
+        "Es el mismo importe que la fila de caja de la sección 3: la cuota se cuenta una vez como",
+        "gasto —que minora la base— y ninguna vez más como término de carga. Si no se contabilizara,",
+        "la base del art. 10 sería mayor y el coste que el registro publica como flujo no habría",
+        "entrado en el impuesto; por eso la composición va entera y el registro la comprueba",
+        "aritméticamente al ejecutarse (`_check_company_base_composition`).",
         "",
         "## 5. Subtotal y total",
         "",
@@ -982,7 +1102,9 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
             f"patronal que calculan los módulos ({_eur(employer.amount_cents)}), que no forma parte de",
             f"esa firma. El flujo de caja de la sociedad es {_eur(declared - employer.amount_cents)},",
             f"no {_eur(declared)}: esa parte es coste de la sociedad y no carga del socio, y no se",
-            "cuenta dos veces.",
+            "cuenta dos veces. Ese coste tampoco queda fuera del impuesto: baja la base del art. 10",
+            "(sección 4), y por eso la diferencia de base entre las dos alternativas es el coste en",
+            "caja completo de la sociedad y no el salario.",
         ]
     lines += [
         "",

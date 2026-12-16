@@ -122,7 +122,7 @@ def test_la_cotizacion_patronal_no_se_presenta_dentro_de_la_caja_declarada(
 @BACKEND_TESTS
 def test_el_is_publica_integra_y_liquida_separadas_de_la_base(joint: smoke.JointSmoke):
     for run, expected_base, expected_tax in (
-        (joint.baseline(), 9_500_000, 2_375_000),
+        (joint.baseline(), 8_243_996, 2_060_999),
         (joint.candidate(), 13_500_000, 3_375_000),
     ):
         term = next(t for t in joint.terms_of(run, "sociedad_x") if t.tax == "impuesto_sociedades")
@@ -223,11 +223,19 @@ def test_la_cuota_cero_por_perdida_acreditada_es_una_cuota_determinada():
 
 
 @BACKEND_TESTS
-def test_el_delta_de_la_base_es_el_gasto_que_cambia(joint: smoke.JointSmoke):
+def test_el_delta_de_la_base_es_el_coste_en_caja_de_la_sociedad(joint: smoke.JointSmoke):
+    """La base no se queda con el salario: el Δ es el coste en caja completo de la sociedad.
+
+    En A la sociedad paga el salario bruto y la aportación patronal; las dos son gasto devengado y
+    contabilizado en el ejercicio y las dos bajan la base del art. 10, así que la diferencia de base
+    frente a B es 40.000,00 + 12.560,04 y no el salario solo.
+    """
     deltas = {item.name: item for item in joint.determination_deltas}
     base = deltas["impuesto_sociedades.taxable_base"]
-    assert base.delta_cents == smoke.SALARY_CENTS
-    assert base.baseline_cents == 9_500_000
+    employer = smoke._employer_contribution_flow(joint.baseline())
+    assert employer is not None
+    assert base.delta_cents == smoke.SALARY_CENTS + employer.amount_cents
+    assert base.baseline_cents == 8_243_996
     assert base.candidate_cents == 13_500_000
 
 
@@ -506,6 +514,78 @@ def test_el_regimen_de_escala_no_publica_el_tipo_unico_testigo():
 
 
 @BACKEND_TESTS
+def test_la_aportacion_patronal_entra_en_la_base_imponible_del_is(joint: smoke.JointSmoke):
+    """El hallazgo del auditor: la cuota patronal se publicaba como coste y no entraba en la base.
+
+    La aportación del empresario es gasto de personal devengado y contabilizado en el ejercicio
+    (arts. 11.1 y 11.3.1.º LIS) y no está en la lista cerrada de no deducibles del art. 15 LIS, así
+    que la base del art. 10.3 LIS se determina sobre el resultado contable que ya la lleva. La
+    prueba no toca ninguna cifra declarada: compone la base pieza a pieza con el importe que publica
+    el motor de cotización.
+    """
+    run = joint.baseline()
+    employer = smoke._employer_contribution_flow(run)
+    assert employer is not None
+    assert employer.amount_cents == 1_256_004
+    declared = run.alternative.company.accounting_result_cents
+    assert declared == smoke.ACCOUNTING_RESULT_BEFORE_EMPLOYER_CONTRIBUTION_CENTS
+    corrections = smoke.TEST_ADJUSTMENT[1]
+    determinations = {item.name: item for item in run.determinations}
+    base = determinations["impuesto_sociedades.taxable_base"].amount_cents
+    cuota = determinations["impuesto_sociedades.cuota_integra"].amount_cents
+    # La base es el resultado contable con la cuota dentro, más las correcciones certificadas.
+    assert base == declared - employer.amount_cents + corrections
+    # Y el defecto del hallazgo es exactamente esa cuota: sin contabilizarla la base sería 95.000,00
+    # y la cuota 23.750,00, no 82.439,96 y 20.609,99.
+    assert base != declared + corrections
+    assert (declared + corrections) - base == employer.amount_cents
+    assert base == 8_243_996
+    assert cuota == base // 4
+    assert determinations["impuesto_sociedades.cuota_liquida"].amount_cents == cuota
+    # El registro publica la composición y el motivo, no solo el resultado.
+    document = smoke.render_markdown(joint)
+    assert (
+        f"| A | {smoke._eur(declared)} | {smoke._eur(-employer.amount_cents)} | "
+        f"{smoke._eur(corrections)} | {smoke._eur(base)} |"
+    ) in document
+    texto = " ".join(document.split())
+    assert "art. 15 LIS, así que baja la base" in texto
+    assert "11.3.1.º LIS" in texto
+    assert "baja la base del art. 10 LIS como gasto de personal" in texto
+
+
+def test_la_composicion_de_la_base_no_admite_una_cifra_que_ignore_la_cuota():
+    """La guarda del smoke: si la base no es resultado contable + correcciones, no se publica.
+
+    Sin la guarda, restar la cuota del resultado contable y publicar una base que no la refleje
+    dejaría el registro afirmando dos cosas incompatibles del mismo gasto.
+    """
+    facts = smoke._company_facts(1_000_000)
+    charged = smoke._company_facts_after_employer_contribution(facts, 100_000)
+    assert charged.accounting_result_cents == 900_000
+    # Sin cuota determinada no se resta nada: el resultado contable se publica tal cual.
+    assert smoke._company_facts_after_employer_contribution(facts, None) is facts
+    corrections = smoke.TEST_ADJUSTMENT[1]
+
+    def result_with_base(cents: int) -> ports.PortResult:
+        return ports.PortResult(
+            state=states.State.DETERMINED,
+            amount_cents=cents,
+            determinations=(
+                ports.Determination(
+                    name="impuesto_sociedades.taxable_base",
+                    state=states.State.DETERMINED,
+                    amount_cents=cents,
+                ),
+            ),
+        )
+
+    smoke._check_company_base_composition(charged, result_with_base(900_000 + corrections))
+    with pytest.raises(ValueError):
+        smoke._check_company_base_composition(charged, result_with_base(1_000_000 + corrections))
+
+
+@BACKEND_TESTS
 def test_la_cotizacion_se_cuenta_una_sola_vez(joint: smoke.JointSmoke):
     """La caja de la sociedad es el salario; la cotización sale como flujo calculado, no como carga."""
     salary_run = joint.baseline()
@@ -526,8 +606,9 @@ def test_la_cotizacion_se_cuenta_una_sola_vez(joint: smoke.JointSmoke):
         term.amount_cents or 0 for term in salary_run.terms if term.state is states.State.DETERMINED
     )
     # El flujo de cotización no entra en el subtotal (no es carga) y la cuota líquida del IS sí,
-    # porque es un término determinado del perímetro.
-    assert subtotal == 3_137_637
+    # porque es un término determinado del perímetro; la cuota líquida es la del art. 30.2 sobre la
+    # base que ya descontó la aportación patronal.
+    assert subtotal == 2_823_636
     # B no tiene salario ni cotización: su caja no incluye la sociedad.
     gift_cash = dict(
         ((actor, exercise), cents)

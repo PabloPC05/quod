@@ -106,7 +106,10 @@ quedan cerrados; aun así el total sigue siendo `Absent`:
 El coste real de la Seguridad Social se sigue contando una sola vez —la aportación del empresario es
 coste de la sociedad y se paga además del salario bruto, y la del trabajador va dentro del rendimiento
 neto del trabajo— y las retenciones y pagos a cuenta no son coste: un impuesto no se excluye del
-perímetro por ser deducible.
+perímetro por ser deducible. La aportación del empresario tampoco se queda fuera del impuesto: es
+gasto de personal devengado y contabilizado en el ejercicio y baja la base del art. 10 (arts. 10.3 y
+11.3.1.º LIS, con el art. 15 como lista cerrada de no deducibles), así que la base del smoke se
+determina **después** de contabilizarla y su composición se publica en la sección 4 del registro.
 
 ## 5. Verificación ejecutada
 
