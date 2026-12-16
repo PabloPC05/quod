@@ -182,6 +182,17 @@ Un lanzamiento se escribe en el estado como `INTENDED` **antes** de llamar a `t3
 no deje un hilo huérfano. Al cargar, todo `INTENDED` sin `thread` vuelve a `PENDING`/`REVIEW_PENDING`
 y se reintenta; si el hilo sí existe, se adopta por título y no se duplica.
 
+## Sin límite por tiempo y presupuesto de hijos
+
+`limits.window: null` (explícito) desactiva el tope de lanzamientos por tiempo en modo continuo.
+Siguen mandando los cupos de máquina, el backoff real del proveedor y `launch_attempts_per_task`.
+
+La API local (`t3 thread list --json`) **no reporta `parentThreadId`** en esta versión: ningún hilo del
+proyecto lo trae, así que el cupo de hijos no es observable. Consecuencia práctica: el presupuesto se
+baja a **un hijo simultáneo por responsable** (6 + 6 = 12 activos) y el resumen publica
+`children_observable: false` para que nadie confunda "0 hijos" con "no hay hijos". Si una versión
+futura expone la relación, se restaura el segundo hijo.
+
 ## Estado y logs (fuera de git)
 
 `_target/` está en `.gitignore`, así que una noche no ensucia el repositorio:

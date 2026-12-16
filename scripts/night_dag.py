@@ -75,7 +75,7 @@ STOP_STATES = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BL
 # Un trabajo verificado (o bloqueado) no vuelve atrás: el hecho queda escrito con su SHA exacto.
 MONOTONIC_WORK = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BLOCKED_LAUNCH",
                   "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED")
-EXTERNAL_KINDS = ("review", "integration")
+EXTERNAL_KINDS = ("review", "integration", "review_fix")
 MAX_FINDINGS = 8
 MAX_FINDING_CHARS = 160
 CLEAN_FINDING_RE = re.compile(r"[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ .,;:()/%§#\-+]")
@@ -266,6 +266,9 @@ def capacity(plan: Mapping[str, Any], state: Mapping[str, Any],
             if stamp and (now - stamp) < timedelta(minutes=15):
                 supervisors.append("bootstrap")
     children = children_active(plan, state, threads)
+    # La API local puede no reportar la relación padre-hijo: si ningún hilo trae
+    # `parentThreadId`, el cupo de hijos no es observable y se avisa en el resumen.
+    children_observable = any(thread.get("parentThreadId") for thread in threads.values())
     waiting = [tid for tid, thread in threads.items() if str(thread.get("status", "")).lower() == "waiting"]
     agents = len(supervisors) + sum(len(rows) for rows in children.values()) + len(waiting)
     cap = supervisor_cap(plan, state)
@@ -280,6 +283,7 @@ def capacity(plan: Mapping[str, Any], state: Mapping[str, Any],
         "children_n": sum(len(rows) for rows in children.values()),
         "supervisor_cap": cap,
         "children": {key: len(value) for key, value in children.items()},
+        "children_observable": children_observable,
         "children_over_limit": {key: rows for key, rows in children.items()
                                 if len(rows) > int(plan["limits"]["children_per_lead"])},
         "waiting": len(waiting),
@@ -680,6 +684,8 @@ class NightDag:
                 self._review_transition(task)
             elif task["kind"] == "integration":
                 self._integration_transition(task)
+            elif task["kind"] == "review_fix":
+                self._review_fix_transition(task)
             else:
                 self._fix_transition(task)
 
@@ -827,6 +833,23 @@ class NightDag:
             task["notes"] = one_line(verdict.get("error", "sin veredicto"), 200)
         self.log("review", task=task["id"], verdict=task["verdict"], pr=task.get("pr"),
                  sha=task.get("sha"), head=head, state=task["status"])
+
+    def _review_fix_transition(self, task: dict) -> None:
+        """Corrección de una PR ajena: se cierra una vez y deja el head nuevo anotado."""
+        if task["status"] != "LAUNCHED":
+            return
+        if not task.get("thread") or str(task.get("last_status", "")).lower() in ACTIVE_STATES:
+            return
+        task["status"] = "REVIEW_FIX_DELIVERED"
+        try:
+            found = self.launcher.pr(str(task.get("pr_branch") or ""))
+        except Exception as error:  # noqa: BLE001
+            self.log("gh-error", task=task["id"], error=one_line(error))
+            return
+        head = str((found or {}).get("sha") or "")
+        task["head_after_fix"] = head
+        self.log("review-fix-delivered", task=task["id"], pr=task.get("pr"),
+                 reviewed=task.get("sha"), head=head, changed=bool(head and head != task.get("sha")))
 
     def _integration_transition(self, task: dict) -> None:
         """El integrador solo publica una PR borrador de staging: nunca fusiona."""
@@ -1016,7 +1039,8 @@ class NightDag:
             "launches_total": self.state["launches_total"], "launched": launched,
             "launched_now": len(launched), "blockers": reasons,
             "capacity": {key: cap[key] for key in ("supervisors_n", "supervisor_cap", "agents_n",
-                                                   "agents_cap", "waiting", "children", "useful_n")},
+                                                   "agents_cap", "waiting", "children", "useful_n",
+                                                   "children_observable")},
             "supervisors": cap["supervisors"],
             "useful": cap["useful"],
             "useful_n": cap["useful_n"],

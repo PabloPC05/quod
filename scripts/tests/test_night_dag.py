@@ -636,6 +636,31 @@ class ExternalTaskTests(unittest.TestCase):
         dag.tick()
         self.assertEqual(dag.state["tasks"]["REV-85"]["status"], "REVIEW_STALE")
 
+    def test_review_fix_closes_once_and_records_the_new_head(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 83, "sha": PR_SHA, "draft": True, "url": "u"}})
+        plan = continuous_plan()
+        plan["external_tasks"] = [{"id": "FIXREV-83", "kind": "review_fix", "pr": 83, "sha": PR_SHA,
+                                   "branch": "night-fix/pr-83", "pr_branch": "night/a",
+                                   "prompt_key": "REV-85"}]
+        dag = night_dag.NightDag(plan, launcher, state_dir=Path(tempfile.mkdtemp(prefix="night-rf-")),
+                                 clock=lambda: T0)
+        dag.tick()
+        task = dag.state["tasks"]["FIXREV-83"]
+        self.assertEqual(task["status"], "LAUNCHED")
+        launcher.prs["night/a"]["sha"] = "a" * 40
+        launcher.finish(task["thread"])
+        dag.tick()
+        dag.tick()
+        self.assertEqual(dag.state["tasks"]["FIXREV-83"]["status"], "REVIEW_FIX_DELIVERED")
+        self.assertEqual(dag.state["tasks"]["FIXREV-83"]["head_after_fix"], "a" * 40)
+
+    def test_children_are_reported_as_not_observable(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = build(launcher)
+        summary = dag.tick()
+        self.assertFalse(summary["capacity"]["children_observable"])
+
     def test_integration_reports_the_draft_pr_and_never_merges(self):
         staging = continuous_plan()["external_tasks"][1]["branch"]
         launcher = FakeLauncher(threads=adopted_rows(),
