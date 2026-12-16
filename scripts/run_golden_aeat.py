@@ -26,7 +26,9 @@ Qué comprueba, y con qué rigor:
    publicado y `tax_year` el ejercicio que se modela; no son lo mismo y el esquema exige los dos. Si
    `source_exercise != tax_year` el caso tiene que documentar en
    `source_parameters_checked_against_2026_text` qué se comprobó contra el texto vigente, y si cita
-   una norma de `sources/MANIFEST.json` (`source_norm`) su `tax_year` tiene que ser el evaluado. Un
+   una norma de `sources/MANIFEST.json` (`source_norm`) su `tax_year` tiene que ser el evaluado y sus
+   bytes tienen que casar con el `sha256` que el manifiesto fija para esa norma, igual que los de un
+   `source_pin` (el `local_path` de cualquiera de los dos, relativo y dentro del repositorio). Un
    ejemplo de 2025 no se puede colar como si fuera del ejercicio 2026.
 5. **Reporte reproducible.** La salida es un JSON canónico —casos ordenados por `id`, casillas por
    clave, importes como cadenas exactas, `sha256` de cada fichero, sin reloj ni rutas absolutas— de
@@ -857,9 +859,38 @@ def _check_provenance(
             f"{_rel(path)}: `source_norm` {norm!r} fija el ejercicio {norm_year} y `tax_year` es "
             f"{tax_year}: el texto citado no es el que se modela"
         )
+    # El `id` y el año no son la huella: la norma se cita por su texto fijado, así que sus bytes se
+    # comprueban igual que los de un `source_pin`. Sin esto, `source_norm` sería la vía por la que un
+    # caso se ancla en un identificador que ya no corresponde al documento que el manifiesto declara.
+    _check_pinned_document(entry, f"`source_norm` {norm!r}")
 
 
 _MANIFEST_CACHE: dict[str, dict[str, Any]] | None = None
+
+
+def _index_manifest_entries(entries: Any, key: str) -> dict[str, dict[str, Any]]:
+    """Indexa una lista del MANIFEST por `id`, con error explícito si la entrada no lo declara.
+
+    `{entry["id"]: entry for entry in entries}` revienta con `KeyError` —una traza, no un error del
+    runner— en cuanto una entrada del manifiesto llega sin `id`; y un `id` repetido haría que la
+    última entrada tapara a la primera en silencio.
+    """
+    if not isinstance(entries, list):
+        raise GoldenError(f"sources/MANIFEST.json: `{key}` tiene que ser una lista")
+    indexed: dict[str, dict[str, Any]] = {}
+    for position, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise GoldenError(f"sources/MANIFEST.json: `{key}[{position}]` tiene que ser un objeto")
+        entry_id = entry.get("id")
+        if not isinstance(entry_id, str) or not entry_id.strip():
+            raise GoldenError(
+                f"sources/MANIFEST.json: `{key}[{position}]` no declara `id`; sin identificador la "
+                "entrada no se puede citar y no puede fijar ninguna huella"
+            )
+        if entry_id in indexed:
+            raise GoldenError(f"sources/MANIFEST.json: `{key}` repite el id {entry_id!r}")
+        indexed[entry_id] = entry
+    return indexed
 
 
 def _load_manifest() -> dict[str, dict[str, Any]]:
@@ -868,7 +899,7 @@ def _load_manifest() -> dict[str, dict[str, Any]]:
         if not MANIFEST_PATH.is_file():
             raise GoldenError(f"no existe {_rel(MANIFEST_PATH)}")
         data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-        _MANIFEST_CACHE = {entry["id"]: entry for entry in data.get("norms", [])}
+        _MANIFEST_CACHE = _index_manifest_entries(data.get("norms", []), "norms")
     return _MANIFEST_CACHE
 
 
@@ -888,8 +919,60 @@ def _load_golden_sources() -> dict[str, dict[str, Any]]:
                 "sources/MANIFEST.json no declara 'golden_sources': ningún caso puede citar una "
                 "huella que el manifiesto no fija"
             )
-        _GOLDEN_SOURCES_CACHE = {entry["id"]: entry for entry in entries}
+        _GOLDEN_SOURCES_CACHE = _index_manifest_entries(entries, "golden_sources")
     return _GOLDEN_SOURCES_CACHE
+
+
+def _pinned_path(label: str, local: Any) -> Path:
+    """Ruta de un documento fijado, confinada al repositorio.
+
+    `REPO_ROOT / local` no confina nada: con un `local_path` absoluto `pathlib` descarta la base y
+    devuelve la ruta del sistema tal cual, así que el manifiesto podría apuntar a cualquier fichero
+    de la máquina y el runner lo leería y lo hashearía como si fuera el documento del proyecto. Lo
+    mismo con `..`. El documento fijado tiene que estar dentro del árbol, comprobado sobre la ruta
+    ya resuelta para que un enlace simbólico tampoco sirva para salirse.
+    """
+    if not isinstance(local, str) or not local.strip():
+        raise GoldenError(f"{label}: la entrada del manifiesto no declara 'local_path'")
+    raw = Path(local)
+    if raw.is_absolute():
+        raise GoldenError(
+            f"{label}: 'local_path' tiene que ser relativo al repositorio, no absoluto: {local}"
+        )
+    root = REPO_ROOT.resolve()
+    resolved = (root / raw).resolve()
+    if resolved != root and root not in resolved.parents:
+        raise GoldenError(
+            f"{label}: 'local_path' se sale del repositorio: {local} (resuelto en {resolved})"
+        )
+    return resolved
+
+
+def _check_pinned_document(entry: Mapping[str, Any], label: str) -> None:
+    """El documento que fija una entrada del manifiesto existe, está dentro y casa con su huella.
+
+    Es la comprobación común de `source_pin` y de `source_norm`: las dos citan una huella SHA-256 y
+    las dos tienen que acabar leyendo los bytes del repositorio, no los de una ruta arbitraria.
+    """
+    local = entry.get("local_path")
+    file_path = _pinned_path(label, local)
+    declared = str(entry.get("sha256") or "")
+    if not SHA256_RE.fullmatch(declared):
+        raise GoldenError(f"{label}: 'sha256' tiene que ser un SHA-256 de 64 hex")
+    if not file_path.is_file():
+        raise GoldenError(f"{label}: falta el documento fijado {local}")
+    data = file_path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != declared:
+        raise GoldenError(
+            f"{label}: los bytes de {local} no casan con la huella fijada "
+            f"(declarada {declared}, obtenida {digest})"
+        )
+    declared_bytes = entry.get("bytes")
+    if declared_bytes is not None and declared_bytes != len(data):
+        raise GoldenError(
+            f"{label}: {local} tiene {len(data)} bytes y el manifiesto declara {declared_bytes}"
+        )
 
 
 def _check_source_pins(raw: Mapping[str, Any], path: Path, *, case_id: str) -> None:
@@ -910,27 +993,7 @@ def _check_source_pins(raw: Mapping[str, Any], path: Path, *, case_id: str) -> N
                 f"{_rel(path)}: `source_pin` {pin_id!r} no está en 'golden_sources' de "
                 "sources/MANIFEST.json"
             )
-        local = entry.get("local_path")
-        if not local:
-            raise GoldenError(f"{pin_id}: el pin no declara 'local_path'")
-        declared = str(entry.get("sha256") or "")
-        if not SHA256_RE.fullmatch(declared):
-            raise GoldenError(f"{pin_id}: 'sha256' tiene que ser un SHA-256 de 64 hex")
-        file_path = REPO_ROOT / local
-        if not file_path.is_file():
-            raise GoldenError(f"{pin_id}: falta el documento fijado {local}")
-        data = file_path.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
-        if digest != declared:
-            raise GoldenError(
-                f"{pin_id}: los bytes de {local} no casan con la huella fijada "
-                f"(declarada {declared}, obtenida {digest})"
-            )
-        declared_bytes = entry.get("bytes")
-        if declared_bytes is not None and declared_bytes != len(data):
-            raise GoldenError(
-                f"{pin_id}: {local} tiene {len(data)} bytes y el manifiesto declara {declared_bytes}"
-            )
+        _check_pinned_document(entry, pin_id)
         cases = entry.get("cases")
         if not isinstance(cases, list):
             raise GoldenError(f"{pin_id}: el pin tiene que declarar en 'cases' qué casos respalda")

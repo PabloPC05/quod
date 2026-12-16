@@ -13,9 +13,11 @@ del directorio:
 3. Que las normas citadas por `source_norm` estén fijadas y sus bytes casen con su `sha256`.
 4. Que los candidatos bloqueados (`golden_blocked`) expliquen el motivo con un documento que exista.
 
-Los dos últimos tests ejercitan al propio runner (`scripts/run_golden_aeat.py`) con casos sintéticos
-en un directorio temporal: comprueban que rechaza un caso sin huella y que rechaza una huella que no
-casa con los bytes, en vez de confiar en que lo haga.
+La clase `RunnerThroughLoadCaseTest` ejercita al propio runner (`scripts/run_golden_aeat.py`) por su
+ruta real de carga —`load_case`, no una comprobación suelta— con casos sintéticos en un árbol
+temporal: comprueban que rechaza un caso sin huella, una huella que no casa con los bytes, una norma
+cuyos bytes cambiaron, un `local_path` absoluto o que se sale del repositorio (también por enlace
+simbólico) y una entrada del manifiesto sin `id`, en vez de confiar en que lo haga.
 """
 
 from __future__ import annotations
@@ -179,123 +181,343 @@ class GoldenPinnedSourcesTest(unittest.TestCase):
                 )
 
 
-class RunnerRequiresHashTest(unittest.TestCase):
-    """El runner, no solo el test, se niega a ejecutar un caso sin huella."""
+_INDEX: runner.Index | None = None
 
-    def test_case_without_pin_or_norm_is_rejected(self) -> None:
-        raw = {
-            "id": "synthetic_case",
-            "tax_year": 2026,
-            "source_exercise": 2026,
-            "source": "synthetic",
-            "source_url": "https://example.invalid/case.html",
+
+def index() -> runner.Index:
+    """Índice de `src/`, calculado una sola vez por proceso (tarda ~2 s)."""
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = runner.load_index()
+    return _INDEX
+
+
+def synthetic_case(**extra: object) -> dict:
+    """Caso mínimo sintético: sin datos de nadie, solo lo que la procedencia necesita mirar."""
+    raw: dict = {
+        "id": "synthetic_case",
+        "tax_year": 2026,
+        "source_exercise": 2026,
+        "source": "sintético",
+        "inputs": {},
+        "expected_boxes": {},
+    }
+    raw.update(extra)
+    return raw
+
+
+class SandboxedTree:
+    """Repositorio de juguete con su propio `sources/MANIFEST.json` y su propio `REPO_ROOT`.
+
+    El runner exige que el `local_path` de una huella sea relativo y no se salga del árbol, así que
+    una sonda no puede apuntar a un fichero suelto de `/tmp`: monta un árbol completo y redirige
+    `REPO_ROOT`, `MANIFEST_PATH` y las dos cachés del runner mientras dura. Todo sintético.
+    """
+
+    def __init__(
+        self,
+        root: Path,
+        *,
+        norms: list[dict] | None = None,
+        pins: list[dict] | None = None,
+    ) -> None:
+        self.root = root
+        self.norms = list(norms or [])
+        self.pins = list(pins or [])
+        self._saved: tuple[object, ...] = ()
+
+    # -- construcción del árbol, antes de entrar ---------------------------- #
+    def write(self, relative: str, payload: bytes) -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(payload)
+
+    def entry(self, entry_id: str, relative: str, payload: bytes, **extra: object) -> dict:
+        """Entrada de manifiesto con su documento escrito y la huella de esos bytes."""
+        self.write(relative, payload)
+        entry: dict = {
+            "id": entry_id,
+            "local_path": relative,
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "bytes": len(payload),
         }
+        entry.update(extra)
+        return entry
+
+    def case(self, relative: str, raw: dict) -> Path:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(raw), encoding="utf-8")
+        return path
+
+    # -- redirección del runner -------------------------------------------- #
+    def __enter__(self) -> "SandboxedTree":
+        self._saved = (
+            runner.REPO_ROOT,
+            runner.MANIFEST_PATH,
+            runner._MANIFEST_CACHE,
+            runner._GOLDEN_SOURCES_CACHE,
+        )
+        manifest_path = self.root / "sources" / "MANIFEST.json"
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_text(
+            json.dumps({"norms": self.norms, "golden_sources": self.pins}), encoding="utf-8"
+        )
+        runner.REPO_ROOT = self.root
+        runner.MANIFEST_PATH = manifest_path
+        runner._MANIFEST_CACHE = None
+        runner._GOLDEN_SOURCES_CACHE = None
+        return self
+
+    def __exit__(self, *_exception: object) -> bool:
+        (
+            runner.REPO_ROOT,
+            runner.MANIFEST_PATH,
+            runner._MANIFEST_CACHE,
+            runner._GOLDEN_SOURCES_CACHE,
+        ) = self._saved
+        return False
+
+
+class RunnerThroughLoadCaseTest(unittest.TestCase):
+    """El runner por su ruta real de carga (`load_case`), no por una comprobación suelta.
+
+    Cada sonda escribe un caso en un árbol temporal y lo pasa por `load_case`, que es lo que ejecuta
+    el programa: si una comprobación deja de cablearse en esa ruta, estos tests fallan aunque la
+    función que la implementa siga existiendo.
+    """
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name)
+        self.root = self.base / "repo"
+
+    def tree(self, **kwargs: object) -> SandboxedTree:
+        return SandboxedTree(self.root, **kwargs)
+
+    def outside(self, payload: bytes) -> Path:
+        """Documento fuera del árbol del repositorio, con los bytes pedidos."""
+        path = self.base / "fuera" / "documento.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(payload)
+        return path
+
+    def assertRejected(self, case_path: Path, expected: str) -> str:
+        # `index=None` a propósito: la procedencia se resuelve antes de tocar el índice, así que si
+        # el caso llegara más lejos fallaría con `AttributeError` y el test se enteraría.
         with self.assertRaises(runner.GoldenError) as caught:
-            runner._check_provenance(
-                raw, Path("tests/golden_aeat/synthetic.json"), None, tax_year=2026, case_id="synthetic_case"
+            runner.load_case(case_path, None)
+        message = str(caught.exception)
+        self.assertIn(expected, message)
+        return message
+
+    # -- lo que ya prometía el fichero -------------------------------------- #
+    def test_case_without_hashed_anchor_is_rejected(self) -> None:
+        with self.tree() as tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json",
+                synthetic_case(source_url="https://example.invalid/caso.html"),
             )
-        self.assertIn("huella", str(caught.exception))
+            self.assertRejected(path, "no tiene huella fijada")
 
     def test_unknown_pin_is_rejected(self) -> None:
-        raw = {
-            "id": "synthetic_case",
-            "tax_year": 2026,
-            "source_exercise": 2026,
-            "source": "synthetic",
-            "source_pin": ["AEAT_DOES_NOT_EXIST"],
-        }
-        with self.assertRaises(runner.GoldenError) as caught:
-            runner._check_provenance(
-                raw, Path("tests/golden_aeat/synthetic.json"), None, tax_year=2026, case_id="synthetic_case"
+        with self.tree() as tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_pin=["AEAT_INEXISTENTE"])
             )
-        self.assertIn("golden_sources", str(caught.exception))
+            self.assertRejected(path, "no está en 'golden_sources'")
 
-    def test_pin_whose_bytes_do_not_match_is_rejected(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            document = Path(tmp) / "document.html"
-            document.write_text("<html>otra versión del documento</html>", encoding="utf-8")
-            manifest = {
-                "norms": [],
-                "golden_sources": [
-                    {
-                        "id": "AEAT_SYNTHETIC",
-                        "local_path": str(document),
-                        "sha256": hashlib.sha256("lo que se declaró".encode()).hexdigest(),
-                        "bytes": len("lo que se declaró".encode()),
-                        "cases": ["synthetic_case"],
-                    }
-                ],
-            }
-            manifest_path = Path(tmp) / "MANIFEST.json"
-            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-            saved_path = runner.MANIFEST_PATH
-            saved_cache = runner._GOLDEN_SOURCES_CACHE
-            runner.MANIFEST_PATH = manifest_path
-            runner._GOLDEN_SOURCES_CACHE = None
-            try:
-                raw = {
-                    "id": "synthetic_case",
-                    "tax_year": 2026,
-                    "source_exercise": 2026,
-                    "source": "synthetic",
-                    "source_pin": ["AEAT_SYNTHETIC"],
-                }
-                with self.assertRaises(runner.GoldenError) as caught:
-                    runner._check_provenance(
-                        raw,
-                        Path("tests/golden_aeat/synthetic.json"),
-                        None,
-                        tax_year=2026,
-                        case_id="synthetic_case",
-                    )
-                self.assertIn("no casan con la huella", str(caught.exception))
-            finally:
-                runner.MANIFEST_PATH = saved_path
-                runner._GOLDEN_SOURCES_CACHE = saved_cache
+    def test_pin_whose_bytes_changed_after_the_manifest_was_pinned_is_rejected(self) -> None:
+        payload = b"<html>documento oficial</html>"
+        tree = self.tree()
+        tree.pins.append(
+            tree.entry("AEAT_SINTETICO", "sources/golden_aeat/doc.html", payload, cases=["synthetic_case"])
+        )
+        tree.write("sources/golden_aeat/doc.html", b"<html>otra version del documento</html>")
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_pin=["AEAT_SINTETICO"])
+            )
+            self.assertRejected(path, "no casan con la huella")
 
     def test_pin_that_does_not_back_the_case_is_rejected(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            document = Path(tmp) / "document.html"
-            payload = b"<html>documento</html>"
-            document.write_bytes(payload)
-            manifest = {
-                "norms": [],
-                "golden_sources": [
-                    {
-                        "id": "AEAT_SYNTHETIC",
-                        "local_path": str(document),
-                        "sha256": hashlib.sha256(payload).hexdigest(),
-                        "bytes": len(payload),
-                        "cases": ["otro_caso"],
-                    }
-                ],
+        tree = self.tree()
+        tree.pins.append(
+            tree.entry("AEAT_SINTETICO", "sources/golden_aeat/doc.html", b"<html>doc</html>", cases=["otro_caso"])
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_pin=["AEAT_SINTETICO"])
+            )
+            self.assertRejected(path, "no declara que respalde")
+
+    # -- hallazgo 1: `source_norm` no verificaba bytes ----------------------- #
+    def test_norm_whose_bytes_changed_after_the_manifest_was_pinned_is_rejected(self) -> None:
+        tree = self.tree()
+        tree.norms.append(
+            tree.entry(
+                "LIRPF_SINTETICA",
+                "sources/sintetica/2026/norma.md",
+                b"# texto fijado de la norma",
+                tax_year=2026,
+            )
+        )
+        tree.write("sources/sintetica/2026/norma.md", b"# texto cambiado")
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            message = self.assertRejected(path, "no casan con la huella")
+            self.assertIn("LIRPF_SINTETICA", message)
+
+    def test_norm_whose_bytes_match_gets_past_provenance(self) -> None:
+        """Control positivo: con los bytes intactos el error ya es del contrato, no de la huella."""
+        tree = self.tree()
+        tree.norms.append(
+            tree.entry(
+                "LIRPF_SINTETICA",
+                "sources/sintetica/2026/norma.md",
+                b"# texto fijado de la norma",
+                tax_year=2026,
+            )
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            self.assertRejected(path, "`inputs`")
+
+    def test_norm_of_another_exercise_is_rejected(self) -> None:
+        tree = self.tree()
+        tree.norms.append(
+            tree.entry(
+                "LIRPF_SINTETICA",
+                "sources/sintetica/2025/norma.md",
+                b"# texto de otro ejercicio",
+                tax_year=2025,
+            )
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            self.assertRejected(path, "fija el ejercicio")
+
+    # -- hallazgo 2: `local_path` sin confinar ------------------------------ #
+    def test_absolute_local_path_is_rejected(self) -> None:
+        payload = b"# norma fuera del arbol"
+        outside = self.outside(payload)
+        tree = self.tree()
+        tree.norms.append(
+            {
+                "id": "LIRPF_SINTETICA",
+                "local_path": str(outside),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "bytes": len(payload),
+                "tax_year": 2026,
             }
-            manifest_path = Path(tmp) / "MANIFEST.json"
-            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-            saved_path = runner.MANIFEST_PATH
-            saved_cache = runner._GOLDEN_SOURCES_CACHE
-            runner.MANIFEST_PATH = manifest_path
-            runner._GOLDEN_SOURCES_CACHE = None
-            try:
-                raw = {
-                    "id": "synthetic_case",
-                    "tax_year": 2026,
-                    "source_exercise": 2026,
-                    "source": "synthetic",
-                    "source_pin": ["AEAT_SYNTHETIC"],
-                }
-                with self.assertRaises(runner.GoldenError) as caught:
-                    runner._check_provenance(
-                        raw,
-                        Path("tests/golden_aeat/synthetic.json"),
-                        None,
-                        tax_year=2026,
-                        case_id="synthetic_case",
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            self.assertRejected(path, "relativo al repositorio")
+
+    def test_local_path_that_escapes_the_tree_is_rejected(self) -> None:
+        payload = b"# norma fuera del arbol"
+        outside = self.outside(payload)
+        tree = self.tree()
+        tree.norms.append(
+            {
+                "id": "LIRPF_SINTETICA",
+                "local_path": "../fuera/documento.md",
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "bytes": len(payload),
+                "tax_year": 2026,
+            }
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            message = self.assertRejected(path, "se sale del repositorio")
+            self.assertIn("../fuera/documento.md", message)
+        self.assertTrue(outside.is_file())
+
+    def test_symlink_to_a_document_outside_the_tree_is_rejected(self) -> None:
+        """La huella casa, pero el documento real vive fuera: resolver antes de comparar lo delata."""
+        payload = b"# norma fuera del arbol"
+        outside = self.outside(payload)
+        tree = self.tree()
+        link = self.root / "sources" / "sintetica" / "2026" / "norma.md"
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(outside)
+        tree.norms.append(
+            {
+                "id": "LIRPF_SINTETICA",
+                "local_path": "sources/sintetica/2026/norma.md",
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "bytes": len(payload),
+                "tax_year": 2026,
+            }
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            self.assertRejected(path, "se sale del repositorio")
+
+    # -- hallazgo 4: entrada del manifiesto sin `id` ------------------------ #
+    def test_manifest_entry_without_id_is_a_runner_error(self) -> None:
+        """Sin `id` la respuesta es un `GoldenError` del runner, no un `KeyError` con traza."""
+        payload = b"# documento"
+        for key in ("norms", "golden_sources"):
+            with self.subTest(key=key):
+                self.root = self.base / f"repo_{key}"
+                tree = self.tree()
+                broken = tree.entry("SIN_ID", "sources/doc.md", payload, tax_year=2026)
+                del broken["id"]
+                if key == "norms":
+                    tree.norms.append(broken)
+                else:
+                    tree.pins.append(broken)
+                with tree:
+                    anchor = (
+                        synthetic_case(source_norm="SIN_ID")
+                        if key == "norms"
+                        else synthetic_case(source_pin=["SIN_ID"])
                     )
-                self.assertIn("no declara que respalde", str(caught.exception))
-            finally:
-                runner.MANIFEST_PATH = saved_path
-                runner._GOLDEN_SOURCES_CACHE = saved_cache
+                    path = tree.case("tests/golden_aeat/caso.json", anchor)
+                    with self.assertRaises(runner.GoldenError) as caught:
+                        runner.load_case(path, None)
+                    self.assertIn("no declara `id`", str(caught.exception))
+                    self.assertIn(key, str(caught.exception))
+
+    def test_duplicate_manifest_id_is_rejected(self) -> None:
+        payload = b"# documento"
+        tree = self.tree()
+        tree.norms.append(
+            tree.entry("LIRPF_SINTETICA", "sources/a/norma.md", payload, tax_year=2026)
+        )
+        tree.norms.append(
+            tree.entry("LIRPF_SINTETICA", "sources/b/norma.md", payload, tax_year=2026)
+        )
+        with tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm="LIRPF_SINTETICA")
+            )
+            self.assertRejected(path, "repite el id")
+
+    # -- hallazgo 3: el caso real con `source_norm` pasa por `load_case` ---- #
+    def test_real_case_with_source_norm_loads_through_load_case(self) -> None:
+        """El único caso del directorio anclado en una norma se carga entero, con sus bytes fijados."""
+        runner._MANIFEST_CACHE = None
+        runner._GOLDEN_SOURCES_CACHE = None
+        case = runner.load_case(GOLDEN_DIR / "art57_minimo_personal.json", index())
+        self.assertEqual(case.id, "aeat_2026_art57_contribuyente_76")
+        self.assertEqual(case.tax_year, 2026)
+        self.assertTrue(case.boxes)
 
 
 if __name__ == "__main__":

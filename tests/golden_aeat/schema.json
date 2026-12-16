@@ -32,7 +32,7 @@
     "source_norm": {
       "type": "string",
       "minLength": 1,
-      "description": "`id` de sources/MANIFEST.json de la norma fijada de la que salen las cifras; su `tax_year` tiene que ser el `tax_year` del caso."
+      "description": "`id` de sources/MANIFEST.json de la norma fijada de la que salen las cifras; su `tax_year` tiene que ser el `tax_year` del caso y los bytes de su `local_path` tienen que casar con el `sha256` que el manifiesto le fija (la norma se ancla igual que un `source_pin`: el identificador solo no es una huella)."
     },
     "source_url": { "$ref": "#/$defs/urlOrUrls" },
     "secondary_source_url": { "$ref": "#/$defs/urlOrUrls" },
