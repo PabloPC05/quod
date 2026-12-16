@@ -1,0 +1,143 @@
+{
+  "ticket_id": "W4-SS-04",
+  "role": "coder",
+  "module": "Ss_reta_contribution",
+  "thresholds_verified": [
+    "$0",
+    "90 días",
+    "base mínima del grupo 7 del Régimen General (parámetro del llamador)",
+    "base mínima del tramo 1 de la tabla general (parámetro del llamador)",
+    "base mínima del tramo (parámetro del llamador)",
+    "base máxima del tramo (parámetro del llamador)",
+    "base mínima de cotización del Régimen General (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "308.1, párrafo tercero",
+      "summary": "«Ambas tablas se dividirán en tramos consecutivos»: el tramo aplicable se elige por el techo y no por el suelo, de modo que el importe exacto del límite pertenece al tramo inferior (ADR 003 §1.2 y ADR 028 §3.2). El scope cuenta los techos que quedan por debajo del promedio mensual y suma uno; así 1.500,00 con techo 1.500,00 en el tramo 1 se queda en el tramo 1 y solo 1.500,01 entra en el tramo 2. Un promedio nulo o negativo no deja ningún techo por debajo y cae en el tramo 1, que es lo que el ADR 028 §3.2 manda.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1, párrafo cuarto, y 308.1.a) regla 2.ª",
+      "summary": "La frontera de la tabla reducida es la base mínima de cotización del Régimen General, que es también el límite inferior de rendimientos del tramo 1 de la tabla general, y la comparación es estricta: en el importe exacto se está en el tramo 1 de la tabla general. Una sola entrada (`general_regime_minimum_contribution_base`) cumple los dos papeles porque la ley usa el mismo importe para las dos cosas.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1.a) regla 4.ª",
+      "summary": "Los noventa días se cuentan por su umbral exacto («bastará con haber figurado noventa días en alta»): con 90 la base mínima del grupo 7 se aplica y con 89 no. El mínimo aplicable es `Money.max` de la base mínima del tramo y la del grupo 7, porque la regla es una prohibición de elegir por debajo y no una sustitución de la base del tramo.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.a) regla 4.ª (salida `minimum_base_raised_to_group_7`)",
+      "summary": "El booleano publica la elevación efectiva del mínimo y no la simple concurrencia del supuesto (ADR 028 §3.4): exige colectivo, noventa días o más, que la base mínima del grupo 7 supere la del tramo y que la base resultante sea la del grupo 7. Con la base elegida ya por encima del grupo 7 vale falso. El predicado de la regla se escribe dos veces —en `minimum_contribution_base` y en el booleano— porque leerlo del booleano cerraría un ciclo de definiciones: el booleano depende de la base ya calculada.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.a) regla 5.ª con la regla 3.ª",
+      "summary": "En el período de alta de oficio la base elegida no opera y la base aplicable es la mínima del tramo 1 de la tabla general, «salvo que … la Inspección … hubiese fijado expresamente otra base de cotización mensual superior»: se modela como excepción encadenada con `label`/`exception` (AGENTS.md §1.2) y `Money.max` transcribe el «superior» del precepto, de modo que una base que no supere la mínima no la rebaja. La base de la Inspección entra por `chosen_contribution_base`, que en ese período es solo ella (ADR 028 §3.1 y §3.3).",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.a) reglas 1.ª a 3.ª",
+      "summary": "La base elegida se acota por arriba en el tope máximo del tramo y por abajo en el mínimo aplicable, en ese orden, para que el mínimo legal —incluido el del grupo 7— prevalezca siempre. Ni la regla 4.ª ni la 5.ª elevan el tope máximo: la primera es un mínimo y la segunda sustituye la base en su período.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.a) y 308.1.b)",
+      "summary": "Una sola base para todas las contingencias y situaciones amparadas por la acción protectora del régimen, así que `applies_to_overtime_remuneration` de `SsContingencyRate` no discrimina nada en el RETA: no hay horas extraordinarias que separar y el art. 308.1.b) remite los tipos a esa única base.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1.b)",
+      "summary": "La cuota de cada contingencia es un producto único `base * (employer_rate + employee_rate)` —la misma persona paga las dos aportaciones y sumar los tipos antes de multiplicar deja un solo redondeo (ADR 003 §3.c.2)— y `monthly_quota` es la suma de céntimos exactos de esos productos (ADR 003 §3.c.1). No hay suelo `$0`: el precepto no contiene cláusula de no negatividad y la cuota conserva el signo del producto (ADR 028 §0.2).",
+      "adr": "003"
+    },
+    {
+      "article": "308.1, párrafo tercero, y 308.1.b)",
+      "summary": "Ni las dos tablas de bases ni los tipos están en `sources/`: los fija cada año la Ley de Presupuestos Generales del Estado, que no está fijada en el repositorio (ADR 016 §1). Entran como parámetros del llamador y el módulo no contiene ninguna cifra de tabla ni de tipo; los datos de los tests son sintéticos y se declaran como tales.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1, párrafo tercero",
+      "summary": "La tabla vacía no es un supuesto del precepto y el contrato congelado no admite salida opcional: el scope publica un tramo neutro (suelo, base mínima y base máxima en $0.00, sin techo) en lugar de inventar un tramo, y el llamador que necesite distinguirlo mira su propia tabla. Hay un test que fija ese comportamiento.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "308.1, párrafo tercero",
+      "summary": "El contrato congelado no tiene una salida opcional para «no hay tabla»: el tramo neutro de la tabla vacía es una convención del módulo, no del precepto, y un llamador que no compruebe su propia tabla podría leer una cotización de $0.00 como un resultado legal. Si el Planner quiere un `optional of SsRetaBracket`, hace falta un recongelado de la `catala-metadata`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "308.1.a) regla 4.ª",
+      "summary": "El booleano `minimum_base_raised_to_group_7` es una convención de la spec y no texto legal (ADR 028 §3.4): su lectura —elevación efectiva, no concurrencia— está documentada en el módulo y en el ADR, pero si el Auditor quiere que publique la concurrencia del supuesto, el cambio es de una línea y no mueve ninguna cifra.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "308.1.a) regla 5.ª",
+      "summary": "En el período de la regla 5.ª la base no se elige; el módulo aplica la mínima del tramo 1 o la base de la Inspección si es superior, y no hay test que fije qué pasa si la base fijada por la Inspección coincidiera exactamente con el mínimo del grupo 7: en ese caso el booleano de la regla 4.ª vale verdadero por coincidencia de importes aunque la regla no haya operado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "308.1.a) regla 4.ª",
+      "summary": "Si la base mínima del grupo 7 superase la base máxima del tramo, la base resultante queda por encima del tope máximo porque el mínimo se aplica después del tope. No se modela una excepción porque el precepto no la prevé y la LPGE no produce esa tabla, pero queda como límite explícito del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/lgss/tests/test_ss_reta_contribution.catala_en.md' (35/35)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md' (49/49: el oráculo ciego tras el arbitraje del límite del tramo y del booleano de la regla 4.ª)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_reta_contribution.catala_en.md (19 párrafos, 11 idénticos byte a byte al BOE, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 2.39
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (contratos coherentes con el código)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' (global, exit 0, «Typechecking successful!»)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml' (global, 28.704/28.704)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python' (global, 28.704/28.704)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (exit 0, 0 errores y 58 avisos, ninguno de este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (812 informes, 0 errores, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 0.31
+    }
+  ]
+}

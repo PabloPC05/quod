@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W4-IVA-08",
+  "role": "oracle",
+  "module": "Iva_deduction_exercise",
+  "thresholds_verified": [
+    "4 años (art. 99.tres, párrafo primero): vencimientos 2030-06-30, 2026-02-28, 2028-02-29 y 2100-02-28, cada uno con víspera, día del vencimiento y día siguiente",
+    "4 años (art. 99.tres, párrafo tercero, concurso): vencimiento 2030-06-30 con rectificación disponible, el día exacto y el día siguiente; más un caso con el fin del periodo distinto de la fecha soportada",
+    "4 años (art. 100, párrafo segundo, controversia pendiente): vencimientos 2026-03-31 y 2028-02-29, con víspera, día exacto y día siguiente",
+    "4 años (art. 99.cinco, párrafo primero): vencimientos 2030-04-20 (dos veces), 2028-02-29 y 2030-06-30, con víspera, día exacto y día siguiente",
+    "$0",
+    "exceso a compensar (parámetro del llamador) u = $1,000.00: 0, primer céntimo $0.01, u - 0.01 ($999.99), u ($1,000.00) y u + 0.01 ($1,000.01) sobre compensated_amount, más exceso de $0.00, de $0.01 y de -$500.00"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "99.cuatro",
+      "summary": "Las cuotas se entienden soportadas el día de recepción de la factura; el párrafo segundo solo desplaza la fecha cuando el devengo es «posterior» (un devengo anterior o del mismo día deja la factura), y el párrafo tercero, regla especial y última del apartado, manda leer el nacimiento del derecho a deducir cuando concurre el art. 98.cuatro. Los casos de esa rama fijan las tres fechas distintas para que la salida identifique la fecha que el texto manda.",
+      "adr": null
+    },
+    {
+      "article": "98.cuatro",
+      "summary": "El art. 98.cuatro (objetos de arte, antigüedades y objetos de colección del art. 135.dos) hace nacer el derecho en el devengo de la entrega de los bienes, de modo que la fecha que publica IvaSupportedQuotaTiming en su rama especial es la del derecho ya nacido y no la del devengo de la adquisición; se prueban las dos ordenaciones posibles frente a la factura.",
+      "adr": "022"
+    },
+    {
+      "article": "99.dos",
+      "summary": "La rectificación se exige solo cuando el destino previsible se altera y no concurre la excepción del párrafo segundo (destrucción o pérdida por causa no imputable debidamente justificada); sin alteración no hay nada que rectificar, así que las cuatro combinaciones de las dos entradas dan verdadero únicamente en la de destino alterado sin destrucción.",
+      "adr": null
+    },
+    {
+      "article": "99.tres",
+      "summary": "El plazo de cuatro años se calcula con Date.add_round_down, que recorta al último día del mes cuando el día no existe, y se agota solo cuando la fecha de ejercicio es posterior al vencimiento («siempre que no hubiera transcurrido»): el día del vencimiento todavía está dentro del plazo.",
+      "adr": "003"
+    },
+    {
+      "article": "99.tres",
+      "summary": "En concurso el plazo es el mismo del párrafo primero («siempre que no hubiera transcurrido el plazo de cuatro años, contados a partir del nacimiento del derecho a la deducción de tales cuotas») y lo que cambia es la vía: deduction_period_rectification_available es verdadero solo con concurso declarado y solo mientras el plazo no se haya agotado; fuera del concurso esa rectificación de un periodo pasado no está en el texto y vale falso. Los casos de concurso fijan insolvency_period_end_date en la misma fecha en que las cuotas se entienden soportadas para que el vencimiento no dependa de la duda §1 del cierre.",
+      "adr": "014"
+    },
+    {
+      "article": "100",
+      "summary": "El párrafo segundo añade un cómputo desde la fecha en que la resolución o sentencia sean firmes cuando la procedencia o la cuantía están en controversia: el vencimiento se cuenta con Date.add_round_down desde esa fecha opcional, y los casos elegidos tienen la firmeza posterior al nacimiento del derecho, de modo que el resultado coincide con la lectura de plazo nuevo y con la de prórroga del art. 99.tres.",
+      "adr": "022"
+    },
+    {
+      "article": "99.cinco",
+      "summary": "El plazo de compensación se ancla en la presentación de la declaración-liquidación en que se origina el exceso, no en el devengo ni en el fin del periodo, y con la regla del día final incluido la compensación está disponible el día del vencimiento y ya no el día siguiente.",
+      "adr": "003"
+    },
+    {
+      "article": "99.cinco",
+      "summary": "La opción por la devolución del párrafo segundo excluye la compensación en declaraciones posteriores, de modo que compensation_applies es falso cuando el sujeto pasivo opta por la devolución, aunque el plazo siga abierto.",
+      "adr": null
+    },
+    {
+      "article": "99.cinco",
+      "summary": "El importe pendiente es el exceso que no se ha compensado: con exceso positivo el suelo es $0.00 (no se compensa más de lo que hay, «el exceso podrá ser compensado»), con exceso negativo el signo se conserva porque las convenciones no acotan en $0 el exceso de cuotas, y sin compensación aplicable —plazo agotado u opción por la devolución— el pendiente es el exceso entero, porque el precepto impide compensar, no extingue el saldo. Es la lectura que adoptó el arbitraje WORK-J del Integrador y la que cubren los siete casos de frontera de este fichero.",
+      "adr": "003"
+    },
+    {
+      "article": "99",
+      "summary": "El oráculo no prueba la resta del art. 99.uno: la liquidación global del periodo se implementa una sola vez en IvaPeriodSettlement (W4-IVA-14) y este ticket recibe el exceso ya calculado por el llamador.",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "99.tres",
+      "summary": "Con concurso declarado y el fin del periodo de liquidación en que se soportaron las cuotas distinto de la fecha en que las cuotas se entienden soportadas, el párrafo tercero cuenta el plazo «a partir del nacimiento del derecho a la deducción de tales cuotas», pero la spec congelada recibe las dos fechas (deduction_right_accrual_date e insolvency_period_end_date) sin decir cuál mueve el vencimiento. El caso Test_Oracle_IVA_W4IVA08_99c3_Insolvency_Period_End_Distinct asevera solo lo que no depende de esa elección (rectificación disponible y derecho no caducado); falta que el Planner documente el papel de insolvency_period_end_date en el contrato.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.cinco",
+      "summary": "Con exceso de $0.00 el supuesto del párrafo primero no se da («cuando la cuantía de las deducciones procedentes supere el importe de las cuotas devengadas»), pero el texto no dice si compensation_available debe ser verdadero por el solo hecho de que el plazo esté abierto. El caso Test_Oracle_IVA_W4IVA08_99c5_Zero_Excess asevera solo el importe pendiente; el Planner debería fijar en el comentario de la salida qué significa «disponible» cuando no hay nada que compensar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.cinco",
+      "summary": "Cuando el sujeto pasivo opta por la devolución, el párrafo segundo excluye la compensación pero no dice si el plazo sigue estando «disponible» en abstracto. Los casos Test_Oracle_IVA_W4IVA08_99c5_Refund_Option_* aseveran compensation_applies y el importe pendiente, y dejan compensation_available sin aserción; falta la decisión del Planner sobre esa salida en la rama de la devolución.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.cinco",
+      "summary": "El importe pendiente cuando se opta por la devolución quedó cerrado por el arbitraje WORK-J del Integrador: el módulo ya devuelve el exceso entero cuando no hay compensación aplicable y conserva el signo con exceso negativo. Se deja anotado para que la auditoría sepa que era la duda que separaba al oráculo del módulo en la primera pasada (siete casos en rojo: 99c5_Deadline_Day_After, 99c5_Leap_Day_Origin_Day_After, 99c5_Quarter_End_Origin_Day_After, 99c5_Negative_Excess_Not_Compensated, 99c5_Refund_Option_Partial_Compensation, 99c5_Refund_Option_Total_Compensation y 99c5_Refund_Option_After_Deadline) y que en la pasada final del cierre los 49 casos pasan.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test iva_2026 --backend python'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "PYTHONPATH=_build/libcatala/python:_build/src/iva/tests/python python3 -m test_iva_deduction_exercise_oracle.test_iva_deduction_exercise_oracle --test <scope> (uno por cada uno de los 49 scopes del oráculo, porque el runner de clerk aborta el módulo en la primera aserción: 49 ok y 0 fail)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 375
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

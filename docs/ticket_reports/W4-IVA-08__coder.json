@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W4-IVA-08",
+  "role": "coder",
+  "module": "Iva_deduction_exercise",
+  "thresholds_verified": [
+    "4 años",
+    "$0",
+    "exceso de cuotas deducibles (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "99.cuatro, párrafo primero y segundo",
+      "summary": "La cuota se entiende soportada al recibir la factura y, si el devengo es posterior, cuando se devenga: las dos ramas son la fecha posterior de las dos, con la igualdad resuelta en la fecha de la factura, que es el momento que el párrafo primero señala.",
+      "adr": null
+    },
+    {
+      "article": "99.cuatro, párrafo tercero (con el art. 98.cuatro)",
+      "summary": "El supuesto del art. 98.cuatro es una excepción al cómputo de los dos primeros párrafos y se encadena con `label`/`exception` en lugar de una condición negativa (AGENTS.md §1.2); la cuota se entiende soportada cuando nace el derecho a la deducción.",
+      "adr": "026"
+    },
+    {
+      "article": "99.dos",
+      "summary": "La deducción se hace por el destino previsible y se rectifica si se altera; la destrucción o pérdida por causa no imputable al sujeto pasivo es una excepción a esa rectificación y se modela encadenada, con el hecho del llamador en positivo.",
+      "adr": null
+    },
+    {
+      "article": "99.tres, párrafo primero, y art. 100",
+      "summary": "El plazo de cuatro años se computa de fecha a fecha con `Date.add_round_down` (ADR 003 §2.2) y el derecho se agota cuando el ejercicio es posterior al vencimiento: en el día exacto «no hubiera transcurrido el plazo» y todavía se ejercita. La controversia resuelta del art. 100, párrafo segundo desplaza el término a los cuatro años desde la firmeza y entra como `optional of date`.",
+      "adr": "003"
+    },
+    {
+      "article": "99.tres, párrafos segundo y tercero",
+      "summary": "El concurso plantea dos preguntas y el contrato congelado tiene dos internos: `four_year_period_end`, contado desde el nacimiento del derecho, decide la caducidad; `insolvency_four_year_period_end`, contado desde el fin del período cuya declaración se rectifica, decide si la rectificación del párrafo tercero sigue disponible. Confundirlos publicaría como caducado un derecho que la ley mantiene.",
+      "adr": "026"
+    },
+    {
+      "article": "99.cinco, párrafo primero",
+      "summary": "El pendiente es el exceso neto de la compensación: con exceso positivo el suelo es $0.00 —compensar más de lo que hay no puede dejarlo negativo— y con un exceso de entrada negativo no se acota el importe ni se fabrica un saldo a favor, porque el modelo no pone suelos que la ley no escribe (ADR 003 §4.1). La lectura se adoptó tras el hallazgo del oráculo ciego, que la dedujo del art. 99.cinco sin ver la implementación.",
+      "adr": "003"
+    },
+    {
+      "article": "99.cinco, párrafo segundo",
+      "summary": "La opción por la devolución excluye la compensación posterior y se modela como excepción encadenada. No consume el saldo: el precepto impide compensar, no extingue el exceso, así que el pendiente es el exceso entero y no $0.00; el llamador sabe por qué no hay compensación mirando `compensation_available` y su propia opción.",
+      "adr": "026"
+    },
+    {
+      "article": "99.uno",
+      "summary": "El módulo no aplica ningún tipo ni calcula ninguna cuota: los importes de cuota soportada y devengada entran del llamador y los calculan W4-IVA-01, W4-IVA-04, W4-IVA-06, W4-IVA-09 y W4-IVA-14. Aquí se modela el ejercicio del derecho y el destino de la parte recuperable.",
+      "adr": null
+    },
+    {
+      "article": "100",
+      "summary": "La caducidad del art. 100 es la regla del art. 99 y no una segunda definición del mismo campo: `deduction_right_has_lapsed` se define una sola vez comparando el ejercicio con el vencimiento, y la controversia solo cambia el término.",
+      "adr": null
+    },
+    {
+      "article": "99.cinco",
+      "summary": "No hay tipos ni coeficientes que caduquen en el módulo: no contiene ninguna cifra de tipo de IVA (los del art. 90 y 91 los aplican otros tickets) y todos sus importes son parámetros del llamador, de modo que los datos de los tests son sintéticos y así se declaran.",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "99.tres, párrafos segundo y tercero",
+      "summary": "El contrato congelado da `insolvency_period_end_date` como fin del período cuya declaración se rectifica, pero el párrafo tercero cuenta los cuatro años «a partir del nacimiento del derecho a la deducción»: el módulo publica los dos horizontes por separado y usa el del período solo para la disponibilidad de la rectificación. Si el Planner quería que la rectificación se midiera con el plazo del párrafo primero, el cambio es de una línea y no mueve ningún importe.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.cinco, párrafo primero",
+      "summary": "`compensation_available` con un exceso nulo o negativo: el módulo publica la disponibilidad por el plazo, sin mirar el importe. El precepto exige que las deducciones «superen» las cuotas devengadas para que haya exceso, así que un llamador puede ver disponible una compensación de importe cero. No se cierra con una condición negativa sobre el importe porque el oráculo y el coder discreparon y la duda queda para el Auditor.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.cinco, párrafo segundo",
+      "summary": "`compensation_available` sigue siendo verdadero cuando el sujeto pasivo opta por la devolución: la opción no cierra el plazo, solo excluye la compensación (`compensation_applies` pasa a falso). Si el Auditor prefiere que la disponibilidad incorpore la opción, el cambio toca las dos salidas y los dos tests.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/iva/tests/test_iva_deduction_exercise.catala_en.md' (28 scopes de test, verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test iva_2026 --backend python' (916/916 con el fichero del oráculo incluido, exit 0)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_deduction_exercise.catala_en.md (17 párrafos, 14 idénticos byte a byte al BOE, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 2.37
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (contratos coherentes con el código)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' (global, exit 0, «Typechecking successful!»)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml' (global, 28.704/28.704)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python' (global, 28.704/28.704)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (exit 0, 0 errores y 58 avisos, ninguno de este ticket)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (812 informes, 0 errores, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 0.31
+    }
+  ]
+}

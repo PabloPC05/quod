@@ -513,7 +513,7 @@ euros. **Ninguno es `validado_aeat`.**
 
 ## Oleada 4C — IVA, núcleo
 
-Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; seis tienen código efectivo (W4-IVA-01, 02, 04, 06, 07 y 09) y ocho siguen esqueleto con la `catala-metadata` congelada. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`). W4-IVA-01 se cierra en su propia auditoría del 2026-12-15 (`docs/AUDIT_W4-IVA-01_2026-12-15.md`): base imponible del art. 78 en la prestación de servicios con devengo ordinario y deducción de la cuota solo en el caso ordinario, sin regímenes especiales, sin modificación de base (W4-IVA-03) y sin prorrata. Los 67 casos de sus dos ficheros pasan en `interpret`, `ocaml`, `python` y `c`.
+Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `8cabd2cac57f62d9829ca015baa46a3560ca8ab92a6b197280d1c0d8bf6951be` de la recongelación del ADR 026) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`, `docs/ADR/022-dudas-oracle-iva-nucleo.md` y `docs/ADR/026-arbitraje-iva-nucleo.md`. Los catorce ficheros existen en `src/iva/2026/` y están cableados en el target `iva_2026` de `clerk.toml`; siete tienen código efectivo (W4-IVA-01, 02, 04, 06, 07, 08 y 09) y siete siguen esqueleto con la `catala-metadata` congelada. W4-IVA-08 entra en el encargo nocturno del 2026-12-16: el ejercicio del derecho del art. 99 y la caducidad del art. 100, con el exceso de cuotas del art. 99.cinco y su parte recuperable. El estado de cada módulo es el de su fila: `auditado` aquí no acredita exactitud frente a la AEAT ni sustituye a la Wave Gate 3 (ver `docs/AUDIT_W4_IVA_IVR_2026-12-15.md`). W4-IVA-01 se cierra en su propia auditoría del 2026-12-15 (`docs/AUDIT_W4-IVA-01_2026-12-15.md`): base imponible del art. 78 en la prestación de servicios con devengo ordinario y deducción de la cuota solo en el caso ordinario, sin regímenes especiales, sin modificación de base (W4-IVA-03) y sin prorrata. Los 67 casos de sus dos ficheros pasan en `interpret`, `ocaml`, `python` y `c`.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -531,6 +531,17 @@ Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (
 | W4-IVA-12 | `Iva_investment_goods_delivery` | `src/iva/2026/iva_investment_goods_delivery.catala_en.md` | `pendiente` |
 | W4-IVA-13 | `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` | `pendiente` |
 | W4-IVA-14 | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` | `pendiente` |
+
+- **W4-IVA-08 tiene código desde el encargo nocturno del 2026-12-16 y su fila sigue `pendiente`**:
+  implementa el momento en que las cuotas se entienden soportadas (art. 99.cuatro), la rectificación
+  por destino y su excepción (art. 99.dos), el plazo de cuatro años con la caducidad y las ramas del
+  concurso y de la controversia (art. 99.tres y art. 100) y la compensación del exceso con la opción
+  por la devolución (art. 99.cinco). No calcula ninguna cuota: los importes entran del llamador y lo
+  que se modela es el ejercicio del derecho y el destino de la parte recuperable. La fila no sube a
+  `auditado` porque no ha pasado una auditoría independiente ni hay contraste al céntimo contra la
+  AEAT. Los tests de frontera del Coder y el oráculo ciego están en
+  `src/iva/tests/test_iva_deduction_exercise.catala_en.md` y
+  `src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md`.
 
 ## Oleada 4C — IVA, regímenes especiales
 
@@ -641,7 +652,7 @@ Los seis módulos están congelados en `docs/wave4_backlog/pagos_a_cuenta.json` 
 
 ## Oleada 4A — Cotizaciones a la Seguridad Social
 
-Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `3fab14cf435053b04d3f662c6036fb249c00ac0f12937508f502c1df663a80ac`, recongelada el 2026-12-15 por el ADR 052) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cuatro tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03 y SS-07); `W4-SS-04`, `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
+Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (spec del Planner, huella `3fab14cf435053b04d3f662c6036fb249c00ac0f12937508f502c1df663a80ac`, recongelada el 2026-12-15 por el ADR 052) y las decisiones de modelado en `docs/ADR/016-dudas-planner-cotizaciones.md`. Cinco tienen módulo con código registrado en el target `lgss_2026` de `clerk.toml` (W4-SS-01, SS-02, SS-03, SS-04 y SS-07); `W4-SS-04` entra en el encargo nocturno del 2026-12-16 con el tramo de la tabla, la base elegida y la cuota mensual del RETA; `W4-SS-05` y `W4-SS-06` siguen con el esqueleto de `scripts/wire_wave2.py` (solo `catala-metadata`, sin código), así que sus filas no acreditan implementación. Las tablas de tramos, las bases y los tipos de cotización de 2026 no están en `sources/` y entran como parámetros del llamador (ADR 016 §1).
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -652,6 +663,17 @@ Los siete módulos están congelados en `docs/wave4_backlog/cotizaciones.json` (
 | W4-SS-05 | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | `pendiente` |
 | W4-SS-06 | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | `pendiente` |
 | W4-SS-07 | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | `pendiente` |
+
+- **W4-SS-04 tiene código desde el encargo nocturno del 2026-12-16 y su fila sigue `pendiente`**:
+  implementa el tramo de la tabla (art. 308.1, párrafos tercero y cuarto, y regla 2.ª), la base
+  elegida con la regla 4.ª de los noventa días y la regla 5.ª del alta de oficio (art. 308.1.a)
+  reglas 1.ª a 5.ª) y la cuota mensual por contingencia (art. 308.1.b). La fila no sube a `auditado`
+  porque no ha pasado una auditoría independiente y porque sus tablas de tramos y sus tipos son
+  parámetros del llamador —la Ley de Presupuestos Generales del Estado no está en `sources/`
+  (ADR 016 §1)—, de modo que no hay ningún contraste al céntimo contra la AEAT que se pueda
+  acreditar. Los tests de frontera del Coder y el oráculo ciego están en
+  `src/lgss/tests/test_ss_reta_contribution.catala_en.md` y
+  `src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md`.
 
 - **W4-SS-01 pasa a `auditado`** con su cierre único de auditoría
   (`docs/ticket_reports/W4-SS-01__auditor.json`), extraído como PR propio de la segunda pasada de la

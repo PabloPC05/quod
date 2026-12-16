@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W4-SS-04",
+  "role": "oracle",
+  "module": "Ss_reta_contribution",
+  "thresholds_verified": [
+    "$0 (promedio mensual de rendimientos nulo o negativo, reglas 1.ª y 2.ª, y base de cotización elegida de $0.00, regla 4.ª)",
+    "$1,000.00 (base mínima de cotización del Régimen General, límite inferior del tramo 1 de la tabla general, art. 308.1 párrafo cuarto)",
+    "$1,500.00 (techo del tramo 1 y suelo del tramo 2 de la tabla general)",
+    "$2,000.00 (techo del tramo 2 y suelo del tramo 3 de la tabla general)",
+    "$500.00 (techo del tramo 1 y suelo del tramo 2 de la tabla reducida)",
+    "$1,000.00 (base mínima del tramo de la base elegida, reglas 1.ª a 3.ª)",
+    "$1,500.00 (base máxima del tramo de la base elegida, reglas 1.ª a 3.ª)",
+    "$1,000.00 (base mínima de contingencias comunes del grupo 7 del Régimen General, regla 4.ª)",
+    "$1,000.00 (base mínima del tramo 1 de la tabla general en el alta de oficio, regla 5.ª)",
+    "90 días en alta en el régimen especial (regla 4.ª, párrafo segundo)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "308.1, párrafos tercero y cuarto",
+      "summary": "Las dos tablas de tramos y los tipos de cotización no están en sources/: el párrafo tercero los remite a la Ley de Presupuestos Generales del Estado de cada ejercicio y la DT 1.ª del RDL 13/2022 solo fija 2023 a 2025. Entran en el test como parámetros del llamador con importes y tipos inventados ($1,000.00, $1,500.00, $2,000.00, 10%, 20%) que no reproducen ninguna tabla ni ningún tipo publicados.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1, párrafo tercero, y 308.1.a) regla 1.ª",
+      "summary": "El tramo se asigna por el techo y el límite pertenece al tramo inferior, de modo que $1,500.00 cae en el tramo cuyo techo es $1,500.00 y solo $1,500.01 pasa al siguiente; igual en $2,000.00 y en $500.00 de la tabla reducida. `bracket_ceiling` Absent es el tramo abierto por arriba, que se prueba con $5,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.a) reglas 1.ª y 2.ª",
+      "summary": "Un promedio mensual negativo (-$1,000.00 y -$0.01) es un rendimiento computable y cae en el primer tramo de la tabla reducida, no en un limbo: los tramos son consecutivos y la ley no abre ninguno por debajo del primero.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.a) regla 2.ª",
+      "summary": "`reduced_table_applies` es la condición del texto («pueda quedar por debajo del importe de aquellos que determinen la base mínima del tramo 1 de la tabla general») leída en sentido estricto: $999.99 usa la tabla reducida y $1,000.00 exactamente ya usa la tabla general.",
+      "adr": null
+    },
+    {
+      "article": "308.1.a) reglas 1.ª y 3.ª",
+      "summary": "La base de cotización es la base elegida acotada entre la base mínima y la base máxima del tramo: $0.00, $0.01 y $999.99 suben a $1,000.00, $1,500.01 baja a $1,500.00 y los importes interiores se respetan al céntimo.",
+      "adr": null
+    },
+    {
+      "article": "308.1.a) regla 4.ª",
+      "summary": "La base mínima del grupo 7 solo opera para las letras b), e) y k) del art. 305.2, con noventa días o más en alta y cuando supera la mínima del tramo; `minimum_base_raised_to_group_7` publica la elevación efectiva, así que vale falso con 89 días, sin colectivo, con un mínimo del grupo 7 inferior o igual al del tramo y cuando la base elegida ya superaba la del grupo 7.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.a) regla 5.ª",
+      "summary": "En el alta de oficio la base «será la base mínima del tramo 1 de la tabla general» y no un suelo de la base elegida: sin base de la Inspección la base es $1,000.00 y con una base superior fijada expresamente ($1,700.00, que además supera la base máxima del tramo) la base es $1,700.00, porque la regularización del párrafo c) no se aplica y la elección está excluida por la regla 3.ª.",
+      "adr": "028"
+    },
+    {
+      "article": "308.1.b)",
+      "summary": "La cuota de cada contingencia es un producto único base × (tipo empresarial + tipo del trabajador) —en el RETA la paga la misma persona— y la cuota mensual es la suma de esos céntimos exactos, sin recalcular desde la base. Con 10% + 20% y 5% + 15%: $1,000.00 da $300.00 y $200.00 ($500.00 de cuota), $1,234.56 da $370.37 y $246.91 ($617.28) y una lista vacía de tipos da $0.00 con `monthly_quota_by_contingency` vacía.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.b)",
+      "summary": "El producto de money por decimal redondea una vez al céntimo alejándose de cero: $1,000.05 × 30% = $300.015 da $300.02 y $0.01 × 30% = $0.003 da $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.b) y reglas 1.ª a 5.ª",
+      "summary": "Ni la base ni la cuota se acotan en $0: no hay cláusula de no negatividad en el art. 308 y una cotización conserva su signo. Los casos de $0.00 y $0.01 se afirman con su valor real ($0.00 de cuota) y no con un suelo inventado.",
+      "adr": "028"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "308.1.a) regla 5.ª",
+      "summary": "La base que la Inspección fija un céntimo por encima de la mínima del tramo 1 (chosen_contribution_base $1,000.01 con la mínima en $1,000.00) queda SIN ASEVERAR: ADR 028 §3.1 lee la regla 5.ª como una fijación con la salvedad de una base «otra base de cotización mensual superior» —daría $1,000.01, que es la lectura que sigo— y ADR 028 §3.5, al conservar la frontera anterior, escribe que $999.99 y $1,000.01 dan los dos $1,000.00. Los dos pasajes no coinciden en ese céntimo. Los cuatro casos de la regla 5.ª que sí se aseveran ($0.00 y $999.99 con la mínima en $1,000.00, y $1,700.00 de la Inspección) dan el mismo resultado en las dos lecturas. Basta alinear la frase de §3.5 con la decisión razonada de §3.1; no hace falta un ADR nuevo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "308.1.a) regla 4.ª",
+      "summary": "El test no asevera una base mínima del grupo 7 superior a la base máxima del tramo: el precepto no prevé que el mínimo del grupo 7 desborde el tramo que aporta el llamador y el Oracle no inventa un resultado para un dato de esa forma. Si el llamador puede recibir esa combinación, conviene decidir en la metadata si la regla 4.ª eleva la base por encima de la base máxima del tramo o si es un error de quien llama (ADR 003 §4.4).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'catala interpret --stdlib=_build/libcatala _build/libcatala/*.catala_en src/lgss/2026/ss_reta_contribution.catala_en.md src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md --test' (skipped: Catala 1.3.2 no admite la opción `--test`, responde «unknown option --test. Did you mean -t?»; el recuento se obtuvo con `clerk test --backend interpret` sobre el mismo fichero)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.93
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.51
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-04 --role oracle (skipped: la puerta no puede evaluarse en este worktree compartido porque difunde el diff entero de la rama contra su base y enumera 187 ficheros de otros tickets y roles —clerk.toml, ADR 012 a 054, AUDIT_*, docs/COVERAGE.md, el módulo y el test del Coder de W4-SS-04 y los del resto de la tanda—; ninguno de los 187 es mío y mis dos ficheros, src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md y docs/ticket_reports/W4-SS-04__oracle.json, no aparecen en la lista)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
