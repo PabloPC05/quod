@@ -21,7 +21,7 @@ No hay dos opciones del mismo hecho: el eje es `(actor, ejercicio)` y por eso no
 
 | Dato | Valor |
 | :--- | :--- |
-| *commit* | `6a076f2ffcbe2ed5121dc0840d36d3fdd8596275` |
+| *commit* | `7e9be9ae992cb748e09e8c279e85adc9562d0422` |
 | backend | `python` |
 | *build* | `LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk build` |
 | `sha256` de `Galicia_isd_ordinary_liquidation` | `1c55734c9ab71e78f38bb1cf421d1b25e794f14d51f3fd710f2298f90810bfc1` |
@@ -105,7 +105,7 @@ Baseline: `engine/vertical_joint_smoke.py` (alternativas A y B), ejecutado tal c
 | *blob* local de `engine/vertical_joint_smoke.py` | `5d4f4027cea07f4d70c92b1c60c9cfaae098ed59` |
 | *blob* en `main` | `5d4f4027cea07f4d70c92b1c60c9cfaae098ed59` |
 | ¿baseline sin cambios desde `main`? | sí |
-| ficheros de `engine/` distintos de `main` | ninguno |
+| ficheros de `engine/` distintos de `main` | `engine/vertical_joint_actors.py` |
 
 | Actor | Ejercicio | Impuesto | Baseline | Baseline (A/B) | Conjunta | Δ | Estado |
 | :--- | :---: | :--- | :--- | ---: | ---: | ---: | :--- |
