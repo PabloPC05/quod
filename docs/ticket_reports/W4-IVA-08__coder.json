@@ -135,7 +135,7 @@
       "duration_seconds": 90.48
     },
     {
-      "command": "python3 -m unittest scripts.tests.test_citas_literales_y_huellas (11 pruebas, OK: citas literales del 99.cinco, huella de W4-SS-04 e informe al día; las mismas 11 fallan contra el árbol de fc2225de)",
+      "command": "python3 -m unittest scripts.tests.test_citas_literales_y_huellas (11 pruebas, OK: citas literales del 99.cinco, huella de W4-SS-04 e informe al día; contra el árbol de fc2225de fallan 10 de las 11: las tres de la cita en los tres ficheros, las tres del texto prohibido, dos del informe y dos de la huella)",
       "status": "ok",
       "duration_seconds": 0.02
     }
