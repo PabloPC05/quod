@@ -49,6 +49,6 @@ backends = ["ocaml", "python", "c"]
 
 [[target]]
 name = "lgt_2026"
-modules = ["Lgt_late_payment_interest", "Lgt_late_filing_surcharge", "Lgt_enforcement_surcharges", "Lgt_voluntary_period_deadlines", "Lgt_prescription_periods", "Lgt_prescription_computation", "Lgt_prescription_interruption", "Lgt_qualification_abuse_and_simulation", "Lgt_penalty_common_rules", "Lgt_penalty_failure_to_pay", "Lgt_penalty_assessment_and_refunds", "Lgt_penalty_improper_requests_and_offsets", "Lgt_penalty_norm_conflict", "Lgt_penalty_gradation_and_reductions"]
+modules = ["Lgt_late_payment_interest", "Lgt_late_filing_surcharge", "Lgt_enforcement_surcharges", "Lgt_voluntary_period_deadlines", "Lgt_prescription_periods", "Lgt_prescription_computation", "Lgt_prescription_interruption", "Lgt_qualification_abuse_and_simulation", "Lgt_penalty_common_rules", "Lgt_penalty_failure_to_pay", "Lgt_penalty_assessment_and_refunds", "Lgt_penalty_improper_requests_and_offsets", "Lgt_penalty_norm_conflict", "Lgt_penalty_gradation_and_reductions", "Lgt_voluntary_regularisation"]
 tests = ["src/lgt/tests/"]
 backends = ["ocaml", "python", "c"]

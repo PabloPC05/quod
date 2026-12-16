@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W6-LGT-08",
+  "role": "coder",
+  "module": "Lgt_voluntary_regularisation",
+  "thresholds_verified": [
+    "1 %",
+    "15 %",
+    "25 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "27.1, 27.2 y 27.5",
+      "adr": null,
+      "summary": "El recargo, su tipo y la reducción del 25 por ciento se leen de `Lgt_late_filing_surcharge` por subscope; el módulo no escribe ningún porcentaje ni vuelve a multiplicar `money`."
+    },
+    {
+      "article": "26.2.b) y 27.2",
+      "adr": "055",
+      "summary": "`interest_excluding_regime_applies` combina la procedencia del recargo con `interest_excluded_by_surcharge` y es lo que se pasa a `late_filing_surcharge_regime_applies`: la rama del 15 por ciento exige interés y la del 1 por ciento lo excluye."
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "adr": null,
+      "summary": "La fecha de inicio del interés de la rama del 15 por ciento se toma de `surcharge_interest_scope.late_filing_interest_start_date`; la fecha del llamador solo se publica cuando el art. 27 no procede."
+    },
+    {
+      "article": "26.6",
+      "adr": "018",
+      "summary": "Los tramos acreditados entran como `optional of list`; la rama `Absent` pasa la lista vacía al módulo del art. 26 y el importe no se publica. El estado distingue la exclusión del cálculo y de la tasa no acreditada."
+    },
+    {
+      "article": "66 a 68",
+      "adr": "044",
+      "summary": "El estado del derecho se decide con el `restart_state` del art. 68 y el vencimiento acreditado: acto posterior al vencimiento da `PrescriptionExpired`, sin vencimiento da `PrescriptionNotAccredited` y con reinicio acreditado se exige el vencimiento del plazo nuevo."
+    },
+    {
+      "article": "26.3",
+      "adr": null,
+      "summary": "La base del interés es el importe a ingresar del expediente y el supuesto es el del art. 26.2.b); el campo de la devolución improcedente va con el cero literal que el módulo del art. 26 pone para el importe que no devenga, y no entra en la base de este supuesto."
+    },
+    {
+      "article": "27.1",
+      "adr": "055",
+      "summary": "Los tres importes del art. 27 se publican en $0.00 cuando el art. 27.1 no rige (hecho que no existe) y el importe de la escala que calcula el módulo del art. 27 no se da a conocer; el tipo de la escala sí se publica. El cero del hecho que no existe no se confunde con el estado del hecho que no consta."
+    },
+    {
+      "article": "68.6 y 68.7",
+      "adr": "055",
+      "summary": "Se publica `effective_prescription_expiry_date`, el vencimiento que rige en la fecha de referencia: el del plazo nuevo cuando hubo reinicio y el acreditado en los demás casos. `prescription_expiry_date` sigue siendo el vencimiento del plazo anterior al último acto, que es el que consume el módulo del art. 68."
+    },
+    {
+      "article": "26.3 y 26.4",
+      "adr": "055",
+      "summary": "La ventana que se pasa al art. 26 arranca en el mismo día que publica `interest_accrual_start_date` —término de los 12 meses en la rama del 15 por ciento, día acreditado por el llamador sin recargo y término del plazo en la rama que excluye el interés— y termina en la fecha de presentación."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.6",
+      "severity": "media",
+      "needs_adr": false,
+      "summary": "Sin tasa acreditada el interés no se publica. Falta una fuente oficial del tipo del interés legal del dinero en `sources/` para que el expediente pueda acreditarlo sin salir del repositorio."
+    },
+    {
+      "article": "27.2, párrafo cuarto",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "El tramo de interés que no se exige en las liquidaciones extemporáneas no tiene magnitud en estos dos scopes: el hecho se declara en el contrato de `LgtLateFilingSurchargeInterest`, que lo publica como booleano."
+    },
+    {
+      "article": "26.2.c) y 26.2.d)",
+      "severity": "media",
+      "needs_adr": false,
+      "summary": "Los dos hechos de las letras c) y d) se declaran y se pasan porque el scope del art. 26 los exige, pero con el supuesto fijado en el art. 26.2.b) no seleccionan ninguna rama. Un expediente en período ejecutivo se modela con W6-LGT-01 y W6-LGT-03, no con esta costura (ADR 055)."
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' — Typechecking successful!",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test lgt_2026' — 949/949 en interpret, OCaml, Python y C",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml lgt_2026' — 949/949",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python lgt_2026' — 949/949",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "env -u LD_LIBRARY_PATH nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c lgt_2026' — 949/949",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_voluntary_regularisation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

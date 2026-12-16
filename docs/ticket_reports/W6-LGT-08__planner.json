@@ -1,0 +1,112 @@
+{
+  "ticket_id": "W6-LGT-08",
+  "role": "planner",
+  "module": "Lgt_voluntary_regularisation",
+  "thresholds_verified": [
+    "1 %",
+    "15 %",
+    "25 %",
+    "4 años",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "26 y 27",
+      "adr": "055",
+      "summary": "Ticket de integración: no transcribe ningún precepto nuevo. Cada magnitud la publica el módulo que la transcribe y la costura la compone con subscopes; el fragmento declara el `via: subscope` de cada conexión."
+    },
+    {
+      "article": "26.2.b) in fine",
+      "adr": "055",
+      "summary": "La salvedad remite al apartado 2 del art. 27, que excluye los intereses solo en la escala del 1 por ciento (párrafo segundo) y los exige desde el día siguiente al término de los 12 meses en la rama del 15 por ciento (párrafo tercero). El hecho que la consume es `interest_excluded_by_surcharge`, no la procedencia del recargo: se corrige el extremo del `consumes` de W6-LGT-01 y su módulo no cambia."
+    },
+    {
+      "article": "27.2, párrafo tercero",
+      "adr": "018",
+      "summary": "La fecha de inicio del interés de la rama del 15 por ciento la publica `LgtLateFilingSurchargeInterest`; el tránsito entre las dos ramas lo decide el módulo del recargo con las fechas del expediente, no los meses que teclea el llamador (ADR 018 §7.2)."
+    },
+    {
+      "article": "26.6",
+      "adr": "018",
+      "summary": "El interés legal del dinero y el tipo de la Ley de Presupuestos no están en `sources/`: entran como tramos acreditados del llamador. Sin tramos, o sin la acreditación de que cubren el período, el estado es `InterestDueRateNotAccredited` y el importe queda `Absent`; nunca `$0`."
+    },
+    {
+      "article": "66 a 68",
+      "adr": "044",
+      "summary": "El vencimiento de la prescripción es un hecho que se acredita, no se fabrica: el módulo publica los años del art. 66 y el día inicial del art. 67, y recibe el vencimiento. Sin él el estado del derecho es `PrescriptionNotAccredited`, que no es «no prescrito»."
+    },
+    {
+      "article": "68.6 y 68.7",
+      "adr": "054",
+      "summary": "Con un reinicio acreditado el plazo que corre es el nuevo: el ticket pide un segundo hecho, el vencimiento del plazo reiniciado, y sin él tampoco declara el derecho vivo."
+    },
+    {
+      "article": "27.1",
+      "adr": "055",
+      "summary": "Recongelado de la `catala-metadata` del ticket (huella 85582ebe86dc1f86d6acf07034f88533d405d1023ed2c3b17e486ab78deb617d) por dos cosas: el calificador `internal` de las líneas de subscope, que Catala 1.3.2 no admite en la declaración de un subscope, y el output `effective_prescription_expiry_date`, que es el vencimiento que rige en la fecha de referencia. Las entradas de los dos scopes y las demás salidas no cambian."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.2.b)",
+      "severity": "media",
+      "needs_adr": false,
+      "summary": "El extremo corregido del `consumes` de W6-LGT-01 debe confirmarlo el Planner de la oleada: la nota del fragmento documenta el motivo y la huella del fragmento no cambia, pero el contrato congelado de un ticket auditado se ha tocado en su extremo."
+    },
+    {
+      "article": "26.3 y 26.4",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "Los días de devengo y los tramos de tipo son hechos del expediente (ADR 018 §3): el expediente sintético los declara y los tests los tratan como datos, no como cifras del BOE."
+    },
+    {
+      "article": "27.2, párrafos quinto a séptimo",
+      "severity": "baja",
+      "needs_adr": false,
+      "summary": "La supresión del recargo por regularizar otros períodos tiene su scope (`LgtLateFilingSurchargeWaiver`) y no se conecta en este ticket; queda como ticket futuro."
+    },
+    {
+      "article": "66 a 68",
+      "severity": "media",
+      "needs_adr": false,
+      "summary": "El texto del módulo auditado W6-LGT-01 (prosa, tests, las dos auditorías de la oleada, la propuesta de glosario y el ADR 043) sigue atribuyendo la salvedad a `late_filing_surcharge_applies`; enmendarlo cambia la instantánea de un módulo auditado y necesita su propio recongelado, así que queda fuera de este cambio y anotado en el ADR 055."
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "sha256sum sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_voluntary_regularisation.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

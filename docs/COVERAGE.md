@@ -566,6 +566,7 @@ Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spe
 | W6-LGT-05 | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | `auditado` |
 | W6-LGT-06 | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | `auditado` |
 | W6-LGT-07 | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | `pendiente` |
+| W6-LGT-08 | `Lgt_voluntary_regularisation` | `src/lgt/2026/lgt_voluntary_regularisation.catala_en.md` | `pendiente` |
 
 - **W6-LGT-02 a W6-LGT-05 pasan a `auditado`** en `docs/AUDIT_W6_LGT_SAN_2026-12-15.md`: texto literal byte a byte
   contra `sources/lgt_58_2003/2026/` (`check_legal_text.py`), sin condiciones negativas artificiales, cierres de
@@ -591,6 +592,20 @@ Los siete módulos están congelados en `docs/wave6_backlog/lgt_deuda.json` (spe
   independiente acreditado sobre `docs/ADR/054-recongelado-lgt07-alcance-del-efecto.md` y sobre esta rama.
   **No se certifica la prescripción completa**: el módulo publica el reinicio y el alcance del efecto, no la
   composición del período final, y no hay caso del Manual Práctico AEAT ni de Renta WEB Open sobre la LGT.
+
+- **W6-LGT-08 es la costura de la regularización voluntaria y queda `pendiente`.** Conecta el recargo del
+  art. 27 (W6-LGT-02), el interés del art. 26 (W6-LGT-01), el día inicial del art. 67 (W6-LGT-06), la
+  interrupción del art. 68 (W6-LGT-07) y el plazo del art. 66 (W6-LGT-05) sobre un expediente sintético.
+  No transcribe ningún precepto nuevo y no reimplementa ninguna de las cuatro piezas: las compone con
+  subscopes. La decisión propia del ticket está en `docs/ADR/055-contrato-recargo-interes-regularizacion.md`:
+  la salvedad del art. 26.2.b) in fine se consume con el régimen que **excluye** el interés
+  (`interest_excluded_by_surcharge`) y no con la procedencia del recargo, porque la rama del 15 por ciento
+  del art. 27.2 sí exige intereses; por eso se corrige el extremo del `consumes` de W6-LGT-01 sin tocar su
+  módulo. **No se declara `auditado`**: el cierre de auditoría de esta rama es una revisión subordinada del
+  mismo autor, no un auditor independiente de aceptación, y no hay caso del Manual Práctico AEAT ni de Renta
+  WEB Open sobre la LGT. **No es `validado_aeat`** y no se certifica ninguna conformidad con la AEAT. Las
+  tasas del art. 26.6 no están en `sources/`: sin tramos acreditados el interés se publica con estado
+  (`InterestDueRateNotAccredited`) y sin importe, nunca con un cero.
 
 ## Oleada 6A — LGT, sanciones y calificación (módulos cableados; dos auditados)
 
