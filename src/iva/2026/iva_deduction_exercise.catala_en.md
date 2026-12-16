@@ -11,10 +11,12 @@ caducidad y las dos ramas del concurso y de la controversia pendiente (art. 99.t
 compensación del exceso de cuotas deducibles con la opción por la devolución (art. 99.cinco).
 
 Texto literal copiado sin modificar de `sources/liva_37_1992/2026/BOE-A-1992-28740.md`
-(BOE-A-1992-28740, norma fijada `LIVA_37_1992`): art. 99, apartados uno a cinco, y art. 100, en las
-líneas 4259 a 4306 del fichero fijado. Se omiten las notas `<small>` de consolidación, que no forman
-parte del texto articulado, y ninguna línea del fichero empieza por `>` fuera de las directivas
-Catala.
+(BOE-A-1992-28740, norma fijada `LIVA_37_1992`): art. 99, apartados uno a cinco con todos sus
+párrafos, en las líneas 4261 a 4287 del fichero fijado, y art. 100, en las líneas 4303 a 4305. Se
+omiten de ese rango los encabezados `######` de los dos artículos (líneas 4259 y 4301), que se dan en
+los títulos de las dos secciones, y las notas `<small>` de consolidación (líneas 4289 a 4299 y 4307),
+que no forman parte del texto articulado; ninguna línea de este fichero empieza por `>` fuera de las
+directivas Catala.
 
 ## Decisiones de modelado que la letra de la ley no cierra
 
@@ -38,23 +40,32 @@ Catala.
    que `deduction_right_has_lapsed` compara con `>` y no con `>=`. El vencimiento que cae en un día
    inexistente se recorta al último día del mes por el redondeo de `Date.add_round_down` (un derecho
    nacido el 29 de febrero de un año bisiesto vence el 28 de febrero del cuarto año).
-4. **Concurso: dos horizontes y dos preguntas distintas (art. 99.tres, párrafos segundo y tercero).**
-   El párrafo segundo ancla el ejercicio al «periodo de liquidación en el que se hubieran soportado»
-   las cuotas, y el párrafo tercero permite rectificar esa declaración «siempre que no hubiera
-   transcurrido el plazo de cuatro años, contados a partir del nacimiento del derecho a la
-   deducción». Por eso el módulo publica dos horizontes: `four_year_period_end`, contado desde el
-   nacimiento del derecho, que es el que decide la caducidad del derecho (`deduction_right_has_lapsed`
-   y `deduction_exercise_deadline`); y `insolvency_four_year_period_end`, contado desde el fin del
-   período cuya declaración se rectifica, que es el que decide si la rectificación del párrafo tercero
-   sigue disponible (`deduction_period_rectification_available`). Los dos internos existen en el
-   contrato congelado y cada uno responde a una de las dos preguntas; confundirlos publicaría como
-   caducado un derecho que la ley mantiene o al revés.
+4. **Concurso: una sola fecha inicial, el nacimiento del derecho (art. 99.tres, párrafos segundo y
+   tercero).** El párrafo segundo ancla el ejercicio al «periodo de liquidación en el que se hubieran
+   soportado» las cuotas, y el párrafo tercero abre la rectificación de esa declaración con una sola
+   condición: «siempre que no hubiera transcurrido el plazo de cuatro años, contados a partir del
+   nacimiento del derecho a la deducción de tales cuotas». Es el mismo término del párrafo primero —el
+   párrafo cuarto lo repite: «En todo caso, unas y otras cuotas solo podrán deducirse cuando no haya
+   transcurrido el plazo a que se refiere el primer párrafo»—, así que el concurso cambia la vía
+   (rectificar la declaración del período en que se soportaron las cuotas) y no la fecha desde la que
+   se cuenta. Por eso `deduction_period_rectification_available` compara `deduction_exercise_date` con
+   `four_year_period_end`, el vencimiento que nace de `deduction_right_accrual_date`: el fin del período
+   cuya declaración se rectifica (`insolvency_period_end_date`) no es una fecha inicial que el párrafo
+   tercero admita. El contrato congelado por el Planner declara además el interno
+   `insolvency_four_year_period_end`, que el módulo conserva definido —la `catala-metadata` la congela
+   el Planner y se pega sin cambios—, pero que no decide ninguna salida: contarlo como término de la
+   rectificación daría por caducada una vía que la ley mantiene, o la alargaría cuatro años más de lo
+   escrito. La nota del ticket lo dice igual: «siempre dentro del mismo plazo».
 5. **Art. 100, párrafo segundo: la controversia desplaza el término.** Cuando la procedencia o la
    cuantía de la deducción está pendiente de resolución administrativa o jurisdiccional, la caducidad
    se cuenta «desde la fecha en que la resolución o sentencia sean firmes». La entrada es
    `optional of date`: con `Absent` no hay controversia resuelta y rige el plazo del art. 99.tres; con
    `Present` el término son cuatro años desde esa firmeza, que es el único día inicial que el
-   precepto admite para ese supuesto.
+   precepto admite para ese supuesto. La firmeza desplaza `deduction_exercise_deadline` —la caducidad
+   del derecho— y no la condición del párrafo tercero del art. 99.tres, que sigue anclada en el
+   nacimiento del derecho: si la controversia pendiente aplaza también la rectificación de la
+   declaración del período en que se soportaron las cuotas es una duda que el texto fijado no resuelve,
+   y este módulo no la decide; queda abierta para el auditor.
 6. **El pendiente es el exceso neto de la compensación, y solo se acota en `$0.00` por el lado del
    exceso positivo.** El art. 99.cinco compensa «cuando la cuantía de las deducciones procedentes
    supere el importe de las cuotas devengadas»: con exceso positivo, compensar más de lo que hay no
@@ -72,6 +83,14 @@ Catala.
    extingue el saldo, y publicar `$0.00` sería declarar consumido un exceso que sigue existiendo; por
    eso `pending_excess_after_compensation` devuelve el exceso entero cuando no hay compensación
    aplicable, y el llamador sabe por qué no la hay mirando `compensation_available` y la opción.
+8. **Los dos párrafos del art. 99.tres que se transcriben y no se modelan.** El párrafo cuarto
+   —requerimiento de la Administración o actuación inspectora— no añade ninguna fecha inicial: cierra
+   con «En todo caso, unas y otras cuotas solo podrán deducirse cuando no haya transcurrido el plazo a
+   que se refiere el primer párrafo», que es el mismo término que aplican `deduction_right_has_lapsed`
+   y `deduction_period_rectification_available`, y el párrafo quinto (ventas ocasionales de medios de
+   transporte nuevos, art. 5.uno.e) no tiene entrada en la `catala-metadata` congelada de este ticket.
+   Los dos se copian literales porque el artículo se transcribe entero; ninguno de los dos cambia una
+   salida de este módulo, y modelarlos exigiría campos que el Planner no congeló.
 
 ## Contrato del llamador
 
@@ -139,6 +158,10 @@ Tres. El derecho a la deducción solo podrá ejercitarse en la declaración-liqu
 Sin embargo, en caso de declaración de concurso, el derecho a la deducción de las cuotas soportadas con anterioridad a la misma, que estuvieran pendientes de deducir, deberá ejercitarse en la declaración-liquidación correspondiente al periodo de liquidación en el que se hubieran soportado.
 
 Cuando no se hubieran incluido las cuotas soportadas deducibles a que se refiere el párrafo anterior en dichas declaraciones-liquidaciones, y siempre que no hubiera transcurrido el plazo de cuatro años, contados a partir del nacimiento del derecho a la deducción de tales cuotas, el concursado o, en los casos previstos por el artículo 86.3 de la Ley Concursal, la administración concursal, podrá deducirlas mediante la rectificación de la declaración-liquidación relativa al periodo en que fueron soportadas.
+
+Cuando hubiese mediado requerimiento de la Administración o actuación inspectora, serán deducibles, en las liquidaciones que procedan, las cuotas soportadas que estuviesen debidamente contabilizadas en los libros registros establecidos reglamentariamente para este Impuesto, mientras que las cuotas no contabilizadas serán deducibles en la declaración-liquidación del periodo correspondiente a su contabilización o en las de los siguientes. En todo caso, unas y otras cuotas solo podrán deducirse cuando no haya transcurrido el plazo a que se refiere el primer párrafo.
+
+En el supuesto de las ventas ocasionales a que se refiere el artículo 5, apartado uno, letra e), de esta Ley, el derecho a la deducción solo podrá ejercitarse en la declaración relativa al periodo en que se realice la entrega de los correspondientes medios de transporte nuevos.
 
 Cuatro. Se entenderán soportadas las cuotas deducibles en el momento en que el empresario o profesional que las soportó reciba la correspondiente factura o demás documentos justificativos del derecho a la deducción.
 
@@ -215,9 +238,10 @@ scope IvaDeductionExerciseDeadline:
   definition four_year_period_end equals
     Date.add_round_down of deduction_right_accrual_date, 4 year
 
-  # Art. 99.tres, párrafos segundo y tercero: el período cuya declaración se rectifica es el «periodo
-  # de liquidación en el que se hubieran soportado» las cuotas, que termina en
-  # `insolvency_period_end_date`; sobre ese período se mide el horizonte de la rectificación (nota 4).
+  # El contrato congelado por el Planner declara este interno y el módulo lo conserva definido, pero no
+  # es el término de la rectificación del párrafo tercero: ese párrafo cuenta los cuatro años «a partir
+  # del nacimiento del derecho a la deducción de tales cuotas», que es `four_year_period_end`, y no el
+  # fin del período cuya declaración se rectifica (nota 4).
   definition insolvency_four_year_period_end equals
     Date.add_round_down of insolvency_period_end_date, 4 year
 
@@ -238,13 +262,14 @@ scope IvaDeductionExerciseDeadline:
   definition deduction_right_has_lapsed equals
     deduction_exercise_date > deduction_exercise_deadline
 
-  # Art. 99.tres, párrafo tercero: la rectificación de la declaración del período en que se
-  # soportaron las cuotas está disponible en el concurso mientras no se agote el horizonte medido
-  # sobre ese período (nota 4). Fuera del concurso no hay período que rectificar y el precepto no
-  # abre esta vía.
+  # Art. 99.tres, párrafo tercero: la rectificación de la declaración del período en que se soportaron
+  # las cuotas está disponible en el concurso «siempre que no hubiera transcurrido el plazo de cuatro
+  # años, contados a partir del nacimiento del derecho a la deducción de tales cuotas», que es el mismo
+  # término del párrafo primero (nota 4). Fuera del concurso no hay período que rectificar y el
+  # precepto no abre esta vía.
   definition deduction_period_rectification_available equals
     insolvency_declared
-    and (deduction_exercise_date <= insolvency_four_year_period_end)
+    and (deduction_exercise_date <= four_year_period_end)
 ```
 
 ## Artículo 99, apartado cinco. Compensación del exceso y opción por la devolución.

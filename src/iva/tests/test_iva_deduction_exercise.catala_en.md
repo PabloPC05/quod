@@ -13,7 +13,8 @@ Fronteras de los cuatro *scopes* del módulo, con los cuatro puntos de `AGENTS.m
 3. `IvaDeductionExerciseDeadline` (art. 99.tres y art. 100): el vencimiento de los cuatro años desde
    el nacimiento del derecho en `u - 1 día`, `u` y `u + 1 día` —con el día exacto todavía vivo y el
    siguiente ya caducado—, el 29 de febrero del año bisiesto de destino, la rama de la controversia
-   resuelta y la del concurso con sus dos horizontes.
+   resuelta y el concurso, cuya rectificación mide el mismo término desde el nacimiento del derecho y
+   no desde el fin del período cuya declaración se rectifica.
 4. `IvaExcessCompensation` (art. 99.cinco): el exceso en `$0.00` y `$0.01`, el importe compensado en
    `u - 0.01`, `u` y `u + 0.01` del exceso, el plazo en el día exacto del vencimiento y el día
    siguiente, la opción por la devolución y el exceso negativo.
@@ -269,14 +270,17 @@ declaration scope Test_Deadline_Insolvency_Rectification_Available:
 
 scope Test_Deadline_Insolvency_Rectification_Available:
   # Art. 99.tres, párrafos segundo y tercero: en el concurso la rectificación de la declaración del
-  # período en que se soportaron las cuotas sigue disponible mientras no se agote el horizonte
-  # medido sobre ese período, que aquí termina el 31 de diciembre de 2023.
+  # período en que se soportaron las cuotas está disponible «siempre que no hubiera transcurrido el
+  # plazo de cuatro años, contados a partir del nacimiento del derecho a la deducción de tales
+  # cuotas»: derecho nacido el 30 de junio de 2022, vencimiento el 30 de junio de 2026, y el ejercicio
+  # el 31 de mayo de 2026 cae dentro.
   definition result.deduction_right_accrual_date equals |2022-06-30|
   definition result.deduction_exercise_date equals |2026-05-31|
   definition result.insolvency_declared equals true
   definition result.insolvency_period_end_date equals |2023-12-31|
   definition result.dispute_final_resolution_date equals Absent
   assertion result.deduction_period_rectification_available = true
+  assertion result.deduction_right_has_lapsed = false
 ```
 
 ```catala
@@ -285,14 +289,17 @@ declaration scope Test_Deadline_Insolvency_Rectification_At_Expiry:
   output result scope Iva_deduction_exercise.IvaDeductionExerciseDeadline
 
 scope Test_Deadline_Insolvency_Rectification_At_Expiry:
-  # Art. 99.tres, párrafo tercero: el día exacto del vencimiento del horizonte del período la
-  # rectificación sigue disponible; al siguiente ya no.
+  # Art. 99.tres, párrafo tercero: el día exacto del vencimiento contado desde el nacimiento del
+  # derecho la rectificación sigue disponible. Frontera `u` del término del párrafo tercero, que es el
+  # mismo del párrafo primero: el fin del período cuya declaración se rectifica (31 de diciembre de
+  # 2023) no es la fecha inicial que el precepto escribe.
   definition result.deduction_right_accrual_date equals |2022-06-30|
-  definition result.deduction_exercise_date equals |2027-12-31|
+  definition result.deduction_exercise_date equals |2026-06-30|
   definition result.insolvency_declared equals true
   definition result.insolvency_period_end_date equals |2023-12-31|
   definition result.dispute_final_resolution_date equals Absent
   assertion result.deduction_period_rectification_available = true
+  assertion result.deduction_right_has_lapsed = false
 ```
 
 ```catala
@@ -301,12 +308,36 @@ declaration scope Test_Deadline_Insolvency_Rectification_Expired:
   output result scope Iva_deduction_exercise.IvaDeductionExerciseDeadline
 
 scope Test_Deadline_Insolvency_Rectification_Expired:
-  # Art. 99.tres, párrafo tercero: el día siguiente al vencimiento del horizonte del período la
-  # rectificación ya no está disponible, aunque el derecho general siga vivo.
+  # Art. 99.tres, párrafo tercero: el día siguiente al vencimiento de los cuatro años desde el
+  # nacimiento del derecho la rectificación ya no está disponible, aunque el período cuya declaración
+  # se rectifica siguiera abierto hasta 2027. Frontera `u + 1 día`.
   definition result.deduction_right_accrual_date equals |2022-06-30|
-  definition result.deduction_exercise_date equals |2028-01-01|
+  definition result.deduction_exercise_date equals |2026-07-01|
   definition result.insolvency_declared equals true
   definition result.insolvency_period_end_date equals |2023-12-31|
+  definition result.dispute_final_resolution_date equals Absent
+  assertion result.deduction_period_rectification_available = false
+  assertion result.deduction_right_has_lapsed = true
+```
+
+```catala
+#[test]
+declaration scope Test_Deadline_Insolvency_Rectification_Ignores_Period_Horizon:
+  output result scope Iva_deduction_exercise.IvaDeductionExerciseDeadline
+
+scope Test_Deadline_Insolvency_Rectification_Ignores_Period_Horizon:
+  # Art. 99.tres, párrafo tercero: el plazo son «cuatro años, contados a partir del nacimiento del
+  # derecho a la deducción de tales cuotas», y no cuatro años desde el fin del período que se rectifica.
+  # Las dos fechas se separan a propósito y dentro del dominio del llamador: el derecho nace el 30 de
+  # junio de 2022 y la cuota se soporta en ese mismo período, que termina el 30 de septiembre de 2022
+  # (`boundary_dates`), así que contar los cuatro años desde el fin del período daría el 30 de
+  # septiembre de 2026 y no el 30 de junio de 2026. Ejercitada la rectificación el 1 de agosto de 2026,
+  # la vía ya no cabe —el derecho general caducó el 30 de junio—, y contarla desde el fin del período la
+  # alargaría tres meses más de lo que el precepto escribe.
+  definition result.deduction_right_accrual_date equals |2022-06-30|
+  definition result.deduction_exercise_date equals |2026-08-01|
+  definition result.insolvency_declared equals true
+  definition result.insolvency_period_end_date equals |2022-09-30|
   definition result.dispute_final_resolution_date equals Absent
   assertion result.deduction_period_rectification_available = false
   assertion result.deduction_right_has_lapsed = true
