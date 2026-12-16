@@ -148,11 +148,15 @@ def plan_problems(plan: Mapping[str, Any]) -> list[str]:
             parse_iso(str(plan.get("deadline", "")))
         except ValueError:
             problems.append("deadline ausente o sin zona horaria")
-    elif not (plan["limits"].get("window") if isinstance(plan.get("limits"), dict) else None):
-        problems.append("modo continuo sin limits.window (nada acotaría los lanzamientos)")
-    window = ((plan.get("limits") or {}).get("window") or {})
-    if window and (int(window.get("launches", 0)) <= 0 or float(window.get("hours", 0)) <= 0):
-        problems.append("limits.window necesita launches y hours positivos")
+    limits_block = plan.get("limits") if isinstance(plan.get("limits"), dict) else {}
+    if mode == "continuous" and "window" not in limits_block:
+        problems.append("modo continuo sin limits.window explícito (null desactiva el límite)")
+    window = limits_block.get("window")
+    if window is not None:
+        if not isinstance(window, dict):
+            problems.append("limits.window debe ser un objeto o null")
+        elif int(window.get("launches", 0)) <= 0 or float(window.get("hours", 0)) <= 0:
+            problems.append("limits.window necesita launches y hours positivos")
     if not SHA_RE.fullmatch(str(plan.get("base_sha", ""))):
         problems.append("base_sha no es un SHA de 40 hex")
     if not str(plan.get("project_id", "")).strip():
@@ -287,9 +291,9 @@ def capacity(plan: Mapping[str, Any], state: Mapping[str, Any],
 
 
 def window_used(plan: Mapping[str, Any], state: Mapping[str, Any], now: datetime) -> int:
-    window = (plan.get("limits") or {}).get("window") or {}
+    window = (plan.get("limits") or {}).get("window")
     if not window:
-        return int(state.get("launches_total", 0))
+        return 0  # sin ventana no hay límite por tiempo que contar
     span = timedelta(hours=float(window["hours"]))
     recent = 0
     for stamp in state.get("launch_times") or []:
@@ -314,7 +318,9 @@ def launch_blockers(plan: Mapping[str, Any], state: Mapping[str, Any], cap: Mapp
         if now >= stop_new_at:
             reasons.append("deadline-window")
     if mode == "continuous":
-        window = (plan.get("limits") or {}).get("window") or {}
+        # `window: null` = sin límite de lanzamientos por tiempo. Los cupos de máquina, el backoff
+        # real del proveedor y el tope de intentos por tarea siguen aplicando.
+        window = (plan.get("limits") or {}).get("window")
         if window and window_used(plan, state, now) >= int(window["launches"]):
             reasons.append(f"window-cap:{window['launches']}/{window['hours']}h")
     elif int(state.get("launches_total", 0)) >= int(plan["limits"]["new_launches"]):

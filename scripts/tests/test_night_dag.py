@@ -549,7 +549,19 @@ class ContinuousModeTests(unittest.TestCase):
     def test_continuous_plan_needs_no_deadline(self):
         self.assertEqual(night_dag.plan_problems(continuous_plan()), [])
 
-    def test_continuous_plan_without_window_is_rejected(self):
+    def test_continuous_plan_with_null_window_has_no_launch_limit(self):
+        plan = continuous_plan()
+        plan["limits"]["window"] = None
+        self.assertEqual(night_dag.plan_problems(plan), [])
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = night_dag.NightDag(plan, launcher, state_dir=Path(tempfile.mkdtemp(prefix="night-nowin-")),
+                                 clock=lambda: T0)
+        dag.state["launches_total"] = 500
+        summary = dag.tick()
+        self.assertFalse(any("window-cap" in item for item in summary["blockers"]))
+        self.assertEqual(summary["launched_now"], 4, "sin ventana se llena el cupo de golpe")
+
+    def test_continuous_plan_without_window_key_is_rejected(self):
         plan = continuous_plan()
         plan["limits"].pop("window")
         self.assertTrue(any("window" in item for item in night_dag.plan_problems(plan)))
