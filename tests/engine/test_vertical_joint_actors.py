@@ -26,6 +26,9 @@ from __future__ import annotations
 
 import hashlib
 import re
+import subprocess
+import sys
+from datetime import date
 from fractions import Fraction
 
 import pytest
@@ -400,3 +403,253 @@ def test_el_registro_es_reproducible_salvo_la_huella_del_commit():
     """El registro no se escribe a mano: se regenera y solo cambia la línea del *commit*."""
     documento = joint.DOCUMENT.read_text(encoding="utf-8")
     assert _sin_huella_de_commit(documento) == _sin_huella_de_commit(joint.render_markdown())
+
+
+# --------------------------------------------------------------------------- #
+# Hallazgos del auditor de la ronda 2: fuente, devengo, promesa y registro
+# --------------------------------------------------------------------------- #
+
+
+def test_el_perimetro_del_isd_usa_los_terminos_de_la_fuente():
+    """Hallazgo del auditor: «cuota líquida» y «cuota diferencial» del ISD no existen en la ley.
+
+    El ISD liquida base imponible (art. 9) → base liquidable (art. 20) → cuota íntegra (art. 21) →
+    cuota tributaria (art. 22), y sus únicas previsiones sobre la cuota son la deducción por doble
+    imposición internacional (art. 23.1), las deducciones y bonificaciones que apruebe la comunidad
+    (art. 23.2) y la bonificación del art. 23 bis. «Cuota líquida» y «cuota diferencial» son términos
+    del IRPF (art. 79 LIRPF) y el impuesto no tiene retenciones: la ley no los usa ni una vez.
+    """
+    isd = (joint.REPO_ROOT / "sources/isd_29_1987/2026/BOE-A-1987-28141.md").read_text(
+        encoding="utf-8"
+    )
+    for inexistente in ("cuota líquida", "cuota diferencial", "retenc", "retien"):
+        assert inexistente not in isd.lower(), f"la ley del ISD no usa {inexistente!r}"
+    for precepto in (
+        "###### Artículo 20. Base liquidable.",
+        "###### Artículo 21. Tarifa.",
+        "###### Artículo 22. Cuota tributaria.",
+        "###### Artículo 23. Deducción por doble imposición internacional.",
+        "###### Artículo 23 bis. Bonificación de la cuota en Ceuta y Melilla.",
+    ):
+        assert precepto in isd
+
+    perimetro = dict(joint.OUTSIDE_PERIMETER)
+    clave = next(item for item in perimetro if "ISD" in item)
+    motivo = perimetro[clave]
+    assert clave == "deducciones y bonificaciones del ISD (la cuota tributaria a ingresar)"
+    # La pieza ya no se nombra con vocabulario que la ley del impuesto no tiene.
+    assert "cuota líquida y cuota diferencial del ISD" not in clave
+    assert "ni usa los términos «cuota líquida» y «cuota diferencial»" in motivo
+    assert "que son del IRPF (art. 79 LIRPF)" in motivo
+    assert "no prevé retenciones" in motivo
+    assert "las retenciones propias del impuesto" not in motivo
+    for cita in ("art. 22 ISD", "art. 21 ISD", "art. 23.1 ISD", "art. 23.2 ISD", "art. 23 bis ISD"):
+        assert cita in motivo, f"el perímetro cita {cita}"
+    assert "cuota tributaria" in motivo and "cuota íntegra" in motivo
+
+    # Y «Límites» deja de publicar la magnitud inexistente y nombra las deducciones y bonificaciones.
+    limites = " ".join(joint.LIMITS)
+    assert "cuota líquida del ISD" not in limites
+    assert "las deducciones y bonificaciones del ISD (arts. 23 y 23 bis)" in limites
+    # El término del ISD del socio no se rotula como algo que la ley no llama así.
+    termino = joint._donor_term(2026)
+    assert "cuota líquida" not in termino.reason
+
+
+def test_el_donante_no_afirma_una_ganancia_que_la_fuente_no_acredita():
+    """Hallazgo del auditor: «entregar dinero no le genera ganancia patrimonial» no tenía fuente.
+
+    El art. 33.3 LIRPF enumera cinco supuestos y ninguno cubre una entrega de dinero «inter vivos»;
+    el art. 33.5.c descarta la **pérdida** derivada de una liberalidad, no la ganancia, y ADR 012 §2
+    y ADR 024 deciden que el donante sí tiene ganancia patrimonial (arts. 33.1, 34.1.a y 36). La
+    afirmación se retira y el punto queda declarado en «Límites», sin inventar el precepto.
+    """
+    termino = joint._donor_term(2026)
+    publicado = " ".join(
+        [termino.reason, termino.label, *(item.detail for item in termino.evidence)]
+    )
+    assert "no le genera ganancia" not in publicado
+    assert "ganancia patrimonial" not in termino.label
+    # Lo que sí acredita `sources/`: el sujeto pasivo es el adquirente.
+    assert "art. 5.b" in termino.reason
+    assert "adquirente" in termino.reason
+    assert "donatario" in termino.reason
+    assert termino.state is states.State.NOT_APPLICABLE
+    assert termino.amount_cents is None
+
+    lirpf = (joint.REPO_ROOT / "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md").read_text(
+        encoding="utf-8"
+    )
+    bloque = lirpf[lirpf.index("###### Artículo 33. Concepto.") : lirpf.index("###### Artículo 34.")]
+    # El dinero no aparece en el artículo: ninguna letra del 33.3 excluye la ganancia de donarlo.
+    assert "dinero" not in bloque and "metálico" not in bloque
+    assert "3\\. Se estimará que no existe ganancia o pérdida patrimonial" in bloque
+    assert "5\\. No se computarán como pérdidas patrimoniales las siguientes:" in bloque
+    assert "c) Las debidas a transmisiones lucrativas por actos ínter vivos o a liberalidades." in bloque
+
+    # La decisión del repositorio es la contraria a la afirmación retirada, y se cita.
+    adr = (joint.REPO_ROOT / "docs/ADR/012-dudas-planner-isd-donaciones.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Sí (arts. 33.1, 34.1.a) y 36)" in adr
+    bloqueos = [limite for limite in joint.LIMITS if "IRPF del donante" in limite]
+    assert len(bloqueos) == 1
+    assert "retira" in bloqueos[0]
+    assert "ADR 012" in bloqueos[0] and "33.5.c" in bloqueos[0]
+
+
+def test_el_devengo_declarado_de_la_donacion_asigna_el_ejercicio():
+    """Hallazgo del auditor: el `isd` y la caja del donante se asignaban a 2026 sin fecha declarada.
+
+    Art. 24.2 ISD: en las transmisiones lucrativas «inter vivos» el impuesto se devenga el día en que
+    se cause o celebre el acto o contrato. La ley del ISD no conoce «ejercicios» —solo la fecha de
+    devengo—, así que la fecha es el único anclaje: ahora está declarada, viaja con el término y con
+    la caja, y es la que decide el ejercicio.
+    """
+    assert joint.GIFT_ACCRUAL_DATE == date(2026, 6, 30)
+    assert joint.GIFT_EXERCISE == joint.GIFT_ACCRUAL_DATE.year == 2026
+    assert joint.GIFT_EXERCISE in joint.EXERCISES
+    assert joint.GIFT_EXERCISE in joint.DECLARED_FACT_EXERCISES
+
+    isd = (joint.REPO_ROOT / "sources/isd_29_1987/2026/BOE-A-1987-28141.md").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        "el impuesto se devengará el día en que se cause o celebre el acto o contrato"
+        in isd
+    )
+    assert "###### Artículo 24. Devengo." in isd
+
+    posiciones = {(item.actor, item.exercise): item for item in joint.cash_positions()}
+    detalle_2026 = " ".join(fact.detail for fact in posiciones[("donante_d", 2026)].facts)
+    detalle_2027 = " ".join(fact.detail for fact in posiciones[("donante_d", 2027)].facts)
+    assert "2026-06-30" in detalle_2026 and "art. 24.2" in detalle_2026
+    assert "no es una segunda donación" in detalle_2027
+    # La caja del contrato congelado (§3) no se mueve: solo se fecha.
+    assert posiciones[("donante_d", 2026)].net_cents() == -joint.GIFT_CENTS
+    assert posiciones[("donante_d", 2027)].net_cents() == -joint.GIFT_CENTS
+
+    termino = joint._donor_term(2026)
+    assert any(
+        "devengo declarado" in item.reference and "2026-06-30" in item.reference
+        for item in termino.evidence
+    )
+    # El puerto no lleva fecha: se declara en «Límites» en vez de suponerlo comprobado por la cadena.
+    assert any(
+        "GiftTaxFacts" in limite and "el puerto no lo recibe" in limite for limite in joint.LIMITS
+    )
+    # Y el devengo manda: fuera de su ejercicio, el ISD es un hueco sin cifra, no la cuota de 2026.
+    hueco = joint._devengo_term("socio_a", 2027)
+    assert hueco.state is states.State.UNAVAILABLE
+    assert hueco.amount_cents is None
+    assert "2026-06-30" in hueco.reason and "2027" in hueco.reason
+    assert "ISD art. 24.2" in hueco.blocked_by
+
+
+def test_fuera_del_ejercicio_de_devengo_el_isd_no_hereda_la_cuota(monkeypatch):
+    """Con hechos declarados para otro ejercicio, la donación no se liquida fuera de su devengo."""
+    monkeypatch.setattr(joint, "MODELLED_EXERCISES", (2026, 2027))
+    monkeypatch.setattr(joint, "DECLARED_FACT_EXERCISES", (2026, 2027))
+    socio = joint.run_actor_exercise("socio_a", 2027)
+    isd = next(term for term in socio.terms if term.tax == "isd")
+    assert isd.state is states.State.UNAVAILABLE
+    assert isd.amount_cents is None
+    assert "2026-06-30" in isd.reason
+    donante = joint.run_actor_exercise("donante_d", 2027)
+    assert [term.state for term in donante.terms] == [states.State.UNAVAILABLE]
+    assert donante.terms[0].amount_cents is None
+    assert "devengo declarado" in donante.terms[0].evidence[0].reference
+
+
+def test_un_ejercicio_modelado_sin_hechos_declarados_no_hereda_los_hechos_de_2026(monkeypatch):
+    """Hallazgo del auditor: `modeled_exercises()` prometía más de lo que el código hacía.
+
+    Si entra la redacción de 2027 en el `MANIFEST`, el horizonte **ve** el ejercicio, pero este módulo
+    solo declara hechos de 2026: sin hechos declarados el ejercicio se publica como hueco, y ninguna
+    cifra ni fecha de 2026 se le asigna. Es la trampa que la promesa anterior escondía.
+    """
+    assert joint.DECLARED_FACT_EXERCISES == (joint.BASE_EXERCISE,)
+    # La lista de ejercicios modelados sí se deriva del manifiesto, sin constantes a mano.
+    assert joint.modeled_exercises() == (2026,)
+    assert joint.MODELLED_EXERCISES == joint.modeled_exercises()
+
+    monkeypatch.setattr(joint, "MODELLED_EXERCISES", (2026, 2027))
+    for actor in joint.ACTORS:
+        run = joint.run_actor_exercise(actor, 2027)
+        assert run.executed is False
+        assert [term.tax for term in run.terms] == list(joint.JOINT_PERIMETER[actor])
+        for term in run.terms:
+            assert term.state is states.State.UNAVAILABLE
+            assert term.amount_cents is None
+            assert "2027" in term.reason and "hechos" in term.reason
+            assert "hechos del caso" in term.blocked_by
+        assert run.notes and "hechos" in run.notes[0]
+    # El ejercicio con hechos sigue ejecutándose: el hueco es de los hechos, no del horizonte.
+    assert joint.run_actor_exercise("socio_a", 2026).executed is True
+
+
+def _casos_recolectados(*rutas: str) -> int:
+    """Casos que `pytest` recolecta en esos ficheros, contados por el propio `pytest`."""
+    completado = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", *rutas],
+        cwd=str(joint.REPO_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    encontrado = re.search(r"(\d+) tests? collected", completado.stdout)
+    assert encontrado, (completado.stdout[-2000:], completado.stderr[-2000:])
+    return int(encontrado.group(1))
+
+
+def test_la_evidencia_del_oracle_cuenta_los_casos_que_se_ejecutan():
+    """Hallazgo del auditor: el informe del Oracle publicaba «41 de 41» y «21 del Coder: 62 passed».
+
+    Los recuentos se contrastan con la colección real de los dos ficheros: si alguien añade o quita
+    un caso y no actualiza la evidencia, esta prueba falla en vez de publicar un número viejo.
+    """
+    oracle = _casos_recolectados("tests/engine/test_vertical_joint_actors_oracle.py")
+    coder = _casos_recolectados("tests/engine/test_vertical_joint_actors.py")
+    informe = (joint.REPO_ROOT / "docs" / "vertical" / "JOINT_ACTORS_ORACLE.md").read_text(
+        encoding="utf-8"
+    )
+    encontrado = re.search(
+        r"(\d+) de (\d+) casos en verde.*?junto a\s+los\s+(\d+) del Coder: `(\d+) passed`",
+        informe,
+        re.S,
+    )
+    assert encontrado, "el informe del Oracle no publica el recuento de casos ejecutados"
+    verdes, del_oracle, del_coder, pasados = (int(grupo) for grupo in encontrado.groups())
+    assert (verdes, del_oracle) == (oracle, oracle)
+    assert del_coder == coder
+    assert pasados == oracle + coder
+
+
+def test_el_registro_publica_la_nota_del_subtotal():
+    """Hallazgo del auditor: la tabla §6 no tenía columna para `BurdenPosition.note`.
+
+    El 0,00 del donante en 2026 es un subtotal sin términos sumables, no una cuota cero, y eso tiene
+    que leerse en el registro publicado, no solo en el JSON.
+    """
+    contenido = joint.render_markdown()
+    cabecera = [
+        linea for linea in contenido.splitlines() if linea.startswith("| Actor | Ejercicio | Subtotal")
+    ]
+    assert len(cabecera) == 1
+    assert "Nota" in [celda.strip() for celda in cabecera[0].split("|")]
+    seccion = contenido.split("## 6. Subtotal y total", 1)[1].split("## 7.", 1)[0]
+    filas = [linea for linea in seccion.splitlines() if linea.startswith("| `donante_d` | 2026 |")]
+    assert len(filas) == 1
+    celdas = [celda.strip() for celda in filas[0].strip("|").split("|")]
+    assert len(celdas) == 6
+    assert "no es una cuota cero" in celdas[-1]
+    # La columna es el dato del `BurdenPosition`, no una frase escrita en la tabla.
+    burden = {(item.actor, item.exercise): item for item in joint.build().burden}
+    assert celdas[-1] == burden[("donante_d", 2026)].note
+    # Y una fila con términos determinados no inventa nota.
+    fila_socio = [
+        linea for linea in seccion.splitlines() if linea.startswith("| `socio_a` | 2026 |")
+    ]
+    assert fila_socio
+    assert fila_socio[0].strip("|").split("|")[-1].strip() == "—"

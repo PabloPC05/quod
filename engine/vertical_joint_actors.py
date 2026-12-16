@@ -11,7 +11,9 @@ Qué publica, y qué no:
 - **Términos por `(actor, ejercicio, impuesto)`**, con su estado y su evidencia: el IRPF estatal y
   autonómico del socio y el Impuesto sobre Sociedades salen de la cadena de Catala ejecutada; el ISD
   de la donación, también; el ISD del donante es `not_applicable` con su hecho (art. 5.b: el sujeto
-  pasivo es el adquirente, y una donación de dinero no le genera ganancia patrimonial).
+  pasivo es el adquirente). Su IRPF no se publica: que la entrega de dinero no le genere una ganancia
+  no lo acredita `sources/` —el art. 33.5.c LIRPF descarta la **pérdida**, no la ganancia— y el punto
+  se declara en «Límites» en vez de afirmarse.
 - **Caja declarada por actor y ejercicio** —hecho, no carga— y su **NVP** con un tipo de descuento
   *declarado* (`DISCOUNT_RATE`), aritmética exacta y un solo redondeo al final.
 - **Ningún total**: el perímetro es parcial a propósito, así que `total_cents` es `None` en todas las
@@ -25,6 +27,9 @@ Tres reglas que el código hace mecánicas y que la prueba comprueba:
    con *scopes* se derivan de `sources/MANIFEST.json` (`tax_year`), no de una lista escrita a mano:
    hoy solo 2026 está fijado, así que ningún término de 2027 se calcula con la ley de 2026 ni se
    rellena con la cifra del ejercicio anterior. Queda `unavailable`, con su motivo y su hueco (G-04).
+   **La instantánea no basta: hacen falta hechos.** Un ejercicio modelado cuyos hechos no estén
+   declarados (`DECLARED_FACT_EXERCISES`) se publica igual de vacío, porque reutilizar las fechas de
+   2026 lo fecharía en un ejercicio que no es el suyo (art. 24.2 ISD, devengo de la donación).
 2. **La cadena no se reordena.** Los términos de cada actor se publican en `CHAIN_ORDER`; el módulo
    lo comprueba y falla si alguien los ordena alfabéticamente (`irpf_autonomico` iría antes que
    `irpf_estatal`).
@@ -110,6 +115,21 @@ NET_TURNOVER_CENTS = 120_000_000
 TEST_ADJUSTMENT = ("W4-IS-03 (entrada de prueba sintética)", 500_000)
 ACCRUAL_DATE = date(2026, 6, 30)
 
+# Devengo declarado de la donación y **único** anclaje del acto a un ejercicio: art. 24.2 ISD («en las
+# transmisiones lucrativas “inter vivos” el impuesto se devengará el día en que se cause o celebre el
+# acto o contrato»). Es un hecho del perfil sintético y `GIFT_EXERCISE` sale de aquí, no de una lista.
+GIFT_ACCRUAL_DATE = date(2026, 6, 30)
+GIFT_EXERCISE = GIFT_ACCRUAL_DATE.year
+GIFT_ACCRUAL_REFERENCE = (
+    "ISD art. 24.2: en las transmisiones lucrativas «inter vivos» el impuesto se devenga el día en "
+    "que se cause o celebre el acto o contrato"
+)
+
+# Ejercicios cuyos hechos declara este módulo. El caso del socio, el período del IS y el devengo de la
+# donación están fechados en 2026; un ejercicio con instantánea normativa pero sin hechos declarados
+# se publica como hueco y nunca se rellena con las fechas de otro ejercicio.
+DECLARED_FACT_EXERCISES: tuple[int, ...] = (BASE_EXERCISE,)
+
 # Motivo único del ejercicio sin instantánea: no se reescribe por término para que no se degrade en
 # una frase distinta en cada fila.
 UNMODELLED_REASON = (
@@ -120,9 +140,32 @@ UNMODELLED_REASON = (
 UNMODELLED_BLOCKED_BY: tuple[str, ...] = ("sources/MANIFEST.json", "G-04")
 
 DONOR_REASON = (
-    "el sujeto pasivo de la donación es el adquirente (art. 5.b ISD): el donante no es contribuyente "
-    "del impuesto, y entregar dinero no le genera ganancia patrimonial; su caja sí se publica"
+    "el sujeto pasivo de la donación es el adquirente (art. 5.b ISD: «el donatario o el favorecido "
+    "por ellas»), así que el donante no es contribuyente de este impuesto; su caja sí se publica. Su "
+    "IRPF queda fuera del perímetro: `sources/` no transcribe ningún precepto que le excluya una "
+    "ganancia —y ADR 012 §2 y ADR 024 deciden que la tiene (arts. 33.1, 34.1.a y 36 LIRPF)—, así que "
+    "la ausencia de ganancia que se afirmaba aquí se retira y el punto se declara en «Límites»"
 )
+
+
+def _facts_gap_reason(exercise: int) -> str:
+    """Motivo del ejercicio modelado cuyos hechos no están declarados."""
+    declarados = ", ".join(str(item) for item in DECLARED_FACT_EXERCISES)
+    return (
+        f"el ejercicio {exercise} tiene instantánea normativa pero este módulo no declara hechos "
+        f"suyos: el caso del socio, el período del IS y el devengo de la donación están fechados en "
+        f"{declarados} (art. 24.2 ISD), y reutilizarlos para otra anualidad fecharía el hecho en un "
+        f"ejercicio que no es el suyo"
+    )
+
+
+def _devengo_reason(exercise: int) -> str:
+    """Motivo del término que cae fuera del ejercicio de devengo declarado de la donación."""
+    return (
+        f"la donación se devenga el {GIFT_ACCRUAL_DATE.isoformat()} (art. 24.2 ISD) y no en "
+        f"{exercise}: el impuesto se liquida en el ejercicio de su devengo, así que este término no "
+        f"hereda la cuota de otro ejercicio"
+    )
 
 # Perímetro deliberadamente parcial: mientras esta lista no esté vacía, ningún total se publica.
 OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
@@ -156,9 +199,14 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
         "módulos de deducción siguen en esqueleto",
     ),
     (
-        "cuota líquida y cuota diferencial del ISD",
-        "el adaptador gallego liquida la cuota sin las deducciones ni las retenciones propias del "
-        "impuesto",
+        "deducciones y bonificaciones del ISD (la cuota tributaria a ingresar)",
+        "el adaptador gallego publica la cuota tributaria del art. 22 ISD —la cuota íntegra del art. "
+        "21 ISD, ya con la tarifa aplicable, por el coeficiente multiplicador— y no practica ninguna "
+        "deducción ni bonificación: la deducción por doble imposición internacional (art. 23.1 ISD), "
+        "las deducciones y bonificaciones que la comunidad puede aprobar (art. 23.2 ISD) y la "
+        "bonificación del art. 23 bis ISD no tienen *scope*, así que la cuota publicada no es la "
+        "cuota a ingresar; la ley del impuesto no prevé retenciones ni usa los términos «cuota "
+        "líquida» y «cuota diferencial», que son del IRPF (art. 79 LIRPF)",
     ),
     (
         "IP/ITSGF, ITPAJD y tributos locales",
@@ -176,9 +224,22 @@ LIMITS: tuple[str, ...] = (
     "el ejercicio 2027 no tiene instantánea normativa en este repositorio: sus términos fiscales son "
     "`unavailable`, también los del donante, porque afirmar una no sujeción en 2027 exige leer la ley "
     "de 2027",
-    "el perímetro es parcial: los pagos a cuenta y las retenciones del IS (arts. 40 y 41), la cuota "
-    "líquida del ISD y la cuota marginal de Seguridad Social no están modelados, así que el subtotal "
-    "no es la carga y el total no se publica",
+    "el perímetro es parcial: los pagos a cuenta y las retenciones del IS (arts. 40 y 41), las "
+    "deducciones y bonificaciones del ISD (arts. 23 y 23 bis) y la cuota marginal de Seguridad Social "
+    "no están modelados, así que el subtotal no es la carga y el total no se publica",
+    "el IRPF del donante queda fuera del perímetro y sin afirmar: el art. 5.b ISD sostiene que no es "
+    "contribuyente del ISD, pero de la donación de dinero `sources/` no excluye ninguna ganancia "
+    "—ninguna letra del art. 33.3 LIRPF cubre una entrega de dinero «inter vivos» y el art. 33.5.c "
+    "LIRPF descarta la **pérdida**, no la ganancia—; ADR 012 §2 y ADR 024 deciden que el donante sí "
+    "tiene ganancia patrimonial (arts. 33.1, 34.1.a y 36 LIRPF) y esa magnitud no tiene *scope* en "
+    "esta ruta, así que la afirmación que se publicaba («no le genera ganancia patrimonial») se "
+    "retira en vez de sostenerse sin fuente",
+    "el devengo de la donación es un hecho declarado del perfil (`GIFT_ACCRUAL_DATE`, "
+    f"{GIFT_ACCRUAL_DATE.isoformat()}, art. 24.2 ISD) y **el puerto no lo recibe**: `GiftTaxFacts` no "
+    "tiene fecha y `PortRequest` solo lleva actor, ejercicio y hechos sueltos, así que la cadena "
+    "gallega liquida la cuota sin comprobar la fecha; el ISD no conoce «ejercicios» —solo la fecha de "
+    "devengo—, de modo que asignar el acto a su año es del llamador, y aquí se hace con "
+    "`GIFT_EXERCISE` y se publica con el término",
     "la cotización de 2.000,00 del hecho es la misma que la cadena del IRPF recibe como gasto "
     "deducible del trabajo del socio (art. 19.2.a LIRPF) y la que sale de la caja de la sociedad "
     "(§3 del contrato congelado): `sources/` transcribe el art. 19.2.a sin decir si esas "
@@ -260,7 +321,16 @@ def cash_facts() -> tuple[CashFact, ...]:
                 exercise=exercise,
                 concept="donacion_entregada",
                 amount_cents=-GIFT_CENTS,
-                detail="entrega de la donación en efectivo: es su caja, no una cuota",
+                detail=(
+                    "entrega de la donación en efectivo, con devengo declarado el "
+                    f"{GIFT_ACCRUAL_DATE.isoformat()} (art. 24.2 ISD): es su caja, no una cuota"
+                    + (
+                        ""
+                        if exercise == GIFT_EXERCISE
+                        else "; esta fila repite la misma operación en el horizonte, no es una "
+                        "segunda donación"
+                    )
+                ),
             )
         )
     return tuple(facts)
@@ -697,8 +767,11 @@ def _gift_facts() -> ports.GiftTaxFacts:
 def modeled_exercises() -> tuple[int, ...]:
     """Ejercicios del horizonte con instantánea normativa fijada, leída de `sources/MANIFEST.json`.
 
-    Se deriva del fichero y no de una constante escrita a mano: si mañana entra la redacción de 2027,
-    el horizonte lo ve sin tocar el módulo, y mientras no entre, ningún término de 2027 se calcula.
+    Se deriva del fichero y no de una constante escrita a mano: el día que entre la redacción de
+    2027, esta función devuelve 2027 sin que haya que tocarla. Ver el ejercicio no es poder
+    liquidarlo: hacen falta también **hechos declarados** para él (`DECLARED_FACT_EXERCISES`), y
+    mientras no los haya el horizonte publica el hueco de ese ejercicio, no una cifra de 2026 con
+    fecha de 2026. La promesa es la que el código cumple, y se comprueba en las pruebas.
     """
     try:
         payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -761,8 +834,51 @@ def _donor_term(exercise: int) -> states.Term:
                 reference="hechos del caso: donación de dinero del ascendiente al socio",
                 detail=DONOR_REASON,
             ),
+            states.Evidence(
+                kind="hecho",
+                reference=f"devengo declarado de la donación: {GIFT_ACCRUAL_DATE.isoformat()}",
+                detail=GIFT_ACCRUAL_REFERENCE,
+            ),
         ),
-        label="el donante no es contribuyente del ISD ni tiene ganancia patrimonial",
+        label="el donante no es contribuyente del ISD; su IRPF queda fuera del perímetro",
+    )
+
+
+def _undeclared_facts_terms(actor: str, exercise: int) -> tuple[states.Term, ...]:
+    """Ejercicio modelado cuyos hechos no se declaran: hueco por término, sin heredar otro año."""
+    return tuple(
+        states.Term(
+            tax=tax,
+            actor=actor,
+            exercise=exercise,
+            state=states.State.UNAVAILABLE,
+            amount_cents=None,
+            reason=_facts_gap_reason(exercise),
+            blocked_by=("hechos del caso", "ISD art. 24.2"),
+            label="ejercicio modelado sin hechos declarados",
+        )
+        for tax in JOINT_PERIMETER[actor]
+    )
+
+
+def _devengo_term(actor: str, exercise: int) -> states.Term:
+    """Término del ISD fuera del ejercicio de devengo declarado del acto: no hereda otra cuota."""
+    return states.Term(
+        tax="isd",
+        actor=actor,
+        exercise=exercise,
+        state=states.State.UNAVAILABLE,
+        amount_cents=None,
+        reason=_devengo_reason(exercise),
+        evidence=(
+            states.Evidence(
+                kind="hecho",
+                reference=f"devengo declarado de la donación: {GIFT_ACCRUAL_DATE.isoformat()}",
+                detail=GIFT_ACCRUAL_REFERENCE,
+            ),
+        ),
+        blocked_by=("ISD art. 24.2",),
+        label="la donación se liquida en el ejercicio de su devengo",
     )
 
 
@@ -774,6 +890,14 @@ def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
             exercise=exercise,
             terms=_unmodelled_terms(actor, exercise),
             notes=(UNMODELLED_REASON,),
+            executed=False,
+        )
+    if exercise not in DECLARED_FACT_EXERCISES:
+        return ActorExerciseRun(
+            actor=actor,
+            exercise=exercise,
+            terms=_undeclared_facts_terms(actor, exercise),
+            notes=(_facts_gap_reason(exercise),),
             executed=False,
         )
 
@@ -801,22 +925,26 @@ def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
             terms.extend(assessment.terms)
             notes.extend(assessment.notes)
 
-        gift_result = ports.CatalaGiftTaxPort(_gift_facts()).gift_tax(
-            ports.PortRequest(actor=actor, exercise=exercise)
-        )
-        terms.append(
-            gift_result.as_term(
-                "isd",
-                actor,
-                exercise,
-                "cuota del ISD de la donación (adaptador gallego; sujeto pasivo del art. 5.b) "
-                "como hecho)",
+        if exercise == GIFT_EXERCISE:
+            gift_result = ports.CatalaGiftTaxPort(_gift_facts()).gift_tax(
+                ports.PortRequest(actor=actor, exercise=exercise)
             )
-        )
-        if gift_result.amount_cents is not None:
-            notes.append(
-                "la cuota del ISD sale del adaptador gallego; la base no se recalcula aquí"
+            terms.append(
+                gift_result.as_term(
+                    "isd",
+                    actor,
+                    exercise,
+                    "cuota del ISD de la donación (adaptador gallego; sujeto pasivo del art. 5.b) "
+                    f"como hecho; devengo declarado el {GIFT_ACCRUAL_DATE.isoformat()})",
+                )
             )
+            if gift_result.amount_cents is not None:
+                notes.append(
+                    "la cuota del ISD sale del adaptador gallego; la base no se recalcula aquí"
+                )
+        else:
+            terms.append(_devengo_term(actor, exercise))
+            notes.append(_devengo_reason(exercise))
 
     elif actor == "sociedad_x":
         company_result = ports.CatalaCompanyTaxPort(_company_facts()).company_tax(
@@ -833,11 +961,15 @@ def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
         )
 
     elif actor == "donante_d":
-        terms.append(_donor_term(exercise))
-        notes.append(
-            "la caja del donante se publica (entrega de la donación) y su cuota no existe: una "
-            "ausencia afirmada no se suma ni se rellena con cero"
-        )
+        if exercise == GIFT_EXERCISE:
+            terms.append(_donor_term(exercise))
+            notes.append(
+                "la caja del donante se publica (entrega de la donación) y su cuota no existe: una "
+                "ausencia afirmada no se suma ni se rellena con cero"
+            )
+        else:
+            terms.append(_devengo_term(actor, exercise))
+            notes.append(_devengo_reason(exercise))
 
     else:  # pragma: no cover - el perímetro es cerrado
         raise ValueError(f"actor fuera del perímetro: {actor}")
@@ -1171,7 +1303,14 @@ def render_markdown(joint: JointActors | None = None) -> str:
         "",
         f"Ejercicios: {', '.join(str(exercise) for exercise in EXERCISES)}; con instantánea "
         f"normativa fijada: {', '.join(str(exercise) for exercise in MODELLED_EXERCISES) or 'ninguno'} "
-        "(`sources/MANIFEST.json`).",
+        "(`sources/MANIFEST.json`); con hechos declarados para liquidar: "
+        f"{', '.join(str(exercise) for exercise in DECLARED_FACT_EXERCISES) or 'ninguno'} "
+        "(`DECLARED_FACT_EXERCISES`). La instantánea habilita el ejercicio; los hechos lo liquidan.",
+        "",
+        "Devengo declarado de la donación: "
+        f"{GIFT_ACCRUAL_DATE.isoformat()} (art. 24.2 ISD). La fila de 2027 de la caja repite la misma "
+        "operación en el horizonte —no es una segunda donación— y el término `isd` solo se liquida en "
+        "el ejercicio de su devengo.",
         "",
         "No hay dos opciones del mismo hecho: el eje es `(actor, ejercicio)` y por eso no hay nada que "
         "ordenar.",
@@ -1257,14 +1396,16 @@ def render_markdown(joint: JointActors | None = None) -> str:
         "",
         "## 6. Subtotal y total",
         "",
-        "| Actor | Ejercicio | Subtotal (solo lo determinado) | Total | Bloqueos |",
-        "| :--- | :---: | ---: | ---: | :--- |",
+        "| Actor | Ejercicio | Subtotal (solo lo determinado) | Total | Bloqueos | Nota |",
+        "| :--- | :---: | ---: | ---: | :--- | :--- |",
     ]
     for position in joint.burden:
         lines.append(
             f"| `{position.actor}` | {position.exercise} | {_eur(position.subtotal_cents)} | "
             f"{_eur(position.total_cents)} | "
             + ("; ".join(position.blockers) if position.blockers else "ninguno")
+            + " | "
+            + (position.note or "—")
             + " |"
         )
     lines += [
@@ -1272,6 +1413,9 @@ def render_markdown(joint: JointActors | None = None) -> str:
         "El **total** es `Absent` (`None`) mientras el perímetro no esté cerrado o quede un término sin",
         "cifra: un hueco no es un cero y la suma de lo presente no es la carga total. El **subtotal**",
         "suma solo lo determinado y no se presenta como carga.",
+        "",
+        "La columna «Nota» publica el `BurdenPosition.note` de cada fila: un subtotal de 0,00 sin ningún",
+        "término determinado lo dice ahí, para que no se lea como una cuota cero.",
         "",
         "## 7. Delta contra el baseline real de `main`",
         "",

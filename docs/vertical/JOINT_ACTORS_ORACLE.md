@@ -9,8 +9,12 @@ esperados, en `tests/engine/test_vertical_joint_actors_oracle.py`.*
 
 ## Resultado del cruce
 
-- **41 de 41 casos en verde** contra la ejecución real (backend Python de `clerk build`), junto a los
-  21 del Coder: `62 passed` en el pase de las dos pruebas de esta tarea.
+- **41 de 41 casos en verde** contra la ejecución real (backend Python de `clerk build`), junto a
+  los 32 del Coder: `73 passed` en el pase de las dos pruebas de esta tarea. El recuento está tomado
+  del árbol de la ronda de correcciones: los 25 casos que tenía el fichero del Coder antes de los
+  hallazgos del auditor más los 7 que añaden sus correcciones, y los 41 de este informe. La prueba
+  `test_la_evidencia_del_oracle_cuenta_los_casos_que_se_ejecutan` vuelve a contar los dos ficheros con
+  `pytest --collect-only` y falla si esta tabla se queda atrás.
 - La NVP de la caja derivada a mano coincidió al céntimo con la ejecutada
   (7.773.585 / −8.162.264 / −7.773.585 céntimos), incluido el resto del redondeo único.
 - **Dos desviaciones de interfaz detectadas por el Oracle y corregidas en la ejecución**, no en la
@@ -321,7 +325,7 @@ no en el contrato.
 | A-2 | el subtotal es `0` cuando no hay ningún término `determined`, y la fila lleva su nota: «el 0,00 del subtotal no es una cuota cero» | es la suma de un conjunto vacío; convertirlo en `None` lo confundiría con un hueco |
 | A-3 | cada actor publica una `NVP(carga)`, todas `unavailable` y sin importe | la serie es el **total** por ejercicio, y ningún total se publica con el perímetro parcial |
 | A-4 | `blocked_by` es una tupla de cadenas y nombra `sources/MANIFEST.json` y `G-04` | es la forma que usa `vertical_states.Term` en el resto de la ruta |
-| A-5 | el motivo del donante nombra el art. 5.b), al adquirente como sujeto pasivo y la ausencia de ganancia patrimonial | el texto no está congelado, pero el hecho que excluye el impuesto sí está |
+| A-5 | el motivo del donante nombra el art. 5.b) y al adquirente como sujeto pasivo del ISD, y **no** afirma la ausencia de ganancia patrimonial: `sources/` no la acredita, ninguna letra del art. 33.3 LIRPF cubre una entrega de dinero «inter vivos», el art. 33.5.c descarta la pérdida y ADR 012 §2 decide que el donante sí tiene ganancia (arts. 33.1, 34.1.a y 36 LIRPF) | el texto no está congelado y el hecho que excluye el impuesto sí está: el art. 5.b. La ganancia del donante queda fuera del perímetro y declarada en «Límites» |
 | A-6 | `series` y `complete` son atributos y `outside` es una tupla de pares `(item, why)` | es la forma que ya publican `states` y `vertical_joint_smoke` |
 | A-7 | las cifras de carga de 2026 las fija la prueba del Coder como regresión contra el registro publicado del baseline, no como esperado del Oracle | un esperado copiado de la ejecución no es un esperado independiente |
 | A-8 | 6 ejecuciones (3 actores × 2 ejercicios) y 10 Δ: 4 determinados y 6 `unavailable` | el perímetro se publica entero en cada ejercicio y el Δ se emite por término |
