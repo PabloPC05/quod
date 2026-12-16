@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 import vertical_catala as vc
 import vertical_states as states
-from vertical_facts import Case, SocialSecurityFacts
+from vertical_facts import Case, ContingencyRateFacts, SocialSecurityFacts
 
 LGSS = "lgss_2026"
 BASE_MODULE = "Ss_general_regime_contribution_base"
@@ -215,6 +215,36 @@ def _money_or_none(cents: int | None):
     return None if cents is None else vc.money(cents)
 
 
+def _rates(facts: SocialSecurityFacts) -> tuple[ContingencyRateFacts, ...]:
+    """Normaliza la tabla declarada: `ContingencyRateFacts` o la tupla del contrato.
+
+    El hecho se declara como `(etiqueta de contingencia, tipo del empresario, tipo del trabajador,
+    entra en horas extraordinarias)`; los dos tipos van en texto para no pasar por `float`. Se
+    aceptan las dos formas para que quien llama no tenga que importar una clase del motor.
+    """
+    out: list[ContingencyRateFacts] = []
+    for item in facts.contingency_rates:
+        if isinstance(item, ContingencyRateFacts):
+            out.append(item)
+            continue
+        try:
+            contingency, employer_rate, employee_rate, overtime = item
+        except (TypeError, ValueError) as error:  # contrato roto: se dice, no se adivina
+            raise ValueError(
+                "contingency_rates: cada tipo se declara como (contingencia, tipo empresario, "
+                f"tipo trabajador, entra en horas extra); llegó {item!r}"
+            ) from error
+        out.append(
+            ContingencyRateFacts(
+                contingency=str(contingency),
+                employer_rate=str(employer_rate),
+                employee_rate=str(employee_rate),
+                applies_to_overtime_remuneration=bool(overtime),
+            )
+        )
+    return tuple(out)
+
+
 def _general(case: Case, facts: SocialSecurityFacts) -> SocialSecurity:
     """Régimen General: art. 148.3 con 19.2 (tope mínimo), 147 (base) y 145 (cuota)."""
     missing: list[str] = []
@@ -328,7 +358,7 @@ def _general(case: Case, facts: SocialSecurityFacts) -> SocialSecurity:
                     rate.applies_to_overtime_remuneration
                 ),
             )
-            for rate in facts.contingency_rates
+            for rate in _rates(facts)
         ]
     )
     quota = vc.run(
