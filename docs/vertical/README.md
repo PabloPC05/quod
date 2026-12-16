@@ -35,6 +35,8 @@ engine/vertical_joint_smoke.py  smoke conjunto de dos alternativas sintéticas (
 engine/vertical_gaps.py         matriz de huecos (genera GAP_MATRIX.md)
 engine/vertical_report.py       informe, comparaciones, orden y validador de publicación
 engine/vertical_total_burden.py adaptador al contrato de carga total (sin rebajar la puerta)
+engine/vertical_remuneration.py caso ordinario de remuneración: trabajo, administrador y
+                                profesional (tres canales, marginal real y frontera del umbral)
 engine/vertical_cli.py          CLI: run, summary, gaps, docs, contracts, gate, schema
 engine/schema/vertical_route_report.schema.json
 tests/engine/                   pruebas de integración (sintéticas, no decisionales)
@@ -54,6 +56,8 @@ python3 engine/vertical_cli.py docs --write      # regenera GAP_MATRIX y los con
 python3 engine/vertical_joint_smoke.py run       # smoke conjunto de las dos alternativas (JSON)
 python3 engine/vertical_joint_smoke.py summary   # el mismo smoke en Markdown
 python3 engine/vertical_joint_smoke.py doc --write  # regenera docs/vertical/JOINT_SMOKE.md
+python3 engine/vertical_remuneration.py run      # caso ordinario de remuneración (JSON)
+python3 engine/vertical_remuneration.py docs --write  # regenera REMUNERATION_ORDINARY.md
 
 LD_LIBRARY_PATH= nix develop --command python3 -m pytest tests/engine -q
 ```
@@ -153,3 +157,21 @@ factura**. Ahí la renta es de actividad profesional (arts. 27-32 LIRPF) y la ru
 - **Pruebas no decisionales**: `tests/engine/` usa la marca `synthetic_non_decisional`. El contraste
   contra el golden gallego del Manual de Renta 2025 (8.670,45 = 4.405,50 + 4.264,95) comprueba el
   cableado, no acredita exactitud fiscal.
+
+## 10. Caso ordinario de remuneración (trabajo, administrador y profesional)
+
+`engine/vertical_remuneration.py` ejecuta los tres canales de pago del mismo perfil sintético y
+publica lo que devuelven los *scope*, con su estado. El informe es
+[`REMUNERATION_ORDINARY.md`](REMUNERATION_ORDINARY.md) y los casos, `tests/engine/test_vertical_remuneration.py`.
+
+| Canal | Lo que conecta | Lo que queda en unknown |
+| :--- | :--- | :--- |
+| `laboral` | `Ss_general_regime_contribution_base` → `Ss_contribution_quota` → `Employment_net` (art. 19.2.a LIRPF) y la retención de los arts. 82 a 86 RIRPF en `Withholdings.EmploymentWithholdingRate` | la base del art. 83 y el mínimo del art. 84 entran declarados: no hay módulo que los calcule |
+| `administrador` | `Lsc_director_remuneration` (arts. 217 y 249 LSC) y `Lsc_profit_sharing_remuneration` (art. 218), el gasto del art. 15 LIS y el RETA del art. 305.2.b LGSS | la cuota de RETA (W4-SS-04 y SS-05 son esqueletos), el importe de la retención del art. 101.2 (W1-18 publica el tipo y nadie lo aplica) y la calificación fiscal de lo que la LSC deja fuera de la retribución |
+| `profesional` | `Iva_taxable_base`, `Iva_tax_amount` y el techo del art. 97 LIVA, con la retención del art. 95.1 RIRPF y la renta computable del art. 308.1.c) LGSS | la cuota de RETA y la cuota deducible de IVA del pagador (`IvaDeductionRight`, W4-IVA-05, esqueleto) |
+
+El **marginal real** no se escribe: son dos ejecuciones de la misma cadena y una resta, por canal. La
+**frontera** se mide en cuatro puntos alrededor del suelo del segundo tramo de la escala estatal
+(12.450,00, art. 63.1 LIRPF) y del tope del art. 217.3 LSC, y los tipos del tramo se leen de la tabla
+que publica `State_general_scale`, no del test. Las bases y los tipos de cotización son parámetros
+sintéticos declarados: no están en `sources/` (ADR 016 §1) y no son la tabla de 2026.
