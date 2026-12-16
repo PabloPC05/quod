@@ -8,7 +8,7 @@
 Cubre la puerta de la liberalidad sobre el sujeto pasivo del `W5-ISD-02` (arts. 618, 619 y 623 del
 Código Civil y art. 3.1.a), 3.1.b) y 3.1.c) de la Ley 29/1987) y el donante como actor del IRPF
 (arts. 33.1, 33.3.b), 33.3.c), 34.1.a) y 36 de la Ley 35/2006) en la cadena gallega de la donación
-(`ADR 061`). Todos los casos son inventados, sin datos personales.
+(`ADR 062`). Todos los casos son inventados, sin datos personales.
 
 Fronteras: el valor transmitido del art. 4.2 se prueba en `$0`, `$0.01` y un importe negativo
 (`ADR 003` §4.1 y §4.4). El importe del donante se prueba con ganancia y con pérdida para fijar que
@@ -287,7 +287,7 @@ declaration scope Test_Negocio_Gratuito_Residual:
 
 scope Test_Negocio_Gratuito_Residual:
   # Art. 3.1.b) ISD: sin liberalidad acreditada no hay donación civil, pero la entrega gratuita
-  # sigue siendo transmisión lucrativa para el art. 33.1 LIRPF del donante (ADR 061 §2).
+  # sigue siendo transmisión lucrativa para el art. 33.1 LIRPF del donante (ADR 062 §2).
   definition result.liberality_proven equals false
   definition result.donee_acceptance_proven equals true
   definition result.merit_or_service_rendered_to_donor equals false

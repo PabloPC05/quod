@@ -31,7 +31,7 @@ consolidación que cierran los artículos, porque no forman parte del texto arti
    puerta ejecutable que impidiera que esa entrega obtuviera contribuyente, obligación y base
    consumible. Este módulo la cierra **fuera** del ticket congelado: invoca `IsdDonationTaxpayer`,
    pero publica sus salidas en `Absent`/`false` cuando la entrega no entra en el art. 3.1.b) ISD
-   (`ADR 061` §1).
+   (`ADR 062` §1).
 2. **El donante no tenía puerto de IRPF.** `W5-ISD-01` publica la sujeción del donante, pero nadie
    publicaba el importe de su ganancia o pérdida. Aquí se publica como `optional of money`, calculado
    por `CapitalGainOrLoss` con los valores del art. 36, para que el integrador lo enlace con
@@ -84,7 +84,7 @@ quedan fuera de las dos: la primera no es gratuita y el segundo lo está por las
 mismo artículo, no por la donación «inter vivos».
 
 El negocio gratuito residual **sí** genera ganancia en el transmitente, porque el art. 33.1 LIRPF
-grava cualquier alteración en la composición del patrimonio y no solo la donación civil (`ADR 061`
+grava cualquier alteración en la composición del patrimonio y no solo la donación civil (`ADR 062`
 §2). La retribución encubierta, en cambio, no genera ganancia lucrativa alguna: es rendimiento de
 quien la percibe y su pago no altera lucrativamente el patrimonio de quien la satisface.
 
@@ -104,14 +104,14 @@ deja sin ganancia. El signo se conserva: una pérdida es un importe negativo y n
 **Límite heredado y declarado.** `CapitalGainOrLoss` aplica a la transmisión lucrativa el mínimo
 entre valor del ISD y valor de mercado y después el suelo del art. 35.2, de modo que el valor de
 transmisión resulta el de mercado cuando el del ISD es inferior. El adaptador no corrige ese módulo
-auditado: hereda su aritmética y la declara como `unknown` en `ADR 061` §3 y §5.2, a la espera del
+auditado: hereda su aritmética y la declara como `unknown` en `ADR 062` §3 y §5.2, a la espera del
 contraste con casos oficiales.
 
 ## 5. Decisiones de modelado
 
 1. **La puerta vive en el adaptador, no en el ticket congelado.** `GALICIA` §1: no se reescribe una
    `catala-metadata` congelada por el Planner para tapar un hueco de cableado. La pregunta de si
-   `W5-ISD-02` debe recibir la naturaleza queda en `ADR 061` §5.1.
+   `W5-ISD-02` debe recibir la naturaleza queda en `ADR 062` §5.1.
 2. **La puerta es un desenlace del texto, no una negación artificial.** No se niega una condición de
    otro módulo para evitar un `Conflict` (`AGENTS.md` §1.2): se publica el resultado del art. 3.1.b)
    ISD con la calificación auditada y se condiciona la salida propia.
@@ -251,7 +251,7 @@ declaration scope GaliciaIsdDonationAndDonorIrpf:
   # Art. 4.2 ISD: la base presumida dentro de la puerta del art. 3.1.b), con los hechos del art. 4.2
   # tal como los aporta el llamador. El adaptador no resuelve la tensión entre una adquisición
   # onerosa del ascendiente —que la calificación lee como `OnerousTransmission` y cierra la puerta—
-  # y la presunción del precepto: queda como `unknown` en ADR 061 §5.4.
+  # y la presunción del precepto: queda como `unknown` en ADR 062 §5.4.
   output donee_presumed_taxable_base content optional of money
 ```
 
@@ -302,7 +302,7 @@ scope GaliciaIsdDonationAndDonorIrpf:
   # Arts. 3.1.b) y 5.b) ISD: la puerta de las salidas del sujeto pasivo. La retribución encubierta y
   # la entrega onerosa quedan fuera; el negocio gratuito residual del art. 3.1.b) entra, porque el
   # art. 5.b) obliga al «favorecido» en las «demás transmisiones lucrativas «inter vivos»
-  # equiparables» aunque no sea donación del Código Civil (ADR 061 §2).
+  # equiparables» aunque no sea donación del Código Civil (ADR 062 §2).
   definition isd_donation_scope_applies equals
     isd_gratuitous_transfer and recipient_facts_coherent
 

@@ -1,4 +1,4 @@
-# ADR-061: Donación genuina frente a remuneración y donante como actor del IRPF en la donación de Galicia
+# ADR-062: Donación genuina frente a remuneración y donante como actor del IRPF en la donación de Galicia
 
 - **Fecha:** 2026-12-16
 - **Estado:** Aceptado para entrega en rama; sujeto a revisión personal antes de fusionar. No
