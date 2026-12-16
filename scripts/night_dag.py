@@ -562,6 +562,9 @@ class NightDag:
                                       status="PENDING")
                 if row["kind"] == "review":
                     task["status"] = "REVIEW_PENDING"
+            needs = [str(item) for item in (row.get("needs") or [])]
+            if any((self.task(dep) or {}).get("status") != "REVIEW_PASS" for dep in needs):
+                continue  # el integrador solo entra cuando sus revisiones han pasado
             if task["status"] in ("PENDING", "REVIEW_PENDING") and not task.get("thread"):
                 ordered.append(task)
         for row in self.phases():
@@ -1071,6 +1074,8 @@ def migrate_state(legacy: Mapping[str, Any], plan: Mapping[str, Any]) -> dict:
     state["created_at"] = iso(utcnow())
     state["migrated_from"] = {"ticks": legacy.get("ticks", 0), "launches_total": legacy.get("launches_total", 0)}
     state["launches_total"] = int(legacy.get("launches_total", 0))
+    state["launch_times"] = list(legacy.get("launch_times") or [])
+    state["relaxed_streak"] = int(legacy.get("relaxed_streak", 0))
     state["backoff_until"] = str(legacy.get("backoff_until") or "")
     state["halt"] = str(legacy.get("halt") or "")
     state["wrap_sent"] = list(legacy.get("wrap_sent") or [])
@@ -1092,6 +1097,9 @@ def migrate_state(legacy: Mapping[str, Any], plan: Mapping[str, Any]) -> dict:
             "verdict": task.get("verdict", ""),
             "findings": list(task.get("findings") or []),
             "notes": task.get("notes", ""),
+            "audit_round": int(task.get("audit_round", 0) or 0),
+            "verified_sha": task.get("verified_sha", ""),
+            "head_drift": task.get("head_drift", ""),
             "phase": int(task.get("phase", 0) or 0),
             "work": task.get("work", ""),
             "round": int(task.get("round", 0) or 0),
