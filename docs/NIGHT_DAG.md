@@ -118,6 +118,60 @@ está aquí y el contenido concreto de cada noche es configuración.
    interpretar, el proceso muere en vez de pisarlo. Si un hilo no sale con el `expected_runtime_mode`,
    el lanzamiento no se cuenta y el bucle se para.
 
+## Estados terminales monotónicos y reconciliación por SHA
+
+Un trabajo `VERIFIED` no vuelve atrás. El hecho se guarda con su SHA exacto en `verified_sha`, y
+`reconcile()` comprueba en cada tick que el head de la PR sigue siendo ese SHA. Si se mueve:
+
+- el trabajo sigue `VERIFIED` (no se pierde el hecho) y se marca `head_drift` con el head nuevo;
+- se abre una auditoría **nueva** (`AUD-<tarea>-r<n>`) de ese head, que pasa a `AUDITED_STALE` si el
+  head se vuelve a mover durante la auditoría;
+- un `PASS` de un SHA que ya no es el head **no verifica** nada.
+
+Las correcciones se procesan una sola vez: al entregar pasan a `FIX_DELIVERED` (terminal) y no
+reabren el trabajo que ya estaba verificado. Esto cierra el bug real de la noche del 15: tres `FIX`
+quedaban en `LAUNCHED`, el trabajo volvía a `PR_READY`/`AUDIT_PENDING` y el DAG se quedaba sin
+candidatas 7,5 h con las plazas libres.
+
+## Modo continuo (sin parada horaria)
+
+`mode: "continuous"` permite un plan sin `deadline`. A cambio, **obliga** a un límite por ventana
+móvil: `limits.window = {"launches": N, "hours": H}`. No hay cap histórico que pare la producción
+para siempre: pasadas H horas, esos lanzamientos salen de la ventana y vuelve a haber hueco. El modo
+`window` (con `deadline`) sigue siendo el de una noche concreta.
+
+```json
+{"mode": "continuous", "limits": {"window": {"launches": 18, "hours": 6}}}
+```
+
+## Watchdog
+
+Cada tick, si hay plazas libres y **no** hay candidata, el watchdog clasifica el motivo y lo deja por
+escrito en `_target/night_dag/alerts.log` y en el evento `watchdog` del log:
+
+| Clase | Significado |
+| :--- | :--- |
+| `exhausted` | todo cerrado: el DAG no tiene más trabajo de esta cola |
+| `stalled` | hay tareas abiertas que no avanzan (hilo activo sin entrega, estado a medias) |
+| `state-error` | algún hilo no se pudo leer |
+
+No reinicia nada ni lanza agentes para "hacer bulto": avisa y espera. La alerta solo se repite cuando
+cambia la clase o el conjunto de tareas abiertas.
+
+## Tareas externas: revisión de PR e integración
+
+`external_tasks` permite revisar PRs ajenas y montar el staging sin inventar trabajo:
+
+| Campo | Contenido |
+| :--- | :--- |
+| `kind` | `review` (auditoría de una PR por SHA exacto) o `integration` (staging serial) |
+| `pr`, `sha`, `branch`, `pr_branch` | Número de PR, commit exacto a auditar, rama de trabajo y rama de la PR revisada |
+| `prompt_key` | Clave de `prompts.extra` (el texto nunca viene de un agente) |
+
+`review` termina en `REVIEW_PASS`, `REVIEW_BLOCK` o `REVIEW_STALE` (si el head ya no es el auditado).
+`integration` termina en `INTEGRATION_PR_READY` cuando detecta la PR **borrador** de staging, o en
+`INTEGRATION_NO_PR`; nunca fusiona a `main`.
+
 ## Estado y logs (fuera de git)
 
 `_target/` está en `.gitignore`, así que una noche no ensucia el repositorio:

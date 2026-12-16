@@ -69,7 +69,13 @@ RATE_RE = re.compile(r"\b429\b|rate[ _-]?limit|too many requests|quota|overloade
 SHA_RE = re.compile(r"\b[0-9a-f]{40}\b")
 VERDICTS = ("PASS", "BLOCK")
 STOP_STATES = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BLOCKED_LAUNCH",
-               "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED", "AUDITED_PASS", "AUDITED_BLOCK")
+               "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED", "AUDITED_PASS", "AUDITED_BLOCK",
+               "FIX_DELIVERED", "REVIEW_PASS", "REVIEW_BLOCK", "REVIEW_STALE",
+               "INTEGRATION_PR_READY", "INTEGRATION_NO_PR")
+# Un trabajo verificado (o bloqueado) no vuelve atrás: el hecho queda escrito con su SHA exacto.
+MONOTONIC_WORK = ("VERIFIED", "BLOCKED", "BLOCKED_NO_PR", "BLOCKED_UNVERIFIED", "BLOCKED_LAUNCH",
+                  "BLOCKED_MODE", "DELIVERED_NO_PR", "STALLED")
+EXTERNAL_KINDS = ("review", "integration")
 MAX_FINDINGS = 8
 MAX_FINDING_CHARS = 160
 CLEAN_FINDING_RE = re.compile(r"[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ .,;:()/%§#\-+]")
@@ -134,10 +140,19 @@ def plan_problems(plan: Mapping[str, Any]) -> list[str]:
     problems: list[str] = []
     if int(plan.get("version", 0)) != PLAN_VERSION:
         problems.append(f"version distinta de {PLAN_VERSION}")
-    try:
-        parse_iso(str(plan.get("deadline", "")))
-    except ValueError:
-        problems.append("deadline ausente o sin zona horaria")
+    mode = str(plan.get("mode", "window"))
+    if mode not in ("window", "continuous"):
+        problems.append(f"mode desconocido: {mode!r}")
+    if mode == "window":
+        try:
+            parse_iso(str(plan.get("deadline", "")))
+        except ValueError:
+            problems.append("deadline ausente o sin zona horaria")
+    elif not (plan["limits"].get("window") if isinstance(plan.get("limits"), dict) else None):
+        problems.append("modo continuo sin limits.window (nada acotaría los lanzamientos)")
+    window = ((plan.get("limits") or {}).get("window") or {})
+    if window and (int(window.get("launches", 0)) <= 0 or float(window.get("hours", 0)) <= 0):
+        problems.append("limits.window necesita launches y hours positivos")
     if not SHA_RE.fullmatch(str(plan.get("base_sha", ""))):
         problems.append("base_sha no es un SHA de 40 hex")
     if not str(plan.get("project_id", "")).strip():
@@ -170,6 +185,19 @@ def plan_problems(plan: Mapping[str, Any]) -> list[str]:
     for row in plan.get("adopted") or []:
         if not str(row.get("thread", "")).strip() or not str(row.get("id", "")).strip():
             problems.append("adopted con id o thread vacío")
+    for row in plan.get("external_tasks") or []:
+        task_id = str(row.get("id", ""))
+        if not task_id:
+            problems.append("external_task sin id")
+        if str(row.get("kind", "")) not in EXTERNAL_KINDS:
+            problems.append(f"external_task {task_id} con kind no permitido")
+        if not SHA_RE.fullmatch(str(row.get("sha", ""))):
+            problems.append(f"external_task {task_id} sin SHA de 40 hex")
+        if not str(row.get("branch", "")).strip():
+            problems.append(f"external_task {task_id} sin rama")
+        key = str(row.get("prompt_key", task_id))
+        if key not in (prompts.get("extra") or {}):
+            problems.append(f"external_task {task_id} sin prompt en prompts.extra.{key}")
     return problems
 
 
@@ -258,16 +286,38 @@ def capacity(plan: Mapping[str, Any], state: Mapping[str, Any],
     }
 
 
+def window_used(plan: Mapping[str, Any], state: Mapping[str, Any], now: datetime) -> int:
+    window = (plan.get("limits") or {}).get("window") or {}
+    if not window:
+        return int(state.get("launches_total", 0))
+    span = timedelta(hours=float(window["hours"]))
+    recent = 0
+    for stamp in state.get("launch_times") or []:
+        try:
+            if now - parse_iso(str(stamp)) <= span:
+                recent += 1
+        except ValueError:
+            continue
+    return recent
+
+
 def launch_blockers(plan: Mapping[str, Any], state: Mapping[str, Any], cap: Mapping[str, Any],
                     now: datetime) -> list[str]:
+    """Cupos de máquina + límite de lanzamientos. En continuo, ventana móvil (no cap histórico)."""
     reasons: list[str] = []
     if state.get("halt"):
         reasons.append(f"halt:{state['halt']}")
-    stop_new_at = parse_iso(plan["deadline"]) - timedelta(
-        minutes=int(plan.get("stop_new_task_minutes_before_deadline", 45)))
-    if now >= stop_new_at:
-        reasons.append("deadline-window")
-    if int(state.get("launches_total", 0)) >= int(plan["limits"]["new_launches"]):
+    mode = str(plan.get("mode", "window"))
+    if mode == "window" and plan.get("deadline"):
+        stop_new_at = parse_iso(plan["deadline"]) - timedelta(
+            minutes=int(plan.get("stop_new_task_minutes_before_deadline", 45)))
+        if now >= stop_new_at:
+            reasons.append("deadline-window")
+    if mode == "continuous":
+        window = (plan.get("limits") or {}).get("window") or {}
+        if window and window_used(plan, state, now) >= int(window["launches"]):
+            reasons.append(f"window-cap:{window['launches']}/{window['hours']}h")
+    elif int(state.get("launches_total", 0)) >= int(plan["limits"]["new_launches"]):
         reasons.append("launch-cap")
     backoff = state.get("backoff_until") or ""
     if backoff:
@@ -438,9 +488,10 @@ class NightDag:
         self.clock = clock
         self.bootstrap_thread = bootstrap_thread
         self.dry_run = dry_run
-        self.deadline = parse_iso(plan["deadline"])
-        self.stop_new_at = self.deadline - timedelta(
+        self.deadline = parse_iso(plan["deadline"]) if plan.get("deadline") else None
+        self.stop_new_at = (self.deadline - timedelta(
             minutes=int(plan.get("stop_new_task_minutes_before_deadline", 45)))
+            if self.deadline else None)
         self.state = self._load_state()
 
     # -- estado -----------------------------------------------------------------------------
@@ -481,9 +532,9 @@ class NightDag:
 
     def make_task(self, task_id: str, kind: str, branch: str, **extra: Any) -> dict:
         task = {"id": task_id, "kind": kind, "branch": branch, "status": "PENDING", "thread": "",
-                "title": self.title(task_id), "attempts": 0, "rounds": 0, "launched_at": "",
-                "last_status": "", "worktree": "", "pr": None, "sha": "", "verdict": "",
-                "findings": [], "notes": ""}
+                "title": self.title(task_id), "attempts": 0, "rounds": 0, "audit_round": 0,
+                "launched_at": "", "last_status": "", "worktree": "", "pr": None, "sha": "",
+                "verdict": "", "findings": [], "notes": "", "verified_sha": ""}
         task.update(extra)
         self.state["tasks"][task_id] = task
         return task
@@ -501,6 +552,18 @@ class NightDag:
                         task["status"] = "BLOCKED_LAUNCH"
                         continue
                     ordered.append(task)
+        for row in self.plan.get("external_tasks") or []:
+            task = self.task(str(row["id"]))
+            if task is None:
+                task = self.make_task(str(row["id"]), str(row["kind"]), str(row["branch"]),
+                                      base=str(row["sha"]), sha=str(row["sha"]),
+                                      pr=row.get("pr"), pr_branch=str(row.get("pr_branch") or ""),
+                                      prompt_key=str(row.get("prompt_key") or row["id"]),
+                                      status="PENDING")
+                if row["kind"] == "review":
+                    task["status"] = "REVIEW_PENDING"
+            if task["status"] in ("PENDING", "REVIEW_PENDING") and not task.get("thread"):
+                ordered.append(task)
         for row in self.phases():
             task = self.task(row["id"])
             if task is None:
@@ -518,8 +581,15 @@ class NightDag:
         prompts = self.plan["prompts"]
         preamble = prompts["preamble"].format(
             task_id=task["id"], branch=task["branch"], base_sha=self.plan["base_sha"],
-            deadline=self.plan["deadline"], deadline_local=local_text(self.deadline),
-            stop_new_local=local_text(self.stop_new_at))
+            deadline=self.plan.get("deadline") or "abierto (modo continuo)",
+            deadline_local=local_text(self.deadline) if self.deadline else "sin corte",
+            stop_new_local=local_text(self.stop_new_at) if self.stop_new_at else "sin ventana de corte")
+        if task["kind"] in EXTERNAL_KINDS:
+            key = str(task.get("prompt_key") or task["id"])
+            body = (prompts.get("extra") or {})[key].format(
+                pr=task.get("pr"), sha=task.get("sha"), branch=task["branch"],
+                base_sha=self.plan["base_sha"])
+            return preamble + "\n" + body
         if task["kind"] == "work":
             body = prompts["work"][task["id"]]
         elif task["kind"] == "audit":
@@ -590,21 +660,30 @@ class NightDag:
                 self._work_transition(task)
             elif task["kind"] == "audit":
                 self._audit_transition(task)
+            elif task["kind"] == "review":
+                self._review_transition(task)
+            elif task["kind"] == "integration":
+                self._integration_transition(task)
             else:
                 self._fix_transition(task)
 
     def _work_transition(self, task: dict) -> None:
+        """Un trabajo cerrado no vuelve a abrirse: los estados terminales son monotónicos."""
+        if task["status"] in MONOTONIC_WORK:
+            return
         if not task.get("thread") or str(task.get("last_status", "")).lower() in ACTIVE_STATES:
             return
         if task.get("pr"):
             task["status"] = "PR_READY"
-            self.ensure_audit(task, 0)
+            self.ensure_audit(task, int(task.get("audit_round", 0)))
         else:
             task["status"] = "DELIVERED_NO_PR"
             task["notes"] = "hilo terminado sin PR"
             self.log("delivered-without-pr", task=task["id"])
 
     def _audit_transition(self, task: dict) -> None:
+        if task["status"] in STOP_STATES:
+            return
         if not task.get("thread") or str(task.get("last_status", "")).lower() in ACTIVE_STATES:
             return
         work = self.task(str(task.get("work") or ""))
@@ -618,25 +697,46 @@ class NightDag:
         task["notes"] = one_line(verdict.get("error", ""), 200)
         self.log("verdict", task=task["id"], verdict=task["verdict"], sha=verdict.get("sha", ""),
                  reparable=verdict.get("reparable"))
-        if task["verdict"] == "PASS" and verdict.get("sha") == task.get("sha"):
-            work.update(status="VERIFIED", sha=verdict["sha"], notes=f"auditoría PASS sobre {verdict['sha']}")
+        # El head de la rama tiene que ser exactamente el SHA auditado: si se movió, el veredicto
+        # no vale para el código de ahora y se abre una auditoría del head nuevo.
+        head = ""
+        try:
+            found = self.launcher.pr(work["branch"])
+            head = str((found or {}).get("sha") or "")
+        except Exception as error:  # noqa: BLE001
+            self.log("gh-error", task=task["id"], error=one_line(error))
+        if task["verdict"] == "PASS" and verdict.get("sha") == task.get("sha") and (not head or head == task.get("sha")):
+            previous = work.get("verified_sha") or ""
+            work.update(status="VERIFIED", verified_sha=verdict["sha"], sha=verdict["sha"],
+                        notes=f"auditoría PASS sobre {verdict['sha']}")
             task["status"] = "AUDITED_PASS"
-            self.log("verified", work=work["id"], sha=verdict["sha"], pr=work.get("pr"))
+            self.log("verified", work=work["id"], sha=verdict["sha"], pr=work.get("pr"),
+                     previous=previous)
+            return
+        if task["verdict"] == "PASS" and head and head != task.get("sha"):
+            task["status"] = "AUDITED_STALE"
+            task["notes"] = f"PASS de {task.get('sha')} con head {head}: no acredita este código"
+            work["audit_round"] = int(work.get("audit_round", 0)) + 1
+            self.ensure_audit(work, int(work["audit_round"]))
+            self.log("audit-stale-head", task=task["id"], audited=task.get("sha"), head=head,
+                     reaudit=work["audit_round"])
             return
         if task["verdict"] == "BLOCK":
             rounds = int(work.get("rounds", 0))
             if verdict.get("reparable") and rounds < int(self.plan["limits"]["fix_rounds_per_task"]):
                 work["rounds"] = rounds + 1
-                work["status"] = "FIXING"
                 fix_id = f"FIX-{work['id']}-r{work['rounds']}"
                 if self.task(fix_id) is None:
                     self.make_task(fix_id, "fix", f"night-fix/{work['id'].lower()}-r{work['rounds']}",
                                    work=work["id"], round=work["rounds"], base=work.get("sha") or "",
                                    target_branch=work["branch"], findings=task["findings"],
                                    pr=work.get("pr"), sha=work.get("sha") or "")
+                if work["status"] not in MONOTONIC_WORK:
+                    work["status"] = "FIXING"
                 self.log("fix-queued", work=work["id"], round=work["rounds"])
             else:
-                work.update(status="BLOCKED", notes="BLOCK no reparable o sin rondas")
+                work["status"] = "BLOCKED" if work["status"] not in MONOTONIC_WORK else work["status"]
+                work["notes"] = "BLOCK no reparable o sin rondas"
                 self.log("blocked", work=work["id"])
             task["status"] = "AUDITED_BLOCK"
             return
@@ -644,23 +744,113 @@ class NightDag:
         task["notes"] = one_line(verdict.get("error", "veredicto ilegible"), 200)
 
     def _fix_transition(self, task: dict) -> None:
+        """La corrección se procesa una sola vez y queda cerrada, entregue o no."""
+        if task["status"] != "LAUNCHED":
+            return
         if not task.get("thread") or str(task.get("last_status", "")).lower() in ACTIVE_STATES:
             return
         work = self.task(str(task.get("work") or ""))
+        task["status"] = "FIX_DELIVERED"
         if work is None:
-            task["status"] = "BLOCKED"
             return
         try:
             found = self.launcher.pr(work["branch"])
         except Exception as error:  # noqa: BLE001
             self.log("gh-error", task=task["id"], error=one_line(error))
+            task["status"] = "FIX_DELIVERED"
             return
         if not found:
-            task["status"] = "BLOCKED_NO_PR"
-            work["status"] = "BLOCKED_NO_PR"
+            task["notes"] = "corrección sin PR publicada"
+            self.log("fix-without-pr", task=task["id"])
+            if work["status"] not in MONOTONIC_WORK:
+                work["status"] = "BLOCKED_NO_PR"
             return
-        work.update(pr=found["number"], sha=found["sha"], status="AUDIT_PENDING")
-        self.ensure_audit(work, int(task.get("round", 0)))
+        work["pr"] = found["number"]
+        if work["status"] == "VERIFIED":
+            # Verificado es un hecho con SHA: si el head cambió se audita el head nuevo, no se
+            # retrocede el estado ni se da por bueno el código de después.
+            if found["sha"] != (work.get("verified_sha") or ""):
+                work["audit_round"] = int(work.get("audit_round", 0)) + 1
+                work["head_drift"] = found["sha"]
+                self.ensure_audit(work, int(work["audit_round"]))
+                self.log("head-changed-after-verified", work=work["id"],
+                         verified=work.get("verified_sha"), head=found["sha"],
+                         reaudit=work["audit_round"])
+            task["notes"] = f"corrección sobre entrega ya verificada (head {found['sha'][:12]})"
+            return
+        if work["status"] in MONOTONIC_WORK:
+            return
+        work.update(sha=found["sha"], status="AUDIT_PENDING")
+        work["audit_round"] = int(work.get("audit_round", 0)) + 1
+        self.ensure_audit(work, int(work["audit_round"]))
+
+    def _review_transition(self, task: dict) -> None:
+        """Revisión de una PR ajena por SHA exacto: PASS/ BLOCK, y nada más."""
+        if task["status"] != "REVIEW_LAUNCHED":
+            return
+        if not task.get("thread") or str(task.get("last_status", "")).lower() in ACTIVE_STATES:
+            return
+        data = self.launcher.show(task["thread"], messages=25) or {}
+        verdict = parse_verdict(data.get("messages") or [])
+        task["verdict"] = verdict.get("verdict", "")
+        task["findings"] = verdict.get("findings", [])
+        head = ""
+        try:
+            found = self.launcher.pr(str(task.get("pr_branch") or ""))
+            head = str((found or {}).get("sha") or "")
+        except Exception as error:  # noqa: BLE001
+            self.log("gh-error", task=task["id"], error=one_line(error))
+        if task["verdict"] and head and head != task.get("sha"):
+            task["status"] = "REVIEW_STALE"
+        elif task["verdict"] == "PASS":
+            task["status"] = "REVIEW_PASS"
+        elif task["verdict"] == "BLOCK":
+            task["status"] = "REVIEW_BLOCK"
+        else:
+            task["status"] = "REVIEW_STALE"
+            task["notes"] = one_line(verdict.get("error", "sin veredicto"), 200)
+        self.log("review", task=task["id"], verdict=task["verdict"], pr=task.get("pr"),
+                 sha=task.get("sha"), head=head, state=task["status"])
+
+    def _integration_transition(self, task: dict) -> None:
+        """El integrador solo publica una PR borrador de staging: nunca fusiona."""
+        if task["status"] != "LAUNCHED":
+            return
+        if not task.get("thread") or str(task.get("last_status", "")).lower() in ACTIVE_STATES:
+            return
+        try:
+            found = self.launcher.pr(str(task.get("branch") or ""))
+        except Exception as error:  # noqa: BLE001
+            self.log("gh-error", task=task["id"], error=one_line(error))
+            return
+        if found:
+            task.update(status="INTEGRATION_PR_READY", pr=found["number"], sha=found["sha"])
+            self.log("integration-pr", task=task["id"], pr=found["number"], sha=found["sha"])
+        else:
+            task["status"] = "INTEGRATION_NO_PR"
+            self.log("integration-without-pr", task=task["id"])
+
+    def reconcile(self) -> None:
+        """Comprueba que el head de cada trabajo verificado sigue siendo el SHA acreditado."""
+        for task in self.state["tasks"].values():
+            if task["kind"] != "work" or task["status"] != "VERIFIED" or not task.get("pr"):
+                continue
+            try:
+                found = self.launcher.pr(task["branch"])
+            except Exception as error:  # noqa: BLE001
+                self.log("gh-error", task=task["id"], error=one_line(error))
+                continue
+            head = str((found or {}).get("sha") or "")
+            if head and head != (task.get("verified_sha") or ""):
+                if task.get("head_drift") != head:
+                    task["head_drift"] = head
+                    task["audit_round"] = int(task.get("audit_round", 0)) + 1
+                    self.ensure_audit(task, int(task["audit_round"]))
+                    self.log("verified-head-drift", task=task["id"],
+                             verified=task.get("verified_sha"), head=head,
+                             reaudit=task["audit_round"])
+            elif task.get("head_drift") and head == task.get("verified_sha"):
+                task.pop("head_drift", None)
 
     # -- recursos ---------------------------------------------------------------------------
     def relaxed_ok(self) -> bool:
@@ -742,9 +932,11 @@ class NightDag:
                      got=runtime_mode, expected=expected)
             self.save()
             return False
-        task.update(thread=run.thread_id, status="LAUNCHED", launched_at=iso(self.clock()),
+        initial = "REVIEW_LAUNCHED" if task["kind"] == "review" else "LAUNCHED"
+        task.update(thread=run.thread_id, status=initial, launched_at=iso(self.clock()),
                     worktree=run.worktree)
         self.state["launches_total"] = int(self.state["launches_total"]) + 1
+        self.state.setdefault("launch_times", []).append(iso(self.clock()))
         self.state["consecutive_launch_failures"] = 0
         self.log("launched", task=task["id"], thread=run.thread_id, branch=task["branch"],
                  base=base, launches_total=self.state["launches_total"])
@@ -769,6 +961,7 @@ class NightDag:
         self.refresh(threads, by_title)
         self.detect_prs()
         self.transition()
+        self.reconcile()
 
         self.state["relaxed_streak"] = int(self.state.get("relaxed_streak", 0)) + 1 if self.relaxed_ok() else 0
         cap = capacity(self.plan, self.state, threads, bootstrap_thread=self.bootstrap_thread, now=now)
@@ -798,9 +991,12 @@ class NightDag:
                     reasons += [f"resource:{item}" for item in resource]
             if not reasons and staggered > 0:
                 time.sleep(staggered)
+        watchdog = self.watchdog(cap, reasons, self.next_tasks())
         summary = {
             "tick": self.state["ticks"], "at": iso(now), "local": local_text(now),
-            "deadline": self.plan["deadline"], "stop_new_at": iso(self.stop_new_at),
+            "watchdog": (watchdog or {}).get("kind", ""),
+            "deadline": self.plan.get("deadline") or "abierto (continuo)",
+            "stop_new_at": iso(self.stop_new_at) if self.stop_new_at else "",
             "launches_total": self.state["launches_total"], "launched": launched,
             "launched_now": len(launched), "blockers": reasons,
             "capacity": {key: cap[key] for key in ("supervisors_n", "supervisor_cap", "agents_n",
@@ -818,6 +1014,34 @@ class NightDag:
         self.save()
         self.log("tick", **summary)
         return summary
+
+    def watchdog(self, cap: Mapping[str, Any], reasons: Sequence[str],
+                 candidates: Sequence[Mapping[str, Any]]) -> dict | None:
+        """Plazas libres y nada que lanzar: se diagnostica y se avisa. Nunca reinicia nada."""
+        if reasons or candidates or self.dry_run:
+            return None
+        open_states = ("LAUNCHED", "PR_READY", "AUDIT_PENDING", "REAUDIT_PENDING", "FIXING",
+                       "REVIEW_LAUNCHED")
+        open_tasks = {task["id"]: task["status"] for task in self.state["tasks"].values()
+                      if task["status"] in open_states}
+        unknown = [task_id for task_id, task in self.state["tasks"].items()
+                   if task.get("last_status") == "unknown" and task.get("thread")]
+        if unknown:
+            kind = "state-error"
+        elif not open_tasks:
+            kind = "exhausted"
+        else:
+            kind = "stalled"
+        detail = {"kind": kind, "at": iso(self.clock()), "open": open_tasks, "unknown": unknown,
+                  "free_slots": int(cap["supervisor_cap"]) - int(cap["supervisors_n"]),
+                  "children_n": sum(cap["children"].values())}
+        previous = self.state.get("watchdog") or {}
+        if previous.get("kind") != kind or previous.get("open") != open_tasks:
+            self.log("watchdog", **detail)
+            with open(self.state_dir / "alerts.log", "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(detail, ensure_ascii=False, sort_keys=True) + "\n")
+        self.state["watchdog"] = {"kind": kind, "at": detail["at"], "open": open_tasks}
+        return detail
 
     def wrap_up(self, threads: Mapping[str, Mapping[str, Any]], kind: str) -> int:
         text = self.plan["prompts"]["wrap_stop" if kind == "stop" else "wrap_warning"].format(
@@ -886,7 +1110,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     plan = load_plan(Path(args.plan))
     print(json.dumps({
         "plan": args.plan,
-        "deadline": plan["deadline"],
+        "deadline": plan.get("deadline") or "abierto (continuo)",
         "base_sha": plan["base_sha"],
         "phases": [row["id"] for row in plan["phases"]],
         "limits": plan["limits"],
@@ -911,7 +1135,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
                    bootstrap_thread=args.bootstrap_thread, dry_run=True)
     print(json.dumps({"ticks": dag.state["ticks"], "last_tick": dag.state["last_tick"],
                       "launches_total": dag.state["launches_total"], "halt": dag.state["halt"],
-                      "deadline": plan["deadline"], "tasks": dag.state["tasks"]},
+                      "deadline": plan.get("deadline") or "abierto (continuo)", "tasks": dag.state["tasks"]},
                      ensure_ascii=False, indent=1))
     return 0
 
@@ -937,11 +1161,15 @@ def _cmd_migrate(args: argparse.Namespace) -> int:
 
 def _cmd_run(args: argparse.Namespace) -> int:
     plan = load_plan(Path(args.plan))
-    until = parse_iso(args.until) if args.until else parse_iso(plan["deadline"])
+    deadline = parse_iso(plan["deadline"]) if plan.get("deadline") else None
+    until = parse_iso(args.until) if args.until else deadline
     if args.max_hours:
-        until = min(until, utcnow() + timedelta(hours=float(args.max_hours)))
-    if until > parse_iso(plan["deadline"]):
+        capped = utcnow() + timedelta(hours=float(args.max_hours))
+        until = min(until, capped) if until else capped
+    if until and deadline and until > deadline:
         raise SystemExit("--until no puede alargar el deadline del plan (prolongar es otra decisión)")
+    if until is None and str(plan.get("mode", "window")) != "continuous":
+        raise SystemExit("sin deadline hace falta modo continuo explícito en el plan")
     state_dir = Path(args.state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     lock = open(state_dir / "night_dag.lock", "w", encoding="utf-8")
@@ -952,9 +1180,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
         return 0
     dag = NightDag(plan, Wave2cLauncher(plan), state_dir=state_dir,
                    bootstrap_thread=args.bootstrap_thread, dry_run=args.dry_run)
-    dag.log("run-start", pid=os.getpid(), until=iso(until), plan=args.plan)
+    dag.log("run-start", pid=os.getpid(), until=iso(until) if until else "continuo",
+            plan=args.plan, mode=plan.get("mode", "window"))
     poll = float(plan.get("poll_seconds", 50))
-    while utcnow() < until and not dag.state["halt"]:
+    while (until is None or utcnow() < until) and not dag.state["halt"]:
         try:
             dag.tick()
         except SystemExit:
@@ -962,7 +1191,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         except Exception as error:  # noqa: BLE001  (un tick roto no tumba la noche)
             dag.log("tick-error", error=one_line(error, 800))
         time.sleep(poll)
-    dag.log("run-stop", launches=dag.state["launches_total"], halt=dag.state["halt"])
+    dag.log("run-stop", launches=dag.state["launches_total"], halt=dag.state["halt"],
+            until=iso(until) if until else "continuo")
     return 0
 
 

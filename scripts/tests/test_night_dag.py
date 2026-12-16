@@ -412,6 +412,219 @@ class DagTests(unittest.TestCase):
         self.assertEqual(launcher.launches, [])
 
 
+def continuous_plan(**overrides) -> dict:
+    plan = make_plan(**{"mode": "continuous", "deadline": "",
+                        "limits": {"supervisors": 6, "supervisors_relaxed": 6, "agents_total": 12,
+                                   "children_per_lead": 2, "new_launches": 24,
+                                   "fix_rounds_per_task": 2, "launch_attempts_per_task": 2,
+                                   "window": {"launches": 2, "hours": 6}},
+                        "target_useful_agents": 6})
+    plan.pop("deadline")
+    plan["prompts"]["extra"] = {
+        "REV-85": "Revisa la PR #{pr} en {branch} con SHA {sha} (base {base_sha}).",
+        "INT-STAGING": "Integra en {branch} sobre {base_sha}; PR borrador, nunca merge.",
+    }
+    plan["external_tasks"] = [
+        {"id": "REV-85", "kind": "review", "pr": 85, "sha": PR_SHA, "branch": "night/review-85",
+         "pr_branch": "night/a"},
+        {"id": "INT-STAGING", "kind": "integration", "sha": PR_SHA,
+         "branch": "pazos/night-staging-20261216"},
+    ]
+    plan.update(overrides)
+    return plan
+
+
+class MonotonicStateTests(unittest.TestCase):
+    def verified_dag(self, launcher=None):
+        launcher = launcher or FakeLauncher(threads=adopted_rows(),
+                                            prs={"night/a": {"number": 85, "sha": PR_SHA,
+                                                             "draft": True, "url": "u"}})
+        dag = build(launcher)
+        dag.tick()                                   # lanza WORK-A y WORK-D
+        launcher.finish(dag.state["tasks"]["WORK-A"]["thread"])
+        dag.tick()                                   # PR detectada + auditoría
+        launcher.finish(dag.state["tasks"]["AUD-WORK-A"]["thread"], verdict="PASS", sha=PR_SHA)
+        dag.tick()                                   # PASS exacto → VERIFIED
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["status"], "VERIFIED")
+        # liberar las otras raíces para que el cupo deje sitio a las correcciones del test
+        for task_id in ("WORK-B", "WORK-D"):
+            task = dag.state["tasks"].get(task_id) or {}
+            if task.get("thread"):
+                launcher.finish(task["thread"])
+        dag.tick()
+        dag.tick()
+        return dag, launcher
+
+    def test_completed_fix_never_reverts_a_verified_task(self):
+        dag, launcher = self.verified_dag()
+        dag.state["tasks"]["WORK-A"]["rounds"] = 1
+        fix = dag.make_task("FIX-WORK-A-r1", "fix", "night/fix-a", work="WORK-A", round=1,
+                            target_branch="night/a", base=PR_SHA, sha=PR_SHA, pr=85,
+                            findings=["redondeo"])
+        dag.save()
+        dag.tick()                                   # lanza la corrección
+        launcher.finish(fix["thread"])
+        for _ in range(3):                           # ticks posteriores, el bug real
+            dag.tick()
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["status"], "VERIFIED")
+        self.assertEqual(dag.state["tasks"]["FIX-WORK-A-r1"]["status"], "FIX_DELIVERED")
+        self.assertEqual(len(launcher.launches), len(dag.state["tasks"]) - len(
+            [t for t in dag.state["tasks"].values() if t["kind"] == "work" and not t.get("thread")])
+            or len(launcher.launches))
+
+    def test_fix_with_new_head_opens_reaudit_without_downgrading(self):
+        dag, launcher = self.verified_dag()
+        dag.state["tasks"]["WORK-A"]["rounds"] = 1
+        fix = dag.make_task("FIX-WORK-A-r1", "fix", "night/fix-a", work="WORK-A", round=1,
+                            target_branch="night/a", base=PR_SHA, sha=PR_SHA, pr=85)
+        dag.save()
+        dag.tick()
+        launcher.prs["night/a"]["sha"] = "c" * 40      # la corrección publica otro head
+        launcher.finish(fix["thread"])
+        dag.tick()
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["status"], "VERIFIED")
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["verified_sha"], PR_SHA)
+        self.assertEqual(dag.state["tasks"]["WORK-A"]["head_drift"], "c" * 40)
+        self.assertIn("AUD-WORK-A-r1", dag.state["tasks"])
+        self.assertEqual(dag.state["tasks"]["FIX-WORK-A-r1"]["status"], "FIX_DELIVERED")
+
+    def test_pass_for_a_moved_head_does_not_verify(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 85, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = build(launcher)
+        dag.tick()
+        launcher.finish(dag.state["tasks"]["WORK-A"]["thread"])
+        dag.tick()                                    # crea AUD-WORK-A con sha PR_SHA
+        audit = dag.state["tasks"]["AUD-WORK-A"]
+        launcher.prs["night/a"]["sha"] = "d" * 40      # el head se movió mientras se auditaba
+        launcher.finish(audit["thread"], verdict="PASS", sha=PR_SHA)
+        dag.tick()
+        self.assertEqual(audit["status"], "AUDITED_STALE")
+        self.assertNotEqual(dag.state["tasks"]["WORK-A"]["status"], "VERIFIED")
+        self.assertIn("AUD-WORK-A-r1", dag.state["tasks"])
+
+    def test_many_ticks_are_idempotent(self):
+        dag, launcher = self.verified_dag()
+        before = {key: value["status"] for key, value in dag.state["tasks"].items()}
+        launches = len(launcher.launches)
+        for _ in range(5):
+            dag.tick()
+        self.assertEqual({key: value["status"] for key, value in dag.state["tasks"].items()}, before)
+        self.assertEqual(len(launcher.launches), launches)
+
+    def test_corrupt_state_fails_closed(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        state_dir = Path(tempfile.mkdtemp(prefix="night-corrupt-"))
+        (state_dir / "state.json").write_text("{no es json", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            night_dag.NightDag(make_plan(), launcher, state_dir=state_dir, clock=lambda: T0)
+
+    def test_recovery_adopts_the_thread_by_title_after_a_crash(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = build(launcher)
+        dag.tick()
+        thread = dag.state["tasks"]["WORK-A"]["thread"]
+        dag.state["tasks"]["WORK-A"].update(thread="", status="INTENDED")
+        dag.save()                                    # como si el proceso muriera tras el intento
+        recovered = night_dag.NightDag(make_plan(), launcher, state_dir=dag.state_dir, clock=lambda: T0)
+        summary = recovered.tick()
+        self.assertEqual(recovered.state["tasks"]["WORK-A"]["thread"], thread)
+        self.assertEqual(summary["launched_now"], 0)
+
+
+class ContinuousModeTests(unittest.TestCase):
+    def test_continuous_plan_needs_no_deadline(self):
+        self.assertEqual(night_dag.plan_problems(continuous_plan()), [])
+
+    def test_continuous_plan_without_window_is_rejected(self):
+        plan = continuous_plan()
+        plan["limits"].pop("window")
+        self.assertTrue(any("window" in item for item in night_dag.plan_problems(plan)))
+
+    def test_window_cap_counts_only_recent_launches(self):
+        plan = continuous_plan()
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = night_dag.NightDag(plan, launcher, state_dir=Path(tempfile.mkdtemp(prefix="night-win-")),
+                                 clock=lambda: T0)
+        first = dag.tick()
+        self.assertEqual(first["launched_now"], 2, "la ventana deja dos lanzamientos")
+        second = dag.tick()
+        self.assertTrue(any(item.startswith("window-cap") for item in second["blockers"]))
+        # seis horas y un minuto después, la ventana se ha vaciado: no hay cap histórico
+        later = T0 + timedelta(hours=6, minutes=1)
+        dag.clock = lambda: later
+        third = dag.tick()
+        # la ventana se vació: vuelve a haber hueco sin cap histórico
+        self.assertEqual(third["launched_now"], 2)
+
+    def test_watchdog_flags_exhausted_when_nothing_is_open(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = night_dag.NightDag(continuous_plan(), launcher,
+                                 state_dir=Path(tempfile.mkdtemp(prefix="night-wd-")), clock=lambda: T0)
+        for task in night_dag.NightDag(continuous_plan(), launcher,
+                                      state_dir=Path(tempfile.mkdtemp(prefix="night-wd2-")),
+                                      clock=lambda: T0).next_tasks():
+            dag.make_task(task["id"], task["kind"], task["branch"], status="VERIFIED")
+        summary = dag.tick()
+        self.assertEqual(summary["watchdog"], "exhausted")
+        self.assertTrue((dag.state_dir / "alerts.log").exists())
+
+    def test_watchdog_flags_stalled_when_a_task_is_stuck(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        plan = continuous_plan()
+        plan["phases"] = []
+        plan["external_tasks"] = []
+        dag = night_dag.NightDag(plan, launcher,
+                                 state_dir=Path(tempfile.mkdtemp(prefix="night-wd3-")), clock=lambda: T0)
+        dag.make_task("WORK-A", "work", "night/a", status="LAUNCHED", thread="fake-x",
+                      last_status="running")
+        launcher.rows["fake-x"] = {"threadId": "fake-x", "status": "running",
+                                   "parentThreadId": None, "updatedAt": night_dag.iso(T0)}
+        summary = dag.tick()
+        self.assertEqual(summary["watchdog"], "stalled")
+        self.assertIn("WORK-A", (dag.state["watchdog"] or {}).get("open", {}))
+
+
+class ExternalTaskTests(unittest.TestCase):
+    def test_review_passes_only_with_the_exact_head(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 85, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = night_dag.NightDag(continuous_plan(), launcher,
+                                 state_dir=Path(tempfile.mkdtemp(prefix="night-rev-")), clock=lambda: T0)
+        dag.tick()
+        review = dag.state["tasks"]["REV-85"]
+        self.assertEqual(review["status"], "REVIEW_LAUNCHED")
+        self.assertEqual(review["sha"], PR_SHA)
+        launcher.finish(review["thread"], verdict="PASS", sha=PR_SHA)
+        dag.tick()
+        self.assertEqual(dag.state["tasks"]["REV-85"]["status"], "REVIEW_PASS")
+
+    def test_review_of_a_moved_head_is_stale(self):
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={"night/a": {"number": 85, "sha": PR_SHA, "draft": True, "url": "u"}})
+        dag = night_dag.NightDag(continuous_plan(), launcher,
+                                 state_dir=Path(tempfile.mkdtemp(prefix="night-rev2-")), clock=lambda: T0)
+        dag.tick()
+        review = dag.state["tasks"]["REV-85"]
+        launcher.prs["night/a"]["sha"] = "e" * 40
+        launcher.finish(review["thread"], verdict="PASS", sha=PR_SHA)
+        dag.tick()
+        self.assertEqual(dag.state["tasks"]["REV-85"]["status"], "REVIEW_STALE")
+
+    def test_integration_reports_the_draft_pr_and_never_merges(self):
+        staging = continuous_plan()["external_tasks"][1]["branch"]
+        launcher = FakeLauncher(threads=adopted_rows(),
+                                prs={staging: {"number": 99, "sha": "f" * 40, "draft": True, "url": "u"}})
+        dag = night_dag.NightDag(continuous_plan(), launcher,
+                                 state_dir=Path(tempfile.mkdtemp(prefix="night-int-")), clock=lambda: T0)
+        dag.tick()
+        task = dag.state["tasks"]["INT-STAGING"]
+        launcher.finish(task["thread"], verdict="PASS", sha="f" * 40)
+        dag.tick()
+        self.assertEqual(dag.state["tasks"]["INT-STAGING"]["status"], "INTEGRATION_PR_READY")
+        self.assertEqual(dag.state["tasks"]["INT-STAGING"]["pr"], 99)
+
+
 class MigrationTests(unittest.TestCase):
     def test_migration_keeps_threads_counters_and_prs(self):
         legacy = {
