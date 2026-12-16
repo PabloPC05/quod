@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 354 |
-| Scopes | 779 |
+| Módulos | 355 |
+| Scopes | 780 |
 | Estructuras | 84 |
 | Enumeraciones | 102 |
 | Variantes de enumeración | 486 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7494 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7540 |
 
 ## 1. Resumen por módulo
 
@@ -194,6 +194,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` | 3 | 0 | 0 | — |
+| `Galicia_isd_donation_and_donor_irpf` | `src/ccaa/2026/galicia/galicia_isd_donation_and_donor_irpf.catala_en.md` | 1 | 0 | 0 | `Capital_gains_rules`, `Isd_donation_taxpayer`, `Isd_transfer_and_taxable_event` |
 | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | 1 | 0 | 0 | — |
 | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
@@ -3930,6 +3931,19 @@ Dependencias: —
 - internos: `reduction_eligible_value` (money)
 - sub-scopes: —
 - salidas: `rural_land_reduction` (money), `rural_land_reduction_applies` (boolean)
+
+### `Galicia_isd_donation_and_donor_irpf` — `src/ccaa/2026/galicia/galicia_isd_donation_and_donor_irpf.catala_en.md`
+
+Dependencias: `Capital_gains_rules`, `Isd_donation_taxpayer`, `Isd_transfer_and_taxable_event`
+
+#### Scopes
+
+**`GaliciaIsdDonationAndDonorIrpf`**
+
+- entradas: `acquisition_amount` (money), `acquisition_expenses_and_taxes` (money), `acquisition_market_value` (money), `acquisition_title` (Capital_gains_rules.TransferTitle), `amortizations` (money), `asset_kind` (Capital_gains_rules.CapitalAssetKind), `assets_covered_by_article_20_6` (boolean), `donee_acceptance_proven` (boolean), `donee_bears_charge_below_value` (boolean), `independent_parties_price_evidence` (boolean), `investment_and_improvement_costs` (money), `isd_acquisition_value` (money), `isd_transmission_value` (money), `liberality_proven` (boolean), `merit_or_service_rendered_to_donor` (boolean), `minor_had_sufficient_prior_means_and_applied_them` (boolean), `net_equity_value` (money), `normal_market_value` (money), `onerous_acquisition_by_ascendant_as_minor_representative` (boolean), `onerous_consideration_paid` (boolean), `presumption_communicated_before_liquidation` (boolean), `quotation_value` (money), `recipient_is_legal_person` (boolean), `recipient_is_physical_person` (boolean), `related_party_wealth_increase_within_prescription` (boolean), `service_constitutes_payable_debt` (boolean), `three_year_average_results` (money), `title_is_succession_or_life_insurance` (boolean), `transferred_assets_and_rights_value` (money), `transmission_amount` (money), `transmission_expenses_and_taxes` (money), `wealth_decrease_recorded_by_administration` (boolean)
+- internos: `isd_gratuitous_transfer` (boolean), `recipient_facts_coherent` (boolean)
+- sub-scopes: `classification_scope` (scope `Isd_transfer_and_taxable_event.IsdTransferClassification`), `donor_gain_scope` (scope `Capital_gains_rules.CapitalGainOrLoss`), `taxpayer_scope` (scope `Isd_donation_taxpayer.IsdDonationTaxpayer`)
+- salidas: `civil_code_donation_scope_applies` (boolean), `donee_obligation_to_pay_tax` (boolean), `donee_presumed_taxable_base` (optional of money), `donee_taxpayer` (optional of Isd_donation_taxpayer.IsdDonationTaxpayerKind), `donor_capital_gain_or_loss` (optional of money), `donor_capital_gain_subject_to_personal_income_tax` (boolean), `hidden_remuneration_outside_donation_scope` (boolean), `isd_donation_scope_applies` (boolean), `transfer_nature` (Isd_transfer_and_taxable_event.IsdTransferNature)
 
 ### `Galicia_isd_donation_reduction_rules` — `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md`
 
@@ -9364,6 +9378,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaHighSpeedInternetDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
 | `GaliciaHistoricCentreRehabilitationDeduction` | scope | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` |
 | `GaliciaIsdAgrarianExploitationReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
+| `GaliciaIsdDonationAndDonorIrpf` | scope | `Galicia_isd_donation_and_donor_irpf` | `src/ccaa/2026/galicia/galicia_isd_donation_and_donor_irpf.catala_en.md` |
 | `GaliciaIsdDonationReductionRules` | scope | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` |
 | `GaliciaIsdDonationTaxLiability` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
 | `GaliciaIsdFamilyBusinessReduction` | scope | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` |
