@@ -17,7 +17,10 @@ La clase `RunnerThroughLoadCaseTest` ejercita al propio runner (`scripts/run_gol
 ruta real de carga —`load_case`, no una comprobación suelta— con casos sintéticos en un árbol
 temporal: comprueban que rechaza un caso sin huella, una huella que no casa con los bytes, una norma
 cuyos bytes cambiaron, un `local_path` absoluto o que se sale del repositorio (también por enlace
-simbólico) y una entrada del manifiesto sin `id`, en vez de confiar en que lo haga.
+simbólico), una entrada del manifiesto sin `id` y un `source_norm` que no es texto, en vez de confiar
+en que lo haga. La sonda del `sha256` de la norma sustituido por 64 `f` se repite además sobre los
+ficheros de verdad —el caso real y el `sources/MANIFEST.json` real, con su documento en su sitio—,
+porque un árbol de juguete no demuestra que el caso publicado esté anclado.
 """
 
 from __future__ import annotations
@@ -206,6 +209,38 @@ def synthetic_case(**extra: object) -> dict:
     return raw
 
 
+class RedirectedManifest:
+    """Redirige solo `MANIFEST_PATH` del runner y deja `REPO_ROOT` en el repositorio de verdad.
+
+    Sirve para las sondas sobre los ficheros reales: el manifiesto se copia y se manipula, pero el
+    documento fijado sigue siendo el de `sources/`, así que lo que se mide es la comprobación de
+    bytes del runner y no un árbol de juguete.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._saved: tuple[object, ...] = ()
+
+    def __enter__(self) -> "RedirectedManifest":
+        self._saved = (
+            runner.MANIFEST_PATH,
+            runner._MANIFEST_CACHE,
+            runner._GOLDEN_SOURCES_CACHE,
+        )
+        runner.MANIFEST_PATH = self.path
+        runner._MANIFEST_CACHE = None
+        runner._GOLDEN_SOURCES_CACHE = None
+        return self
+
+    def __exit__(self, *_exception: object) -> bool:
+        (
+            runner.MANIFEST_PATH,
+            runner._MANIFEST_CACHE,
+            runner._GOLDEN_SOURCES_CACHE,
+        ) = self._saved
+        return False
+
+
 class SandboxedTree:
     """Repositorio de juguete con su propio `sources/MANIFEST.json` y su propio `REPO_ROOT`.
 
@@ -388,6 +423,15 @@ class RunnerThroughLoadCaseTest(unittest.TestCase):
             )
             self.assertRejected(path, "`inputs`")
 
+    def test_source_norm_that_is_not_text_is_a_runner_error(self) -> None:
+        """`source_norm` no textual no llega a buscar en el manifiesto: error del runner, no `TypeError`."""
+        with self.tree() as tree:
+            path = tree.case(
+                "tests/golden_aeat/caso.json", synthetic_case(source_norm=["LIRPF_SINTETICA"])
+            )
+            message = self.assertRejected(path, "`source_norm` tiene que ser el `id`")
+            self.assertIn("list", message)
+
     def test_norm_of_another_exercise_is_rejected(self) -> None:
         tree = self.tree()
         tree.norms.append(
@@ -494,6 +538,36 @@ class RunnerThroughLoadCaseTest(unittest.TestCase):
                     self.assertIn("no declara `id`", str(caught.exception))
                     self.assertIn(key, str(caught.exception))
 
+    def test_manifest_with_invalid_json_is_a_runner_error(self) -> None:
+        """Manifiesto corrupto: `GoldenError` con su motivo, no un `JSONDecodeError` con traza."""
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        manifest_path = Path(temporary.name) / "MANIFEST.json"
+        manifest_path.write_text('{"norms": [,]}', encoding="utf-8")
+        case_path = Path(temporary.name) / "caso.json"
+        case_path.write_text(
+            json.dumps(synthetic_case(source_norm="LIRPF_SINTETICA")), encoding="utf-8"
+        )
+        with RedirectedManifest(manifest_path):
+            with self.assertRaises(runner.GoldenError) as caught:
+                runner.load_case(case_path, None)
+        self.assertIn("JSON inválido", str(caught.exception))
+
+    def test_manifest_that_is_not_an_object_is_a_runner_error(self) -> None:
+        """Raíz de lista: el manifiesto se rechaza con su motivo, no con un `AttributeError`."""
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        manifest_path = Path(temporary.name) / "MANIFEST.json"
+        manifest_path.write_text(json.dumps([{"id": "LIRPF_SINTETICA"}]), encoding="utf-8")
+        case_path = Path(temporary.name) / "caso.json"
+        case_path.write_text(
+            json.dumps(synthetic_case(source_norm="LIRPF_SINTETICA")), encoding="utf-8"
+        )
+        with RedirectedManifest(manifest_path):
+            with self.assertRaises(runner.GoldenError) as caught:
+                runner.load_case(case_path, None)
+        self.assertIn("la raíz tiene que ser un objeto JSON", str(caught.exception))
+
     def test_duplicate_manifest_id_is_rejected(self) -> None:
         payload = b"# documento"
         tree = self.tree()
@@ -518,6 +592,38 @@ class RunnerThroughLoadCaseTest(unittest.TestCase):
         self.assertEqual(case.id, "aeat_2026_art57_contribuyente_76")
         self.assertEqual(case.tax_year, 2026)
         self.assertTrue(case.boxes)
+
+    def test_real_case_rejects_a_norm_fingerprint_substituted_in_the_manifest(self) -> None:
+        """La sonda del auditor, sobre los ficheros de verdad: 64 `f` en el `sha256` de la norma no pasan.
+
+        No se monta un árbol sintético: se copia el `sources/MANIFEST.json` real, se sustituye la
+        huella de la norma que cita `art57_minimo_personal.json` y el documento fijado se queda donde
+        está. El caso se ancla solo en `source_norm`, que es la vía por la que se colaba un caso cuyo
+        identificador había dejado de corresponder al documento que el manifiesto declara.
+        """
+        case_path = GOLDEN_DIR / "art57_minimo_personal.json"
+        case = json.loads(case_path.read_text(encoding="utf-8"))
+        self.assertNotIn("source_pin", case, "la sonda mide el anclaje por `source_norm`, sin pin")
+        manifest = load_manifest()
+        entry = next(norm for norm in manifest["norms"] if norm["id"] == case["source_norm"])
+        document = REPO_ROOT / str(entry["local_path"])
+        self.assertTrue(document.is_file(), f"falta el documento fijado {document}")
+        self.assertEqual(
+            hashlib.sha256(document.read_bytes()).hexdigest(),
+            entry["sha256"],
+            "antes de la sonda la huella real tiene que casar",
+        )
+        entry["sha256"] = "f" * 64
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        manifest_path = Path(temporary.name) / "MANIFEST.json"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        with RedirectedManifest(manifest_path):
+            with self.assertRaises(runner.GoldenError) as caught:
+                runner.load_case(case_path, None)
+        message = str(caught.exception)
+        self.assertIn("no casan con la huella", message)
+        self.assertIn(entry["id"], message)
 
 
 if __name__ == "__main__":

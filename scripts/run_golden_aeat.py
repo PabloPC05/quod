@@ -846,6 +846,14 @@ def _check_provenance(
     norm = raw.get("source_norm")
     if norm is None:
         return
+    if not isinstance(norm, str) or not norm.strip():
+        # `manifest.get(list)` no devuelve `None`, revienta con `TypeError` y la puerta se reporta como
+        # una traza en vez de como un caso rechazado. Un `source_norm` que no es texto no identifica
+        # ninguna norma fijada, así que no hay nada que comprobar en el manifiesto.
+        raise GoldenError(
+            f"{_rel(path)}: `source_norm` tiene que ser el `id` de una norma de "
+            f"sources/MANIFEST.json; ha llegado {type(norm).__name__}: {norm!r}"
+        )
     manifest = _load_manifest()
     entry = manifest.get(norm)
     if entry is None:
@@ -893,12 +901,30 @@ def _index_manifest_entries(entries: Any, key: str) -> dict[str, dict[str, Any]]
     return indexed
 
 
+def _read_manifest() -> Mapping[str, Any]:
+    """El MANIFEST leído y con forma de objeto, o un `GoldenError` con su motivo.
+
+    Un manifiesto corrupto no puede salir como traza —`json.JSONDecodeError`, o `AttributeError` si la
+    raíz es una lista— porque entonces la puerta que debía explicar el rechazo no explica nada.
+    """
+    if not MANIFEST_PATH.is_file():
+        raise GoldenError(f"no existe {_rel(MANIFEST_PATH)}")
+    try:
+        data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise GoldenError(f"{_rel(MANIFEST_PATH)}: JSON inválido: {error}") from error
+    if not isinstance(data, dict):
+        raise GoldenError(
+            f"{_rel(MANIFEST_PATH)}: la raíz tiene que ser un objeto JSON con 'norms' y "
+            f"'golden_sources', no {type(data).__name__}"
+        )
+    return data
+
+
 def _load_manifest() -> dict[str, dict[str, Any]]:
     global _MANIFEST_CACHE
     if _MANIFEST_CACHE is None:
-        if not MANIFEST_PATH.is_file():
-            raise GoldenError(f"no existe {_rel(MANIFEST_PATH)}")
-        data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        data = _read_manifest()
         _MANIFEST_CACHE = _index_manifest_entries(data.get("norms", []), "norms")
     return _MANIFEST_CACHE
 
@@ -910,9 +936,7 @@ def _load_golden_sources() -> dict[str, dict[str, Any]]:
     """Documentos oficiales de `golden_sources`, indexados por `id`."""
     global _GOLDEN_SOURCES_CACHE
     if _GOLDEN_SOURCES_CACHE is None:
-        if not MANIFEST_PATH.is_file():
-            raise GoldenError(f"no existe {_rel(MANIFEST_PATH)}")
-        data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        data = _read_manifest()
         entries = data.get("golden_sources")
         if not isinstance(entries, list):
             raise GoldenError(
