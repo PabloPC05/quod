@@ -115,20 +115,22 @@ NET_TURNOVER_CENTS = 120_000_000
 TEST_ADJUSTMENT = ("W4-IS-03 (entrada de prueba sintética)", 500_000)
 ACCRUAL_DATE = date(2026, 6, 30)
 
-# Devengo declarado de la donación y **único** anclaje del acto a un ejercicio: art. 24.2 ISD («en las
-# transmisiones lucrativas “inter vivos” el impuesto se devengará el día en que se cause o celebre el
-# acto o contrato»). Es un hecho del perfil sintético y `GIFT_EXERCISE` sale de aquí, no de una lista.
+# Devengo declarado de la donación: art. 24.2 ISD («en las transmisiones lucrativas “inter vivos” el
+# impuesto se devengará el día en que se cause o celebre el acto o contrato»). Es un hecho del perfil
+# sintético, independiente del devengo de la retribución del trabajo (`ACCRUAL_DATE`) aunque en este
+# perfil coincidan los dos días; `GIFT_EXERCISE` sale de esta fecha, y que el ejercicio se liquide
+# exige además que esté en `DECLARED_FACT_EXERCISES`.
 GIFT_ACCRUAL_DATE = date(2026, 6, 30)
 GIFT_EXERCISE = GIFT_ACCRUAL_DATE.year
 GIFT_ACCRUAL_REFERENCE = (
-    "ISD art. 24.2: en las transmisiones lucrativas «inter vivos» el impuesto se devenga el día en "
+    "ISD art. 24.2: en las transmisiones lucrativas «inter vivos» el impuesto se devengará el día en "
     "que se cause o celebre el acto o contrato"
 )
 
-# Ejercicios cuyos hechos declara este módulo. El caso del socio, el período del IS y el devengo de la
-# donación están fechados en 2026; un ejercicio con instantánea normativa pero sin hechos declarados
-# se publica como hueco y nunca se rellena con las fechas de otro ejercicio.
-DECLARED_FACT_EXERCISES: tuple[int, ...] = (BASE_EXERCISE,)
+# Ejercicios cuyos hechos declara este módulo. **No es una lista escrita a mano**: se deriva de las
+# fechas de los propios hechos (`declared_fact_exercises()`, más abajo), así que un ejercicio con
+# instantánea normativa pero sin hechos propios se publica como hueco y nunca se rellena con las
+# fechas de otro ejercicio. Se asigna al final del módulo, cuando los hechos ya existen.
 
 # Motivo único del ejercicio sin instantánea: no se reescribe por término para que no se degrade en
 # una frase distinta en cada fila.
@@ -143,28 +145,24 @@ DONOR_REASON = (
     "el sujeto pasivo de la donación es el adquirente (art. 5.b ISD: «el donatario o el favorecido "
     "por ellas»), así que el donante no es contribuyente de este impuesto; su caja sí se publica. Su "
     "IRPF queda fuera del perímetro: `sources/` no transcribe ningún precepto que le excluya una "
-    "ganancia —y ADR 012 §2 y ADR 024 deciden que la tiene (arts. 33.1, 34.1.a y 36 LIRPF)—, así que "
-    "la ausencia de ganancia que se afirmaba aquí se retira y el punto se declara en «Límites»"
+    "ganancia —y ADR 012 §2 y ADR 024 deciden que la tiene (arts. 33.1, 34.1.a y 36 LIRPF) salvo en "
+    "la donación del art. 20.6 ISD, por el art. 33.3.c LIRPF—, así que la ausencia de ganancia que se "
+    "afirmaba aquí se retira y el punto se declara en «Límites»"
 )
 
 
 def _facts_gap_reason(exercise: int) -> str:
-    """Motivo del ejercicio modelado cuyos hechos no están declarados."""
-    declarados = ", ".join(str(item) for item in DECLARED_FACT_EXERCISES)
+    """Motivo del ejercicio modelado cuyos hechos no están declarados.
+
+    Se calcula sobre las fechas de los hechos, no sobre la lista publicada: aunque alguien declare un
+    ejercicio en `DECLARED_FACT_EXERCISES`, el hueco sigue saliendo mientras los hechos no sean suyos.
+    """
+    declarados = ", ".join(str(item) for item in declared_fact_exercises())
     return (
-        f"el ejercicio {exercise} tiene instantánea normativa pero este módulo no declara hechos "
-        f"suyos: el caso del socio, el período del IS y el devengo de la donación están fechados en "
-        f"{declarados} (art. 24.2 ISD), y reutilizarlos para otra anualidad fecharía el hecho en un "
+        f"el ejercicio {exercise} tiene instantánea normativa pero los hechos declarados están "
+        f"fechados en {declarados}: el caso del socio, el período del IS y el devengo de la donación "
+        f"(art. 24.2 ISD) no se reutilizan para otra anualidad, porque fecharían el hecho en un "
         f"ejercicio que no es el suyo"
-    )
-
-
-def _devengo_reason(exercise: int) -> str:
-    """Motivo del término que cae fuera del ejercicio de devengo declarado de la donación."""
-    return (
-        f"la donación se devenga el {GIFT_ACCRUAL_DATE.isoformat()} (art. 24.2 ISD) y no en "
-        f"{exercise}: el impuesto se liquida en el ejercicio de su devengo, así que este término no "
-        f"hereda la cuota de otro ejercicio"
     )
 
 # Perímetro deliberadamente parcial: mientras esta lista no esté vacía, ningún total se publica.
@@ -231,9 +229,10 @@ LIMITS: tuple[str, ...] = (
     "contribuyente del ISD, pero de la donación de dinero `sources/` no excluye ninguna ganancia "
     "—ninguna letra del art. 33.3 LIRPF cubre una entrega de dinero «inter vivos» y el art. 33.5.c "
     "LIRPF descarta la **pérdida**, no la ganancia—; ADR 012 §2 y ADR 024 deciden que el donante sí "
-    "tiene ganancia patrimonial (arts. 33.1, 34.1.a y 36 LIRPF) y esa magnitud no tiene *scope* en "
-    "esta ruta, así que la afirmación que se publicaba («no le genera ganancia patrimonial») se "
-    "retira en vez de sostenerse sin fuente",
+    "tiene ganancia patrimonial (arts. 33.1, 34.1.a y 36 LIRPF) salvo en la donación del art. 20.6 "
+    "ISD, que es la excepción del art. 33.3.c LIRPF, y esa magnitud no tiene *scope* en esta ruta, "
+    "así que la afirmación que se publicaba («no le genera ganancia patrimonial») se retira en vez de "
+    "sostenerse sin fuente",
     "el devengo de la donación es un hecho declarado del perfil (`GIFT_ACCRUAL_DATE`, "
     f"{GIFT_ACCRUAL_DATE.isoformat()}, art. 24.2 ISD) y **el puerto no lo recibe**: `GiftTaxFacts` no "
     "tiene fecha y `PortRequest` solo lleva actor, ejercicio y hechos sueltos, así que la cadena "
@@ -759,6 +758,39 @@ def _gift_facts() -> ports.GiftTaxFacts:
     )
 
 
+def declared_fact_exercises() -> tuple[int, ...]:
+    """Ejercicios que cubren los hechos declarados, **leídos de los propios hechos**.
+
+    El caso del socio (su `exercise` y sus tres fechas), el período del IS (sus dos cierres) y el
+    devengo de la donación (art. 24.2 ISD) tienen que caer en el mismo año: si no caen, no hay un
+    ejercicio que liquidar y el módulo lo dice en vez de elegir uno. Es lo que impide que un ejercicio
+    nuevo se liquide con las fechas de 2026 solo porque alguien lo apunte en una lista.
+    """
+    case = _case()
+    company = _company_facts()
+    years = {
+        case.exercise,
+        case.accrual_date.year,
+        case.compensation.accrual_date.year,
+        case.compensation.exigibility_date.year,
+        case.compensation.payment_date.year,
+        company.tax_period_start_date.year,
+        company.tax_period_end_date.year,
+        GIFT_EXERCISE,
+    }
+    if len(years) != 1:
+        raise ValueError(
+            "los hechos declarados no caen en un solo ejercicio: "
+            + ", ".join(str(year) for year in sorted(years))
+        )
+    return tuple(exercise for exercise in EXERCISES if exercise in years)
+
+
+# Constante publicada: es la derivada de los hechos (hoy `(2026,)`). El guarda de `run_actor_exercise`
+# no la usa —usa la función—, así que editar la lista no convierte un hueco en una cifra prestada.
+DECLARED_FACT_EXERCISES: tuple[int, ...] = declared_fact_exercises()
+
+
 # --------------------------------------------------------------------------- #
 # Ejecución
 # --------------------------------------------------------------------------- #
@@ -853,37 +885,28 @@ def _undeclared_facts_terms(actor: str, exercise: int) -> tuple[states.Term, ...
             exercise=exercise,
             state=states.State.UNAVAILABLE,
             amount_cents=None,
-            reason=_facts_gap_reason(exercise),
-            blocked_by=("hechos del caso", "ISD art. 24.2"),
+            reason=(
+                _facts_gap_reason(exercise)
+                + (
+                    f"; el devengo declarado de la donación es el "
+                    f"{GIFT_ACCRUAL_DATE.isoformat()}"
+                    if tax == "isd"
+                    else ""
+                )
+            ),
+            blocked_by=("hechos del caso",) + (("ISD art. 24.2",) if tax == "isd" else ()),
             label="ejercicio modelado sin hechos declarados",
         )
         for tax in JOINT_PERIMETER[actor]
     )
 
 
-def _devengo_term(actor: str, exercise: int) -> states.Term:
-    """Término del ISD fuera del ejercicio de devengo declarado del acto: no hereda otra cuota."""
-    return states.Term(
-        tax="isd",
-        actor=actor,
-        exercise=exercise,
-        state=states.State.UNAVAILABLE,
-        amount_cents=None,
-        reason=_devengo_reason(exercise),
-        evidence=(
-            states.Evidence(
-                kind="hecho",
-                reference=f"devengo declarado de la donación: {GIFT_ACCRUAL_DATE.isoformat()}",
-                detail=GIFT_ACCRUAL_REFERENCE,
-            ),
-        ),
-        blocked_by=("ISD art. 24.2",),
-        label="la donación se liquida en el ejercicio de su devengo",
-    )
-
-
 def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
-    """Ejecuta el perímetro de un actor en un ejercicio, o publica el hueco del ejercicio."""
+    """Ejecuta el perímetro de un actor en un ejercicio, o publica el hueco del ejercicio.
+
+    Dos huecos distintos y ninguno se rellena: sin instantánea normativa del ejercicio (G-04) y sin
+    hechos fechados en él. La cadena solo corre cuando el ejercicio tiene las dos cosas.
+    """
     if exercise not in MODELLED_EXERCISES:
         return ActorExerciseRun(
             actor=actor,
@@ -892,7 +915,9 @@ def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
             notes=(UNMODELLED_REASON,),
             executed=False,
         )
-    if exercise not in DECLARED_FACT_EXERCISES:
+    # Se comprueba contra los hechos y no contra la constante publicada: cambiar la lista no convierte
+    # las fechas de 2026 en hechos de otro ejercicio.
+    if exercise not in declared_fact_exercises():
         return ActorExerciseRun(
             actor=actor,
             exercise=exercise,
@@ -925,26 +950,20 @@ def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
             terms.extend(assessment.terms)
             notes.extend(assessment.notes)
 
-        if exercise == GIFT_EXERCISE:
-            gift_result = ports.CatalaGiftTaxPort(_gift_facts()).gift_tax(
-                ports.PortRequest(actor=actor, exercise=exercise)
+        gift_result = ports.CatalaGiftTaxPort(_gift_facts()).gift_tax(
+            ports.PortRequest(actor=actor, exercise=exercise)
+        )
+        terms.append(
+            gift_result.as_term(
+                "isd",
+                actor,
+                exercise,
+                "cuota del ISD de la donación (adaptador gallego; sujeto pasivo del art. 5.b) "
+                f"como hecho; devengo declarado el {GIFT_ACCRUAL_DATE.isoformat()})",
             )
-            terms.append(
-                gift_result.as_term(
-                    "isd",
-                    actor,
-                    exercise,
-                    "cuota del ISD de la donación (adaptador gallego; sujeto pasivo del art. 5.b) "
-                    f"como hecho; devengo declarado el {GIFT_ACCRUAL_DATE.isoformat()})",
-                )
-            )
-            if gift_result.amount_cents is not None:
-                notes.append(
-                    "la cuota del ISD sale del adaptador gallego; la base no se recalcula aquí"
-                )
-        else:
-            terms.append(_devengo_term(actor, exercise))
-            notes.append(_devengo_reason(exercise))
+        )
+        if gift_result.amount_cents is not None:
+            notes.append("la cuota del ISD sale del adaptador gallego; la base no se recalcula aquí")
 
     elif actor == "sociedad_x":
         company_result = ports.CatalaCompanyTaxPort(_company_facts()).company_tax(
@@ -961,20 +980,17 @@ def run_actor_exercise(actor: str, exercise: int) -> ActorExerciseRun:
         )
 
     elif actor == "donante_d":
-        if exercise == GIFT_EXERCISE:
-            terms.append(_donor_term(exercise))
-            notes.append(
-                "la caja del donante se publica (entrega de la donación) y su cuota no existe: una "
-                "ausencia afirmada no se suma ni se rellena con cero"
-            )
-        else:
-            terms.append(_devengo_term(actor, exercise))
-            notes.append(_devengo_reason(exercise))
+        terms.append(_donor_term(exercise))
+        notes.append(
+            "la caja del donante se publica (entrega de la donación) y su cuota no existe: una "
+            "ausencia afirmada no se suma ni se rellena con cero"
+        )
 
     else:  # pragma: no cover - el perímetro es cerrado
         raise ValueError(f"actor fuera del perímetro: {actor}")
 
     ordered = _in_chain_order(actor, terms)
+    _assert_terms_of_exercise(actor, exercise, ordered)
     return ActorExerciseRun(
         actor=actor,
         exercise=exercise,
@@ -998,6 +1014,22 @@ def _in_chain_order(actor: str, terms: list[states.Term]) -> tuple[states.Term, 
         )
     by_tax = {term.tax: term for term in terms}
     return tuple(by_tax[tax] for tax in expected)
+
+
+def _assert_terms_of_exercise(actor: str, exercise: int, terms: tuple[states.Term, ...]) -> None:
+    """Falla si algún término publicado no está fechado en el ejercicio que se pide.
+
+    No es cosmética: la cadena del IRPF y los puertos ejecutan hoy los hechos del ejercicio base, así
+    que un término que saliera sellado con otro año —o calculado con los hechos de 2026 y etiquetado
+    2027— se leería como cifra buena del ejercicio pedido. Cuando etiqueta y run no casan, el módulo
+    se detiene: publicar un hueco es correcto, publicar una cifra de otro ejercicio no.
+    """
+    ajenos = [f"{term.tax} en {term.exercise}" for term in terms if term.exercise != exercise]
+    if ajenos:
+        raise ValueError(
+            f"{actor} en {exercise}: la cadena devolvió términos fechados en otro ejercicio "
+            f"({', '.join(ajenos)}); no se publica una cifra de un año que no es el que se pide"
+        )
 
 
 def cash_positions() -> tuple[CashPosition, ...]:

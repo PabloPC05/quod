@@ -10,11 +10,12 @@ esperados, en `tests/engine/test_vertical_joint_actors_oracle.py`.*
 ## Resultado del cruce
 
 - **41 de 41 casos en verde** contra la ejecución real (backend Python de `clerk build`), junto a
-  los 32 del Coder: `73 passed` en el pase de las dos pruebas de esta tarea. El recuento está tomado
+  los 31 del Coder: `72 passed` en el pase de las dos pruebas de esta tarea. El recuento está tomado
   del árbol de la ronda de correcciones: los 25 casos que tenía el fichero del Coder antes de los
-  hallazgos del auditor más los 7 que añaden sus correcciones, y los 41 de este informe. La prueba
-  `test_la_evidencia_del_oracle_cuenta_los_casos_que_se_ejecutan` vuelve a contar los dos ficheros con
-  `pytest --collect-only` y falla si esta tabla se queda atrás.
+  hallazgos del auditor más los 6 que añaden sus correcciones, y los 41 de este informe. La prueba
+  `test_la_evidencia_del_oracle_cuenta_los_casos_que_se_recolectan` vuelve a contar los dos ficheros
+  con `pytest --collect-only` —exige colección limpia, sin errores— y falla si esta tabla se queda
+  atrás; el verde de la tabla lo acredita el pase ejecutado de la tarea, no el recuento.
 - La NVP de la caja derivada a mano coincidió al céntimo con la ejecutada
   (7.773.585 / −8.162.264 / −7.773.585 céntimos), incluido el resto del redondeo único.
 - **Dos desviaciones de interfaz detectadas por el Oracle y corregidas en la ejecución**, no en la
@@ -331,3 +332,21 @@ no en el contrato.
 | A-8 | 6 ejecuciones (3 actores × 2 ejercicios) y 10 Δ: 4 determinados y 6 `unavailable` | el perímetro se publica entero en cada ejercicio y el Δ se emite por término |
 | A-9 | el subtotal solo suma los importes publicados de los `determined`; la prueba lo comprueba por cuadre | con la regla 3 (ni `unavailable` ni `not_applicable` llevan importe) las dos políticas coinciden: la comprobación es de consistencia |
 | A-10 | `perimeter.complete` es `False` y `outside` publica las siete piezas con su motivo, la primera la instantánea de 2027 | el perímetro no se cierra con una variable, se deriva de la lista de piezas de fuera |
+
+## 9. Divergencia declarada con el contrato congelado (ronda de correcciones)
+
+El contrato [`JOINT_ACTORS_CONTRACT.md`](JOINT_ACTORS_CONTRACT.md) **no se ha tocado** en esta
+corrección: los esperados de este informe se derivaron de su texto y su `sha256` se cita en la
+cabecera. Pero dos de sus líneas ya no describen lo que la ejecución hace ni lo que la fuente
+acredita, y se declaran aquí en vez de enmendarse en silencio —tampoco por el Coder, que no reescribe
+la especificación de la que el Oracle ciego sacó sus cifras—:
+
+| Punto del contrato | Qué pasa | Qué haría falta |
+| :--- | :--- | :--- |
+| §5.2 regla 2, segunda frase: «la donación de dinero no le genera ganancia patrimonial» | `sources/` no lo acredita: ninguna letra del art. 33.3 LIRPF cubre una entrega de dinero «inter vivos», el art. 33.5.c descarta la **pérdida** y ADR 012 §2 y ADR 024 deciden que el donante sí tiene ganancia (arts. 33.1, 34.1.a y 36 LIRPF), salvo en la donación del art. 20.6 ISD. La ejecución ya no afirma esa ausencia: su `not_applicable` se apoya solo en el art. 5.b ISD | enmendar la regla, re-congelar el contrato y re-derivar los esperados del Oracle (no del Coder) con la nueva huella |
+| §2, tabla de constantes: no lista `DECLARED_FACT_EXERCISES` | la ejecución publica esa constante y la deriva de las fechas de los hechos (caso del socio, período del IS y devengo de la donación, art. 24.2 ISD); el contrato no la nombra ni fija qué pasa si un ejercicio tiene instantánea pero no hechos | añadirla a la tabla con su regla al re-congelar |
+
+Ninguna de las dos cambia un importe: los seis términos, las seis cajas, las tres NVP de caja, los
+subtotales, los totales (ninguno publicado), los diez Δ y las siete piezas del perímetro son los que
+el contrato fija. La primera sí cambia una frase publicada, y por eso se retira en la ejecución y queda
+aquí escrita como divergencia en vez de resolverse a favor de la comodidad.

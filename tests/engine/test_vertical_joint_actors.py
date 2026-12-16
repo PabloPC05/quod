@@ -498,27 +498,28 @@ def test_el_donante_no_afirma_una_ganancia_que_la_fuente_no_acredita():
     assert "ADR 012" in bloqueos[0] and "33.5.c" in bloqueos[0]
 
 
-def test_el_devengo_declarado_de_la_donacion_asigna_el_ejercicio():
+def test_el_devengo_declarado_de_la_donacion_asigna_el_ejercicio(monkeypatch):
     """Hallazgo del auditor: el `isd` y la caja del donante se asignaban a 2026 sin fecha declarada.
 
     Art. 24.2 ISD: en las transmisiones lucrativas «inter vivos» el impuesto se devenga el día en que
     se cause o celebre el acto o contrato. La ley del ISD no conoce «ejercicios» —solo la fecha de
-    devengo—, así que la fecha es el único anclaje: ahora está declarada, viaja con el término y con
-    la caja, y es la que decide el ejercicio.
+    devengo—, así que la fecha es el único anclaje: está declarada, viaja con el término y con la caja,
+    y **entra en la derivación del ejercicio**, no en una lista aparte.
     """
     assert joint.GIFT_ACCRUAL_DATE == date(2026, 6, 30)
     assert joint.GIFT_EXERCISE == joint.GIFT_ACCRUAL_DATE.year == 2026
     assert joint.GIFT_EXERCISE in joint.EXERCISES
-    assert joint.GIFT_EXERCISE in joint.DECLARED_FACT_EXERCISES
+    # El devengo es una de las fechas de las que sale el ejercicio con hechos.
+    assert joint.declared_fact_exercises() == (joint.GIFT_EXERCISE,)
+    assert joint.DECLARED_FACT_EXERCISES == joint.declared_fact_exercises()
 
     isd = (joint.REPO_ROOT / "sources/isd_29_1987/2026/BOE-A-1987-28141.md").read_text(
         encoding="utf-8"
     )
-    assert (
-        "el impuesto se devengará el día en que se cause o celebre el acto o contrato"
-        in isd
-    )
+    assert "el impuesto se devengará el día en que se cause o celebre el acto o contrato" in isd
     assert "###### Artículo 24. Devengo." in isd
+    # La referencia que viaja con el término copia el tiempo verbal del BOE.
+    assert "se devengará el día en que se cause o celebre" in joint.GIFT_ACCRUAL_REFERENCE
 
     posiciones = {(item.actor, item.exercise): item for item in joint.cash_positions()}
     detalle_2026 = " ".join(fact.detail for fact in posiciones[("donante_d", 2026)].facts)
@@ -538,35 +539,22 @@ def test_el_devengo_declarado_de_la_donacion_asigna_el_ejercicio():
     assert any(
         "GiftTaxFacts" in limite and "el puerto no lo recibe" in limite for limite in joint.LIMITS
     )
-    # Y el devengo manda: fuera de su ejercicio, el ISD es un hueco sin cifra, no la cuota de 2026.
-    hueco = joint._devengo_term("socio_a", 2027)
-    assert hueco.state is states.State.UNAVAILABLE
-    assert hueco.amount_cents is None
-    assert "2026-06-30" in hueco.reason and "2027" in hueco.reason
-    assert "ISD art. 24.2" in hueco.blocked_by
+
+    # Y la fecha es de verdad la que manda: si el devengo cae en otro año que los demás hechos, el
+    # módulo no elige uno de los dos, se detiene.
+    monkeypatch.setattr(joint, "GIFT_ACCRUAL_DATE", date(2027, 1, 15))
+    monkeypatch.setattr(joint, "GIFT_EXERCISE", 2027)
+    with pytest.raises(ValueError, match="un solo ejercicio"):
+        joint.declared_fact_exercises()
 
 
-def test_fuera_del_ejercicio_de_devengo_el_isd_no_hereda_la_cuota(monkeypatch):
-    """Con hechos declarados para otro ejercicio, la donación no se liquida fuera de su devengo."""
-    monkeypatch.setattr(joint, "MODELLED_EXERCISES", (2026, 2027))
-    monkeypatch.setattr(joint, "DECLARED_FACT_EXERCISES", (2026, 2027))
-    socio = joint.run_actor_exercise("socio_a", 2027)
-    isd = next(term for term in socio.terms if term.tax == "isd")
-    assert isd.state is states.State.UNAVAILABLE
-    assert isd.amount_cents is None
-    assert "2026-06-30" in isd.reason
-    donante = joint.run_actor_exercise("donante_d", 2027)
-    assert [term.state for term in donante.terms] == [states.State.UNAVAILABLE]
-    assert donante.terms[0].amount_cents is None
-    assert "devengo declarado" in donante.terms[0].evidence[0].reference
-
-
-def test_un_ejercicio_modelado_sin_hechos_declarados_no_hereda_los_hechos_de_2026(monkeypatch):
+def test_un_ejercicio_modelado_sin_hechos_propios_no_hereda_los_hechos_de_2026(monkeypatch):
     """Hallazgo del auditor: `modeled_exercises()` prometía más de lo que el código hacía.
 
-    Si entra la redacción de 2027 en el `MANIFEST`, el horizonte **ve** el ejercicio, pero este módulo
-    solo declara hechos de 2026: sin hechos declarados el ejercicio se publica como hueco, y ninguna
-    cifra ni fecha de 2026 se le asigna. Es la trampa que la promesa anterior escondía.
+    Ver 2027 en el `MANIFEST` no es liquidarlo. Sin hechos fechados en 2027, el ejercicio se publica
+    como hueco —también el `isd`, cuyo devengo declarado es de 2026— y **editar la lista publicada no
+    lo cambia**: el guarda se calcula sobre las fechas de los hechos, así que un año apuntado a mano
+    no se liquida con las cifras ni con las fechas de 2026.
     """
     assert joint.DECLARED_FACT_EXERCISES == (joint.BASE_EXERCISE,)
     # La lista de ejercicios modelados sí se deriva del manifiesto, sin constantes a mano.
@@ -574,40 +562,72 @@ def test_un_ejercicio_modelado_sin_hechos_declarados_no_hereda_los_hechos_de_202
     assert joint.MODELLED_EXERCISES == joint.modeled_exercises()
 
     monkeypatch.setattr(joint, "MODELLED_EXERCISES", (2026, 2027))
-    for actor in joint.ACTORS:
-        run = joint.run_actor_exercise(actor, 2027)
-        assert run.executed is False
-        assert [term.tax for term in run.terms] == list(joint.JOINT_PERIMETER[actor])
-        for term in run.terms:
-            assert term.state is states.State.UNAVAILABLE
-            assert term.amount_cents is None
-            assert "2027" in term.reason and "hechos" in term.reason
-            assert "hechos del caso" in term.blocked_by
-        assert run.notes and "hechos" in run.notes[0]
+
+    def _huecos_de_2027() -> None:
+        for actor in joint.ACTORS:
+            run = joint.run_actor_exercise(actor, 2027)
+            assert run.executed is False
+            assert [term.tax for term in run.terms] == list(joint.JOINT_PERIMETER[actor])
+            for term in run.terms:
+                assert term.state is states.State.UNAVAILABLE
+                assert term.amount_cents is None
+                assert term.exercise == 2027
+                assert "2027" in term.reason and "hechos" in term.reason
+                assert "hechos del caso" in term.blocked_by
+                # El devengo del ISD no explica el hueco del IRPF ni del IS: el motivo va por impuesto.
+                if term.tax == "isd":
+                    assert "ISD art. 24.2" in term.blocked_by
+                    assert "devengo declarado de la donación" in term.reason
+                    assert "2026-06-30" in term.reason
+                else:
+                    assert "ISD art. 24.2" not in term.blocked_by
+                    assert "devengo declarado de la donación" not in term.reason
+            assert run.subtotal_cents() == 0
+            assert run.notes and "hechos" in run.notes[0]
+
+    _huecos_de_2027()
+
+    # Apuntar 2027 en la lista publicada no crea hechos: el hueco sigue saliendo igual.
+    monkeypatch.setattr(joint, "DECLARED_FACT_EXERCISES", (2026, 2027))
+    _huecos_de_2027()
+    assert joint.declared_fact_exercises() == (2026,)
+
     # El ejercicio con hechos sigue ejecutándose: el hueco es de los hechos, no del horizonte.
     assert joint.run_actor_exercise("socio_a", 2026).executed is True
 
 
 def _casos_recolectados(*rutas: str) -> int:
-    """Casos que `pytest` recolecta en esos ficheros, contados por el propio `pytest`."""
-    completado = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q", *rutas],
-        cwd=str(joint.REPO_ROOT),
-        capture_output=True,
-        text=True,
-        timeout=300,
-        check=False,
-    )
+    """Casos que `pytest` recolecta en esos ficheros, contados por el propio `pytest`.
+
+    Se recolecta y no se ejecuta: una ejecución anidada volvería a llamar a esta misma prueba. Lo que
+    demuestra la recolección es el recuento, y para eso exige colección limpia (`returncode` 0 y
+    ninguna línea de error): un import roto imprime el recuento y un error a la vez.
+    """
+    try:
+        completado = subprocess.run(
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", "--tb=no", *rutas],
+            cwd=str(joint.REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:  # pragma: no cover - solo en máquinas muy lentas
+        pytest.fail(f"la recolección de {rutas} no terminó en 300 s: {error}")
+    assert completado.returncode == 0, (completado.stdout[-2000:], completado.stderr[-2000:])
+    assert " error" not in completado.stdout.lower(), completado.stdout[-2000:]
     encontrado = re.search(r"(\d+) tests? collected", completado.stdout)
     assert encontrado, (completado.stdout[-2000:], completado.stderr[-2000:])
     return int(encontrado.group(1))
 
 
-def test_la_evidencia_del_oracle_cuenta_los_casos_que_se_ejecutan():
+def test_la_evidencia_del_oracle_cuenta_los_casos_que_se_recolectan():
     """Hallazgo del auditor: el informe del Oracle publicaba «41 de 41» y «21 del Coder: 62 passed».
 
-    Los recuentos se contrastan con la colección real de los dos ficheros: si alguien añade o quita
-    un caso y no actualiza la evidencia, esta prueba falla en vez de publicar un número viejo.
+    Los recuentos se contrastan con la colección real de los dos ficheros: si alguien añade o quita un
+    caso y no actualiza la evidencia, esta prueba falla en vez de publicar un número viejo. Lo que
+    demuestra es el recuento; el verde lo demuestra el pase ejecutado de la tarea, que este mismo
+    recuento no sustituye.
     """
     oracle = _casos_recolectados("tests/engine/test_vertical_joint_actors_oracle.py")
     coder = _casos_recolectados("tests/engine/test_vertical_joint_actors.py")
