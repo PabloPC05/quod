@@ -512,6 +512,19 @@ class MonotonicStateTests(unittest.TestCase):
         self.assertEqual({key: value["status"] for key, value in dag.state["tasks"].items()}, before)
         self.assertEqual(len(launcher.launches), launches)
 
+    def test_orphan_intended_attempt_is_retried(self):
+        launcher = FakeLauncher(threads=adopted_rows())
+        dag = build(launcher)
+        dag.tick()
+        task = dag.state["tasks"]["WORK-A"]
+        launcher.rows.pop(task["thread"], None)   # el hilo nunca llegó a existir
+        task.update(status="INTENDED", thread="")
+        dag.save()
+        recovered = night_dag.NightDag(make_plan(), launcher, state_dir=dag.state_dir, clock=lambda: T0)
+        self.assertEqual(recovered.state["tasks"]["WORK-A"]["status"], "PENDING")
+        summary = recovered.tick()
+        self.assertIn("WORK-A", summary["launched"])
+
     def test_corrupt_state_fails_closed(self):
         launcher = FakeLauncher(threads=adopted_rows())
         state_dir = Path(tempfile.mkdtemp(prefix="night-corrupt-"))

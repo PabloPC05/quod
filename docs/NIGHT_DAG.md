@@ -172,6 +172,16 @@ cambia la clase o el conjunto de tareas abiertas.
 `integration` termina en `INTEGRATION_PR_READY` cuando detecta la PR **borrador** de staging, o en
 `INTEGRATION_NO_PR`; nunca fusiona a `main`.
 
+## Prompts externos y recuperación de intentos
+
+Los prompts de `prompts.extra` se rellenan por **sustitución de tokens** (`{pr}`, `{sha}`, `{branch}`,
+`{base_sha}`), no con `.format`: llevan bloques JSON con llaves y un `.format` los rompería
+(`KeyError: '"verdict"'`, visto en el primer tick de la reanudación).
+
+Un lanzamiento se escribe en el estado como `INTENDED` **antes** de llamar a `t3`, para que un corte
+no deje un hilo huérfano. Al cargar, todo `INTENDED` sin `thread` vuelve a `PENDING`/`REVIEW_PENDING`
+y se reintenta; si el hilo sí existe, se adopta por título y no se duplica.
+
 ## Estado y logs (fuera de git)
 
 `_target/` está en `.gitignore`, así que una noche no ensucia el repositorio:

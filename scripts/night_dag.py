@@ -510,6 +510,9 @@ class NightDag:
             if not isinstance(stored, dict):
                 raise SystemExit(f"estado no es un objeto JSON: {self.state_path}")
             state.update(stored)
+        for task in state.get("tasks", {}).values():
+            if task.get("status") == "INTENDED" and not task.get("thread"):
+                task["status"] = "REVIEW_PENDING" if task.get("kind") == "review" else "PENDING"
         return state
 
     def save(self) -> None:
@@ -565,7 +568,7 @@ class NightDag:
             needs = [str(item) for item in (row.get("needs") or [])]
             if any((self.task(dep) or {}).get("status") != "REVIEW_PASS" for dep in needs):
                 continue  # el integrador solo entra cuando sus revisiones han pasado
-            if task["status"] in ("PENDING", "REVIEW_PENDING") and not task.get("thread"):
+            if task["status"] in ("PENDING", "REVIEW_PENDING", "INTENDED") and not task.get("thread"):
                 ordered.append(task)
         for row in self.phases():
             task = self.task(row["id"])
@@ -589,9 +592,12 @@ class NightDag:
             stop_new_local=local_text(self.stop_new_at) if self.stop_new_at else "sin ventana de corte")
         if task["kind"] in EXTERNAL_KINDS:
             key = str(task.get("prompt_key") or task["id"])
-            body = (prompts.get("extra") or {})[key].format(
-                pr=task.get("pr"), sha=task.get("sha"), branch=task["branch"],
-                base_sha=self.plan["base_sha"])
+            body = (prompts.get("extra") or {})[key]
+            # Sustitución por tokens, no `.format`: los prompts de revisión llevan JSON con llaves.
+            for token, value in (("{pr}", task.get("pr")), ("{sha}", task.get("sha")),
+                                 ("{branch}", task["branch"]),
+                                 ("{base_sha}", self.plan["base_sha"])):
+                body = body.replace(token, str(value))
             return preamble + "\n" + body
         if task["kind"] == "work":
             body = prompts["work"][task["id"]]
@@ -628,7 +634,8 @@ class NightDag:
                 found = by_title.get(task["title"])
                 if found and str(found.get("status", "")).lower() in ACTIVE_STATES + FAILED_STATES + ("completed",):
                     task["thread"] = str(found.get("threadId") or "")
-                    task["status"] = "LAUNCHED" if task["status"] in ("PENDING", "INTENDED") else task["status"]
+                    if task["status"] in ("PENDING", "INTENDED", "REVIEW_PENDING"):
+                        task["status"] = "REVIEW_LAUNCHED" if task["kind"] == "review" else "LAUNCHED"
                     self.log("adopt-by-title", task=task["id"], thread=task["thread"])
                 continue
             thread = threads.get(task["thread"]) or {}
