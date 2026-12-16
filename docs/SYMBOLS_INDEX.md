@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 84 |
 | Enumeraciones | 101 |
 | Variantes de enumeración | 472 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7525 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7526 |
 
 ## 1. Resumen por módulo
 
@@ -8360,7 +8360,7 @@ Dependencias: `Lis_loss_offset`
 **`LisLossOffsetDomainGate`**
 
 - entradas: `acquirer_prior_participation_below_25_percent` (boolean), `debt_waiver_income` (money), `entity_inactive_three_months_before_acquisition` (boolean), `entity_is_asset_holding` (boolean), `entity_is_newly_created` (boolean), `ownership_acquired_after_period_end` (boolean), `pending_negative_bases` (list of Lis_loss_offset.LisNegativeBaseCarryforward), `per_year_applied` (list of LisLossOffsetYearAllocation), `per_year_applied_accredited` (LisLossOffsetAllocationAccreditation), `period_is_entity_extinction` (boolean), `positive_base_periods_as_new_entity` (integer), `prior_taxable_base` (money), `tax_period_days` (integer)
-- internos: `allocation_is_within_balances` (boolean), `allocation_matches_each_year` (boolean), `allocation_sums_to_applied` (boolean), `applied_offset` (money), `balances_are_not_negative` (boolean), `carryforward_count` (integer), `compensation_is_null` (boolean), `compensation_is_total` (boolean), `domain_is_deterministic` (boolean), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of Lis_loss_offset.LisNegativeBaseCarryforward), `total_pending` (money)
+- internos: `allocation_is_within_balances` (boolean), `allocation_matches_each_year` (boolean), `allocation_sums_to_applied` (boolean), `applied_offset` (money), `balances_are_not_negative` (boolean), `balances_have_unique_generation_years` (boolean), `carryforward_count` (integer), `compensation_is_null` (boolean), `compensation_is_total` (boolean), `domain_is_deterministic` (boolean), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of Lis_loss_offset.LisNegativeBaseCarryforward), `total_pending` (money)
 - sub-scopes: `loss_offset_scope` (scope `Lis_loss_offset.LisLossOffset`)
 - salidas: `outcome` (optional of LisLossOffsetDomainGateAmounts)
 

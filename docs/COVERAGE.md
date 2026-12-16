@@ -436,7 +436,9 @@ adaptadores de bloqueo, no tickets: envuelven los `scope` de `W4-IS-03` y `W4-IS
 cuantía con la lista del período **acreditada completa** —una lista vacía acreditada vale `$0.00` y una
 lista vacía desconocida no cifra—, con la ausencia de reversión de todos los gastos y con las magnitudes
 auxiliares de la letra l) y de la letra i) acreditadas; la segunda solo publica el bloque del art. 26 con un
-saldo único, con compensación nula o total, o con un reparto por ejercicio acreditado por el llamador. Sus
+saldo único, con compensación nula o total, o con un reparto por ejercicio acreditado por el llamador —y, en
+ese último caso, solo si ningún ejercicio de generación se repite y ningún saldo de entrada es negativo
+(ADR 060 §9)—. Sus
 dos filas de la tabla quedan `pendiente`: implementar y cruzar no es auditar, no hay golden AEAT ni fuzzing
 sobre ellas. **No cambian el estado de `W4-IS-03`, de `W4-IS-05` ni de `W4-IS-11`**, y la duda D-14 del
 orden y la prorrata del art. 26.1 sigue con severidad `alta` en el fragmento de la PR #82, con sus dos

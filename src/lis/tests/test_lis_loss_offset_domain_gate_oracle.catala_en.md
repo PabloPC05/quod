@@ -23,9 +23,11 @@ Cómo se calcula el importe compensado del art. 26 (valores que la guarda republ
 
 Dominio determinista de la guarda: ningún saldo negativo y (un solo saldo, o compensación nula de
 `$0.00`, o compensación total igual al saldo pendiente total). Dentro de él, el reparto por ejercicio no
-hace falta. Fuera de él solo se publica si `per_year_applied_accredited = Accredited` y el reparto cubre
-cada ejercicio de la lista exactamente una vez, suma exactamente el importe compensado, no es negativo y
-no excede el saldo de su ejercicio. En cualquier otro caso, `Absent`.
+hace falta. Fuera de él solo se publica si `per_year_applied_accredited = Accredited`, la lista de saldos no
+tiene ningún importe negativo ni ningún ejercicio de generación repetido (el reparto acredita importes por
+ejercicio, no por entrada: con dos entradas de un año el reparto no dice cuánto va a cada una, ADR 060 §9), y
+el reparto cubre cada ejercicio de la lista exactamente una vez, suma exactamente el importe compensado, no
+es negativo y no excede el saldo de su ejercicio. En cualquier otro caso, `Absent`.
 
 Saldo publicado, sin prorrata ni orden: compensación nula, el saldo de entrada; compensación total,
 `$0.00` en cada entrada; un solo saldo, saldo menos compensado; reparto acreditado, saldo del ejercicio
@@ -710,6 +712,53 @@ scope Test_W4IS05ORACLE_D14_Dos_Bases_Iguales_Mismo_Ejercicio:
   definition result.entity_is_asset_holding equals false
   definition result.per_year_applied equals []
   definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.Unknown
+  assertion result.outcome = Absent
+```
+
+### `Test_W4IS05ORACLE_D14_Reparto_Acreditado_Mismo_Ejercicio`
+
+Segunda mitad de la duda D-14, con el reparto acreditado puesto a prueba: dos bases de `$400,000.00` del MISMO
+ejercicio 2020 con `$400,000.00` compensados y un reparto acreditado que imputa esos `$400,000.00` a 2020 —
+año que aparece dos veces en la lista de saldos —. Arranque a mano: `base_positiva = $400,000.00`;
+`setenta = $280,000.00`; `millon = $1,000,000.00`; `aplicable = $1,000,000.00`;
+`total pendiente = $800,000.00`; `compensado = min($800,000.00; $400,000.00; $1,000,000.00) = $400,000.00`.
+Ni nulo ni total, así que la guarda solo publicaría por el reparto acreditado. El reparto cubre 2020 una vez y
+suma el importe compensado, pero el art. 26.1 no reparte el año entre sus entradas: restar `$400,000.00` a cada
+una pierde `$400,000.00` del saldo (conservación exigida `$800,000.00 − $400,000.00 = $400,000.00`), la prorrata
+deja `$200,000.00`/`$200,000.00` y el orden `$0.00`/`$400,000.00`, y las dos últimas conservan la suma sin que el
+texto fije ninguna. Tres resultados distintos, ninguno acreditado por entrada: `Absent`.
+
+```catala
+#[test]
+declaration scope Test_W4IS05ORACLE_D14_Reparto_Acreditado_Mismo_Ejercicio:
+  output result scope Lis_loss_offset_domain_gate.LisLossOffsetDomainGate
+
+scope Test_W4IS05ORACLE_D14_Reparto_Acreditado_Mismo_Ejercicio:
+  definition result.prior_taxable_base equals $400,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $400,000.00
+    };
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2020
+      -- pending_amount: $400,000.00
+    }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.per_year_applied equals [
+    Lis_loss_offset_domain_gate.LisLossOffsetYearAllocation {
+      -- generation_tax_year: 2020
+      -- applied_amount: $400,000.00
+    }]
+  definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.Accredited
   assertion result.outcome = Absent
 ```
 

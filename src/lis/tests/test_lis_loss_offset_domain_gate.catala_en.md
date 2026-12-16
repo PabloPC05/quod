@@ -21,6 +21,8 @@ Fronteras probadas:
 | `negative_money` | ADR 003 §4.1 | `Saldo_Negativo` y `Reparto_Excede_Saldo` |
 | `empty_and_singleton_list` | ADR 003 §4.1 | `BIN_Vacia` y `Un_Saldo_Total` |
 | Contraejemplo de la prorrata (D-14) | ADR 059 §3 | `Contraejemplo_Prorrata_Absent`: rechazo, no evidencia de una lectura |
+| Ejercicio de generación repetido | art. 26.1 y 26.5; D-14 | `Ejercicio_Repetido_Reparto_Acreditado_Absent` (rechazo aunque el reparto cubra el año una sola vez) frente a `..._Compensacion_Nula` y `..._Compensacion_Total` (publican) |
+| Saldo negativo con reparto acreditado | art. 26.5 | `Saldo_Negativo_Reparto_Acreditado_Absent`: el reparto no amnistía la entrada negativa |
 
 ## 1. Casos deterministas
 
@@ -566,5 +568,164 @@ scope Test_W4IS05GATE_Tres_Centimos_Absent:
   definition result.entity_is_asset_holding equals false
   definition result.per_year_applied equals []
   definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.NotAccredited
+  assertion result.outcome = Absent
+```
+
+## 4. Ejercicio de generación repetido con saldo parcial (corrección de la revisión de la PR #83)
+
+El caso que la revisión de la PR #83 señala: dos entradas del **mismo** ejercicio de generación con una
+compensación parcial y un reparto acreditado que cubre ese año **una sola vez**. Las validaciones del reparto
+—cubre cada ejercicio una vez, suma el importe compensado, no excede el saldo del ejercicio— se cumplen, pero
+el reparto del año entre sus dos entradas no está en el art. 26.1 («podrán ser compensadas»): la prorrata deja
+`$200,000.00`/`$200,000.00` y el orden deja `$0.00`/`$400,000.00`, y las dos conservan la suma. El reparto
+acreditado es por ejercicio, no por entrada, así que **no** fija el saldo de cada entrada: el caso es un
+rechazo. Los otros dos casos de la sección repiten el año pero no reparten nada entre sus entradas (compensación
+nula) o lo reparten entero (compensación total), y esos sí son deterministas: la guarda no bloquea de más.
+
+### `Test_W4IS05GATE_Ejercicio_Repetido_Reparto_Acreditado_Absent`
+
+Dos bases de `$400,000.00` de 2020 (`$800,000.00` pendientes) con base previa de `$400,000.00`:
+`setenta = 400.000,00 × 0,7 = $280,000.00`, `millón = $1,000,000.00`, `aplicable = $1,000,000.00`,
+`compensado = min($800,000.00; $400,000.00; $1,000,000.00) = $400,000.00`, que es parcial respecto de
+`$800,000.00`. El reparto acreditado imputa `$400,000.00` a 2020 — año que aparece dos veces en la lista de
+saldos — y suma el importe compensado. Publicar `$0.00`/`$0.00` restaría `$400,000.00` dos veces y perdería
+`$400,000.00` del saldo; publicar la prorrata elegiría una lectura que el art. 26 no fija. `Absent`.
+
+```catala
+#[test]
+declaration scope Test_W4IS05GATE_Ejercicio_Repetido_Reparto_Acreditado_Absent:
+  output result scope Lis_loss_offset_domain_gate.LisLossOffsetDomainGate
+
+scope Test_W4IS05GATE_Ejercicio_Repetido_Reparto_Acreditado_Absent:
+  definition result.prior_taxable_base equals $400,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 };
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.per_year_applied equals [
+    Lis_loss_offset_domain_gate.LisLossOffsetYearAllocation { -- generation_tax_year: 2020 -- applied_amount: $400,000.00 }]
+  definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.Accredited
+  assertion result.outcome = Absent
+```
+
+### `Test_W4IS05GATE_Ejercicio_Repetido_Compensacion_Nula`
+
+Las mismas dos entradas de 2020 (`$100.00` y `$50.00`) sin renta positiva: `compensado = min($150,00; $0,00;
+$1,000,000.00) = $0.00`. No hay reparto que hacer y los saldos vuelven tal como entraron, uno por entrada y sin
+repartir nada entre ellas: el año repetido no estorba y el caso ordinario no se bloquea.
+
+```catala
+#[test]
+declaration scope Test_W4IS05GATE_Ejercicio_Repetido_Compensacion_Nula:
+  output result scope Lis_loss_offset_domain_gate.LisLossOffsetDomainGate
+
+scope Test_W4IS05GATE_Ejercicio_Repetido_Compensacion_Nula:
+  definition result.prior_taxable_base equals $0.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $100.00 };
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $50.00 }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.per_year_applied equals []
+  definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.NotAccredited
+  assertion result.outcome = Present content (Lis_loss_offset_domain_gate.LisLossOffsetDomainGateAmounts {
+    -- offset_limit_applies: true
+    -- applied_loss_offset: $0.00
+    -- remaining_negative_bases: [
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $100.00 };
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $50.00 }] })
+```
+
+### `Test_W4IS05GATE_Ejercicio_Repetido_Compensacion_Total`
+
+Las dos entradas de 2020 (`$100.00` y `$50.00`) con base previa de `$10,000.00`: `setenta = $7,000.00`,
+`millón = $1,000,000.00`, `compensado = min($150,00; $10.000,00; $1,000,000.00) = $150,00`, el saldo entero del
+ejercicio. Queda `$0.00` en cada entrada sin repartir nada: compensación total, determinista, sin necesidad de
+reparto acreditado.
+
+```catala
+#[test]
+declaration scope Test_W4IS05GATE_Ejercicio_Repetido_Compensacion_Total:
+  output result scope Lis_loss_offset_domain_gate.LisLossOffsetDomainGate
+
+scope Test_W4IS05GATE_Ejercicio_Repetido_Compensacion_Total:
+  definition result.prior_taxable_base equals $10,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $100.00 };
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $50.00 }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.per_year_applied equals []
+  definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.NotAccredited
+  assertion result.outcome = Present content (Lis_loss_offset_domain_gate.LisLossOffsetDomainGateAmounts {
+    -- offset_limit_applies: true
+    -- applied_loss_offset: $150.00
+    -- remaining_negative_bases: [
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 };
+      Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $0.00 }] })
+```
+
+## 5. Saldo negativo de entrada con reparto acreditado
+
+Un saldo de entrada negativo no es un «saldo pendiente de compensación» (art. 26.5) y la guarda no lo publica
+(ADR 060 §5, caso `Saldo_Negativo_Absent`). La revisión de la PR #83 no lo señala, pero la caza adversarial de
+esta misma rama encontró que el **reparto acreditado** se saltaba esa condición: validaba la cobertura por
+ejercicio, la suma y el tope del ejercicio, y publicaba el negativo acotado a `$0.00`. Las validaciones se
+exigen también aquí: el suelo de `$0.00` no convierte en cero un saldo que no existe.
+
+### `Test_W4IS05GATE_Saldo_Negativo_Reparto_Acreditado_Absent`
+
+Saldo de 2020 de `$400,000.00` y de 2021 de `-$50,000.00` con base previa de `$300,000.00`:
+`setenta = $210,000.00`, `millón = $1,000,000.00`, `aplicable = $1,000,000.00`,
+`compensado = min($400.000,00; $300.000,00; $1.000.000,00) = $300,000.00`. El reparto acreditado imputa
+`$300,000.00` a 2020 y nada a 2021 — cubre cada ejercicio una vez, suma el importe compensado y no excede
+ningún saldo —, y aun así el caso no se publica: la entrada de 2021 no es un saldo, y restarle su importe o
+devolverlo como `$0.00` inventa una cifra. `Absent`.
+
+```catala
+#[test]
+declaration scope Test_W4IS05GATE_Saldo_Negativo_Reparto_Acreditado_Absent:
+  output result scope Lis_loss_offset_domain_gate.LisLossOffsetDomainGate
+
+scope Test_W4IS05GATE_Saldo_Negativo_Reparto_Acreditado_Absent:
+  definition result.prior_taxable_base equals $300,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2020 -- pending_amount: $400,000.00 };
+    Lis_loss_offset.LisNegativeBaseCarryforward { -- generation_tax_year: 2021 -- pending_amount: -$50,000.00 }]
+  definition result.tax_period_days equals 365
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  definition result.per_year_applied equals [
+    Lis_loss_offset_domain_gate.LisLossOffsetYearAllocation { -- generation_tax_year: 2020 -- applied_amount: $300,000.00 };
+    Lis_loss_offset_domain_gate.LisLossOffsetYearAllocation { -- generation_tax_year: 2021 -- applied_amount: $0.00 }]
+  definition result.per_year_applied_accredited equals Lis_loss_offset_domain_gate.LisLossOffsetAllocationAccreditation.Accredited
   assertion result.outcome = Absent
 ```

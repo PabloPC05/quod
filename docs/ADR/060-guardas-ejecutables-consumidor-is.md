@@ -105,15 +105,22 @@ una cifra acotada en `$0`.
 4. **Reparto acreditado por el llamador** (`per_year_applied` con `Accredited`). La guarda lo valida —cubre
    cada ejercicio de la lista exactamente una vez, suma exactamente el importe compensado, no es negativo y
    no excede el saldo de su ejercicio— y publica saldo menos importe imputado. No lo sustituye por la
-   prorrata del módulo.
+   prorrata del módulo. La r3 de la guarda (corrección de la revisión de la PR #83) añade dos condiciones a
+   esta rama: **ningún saldo de entrada negativo** (la lista no es un conjunto de saldos si alguna entrada lo
+   es) y **ningún ejercicio de generación repetido**, porque el reparto acreditado es por ejercicio y no fija
+   el saldo de cada entrada de un mismo año (§9). No exige que los ejercicios anteriores estén consumidos:
+   imputar al ejercicio más moderno es una lectura del art. 26.1 que el llamador puede acreditar y la guarda
+   no arbitra el orden (§9.3).
 
 Fuera de esos cuatro supuestos, `outcome` es `Absent`. Quedan expresamente bloqueados, entre otros:
 
 - dos ejercicios distintos con compensación parcial sin reparto acreditado (el caso que la r2 de la PR #82
   dejaba pasar por unicidad de año);
-- dos entradas del mismo ejercicio con compensación parcial;
-- cualquier saldo negativo de entrada, y un reparto que no suma, que no cubre un ejercicio, que excede su
-  saldo o que imputa a un ejercicio que no está en la lista.
+- dos entradas del mismo ejercicio de generación con compensación parcial, **también con reparto acreditado**:
+  el reparto cubre el año una sola vez y no dice cuánto se imputa a cada entrada (§9);
+- cualquier saldo negativo de entrada, en el dominio determinista y en la rama del reparto acreditado (§9.2),
+  y un reparto que no suma, que no cubre un ejercicio, que excede su saldo o que imputa a un ejercicio que no
+  está en la lista.
 
 ### 5 bis. La duda D-14 y su contraejemplo se conservan
 
@@ -182,3 +189,88 @@ Ninguna de las tres se usa en una aserción: las tres quedan como duda y ninguna
 Lo que esta evidencia **no** acredita: no hay golden AEAT ni fuzzing sobre las guardas, no hay auditor
 independiente de estos dos módulos y no se ha tocado la fila `pendiente` de `W4-IS-03` ni la de `W4-IS-05`.
 
+
+## 9. Corrección de la revisión de la PR #83 (r3 de la guarda del art. 26)
+
+Esta sección es una **corrección**, no una entrega nueva: no cambia la `catala-metadata` de `W4-IS-05` ni la
+de `W4-IS-03`, no toca el fragmento del Planner ni las filas de `docs/COVERAGE.md` (siguen `pendiente`), no
+reabre D-11 a D-13 y **no resuelve D-14**: el orden y la prorrata del art. 26.1 siguen sin arbitrar y con la
+misma severidad en el fragmento de la PR #82. Solo `Lis_loss_offset_domain_gate` cambia.
+
+### 9.1 El hueco que señala la revisión
+
+La revisión de la PR #83 señala que la guarda **no rechaza dos entradas del mismo ejercicio de generación
+cuando el reparto acreditado cubre ese año una sola vez**. Reproducido en este árbol sobre `50506608` con
+`pending_negative_bases = [$400,000.00 (2020); $400,000.00 (2020)]`, base previa `$400,000.00` y
+`per_year_applied = [{2020: $400,000.00}]` con `Accredited`, la guarda publicaba `Present` con
+`$400,000.00` compensados y `[$0.00; $0.00]` de saldo.
+
+El defecto es doble. De determinación: el reparto acreditado es **por ejercicio**, y el art. 26.1 («podrán ser
+compensadas») no reparte el año entre sus entradas, así que `$200,000.00`/`$200,000.00` (prorrata) y
+`$0.00`/`$400,000.00` (orden) siguen siendo las dos lecturas posibles y ninguna está acreditada por entrada. De
+conservación: la resta se hacía con el importe del año **una vez por entrada**, de modo que el saldo publicado
+sumaba `$0.00` cuando el texto exige `$800,000.00 − $400,000.00 = $400,000.00`. Publicar no era solo elegir
+bando: era perder `$400,000.00`.
+
+Corrección: la nueva condición `balances_have_unique_generation_years` exige **un saldo por ejercicio de
+generación** y se exige en la rama del reparto acreditado, junto a la cobertura por ejercicio, la suma y el
+tope del ejercicio. Es una condición de forma del dato, no una decisión legal: el contrato del campo ya dice
+«saldo pendiente por ejercicio de generación» (art. 26.5) y el llamador puede consolidar dos entradas del
+mismo año sin decidir nada. No se aplica al dominio determinista, de modo que un año repetido con compensación
+nula o total —casos en los que no hay nada que repartir entre las entradas— **sigue publicando**: el hueco se
+cierra sin bloquear de más. Pruebas: `Test_W4IS05GATE_Ejercicio_Repetido_Reparto_Acreditado_Absent` (rechazo)
+frente a `..._Ejercicio_Repetido_Compensacion_Nula` y `..._Ejercicio_Repetido_Compensacion_Total` (publican), y
+el caso ciego `Test_W4IS05ORACLE_D14_Reparto_Acreditado_Mismo_Ejercicio`, escrito por el Oracle sin leer la
+implementación ni los tests del Coder.
+
+### 9.2 Segundo hueco de la misma clase (hallazgo adversarial de esta rama, no de la revisión)
+
+La caza adversarial de esta rama encontró que la rama del reparto acreditado **no exigía**
+`balances_are_not_negative`: con `[$400,000.00 (2020); -$50,000.00 (2021)]`, base previa `$300,000.00` y
+`per_year_applied = [{2020: $300,000.00}; {2021: $0.00}]` con `Accredited`, publicaba `Present` con
+`$100,000.00` y `$0.00`, con el saldo negativo convertido en cero por el suelo de `remaining_negative_bases`.
+La §5 bloquea «cualquier saldo negativo de entrada» desde el ADR original; la condición solo se comprobaba en
+el dominio determinista. La r3 la exige en las dos ramas. Prueba:
+`Test_W4IS05GATE_Saldo_Negativo_Reparto_Acreditado_Absent`. No se declara como hallazgo de la revisión porque
+no lo es: la revisión de la PR #83 no lo señala y su corrección se hace constar aquí para que el revisor nuevo
+la juzgue.
+
+### 9.3 Lo que no es un defecto: imputar al ejercicio más moderno
+
+Con `[$400,000.00 (2020); $400,000.00 (2021)]`, base previa `$400,000.00` y
+`per_year_applied = [{2020: $0.00}; {2021: $400,000.00}]` con `Accredited`, la guarda publica
+`$400,000.00` en 2020 y `$0.00` en 2021, mientras que `Lis_loss_offset` imputa primero el ejercicio más
+antiguo (ADR 011 §5) y publicaría lo contrario. **Es diseño, no incoherencia**: el reparto acreditado es el
+hecho del llamador con sus liquidaciones (art. 26.5) y el art. 26.1 no arbitra el orden, de modo que exigir que
+los ejercicios anteriores estén consumidos sería arbitrar D-14 por la puerta de atrás. La guarda no publica la
+distribución del módulo precisamente porque esa distribución es la lectura no arbitrada; el consumidor que
+necesite la coherencia con `Lis_loss_offset` está fuera del dominio de esta guarda.
+
+### 9.4 Evidencia de la corrección
+
+Ejecutada en el worktree `night-fix/pr-83` sobre `origin/main` `6a076f2ffcbe2ed5121dc0840d36d3fdd8596275`, con
+Catala 1.3.2 y una plaza de `scripts/clerk_slot.sh`:
+
+| Comprobación | Resultado |
+| :--- | :--- |
+| `clerk typecheck` | rc=0, «Typechecking successful» |
+| `clerk test lis_2026` (interpret) | rc=0, **930/930** |
+| `clerk test --backend ocaml lis_2026` | rc=0, **930/930** |
+| `clerk test --backend python lis_2026` | rc=0, **930/930** |
+| `clerk test --backend c lis_2026` | rc=0, **930/930** |
+| `python3 scripts/check_repo.py` | rc=0 (58 avisos, ninguno de estos ficheros) |
+| `python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset_domain_gate.catala_en.md` | rc=0, 0 avisos |
+| `python3 scripts/generate_symbol_index.py` + `--check` | rc=0, 355 módulos / 966 símbolos, índice verificado |
+
+`check_legal_text.py` no revisa `src/lis/tests/` por diseño (rechaza el directorio con rc=2), así que la
+comprobación de texto literal se limita al módulo. Casos: de esta guarda, **21 del Coder** (cuatro nuevos) y
+**30 del Oracle** (uno nuevo); contando las dos guardas, los ficheros del Coder suman 44 casos (23 + 21) y los
+del Oracle 60 (30 + 30), y esos cinco casos nuevos son los que llevan el total de `lis_2026` de 925 a 930. Antes
+de la corrección,
+`Test_W4IS05GATE_Ejercicio_Repetido_Reparto_Acreditado_Absent` fallaba con `Present ... [$0.00; $0.00]` y
+`Test_W4IS05GATE_Saldo_Negativo_Reparto_Acreditado_Absent` con `Present ... [$100,000.00; $0.00]`: los dos
+huecos están reproducidos, no descritos.
+
+Lo que esta corrección **no** acredita: no hay validación AEAT, ni golden, ni fuzzing sobre la guarda, ni
+auditor independiente de aceptación; las filas de `W4-IS-03` y de `W4-IS-05` siguen `pendiente` y D-14 sigue
+abierta con severidad `alta`.

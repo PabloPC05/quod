@@ -5,9 +5,11 @@
 
 Este módulo **no es un ticket del Planner**: es la guarda ejecutable que pide la revisión `6360049927` de la
 PR #59 («fuera de dominio `Absent`; no declarar resuelta prorrata legal, preservar duda y contraejemplo como
-fragmento bloqueado con trazabilidad») y, en su r2, la revisión `6361329421` de la PR #82 («separar dominio
+fragmento bloqueado con trazabilidad»), en su r2 la revisión `6361329421` de la PR #82 («separar dominio
 determinista —un saldo o compensación nula/total; otros casos solo asignación acreditada, incluso años
-distintos con parcial bloqueados— de orden/prorrata controvertido; no bajar severidad para verde»).
+distintos con parcial bloqueados— de orden/prorrata controvertido; no bajar severidad para verde») y, en su
+r3, la revisión de la PR #83 («el reparto acreditado no rechaza dos entradas del mismo ejercicio cuando cubre
+ese año una sola vez»).
 
 No sustituye a `LisLossOffset` (W4-IS-05): envuelve su `scope`, **no cambia su `catala-metadata`** y no vuelve
 a recongelar el ticket. Lo que hace es decidir **cuándo la cuantía es determinista** y, fuera de ese dominio,
@@ -31,6 +33,15 @@ lecturas conservan la suma y solo una puede ser la buena:
 Por eso el dominio de la guarda es: **un solo saldo**, o **compensación nula**, o **compensación total** (los
 tres casos en los que el orden no puede cambiar el saldo por ejercicio), o **un reparto acreditado por el
 llamador**. En cualquier otro caso `outcome` es `Absent`, con la duda intacta y sin cifra de relleno.
+
+**El reparto acreditado es por ejercicio, no por entrada.** La revisión de la PR #83 señala el hueco de la r1: el
+reparto cubre **cada año** una vez y con eso parecía bastar, pero un año con dos entradas sigue sin reparto
+dentro del año, y publicar la resta del año en cada entrada la cuenta dos veces. Con `[$400,000.00;
+$400,000.00]` de 2020 y `$400,000.00` compensados acreditados a 2020, la r1 publicaba `$0.00`/`$0.00` y perdía
+`$400,000.00` del saldo. Esta r3 lo rechaza: el reparto acreditado exige además que **ningún ejercicio de
+generación se repita** y que **ningún saldo de entrada sea negativo** (la misma condición del dominio, que la
+rama del reparto no exigía). Los casos de año repetido con compensación nula o total siguen publicando: no hay
+nada que repartir entre las entradas de un año.
 
 **Sin bases negativas acreditadas el caso ordinario no se bloquea.** Una lista vacía, o una lista cuyo saldo
 está íntegramente sin compensar porque no hay renta positiva, publica `$0.00` compensado y devuelve los saldos
@@ -94,6 +105,7 @@ declaration scope LisLossOffsetDomainGate:
   internal carryforward_count content integer
   internal total_pending content money
   internal balances_are_not_negative content boolean
+  internal balances_have_unique_generation_years content boolean
   internal compensation_is_null content boolean
   internal compensation_is_total content boolean
   internal domain_is_deterministic content boolean
@@ -154,6 +166,20 @@ scope LisLossOffsetDomainGate:
     (Integer.sum of
        (map each carryforward among pending_negative_bases to
           (if carryforward.pending_amount < $0 then 1 else 0))) = 0
+
+  # Art. 26.5: el contrato del campo es «saldo pendiente por ejercicio de generación», así que dos entradas del
+  # mismo ejercicio no son dos saldos distintos que la guarda pueda leer. El importe acreditado se imputa a un
+  # ejercicio, no a una entrada: el art. 26.1 («podrán ser compensadas») no reparte el año entre sus bases, y
+  # sin ese reparto el saldo de cada entrada no está fijado (D-14, ADR 060 §5). No es un requisito del dominio
+  # determinista: con compensación nula o total no hay nada que repartir dentro del ejercicio.
+  definition balances_have_unique_generation_years equals
+    (Integer.sum of
+       (map each carryforward among pending_negative_bases to
+          (if (Integer.sum of
+                 (map each other_carryforward among pending_negative_bases to
+                    (if other_carryforward.generation_tax_year = carryforward.generation_tax_year
+                     then 1 else 0))) = 1
+           then 0 else 1))) = 0
 
   # Art. 26.1: con compensación nula no hay reparto que hacer (no hay bases negativas acreditadas o no hay
   # renta positiva) y los saldos se devuelven tal como entraron. Es el caso ordinario y no se bloquea.
@@ -223,13 +249,18 @@ scope LisLossOffsetDomainGate:
                                else $0))))))
       }
 
-  # Art. 26.1: solo con el dominio determinista o con el reparto acreditado se publica el bloque. Fuera de
-  # dominio no hay cifra de relleno: el consumidor que necesita repartir tiene que decidir el orden o acreditar
-  # su reparto, y la duda D-14 se queda donde está.
+  # Art. 26.1: solo con el dominio determinista o con el reparto acreditado se publica el bloque. El reparto
+  # acreditado es por ejercicio y comparte las condiciones de entrada del dominio, así que exige un saldo no
+  # negativo y que ningún ejercicio de generación se repita: con dos entradas del mismo año, el importe
+  # acreditado al año no dice cuánto se imputa a cada entrada y publicar la resta del año en cada una la
+  # contaría dos veces (revisión de la PR #83). Fuera de dominio no hay cifra de relleno: el consumidor que
+  # necesita repartir tiene que decidir el orden o acreditar su reparto, y la duda D-14 se queda donde está.
   definition outcome equals
     if domain_is_deterministic
-         or (per_year_applied_accredited = Accredited
+         or (balances_are_not_negative
+             and per_year_applied_accredited = Accredited
              and allocation_matches_each_year
+             and balances_have_unique_generation_years
              and allocation_sums_to_applied
              and allocation_is_within_balances)
     then
@@ -271,3 +302,19 @@ scope LisLossOffsetDomainGate:
 8. **Fuera de dominio no hay cifras.** `outcome` es `Present` solo con el dominio determinista o el reparto
    acreditado, y `Absent` en el resto. No hay `$0.00` de relleno ni importe recortado: una ausencia no es una
    cifra cero, y el consumidor que necesita compensar tiene que decidir o acreditar antes de llamar.
+9. **El reparto acreditado cubre ejercicios, y la guarda publica entradas.** Por eso el reparto no basta como
+   dominio cuando un ejercicio de generación aparece dos veces en la lista de saldos: el importe acreditado al
+   año no dice cuánto corresponde a cada entrada, y la resta del año aplicada a cada una descuenta el mismo
+   importe dos veces (`[$400,000.00; $400,000.00]` con `$400,000.00` acreditados a 2020 publicaba `$0.00` y
+   `$0.00`, perdiendo `$400,000.00`). La guarda no puede pedir un reparto por entrada sin inventar un orden
+   dentro del año, así que esa forma de entrada queda fuera: un saldo por ejercicio de generación, que es lo que
+   el contrato del campo dice (art. 26.5) y lo que el llamador puede consolidar sin decidir nada. La revisión de
+   la PR #83 es el origen de esta condición y queda probada en `..._Ejercicio_Repetido_Reparto_Acreditado_Absent`
+   (rechazo) frente a `..._Ejercicio_Repetido_Compensacion_Nula` y `..._Ejercicio_Repetido_Compensacion_Total`
+   (publican, porque no reparten nada entre las entradas del año).
+10. **Las condiciones de entrada valen en las dos ramas.** Un saldo negativo de entrada se rechaza en el dominio
+    determinista desde la r1, y la rama del reparto acreditado se saltaba esa condición: con
+    `[$400,000.00; -$50,000.00]` y un reparto acreditado de `$300,000.00` a 2020 publicaba `$100,000.00` y
+    `$0.00`, con el negativo convertido en cero por el suelo. La r3 exige `balances_are_not_negative` también ahí
+    (hallazgo de la caza adversarial de esta rama, no de la revisión). El suelo de `$0` de
+    `remaining_negative_bases` es un suelo, no una amnistía.
