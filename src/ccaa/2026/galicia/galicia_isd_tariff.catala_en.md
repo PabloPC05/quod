@@ -121,8 +121,9 @@ la enumeración `Isd_state_tariff_and_tax.IsdRelationshipGroup` en lugar de decl
 | 797.555,08 | 199.291,40 | en adelante | 34,00 |
 
 La escala del art. 21.2 estatal es la misma que la de la letra c) del art. 9 gallego, salvo la
-amplitud del sexto tramo (`7.987,46` en el texto gallego frente a `7.987,45` en el estatal). Cada
-módulo transcribe la suya: `Fiscal_math` no contiene cifras legales (`AGENTS.md` §1.3).
+amplitud del sexto tramo —el que arranca en `39.943,26`— (`7.987,46` en el texto gallego frente a
+`7.987,45` en el estatal). Cada módulo transcribe la suya: `Fiscal_math` no contiene cifras legales
+(`AGENTS.md` §1.3).
 
 ## 2. Las tres escalas y su orden de aplicación
 
@@ -172,9 +173,13 @@ en la letra c) `7.993,46 × 7,65 % = 611,50`, que suma el segundo tramo hasta `1
 la prueba aritmética de que el límite pertenece al tramo inferior (`ADR 003` §1.2).
 
 La única diferencia entre la tabla de la letra c) y la del art. 21.2 estatal es la amplitud del sexto
-tramo, `7.987,46` frente a `7.987,45`. Se transcribe la cifra publicada en cada texto, sin corregir
-ninguna de las dos: el Planner y el Coder no enmiendan el BOE (`AGENTS.md` §1.1), y la suma encadena
-con la cifra gallega (`31.955,81 + 7.987,46 = 39.943,26`, que es el límite del tramo siguiente).
+tramo —el que arranca en `39.943,26`—, `7.987,46` frente a `7.987,45`; las demás amplitudes, los tipos
+y los dieciséis límites coinciden. Se transcribe la cifra publicada en cada texto, sin corregir
+ninguna de las dos: el Planner y el Coder no enmiendan el BOE (`AGENTS.md` §1.1). Encadenar la cifra
+gallega con la fila que le pertenece cuadra al céntimo (`39.943,26 + 7.987,46 = 47.930,72`, el límite
+del tramo siguiente), y la estatal deja ahí el céntimo de hueco que el texto publicado tiene
+(`39.943,26 + 7.987,45 = 47.930,71`, un céntimo por debajo de ese mismo límite). La fila anterior,
+la de `31.955,81`, lleva `7.987,45` en las dos tablas (`31.955,81 + 7.987,45 = 39.943,26`).
 
 ## 4. El scope
 

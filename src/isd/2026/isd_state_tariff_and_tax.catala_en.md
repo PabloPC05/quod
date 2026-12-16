@@ -38,7 +38,7 @@ declaration scope IsdStateTariff:
   # gravada a los tipos que se indican en la siguiente escala». Son tres condiciones y no dos: la
   # de no haber asumido competencias normativas se declara con `regional_regulation_applicable`
   # en falso, porque sin competencias no hay normativa propia de la Comunidad que resulte
-  # aplicable (ADR 031 §5.2).
+  # aplicable (ADR 031 §4.2).
   input regional_scale_approved content boolean
   input regional_regulation_applicable content boolean
   # Art. 21.3 ISD: «En el caso de obligación real de contribuir, la tarifa aplicable será la
@@ -56,7 +56,7 @@ declaration scope IsdStateTariff:
   # Art. 21.1 y 21.2 ISD: la cuota íntegra. Vale `$0.00` cuando la tarifa estatal no rige: la
   # cuota íntegra es entonces la de la escala autonómica del art. 21.1, que publica el módulo de
   # la Comunidad, y `$0.00` significa «la tarifa estatal no rige», no «cuota nula» (ADR 031
-  # §5.3).
+  # §4.3).
   output gross_tax content money
 
 declaration scope IsdMultiplierCoefficient:
@@ -80,7 +80,7 @@ declaration scope IsdMultiplierCoefficient:
   # Art. 22.1 ISD: «La cuota tributaria por este impuesto se obtendrá aplicando a la cuota
   # íntegra el coeficiente multiplicador». Las cuatro salidas son las magnitudes de la tabla
   # estatal; cuando la Comunidad ha aprobado sus coeficientes, el aplicable lo publica su módulo
-  # autonómico y la reducción del exceso no opera (ADR 031 §5.3).
+  # autonómico y la reducción del exceso no opera (ADR 031 §4.3).
   output multiplier_coefficient content decimal
   output tax_with_multiplier content money
   output excess_reduction content money
