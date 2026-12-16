@@ -581,6 +581,19 @@
       "bytes": 734540,
       "source_updated_at": "2025-12-19T12:37:33Z",
       "source_effective_date": "2025-04-03"
+    },
+    {
+      "id": "R_ISD_1629_1991",
+      "boe_id": "BOE-A-1991-27678",
+      "title": "Real Decreto 1629/1991, de 8 de noviembre, por el que se aprueba el Reglamento del Impuesto sobre Sucesiones y Donaciones",
+      "tax_year": 2026,
+      "legalize_path": "es/53/BOE-A-1991-27678.md",
+      "local_path": "sources/r_isd_1629_1991/2026/BOE-A-1991-27678.md",
+      "commit": "49ace2fc0ab7db17ab5b021ca6a01091798203b7",
+      "sha256": "503665749b23cb77adf5316dcf862fa59a46983ab99161bac04b42c3f3c0fcd6",
+      "bytes": 191990,
+      "source_updated_at": "2025-12-17T19:02:58Z",
+      "source_effective_date": "2023-04-25"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
