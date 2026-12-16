@@ -3,13 +3,13 @@
 > Using Isd_donation_taxpayer
 > Using Capital_gains_rules
 
-# Oracle ciego — calificación de la donación, hecho imponible y ganancia del donante (Galicia, 2026)
+# Test del Oracle — calificación de la donación, hecho imponible y ganancia del donante (Galicia, 2026)
 
 Los esperados se deducen a mano del texto fijado en
-`sources/` —Código Civil arts. 618, 619, 622, 623 y 625 (`sources/aux/2026/BOE-A-1889-4763.md`);
+`sources/` —Código Civil arts. 618, 619, 620, 622, 623 y 625 (`sources/aux/2026/BOE-A-1889-4763.md`);
 Ley 29/1987 arts. 3, 4, 5 y 20.6 (`sources/isd_29_1987/2026/BOE-A-1987-28141.md`); Ley 35/2006
-arts. 33.1, 33.3.c), 34.1.a) y 36 (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`)— y de las
-reglas publicadas de `Capital_gains_rules.CapitalGainOrLoss`, `Isd_transfer_and_taxable_event` e
+arts. 33.1, 33.3.b), 33.3.c), 34.1.a) y 36 (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`)— y de
+las reglas publicadas de `Capital_gains_rules.CapitalGainOrLoss`, `Isd_transfer_and_taxable_event` e
 `Isd_donation_taxpayer`. Todos los datos son **sintéticos**; ninguna cifra corresponde a personas
 reales ni se presenta ante la AEAT.
 
@@ -18,6 +18,8 @@ contrato declarado en la `catala-metadata` del módulo, no de las definiciones d
 No acredita una redacción ciega anterior al módulo: el módulo y este fichero entraron en el
 repositorio en el mismo commit (`a8e5d957`), así que la separación es de contrato y no de
 cronología, y la aceptación por un auditor independiente sigue pendiente (`AGENTS.md` §2 y §5.2).
+El caso 14 lo añadió el integrador en la corrección posterior a la auditoría, no el rol Oracle: no
+es una derivación independiente y espera una pasada ciega (ver «Límites de este fichero»).
 
 ## Convenciones de cálculo (las mismas en los catorce casos)
 
@@ -925,10 +927,12 @@ scope Test_Oracle_Perceptor_Contradictorio:
 
 ## Caso 14. Título sucesorio o seguro sobre la vida: el ISD sí, esta puerta no
 
-Caso añadido en la corrección posterior a la auditoría (`FIX-WORK-B-r1`), porque las seis naturalezas
-de la calificación no estaban todas ejercidas. No reclama ceguera previa al módulo: su esperado se
-contrastó con una derivación hecha desde el BOE fijado sin leer la implementación, y coincide con
-ella. El escenario es una herencia: bienes por 100.000,00 y adquisición del causante por 30.000,00.
+Caso añadido en la corrección posterior a la auditoría, porque las seis naturalezas de la
+calificación no estaban todas ejercidas. **Lo escribió el integrador, no el rol Oracle**, y lleva el
+mismo vector que el caso 15 del test del Coder: no es una segunda derivación independiente y no
+aporta evidencia de ceguera, solo cobertura de la naturaleza que faltaba. Queda pendiente de una
+pasada ciega del rol Oracle desde el texto fijado. El escenario es una herencia: bienes por
+100.000,00 y adquisición del causante por 30.000,00.
 
 ```catala
 #[test]
@@ -936,10 +940,13 @@ declaration scope Test_Oracle_Titulo_Sucesorio:
   output result scope Galicia_isd_donation_and_donor_irpf.GaliciaIsdDonationAndDonorIrpf
 
 scope Test_Oracle_Titulo_Sucesorio:
-  # ISD art. 3.1.a), «por herencia, legado o cualquier otro título sucesorio», y 3.1.c), seguros
-  # sobre la vida: la entrega está sujeta al impuesto, pero no por la letra b) que este adaptador
-  # modela. Art. 620 CC: la donación que produce efectos por muerte del donante se rige por las
-  # reglas de la sucesión.
+  # ISD art. 3.1.a), «por herencia, legado o cualquier otro título sucesorio», y 3.1.c), «la
+  # percepción de cantidades por los beneficiarios de contratos de seguros sobre la vida, cuando el
+  # contratante sea persona distinta del beneficiario»: la entrega está sujeta al impuesto, pero no
+  # por la letra b) que este adaptador modela. El booleano de entrada agrupa las dos letras y este
+  # caso no las separa. CC art. 620: «Las donaciones que hayan de producir sus efectos por muerte
+  # del donante participan de la naturaleza de las disposiciones de última voluntad, y se regirán
+  # por las reglas establecidas en el capítulo de la sucesión testamentaria».
   definition result.liberality_proven equals false
   definition result.donee_acceptance_proven equals false
   definition result.merit_or_service_rendered_to_donor equals false
@@ -948,8 +955,9 @@ scope Test_Oracle_Titulo_Sucesorio:
   definition result.onerous_consideration_paid equals false
   definition result.title_is_succession_or_life_insurance equals true
   definition result.assets_covered_by_article_20_6 equals false
-  # Art. 5.a) ISD: el sujeto pasivo de un título sucesorio es el causahabiente, no el donatario ni
-  # el favorecido del art. 5.b). Persona física, para no mezclar la puerta con el art. 3.2.
+  # Art. 5 ISD: en las adquisiciones «mortis causa» el contribuyente es el causahabiente (letra a) y
+  # en los seguros sobre la vida el beneficiario (letra c); ninguno es el donatario o el favorecido
+  # de la letra b) que esta cadena publica. Persona física, para no mezclar la puerta con el art. 3.2.
   definition result.recipient_is_physical_person equals true
   definition result.recipient_is_legal_person equals false
   definition result.wealth_decrease_recorded_by_administration equals false
@@ -982,7 +990,10 @@ scope Test_Oracle_Titulo_Sucesorio:
   assertion result.civil_code_donation_scope_applies = false
   # CC art. 619: sin méritos, sin servicios y sin gravamen no hay retribución encubierta.
   assertion result.hidden_remuneration_outside_donation_scope = false
-  # Art. 33.3.b) LIRPF: la transmisión lucrativa por causa de muerte no genera ganancia.
+  # Art. 33.3.b) LIRPF: «no existe ganancia o pérdida patrimonial [...] con ocasión de transmisiones
+  # lucrativas por causa de muerte del contribuyente». Con el seguro sobre la vida la ausencia de
+  # ganancia tiene otra causa —no hay transmisión del contratante al beneficiario en el sentido del
+  # art. 33.1— y este caso no la distingue: el booleano de entrada no separa las dos letras.
   assertion result.donor_capital_gain_subject_to_personal_income_tax = false
   # Sin sujeción no hay importe: 100.000,00 − 30.000,00 no es un esperado de este caso.
   assertion result.donor_capital_gain_or_loss = Absent
@@ -1001,10 +1012,20 @@ scope Test_Oracle_Titulo_Sucesorio:
   independiente sigue pendiente.
 - **Frontera negativa.** El importe negativo exigido (−1.234,56) se ancla en la ganancia del donante
   (caso 2), donde el signo se conserva por el art. 34.1.a) sin tope legal.
-- **Las seis naturalezas quedan ejercidas.** `LucrativeInterVivos` (casos 1 a 3, 8, 12 y 13),
-  `RemuneratoryInterVivos` (caso 3), `OtherGratuitousInterVivos` (caso 6), `PayableServicePayment`
-  (caso 4), `OnerousTransmission` (caso 5) y `SuccessionOrLifeInsurance` (caso 14, añadido en la
-  corrección de la auditoría). El caso 14 ejercía una naturaleza que este fichero declaraba fuera de
-  alcance y que ninguna prueba tocaba.
+- **Las seis naturalezas quedan ejercidas.** `LucrativeInterVivos` (casos 1, 2, 7, 8, 9, 10, 11, 12
+  y 13), `RemuneratoryInterVivos` (caso 3), `OtherGratuitousInterVivos` (caso 6),
+  `PayableServicePayment` (caso 4), `OnerousTransmission` (caso 5) y `SuccessionOrLifeInsurance`
+  (caso 14, escrito por el integrador en la corrección de la auditoría, no por el rol Oracle: cubre
+  una naturaleza que este fichero declaraba fuera de alcance y que ninguna prueba tocaba, pero no
+  es evidencia independiente).
+- **Lo que el caso 14 no separa.** El booleano `title_is_succession_or_life_insurance` agrupa el
+  art. 3.1.a) y el art. 3.1.c) ISD, de modo que el seguro sobre la vida no tiene aquí su propio
+  caso ni su propio sujeto pasivo (art. 5.c): el beneficiario). La ausencia de ganancia del
+  contratante en el seguro no se apoya en el art. 33.3.b) LIRPF —que habla de transmisiones por
+  causa de muerte— sino en que no hay transmisión en el sentido del art. 33.1. Queda como `unknown`
+  una prueba del seguro sobre la vida separada de la herencia.
+- **Celda de la cuadrícula sin ejercer.** `OtherGratuitousInterVivos` con persona jurídica y
+  `SuccessionOrLifeInsurance` con persona jurídica no tienen caso; el contrato dice que la primera
+  publica la marca del art. 3.2 y la segunda queda fuera de la puerta, pero eso no se prueba aquí.
 - **Sin contraste administrativo.** Ninguna cifra está contrastada con el Manual Práctico ni con
   Renta WEB Open.

@@ -3,8 +3,9 @@
 - **Fecha:** 2026-12-16
 - **Estado:** Aceptado para entrega en rama; sujeto a revisión personal antes de fusionar. No
   declara `auditado` ninguno de los tickets que compone ni `validado_aeat` ningún módulo.
-- **Artículos afectados:** Código Civil arts. 618, 619 y 623; Ley 29/1987 (ISD) arts. 3.1.b), 3.2,
-  4, 5.b) y 9.1.b); Ley 35/2006 (LIRPF) arts. 33.1, 33.3.b), 33.3.c), 34.1.a) y 36.
+- **Artículos afectados:** Código Civil arts. 618, 619, 620 y 623; Ley 29/1987 (ISD) arts. 3.1.a),
+  3.1.b), 3.1.c), 3.2, 4, 5.a), 5.b), 5.c) y 9.1.b); Ley 35/2006 (LIRPF) arts. 33.1, 33.3.b),
+  33.3.c), 34.1.a) y 36.
 - **Fuentes:** `sources/aux/2026/BOE-A-1889-4763.md` (Código Civil, BOE-A-1889-4763),
   `sources/isd_29_1987/2026/BOE-A-1987-28141.md` (BOE-A-1987-28141, commit
   `ecc4d995586c21893790b4a1b83594d88cdb9b58`) y `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`
@@ -137,15 +138,15 @@ Salidas y su precepto:
 
 | Salida | Tipo | Precepto |
 | :--- | :--- | :--- |
-| `transfer_nature` | `IsdTransferNature` | ISD 3.1.b); CC 618, 619 y 623 |
+| `transfer_nature` | `IsdTransferNature` | ISD 3.1.a), 3.1.b) y 3.1.c); CC 618, 619 y 623 |
 | `isd_donation_scope_applies` | `boolean` | ISD 3.1.b), 3.2 y 5.b) |
 | `civil_code_donation_scope_applies` | `boolean` | CC 618 y 619 |
 | `hidden_remuneration_outside_donation_scope` | `boolean` | CC 619, «siempre que no constituyan deudas exigibles» |
-| `donor_capital_gain_subject_to_personal_income_tax` | `boolean` | LIRPF 33.1, 33.3.c) y 36 |
+| `donor_capital_gain_subject_to_personal_income_tax` | `boolean` | LIRPF 33.1, 33.3.b), 33.3.c) y 36 |
 | `donor_capital_gain_or_loss` | `optional of money` | LIRPF 34.1.a) y 36 |
-| `donee_taxpayer` | `optional of IsdDonationTaxpayerKind` | ISD 3.2 y 5.b) |
-| `donee_obligation_to_pay_tax` | `boolean` | ISD 5.b) |
-| `donee_presumed_taxable_base` | `optional of money` | ISD 4.2 |
+| `donee_taxpayer` | `optional of IsdDonationTaxpayerKind` | ISD 3.2, 4.2 y 5.b) |
+| `donee_obligation_to_pay_tax` | `boolean` | ISD 3.2 y 5.b) |
+| `donee_presumed_taxable_base` | `optional of money` | ISD 4.2 (tensión con la puerta del 3.1.b: §5.4) |
 
 Es un adaptador de integración, como `GaliciaIsdOrdinaryLiquidation`: no tiene ticket del Planner,
 no eleva a `auditado` ninguno de los tickets que invoca y no declara nada ante la AEAT.
@@ -165,3 +166,12 @@ no eleva a `auditado` ninguno de los tickets que invoca y no declara nada ante l
 3. **¿La base presumida del art. 4.2 usa el valor del art. 9.1.b) bruto o neto de cargas y deudas?**
    El adaptador recibe el importe ya determinado por el llamador, como el propio `W5-ISD-02`
    documenta; no lo decide aquí.
+4. **¿Puede convivir la presunción del art. 4.2 ISD con la puerta del art. 3.1.b)?** El art. 4.2
+   presume la donación en las «adquisiciones a título oneroso realizadas por los ascendientes» como
+   representantes de sus descendientes menores, y una adquisición onerosa la califica `W5-ISD-01`
+   como `OnerousTransmission`, que cierra la puerta del art. 3.1.b) y con ella la base. Los casos del
+   adaptador afirman la presunción con `onerous_consideration_paid = false`, es decir, negando el
+   hecho que el precepto describe. El adaptador publica la salida con los hechos que aporta el
+   llamador y **no resuelve** la tensión: queda como `unknown` hasta que el Planner decida si la
+   presunción entra antes de la calificación (para reabrir la puerta del donatario) o si el adaptador
+   no debe publicar base alguna en ese vértice.

@@ -6,8 +6,9 @@
 # Tests (Coder) — Donación genuina frente a retribución y donante como actor del IRPF
 
 Cubre la puerta de la liberalidad sobre el sujeto pasivo del `W5-ISD-02` (arts. 618, 619 y 623 del
-Código Civil) y el donante como actor del IRPF (arts. 33.1, 33.3.c), 34.1.a) y 36 de la Ley 35/2006)
-en la cadena gallega de la donación (`ADR 055`). Todos los casos son inventados, sin datos personales.
+Código Civil y art. 3.1.a), 3.1.b) y 3.1.c) de la Ley 29/1987) y el donante como actor del IRPF
+(arts. 33.1, 33.3.b), 33.3.c), 34.1.a) y 36 de la Ley 35/2006) en la cadena gallega de la donación
+(`ADR 055`). Todos los casos son inventados, sin datos personales.
 
 Fronteras: el valor transmitido del art. 4.2 se prueba en `$0`, `$0.01` y un importe negativo
 (`ADR 003` §4.1 y §4.4). El importe del donante se prueba con ganancia y con pérdida para fijar que
@@ -793,11 +794,15 @@ declaration scope Test_Titulo_Sucesorio:
   output result scope Galicia_isd_donation_and_donor_irpf.GaliciaIsdDonationAndDonorIrpf
 
 scope Test_Titulo_Sucesorio:
-  # ISD arts. 3.1.a) y 3.1.c): «por herencia, legado o cualquier otro título sucesorio» y «cantidades
-  # por los beneficiarios de contratos de seguros sobre la vida». La entrega está sujeta al ISD, pero
-  # por otra letra del art. 3.1, de modo que no es la donación ni el negocio gratuito «inter vivos»
-  # del art. 3.1.b): la puerta de este adaptador no se abre y no se publica actor alguno. La base, las
-  # reducciones y la tarifa de esos títulos son de otros tickets y este adaptador no las publica.
+  # ISD arts. 3.1.a) —«por herencia, legado o cualquier otro título sucesorio»— y 3.1.c) —«cantidades
+  # por los beneficiarios de contratos de seguros sobre la vida»—: dos letras del hecho imponible que
+  # la enumeración congelada agrupa en la única naturaleza `SuccessionOrLifeInsurance`, y que este
+  # test ejerce con el mismo booleano porque no dispone de otra entrada. La entrega está sujeta al
+  # ISD, pero por otra letra que la b), de modo que no es la donación ni el negocio gratuito «inter
+  # vivos»: la puerta de este adaptador no se abre y no se publica actor alguno. El sujeto pasivo de
+  # esos títulos es el causahabiente (art. 5.a) y, en el seguro, el beneficiario (art. 5.c): ambos
+  # fuera del art. 5.b) que esta cadena modela. La base, las reducciones y la tarifa de esos títulos
+  # son de otros tickets y el adaptador no las publica.
   definition result.liberality_proven equals false
   definition result.donee_acceptance_proven equals false
   definition result.merit_or_service_rendered_to_donor equals false
@@ -844,7 +849,10 @@ scope Test_Titulo_Sucesorio:
   assertion result.donee_taxpayer = Absent
   assertion result.donee_obligation_to_pay_tax = false
   assertion result.donee_presumed_taxable_base = Absent
-  # Art. 33.3.b) LIRPF: la adquisición por causa de muerte no genera ganancia en el transmitente.
+  # Art. 33.3.b) LIRPF: «no existe ganancia o pérdida patrimonial [...] con ocasión de transmisiones
+  # lucrativas por causa de muerte del contribuyente». Con el seguro sobre la vida la ausencia de
+  # ganancia tiene otra causa —no hay transmisión del contratante al beneficiario en el sentido del
+  # art. 33.1—, y este caso no la distingue: el booleano de entrada no separa las dos letras.
   assertion result.donor_capital_gain_subject_to_personal_income_tax = false
   assertion result.donor_capital_gain_or_loss = Absent
 ```

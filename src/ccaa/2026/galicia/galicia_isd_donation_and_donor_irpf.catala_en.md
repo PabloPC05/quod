@@ -153,10 +153,11 @@ contraste con casos oficiales.
     importe del donante.
 
 ```catala-metadata
-# Arts. 618, 619 y 623 del Código Civil, art. 3.1.b) y art. 5.b) de la Ley 29/1987 y arts. 33.1,
-# 34.1.a) y 36 de la Ley 35/2006: puerta de la liberalidad sobre el sujeto pasivo de la donación y
-# donante como actor del IRPF. No crea preceptos: compone `IsdTransferClassification` (W5-ISD-01),
-# `IsdDonationTaxpayer` (W5-ISD-02) y `CapitalGainOrLoss` (W1-08).
+# Arts. 618, 619 y 623 del Código Civil, arts. 3.1.a), 3.1.b), 3.1.c) y 5.b) de la Ley 29/1987 y
+# arts. 33.1, 33.3.b), 34.1.a) y 36 de la Ley 35/2006: puerta de la liberalidad sobre el sujeto pasivo
+# de la donación y donante como actor del IRPF. No crea preceptos: compone
+# `IsdTransferClassification` (W5-ISD-01), `IsdDonationTaxpayer` (W5-ISD-02) y
+# `CapitalGainOrLoss` (W1-08).
 declaration scope GaliciaIsdDonationAndDonorIrpf:
   # CC arts. 618, 619 y 623 y art. 3.1.b) ISD: los hechos de la calificación, que resuelve
   # `IsdTransferClassification` con el orden del ADR 024 §6. El adaptador no recibe la naturaleza
@@ -238,15 +239,19 @@ declaration scope GaliciaIsdDonationAndDonorIrpf:
   # `Present` solo cuando la sujeción está afirmada; `Absent` en los desenlaces que no la tienen.
   output donor_capital_gain_or_loss content optional of money
   # Art. 5.b) ISD: el contribuyente del precepto —el donatario o el «favorecido»— dentro de la
-  # puerta del art. 3.1.b), no solo en la donación del Código Civil: el negocio gratuito residual
-  # publica favorecido aunque `civil_code_donation_scope_applies` sea `false`. Es `optional` para
-  # que el vértice sin hecho imponible no devuelva una categoría falsa.
+  # puerta del art. 3.1.b), que no exige que la entrega sea donación del Código Civil: el negocio
+  # gratuito residual publica al favorecido aunque `civil_code_donation_scope_applies` sea `false`.
+  # La salida reproduce la categoría del scope congelado, de modo que dentro de la puerta puede ser
+  # también la marca de no sujeción del art. 3.2 (`LegalEntityNotSubjectArticle3Two`) o la del menor
+  # del art. 4.2; es `optional` para que el vértice fuera del hecho imponible no devuelva ninguna.
   output donee_taxpayer content optional of Isd_donation_taxpayer.IsdDonationTaxpayerKind
   # Art. 5.b) ISD: la obligación de pago dentro de la misma puerta del art. 3.1.b), y `false` fuera
-  # de ella. Dentro conserva la no sujeción subjetiva del art. 3.2 con persona jurídica.
+  # de ella; dentro conserva la no sujeción del art. 3.2 cuando el adquirente es persona jurídica.
   output donee_obligation_to_pay_tax content boolean
-  # Art. 4.2 ISD: la base presumida dentro de la puerta del art. 3.1.b), que no exige que la entrega
-  # sea donación del Código Civil: el art. 4 presume el título y no la calificación civil.
+  # Art. 4.2 ISD: la base presumida dentro de la puerta del art. 3.1.b), con los hechos del art. 4.2
+  # tal como los aporta el llamador. El adaptador no resuelve la tensión entre una adquisición
+  # onerosa del ascendiente —que la calificación lee como `OnerousTransmission` y cierra la puerta—
+  # y la presunción del precepto: queda como `unknown` en ADR 055 §5.4.
   output donee_presumed_taxable_base content optional of money
 ```
 
@@ -417,4 +422,6 @@ perceptor; las presunciones del art. 4.1 y 4.2; y las fronteras del valor transm
 del ticket: sus esperados se derivan del texto fijado y del contrato declarado aquí, no de las
 definiciones de la implementación. Ese fichero **no** acredita una redacción ciega anterior a este
 módulo —ambos entraron en el mismo commit— y su aceptación independiente sigue pendiente
-(`AGENTS.md` §2 y §5.2).
+(`AGENTS.md` §2 y §5.2). Su caso 14 (título sucesorio) lo añadió el integrador en la corrección de
+la auditoría con el mismo vector que el caso 15 de este test, así que **no** cuenta como segunda
+derivación independiente y espera una pasada ciega del rol Oracle.
