@@ -25,6 +25,7 @@ fiscal, y sin `_target/python` las pruebas del backend se saltan.
 from __future__ import annotations
 
 import hashlib
+import re
 from fractions import Fraction
 
 import pytest
@@ -89,6 +90,42 @@ def test_la_caja_declarada_por_actor_y_ejercicio():
             joint.SALARY_CENTS + joint.SS_CENTS
         )
         assert positions[("donante_d", exercise)].net_cents() == -joint.GIFT_CENTS
+
+
+def test_el_perimetro_no_atribuye_a_la_sociedad_la_cotizacion_del_socio():
+    """Hallazgo del auditor: la caja no puede afirmar «a cargo de la sociedad» lo que el IRPF deduce
+    del socio, y `sources/` no resuelve de quién es la cotización.
+
+    El punto se declara **bloqueado** sin mover ningún esperado: la caja sigue siendo la del contrato
+    congelado (§3) porque cambiarla cruzaría el esperado del Oracle ciego, y la cadena sigue
+    recibiendo la cotización como gasto del trabajo porque quitarla rompería el Δ=0 contra `main`.
+    """
+    positions = {(item.actor, item.exercise): item for item in joint.cash_positions()}
+    for exercise in joint.EXERCISES:
+        # Los importes del contrato, sin tocar.
+        assert positions[("socio_a", exercise)].net_cents() == joint.SALARY_CENTS
+        assert positions[("sociedad_x", exercise)].net_cents() == -(
+            joint.SALARY_CENTS + joint.SS_CENTS
+        )
+        detalles = " ".join(fact.detail for fact in positions[("sociedad_x", exercise)].facts)
+        # Y la afirmación que el auditor señaló, retirada.
+        assert "a cargo de la sociedad" not in detalles
+        assert "`sources/`" in detalles and "Límites" in detalles
+    # La cadena sigue pasando la cotización al rendimiento neto del trabajo: el punto no se tocó.
+    assert joint._case().compensation.social_security_cents == joint.SS_CENTS
+    # Y el bloqueo está publicado, con lo que falta y con los dos caminos que no se toman.
+    bloqueos = [limite for limite in joint.LIMITS if "cotización de 2.000,00" in limite]
+    assert len(bloqueos) == 1
+    assert "bloqueada" in bloqueos[0]
+    assert "art. 19.2.a LIRPF" in bloqueos[0]
+    assert "LGSS art. 145.1" in bloqueos[0]
+    # El texto legal del IRPF no atribuye las cotizaciones a nadie: es lo que falta por acreditar.
+    lirpf = (joint.REPO_ROOT / "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md").read_text(
+        encoding="utf-8"
+    )
+    assert "a) Las cotizaciones a la Seguridad Social o a mutualidades generales obligatorias" in lirpf
+    assert "a cargo del trabajador" not in lirpf
+    assert "a cargo de la empresa" not in lirpf
 
 
 def test_la_nvp_no_se_calcula_con_una_serie_incompleta():
@@ -156,6 +193,34 @@ def test_un_perimetro_incompleto_se_rechaza():
     terms = list(joint.run_actor_exercise("socio_a", 2027).terms)[:2]
     with pytest.raises(ValueError):
         joint._in_chain_order("socio_a", terms)
+
+
+def test_los_pagos_a_cuenta_del_is_se_citan_contra_la_fuente():
+    """Hallazgo del auditor: «arts. 17, 40 y 41» no sostenía la liquidación del IS.
+
+    La cita se comprueba contra el BOE consolidado de `sources/`, no contra una lista heredada:
+    el art. 40 es el pago fraccionado —deuda tributaria en el 40.5—, el art. 41 la deducción de las
+    retenciones, ingresos a cuenta y pagos fraccionados de la cuota líquida, y el art. 17 la
+    valoración de las transmisiones lucrativas y societarias, que no liquida el impuesto.
+    """
+    perimetro = dict(joint.OUTSIDE_PERIMETER)
+    clave = next(item for item in perimetro if "pagos a cuenta" in item)
+    motivo = perimetro[clave]
+    assert "arts. 40 y 41" in motivo
+    fuente = (joint.REPO_ROOT / "sources/lis_27_2014/2026/BOE-A-2014-12328.md").read_text(
+        encoding="utf-8"
+    )
+    assert "###### Artículo 40. El pago fraccionado." in fuente
+    assert (
+        "###### Artículo 41. Deducción de las retenciones, ingresos a cuenta y pagos fraccionados."
+        in fuente
+    )
+    assert "###### Artículo 17. Regla general y reglas especiales de valoración" in fuente
+    # La LIS no usa «cuota diferencial»: es término del IRPF (art. 79 LIRPF), no del IS.
+    assert "cuota diferencial" not in fuente
+    assert "cuota diferencial" not in motivo
+    # El art. 17 se nombra solo para descartarlo, no como precepto de la liquidación.
+    assert "el art. 17 LIS regula la valoración" in motivo
 
 
 def test_ningun_total_se_publica_mientras_el_perimetro_sea_parcial(joint_run: joint.JointActors):
@@ -304,3 +369,34 @@ def test_el_documento_se_genera_con_la_ejecucion_real():
     assert "NVP (caja)" in content
     assert "no publica el par" in content or "Perímetro" in content
     assert "Recommendation" in content
+
+
+_COMMIT_ROW = re.compile(r"(\| \*commit\* \| `)[0-9a-f]{40}(` \|)")
+
+
+def _sin_huella_de_commit(texto: str) -> str:
+    return _COMMIT_ROW.sub(r"\1—\2", texto)
+
+
+def test_el_registro_graba_un_commit_que_contiene_el_modulo_publicado():
+    """Hallazgo del auditor: el registro grababa `7e9be9ae` con el head en `eea09b5f`.
+
+    La huella grabada tiene que ser la de un *commit* cuyo `engine/vertical_joint_actors.py` sea
+    exactamente el que se publica: si alguien cambia el módulo y no regenera con `doc --write`, esta
+    prueba falla en vez de dejar el registro anclado a una revisión que ya no existe.
+    """
+    documento = joint.DOCUMENT.read_text(encoding="utf-8")
+    coincidencia = _COMMIT_ROW.search(documento)
+    assert coincidencia, "el registro no graba un commit"
+    commit = coincidencia.group(0).split("`")[1]
+    en_el_commit = joint._git("rev-parse", f"{commit}:engine/vertical_joint_actors.py")
+    if not en_el_commit:
+        pytest.skip(f"git no resuelve {commit} en este clon: no se puede comprobar la huella")
+    assert en_el_commit == joint._git("hash-object", "engine/vertical_joint_actors.py")
+
+
+@BACKEND_TESTS
+def test_el_registro_es_reproducible_salvo_la_huella_del_commit():
+    """El registro no se escribe a mano: se regenera y solo cambia la línea del *commit*."""
+    documento = joint.DOCUMENT.read_text(encoding="utf-8")
+    assert _sin_huella_de_commit(documento) == _sin_huella_de_commit(joint.render_markdown())

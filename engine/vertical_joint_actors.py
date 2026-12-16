@@ -137,14 +137,18 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
         "bonificación ni deducción y que la entidad no tributa al art. 30 bis",
     ),
     (
-        "cuota diferencial del IS, pagos a cuenta y retenciones",
-        "arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es la "
-        "cuota a ingresar",
+        "pagos a cuenta y retenciones del IS (cuota a ingresar)",
+        "arts. 40 y 41 LIS: el pago fraccionado —deuda tributaria en el art. 40.5— y la deducción de "
+        "las retenciones, ingresos a cuenta y pagos fraccionados de la cuota líquida (art. 41) no "
+        "tienen *scope*, así que la cuota líquida determinada no es la cuota a ingresar; el art. 17 "
+        "LIS regula la valoración de las transmisiones lucrativas y societarias, no la liquidación "
+        "del impuesto",
     ),
     (
         "cuota marginal de Seguridad Social (RETA y Régimen General)",
-        "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste acreditado ya está dentro de la "
-        "caja de la sociedad y del rendimiento neto del trabajo",
+        "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; la cotización acreditada está en la caja "
+        "de la sociedad y en el rendimiento neto del trabajo, y de quién es —trabajador o empresa— "
+        "es justo el punto que «Límites» declara bloqueado",
     ),
     (
         "IVA",
@@ -172,9 +176,17 @@ LIMITS: tuple[str, ...] = (
     "el ejercicio 2027 no tiene instantánea normativa en este repositorio: sus términos fiscales son "
     "`unavailable`, también los del donante, porque afirmar una no sujeción en 2027 exige leer la ley "
     "de 2027",
-    "el perímetro es parcial: la cuota diferencial y los pagos a cuenta del IS, la cuota líquida del "
-    "ISD y la cuota marginal de Seguridad Social no están modelados, así que el subtotal no es la "
-    "carga y el total no se publica",
+    "el perímetro es parcial: los pagos a cuenta y las retenciones del IS (arts. 40 y 41), la cuota "
+    "líquida del ISD y la cuota marginal de Seguridad Social no están modelados, así que el subtotal "
+    "no es la carga y el total no se publica",
+    "la cotización de 2.000,00 del hecho es la misma que la cadena del IRPF recibe como gasto "
+    "deducible del trabajo del socio (art. 19.2.a LIRPF) y la que sale de la caja de la sociedad "
+    "(§3 del contrato congelado): `sources/` transcribe el art. 19.2.a sin decir si esas "
+    "cotizaciones son las del trabajador o las de la empresa, el reparto se remite a la LPGE (LGSS "
+    "art. 145.1) y ADR 016 lo trata como parámetro del llamador, así que la titularidad queda "
+    "**bloqueada** y no se corrige ninguno de los dos lados —cambiar la caja cruzaría el contrato "
+    "congelado y el esperado del Oracle ciego; quitar la deducción cambiaría los términos del IRPF "
+    "y rompería el Δ=0 contra el baseline de `main`—",
     "la NVP se calcula sobre la caja declarada con un tipo de descuento que es un supuesto del perfil "
     "sintético (`DISCOUNT_RATE`), no un tipo del BOE; no se descuenta ningún hueco como si fuera cero",
     "la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`",
@@ -236,8 +248,9 @@ def cash_facts() -> tuple[CashFact, ...]:
                 concept="salario_y_cotizacion",
                 amount_cents=-(SALARY_CENTS + SS_CENTS),
                 detail=(
-                    "salario y cotización a cargo de la sociedad, una sola vez: la cotización no se "
-                    "vuelve a contar como término ni como caja"
+                    "salario bruto y la cotización de 2.000,00 que la sociedad ingresa con él, una "
+                    "sola vez en la caja (§3 del contrato congelado); de quién es esa cotización "
+                    "—trabajador o empresa— no lo acredita `sources/` y queda declarado en «Límites»"
                 ),
             )
         )
