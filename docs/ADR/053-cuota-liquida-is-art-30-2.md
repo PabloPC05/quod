@@ -103,9 +103,10 @@ quedan cerrados; aun así el total sigue siendo `Absent`:
 - `total_blockers()` incluye esas piezas, así que una suma de lo presente es **subtotal** y no se
   presenta como carga total.
 
-El coste real de la Seguridad Social se sigue contando una sola vez —dentro de la caja de la sociedad y
-la cotización del trabajador dentro del rendimiento neto— y las retenciones y pagos a cuenta no son
-coste: un impuesto no se excluye del perímetro por ser deducible.
+El coste real de la Seguridad Social se sigue contando una sola vez —la aportación del empresario es
+coste de la sociedad y se paga además del salario bruto, y la del trabajador va dentro del rendimiento
+neto del trabajo— y las retenciones y pagos a cuenta no son coste: un impuesto no se excluye del
+perímetro por ser deducible.
 
 ## 5. Verificación ejecutada
 

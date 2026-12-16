@@ -67,6 +67,15 @@ del trabajo (art. 19.2.a LIRPF). Las dos las calculan `Ss_general_regime_contrib
 y `Ss_contribution_quota` con los hechos del perfil y su tabla declarada; el flujo existe
 para que la caja se vea, no para sumarse otra vez.
 
+La aportación del empresario **no está dentro de la caja declarada** de la sociedad.
+La firma económica del hecho declara el salario y no la cuota —es la caja que compara
+la sección 7—, porque la cuota la calculan los módulos y su importe no es un dato de
+la firma. Se paga **además** del salario bruto: en A
+el coste en caja de la sociedad es 40.000,00 de salario más
+12.560,04 de aportación patronal, 52.560,04 en total, y no el salario solo. Es coste
+de la sociedad y no carga del socio, así que no entra en el subtotal ni en el total
+de la sección 5.
+
 ## 4. Magnitudes determinadas que no son una cuota
 
 | Alternativa | Magnitud | Estado | Importe o tasa |
@@ -118,7 +127,7 @@ queda fuera, y por qué el total no se publica:
 | :--- | :--- |
 | cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2 | la ruta solo publica la líquida ordinaria cuando el hecho acredita que no procede ninguna bonificación ni deducción y que la entidad no tributa al art. 30 bis; el resto del art. 30.2 no está modelado |
 | cuota diferencial del IS, pagos a cuenta y retenciones | arts. 17, 40 y 41: ningún *scope* los publica, así que la cuota líquida determinada no es la cuota a ingresar y no se suma como si lo fuera |
-| cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja |
+| cuota marginal de Seguridad Social (RETA y Régimen General) | W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`: la cuota marginal de una revisión de la base no se calcula. Lo que ya está determinado no es un término de carga y por eso tampoco entra en el subtotal: la aportación del trabajador está dentro del rendimiento neto del trabajo y la del empresario es coste de la sociedad, que se publica como flujo y se paga además del salario bruto |
 | IVA | el perímetro del smoke no contiene entregas de bienes ni prestaciones de servicios, y los módulos de deducción siguen en esqueleto |
 | el donante como contribuyente | el donante del hecho B no es actor de este perímetro: el smoke no le liquida el ISD ni declara por él |
 | cuota líquida y cuota diferencial del ISD | el adaptador gallego no aplica deducciones ni retenciones propias del impuesto |
@@ -130,6 +139,13 @@ Equivalencia económica **por hechos**: no.
 
 - caja de sociedad_x en 2026: -40.000,00 en A frente a 0,00 en B
 - el canal del dinero no coincide: nomina frente a donacion
+
+La caja de la sociedad que compara esta sección es la **declarada** en la firma del hecho:
+el salario. En A la sociedad paga además la aportación
+patronal que calculan los módulos (12.560,04), que no forma parte de
+esa firma. El flujo de caja de la sociedad es -52.560,04,
+no -40.000,00: esa parte es coste de la sociedad y no carga del socio, y no se
+cuenta dos veces.
 
 | Impuesto | Actor | Ejercicio | A | B | Δ | Estado | Motivo cuando no hay Δ |
 | :--- | :--- | :---: | ---: | ---: | ---: | :--- | :--- |
@@ -158,6 +174,6 @@ no declara equivalencia entre dos hechos distintos.
 - el perímetro es **deliberadamente parcial**: faltan la cuota diferencial del IS, los pagos a cuenta, la cuota marginal de Seguridad Social, el IVA, el donante como contribuyente del ISD y la cuota líquida del ISD, así que el total de cada alternativa es `Absent` aunque todos los términos presentes estén determinados, y el subtotal no es la carga completa
 - la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; `W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente
 - la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`
-- el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni como flujo contado
+- el coste real de la Seguridad Social se cuenta una sola vez: la aportación del empresario es coste de la sociedad y se paga además del salario bruto —la caja declarada de la firma del hecho no la contiene—, y la del trabajador ya está dentro del rendimiento neto (art. 19.2.a LIRPF); ninguna de las dos se suma otra vez como término de carga
 - el perfil es sintético y genérico; no hay datos de personas ni sociedades reales
 - el smoke no emite una `Recommendation`, no ordena y no presenta A y B como alternativas equivalentes: son dos hechos distintos (retribución de trabajo frente a liberalidad de un ascendiente), con caja y canal distintos

@@ -150,9 +150,11 @@ class SocialSecurityFacts:
     entitled_monthly_remuneration_cents: int | None = None
     actually_received_monthly_remuneration_cents: int | None = None
     non_monthly_remunerations_cents: tuple[int, ...] = ()
-    # Art. 147.2: conceptos excluidos, con la letra que los excluye.
+    # Art. 147.2: conceptos excluidos, con la letra que los excluye. Las horas extraordinarias van
+    # aquí con `Overtime` (art. 147.2.e), que es el único canal: el contrato congelado del módulo las
+    # recibe en esta lista y las publica aparte en `overtime_remuneration`. Un campo aparte para las
+    # horas extraordinarias sería un segundo canal que el motor no lee y que se perdería en silencio.
     excluded_remunerations_cents: tuple[tuple[int, str], ...] = ()
-    overtime_remuneration_cents: int = 0
     # Art. 148.2: tope máximo único para todas las actividades y categorías.
     maximum_contribution_base_cents: int | None = None
     contributed_months: int = 12

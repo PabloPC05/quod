@@ -69,10 +69,55 @@ def test_el_documento_es_la_render_de_la_ejecucion_real(joint: smoke.JointSmoke)
     )
 
 
+@BACKEND_TESTS
+def test_la_cotizacion_patronal_no_se_presenta_dentro_de_la_caja_declarada(
+    joint: smoke.JointSmoke,
+):
+    """La caja declarada de la sociedad es el salario y no lleva dentro la aportación patronal.
+
+    El hallazgo era una contradicción del propio registro: tabulaba la aportación del empresario
+    como coste de la sociedad y a la vez publicaba una caja de la sociedad que no la contenía, con
+    un límite que decía que el coste de la Seguridad Social estaba «dentro de la caja de la
+    sociedad». Las dos cifras son correctas y no se tocan —12.560,04 lo determinan la base y la
+    tabla declaradas del perfil, y −40.000,00 es el salario declarado—; lo que se comprueba es que
+    el enunciado diga la relación: la cuota se paga **además** del salario bruto y el coste en caja
+    de la sociedad es la suma de las dos.
+    """
+    baseline = joint.baseline()
+    company = baseline.alternative.case.company.id
+    exercise = baseline.alternative.case.exercise
+    declared = baseline.alternative.signature.total_by_actor_exercise()[(company, exercise)]
+    filas = [
+        flow
+        for flow in baseline.flows
+        if flow.concept == "cotizacion_ss" and flow.actor == company
+    ]
+    assert len(filas) == 1, "la aportación del empresario se publica una sola vez"
+    employer = filas[0].amount_cents
+    # 104.667 céntimos al mes (333.333 x 31,40 %) por los doce meses del ejercicio.
+    assert employer == 1_256_004
+    # La firma declarada es el salario, con su signo, y no incluye la cuota patronal.
+    assert declared == -smoke.SALARY_CENTS
+    assert declared != -(smoke.SALARY_CENTS + employer)
+    document = smoke.render_markdown(joint)
+    # La fila de caja del registro es la cifra que sale del motor, no una tecleada aparte.
+    assert f"| A | {company} | {exercise} | cotizacion_ss | {smoke._eur(employer)} |" in document
+    # El registro dice la relación donde el lector la lee: en los flujos y en la comparación. El
+    # texto va partido en líneas, así que se compara sin los saltos de línea.
+    texto = " ".join(document.split())
+    assert "no está dentro de la caja declarada" in texto
+    assert "no forma parte de esa firma" in texto
+    assert smoke._eur(smoke.SALARY_CENTS + employer) in texto
+    # La afirmación que se retiró no vuelve, ni con esta letra ni con la del perímetro: la cuota no
+    # se presenta «dentro» de la caja de la sociedad ni «pagada en su caja».
+    assert "dentro de la caja de la sociedad" not in texto
+    assert "lo paga una sola vez en su caja" not in texto
+    assert "en su caja" not in texto
+
+
 # --------------------------------------------------------------------------- #
 # IS: íntegra y líquida salen de Catala, por separado y con nombre propio
 # --------------------------------------------------------------------------- #
-
 
 @BACKEND_TESTS
 def test_el_is_publica_integra_y_liquida_separadas_de_la_base(joint: smoke.JointSmoke):

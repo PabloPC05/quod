@@ -164,7 +164,6 @@ def _hechos_de_cotizacion(
         actually_received_monthly_remuneration_cents=remuneracion_cents,
         non_monthly_remunerations_cents=(),
         excluded_remunerations_cents=(),
-        overtime_remuneration_cents=0,
         maximum_contribution_base_cents=base_maxima_cents,
         contributed_months=meses_cotizados,
         contingency_rates=CONTINGENCIAS,

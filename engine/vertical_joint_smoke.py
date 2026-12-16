@@ -114,8 +114,11 @@ OUTSIDE_PERIMETER: tuple[tuple[str, str], ...] = (
     ),
     (
         "cuota marginal de Seguridad Social (RETA y Régimen General)",
-        "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`; el coste real acreditado ya está dentro "
-        "del rendimiento neto del trabajo y la empresa lo paga una sola vez en su caja",
+        "W4-SS-02, W4-SS-03 y W4-SS-07 siguen `pendiente`: la cuota marginal de una revisión de la "
+        "base no se calcula. Lo que ya está determinado no es un término de carga y por eso tampoco "
+        "entra en el subtotal: la aportación del trabajador está dentro del rendimiento neto del "
+        "trabajo y la del empresario es coste de la sociedad, que se publica como flujo y se paga "
+        "además del salario bruto",
     ),
     (
         "IVA",
@@ -172,9 +175,10 @@ LIMITS: tuple[str, ...] = (
     "la cuota del ISD es la del adaptador gallego con el sujeto pasivo del art. 5.b) como hecho; "
     "`W5-ISD-02` sigue `pendiente` y no se usa como acreditación del contribuyente",
     "la corrección del IS es una entrada de prueba, no la salida de su ticket `W4-IS-03`",
-    "el coste real de la Seguridad Social se cuenta una sola vez: dentro de la caja de la sociedad y "
-    "la cotización del trabajador dentro del rendimiento neto; no se suma otra vez como término ni "
-    "como flujo contado",
+    "el coste real de la Seguridad Social se cuenta una sola vez: la aportación del empresario es "
+    "coste de la sociedad y se paga además del salario bruto —la caja declarada de la firma del hecho "
+    "no la contiene—, y la del trabajador ya está dentro del rendimiento neto (art. 19.2.a LIRPF); "
+    "ninguna de las dos se suma otra vez como término de carga",
     "el perfil es sintético y genérico; no hay datos de personas ni sociedades reales",
     "el smoke no emite una `Recommendation`, no ordena y no presenta A y B como alternativas "
     "equivalentes: son dos hechos distintos (retribución de trabajo frente a liberalidad de un "
@@ -784,6 +788,25 @@ def _determination_cell(item: ports.Determination) -> str:
     return _eur(item.amount_cents)
 
 
+def _declared_company_cash_cents(run: AlternativeRun) -> int:
+    """Caja de la sociedad **declarada** en la firma del hecho: el salario, no la cuota patronal.
+
+    La firma es de hechos declarados; la aportación del empresario la calculan los módulos y no es un
+    dato de la firma, así que este importe no la lleva dentro y el registro no puede leerlo como el
+    coste en caja completo de la sociedad.
+    """
+    key = (run.alternative.case.company.id, run.alternative.case.exercise)
+    return run.alternative.signature.total_by_actor_exercise().get(key, 0)
+
+
+def _employer_contribution_flow(run: AlternativeRun) -> states.Flow | None:
+    """La fila de caja de la aportación del empresario del hecho, tal como la publica `vertical_ss`."""
+    for flow in run.flows:
+        if flow.concept == "cotizacion_ss" and flow.actor == run.alternative.case.company.id:
+            return flow
+    return None
+
+
 def render_markdown(smoke: JointSmoke | None = None) -> str:
     """Registro del smoke: salidas, huellas, subtotal frente a total y lo que queda sin cifra.
 
@@ -869,6 +892,21 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
             "y `Ss_contribution_quota` con los hechos del perfil y su tabla declarada; el flujo existe",
             "para que la caja se vea, no para sumarse otra vez.",
         ]
+        employer = _employer_contribution_flow(smoke.baseline())
+        if employer is not None:
+            declared = abs(_declared_company_cash_cents(smoke.baseline()))
+            lines += [
+                "",
+                "La aportación del empresario **no está dentro de la caja declarada** de la sociedad.",
+                "La firma económica del hecho declara el salario y no la cuota —es la caja que compara",
+                "la sección 7—, porque la cuota la calculan los módulos y su importe no es un dato de",
+                f"la firma. Se paga **además** del salario bruto: en {smoke.baseline().alternative.id}",
+                f"el coste en caja de la sociedad es {_eur(declared)} de salario más",
+                f"{_eur(employer.amount_cents)} de aportación patronal, "
+                f"{_eur(declared + employer.amount_cents)} en total, y no el salario solo. Es coste",
+                "de la sociedad y no carga del socio, así que no entra en el subtotal ni en el total",
+                "de la sección 5.",
+            ]
     lines += [
         "",
         "## 4. Magnitudes determinadas que no son una cuota",
@@ -934,6 +972,18 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         "",
     ]
     lines += [f"- {reason}" for reason in smoke.equivalence_reasons]
+    employer = _employer_contribution_flow(smoke.baseline())
+    if employer is not None:
+        declared = _declared_company_cash_cents(smoke.baseline())
+        lines += [
+            "",
+            "La caja de la sociedad que compara esta sección es la **declarada** en la firma del hecho:",
+            f"el salario. En {smoke.baseline().alternative.id} la sociedad paga además la aportación",
+            f"patronal que calculan los módulos ({_eur(employer.amount_cents)}), que no forma parte de",
+            f"esa firma. El flujo de caja de la sociedad es {_eur(declared - employer.amount_cents)},",
+            f"no {_eur(declared)}: esa parte es coste de la sociedad y no carga del socio, y no se",
+            "cuenta dos veces.",
+        ]
     lines += [
         "",
         "| Impuesto | Actor | Ejercicio | A | B | Δ | Estado | Motivo cuando no hay Δ |",

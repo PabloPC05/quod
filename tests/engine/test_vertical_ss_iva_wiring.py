@@ -81,6 +81,48 @@ def test_la_cotizacion_del_regimen_general_la_calculan_los_modulos():
         assert item.commit
 
 
+def test_las_horas_extraordinarias_entran_por_la_lista_de_exclusiones_del_contrato():
+    """Art. 147.2.e): guarda del canal que queda, no del campo que se retiró.
+
+    Los hechos de cotización ofrecían un campo propio para las horas extraordinarias que ninguna
+    línea del motor ni de las pruebas leía: declararlas por ahí dejaba la base general
+    computándolas y la cuota de accidentes de trabajo sin ellas, en silencio. La retirada la
+    demuestra `test_los_hechos_de_cotizacion_no_ofrecen_un_canal_muerto_para_las_horas_extraordinarias`
+    —que sí falla contra el código anterior—; esta prueba fija el canal que sobrevive, el del
+    contrato congelado (la lista de exclusiones con la letra `Overtime`), y pasa igual antes y
+    después del cambio porque ese canal ya era el único vivo: 2.000,00 de remuneración con 250,00
+    de horas extraordinarias dejan la base general en 1.750,00 y vuelven a entrar en la base de las
+    contingencias que las llevan (art. 147.2.e) y art. 19.4, párrafos segundo y tercero).
+    """
+    base = facts.general_regime_synthetic_facts()
+    con_horas_extra = dataclasses.replace(
+        base,
+        entitled_monthly_remuneration_cents=2_000_00,
+        actually_received_monthly_remuneration_cents=2_000_00,
+        excluded_remunerations_cents=((250_00, "Overtime"),),
+    )
+    outcome = ss_module.assess(_general_case(social_security=con_horas_extra))
+    assert outcome.state is states.State.DETERMINED
+    # La base general las deja fuera: 2.000,00 - 250,00.
+    assert outcome.monthly_computable_remuneration_cents == 1_750_00
+    assert outcome.monthly_base_cents == 1_750_00
+    # Y la cuota las recoge solo donde el tipo declarado las admite, con la tabla del perfil:
+    # empresario 1.750,00 x (0,236 + 0,015 + 0,055 + 0,002 + 0,006) = 549,50 y
+    # 250,00 x (0,015 + 0,055 + 0,002 + 0,006) = 19,50 → 569,00; trabajador 1.750,00 x 0,047 +
+    # 2.000,00 x (0,0155 + 0,001) = 82,25 + 33,00 = 115,25.
+    assert outcome.monthly_employer_cents == 569_00
+    assert outcome.monthly_employee_cents == 115_25
+    assert outcome.annual_total_cents == (569_00 + 115_25) * 12
+
+
+def test_los_hechos_de_cotizacion_no_ofrecen_un_canal_muerto_para_las_horas_extraordinarias():
+    """El campo retirado no vuelve por la puerta de atrás: declararlo falla en vez de ignorarse."""
+    hechos = facts.SocialSecurityFacts(regime="general")
+    assert not hasattr(hechos, "overtime_remuneration_cents")
+    with pytest.raises(TypeError):
+        facts.SocialSecurityFacts(regime="general", overtime_remuneration_cents=0)
+
+
 def test_una_tabla_declarada_distinta_da_otra_cuota():
     """El motor no escribe tipos: los mismos hechos con otra tabla dan otra cuota."""
     base = facts.general_regime_synthetic_facts()
