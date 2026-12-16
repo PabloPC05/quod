@@ -419,8 +419,9 @@ perceptor; las presunciones del art. 4.1 y 4.2; y las fronteras del valor transm
 `$0.01` y un importe negativo. Las seis naturalezas de `IsdTransferNature` quedan ejercidas.
 
 `src/ccaa/tests/test_galicia_isd_donation_and_donor_irpf_oracle.catala_en.md` es el test del Oracle
-del ticket: sus esperados se derivan del texto fijado y del contrato declarado aquí, no de las
-definiciones de la implementación. Ese fichero **no** acredita una redacción ciega anterior a este
+del ticket: los esperados de sus casos 1 a 13 se derivan del texto fijado y del contrato declarado
+aquí, no de las definiciones de la implementación. Ese fichero **no** acredita una redacción ciega
+anterior a este
 módulo —ambos entraron en el mismo commit— y su aceptación independiente sigue pendiente
 (`AGENTS.md` §2 y §5.2). Su caso 14 (título sucesorio) lo añadió el integrador en la corrección de
 la auditoría con el mismo vector que el caso 15 de este test, así que **no** cuenta como segunda

@@ -167,8 +167,9 @@ no eleva a `auditado` ninguno de los tickets que invoca y no declara nada ante l
    El adaptador recibe el importe ya determinado por el llamador, como el propio `W5-ISD-02`
    documenta; no lo decide aquí.
 4. **¿Puede convivir la presunción del art. 4.2 ISD con la puerta del art. 3.1.b)?** El art. 4.2
-   presume la donación en las «adquisiciones a título oneroso realizadas por los ascendientes» como
-   representantes de sus descendientes menores, y una adquisición onerosa la califica `W5-ISD-01`
+   presume «la existencia de una transmisión lucrativa» en las «adquisiciones a título oneroso
+   realizadas por los ascendientes» como representantes de sus descendientes menores, y una
+   adquisición onerosa la califica `W5-ISD-01`
    como `OnerousTransmission`, que cierra la puerta del art. 3.1.b) y con ella la base. Los casos del
    adaptador afirman la presunción con `onerous_consideration_paid = false`, es decir, negando el
    hecho que el precepto describe. El adaptador publica la salida con los hechos que aporta el

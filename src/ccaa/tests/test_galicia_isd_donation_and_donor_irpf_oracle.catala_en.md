@@ -13,8 +13,9 @@ las reglas publicadas de `Capital_gains_rules.CapitalGainOrLoss`, `Isd_transfer_
 `Isd_donation_taxpayer`. Todos los datos son **sintéticos**; ninguna cifra corresponde a personas
 reales ni se presenta ante la AEAT.
 
-**Qué acredita este fichero y qué no.** Acredita que sus esperados se derivan del BOE fijado y del
-contrato declarado en la `catala-metadata` del módulo, no de las definiciones de su implementación.
+**Qué acredita este fichero y qué no.** Acredita que los esperados de sus casos 1 a 13 se derivan
+del BOE fijado y del contrato declarado en la `catala-metadata` del módulo, no de las definiciones de
+su implementación; del caso 14 solo acredita que su vector es el mismo que el del test del Coder.
 No acredita una redacción ciega anterior al módulo: el módulo y este fichero entraron en el
 repositorio en el mismo commit (`a8e5d957`), así que la separación es de contrato y no de
 cronología, y la aceptación por un auditor independiente sigue pendiente (`AGENTS.md` §2 y §5.2).
@@ -1016,8 +1017,9 @@ scope Test_Oracle_Titulo_Sucesorio:
   y 13), `RemuneratoryInterVivos` (caso 3), `OtherGratuitousInterVivos` (caso 6),
   `PayableServicePayment` (caso 4), `OnerousTransmission` (caso 5) y `SuccessionOrLifeInsurance`
   (caso 14, escrito por el integrador en la corrección de la auditoría, no por el rol Oracle: cubre
-  una naturaleza que este fichero declaraba fuera de alcance y que ninguna prueba tocaba, pero no
-  es evidencia independiente).
+  una naturaleza que este fichero declaraba fuera de alcance y que ninguna prueba de este adaptador
+  tocaba —el módulo de calificación sí la ejercía en `src/isd/tests/`—, pero no es evidencia
+  independiente).
 - **Lo que el caso 14 no separa.** El booleano `title_is_succession_or_life_insurance` agrupa el
   art. 3.1.a) y el art. 3.1.c) ISD, de modo que el seguro sobre la vida no tiene aquí su propio
   caso ni su propio sujeto pasivo (art. 5.c): el beneficiario). La ausencia de ganancia del
