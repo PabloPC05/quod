@@ -652,7 +652,43 @@
         "aeat_2026_c15_galicia_cuota_liquida_autonomica",
         "aeat_2026_c15_madrid_cuota_liquida_autonomica"
       ],
-      "note": "Índice del capítulo 15: es la página que citan como `source_url` los dos casos autonómicos; no lleva cifras, solo el mapa de apartados que se fijan en los demás pines."
+      "note": "Índice del capítulo 15: es la página que citan como `source_url` los dos casos autonómicos; no lleva cifras ni texto de ningún apartado, solo el mapa de apartados que se fijan en los demás pines. No contiene la Introducción ni las fases 1.ª a 4.ª: esas citas se amparan en AEAT_RENTA_2025_C15_INTRODUCCION_GENERAL y AEAT_RENTA_2025_C15_INTRODUCCION_FASES."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_INTRODUCCION_GENERAL",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/introduccion/general.html",
+      "retrieved_at": "2026-12-16T12:04:51Z",
+      "http_status": 200,
+      "content_type": "text/html",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-introduccion-general.html",
+      "bytes": 15227,
+      "sha256": "e9b189398875e8d3732d620591638e46cab75174f4a73654f013293f4355ea17",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "«Introducción → En general» del capítulo 15: es el apartado que lleva el epígrafe «Aplicación del mínimo personal y familiar. Normativa: Arts. 63.1.2.º y 74.1.2.º Ley IRPF», y explica que el mínimo no reduce la renta sino que forma parte de la base liquidable general. Es el documento que ampara esa cita en los dos casos autonómicos; el índice del capítulo no la contiene. La edición HTML no trae la paginación del PDF: el localizador «pág. 1119» de los casos es de la edición PDF del manual, que no se guarda."
+    },
+    {
+      "id": "AEAT_RENTA_2025_C15_INTRODUCCION_FASES",
+      "source_kind": "official_web_page",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/introduccion/esquema-grafico-aplicacion-minimo-personal-familiar.html",
+      "retrieved_at": "2026-12-16T12:04:51Z",
+      "http_status": 200,
+      "content_type": "text/html",
+      "local_path": "sources/golden_aeat/2026/renta-2025-c15-introduccion-fases.html",
+      "bytes": 12894,
+      "sha256": "d41b3a750a968ee301cf484f75d52924c014e75d4f98b116d8c40af932f96e04",
+      "tax_year": 2026,
+      "content_exercise": 2025,
+      "cases": [
+        "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+        "aeat_2026_c15_madrid_cuota_liquida_autonomica"
+      ],
+      "note": "«Introducción → Esquema gráfico: Aplicación de mínimo personal y familiar y determinación de las cuotas íntegras» del capítulo 15: transcribe las cuatro fases del gravamen de la base liquidable general y, en la fase 3.ª, la regla de que las comunidades con mínimo propio aplican su importe al gravamen autonómico. Es el documento que ampara la cita de las fases 1.ª a 4.ª en los dos casos autonómicos; el índice del capítulo no las contiene. Mismo aviso de paginación que AEAT_RENTA_2025_C15_INTRODUCCION_GENERAL."
     },
     {
       "id": "AEAT_RENTA_2025_C14_EJEMPLO_3",

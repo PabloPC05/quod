@@ -26,6 +26,7 @@ porque un árbol de juguete no demuestra que el caso publicado esté anclado.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import sys
@@ -77,6 +78,46 @@ def golden_sources(manifest: dict) -> dict[str, dict]:
     if not isinstance(entries, list) or not entries:
         raise AssertionError("sources/MANIFEST.json no declara 'golden_sources'")
     return {entry["id"]: entry for entry in entries}
+
+
+def document_text(pin: dict) -> str:
+    """Texto visible de un pin: sin etiquetas ni entidades, para poder buscar lo que el caso cita."""
+    path = REPO_ROOT / str(pin.get("local_path") or "")
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    raw = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
+    raw = re.sub(r"(?s)<[^>]+>", " ", raw)
+    return re.sub(r"\s+", " ", html.unescape(raw))
+
+
+# Lo que una sección cita tiene que estar en los bytes del documento que el caso cita: un `id` no es
+# una huella y una página de índice no es el texto del apartado que dice resumir. Cada entrada es
+# (marca que busca la sección en `source_sections`, fragmentos que el documento tiene que contener).
+CITED_TEXT = (
+    ("fases 1.", ("Fase 1ª", "Fase 2ª", "Fase 3ª", "Fase 4ª")),
+    ("arts. 63.1.2", ("63.1.2", "74.1.2")),
+)
+
+
+def unbacked_citations(case: dict, pins: dict[str, dict]) -> list[str]:
+    """Secciones del caso cuya cita no aparece en el texto de ninguno de sus pines."""
+    problems: list[str] = []
+    sections = [s for s in case.get("source_sections") or [] if isinstance(s, str)]
+    cited = pins_of(case)
+    for needle, fragments in CITED_TEXT:
+        for section in (s for s in sections if needle in s):
+            if not cited:
+                problems.append(f"la sección {section!r} no cita ningún pin")
+                continue
+            backed = any(
+                all(fragment in document_text(pins[pin]) for fragment in fragments)
+                for pin in cited
+                if pin in pins
+            )
+            if not backed:
+                problems.append(
+                    f"la sección cita {needle!r} y ningún pin del caso contiene {fragments}"
+                )
+    return problems
 
 
 class GoldenPinnedSourcesTest(unittest.TestCase):
@@ -624,6 +665,51 @@ class RunnerThroughLoadCaseTest(unittest.TestCase):
         message = str(caught.exception)
         self.assertIn("no casan con la huella", message)
         self.assertIn(entry["id"], message)
+
+
+class CitedSectionTextTest(unittest.TestCase):
+    """La sección que un caso cita tiene que estar en el texto del pin que cita.
+
+    La referencia mutua del manifiesto (`caso.source_pin` ↔ `pin.cases`) solo prueba que el `id`
+    existe. El hallazgo de la revisión de la #88 fue que los dos casos autonómicos citaban la
+    «Introducción» del capítulo 15 y las fases 1.ª a 4.ª amparándose en `AEAT_RENTA_2025_C15_CAPITULO`,
+    que es el índice del capítulo: un rótulo de enlace, sin el texto que la sección transcribía.
+    """
+
+    def setUp(self) -> None:
+        self.pins = golden_sources(load_manifest())
+        self.cases = golden_cases()
+
+    def test_every_cited_section_appears_in_a_document_the_case_cites(self) -> None:
+        report: list[str] = []
+        checked = 0
+        for path, case in self.cases:
+            sections = [s for s in case.get("source_sections") or [] if isinstance(s, str)]
+            for needle, _fragments in CITED_TEXT:
+                checked += sum(1 for section in sections if needle in section)
+            report.extend(f"{path.name}: {problem}" for problem in unbacked_citations(case, self.pins))
+        self.assertGreater(checked, 0, "ningún caso cita las fases ni los arts. 63.1.2.º y 74.1.2.º")
+        self.assertEqual(report, [], "citas sin documento que las contenga:\n" + "\n".join(report))
+
+    def test_a_section_anchored_in_the_chapter_index_is_reported(self) -> None:
+        """Control negativo con el documento real: el índice del capítulo no ampara las fases.
+
+        Reproduce el caso tal y como estaba en `8742b263` —la sección de la Introducción con el
+        índice del capítulo como único pin— y exige que la comprobación lo denuncie. Si alguien
+        vuelve a anclar esa sección en el índice, el test positivo de esta clase lo dice con el
+        nombre del fichero y de la sección.
+        """
+        case = synthetic_case(
+            source_pin=["AEAT_RENTA_2025_C15_CAPITULO"],
+            source_sections=[
+                "Capítulo 15, «Introducción», fases 1.ª a 4.ª del gravamen de la base liquidable "
+                "general, arts. 63.1.2.º y 74.1.2.º (pág. 1119)."
+            ],
+        )
+        problems = unbacked_citations(case, self.pins)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("ningún pin del caso contiene", problems[0])
+        self.assertIn("ningún pin del caso contiene", problems[1])
 
 
 if __name__ == "__main__":

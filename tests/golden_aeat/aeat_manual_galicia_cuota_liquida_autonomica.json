@@ -9,11 +9,13 @@
     "Capítulo 15, «Gravamen de la base liquidable general → Gravamen estatal», escala del art. 63.1 «aplicable con independencia de su lugar de residencia» (pág. 1120).",
     "Capítulo 15, «Gravamen de la base liquidable general → Gravamen autonómico → Comunidad Autónoma de Galicia», escala del art. 4 del Decreto Legislativo 1/2011 (pág. 1127).",
     "Capítulo 15, «Gravamen de la base liquidable del ahorro», escalas de los arts. 66.1 y 76 LIRPF (pág. 1131).",
-    "Capítulo 15, «Introducción», fases 1.ª a 4.ª del gravamen de la base liquidable general, arts. 63.1.2.º y 74.1.2.º (pág. 1119)."
+    "Capítulo 15, «Introducción → Esquema gráfico: Aplicación de mínimo personal y familiar y determinación de las cuotas íntegras» (pin AEAT_RENTA_2025_C15_INTRODUCCION_FASES): fases 1.ª a 4.ª del gravamen de la base liquidable general y, en la fase 3.ª, la regla de que las comunidades con mínimo propio aplican su importe al gravamen autonómico; «Introducción → En general» (pin AEAT_RENTA_2025_C15_INTRODUCCION_GENERAL): arts. 63.1.2.º y 74.1.2.º LIRPF. El índice del capítulo (AEAT_RENTA_2025_C15_CAPITULO) no lleva el texto de ese apartado, solo el mapa; la paginación del PDF (pág. 1119) no se transcribe porque los pines son la edición HTML, que no la lleva."
   ],
   "source_pdf": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf",
   "source_pin": [
     "AEAT_RENTA_2025_C15_CAPITULO",
+    "AEAT_RENTA_2025_C15_INTRODUCCION_GENERAL",
+    "AEAT_RENTA_2025_C15_INTRODUCCION_FASES",
     "AEAT_RENTA_2025_C15_ESCALA_ESTATAL",
     "AEAT_RENTA_2025_C15_ESCALA_GALICIA",
     "AEAT_RENTA_2025_C14_MINIMO_AUTONOMICO_GALICIA",

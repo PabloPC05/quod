@@ -113,7 +113,11 @@ en `sources/golden_aeat/2026/` y se fija en la sección `golden_sources` del `MA
 | `note` | qué contiene y por qué se fijó |
 
 Un caso sin `source_pin` ni `source_norm` no tiene huella fijada: `scripts/run_golden_aeat.py` lo
-rechaza y `scripts/tests/test_golden_sources_pinned.py` hace fallar la suite. Los candidatos que no
+rechaza y `scripts/tests/test_golden_sources_pinned.py` hace fallar la suite. La referencia mutua
+prueba que el `id` existe, no que el documento contenga lo citado: la suite exige además que el texto
+que transcribe una `source_sections` (las fases 1.ª a 4.ª del capítulo 15 y los arts. 63.1.2.º y
+74.1.2.º) aparezca en los bytes de algún pin del caso, porque el índice de un capítulo no es el texto
+de su introducción. Los candidatos que no
 se pudieron fijar, o que no son ejecutables contra el contrato actual, están en `golden_blocked` con
 su motivo y el pin que documenta el bloqueo; no se rellenan con cifras inventadas.
 
