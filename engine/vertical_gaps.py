@@ -99,17 +99,19 @@ GAPS: tuple[Gap, ...] = (
     ),
     Gap(
         id="G-04",
-        title="Reparto por períodos de la renta del art. 14.2.d)",
-        tickets=("W1-01",),
-        module="src/lirpf/2026/exemptions_and_accrual.catala_en.md",
+        title="Reparto por períodos de la renta del art. 14.2.d) (contrato ART-14-2-D)",
+        tickets=("W1-01", "ART-14-2-D"),
+        module="src/lirpf/2026/deferred_price_allocation.catala_en.md",
         blocks=("irpf_estatal", "irpf_autonomico"),
         route_behaviour=(
-            "`TemporalImputation` publica la condición del aplazamiento y la fecha de imputación, "
-            "pero no el importe de cada período: la ruta no prorratea por su cuenta"
+            "`TemporalImputation` publica la condición y la fecha, no el importe de cada período; "
+            "el reparto lo publica `DeferredPriceIncomeAllocation` por exigibilidad y con estado "
+            "discriminado (ADR 060). El motor no prorratea: lee esa salida. El módulo está "
+            "`en_curso`: Coder y Oracle ciego ejecutados, sin Auditor"
         ),
         unlocks=(
-            "una salida de renta imputable por período en el contrato del art. 14.2.d) o el reparto "
-            "declarado como hecho con su prueba"
+            "el Auditor ciego del módulo y su fila `auditado` en docs/COVERAGE.md; hasta entonces la "
+            "ruta publica el estado del scope y no una cuota validada"
         ),
     ),
     Gap(
