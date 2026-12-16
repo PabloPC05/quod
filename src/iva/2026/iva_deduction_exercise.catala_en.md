@@ -74,7 +74,7 @@ directivas Catala.
    saldo a favor ni acota el importe de entrada en `$0.00` (`ADR 003` §4.1: el modelo no pone suelos
    que la ley no escribe), sino que conserva el signo que llegó. Es lo que hace
    `Money.max of (Money.min of (excess_amount, $0.00)), (excess_amount - compensated_amount)`.
-7. **La opción por la devolución excluye la compensación (art. 99.cinco, párrafo segundo).** «Sin que
+7. **La opción por la devolución excluye la compensación (art. 99.cinco, párrafo segundo).** «sin que
    en tal caso pueda efectuar su compensación en declaraciones-liquidaciones posteriores, cualquiera
    que sea el periodo de tiempo transcurrido hasta que dicha devolución se haga efectiva»: es una
    excepción a la regla del párrafo primero y se modela con `label`/`exception`. Por eso
@@ -309,10 +309,10 @@ scope IvaExcessCompensation:
   definition compensation_applies equals
     compensation_available
 
-  # Art. 99.cinco, párrafo segundo: quien opta por la devolución «no podrá efectuar su compensación
-  # en declaraciones-liquidaciones posteriores, cualquiera que sea el periodo de tiempo transcurrido
-  # hasta que dicha devolución se haga efectiva». Excepción encadenada, sin condición negativa
-  # (AGENTS.md §1.2 y nota 7).
+  # Art. 99.cinco, párrafo segundo: quien opta por la devolución «sin que en tal caso pueda efectuar
+  # su compensación en declaraciones-liquidaciones posteriores, cualquiera que sea el periodo de
+  # tiempo transcurrido hasta que dicha devolución se haga efectiva». Excepción encadenada, sin
+  # condición negativa (AGENTS.md §1.2 y nota 7).
   label refund_option_excludes_later_compensation_art_99_five
   exception compensation_within_four_years_art_99_five
   definition compensation_applies

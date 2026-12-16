@@ -156,11 +156,12 @@ No obstante, en los casos en que la procedencia del derecho a deducir o la cuant
    ancla en la **presentación** de la declaración de origen (no en el devengo ni en el fin del periodo) y,
    por la misma regla del día final incluido, la compensación está disponible el día del vencimiento y ya
    no lo está el día siguiente. Cada base probada lleva sus tres puntos.
-7. **Opción por la devolución (art. 99.cinco, párrafo segundo).** Quien opta por la devolución «no podrá
-   efectuar su compensación en declaraciones-liquidaciones posteriores, cualquiera que sea el periodo de
-   tiempo transcurrido hasta que dicha devolución se haga efectiva»: las dos ramas son excluyentes, y la
-   opción no consume el exceso por la vía de la compensación. El importe pendiente sigue siendo el exceso
-   entero porque no se ha compensado nada: la devolución no es una compensación del art. 99.cinco.
+7. **Opción por la devolución (art. 99.cinco, párrafo segundo).** Quien opta por la devolución ha de
+   hacerlo «sin que en tal caso pueda efectuar su compensación en declaraciones-liquidaciones
+   posteriores, cualquiera que sea el periodo de tiempo transcurrido hasta que dicha devolución se haga
+   efectiva»: las dos ramas son excluyentes, y la opción no consume el exceso por la vía de la
+   compensación. El importe pendiente sigue siendo el exceso entero porque no se ha compensado nada: la
+   devolución no es una compensación del art. 99.cinco.
 8. **El exceso pendiente no puede quedar negativo.** Lo que el precepto permite compensar es «el exceso»
    y nada más; un importe compensado superior al exceso deja pendiente `$0.00`, no un saldo a ingresar
    nacido de una compensación. Por eso la frontera del umbral es `compensated_amount` en el exceso menos
@@ -1047,12 +1048,12 @@ declaration scope Test_Oracle_IVA_W4IVA08_99c5_Refund_Option_Partial_Compensatio
   output result scope Iva_deduction_exercise.IvaExcessCompensation
 
 scope Test_Oracle_IVA_W4IVA08_99c5_Refund_Option_Partial_Compensation:
-  # 99.cinco, párrafo segundo: quien opta por la devolución «no podrá efectuar su compensación en
-  # declaraciones-liquidaciones posteriores, cualquiera que sea el periodo de tiempo transcurrido hasta
-  # que dicha devolución se haga efectiva». La rama de la compensación no se aplica y el exceso
-  # pendiente queda entero: la devolución no es una compensación del 99.cinco. No se asevera
-  # `compensation_available`, porque el precepto no dice si el plazo de compensación sigue «disponible»
-  # cuando el sujeto pasivo ya ha elegido la otra rama (§7.3).
+  # 99.cinco, párrafo segundo: quien opta por la devolución «sin que en tal caso pueda efectuar su
+  # compensación en declaraciones-liquidaciones posteriores, cualquiera que sea el periodo de tiempo
+  # transcurrido hasta que dicha devolución se haga efectiva». La rama de la compensación no se aplica
+  # y el exceso pendiente queda entero: la devolución no es una compensación del 99.cinco. No se
+  # asevera `compensation_available`, porque el precepto no dice si el plazo de compensación sigue
+  # «disponible» cuando el sujeto pasivo ya ha elegido la otra rama (§7.3).
   definition result.excess_amount equals $1,000.00
   definition result.origin_period_filing_date equals |2026-04-20|
   definition result.compensation_claim_date equals |2030-04-19|

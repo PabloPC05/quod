@@ -489,9 +489,9 @@ declaration scope Test_Excess_Refund_Option:
   output result scope Iva_deduction_exercise.IvaExcessCompensation
 
 scope Test_Excess_Refund_Option:
-  # Art. 99.cinco, párrafo segundo: quien opta por la devolución «no podrá efectuar su compensación
-  # en declaraciones-liquidaciones posteriores», aunque el plazo esté vivo. La opción no consume el
-  # saldo: lo que impide es compensarlo, así que el pendiente es el exceso entero.
+  # Art. 99.cinco, párrafo segundo: quien opta por la devolución «sin que en tal caso pueda efectuar
+  # su compensación en declaraciones-liquidaciones posteriores», aunque el plazo esté vivo. La opción
+  # no consume el saldo: lo que impide es compensarlo, así que el pendiente es el exceso entero.
   definition result.excess_amount equals $500.00
   definition result.origin_period_filing_date equals |2022-03-31|
   definition result.compensation_claim_date equals |2022-06-30|

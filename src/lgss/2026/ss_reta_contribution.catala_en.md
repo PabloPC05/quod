@@ -103,7 +103,7 @@ Catala.
 
 Entradas y salidas son las del bloque `catala-metadata` congelado por el Planner
 (`docs/wave4_backlog/cotizaciones.json`, ticket `W4-SS-04`, huella
-`d74d039bdbf966361eb18dfa676fd7de706c5da5ef921acba9107857dd83e3ef`), que se pega completo y sin
+`a3ec17320af9c95ff7b013095157a2345f81f69723aaf2ecda93585e0e115ac9`), que se pega completo y sin
 cambios. En una frase:
 
 | Scope | Recibe | Publica |
