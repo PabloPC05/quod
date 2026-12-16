@@ -462,25 +462,27 @@ def test_el_regimen_de_escala_no_publica_el_tipo_unico_testigo():
 
 @BACKEND_TESTS
 def test_la_cotizacion_se_cuenta_una_sola_vez(joint: smoke.JointSmoke):
-    """La caja de la sociedad lleva salario + cotización una vez; la cotización no se suma otra vez."""
+    """La caja de la sociedad es el salario; la cotización sale como flujo calculado, no como carga."""
     salary_run = joint.baseline()
     cash = dict(
         ((actor, exercise), cents)
         for actor, exercise, cents in salary_run.alternative.signature.cash
     )
-    assert cash[("sociedad_x", smoke.EXERCISE)] == -(smoke.SALARY_CENTS + smoke.SS_CENTS)
+    assert cash[("sociedad_x", smoke.EXERCISE)] == -smoke.SALARY_CENTS
     assert not [t for t in salary_run.terms if t.tax == "cotizaciones_ss"]
     flows = [f for f in salary_run.flows if f.concept == "cotizacion_ss"]
-    assert len(flows) == 1
-    assert flows[0].counted_in_burden is False
-    assert flows[0].amount_cents == smoke.SS_CENTS
+    # Dos aportaciones, dos actores: la del trabajador y la del empresario, las dos calculadas.
+    assert len(flows) == 2
+    assert all(f.counted_in_burden is False for f in flows)
+    assert {f.actor for f in flows} == {"socio_a", "sociedad_x"}
+    assert all(f.amount_cents > 0 for f in flows)
     subtotal = salary_run.subtotal_cents()
     assert subtotal == sum(
         term.amount_cents or 0 for term in salary_run.terms if term.state is states.State.DETERMINED
     )
     # El flujo de cotización no entra en el subtotal (no es carga) y la cuota líquida del IS sí,
-    # porque es un término determinado del perímetro: 3.983,50 + 3.842,15 + 23.750,00.
-    assert subtotal == 3_157_565
+    # porque es un término determinado del perímetro.
+    assert subtotal == 3_137_637
     # B no tiene salario ni cotización: su caja no incluye la sociedad.
     gift_cash = dict(
         ((actor, exercise), cents)

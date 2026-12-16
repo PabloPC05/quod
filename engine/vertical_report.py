@@ -403,27 +403,32 @@ def build(
     # ------------------------------------------------------------------ #
     # Resto de impuestos del socio
     # ------------------------------------------------------------------ #
-    term_list.append(
-        _zero_term(
-            "cotizaciones_ss",
-            case.person.id,
-            case.exercise,
-            "la cotización empresarial acreditada por los hechos ya está **dentro** del rendimiento "
-            "neto del trabajo (art. 19.2.a LIRPF para la del trabajador) y del gasto de la sociedad: "
-            "no se suma otra vez como término ni como flujo contado, se cuenta una sola vez; la "
-            "cuota marginal de RETA o Régimen General no está implementada, y una cuota marginal "
-            "ausente no es cero",
-            blocked_by=("W4-SS-02", "W4-SS-03", "W4-SS-07"),
+    # Cotización e IVA: los evalúa la misma cadena (vertical_ss y vertical_iva) para no ejecutar dos
+    # veces los módulos. Si el resto de la cadena no llegó a ejecutarse, se publican con su hueco.
+    if assessment is not None and assessment.social_security is not None:
+        term_list.append(assessment.social_security.term(case.person.id, case.exercise))
+    else:
+        term_list.append(
+            _zero_term(
+                "cotizaciones_ss",
+                case.person.id,
+                case.exercise,
+                "la cotización del hecho no se pudo evaluar: la cadena de la que cuelga no se "
+                "ejecutó, y una cuota ausente no es cero",
+                blocked_by=("W4-SS-01", "W4-SS-02"),
+            )
         )
-    )
-    if case.professional_activity_applicable:
+    if assessment is not None and assessment.iva is not None:
+        term_list.append(assessment.iva.term(case.person.id, case.exercise))
+    elif case.professional_activity_applicable:
         term_list.append(
             _zero_term(
                 "iva",
                 case.person.id,
                 case.exercise,
-                "el canal factura activa IVA y sus módulos de deducción siguen en esqueleto",
-                blocked_by=("W4-IVA-04", "W4-IVA-08"),
+                "el canal factura activa IVA y su cadena no se pudo ejecutar: la cuota devengada no "
+                "se publica y no se pone un cero",
+                blocked_by=("W4-IVA-01", "W4-IVA-04"),
             )
         )
     else:

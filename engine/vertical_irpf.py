@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 from datetime import date
 
 import vertical_catala as vc
+import vertical_iva as iva_module
+import vertical_ss as ss_module
 import vertical_states as states
 from vertical_facts import Case
 
@@ -61,6 +63,10 @@ class Assessment:
     flows: tuple[states.Flow, ...] = ()
     notes: tuple[str, ...] = ()
     invariants: tuple[str, ...] = ()
+    # Lo que la cadena no calcula pero el informe necesita publicar con su estado: la cotización
+    # del hecho y el IVA. Se adjuntan aquí para no ejecutar dos veces la misma cadena.
+    social_security: "ss_module.SocialSecurity | None" = None
+    iva: "iva_module.Iva | None" = None
 
     def value(self, name: str) -> int | None:
         run = self.values.get(name)
@@ -266,9 +272,9 @@ def assess(case: Case) -> Assessment:
     business_net_cents = 0
     withholding_cents: int | None = 0
     professional: ProfessionalWithholding | None = None
-    social_security_flow_cents = 0
-    company_ss_cents = 0
+    worker_ss_cents = 0
     imputation: Imputation | None = None
+    social_security = ss_module.assess(case)
     if case.compensation is not None and case.professional_activity_applicable:
         # Canal factura: la renta es de actividad económica (arts. 27-32 LIRPF). Su neto lo declara
         # el hecho y la ruta no reimplementa la cadena de gastos ni las reducciones; sin el hecho,
@@ -287,7 +293,13 @@ def assess(case: Case) -> Assessment:
         business_net_cents = case.business_income_cents
         professional = professional_withholding(case)
         withholding_cents = professional.amount_cents
-        social_security_flow_cents = case.compensation.social_security_cents
+        # La renta neta declarada ya lleva dentro las cuotas del RETA (art. 28.1 LIRPF): si la
+        # cuota no está calculada —es el caso, W4-SS-04 sigue en esqueleto— no se resta nada aquí
+        # y el informe publica el hueco de la cotización, no un cero.
+        if social_security.state is states.State.UNAVAILABLE:
+            notes.append(
+                f"la cotización del RETA no se publica: {social_security.reason}"
+            )
         notes.append(
             "renta de actividad profesional declarada como neta (arts. 27-32 LIRPF); la retención "
             f"del art. 95.1 la calcula la cadena: {professional.detail}"
@@ -297,7 +309,15 @@ def assess(case: Case) -> Assessment:
         if imputation.imputed_tax_year == case.exercise:
             employment_cents = case.compensation.gross_cents or 0
             withholding_cents = case.compensation.withholding_cents
-            company_ss_cents = case.compensation.social_security_cents
+            # Art. 19.2.a LIRPF: la aportación del trabajador a la Seguridad Social es gasto del
+            # rendimiento neto. La calcula `vertical_ss` con W4-SS-01 y W4-SS-02; si no está, no se
+            # resta un cero: la cadena no se ejecuta y el hueco se publica con su motivo.
+            if social_security.state is states.State.DETERMINED:
+                worker_ss_cents = social_security.annual_employee_cents or 0
+            elif social_security.state is states.State.NOT_APPLICABLE:
+                worker_ss_cents = 0
+            else:
+                raise FactsIncomplete(social_security.reason)
             notes.append(
                 f"retribución del trabajo imputada a {case.exercise} por exigibilidad "
                 f"({case.compensation.exigibility_date.isoformat()})"
@@ -328,7 +348,7 @@ def assess(case: Case) -> Assessment:
         "DeductibleEmploymentExpenses",
         LIRPF,
         gross_employment_income=vc.money(employment_cents),
-        social_security_contributions=vc.money(company_ss_cents),
+        social_security_contributions=vc.money(worker_ss_cents),
         passive_rights_deductions=_zero(),
         orphan_school_contributions=_zero(),
         union_fees=_zero(),
@@ -823,34 +843,14 @@ def assess(case: Case) -> Assessment:
                 ),
             )
         )
-    if social_security_flow_cents:
-        # Canal factura: la cotización la paga el propio contribuyente y es un flujo de caja, no
-        # una carga añadida. La cuota marginal de RETA sigue sin módulo (G-05): aquí solo se
-        # publica el importe que los hechos acreditan.
-        flows.append(
-            states.Flow(
-                actor=person.id,
-                exercise=case.exercise,
-                concept="cotizacion_ss",
-                amount_cents=social_security_flow_cents,
-                counted_in_burden=False,
-                detail=(
-                    "cotización acreditada por los hechos: es caja del actor y gasto de la actividad; "
-                    "la cuota marginal de RETA sigue bloqueada (G-05)"
-                ),
-            )
-        )
-    if case.compensation is not None and case.compensation.invoice_recoverable_iva_cents:
-        flows.append(
-            states.Flow(
-                actor=case.company.id,
-                exercise=case.exercise,
-                concept="iva_repercutido_recuperable",
-                amount_cents=case.compensation.invoice_recoverable_iva_cents,
-                counted_in_burden=False,
-                detail="art. 24.2 LIRPF y arts. 92-104 LIVA: IVA deducible, no es coste del actor",
-            )
-        )
+    # La cotización (arts. 145-148 LGSS) y el IVA (arts. 78, 88 y 90 LIVA) son caja: van como flujo
+    # con su evidencia y nunca se suman a la carga, ni se confunden con la retención del art. 99
+    # LIRPF, que es otro concepto y minora la cuota diferencial.
+    flows.extend(social_security.flows())
+    iva_reading = iva_module.assess(case)
+    flows.extend(iva_reading.flows())
+    if social_security.state is states.State.DETERMINED:
+        notes.append(f"cotización calculada por los módulos: {social_security.detail}")
 
     return Assessment(
         actor=person.id,
@@ -860,4 +860,6 @@ def assess(case: Case) -> Assessment:
         flows=tuple(flows),
         notes=tuple(notes),
         invariants=tuple(invariants),
+        social_security=social_security,
+        iva=iva_reading,
     )

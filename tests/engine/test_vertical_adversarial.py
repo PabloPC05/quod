@@ -442,9 +442,17 @@ def test_el_canal_factura_conecta_la_retencion_auditada():
     retencion = next(f for f in assessment.flows if f.concept == "retencion")
     assert retencion.amount_cents == 1_950_00
     assert retencion.counted_in_burden is False
-    ss = next(f for f in assessment.flows if f.concept == "cotizacion_ss")
-    assert ss.amount_cents == 780_00
-    assert ss.counted_in_burden is False
+    # La cotización del RETA no se publica como flujo ni como cero: sus módulos son esqueleto.
+    assert not [f for f in assessment.flows if f.concept == "cotizacion_ss"]
+    assert assessment.social_security is not None
+    assert assessment.social_security.state is states.State.UNAVAILABLE
+    assert assessment.social_security.annual_total_cents is None
+    assert {"W4-SS-04", "W4-SS-05"} <= set(assessment.social_security.blocked_by)
+    # El IVA devengado sí está calculado por el módulo y sale como flujo de la sociedad.
+    iva = next(f for f in assessment.flows if f.concept == "iva_repercutido_recuperable")
+    assert iva.actor == case.company.id
+    assert iva.amount_cents == 2_730_00
+    assert iva.counted_in_burden is False
     assert not [t for t in assessment.terms if t.tax in {"retencion", "cotizacion_ss"}]
 
 

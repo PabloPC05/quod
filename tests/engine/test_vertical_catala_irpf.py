@@ -48,7 +48,6 @@ def _golden_case() -> facts.Case:
         payment_date=date(2026, 12, 31),
         gross_cents=37_200_00,
         withholding_cents=0,
-        social_security_cents=0,
     )
     return facts.Case(
         exercise=2026,
@@ -56,6 +55,9 @@ def _golden_case() -> facts.Case:
         person=facts.Person("socio_a", date(1985, 6, 15), "GA", "prueba sintética", 2026),
         company=facts.Company("sociedad_x", True, "comun", 900_000_00),
         compensation=compensation,
+        # El golden del Manual no trae cotización: se declara que no hay, que es un cero acreditado
+        # distinto de «no consta».
+        social_security=facts.no_social_security(),
         movable_capital_income_cents=6_000_00,
     )
 
@@ -113,12 +115,19 @@ def test_evidencia_de_cada_termino_determinado(synthetic_case):
 
 def test_la_retencion_es_flujo_y_no_se_suma(synthetic_case):
     assessment = irpf.assess(synthetic_case)
-    assert [f.concept for f in assessment.flows] == ["retencion"]
+    assert [f.concept for f in assessment.flows] == [
+        "retencion",
+        "cotizacion_ss",
+        "cotizacion_ss",
+    ]
     assert assessment.flows[0].amount_cents == 1_800_00
-    assert assessment.flows[0].counted_in_burden is False
-    assert all(t.tax != "retencion" for t in assessment.terms)
-    # La cuota diferencial la cierra el integrador con la retención dentro; no se añade aparte.
-    assert assessment.values["modelo100_self_assessment_result"].value == 7_825_21
+    assert all(f.counted_in_burden is False for f in assessment.flows)
+    assert all(t.tax not in {"retencion", "cotizacion_ss"} for t in assessment.terms)
+    # La retención es un flujo del socio y la cotización patronal lo es de la sociedad: no se
+    # confunden ni se suman. La cuota diferencial la cierra el integrador con la retención dentro.
+    assert assessment.flows[1].actor == synthetic_case.person.id
+    assert assessment.flows[2].actor == synthetic_case.company.id
+    assert assessment.values["modelo100_self_assessment_result"].value == 7_770_72
 
 
 def test_imputacion_temporal_decide_el_ejercicio(synthetic_case):

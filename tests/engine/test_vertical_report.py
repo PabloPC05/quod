@@ -35,12 +35,12 @@ def test_informe_valido_y_orden_rechazado(report):
 def test_terminos_del_socio_en_el_ejercicio(report):
     person = report.case.person.id
     terms = {t.tax: t for t in report.terms_of(actor=person, exercise=2026)}
-    assert terms["irpf_estatal"].amount_cents == 4_823_96
-    assert terms["irpf_autonomico"].amount_cents == 4_801_25
+    assert terms["irpf_estatal"].amount_cents == 4_796_71
+    assert terms["irpf_autonomico"].amount_cents == 4_774_01
     assert terms["irpf_estatal"].state is states.State.DETERMINED
     assert terms["irpf_autonomico"].state is states.State.DETERMINED
     # El subtotal suma lo cuantificado; el total es `None` porque el perímetro no está completo.
-    assert report.subtotal_cents(actor=person, exercise=2026) == 4_823_96 + 4_801_25
+    assert report.subtotal_cents(actor=person, exercise=2026) == 4_796_71 + 4_774_01
     assert report.total_or_none(actor=person, exercise=2026) is None
     assert report.total_cents(actor=person, exercise=2026) is None
     assert report.complete(actor=person, exercise=2026) is False
@@ -71,8 +71,11 @@ def test_perimetro_completo_por_par_actor_ejercicio(report):
 
 
 def test_la_retencion_no_entra_en_la_carga(report):
-    assert [f.concept for f in report.flows] == ["retencion"]
-    assert report.flows[0].counted_in_burden is False
+    # La retención del art. 99 LIRPF y la cotización del art. 145 LGSS son flujos distintos y
+    # ninguno se suma a la carga: la retención minora la cuota diferencial y la cotización ya está
+    # dentro del rendimiento neto del trabajo (trabajador) y del coste de la sociedad (empresario).
+    assert [f.concept for f in report.flows] == ["retencion", "cotizacion_ss", "cotizacion_ss"]
+    assert all(f.counted_in_burden is False for f in report.flows)
     assert report.subtotal_cents() == sum(t.amount_cents or 0 for t in report.terms if t.counted)
     # La cuota del IS y los huecos del perímetro impiden publicar un total.
     assert report.total_cents() is None
@@ -92,7 +95,11 @@ def test_comparaciones_cerradas_por_defecto(report):
     first = report.comparisons[0]
     assert first.equivalent is False
     deltas = {p.tax: p.delta_cents for p in first.points if p.exercise == 2026}
-    assert deltas["irpf_estatal"] == deltas["irpf_autonomico"] > 0
+    # Las dos cadenas parten de la misma base y redondean su propia cuota, así que el delta de cada
+    # una puede diferir en un céntimo; lo que no puede es tener signos distintos.
+    assert deltas["irpf_estatal"] > 0
+    assert deltas["irpf_autonomico"] > 0
+    assert abs(deltas["irpf_estatal"] - deltas["irpf_autonomico"]) <= 2
     # La venta aplazada es el mismo resultado con otro tiempo: sin coste de caja no hay orden.
     second = report.comparisons[1]
     assert second.equivalent is True
@@ -124,7 +131,7 @@ def test_el_total_es_none_con_un_termino_sin_cifra_y_el_subtotal_suma_lo_determi
     persona = payload[f"{report.case.person.id}/2026"]
     assert persona["total_cents"] is None
     assert persona["complete"] is False
-    assert persona["subtotal_cents"] == 4_823_96 + 4_801_25
+    assert persona["subtotal_cents"] == 4_796_71 + 4_774_01
     assert any("cotizaciones_ss" in item for item in persona["blocking_taxes"])
     # La sociedad tampoco cierra: la cuota íntegra del IS no tiene *scope* propio.
     sociedad = payload[f"{report.case.company.id}/2026"]

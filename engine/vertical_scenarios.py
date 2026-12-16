@@ -203,7 +203,7 @@ def _s2(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
     signature = EconomicSignature(
         cash=(
             (case.person.id, c.payment_date.year, c.gross_cents),
-            (case.company.id, c.payment_date.year, -(c.gross_cents + c.social_security_cents)),
+            (case.company.id, c.payment_date.year, -c.gross_cents),
         ),
         end_units=((case.person.id, case.transmission.total_units if case.transmission else 0),),
         channels=("trabajo",),
@@ -289,7 +289,7 @@ def _s4(case: Case, rejected_by_cover_up: bool = False) -> Scenario:
     signature = EconomicSignature(
         cash=(
             (case.person.id, c.payment_date.year, c.gross_cents),
-            (case.company.id, c.payment_date.year, -(c.gross_cents + c.social_security_cents)),
+            (case.company.id, c.payment_date.year, -c.gross_cents),
         ),
         end_units=((case.person.id, case.transmission.total_units if case.transmission else 0),),
         channels=("trabajo",),

@@ -16,6 +16,8 @@ de trabajo ya prestado. No es un informe fiscal ni asesoramiento: es la orquesta
 | Rechaza ordenar un total con algún término sin cifra | No presenta un total incompleto como «el menor» |
 | Publica la matriz de huecos concretos con su ticket | No declara `validado_aeat` nada: `auditado` es el techo |
 | Calcula la retención de la actividad profesional con W1-18 y W4-PF-03 | No escribe ningún porcentaje: ni el 15 % ni el 7 % de inicio |
+| Calcula la cotización del Régimen General con W4-SS-01 y W4-SS-02 (base, topes y cuota) | No teclea bases ni tipos: los declara el llamador y la tabla oficial de 2026 no está en `sources/` (ADR 016 §1) |
+| Calcula el IVA devengado con W4-IVA-01 y W4-IVA-04 (base del art. 78 y tipo del art. 90) | No declara deducible el IVA soportado: el derecho (W4-IVA-05) y su ejercicio (W4-IVA-08) son esqueleto |
 | Distingue el hecho que no existe (`not_applicable`) del que no consta (`unavailable`) | No rellena con cero ni un impuesto ausente ni uno desconocido |
 | Publica los bloqueos de la puerta de carga total, término a término | No emite una `Recommendation`: faltan dos escenarios reales y evidencia oficial |
 
@@ -26,6 +28,10 @@ engine/vertical_states.py       estados, términos, flujos, evidencia
 engine/vertical_coverage.py     estado de cada módulo, LEÍDO de docs/COVERAGE.md
 engine/vertical_catala.py       puente opcional al backend Python de `clerk build`
 engine/vertical_irpf.py         cadena IRPF estatal + Galicia, de las rentas al Modelo 100
+engine/vertical_ss.py           cotización del hecho: Régimen General real (W4-SS-01 y W4-SS-02)
+                                y RETA con su hueco (W4-SS-04 y W4-SS-05 son esqueleto)
+engine/vertical_iva.py          IVA del hecho: devengado por W4-IVA-01 y W4-IVA-04 y deducción
+                                soportada como hueco (W4-IVA-05 y W4-IVA-08)
 engine/vertical_facts.py        hechos del caso (perfil sintético) y validación de esenciales
 engine/vertical_scenarios.py    catálogo S1…S7, admisibilidad y huella económica
 engine/vertical_delta.py        Δcuota por Δrenta, por actor y ejercicio
@@ -87,6 +93,17 @@ mínimo del art. 37.1.b), `Tax_bases_integration.*`, `Tax_base_reductions.Taxabl
 `State_gross_tax.StateGrossTax`, `State_deductions.StateNetTaxLiability` y
 `Filing_obligation_and_modelo100.Modelo100StateReturn`.
 
+La cotización y el IVA entran por la misma cadena, en `engine/vertical_ss.py` y
+`engine/vertical_iva.py`: `Ss_general_regime_contribution_base.SsGeneralRegimeMinimumContributionBase`
+(art. 148.3 con el art. 19.2), `…SsGeneralRegimeComputableRemuneration` (art. 147.1 y 147.2),
+`…SsGeneralRegimeContributionBase` (art. 148) y `Ss_contribution_quota.SsGeneralRegimeContributionQuota`
+(art. 145, aportación del trabajador y del empresario); y `Iva_taxable_base.IvaTaxableBase` (art. 78),
+`Iva_tax_rate.IvaTaxRate` e `Iva_tax_rate.IvaTaxAmount` (arts. 90 y 91) con
+`Iva_deduction_limits.IvaNonDeductibleExpenses` (art. 96) cuando el hecho declara un gasto de los
+excluidos. La aportación del trabajador es el gasto del art. 19.2.a LIRPF que consume
+`Employment_net.DeductibleEmploymentExpenses`; el RETA y el IVA soportado deducible se publican como
+hueco con su ticket, nunca como cero.
+
 Tres consecuencias del caso, todas del módulo y no de este código:
 
 - El precio pactado (40.000,00) queda por debajo del mínimo del art. 37.1.b) (60.000,00): la ganancia
@@ -132,6 +149,9 @@ factura**. Ahí la renta es de actividad profesional (arts. 27-32 LIRPF) y la ru
 - el **neto** de la actividad viaja como hecho (`business_income_cents`); si no consta, la cuota del
   IRPF se publica `unavailable` con el motivo, nunca a cero y nunca reutilizando el bruto como renta
   del trabajo;
+- la **cotización del RETA** no se publica: el rendimiento computable del art. 308.1.c) se define
+  incrementado en las cuotas y esas cuotas son `ss_reta_contribution` (W4-SS-04), en esqueleto, así
+  que ni la renta neta declarada ni la cuota se sustituyen por una estimación;
 - la **retención** del art. 95.1 RIRPF la calcula la cadena auditada: `Withholdings.FixedWithholdings`
   (W1-18) entrega el tipo y `Pf_professional_activity_withholding` (W4-PF-03) resuelve el tramo de
   inicio del 7 % y aplica un solo redondeo. Los hechos del artículo (tramo, comunicación al pagador,

@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import json
 import sys
+import dataclasses
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -143,10 +144,9 @@ PERIMETER_COMPLETE = False
 
 EXERCISE = 2026
 SALARY_CENTS = 4_000_000
-# Coste real de la Seguridad Social del hecho sintético: la sociedad lo paga **además** del salario
-# y la cotización del trabajador queda dentro del rendimiento neto del trabajo. Se cuenta una sola
-# vez: ni se añade otra vez como término ni se publica como flujo sumado a la carga.
-SS_CENTS = 200_000
+# La Seguridad Social no es una cifra declarada aquí: la calculan `Ss_general_regime_contribution_base`
+# y `Ss_contribution_quota` con los hechos de cotización del perfil, y el resultado se publica como
+# flujo (aportación del trabajador y del empresario) que nunca se suma a la carga.
 GIFT_CENTS = 4_000_000
 ACCOUNTING_RESULT_CENTS = 9_000_000
 ACCOUNTING_RESULT_WITHOUT_SALARY_CENTS = 13_000_000
@@ -412,9 +412,10 @@ def _company_facts(accounting_result_cents: int) -> ports.CompanyTaxFacts:
 def salary_alternative() -> Alternative:
     """A: la sociedad retribuye trabajo real; el socio cobra un rendimiento del trabajo.
 
-    La caja de la sociedad incluye el coste real del hecho **una sola vez** —salario y cotización—:
-    `-(SALARY_CENTS + SS_CENTS)`. La cotización no se vuelve a sumar como término ni como flujo
-    contado; su cuota marginal (RETA/Régimen General) no está implementada y el documento lo dice.
+    La caja de la sociedad es el salario, y la cotización patronal va como flujo calculado por
+    `Ss_general_regime_contribution_base` y `Ss_contribution_quota`: el coste real se cuenta **una
+    sola vez** y no se añade otra vez como término ni como carga. Los hechos de cotización del
+    perfil declaran la base y la tabla de tipos, que no están en `sources/` (ADR 016 §1).
     """
     compensation = case_facts.Compensation(
         contract_kind="laboral",
@@ -426,29 +427,31 @@ def salary_alternative() -> Alternative:
         payment_date=date(EXERCISE, 6, 30),
         gross_cents=SALARY_CENTS,
         withholding_cents=800_000,
-        social_security_cents=SS_CENTS,
     )
     return Alternative(
         id="A",
         name="Retribución real del trabajo",
         vehicle="la sociedad paga al socio un rendimiento del trabajo por funciones efectivas",
         change=f"retribución del trabajo de {_eur(SALARY_CENTS)}",
-        case=_base_case().with_compensation(compensation),
+        case=dataclasses.replace(
+            _base_case().with_compensation(compensation),
+            social_security=case_facts.general_regime_synthetic_facts(SALARY_CENTS),
+        ),
         company=_company_facts(ACCOUNTING_RESULT_CENTS),
         gift=None,
         signature=scenarios.EconomicSignature(
             cash=(
                 ("socio_a", EXERCISE, SALARY_CENTS),
-                ("sociedad_x", EXERCISE, -(SALARY_CENTS + SS_CENTS)),
+                ("sociedad_x", EXERCISE, -SALARY_CENTS),
             ),
             end_units=(("socio_a", 1_000),),
             channels=("nomina",),
         ),
         notes=(
             "la retención de 8.000,00 es un flujo: minora la cuota diferencial y no se suma a la carga",
-            "la cotización de 2.000,00 se cuenta una sola vez: está dentro del rendimiento neto del "
-            "trabajo y dentro de la caja de la sociedad (salario + cotización), y no se añade otra "
-            "vez como término ni como flujo contado",
+            "la cotización se calcula con W4-SS-01 y W4-SS-02 y se publica como flujo: la del "
+            "trabajador ya está dentro del rendimiento neto del trabajo y la del empresario es coste "
+            "de la sociedad; no se añade otra vez como término ni como carga",
         ),
     )
 
@@ -602,24 +605,11 @@ def run_alternative(alternative: Alternative) -> AlternativeRun:
     determinations.extend(company_result.determinations)
 
     flows: list[states.Flow] = []
-    if alternative.id == "A":
+    if alternative.id == "A" and assessment is not None and assessment.social_security is not None:
         # El coste real de la Seguridad Social del hecho, publicado como caja y **nunca** como carga:
-        # ya está dentro de la caja de la sociedad y la cotización del trabajador dentro del
-        # rendimiento neto del trabajo. Un solo cómputo del coste real.
-        flows.append(
-            states.Flow(
-                actor=alternative.case.company.id,
-                exercise=alternative.case.exercise,
-                concept="cotizacion_ss",
-                amount_cents=SS_CENTS,
-                counted_in_burden=False,
-                detail=(
-                    "coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez "
-                    "junto al salario y no se vuelve a sumar como término ni como carga; su cuota "
-                    "marginal (RETA/Régimen General, W4-SS-02/03/07) no está implementada"
-                ),
-            )
-        )
+        # la aportación del trabajador ya está dentro del rendimiento neto del trabajo y la del
+        # empresario es coste de la sociedad. Las dos las calculan W4-SS-01 y W4-SS-02.
+        flows.extend(assessment.social_security.flows())
 
     _check_perimeter(tuple(terms))
     return AlternativeRun(
@@ -873,10 +863,11 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
             )
         lines += [
             "",
-            "El coste real de la Seguridad Social se cuenta **una sola vez**: en A forma parte de la",
-            f"caja de la sociedad (`-(salario + cotización) = {_eur(-(SALARY_CENTS + SS_CENTS))}`)",
-            "y la cotización del trabajador ya está dentro del rendimiento neto del trabajo. El flujo",
-            "existe para que la caja se vea, no para sumarse otra vez.",
+            "El coste real de la Seguridad Social se cuenta **una sola vez**: en A la aportación del",
+            "empresario es coste de la sociedad y la del trabajador ya está dentro del rendimiento neto",
+            "del trabajo (art. 19.2.a LIRPF). Las dos las calculan `Ss_general_regime_contribution_base`",
+            "y `Ss_contribution_quota` con los hechos del perfil y su tabla declarada; el flujo existe",
+            "para que la caja se vea, no para sumarse otra vez.",
         ]
     lines += [
         "",

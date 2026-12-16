@@ -46,8 +46,8 @@ recomendación: el registro no ordena y no emite `Recommendation`.
 | Alternativa | Actor | Ejercicio | Impuesto | Estado | Importe | Evidencia |
 | :--- | :--- | :---: | :--- | :--- | ---: | :--- |
 | A | sociedad_x | 2026 | impuesto_sociedades | `determined` | 23.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
-| A | socio_a | 2026 | irpf_autonomico | `determined` | 3.842,15 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
-| A | socio_a | 2026 | irpf_estatal | `determined` | 3.983,50 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
+| A | socio_a | 2026 | irpf_autonomico | `determined` | 3.742,78 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
+| A | socio_a | 2026 | irpf_estatal | `determined` | 3.883,59 | `State_gross_tax.StateGrossTax.state_gross_tax` (auditado); `State_deductions.StateNetTaxLiability.state_net_tax_liability` (auditado) |
 | A | socio_a | 2026 | isd | `not_applicable` | — | hechos del caso: retribución del trabajo, sin liberalidad (hecho) |
 | B | sociedad_x | 2026 | impuesto_sociedades | `determined` | 33.750,00 | `Lis_taxable_base.LisTaxableBase.outcome.base_status` (pendiente); `Lis_taxable_base.LisTaxableBase.outcome.amounts.taxable_base` (pendiente); `Lis_tax_rate.LisTaxRate.single_tax_rate` (auditado); `Lis_gross_tax.LisGrossTax.outcome.gross_tax` (pendiente); `Lis_net_tax.LisNetTax.outcome.net_tax` (pendiente) |
 | B | socio_a | 2026 | irpf_autonomico | `determined` | 0,00 | `Galicia_tax_liability.GaliciaTaxLiability.regional_general_gross_tax` (auditado); `Galicia_tax_liability.GaliciaTaxLiability.regional_net_tax_liability` (auditado) |
@@ -58,12 +58,14 @@ Flujos de caja que **no** se suman a la carga (`counted_in_burden = False`):
 
 | Alternativa | Actor | Ejercicio | Concepto | Importe | Detalle |
 | :--- | :--- | :---: | :--- | ---: | :--- |
-| A | sociedad_x | 2026 | cotizacion_ss | 2.000,00 | coste real de la Seguridad Social del hecho: la sociedad lo paga una sola vez junto al salario y no se vuelve a sumar como término ni como carga; su cuota marginal (RETA/Régimen General, W4-SS-02/03/07) no está implementada |
+| A | socio_a | 2026 | cotizacion_ss | 2.540,04 | art. 19.2.a LIRPF: la aportación del trabajador ya está dentro del rendimiento neto del trabajo (base del art. 148 de 3333.33 con la tabla declarada (NO oficial): tabla sintética del perfil: la tabla oficial de bases y tipos de 2026 no está en sources/ (ADR 016 §1)) |
+| A | sociedad_x | 2026 | cotizacion_ss | 12.560,04 | art. 145.1 LGSS: aportación del empresario; es coste de la sociedad y no carga del socio (base del art. 148 de 3333.33 con la tabla declarada (NO oficial): tabla sintética del perfil: la tabla oficial de bases y tipos de 2026 no está en sources/ (ADR 016 §1)) |
 
-El coste real de la Seguridad Social se cuenta **una sola vez**: en A forma parte de la
-caja de la sociedad (`-(salario + cotización) = -42.000,00`)
-y la cotización del trabajador ya está dentro del rendimiento neto del trabajo. El flujo
-existe para que la caja se vea, no para sumarse otra vez.
+El coste real de la Seguridad Social se cuenta **una sola vez**: en A la aportación del
+empresario es coste de la sociedad y la del trabajador ya está dentro del rendimiento neto
+del trabajo (art. 19.2.a LIRPF). Las dos las calculan `Ss_general_regime_contribution_base`
+y `Ss_contribution_quota` con los hechos del perfil y su tabla declarada; el flujo existe
+para que la caja se vea, no para sumarse otra vez.
 
 ## 4. Magnitudes determinadas que no son una cuota
 
@@ -98,7 +100,7 @@ un valor testigo.
 
 | Alternativa | Subtotal (solo lo determinado) | Total | Motivos de la ausencia de total |
 | :--- | ---: | ---: | :--- |
-| A | 31.575,65 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
+| A | 31.376,37 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
 | B | 35.750,00 | — | el perímetro es parcial: faltan cuota líquida mínima del art. 30 bis y bonificaciones y deducciones del art. 30.2, cuota diferencial del IS, pagos a cuenta y retenciones, cuota marginal de Seguridad Social (RETA y Régimen General), IVA, el donante como contribuyente, cuota líquida y cuota diferencial del ISD, IP/ITSGF, ITPAJD y tributos locales; el subtotal no es la carga total |
 
 El **total** es `Absent` (`None`) mientras el perímetro no esté cerrado o quede un término
@@ -126,14 +128,14 @@ queda fuera, y por qué el total no se publica:
 
 Equivalencia económica **por hechos**: no.
 
-- caja de sociedad_x en 2026: -42.000,00 en A frente a 0,00 en B
+- caja de sociedad_x en 2026: -40.000,00 en A frente a 0,00 en B
 - el canal del dinero no coincide: nomina frente a donacion
 
 | Impuesto | Actor | Ejercicio | A | B | Δ | Estado | Motivo cuando no hay Δ |
 | :--- | :--- | :---: | ---: | ---: | ---: | :--- | :--- |
 | impuesto_sociedades | sociedad_x | 2026 | 23.750,00 | 33.750,00 | 10.000,00 | `determined` |  |
-| irpf_autonomico | socio_a | 2026 | 3.842,15 | 0,00 | -3.842,15 | `determined` |  |
-| irpf_estatal | socio_a | 2026 | 3.983,50 | 0,00 | -3.983,50 | `determined` |  |
+| irpf_autonomico | socio_a | 2026 | 3.742,78 | 0,00 | -3.742,78 | `determined` |  |
+| irpf_estatal | socio_a | 2026 | 3.883,59 | 0,00 | -3.883,59 | `determined` |  |
 | isd | socio_a | 2026 | — | 2.000,00 | — | `unavailable` | sin Δ de cuota porque falta un importe en A: not_applicable; una ausencia no se lee como cero |
 
 | Magnitud determinada | A | B | Δ |

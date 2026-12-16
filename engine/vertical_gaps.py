@@ -114,15 +114,23 @@ GAPS: tuple[Gap, ...] = (
     ),
     Gap(
         id="G-05",
-        title="Cotizaciones sociales marginales (RETA y Régimen General)",
-        tickets=("W4-SS-02", "W4-SS-03", "W4-SS-07"),
-        module="src/lgss/2026/ss_reta_computable_income.catala_en.md",
+        title="Cotizaciones sociales marginales y RETA",
+        tickets=("W4-SS-03", "W4-SS-04", "W4-SS-05", "W4-SS-07"),
+        module="src/lgss/2026/ss_reta_contribution.catala_en.md",
         blocks=("cotizaciones_ss",),
         route_behaviour=(
-            "la cotización aplicada al hecho entra como gasto del trabajo ya dentro del rendimiento "
-            "neto; la cuota marginal no se estima"
+            "el Régimen General sí se calcula: `Ss_general_regime_contribution_base` (W4-SS-01) da la "
+            "base del art. 147 acotada por el art. 148 y `Ss_contribution_quota` (W4-SS-02) la cuota "
+            "del art. 145 separada en aportación del trabajador —que entra como gasto del art. 19.2.a "
+            "LIRPF dentro del rendimiento neto— y del empresario, las dos como flujo. Lo que no se "
+            "calcula es la cuota marginal de una revisión de la base (G-05) ni el RETA: la base elegida "
+            "y la cuota mensual del art. 308.1.b) son `ss_reta_contribution` (W4-SS-04), en esqueleto"
         ),
-        unlocks="cerrar `ss_reta_contribution`, `ss_reta_annual_regularisation` y `ss_autonomo_societario`",
+        unlocks=(
+            "cerrar `ss_reta_contribution` (W4-SS-04), `ss_reta_annual_regularisation` (W4-SS-05) y "
+            "`ss_autonomo_societario` (W4-SS-07), y fijar en `sources/` la tabla de bases y tipos del "
+            "ejercicio (ADR 016 §1: hoy entra como parámetro declarado por el llamador)"
+        ),
     ),
     Gap(
         id="G-06",
@@ -141,15 +149,21 @@ GAPS: tuple[Gap, ...] = (
     ),
     Gap(
         id="G-07",
-        title="IVA deducible y criterio de caja del canal factura",
-        tickets=("W4-IVA-04", "W4-IVA-08"),
-        module="src/iva/2026/iva_deduction_exercise.catala_en.md",
+        title="IVA soportado deducible y criterio de caja del canal factura",
+        tickets=("W4-IVA-05", "W4-IVA-08", "W4-IVR-09"),
+        module="src/iva/2026/iva_deduction_right.catala_en.md",
         blocks=("iva",),
         route_behaviour=(
-            "el IVA repercutido recuperable se publica como flujo, nunca como coste; el canal factura "
-            "queda condicionado a su módulo"
+            "la cuota devengada sí se calcula: `Iva_taxable_base` (W4-IVA-01) da la base del art. 78 y "
+            "`Iva_tax_rate` (W4-IVA-04) el tipo del art. 90 y la cuota, que se publica como flujo y "
+            "nunca como coste. La deducción soportada no se publica: el derecho de los arts. 92 a 95 "
+            "(`iva_deduction_right`, W4-IVA-05) y su ejercicio (arts. 98 a 100, `iva_deduction_exercise`, "
+            "W4-IVA-08) siguen en esqueleto, así que la posición de IVA no se cierra y no se pone un cero"
         ),
-        unlocks="cerrar `iva_deduction_right` y `iva_cash_basis_accrual`",
+        unlocks=(
+            "cerrar `iva_deduction_right` (W4-IVA-05), `iva_deduction_exercise` (W4-IVA-08) y el "
+            "criterio de caja (`iva_cash_basis_accrual`, W4-IVR-09)"
+        ),
     ),
     Gap(
         id="G-08",

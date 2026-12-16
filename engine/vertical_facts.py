@@ -111,11 +111,72 @@ class Compensation:
     payment_date: date | None
     gross_cents: int | None
     withholding_cents: int
-    social_security_cents: int
-    invoice_recoverable_iva_cents: int = 0
     # Canal factura (renta de actividad económica): hechos del art. 95.1 RIRPF. `None` es «no
     # constan» y entonces la retención no se calcula; no se supone el 15 por ciento.
     professional_withholding: ProfessionalWithholdingFacts | None = None
+
+
+@dataclass(frozen=True)
+class ContingencyRateFacts:
+    """Un tipo de cotización declarado: la contingencia, el tipo de cada parte y su base.
+
+    Los tipos no están en `sources/`: los fija la Ley de Presupuestos Generales del Estado de cada
+    ejercicio (art. 145.1 LGSS) y la tarifa de primas (art. 146.1), y entran como parámetros del
+    llamador (ADR 016 §1). Este dato es la fracción exacta en texto (`"0.236"`), no un `float`.
+    """
+
+    contingency: str  # etiqueta de `SsSocialSecurityContingency`
+    employer_rate: str
+    employee_rate: str
+    applies_to_overtime_remuneration: bool = False
+
+
+@dataclass(frozen=True)
+class SocialSecurityFacts:
+    """Cotización de la Seguridad Social del hecho: régimen, base declarada y tipos declarados.
+
+    `regime` es `"general"`, `"reta"` o `"ninguna"`. `"ninguna"` **declara** que no hay cotización
+    en el perímetro (es un cero acreditado); `None` en el `Case` significa «no consta» y entonces
+    no se calcula ni se supone nada. `table_source` es la procedencia de la tabla de tipos: vacío
+    quiere decir que no consta, y sin tabla no hay cuota (nunca un cero).
+    """
+
+    regime: str
+    # Art. 148.3 con art. 19.2: el tope mínimo es la cuantía de la Ley de Presupuestos o, salvo
+    # disposición expresa en contrario, el salario mínimo interprofesional incrementado en un sexto.
+    monthly_interprofessional_wage_cents: int | None = None
+    minimum_base_from_budget_law_cents: int | None = None
+    # Art. 147.1: lo que el trabajador tiene derecho a percibir cada mes y lo que percibe de hecho.
+    entitled_monthly_remuneration_cents: int | None = None
+    actually_received_monthly_remuneration_cents: int | None = None
+    non_monthly_remunerations_cents: tuple[int, ...] = ()
+    # Art. 147.2: conceptos excluidos, con la letra que los excluye.
+    excluded_remunerations_cents: tuple[tuple[int, str], ...] = ()
+    overtime_remuneration_cents: int = 0
+    # Art. 148.2: tope máximo único para todas las actividades y categorías.
+    maximum_contribution_base_cents: int | None = None
+    contributed_months: int = 12
+    contingency_rates: tuple[ContingencyRateFacts, ...] = ()
+    table_source: str = ""
+    table_is_official: bool = False
+    # Art. 308.1.c) LGSS: rendimiento neto mensual medio del RETA (para `Ss_reta_computable_income`).
+    monthly_average_net_income_cents: int | None = None
+
+
+@dataclass(frozen=True)
+class IvaFacts:
+    """IVA del hecho: calificación de la operación, tipo, contraprestación y cuota soportada.
+
+    El tipo no se escribe aquí como porcentaje: se declara la **clase** del art. 90.Uno LIVA y el
+    tipo lo publica `Iva_tax_rate` (W4-IVA-04). La cuota soportada y su clase (art. 96) son hechos
+    del gasto; que sea deducible lo decide el módulo, no este dato.
+    """
+
+    operation_qualification: str = "SubjectAndNotExempt"  # | "Exempt" | "NotSubject"
+    rate_class: str = "GeneralRate"  # | "ReducedRate" | "SuperReducedRate" | "ZeroRate"
+    consideration_cents: int | None = None
+    supported_expense_class: str | None = None
+    supported_quota_cents: int | None = None
 
 
 @dataclass(frozen=True)
@@ -138,6 +199,13 @@ class Case:
     collections: CollectionPlan | None = None
     compensation: Compensation | None = None
     gift: GiftIntent | None = None
+    # Cotización a la Seguridad Social del hecho. `None` es «no consta» y entonces el gasto del
+    # art. 19.2.a LIRPF no se supone; `regime="ninguna"` declara que no hay cotización (cero
+    # acreditado, no un desconocido).
+    social_security: SocialSecurityFacts | None = None
+    # IVA del hecho. `None` es «no hay operación sujeta en el perímetro» y el término se publica
+    # `not_applicable`; con hechos, la cuota devengada la calcula `Iva_tax_rate` (W4-IVA-04).
+    iva: IvaFacts | None = None
     # El encubrimiento no es una palanca: si los hechos dicen que el trabajo se pagó bajo la
     # apariencia de venta o donación, el catálogo entero se rechaza (LGT arts. 13, 15 y 16).
     paid_work_under_sale_or_gift_label: bool = False
@@ -212,6 +280,20 @@ class Case:
                 out.append(FactGap("compensation.functions", "art. 17 LIRPF frente a art. 15.e) LIS: sin funciones no se separa trabajo de retribución de administrador", ("irpf_estatal", "impuesto_sociedades")))
             if c.contract_kind not in {"laboral", "administrador", "factura"}:
                 out.append(FactGap("compensation.contract_kind", "el canal de pago cambia la calificación y la cotización", ("cotizaciones_ss",)))
+            # Art. 19.2.a LIRPF: la cotización a cargo del trabajador es gasto del rendimiento del
+            # trabajo. Si no consta ni la cotización ni la tabla de tipos, no se resta un cero: el
+            # rendimiento neto no está acreditado.
+            if c.gross_cents and self.social_security is None:
+                out.append(
+                    FactGap(
+                        "social_security",
+                        (
+                            "art. 19.2.a LIRPF y arts. 147-148 LGSS: hay retribución y no consta la "
+                            "cotización ni la tabla de tipos que la calcula; el gasto no se supone"
+                        ),
+                        ("irpf_estatal", "cotizaciones_ss"),
+                    )
+                )
         if self.professional_activity_applicable and self.business_income_cents is None:
             # El canal factura no es rendimiento del trabajo: es renta de actividad económica
             # (arts. 27-32 LIRPF) y su cuota no se aproxima con un cero. Sin este hecho la cadena
@@ -306,7 +388,6 @@ def synthetic_case() -> Case:
         payment_date=date(2026, 3, 31),
         gross_cents=12_000 * EUR,
         withholding_cents=1_800 * EUR,
-        social_security_cents=780 * EUR,
     )
     return Case(
         exercise=2026,
@@ -317,10 +398,70 @@ def synthetic_case() -> Case:
         collections=collections,
         compensation=compensation,
         gift=None,
+        social_security=general_regime_synthetic_facts(),
         notes=(
             "perfil sintético: no corresponde a ninguna persona ni sociedad real",
             "el precio pactado queda por debajo del mínimo del art. 37.1.b)",
+            "la tabla de tipos de cotización del perfil es sintética: la tabla oficial de 2026 no "
+            "está en sources/ (ADR 016 §1), así que la cuota no acredita cotización real",
         ),
+    )
+
+
+def general_regime_synthetic_facts(annual_gross_cents: int | None = None) -> SocialSecurityFacts:
+    """Hechos de cotización del perfil sintético (régimen general).
+
+    **Ningún número de aquí es el de 2026.** El salario mínimo, el tope máximo y los tipos los fija
+    cada ejercicio la Ley de Presupuestos Generales del Estado (arts. 145.1, 146.1, 148.1 y 148.2
+    LGSS) y esa tabla no está en `sources/` (ADR 016 §1): entran como parámetros del llamador, con
+    su procedencia declarada en `table_source` y `table_is_official=False` para que la ruta no
+    confunda una cifra de perfil con una cotización acreditada. La base mínima **no** se teclea: la
+    deriva el art. 148.3 con el art. 19.2 del salario mínimo declarado.
+    """
+    monthly = (annual_gross_cents if annual_gross_cents is not None else 12_000 * EUR) // 12
+    return SocialSecurityFacts(
+        regime="general",
+        monthly_interprofessional_wage_cents=1_200 * EUR,
+        entitled_monthly_remuneration_cents=monthly,
+        actually_received_monthly_remuneration_cents=monthly,
+        maximum_contribution_base_cents=4_909 * EUR + 50,
+        contributed_months=12,
+        contingency_rates=(
+            ContingencyRateFacts("CommonContingencies", "0.236", "0.047"),
+            ContingencyRateFacts("ProfessionalContingencies", "0.015", "0.0", True),
+            ContingencyRateFacts("Unemployment", "0.055", "0.0155", True),
+            ContingencyRateFacts("WageGuaranteeFund", "0.002", "0.0", True),
+            ContingencyRateFacts("VocationalTraining", "0.006", "0.001", True),
+        ),
+        table_source=(
+            "tabla sintética del perfil: la tabla oficial de bases y tipos de 2026 no está en "
+            "sources/ (ADR 016 §1)"
+        ),
+        table_is_official=False,
+    )
+
+
+def no_social_security() -> SocialSecurityFacts:
+    """Declara que el perímetro no tiene cotización: cero acreditado, no un desconocido."""
+    return SocialSecurityFacts(regime="ninguna")
+
+
+def reta_synthetic_facts() -> SocialSecurityFacts:
+    """Hechos de cotización del perfil sintético por RETA (art. 308.1 LGSS).
+
+    El rendimiento neto mensual medio entra como hecho (art. 308.1.c) y los tramos y tipos como
+    parámetros del llamador: `Ss_reta_contribution` y `Ss_reta_annual_regularisation` siguen en
+    esqueleto (W4-SS-04 y W4-SS-05), así que la cuota mensual no se publica.
+    """
+    return SocialSecurityFacts(
+        regime="reta",
+        monthly_average_net_income_cents=1_000 * EUR,
+        contributed_months=12,
+        table_source=(
+            "tabla sintética del perfil: la tabla oficial de tramos y tipos del RETA de 2026 no "
+            "está en sources/ (ADR 016 §1)"
+        ),
+        table_is_official=False,
     )
 
 
@@ -344,7 +485,6 @@ def invoice_case() -> Case:
         # retención del art. 95.1 se practica sobre los ingresos íntegros, no sobre el neto.
         gross_cents=13_000 * EUR,
         withholding_cents=0,
-        invoice_recoverable_iva_cents=2_100 * EUR,
         professional_withholding=ProfessionalWithholdingFacts(
             start_up_tax_period_index=5,
             activity_exercised_in_year_before_start=True,
@@ -356,6 +496,16 @@ def invoice_case() -> Case:
     return replace(
         base,
         compensation=compensation,
+        # El canal factura es RETA: la cuota mensual del art. 308.1.b) no se publica porque
+        # `ss_reta_contribution` y `ss_reta_annual_regularisation` siguen en esqueleto.
+        social_security=reta_synthetic_facts(),
+        # Art. 78 y 90.Uno LIVA: la contraprestación facturada y la clase del tipo. El porcentaje
+        # no se declara aquí: lo publica `Iva_tax_rate` (W4-IVA-04).
+        iva=IvaFacts(
+            operation_qualification="SubjectAndNotExempt",
+            rate_class="GeneralRate",
+            consideration_cents=13_000 * EUR,
+        ),
         business_income_cents=12_000 * EUR,
         notes=base.notes + ("canal factura: la renta es de actividad profesional y el IVA es flujo",),
     )
