@@ -32,6 +32,7 @@ engine/vertical_delta.py        Δcuota por Δrenta, por actor y ejercicio
 engine/vertical_ports.py        puertos de IS (W4-IS-07) e ISD (W5-ISD-04) + sus contratos,
                                 con las dos implementaciones que ejecutan Catala
 engine/vertical_joint_smoke.py  smoke conjunto de dos alternativas sintéticas (IS + donación gallega)
+engine/vertical_joint_actors.py ejecución conjunta por actor y ejercicio: caja, NVP y Δ contra main
 engine/vertical_gaps.py         matriz de huecos (genera GAP_MATRIX.md)
 engine/vertical_report.py       informe, comparaciones, orden y validador de publicación
 engine/vertical_total_burden.py adaptador al contrato de carga total (sin rebajar la puerta)
@@ -58,6 +59,9 @@ python3 engine/vertical_joint_smoke.py summary   # el mismo smoke en Markdown
 python3 engine/vertical_joint_smoke.py doc --write  # regenera docs/vertical/JOINT_SMOKE.md
 python3 engine/vertical_remuneration.py run      # caso ordinario de remuneración (JSON)
 python3 engine/vertical_remuneration.py docs --write  # regenera REMUNERATION_ORDINARY.md
+python3 engine/vertical_joint_actors.py run      # ejecución conjunta por actor y ejercicio (JSON)
+python3 engine/vertical_joint_actors.py summary  # la misma ejecución en Markdown
+python3 engine/vertical_joint_actors.py doc --write  # regenera docs/vertical/JOINT_ACTORS.md
 
 LD_LIBRARY_PATH= nix develop --command python3 -m pytest tests/engine -q
 ```
@@ -126,7 +130,11 @@ La matriz completa, con estado de la fuente y desbloqueo, está en
 El registro del smoke sintético de Catala, con el SHA de cada dependencia ejecutada, en
 [`SMOKE_CATALA.md`](SMOKE_CATALA.md), y el del smoke conjunto de las dos alternativas —con la base y
 el tipo del IS determinados, la cuota del IS ausente y la donación gallega liquidada— en
-[`JOINT_SMOKE.md`](JOINT_SMOKE.md).
+[`JOINT_SMOKE.md`](JOINT_SMOKE.md). La lectura conjunta por actor y ejercicio, con la caja y su NVP
+declaradas, el segundo ejercicio sin instantánea normativa y el Δ contra el baseline de `main`, en
+[`JOINT_ACTORS.md`](JOINT_ACTORS.md), con su contrato congelado en
+[`JOINT_ACTORS_CONTRACT.md`](JOINT_ACTORS_CONTRACT.md) y los esperados del Oracle ciego en
+[`JOINT_ACTORS_ORACLE.md`](JOINT_ACTORS_ORACLE.md).
 
 ## 8. Canal factura y renta de actividad
 
