@@ -54,9 +54,9 @@ declaration scope Test_Art5_Adquirente_Persona_Juridica:
 
 scope Test_Art5_Adquirente_Persona_Juridica:
   # Art. 5: la obligación «a título de contribuyentes, cuando sean personas físicas». Con una
-  # persona jurídica no hay contribuyente por este impuesto y el incremento «no está sujeto»
-  # (art. 3.2 ISD): la salida publica la no sujeción, no una categoría de contribuyente falsa
-  # (ADR 042 §1).
+  # persona jurídica no hay contribuyente por este impuesto y sus incrementos «no están sujetos a
+  # este impuesto» (art. 3.2 ISD): la salida publica la no sujeción, no una categoría de
+  # contribuyente falsa (ADR 042 §1).
   definition result.recipient_is_physical_person equals false
   definition result.recipient_is_legal_person equals true
   definition result.wealth_decrease_recorded_by_administration equals false
@@ -76,8 +76,8 @@ declaration scope Test_Art3_2_Persona_Juridica_Con_Hechos_Del_Art4_2:
 
 scope Test_Art3_2_Persona_Juridica_Con_Hechos_Del_Art4_2:
   # Art. 3.2 frente al art. 4.2: aunque concurran los hechos de la presunción —adquisición onerosa
-  # del ascendiente como representante de un menor, sin la prueba que la rebate—, un incremento
-  # obtenido por una persona jurídica «no está sujeto a este impuesto» y no hay contribuyente del
+  # del ascendiente como representante de un menor, sin la prueba que la rebate—, incrementos
+  # obtenidos por una persona jurídica «no están sujetos a este impuesto» y no hay contribuyente del
   # art. 5.b). La no sujeción se declara antes que la presunción, de modo que `taxpayer_kind` no
   # levanta un conflicto: la presunción se publica como hecho y el sujeto sigue sin existir
   # (ADR 042 §1).

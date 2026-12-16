@@ -223,7 +223,7 @@ scope Test_W5ISD02_Oracle_Art5_Legal_Person_Under_Article4Two:
   #    sujeción opera sobre el sujeto, no borra la calificación del hecho.
   # 3. `presumed_taxable_base = Absent`. El art. 4.2 cuantifica la presunción «a favor de éstos»,
   #    es decir, de los descendientes menores —personas físicas—, y aquí el adquirente es una
-  #    persona jurídica: el art. 3.2 declara que el incremento «no está sujeto» y no hay base que
+  #    persona jurídica: el art. 3.2 declara que sus incrementos «no están sujetos» y no hay base que
   #    consumir (R5). Publicar `Present` daría al llamador un importe que liquidar sobre un
   #    patrimonio que la ley no grava; `Absent` no niega los hechos que el llamador afirma —la
   #    presunción se publica como hecho— sino que niega que exista un importe que liquidar.
@@ -639,7 +639,7 @@ scope Test_W5ISD02_Oracle_Art3_2_Own_Fact_Value_Zero:
   # Frontera $0 en la rama del art. 3.2: adquirente persona jurídica (hecho propio en verdadero,
   # hecho de persona física en falso), sin ningún dato del art. 4 y con el valor transmitido a
   # cero. La clase es `LegalEntityNotSubjectArticle3Two` por R8 y la obligación es
-  # `Present content false`, que es un desenlace acreditado —el incremento «no está sujeto» y el
+  # `Present content false`, que es un desenlace acreditado —los incrementos «no están sujetos» y el
   # art. 5.b) solo obliga «cuando sean personas físicas»—, no la ausencia de desenlace de R9. No
   # hay presunción (`false`) ni base presumida (`Absent`): el art. 4 no ha dicho nada y el importe
   # de lo transmitido no es la base de este *scope* (R5).
@@ -857,8 +857,9 @@ scope Test_W5ISD02_Oracle_Art3_2_Under_Article4Two_Value_Zero:
 
 - **Frontera del único umbral (`$0`):** el importe cero, el céntimo (`$0.01`) y el cero sin
   presunción se prueban en la rama del adquirente sujeto (casos 14, 15 y 17) y otra vez en la del
-  art. 3.2 (casos 19, 20 y 25), que es la pareja que separa «la presunción vale cero» de «no hay base
-  porque el incremento no está sujeto». El punto inferior del umbral es un importe negativo, que se
+  art. 3.2 (casos 19, 20 y 25), que es la pareja que separa la presunción que vale cero de la
+  ausencia de base consumible porque el art. 3.2 no sujeta el incremento. El punto inferior del
+  umbral es un importe negativo, que se
   prueba además por la clase `negative_money` en las dos ramas (casos 16 y 21).
 - **Clases de entrada:** `negative_money` declarada y con evidencia literal (`-$1,000.00` en los casos
   16 y 21). Las clases `zero_divisor`, `empty_and_singleton_list` y `boundary_dates` no se declaran en

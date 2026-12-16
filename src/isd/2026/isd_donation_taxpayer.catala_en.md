@@ -86,10 +86,11 @@ declaration scope IsdDonationTaxpayer:
   # art. 4.2; `MinorDescendantUnderArticle4Two` cuando se cumple la del art. 4.2 sobre un perceptor
   # que es persona física —el menor es persona física por definición del propio precepto
   # (ADR 061 §1.5)—;
-  # `LegalEntityNotSubjectArticle3Two` cuando el adquirente es persona jurídica y el incremento
-  # «no está sujeto» (art. 3.2); `AcquirerNatureIndeterminate` cuando no es ni persona física ni
-  # persona jurídica y el texto fijado no da desenlace. La no sujeción es excepción de la
-  # presunción del art. 4.2 —y, por la cadena, de la regla general— porque el hecho imponible se
+  # `LegalEntityNotSubjectArticle3Two` cuando el adquirente es persona jurídica y sus incrementos
+  # «no están sujetos a este impuesto» (art. 3.2); `AcquirerNatureIndeterminate` cuando el
+  # adquirente no es ni persona física ni persona jurídica y el texto fijado no da desenlace. La no
+  # sujeción es excepción de la presunción del art. 4.2 —y, por la cadena, de la regla general— porque
+  # el hecho imponible se
   # cierra antes de presumir: así, un llamador que afirme a la vez la presunción del art. 4.2 y una
   # persona jurídica obtiene la no sujeción y la presunción como hecho, sin categoría falsa y sin
   # que el modelo invente una precedencia que el texto no discute (ADR 042 §1). La clase sin
@@ -98,10 +99,10 @@ declaration scope IsdDonationTaxpayer:
   output taxpayer_kind content IsdDonationTaxpayerKind
   # Art. 5.b) ISD y art. 3.2 ISD: la obligación de pago se afirma solo sobre un adquirente que el
   # texto resuelve. `Present content true` con el donatario o el favorecido persona física
-  # (art. 5.b); `Present content false` con la persona jurídica, cuyo incremento «no está sujeto»
-  # (art. 3.2); y `Absent` cuando el adquirente no es ni una cosa ni la otra, porque ahí el texto
-  # fijado no dice si hay obligación y un `false` afirmaría la no sujeción que el art. 3.2 concede
-  # solo a las personas jurídicas (ADR 061 §1.3).
+  # (art. 5.b); `Present content false` con la persona jurídica, cuyos incrementos «no están sujetos
+  # a este impuesto» (art. 3.2); y `Absent` cuando el adquirente no es ni una cosa ni la otra, porque
+  # ahí el texto fijado no dice si hay obligación y un `false` afirmaría la no sujeción que el
+  # art. 3.2 concede solo a las personas jurídicas (ADR 061 §1.3).
   output obligation_to_pay_tax content optional of boolean
   output presumption_of_lucrative_transmission content boolean
   # Art. 4 ISD: de los dos números del precepto solo el 4.2 cuantifica la adquisición —«se
@@ -134,8 +135,8 @@ Contrato de las entradas, con su cita:
   patrimonial del cónyuge, descendientes, herederos o legatarios ya situado dentro del plazo de
   prescripción del art. 25 (art. 4.1).
 - `onerous_acquisition_by_ascendant_as_minor_representative`: el llamador acredita la adquisición
-  «a título oneroso realizada por los ascendientes como representantes de los descendientes
-  menores de edad» (art. 4.2).
+  «a título oneroso realizadas por los ascendientes como representantes de los descendientes
+  menores de edad» (art. 4.2, que concuerda con «las adquisiciones»).
 - `minor_had_sufficient_prior_means_and_applied_them`: el llamador acredita la excepción del
   art. 4.2, «que se pruebe la previa existencia de bienes o medios suficientes del menor para
   realizarla y su aplicación a este fin». No es un importe comparable: la ley exige una prueba.
@@ -188,11 +189,11 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    el hecho entra ya valorado en `related_party_wealth_increase_within_prescription` (`ADR 012`
    §4.5, `ADR 003` §4.2).
 9. **La no sujeción del art. 3.2 se declara, no se disfraza de contribuyente.** Con un adquirente
-   persona jurídica el incremento «no está sujeto a este impuesto y se someterá al Impuesto sobre
-   Sociedades», así que no hay contribuyente del art. 5 que publicar: `taxpayer_kind` devuelve el
-   tercer valor de la enumeración, `LegalEntityNotSubjectArticle3Two`, y `obligation_to_pay_tax`
-   devuelve `Present content false`, que es lo que el art. 3.2 concede —el incremento no está
-   sujeto—. Las dos salidas dicen lo mismo desde dos preceptos distintos —no hay obligación y no
+   persona jurídica los incrementos «no están sujetos a este impuesto y se someterán al Impuesto
+   sobre Sociedades», así que no hay contribuyente del art. 5 que publicar: `taxpayer_kind` devuelve
+   el tercer valor de la enumeración, `LegalEntityNotSubjectArticle3Two`, y `obligation_to_pay_tax`
+   devuelve `Present content false`, que es lo que el art. 3.2 concede —los incrementos no están
+   sujetos—. Las dos salidas dicen lo mismo desde dos preceptos distintos —no hay obligación y no
    hay sujeto—, y ninguna afirma una categoría que el texto no reconoce (`ADR 042` §1,
    `ADR 061` §1.3).
 10. **La no sujeción del art. 3.2 va por delante de la presunción del art. 4.2.** El art. 3.2 excluye
@@ -205,14 +206,14 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    art. 5.b) y el 3.2 no discuten precedencia— y se documenta aquí como decisión de modelado, no
    como lectura literal.
 11. **La base presumida no se publica sobre un adquirente no sujeto.** El art. 4.2 cuantifica la
-    presunción «a favor de éstos», los descendientes menores, y el art. 3.2 declara que el incremento
-    obtenido por una persona jurídica «no está sujeto a este impuesto». Publicar `Present` en ese
-    vértice entregaría al llamador una base consumible de una donación que la ley no grava y
-    convertiría la no sujeción en una donación gratuita por defecto. El contrato resuelve la salida
-    como `optional`: `Absent` cuando no hay sujeto, con el desenlace discriminado en `taxpayer_kind`
-    (`ADR 042` §1.3). Los hechos contradictorios del llamador no se ocultan —la presunción se sigue
-    publicando como hecho en `presumption_of_lucrative_transmission`—, pero no se convierten en
-    importe.
+    presunción «a favor de éstos», los descendientes menores, y el art. 3.2 declara que los
+    incrementos obtenidos por una persona jurídica «no están sujetos a este impuesto». Publicar
+    `Present` en ese vértice entregaría al llamador una base consumible de una donación que la ley
+    no grava y convertiría la no sujeción en una donación gratuita por defecto. El contrato resuelve
+    la salida como `optional`: `Absent` cuando no hay sujeto, con el desenlace discriminado en
+    `taxpayer_kind` (`ADR 042` §1.3). Los hechos contradictorios del llamador no se ocultan —la
+    presunción se sigue publicando como hecho en `presumption_of_lucrative_transmission`—, pero no se
+    convierten en importe.
 12. **El hecho del art. 3.2 es propio y no el reverso de «persona física».** El contrato recibe
     `recipient_is_legal_person` por su nombre, como ya hacía el adaptador gallego de la misma cadena
     (`ADR 042` §2), porque «no persona física» alcanza también a las comunidades de bienes y a las

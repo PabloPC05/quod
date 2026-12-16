@@ -2,7 +2,9 @@
 
 - **Fecha:** 2026-12-16
 - **Estado:** aceptado para entrega en rama; sujeto a revisión personal antes de fusionar. **No** es la
-  firma de auditoría de `W5-ISD-02`: la auditoría independiente de `docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md`
+  firma de auditoría de `W5-ISD-02`: la auditoría independiente de la rama
+  `pazos/night-audit-isd02-20261215` (punta `eb1ceb78`; el documento
+  `docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md` **no** está en esta rama ni en `main`, ver §3.4)
   mantiene el ticket bloqueado y este ADR no se la atribuye (§0).
 - **Artículos afectados:** ISD arts. 3.2, 4.1, 4.2, 4.3, 5, 9.1.b) y 25 (Ley 29/1987); Reglamento del
   Impuesto sobre Sucesiones y Donaciones (RD 1629/1991), arts. 1.1, 1.2 y 2; Ley 58/2003 (LGT), art. 35.4.
@@ -20,7 +22,9 @@
    `W5-ISD-02`) deduce hoy la no sujeción del art. 3.2 del **reverso** de `recipient_is_physical_person`,
    de modo que publica el desenlace determinado `LegalEntityNotSubjectArticle3Two` para una comunidad de
    bienes o una herencia yacente, que no son personas jurídicas. La auditoría independiente del 16-12
-   (`docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md`, hallazgo H1, veredicto BLOCK) pide una corrección **de
+   (`docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md`, hallazgo H1 en su §5, veredicto BLOCK; el documento vive
+   solo en la rama `pazos/night-audit-isd02-20261215`, punta `eb1ceb78`, y no en esta rama ni en `main`,
+   ver §3.4) pide una corrección **de
    contrato**: un hecho propio del art. 3.2 y un desenlace para la clase que no es ni persona física ni
    persona jurídica. Eso es lo que se hace aquí, con el desarrollo del precepto fijado en `sources/` por
    primera vez.
@@ -173,7 +177,14 @@ condición anterior fallaba publicando `MinorDescendantUnderArticle4Two`; no se 
 ## 3. Recongelado y trazabilidad
 
 1. **Spec.** La `catala-metadata` de `W5-ISD-02` se recongela en `docs/wave5_backlog/isd_donaciones.json`
-   con huella **`8ba1c212990c43aeafda979780dc18f9c71d3f448f40acbacd9cf4fa80904ad9`**, idéntica byte a byte al bloque del módulo. El fragmento gana el `consumes`
+   con huella **`977b37ce7d2f26cbed2d2ff39290d2a49487fca1f7897c5a44a57d5f1c6c76c8`** (la de la corrección
+   r1 de §6.1; la entrega anterior declaraba la huella del texto previo, que la corrección de las citas
+   dejó superada y cuyo valor no se repite aquí para que no se confunda con el vigente: está en
+   `8c569e3f`). La huella es el
+   SHA-256 del `catala_metadata` del ticket tal como está en el JSON, **sin** el salto de línea que precede a
+   la cerca de cierre del bloque del módulo: el texto del bloque, sin ese terminador, es byte a byte el del
+   JSON, y `scripts/tests/test_isd_donation_citations.py` lo comprueba en las dos direcciones (texto y
+   huella). El fragmento gana el `consumes`
    de `recipient_is_legal_person` (que el puerto de `engine/vertical_ports.py` ya atribuía a este ticket),
    cambia el tipo de `obligation_to_pay_tax` en `produces` a `optional of boolean` y reescribe las notas de
    `taxpayer_kind` y de la base presumida.
@@ -182,6 +193,14 @@ condición anterior fallaba publicando `MinorDescendantUnderArticle4Two`; no se 
    capa; se corrige a los cuatro valores.
 3. **Estado del ticket.** `W5-ISD-02` sigue `pendiente` en `docs/COVERAGE.md`; lo único que cambia en ese
    documento es la lista de ADR de la tanda.
+4. **Ubicación del documento de auditoría que motiva el cambio.** `docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md`
+   **no** está en esta rama ni en `main` `6a076f2f`: vive solo en la rama
+   `pazos/night-audit-isd02-20261215` (alta en `8607c240`, versión vigente `eb1ceb78`), junto con el test de
+   caracterización `src/isd/tests/test_isd_donation_taxpayer_auditoria_art3_2.catala_en.md`. Por eso las
+   referencias de este ADR llevan rama y commit: una ruta desnuda apuntaría a un fichero que el lector de
+   esta rama no puede abrir. El veredicto citado es el literal del documento («Veredicto: BLOCK», encabezado
+   de su §5 «Estados honestos (defecto H1 en `W5-ISD-02`)»). Este ADR no reproduce ni sustituye ese
+   documento, y su firma no es la de esta rama (§0.2).
 
 ## 4. Pruebas y puertas ejecutadas en esta rama
 
@@ -206,6 +225,19 @@ los ficheros que quedan en el commit.
 | `python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxpayer.catala_en.md` | OK, 24 párrafos revisados, 13 idénticos byte a byte, 0 avisos |
 | `python3 scripts/generate_symbol_index.py --check` | OK, índice al día |
 | `scripts/fetch_norm.sh --verify` | OK, 42 normas con SHA-256 y commit |
+
+**Repetición de la tanda en la corrección r1 (§6).** Todas las puertas de arriba se volvieron a pasar sobre
+el árbol corregido, y los dos ficheros de test se corrieron en los cuatro backends, no en uno:
+
+| Puerta (r1) | Resultado real |
+| :--- | :--- |
+| `clerk typecheck` (proyecto entero) | `Typechecking successful!`, 0 errores |
+| `clerk test` · `test_isd_donation_taxpayer.catala_en.md` · interpret / ocaml / python / c | 20/20 en cada backend, 0 fallidos |
+| `clerk test` · `test_isd_donation_taxpayer_oracle.catala_en.md` · interpret / ocaml / python / c | 25/25 en cada backend, 0 fallidos |
+| `python3 scripts/check_repo.py` | OK, 57 avisos (los mismos de antes) |
+| `python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxpayer.catala_en.md` | OK, 24 párrafos, 13 idénticos byte a byte, 0 avisos |
+| `python3 -m unittest discover -s scripts/tests` | 996 pruebas, todas en verde |
+| `python3 -m unittest scripts.tests.test_isd_donation_citations` | 13 pruebas, todas en verde |
 
 **Fronteras.** El umbral del ticket es `$0`: se prueba en `$0` (`Test_Art3_2_Hecho_Propio_En_El_Suelo`,
 `Test_Art4_2_Base_Cero`), en `$0.01` (`Test_Art3_2_Hechos_Contradictorios_Gobierna_El_Art3_2`,
@@ -244,6 +276,55 @@ esperado.
 4. **El art. 3 del Reglamento (otras no sujeciones) y su art. 12 (negocios jurídicos gratuitos) quedan
    fuera de alcance.** Se citan en `sources/` y el módulo no los modela: no son el reverso del art. 3.2 y
    la segunda es materia del contrato de calificación (`W5-ISD-01`).
-5. **La auditoría independiente de `W5-ISD-02` no está hecha para este contrato.** El veredicto BLOCK de
-   `docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md` sigue vigente hasta que un auditor que no sea este
-   responsable revise el contrato nuevo.
+5. **La auditoría independiente de `W5-ISD-02` no está hecha para este contrato.** El veredicto BLOCK del
+   documento de auditoría de la rama `pazos/night-audit-isd02-20261215` (`eb1ceb78`; §3.4) sigue vigente
+   hasta que un auditor que no sea este responsable revise el contrato nuevo.
+
+## 6. Corrección r1 de la entrega (revisión del 16-12)
+
+La revisión de la entrega de esta rama devolvió cuatro hallazgos. Los cuatro eran de **texto literal y de
+trazabilidad**, ninguno tocaba el contrato: no se relajó ninguna puerta, no se cambió ningún esperado por
+conveniencia y no se borró ningún caso. Lo que sigue enumera el defecto, la corrección y la prueba que la
+demuestra; la prueba vive en `scripts/tests/test_isd_donation_citations.py` (13 pruebas).
+
+### 6.1. Los cuatro hallazgos
+
+1. **El art. 3.2 se citaba con el número gramatical cambiado.** El texto fijado
+   (`sources/isd_29_1987/2026/BOE-A-1987-28141.md:130`) dice «Los incrementos de patrimonio a que se
+   refiere el número anterior, obtenidos por personas jurídicas, **no están sujetos** a este impuesto y
+   **se someterán** al Impuesto sobre Sociedades», y la entrega escribía entre comillas `no está sujeto` y
+   `se someterá`. El analizador de la prueba encuentra nueve citas del art. 3.2 en esa forma: cuatro en el
+   módulo (dos en la `catala-metadata`, dos en las decisiones de modelado), dos en el test del Coder y tres
+   en el test del Oracle. Las nueve están corregidas, y la prosa que las envolvía se ajustó a la
+   concordancia. El singular del art. 1.2 del Reglamento
+   (`:121`: «la obtención ... no quedará sujeta ... y se someterá») es del texto y se conserva: la prueba lo
+   fija para que la corrección no lo arrastre.
+2. **El art. 4.2 se citaba con el participio en singular.** El texto fijado (`:138`) dice «En las
+   adquisiciones a título oneroso **realizadas** por los ascendientes ...», porque concierta con «las
+   adquisiciones»; el módulo escribía «realizada». Corregido en el contrato de entradas del módulo.
+3. **La huella declarada no estaba bien explicada.** `8ba1c212…04ad9` era el SHA-256 del texto congelado
+   del ticket (y del bloque del módulo **sin** el salto de línea que precede a la cerca de cierre), pero el
+   ADR y el cuerpo de la PR lo presentaban como «idéntica byte a byte al bloque del módulo» sin decir qué
+   texto sella; el SHA-256 del bloque con ese terminador es otro (`9f7ae2a2…`). Al corregir las citas de
+   §6.1.1 hubo que recongelar la spec, así que la huella vigente pasa a ser
+   `977b37ce7d2f26cbed2d2ff39290d2a49487fca1f7897c5a44a57d5f1c6c76c8` y §3.1 declara ahora el texto
+   exacto que sella. La prueba comprueba las tres direcciones: la huella declarada es la del texto del
+   JSON, ese texto es el del bloque del módulo más el terminador, y el ADR declara la huella vigente y no
+   la anterior.
+4. **La cita del documento de auditoría apuntaba a un fichero que esta rama no tiene.**
+   `docs/AUDIT_W5_ISD-02_ART3_2_2026-12-15.md` vive solo en `pazos/night-audit-isd02-20261215` (punta
+   `eb1ceb78`), no en esta rama ni en `main`; el ADR lo citaba con la ruta desnuda y el lector no podía
+   abrirlo. Ahora el estado del ADR, §0.1 y §5.5 lo citan con rama y commit, y §3.4 explica por qué. El
+   veredicto y el hallazgo citados son los del documento (BLOCK; H1, su §5), y se comprobó que no se le
+   atribuye a esta rama ninguna firma de auditoría.
+
+### 6.2. Lo que la corrección demuestra y lo que no
+
+`scripts/tests/test_isd_donation_citations.py` falla con el texto de `8c569e3f` y pasa con el de esta
+corrección: el mismo analizador de citas encuentra allí **diez** fragmentos entrecomillados en la forma
+singular (cinco en el módulo, dos en el test del Coder, tres en el del Oracle) y ninguno aquí. Eso prueba
+que la prueba prueba algo, que es lo único que una prueba de texto puede acreditar.
+
+No prueba, y este ADR no lo afirma: que el contrato nuevo del art. 3.2 sea el desenlace correcto para el
+ente sin personalidad jurídica (§5.2), ni que ninguna cifra esté contrastada con la AEAT (§5.1), ni que la
+auditoría independiente del contrato nuevo esté hecha (§5.5). Sigue sin haber `validado_aeat`.
