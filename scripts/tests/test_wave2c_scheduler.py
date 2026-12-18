@@ -456,6 +456,24 @@ class MergeTest(SchedulerTestCase):
         self.assertTrue(scheduler.merge_step())
         self.assertEqual(self.task("W2-NA-01:coder").state, "MERGED")
 
+    def test_fallo_de_infra_del_cruce_reintenta_sin_gastar_intento_y_escala_al_tercero(self) -> None:
+        self.verifying_pair("W2-NA-01")
+        merger = FakeMerger(
+            [ws.MergeResult("retry", "cruce ciego sin informe", infra=True)] * ws.MAX_INFRA_RETRIES
+        )
+        scheduler = self.make(merger=merger)
+        for _ in range(ws.MAX_INFRA_RETRIES - 1):
+            self.assertTrue(scheduler.merge_step())
+            self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+            self.assertEqual(self.task("W2-NA-01:coder").attempts, 0)
+            self.clock.sleep(ws.MERGE_RETRY_SEC + 1)
+        self.assertTrue(scheduler.merge_step())
+        for role in ("coder", "oracle"):
+            task = self.task(f"W2-NA-01:{role}")
+            self.assertEqual(task.state, "ESCALATED")
+            self.assertEqual(task.escalation, "merge")
+            self.assertEqual(task.attempts, 0)
+
     def test_merge_secuencial_nunca_dos_a_la_vez(self) -> None:
         for index in range(1, 5):
             self.verifying_pair(f"W2-NA-{index:02d}")
@@ -1329,6 +1347,23 @@ class GitMergerTest(RealGitTestCase):
         verdict = rq.Verdict(oracle=[f"tu caso 3 diverge de {self.ticket['target_file']}"])
         feedback = self.merger._feedback(typed, unit, verdict)
         self.assertNotIn(self.ticket["target_file"], feedback["W2-NA-01:oracle"])
+
+    def test_cruce_sin_informe_devuelve_retry_de_infraestructura(self) -> None:
+        coder = ws.Task(
+            id="W2-NA-01:coder", role="coder", ticket="W2-NA-01", ccaa="navarra",
+            branch="wave-2c/W2-NA-01/coder", target_branch="main", state="VERIFYING",
+        )
+        oracle = ws.Task(
+            id="W2-NA-01:oracle", role="oracle", ticket="W2-NA-01", ccaa="navarra",
+            branch="wave-2c/W2-NA-01/oracle", target_branch="main", state="VERIFYING",
+        )
+        unit = ws.MergeUnit("W2-NA-01@main", [coder, oracle])
+        typed = self.merger._ticket(self.root, unit)
+        self.merger.cross = lambda *_a, **_kw: None
+        result = self.merger._ticket_unit(unit, self.root, "main", "HEAD", typed, {})
+        self.assertEqual(result.status, "retry")
+        self.assertTrue(result.infra)
+        self.assertEqual(result.feedback, {})
 
 
 class PuertaDeLanzamientoTest(SchedulerTestCase):

@@ -113,6 +113,8 @@ POLL_SEC = 10.0
 RATE_LIMIT_BACKOFF_BASE = 30.0
 RATE_LIMIT_BACKOFF_MAX = 600.0
 MERGE_RETRY_SEC = 60.0
+# Tope de reintentos por caída de infraestructura del cruce ciego sin gastar intento al Coder.
+MAX_INFRA_RETRIES = 3
 
 POOL_SIZE = 14
 # Rondas de corrección automática que puede pedir un auditor antes de escalar a Opus.
@@ -1032,6 +1034,7 @@ class MergeResult:
     failed: list[str] = field(default_factory=list)  # tareas que no rebasaron
     merged_sha: str = ""
     expansion: list[Task] = field(default_factory=list)
+    infra: bool = False
 
 
 def mergeable_units(tasks: Sequence[Task], now: float | None = None) -> list[MergeUnit]:
@@ -1256,6 +1259,8 @@ class GitMerger:
             ticket, report,
             coder_scope=scope_errors.get("coder", ""), oracle_scope=scope_errors.get("oracle", ""),
         )
+        if verdict.infra:
+            return MergeResult("retry", "cruce ciego sin informe", infra=True)
         if not verdict.ok:
             return MergeResult(
                 "verify_failed", "; ".join((verdict.coder + verdict.oracle + verdict.shared)[:3]),
@@ -1707,6 +1712,7 @@ class Scheduler:
         # Motivo de la puerta de lanzamiento por ticket, refrescado en cada ciclo: levantar
         # `launch: false` en el fragmento surte efecto sin reiniciar el scheduler (ADR 038 §17.10).
         self._launch_gates: dict[str, str] = {}
+        self._infra_retries: dict[str, int] = {}
         self.merging: set[str] = set()
         self.merge_active = 0
         self.merge_max_concurrency = 0
@@ -2369,14 +2375,28 @@ class Scheduler:
                 tasks.add(followup)
             return
         if result.status == "retry":
-            # El target no se pudo avanzar (checkout sucio, rama movida): se reintenta en un minuto,
-            # sin gastar intento y sin martillear git en bucle.
+            # El target no se pudo avanzar (checkout sucio, rama movida) o el cruce cayó por
+            # infraestructura: se reintenta en un minuto sin gastar intento del agente. Los fallos
+            # de infraestructura llevan tope para no reintentar para siempre.
+            if result.infra:
+                count = self._infra_retries.get(unit.key, 0) + 1
+                self._infra_retries[unit.key] = count
+                if count >= MAX_INFRA_RETRIES:
+                    self._infra_retries.pop(unit.key, None)
+                    for task in members:
+                        self.escalate(
+                            task,
+                            f"cruce ciego sin informe tras {count} intentos de infraestructura: {result.error}",
+                            reason="merge",
+                        )
+                    return
             for task in members:
                 task.state = "VERIFYING"
                 task.not_before = self.clock() + MERGE_RETRY_SEC
                 task.last_error = one_line(result.error, 300)
                 self.note(task, f"merge aplazado {MERGE_RETRY_SEC:g}s: {task.last_error}")
             return
+        self._infra_retries.pop(unit.key, None)
         if result.status == "rebase_failed":
             for task in members:
                 if task.id in result.failed:

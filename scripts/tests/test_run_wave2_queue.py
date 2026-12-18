@@ -842,6 +842,15 @@ class IsolationTest(QueueTestCase):
         self.assertNotIn("‾‾‾", detail)
         self.assertEqual(verdict.oracle, [])
 
+    def test_cruce_sin_informe_se_marca_como_infraestructura(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        verdict = rq.judge(ticket, None)
+        self.assertFalse(verdict.ok)
+        self.assertTrue(verdict.infra)
+        self.assertEqual(verdict.coder, [])
+        self.assertEqual(verdict.oracle, [])
+
     def test_un_fallo_de_verify_scope_del_coder_no_llega_al_oracle(self) -> None:
         self.single_ticket_repo()
         self.verify_sequence["coder"] = [

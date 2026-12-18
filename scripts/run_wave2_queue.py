@@ -1570,6 +1570,7 @@ class Verdict:
     """Lo que devuelve el cruce, ya repartido: nada del Coder va al Oracle."""
 
     ok: bool = False
+    infra: bool = False
     coder: list[str] = field(default_factory=list)
     oracle: list[str] = field(default_factory=list)
     shared: list[str] = field(default_factory=list)
@@ -1619,6 +1620,7 @@ def judge(
         verdict.oracle.append(oracle_scope)
 
     if report is None:
+        verdict.infra = True
         verdict.shared.append("no se pudo ejecutar el cruce ciego")
         return verdict
 
