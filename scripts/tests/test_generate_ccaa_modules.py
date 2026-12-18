@@ -742,7 +742,7 @@ class TestAuditoria(SyntheticRepoCase):
 
 
 class TestFragmentosDelRepo(unittest.TestCase):
-    """El clasificador tiene que seguir entendiendo los 15 fragmentos del Planner."""
+    """El clasificador tiene que seguir entendiendo los fragmentos del Planner del repo."""
 
     def test_auditoria_del_repo(self) -> None:
         tickets = gen.iter_tickets(ROOT)
@@ -750,7 +750,10 @@ class TestFragmentosDelRepo(unittest.TestCase):
         salida = io.StringIO()
         with contextlib.redirect_stdout(salida):
             self.assertEqual(gen.run_audit(ROOT, None, False), 0)
-        self.assertIn("tickets en 15 fragmentos", salida.getvalue())
+        # El recuento se lee de los fragmentos: la Oleada 2C añade territorios y un número fijo
+        # convertiría cada congelación del Planner en un fallo de la puerta.
+        fragmentos = len({ccaa for ccaa, _ in gen.load_fragments(ROOT)})
+        self.assertIn(f"tickets en {fragmentos} fragmentos", salida.getvalue())
 
     def test_todo_ticket_generable_se_genera(self) -> None:
         tickets = gen.iter_tickets(ROOT)
