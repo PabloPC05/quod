@@ -1,0 +1,65 @@
+{
+  "id": "lirpf_2026_w1_17_deduccion_por_maternidad",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado del art. 81.1, 81.2 y 81.3 LIRPF y del art. 60.1 y 60.4 RIRPF (BOE-A-2006-20764 y BOE-A-2007-6820, ejercicio 2026, fijados en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra de los preceptos: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 81.1 — 1.200 euros anuales por cada hijo menor de tres años con derecho al mínimo por descendientes",
+    "Art. 81.2 — incremento de hasta 1.000 euros por gastos de custodia en guarderías o centros de educación infantil autorizados",
+    "Art. 81.3, párrafo primero — la deducción se calcula de forma proporcional al número de meses con derecho",
+    "Art. 81.3, párrafo segundo — la deducción del mes en que se completa el período de 30 días cotizados se incrementa en 150 euros",
+    "Art. 60.1, 60.4 y 60.5 RIRPF — proporcionalidad del incremento por custodia, prorrateo entre cotitulares y regularización del abono anticipado"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-17 (deducciones en cuota diferencial, arts. 80, 81 y 81 bis LIRPF) con la deducción por maternidad, el incremento por gastos de custodia, el incremento de 150 euros del art. 81.3 y el prorrateo entre cotitulares.",
+  "method": "Dos hijos, cada uno con su propio prorrateo. (1) Hijo 1, con 12 meses de derecho y un solo titular: 1.200,00 × 12 ÷ 12 + 0,00 = 1.200,00; gastos de custodia de 1.200,00 por 12 meses: min(1.000,00 × 12 ÷ 12; 1.200,00) = min(1.000,00; 1.200,00) = 1.000,00. (2) Hijo 2, con 6 meses de derecho, dos cotitulares y alta posterior con 30 días cotizados: (1.200,00 × 6 ÷ 12 + 150,00) ÷ 2 = (600,00 + 150,00) ÷ 2 = 375,00; custodia de 300,00 por 6 meses: min(1.000,00 × 6 ÷ 12; 300,00) ÷ 2 = min(500,00; 300,00) ÷ 2 = 150,00. (3) Deducción del art. 81.1: 1.200,00 + 375,00 = 1.575,00. Incremento del art. 81.2: 1.000,00 + 150,00 = 1.150,00. Total del art. 81: 1.575,00 + 1.150,00 = 2.725,00. (4) Sin abono anticipado solicitado, el importe minora la cuota diferencial íntegro: 2.725,00.",
+  "inputs": {
+    "Differential_deductions.MaternityDeduction.accrual_date": "2026-12-31",
+    "Differential_deductions.MaternityDeduction.children": [
+      {
+        "entitlement_start_date": "2024-03-01",
+        "entitled_to_descendants_minimum": true,
+        "unemployment_benefit_at_birth": false,
+        "social_security_registered_at_birth": true,
+        "social_security_registered_later_with_30_days": false,
+        "months_with_entitlement": 12,
+        "custody_expenses": 1200,
+        "custody_expense_months": 12,
+        "taxpayers_sharing_deduction": 1
+      },
+      {
+        "entitlement_start_date": "2025-01-15",
+        "entitled_to_descendants_minimum": true,
+        "unemployment_benefit_at_birth": false,
+        "social_security_registered_at_birth": false,
+        "social_security_registered_later_with_30_days": true,
+        "months_with_entitlement": 6,
+        "custody_expenses": 300,
+        "custody_expense_months": 6,
+        "taxpayers_sharing_deduction": 2
+      }
+    ],
+    "Differential_deductions.MaternityDeduction.advance_payment_requested": false,
+    "Differential_deductions.MaternityDeduction.advance_payment_received": 0
+  },
+  "expected_boxes": {
+    "Differential_deductions.MaternityDeduction.maternity_deduction": {
+      "value": 1575,
+      "derivation": "Hijo 1: (1.200,00 × 12 ÷ 12 + 0,00) ÷ 1 = 1.200,00. Hijo 2: (1.200,00 × 6 ÷ 12 + 150,00) ÷ 2 = 375,00. Suma: 1.575,00"
+    },
+    "Differential_deductions.MaternityDeduction.maternity_custody_increment": {
+      "value": 1150,
+      "derivation": "Hijo 1: min(1.000,00 × 12 ÷ 12; 1.200,00) ÷ 1 = 1.000,00. Hijo 2: min(1.000,00 × 6 ÷ 12; 300,00) ÷ 2 = 150,00. Suma: 1.150,00"
+    },
+    "Differential_deductions.MaternityDeduction.total_maternity_deduction": {
+      "value": 2725,
+      "derivation": "1.575,00 + 1.150,00 = 2.725,00 (art. 81)"
+    },
+    "Differential_deductions.MaternityDeduction.maternity_deduction_against_final_tax_due": {
+      "value": 2725,
+      "derivation": "Sin abono anticipado solicitado, el importe se aplica íntegro contra la cuota diferencial (art. 81.4)"
+    }
+  },
+  "note": "El hijo 2 fija `entitlement_start_date` en 2025-01-15: a la fecha de devengo (2026-12-31) tiene dos años cumplidos y sigue siendo menor de tres, que es la condición del art. 81.1. El alta posterior con 30 días cotizados activa el incremento de 150 euros del art. 81.3, párrafo segundo, y `taxpayers_sharing_deduction` = 2 aplica el prorrateo del art. 60.4 RIRPF."
+}

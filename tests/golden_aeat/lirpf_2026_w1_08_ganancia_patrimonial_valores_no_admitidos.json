@@ -1,0 +1,48 @@
+{
+  "id": "lirpf_2026_w1_08_ganancia_patrimonial_valores_no_admitidos",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado de los arts. 34.1.a), 35.1 y 37.1.b) LIRPF (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra de los preceptos: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 34.1.a) — la ganancia o pérdida patrimonial se computa por la diferencia entre los valores de adquisición y de transmisión",
+    "Art. 35.1.a) y párrafo segundo — importe real de la transmisión menos gastos y tributos satisfechos por el transmitente",
+    "Art. 35.1.b) y párrafo segundo — valor de adquisición: importe real más inversiones y mejoras, gastos y tributos inherentes, menos amortizaciones",
+    "Art. 37.1.b) — en valores no admitidos a negociación, salvo prueba de precio entre partes independientes, el valor de transmisión no puede ser inferior al mayor del patrimonio neto o de la capitalización al 20 por ciento del promedio de los resultados de los tres ejercicios cerrados"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-08 (ganancias y pérdidas patrimoniales, arts. 33 a 37 LIRPF) con el suelo del art. 37.1.b) para valores no admitidos a negociación y con el valor de adquisición del adquirente del párrafo quinto.",
+  "method": "Frontera del art. 37.1.b): el precio pactado queda por debajo del suelo legal. (1) Valor de adquisición: 100.000,00 + 5.000,00 de inversiones y mejoras + 2.000,00 de gastos y tributos − 1.000,00 de amortizaciones = 106.000,00 (art. 35.1.b). (2) Capitalización: 60.000,00 de promedio de resultados ÷ 20 % = 300.000,00. (3) Patrimonio neto de los valores transmitidos: 500.000,00, mayor que 300.000,00, luego el suelo es 500.000,00. (4) Importe real de la transmisión: 450.000,00, inferior al suelo, luego el valor de transmisión bruto es 500.000,00 y, descontados 5.000,00 de gastos y tributos, 495.000,00 (art. 35.1.a y art. 37.1.b). (5) Ganancia: 495.000,00 − 106.000,00 = 389.000,00 (art. 34.1.a). (6) Valor de adquisición del adquirente: el valor de transmisión así calculado, 500.000,00, antes de los gastos del transmitente (art. 37.1.b, párrafo quinto).",
+  "inputs": {
+    "Capital_gains_rules.CapitalGainOrLoss.asset_kind": "UnlistedSecurity",
+    "Capital_gains_rules.CapitalGainOrLoss.is_transmission": true,
+    "Capital_gains_rules.CapitalGainOrLoss.acquisition_title": "Onerous",
+    "Capital_gains_rules.CapitalGainOrLoss.transmission_title": "Onerous",
+    "Capital_gains_rules.CapitalGainOrLoss.acquisition_amount": 100000,
+    "Capital_gains_rules.CapitalGainOrLoss.isd_acquisition_value": 0,
+    "Capital_gains_rules.CapitalGainOrLoss.acquisition_market_value": 0,
+    "Capital_gains_rules.CapitalGainOrLoss.investment_and_improvement_costs": 5000,
+    "Capital_gains_rules.CapitalGainOrLoss.acquisition_expenses_and_taxes": 2000,
+    "Capital_gains_rules.CapitalGainOrLoss.amortizations": 1000,
+    "Capital_gains_rules.CapitalGainOrLoss.transmission_amount": 450000,
+    "Capital_gains_rules.CapitalGainOrLoss.isd_transmission_value": 0,
+    "Capital_gains_rules.CapitalGainOrLoss.normal_market_value": 0,
+    "Capital_gains_rules.CapitalGainOrLoss.transmission_expenses_and_taxes": 5000,
+    "Capital_gains_rules.CapitalGainOrLoss.quotation_value": 0,
+    "Capital_gains_rules.CapitalGainOrLoss.net_equity_value": 500000,
+    "Capital_gains_rules.CapitalGainOrLoss.three_year_average_results": 60000,
+    "Capital_gains_rules.CapitalGainOrLoss.independent_parties_price_evidence": false
+  },
+  "expected_boxes": {
+    "Capital_gains_rules.CapitalGainOrLoss.capital_gain_or_loss": {
+      "value": 389000,
+      "derivation": "(max(450.000,00; max(500.000,00; 60.000,00 ÷ 20 % = 300.000,00)) − 5.000,00) − (100.000,00 + 5.000,00 + 2.000,00 − 1.000,00) = 495.000,00 − 106.000,00 = 389.000,00"
+    },
+    "Capital_gains_rules.CapitalGainOrLoss.acquirer_acquisition_amount": {
+      "optional": "Some",
+      "value": 500000,
+      "derivation": "Art. 37.1.b), párrafo quinto: el valor de transmisión calculado (500.000,00), antes de los gastos y tributos del transmitente"
+    }
+  },
+  "note": "El caso fija `independent_parties_price_evidence` en `false` para que el suelo del art. 37.1.b) sea aplicable: con prueba de precio entre partes independientes el precepto no impone el mínimo y el resultado sería 445.000,00 (450.000,00 − 5.000,00) − 106.000,00 = 339.000,00. Esa rama no se contrasta aquí."
+}

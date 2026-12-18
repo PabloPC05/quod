@@ -1,0 +1,88 @@
+{
+  "id": "lirpf_2026_w1_14_limite_prevision_social",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado de los arts. 51 y 52.1 LIRPF (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra de los preceptos: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 52.1.a) — el 30 por ciento de la suma de los rendimientos netos del trabajo y de actividades económicas",
+    "Art. 52.1.b) — 1.500 euros anuales",
+    "Art. 52.1.1.º — incremento de 8.500 euros por contribuciones empresariales, con el cuadro de aportación máxima del trabajador",
+    "Art. 52.1, párrafo final de los incrementos — la cuantía máxima de reducción por los incrementos 1.º y 2.º es de 8.500 euros anuales"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-14 en su segundo *scope* (límite del art. 52.1) con el tope de 1.500 euros y con el incremento de 8.500 euros por contribuciones empresariales del número 1.º.",
+  "method": "Dos invocaciones para contrastar las dos ramas del art. 52.1. (1) Invocación base: 40.000,00 de rendimientos netos del trabajo y de actividades económicas × 30 % = 12.000,00 frente a 1.500,00; la menor es 1.500,00. Sin contribuciones empresariales ni aportaciones a planes sectoriales no hay incremento, luego el límite conjunto es 1.500,00 y, de los 2.000,00 aportados al plan, se reducen 1.500,00. (2) Invocación `empresa`: con 3.000,00 de contribución empresarial y rendimientos íntegros del trabajo procedentes de la empresa contribuyente de 30.000,00 (por debajo de 60.000,00, luego no se aplica el multiplicador 1 forzado), la aportación máxima del trabajador es 3.000,00 × 1 = 3.000,00 (tramo «más de 1.500 euros»); el incremento del número 1.º es 8.500,00 y el del número 2.º es 0,00, con el máximo conjunto de 8.500,00, luego 8.500,00. El límite conjunto pasa a 1.500,00 + 8.500,00 = 10.000,00 y, de los 12.000,00 aportados, se reducen 10.000,00.",
+  "inputs": {
+    "Tax_base_reductions.PensionPlanReductionLimit.net_employment_and_business_income": 40000,
+    "Tax_base_reductions.PensionPlanReductionLimit.business_contributions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.employee_contributions_to_same_instrument": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.gross_employment_income_from_contributing_employer": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.sectoral_and_own_business_plan_contributions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.pension_plan_contributions": 2000,
+    "Tax_base_reductions.PensionPlanReductionLimit.carried_forward_contributions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.dependency_insurance_premiums": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.company_collective_dependency_premiums": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.spouse_prevision_social_contributions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.spouse_net_employment_and_business_income": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.disability_plan_contributions_by_taxpayer": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.disability_plan_contributions_by_related_persons": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.other_declarants_disability_plan_reductions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.protected_patrimony_contributions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit.other_declarants_protected_patrimony_reductions": 0,
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.business_contributions": 3000,
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.gross_employment_income_from_contributing_employer": 30000,
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.pension_plan_contributions": 12000
+  },
+  "expected_boxes": {
+    "Tax_base_reductions.PensionPlanReductionLimit.net_income_percentage_limit": {
+      "value": 12000,
+      "derivation": "40.000,00 × 30 % = 12.000,00 (art. 52.1.a))"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit.applicable_increases": {
+      "value": 0,
+      "derivation": "Sin contribuciones empresariales ni aportaciones a planes sectoriales: 0,00 + 0,00 (art. 52.1.1.º y 2.º)"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit.prevision_social_limit": {
+      "value": 1500,
+      "derivation": "min(12.000,00; 1.500,00) + 0,00 = 1.500,00 (art. 52.1)"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit.reduction_applied_to_carried_forward_contributions": {
+      "value": 0,
+      "derivation": "min(0,00; 1.500,00) = 0,00 (art. 52.2: las aportaciones de ejercicios anteriores se reducen en primer lugar)"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit.reduction_applied_to_current_year_contributions": {
+      "value": 1500,
+      "derivation": "min(2.000,00 + 0,00; 1.500,00 − 0,00) = 1.500,00"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit.prevision_social_reduction": {
+      "value": 1500,
+      "derivation": "0,00 + 1.500,00 = 1.500,00"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit.total_prevision_social_reduction": {
+      "value": 1500,
+      "derivation": "1.500,00 + 0,00 del cónyuge + 0,00 de seguros colectivos de dependencia de la empresa = 1.500,00"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.employee_contribution_cap": {
+      "value": 3000,
+      "derivation": "Contribución empresarial de 3.000,00 > 1.500,00: 3.000,00 × 1 = 3.000,00 (art. 52.1.1.º, tercer tramo del cuadro)"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.applicable_increases": {
+      "value": 8500,
+      "derivation": "min(8.500,00 + 0,00; 8.500,00) = 8.500,00 (art. 52.1.1.º y límite conjunto de los incrementos)"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.prevision_social_limit": {
+      "value": 10000,
+      "derivation": "min(12.000,00; 1.500,00) + 8.500,00 = 10.000,00"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.prevision_social_reduction": {
+      "value": 10000,
+      "derivation": "min(12.000,00; 10.000,00) = 10.000,00"
+    },
+    "Tax_base_reductions.PensionPlanReductionLimit_empresa.total_prevision_social_reduction": {
+      "value": 10000,
+      "derivation": "10.000,00 + 0,00 + 0,00 = 10.000,00"
+    }
+  },
+  "note": "El caso deja el cónyuge sin rentas y sin aportaciones propias, y sin primas de seguros colectivos de dependencia, para que el total del art. 51 sea exactamente el límite del art. 52.1 y el contraste no dependa de tres límites a la vez."
+}

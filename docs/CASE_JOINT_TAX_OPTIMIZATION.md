@@ -374,9 +374,12 @@ Se aceptan por impuesto y por escenario, con evidencia ejecutada, no con un info
    (Manual Práctico de Renta para el IRPF; para Sociedades e ISD, el manual o los casos publicados
    del impuesto correspondiente), con URL, sección, ejercicio de la fuente y **verificación de que
    los parámetros del ejercicio de la fuente coinciden con el texto fijado** del ejercicio modelado.
-   Formato: `tests/golden_aeat/schema.json`. Estado actual: 8 casos, **todos de IRPF** —siete del
+   Formato: `tests/golden_aeat/schema.json`. Estado actual: 16 casos, **todos de IRPF** —siete del
    Manual de Renta 2025 con `source_exercise: 2025` y parámetros revalidados contra el texto fijado
-   de 2026, y uno construido desde el art. 57 LIRPF—. **No hay ningún golden de Sociedades ni de
+   de 2026, uno construido desde el art. 57 LIRPF, y ocho sintéticos calculados a mano desde el texto
+   consolidado del BOE (arts. 23, 26, 30, 37, 50 a 55, 67 y 81 LIRPF) y marcados con
+   `case_status: synthetic_hand_computed_from_boe`: contrastan el modelo contra el precepto, no
+   contra una cifra publicada por la AEAT—. **No hay ningún golden de Sociedades ni de
    ISD**, y por tanto ninguno de los módulos de P0 puede pasar a `validado_aeat` todavía.
 2. **Prueba ciega.** El Oracle calcula a mano desde el texto fijado, sin ver el código del Coder, y
    el cruce se ejecuta con `scripts/cross_check_wave2.py`. Una discrepancia no se ajusta: se escala.

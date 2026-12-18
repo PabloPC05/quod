@@ -1,0 +1,67 @@
+{
+  "id": "lirpf_2026_w1_14_bases_liquidables_y_reducciones",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado de los arts. 50.1 y 50.2, 51, 53, 54, 55 y de la disposición adicional 11.ª LIRPF (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra de los preceptos: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 50.1 y 50.2 — orden de las reducciones y exceso del art. 55 que minora la base del ahorro",
+    "Art. 51 — reducción por aportaciones y contribuciones a sistemas de previsión social",
+    "Art. 53 — reducción por aportaciones a favor de personas con discapacidad",
+    "Art. 54 — reducción por aportaciones a patrimonios protegidos",
+    "Art. 55 — reducción por pensiones compensatorias y anualidades por alimentos",
+    "Disposición adicional 11.ª — reducción por mutualidades de deportistas profesionales"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-14 (base liquidable y reducciones, arts. 50 a 55 LIRPF) con la cadena del art. 50.1 y la regla del art. 50.2 para el exceso de la pensión compensatoria.",
+  "method": "Tributación individual, sin unidad familiar: la reducción del art. 84.2 es 0,00. (1) Invocación base: base general 40.000,00; art. 51 resta 1.500,00 (38.500,00); arts. 53 y 54 no restan nada; art. 55 resta min(2.000,00; 38.500,00) = 2.000,00 (36.500,00); DA 11.ª no resta nada. Base liquidable general 36.500,00 y reducciones aplicadas 40.000,00 − 36.500,00 = 3.500,00. No hay exceso del art. 55, luego la base del ahorro no se toca: 20.000,00. (2) Invocación `remanente`: sin art. 51 ni 53 ni 54 y con pensión compensatoria de 50.000,00, el art. 55 solo puede restar la parte positiva de la base general: min(50.000,00; 40.000,00) = 40.000,00, con lo que la base general queda en 0,00; el exceso 50.000,00 − 40.000,00 = 10.000,00 minora la base del ahorro (art. 50.2, párrafo segundo): min(10.000,00; 20.000,00) = 10.000,00, y la base del ahorro queda en 20.000,00 − 10.000,00 = 10.000,00.",
+  "inputs": {
+    "Tax_base_reductions.TaxableBases.general_tax_base": 40000,
+    "Tax_base_reductions.TaxableBases.savings_tax_base": 20000,
+    "Tax_base_reductions.TaxableBases.filing_mode": "Individual",
+    "Tax_base_reductions.TaxableBases.family_unit_modality": "NotInFamilyUnit",
+    "Tax_base_reductions.TaxableBases.lives_with_parent_of_a_member_child": false,
+    "Tax_base_reductions.TaxableBases.prevision_social_reduction": 1500,
+    "Tax_base_reductions.TaxableBases.disability_plan_reduction": 0,
+    "Tax_base_reductions.TaxableBases.protected_patrimony_reduction": 0,
+    "Tax_base_reductions.TaxableBases.compensatory_pension_and_alimony_reduction": 2000,
+    "Tax_base_reductions.TaxableBases.professional_athletes_mutuality_reduction": 0,
+    "Tax_base_reductions.TaxableBases_remanente.prevision_social_reduction": 0,
+    "Tax_base_reductions.TaxableBases_remanente.compensatory_pension_and_alimony_reduction": 50000
+  },
+  "expected_boxes": {
+    "Tax_base_reductions.TaxableBases.general_taxable_base": {
+      "value": 36500,
+      "derivation": "40.000,00 − 1.500,00 (art. 51) − 0,00 (art. 53) − 0,00 (art. 54) − 2.000,00 (art. 55) − 0,00 (DA 11.ª) = 36.500,00"
+    },
+    "Tax_base_reductions.TaxableBases.savings_taxable_base": {
+      "value": 20000,
+      "derivation": "20.000,00 − 0,00 de exceso del art. 55 = 20.000,00"
+    },
+    "Tax_base_reductions.TaxableBases.general_reductions_applied": {
+      "value": 3500,
+      "derivation": "40.000,00 − 36.500,00 = 3.500,00"
+    },
+    "Tax_base_reductions.TaxableBases.reduction_applied_to_savings_base": {
+      "value": 0,
+      "derivation": "La pensión compensatoria (2.000,00) cabe entera en la base general: exceso 0,00 (art. 50.2)"
+    },
+    "Tax_base_reductions.TaxableBases_remanente.general_taxable_base": {
+      "value": 0,
+      "derivation": "40.000,00 − min(50.000,00; 40.000,00) = 40.000,00 − 40.000,00 = 0,00 (art. 55 con el límite de la parte positiva de la base general)"
+    },
+    "Tax_base_reductions.TaxableBases_remanente.general_reductions_applied": {
+      "value": 40000,
+      "derivation": "40.000,00 − 0,00 = 40.000,00"
+    },
+    "Tax_base_reductions.TaxableBases_remanente.reduction_applied_to_savings_base": {
+      "value": 10000,
+      "derivation": "min(50.000,00 − 40.000,00; 20.000,00) = min(10.000,00; 20.000,00) = 10.000,00 (art. 50.2, párrafo segundo)"
+    },
+    "Tax_base_reductions.TaxableBases_remanente.savings_taxable_base": {
+      "value": 10000,
+      "derivation": "20.000,00 − 10.000,00 = 10.000,00"
+    }
+  },
+  "note": "El caso no ejercita la reducción por tributación conjunta (art. 84.2) porque modela tributación individual: `filing_mode` = Individual deja la reducción del art. 84.2 en 0,00, que es la premisa de toda la cadena de los arts. 51 a 55 y de la DA 11.ª."
+}

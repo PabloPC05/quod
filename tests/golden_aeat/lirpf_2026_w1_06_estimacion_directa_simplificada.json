@@ -1,0 +1,54 @@
+{
+  "id": "lirpf_2026_w1_06_estimacion_directa_simplificada",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado del art. 30.2.4.ª LIRPF (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json) y del art. 30, regla 2.ª, RIRPF (BOE-A-2007-6820, mismo ejercicio). Cifras del caso sintéticas, calculadas a mano sobre la letra de los preceptos: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 28.1 LIRPF — rendimiento íntegro menos gastos deducibles",
+    "Art. 30.2.4.ª LIRPF — el conjunto de provisiones deducibles y gastos de difícil justificación no puede superar 2.000 euros anuales",
+    "Art. 30, regla 2.ª, RIRPF — el 5 por ciento se aplica sobre el rendimiento neto, excluido este concepto"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-06 (estimación directa, arts. 27 a 30 LIRPF) con el 5 por ciento del art. 30, regla 2.ª, RIRPF por debajo y por encima del tope de 2.000 euros del art. 30.2.4.ª LIRPF.",
+  "method": "Dos invocaciones para contrastar las dos ramas del precepto. (1) Invocación base: 60.000,00 − 35.000,00 = 25.000,00 de rendimiento previo a la minoración; 25.000,00 × 5 % = 1.250,00, que no alcanza el tope, luego la minoración es 1.250,00 y el rendimiento neto 25.000,00 − 1.250,00 = 23.750,00. (2) Invocación `tope`: 100.000,00 − 20.000,00 = 80.000,00; 80.000,00 × 5 % = 4.000,00, que excede los 2.000,00 anuales, luego la minoración es 2.000,00 y el rendimiento neto 80.000,00 − 2.000,00 = 78.000,00. La casilla `five_percent_of_net_income` se contrasta porque es la magnitud previa al tope frente a la que el art. 30.2.4.ª compara los 2.000 euros.",
+  "inputs": {
+    "Business_direct_estimation.DirectBusinessNetIncome.gross_business_income": 60000,
+    "Business_direct_estimation.DirectBusinessNetIncome.deductible_business_expenses": 35000,
+    "Business_direct_estimation.DirectBusinessNetIncome.simplified_modality_applies": true,
+    "Business_direct_estimation.DirectBusinessNetIncome.opts_for_art_26_1_reduction": false,
+    "Business_direct_estimation.DirectBusinessNetIncome_tope.gross_business_income": 100000,
+    "Business_direct_estimation.DirectBusinessNetIncome_tope.deductible_business_expenses": 20000,
+    "Business_direct_estimation.SimplifiedDirectExpenses.net_income_before_provisions": 25000,
+    "Business_direct_estimation.SimplifiedDirectExpenses.opts_for_art_26_1_reduction": false,
+    "Business_direct_estimation.SimplifiedDirectExpenses_tope.net_income_before_provisions": 80000,
+    "Business_direct_estimation.SimplifiedDirectExpenses_tope.opts_for_art_26_1_reduction": false
+  },
+  "expected_boxes": {
+    "Business_direct_estimation.DirectBusinessNetIncome.direct_business_net_income": {
+      "value": 23750,
+      "derivation": "(60.000,00 − 35.000,00) − min(25.000,00 × 5 %; 2.000,00) = 25.000,00 − 1.250,00 = 23.750,00"
+    },
+    "Business_direct_estimation.DirectBusinessNetIncome_tope.direct_business_net_income": {
+      "value": 78000,
+      "derivation": "(100.000,00 − 20.000,00) − min(80.000,00 × 5 %; 2.000,00) = 80.000,00 − 2.000,00 = 78.000,00"
+    },
+    "Business_direct_estimation.SimplifiedDirectExpenses.five_percent_of_net_income": {
+      "value": 1250,
+      "derivation": "25.000,00 × 5 % = 1.250,00 (art. 30, regla 2.ª, RIRPF)"
+    },
+    "Business_direct_estimation.SimplifiedDirectExpenses.provisions_and_hard_to_justify_expenses": {
+      "value": 1250,
+      "derivation": "min(1.250,00; 2.000,00) = 1.250,00"
+    },
+    "Business_direct_estimation.SimplifiedDirectExpenses_tope.five_percent_of_net_income": {
+      "value": 4000,
+      "derivation": "80.000,00 × 5 % = 4.000,00 (art. 30, regla 2.ª, RIRPF)"
+    },
+    "Business_direct_estimation.SimplifiedDirectExpenses_tope.provisions_and_hard_to_justify_expenses": {
+      "value": 2000,
+      "derivation": "min(4.000,00; 2.000,00) = 2.000,00 (art. 30.2.4.ª LIRPF)"
+    }
+  },
+  "note": "La casilla intermedia `five_percent_of_net_income` se contrasta precisamente para que el informe muestre que el tope del art. 30.2.4.ª muerde en la invocación `tope` (4.000,00 calculados frente a 2.000,00 deducidos) y no en la base."
+}
