@@ -15,6 +15,11 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 
+# Territorios con cadena autonómica **ejecutable** en la ruta (`vertical_irpf.assess`): hoy solo
+# Galicia. Ampliarlo exige cablear antes los *scope* de esa comunidad.
+SUPPORTED_IRPF_RESIDENCES: tuple[str, ...] = ("GA",)
+
+
 @dataclass(frozen=True)
 class FactGap:
     """Un dato esencial que falta y lo que bloquea."""
@@ -172,6 +177,60 @@ class Case:
         """
         return self.compensation is not None and self.compensation.contract_kind == "factura"
 
+    def route_scope_gaps(self) -> list[FactGap]:
+        """Supuestos que la cadena ejecutable **no sabe calcular** (no son datos que falten).
+
+        Son los dos límites del perímetro de la ruta: el territorio (solo está cableada la cadena
+        gallega) y la transmisión (solo participaciones no cotizadas, art. 37.1.b LIRPF, con un
+        reparto de unidades coherente). `vertical_irpf.assess` los vuelve a exigir, de modo que ni
+        `gaps()` ni una llamada directa a la cadena emiten una cifra para un supuesto fuera de ellos.
+        """
+        out: list[FactGap] = []
+        residence = self.person.residence.strip()
+        if residence and residence not in SUPPORTED_IRPF_RESIDENCES:
+            out.append(
+                FactGap(
+                    "person.residence",
+                    (
+                        f"art. 4.2 LIRPF: la residencia {residence!r} no es un territorio cableado; la "
+                        f"cadena ejecutable solo aplica la normativa de {', '.join(SUPPORTED_IRPF_RESIDENCES)} "
+                        "(Galicia) y no se aproxima la de otra comunidad ni se emite cuota gallega para "
+                        "quien no reside en Galicia"
+                    ),
+                    ("irpf_estatal", "irpf_autonomico"),
+                )
+            )
+        if self.transmission is not None:
+            t = self.transmission
+            if not self.company.unlisted:
+                out.append(
+                    FactGap(
+                        "company.unlisted",
+                        (
+                            "art. 37.1.b) LIRPF: la ruta solo calcula la transmisión de participaciones "
+                            "no cotizadas; una sociedad cotizada (art. 37.1.a) queda fuera de su alcance"
+                        ),
+                        ("irpf_estatal", "irpf_autonomico"),
+                    )
+                )
+            if t.total_units <= 0:
+                out.append(
+                    FactGap(
+                        "transmission.total_units",
+                        "el capital social tiene que tener participaciones: con total_units <= 0 no hay parte transmitida que valorar",
+                        ("irpf_estatal", "irpf_autonomico"),
+                    )
+                )
+            elif t.units <= 0 or t.units > t.total_units:
+                out.append(
+                    FactGap(
+                        "transmission.units",
+                        "la parte transmitida tiene que ser positiva y caber en el capital social",
+                        ("irpf_estatal", "irpf_autonomico"),
+                    )
+                )
+        return out
+
     def gaps(self) -> list[FactGap]:
         """Datos esenciales que faltan. Una lista vacía no significa «caso válido»: significa que
         no falta ningún hecho de los que este módulo sabe exigir."""
@@ -180,6 +239,7 @@ class Case:
             out.append(FactGap("person.birth_date", "art. 57 y 61.3.ª LIRPF: sin fecha de nacimiento no hay mínimo", ("irpf_estatal", "irpf_autonomico")))
         if not self.person.residence.strip():
             out.append(FactGap("person.residence", "art. 4.2 LIRPF: sin residencia no hay normativa autonómica aplicable", ("irpf_autonomico",)))
+        out.extend(self.route_scope_gaps())
         if not self.person.residence_evidence.strip():
             out.append(FactGap("person.residence_evidence", "la residencia es un hecho con prueba, no una etiqueta", ("irpf_autonomico",)))
         if self.company.registered_office != "comun":
@@ -196,8 +256,6 @@ class Case:
             ):
                 if value is None:
                     out.append(FactGap(name, "art. 37.1.b) LIRPF: sin este dato el mínimo legal y la ganancia no son calculables", ("irpf_estatal", "irpf_autonomico")))
-            if t.total_units and not 0 < t.units <= t.total_units:
-                out.append(FactGap("transmission.units", "la parte transmitida tiene que caber en el capital", ("irpf_estatal",)))
         if self.compensation is not None:
             c = self.compensation
             for name, value in (
