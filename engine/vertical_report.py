@@ -15,15 +15,24 @@ calificados y **no ordena nada que esté incompleto**:
   `unavailable` o `conditional`. En `totals` del JSON los dos campos viajan juntos con `complete` y
   `blocking_taxes`, para que nadie lea una suma parcial como la carga del actor.
 
+- **Presupuesto de supuestos.** `trust_budget` (`engine/trust_budget.py`) enumera qué supuestos
+  `trusted` han tocado cada cifra: módulos que no están en `validado_aeat`, términos `unavailable` o
+  `conditional`, evidencia sin caso de contraste oficial. Se **deriva** de los términos y de
+  `docs/COVERAGE.md` en cada serialización, nunca se asigna, y `validate` rechaza el informe cuyo
+  presupuesto no recoja un término que bloquea. `fully_validated_aeat` es `False` mientras quede
+  uno solo.
+
 Este módulo no calcula impuestos: reúne lo que `vertical_irpf` ejecutó, lo que los puertos
 declararon y lo que los hechos dicen, y aplica las reglas de publicación.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+import trust_budget as trust
 import vertical_catala as vc
 import vertical_coverage as coverage
 import vertical_delta as delta
@@ -166,11 +175,27 @@ class Report:
     def state_of(self, *, actor: str | None = None, exercise: int | None = None) -> states.State:
         return states.aggregate_state(list(self.terms_of(actor=actor, exercise=exercise)))
 
+    def trust_budget(
+        self,
+        *,
+        actor: str | None = None,
+        exercise: int | None = None,
+        coverage: Mapping[str, str] | None = None,
+    ) -> trust.TrustBudget:
+        """Supuestos `trusted` que tocan los términos del par (o de todo el informe).
+
+        Se recalcula en cada llamada desde los términos y desde `docs/COVERAGE.md`: no hay campo
+        que asignar, así que un informe no puede declarar más validación de la que respaldan sus
+        términos. `coverage` permite inyectar la matriz (por defecto, la real).
+        """
+        return trust_budget_of(self.terms_of(actor=actor, exercise=exercise), coverage=coverage)
+
     # ------------------------------------------------------------------ #
     # Serialización
     # ------------------------------------------------------------------ #
 
     def as_json(self) -> dict[str, object]:
+        coverage_states = trust.load_coverage_states()
         return {
             "schema": "quod.vertical_route/1",
             "generated_at": self.generated_at,
@@ -199,6 +224,9 @@ class Report:
                     "total_cents": self.total_or_none(actor=actor, exercise=exercise),
                     "complete": self.complete(actor=actor, exercise=exercise),
                     "blocking_taxes": list(self.blocking_taxes(actor=actor, exercise=exercise)),
+                    "trust_budget": self.trust_budget(
+                        actor=actor, exercise=exercise, coverage=coverage_states
+                    ).as_json(),
                 }
                 for actor, exercise in self.actor_exercise_pairs()
             ],
@@ -226,7 +254,161 @@ class Report:
             "notes": list(self.notes),
             "limits": list(self.limits),
             "gaps": gaps.as_json(),
+            "trust_budget": self.trust_budget(coverage=coverage_states).as_json(),
         }
+
+
+# --------------------------------------------------------------------------- #
+# Presupuesto de supuestos
+# --------------------------------------------------------------------------- #
+
+
+def term_assumptions(
+    term: states.Term, *, coverage: Mapping[str, str] | None = None
+) -> list[trust.TrustedAssumption]:
+    """Supuestos `trusted` que introduce un término de la ruta.
+
+    - `determined`: un supuesto por cada módulo `catala` de su evidencia que no esté en
+      `validado_aeat` (o sin caso de contraste oficial); sin evidencia `catala`, el importe
+      procede de un hecho o un contrato y no hay *scope* que lo valide.
+    - `conditional`: la condición es un supuesto, y además los de sus módulos.
+    - `unavailable`: la cifra falta; el hueco bloquea la certificación con su motivo y sus tickets.
+    - `not_applicable`: la ausencia descansa en los hechos declarados; se anota pero no bloquea,
+      porque no hay cifra que certificar.
+    """
+    ident = {"tax": term.tax, "actor": term.actor, "exercise": term.exercise}
+    if term.state is states.State.UNAVAILABLE:
+        return [
+            trust.TrustedAssumption(
+                category=trust.Category.OUT_OF_SCOPE,
+                reason=term.reason,
+                source=", ".join(term.blocked_by) if term.blocked_by else "docs/vertical/GAP_MATRIX.md",
+                **ident,
+            )
+        ]
+    if term.state is states.State.NOT_APPLICABLE:
+        reference = next((e.reference for e in term.evidence if e.reference.strip()), "hechos del caso")
+        return [
+            trust.TrustedAssumption(
+                category=trust.Category.CONDITIONAL_FACT,
+                reason=f"ausencia afirmada por los hechos: {term.reason}",
+                source=reference,
+                blocks_validation=False,
+                **ident,
+            )
+        ]
+    out: list[trust.TrustedAssumption] = []
+    if term.state is states.State.CONDITIONAL:
+        out.append(
+            trust.TrustedAssumption(
+                category=trust.Category.CONDITIONAL_FACT,
+                reason=term.condition,
+                source=next((e.reference for e in term.evidence if e.reference.strip()), "hechos del caso"),
+                **ident,
+            )
+        )
+    catala_evidence = [e for e in term.evidence if e.kind == "catala"]
+    if not catala_evidence:
+        out.append(
+            trust.TrustedAssumption(
+                category=trust.Category.UNVALIDATED_AEAT,
+                reason="sin evidencia de un *scope* ejecutado: el importe procede de un hecho o de un "
+                "contrato declarados, no de un cálculo validado",
+                source=", ".join(e.reference for e in term.evidence) or "docs/COVERAGE.md",
+                **ident,
+            )
+        )
+    seen: set[tuple[str, str]] = set()
+    for evidence in catala_evidence:
+        key = (evidence.module, evidence.scope)
+        if key in seen:
+            continue
+        seen.add(key)
+        assumption = trust.assess_catala_module(
+            module=evidence.module,
+            scope=evidence.scope,
+            declared_state=evidence.coverage_state or None,
+            golden_cases=evidence.golden_cases,
+            coverage=coverage,
+            **ident,
+        )
+        if assumption is not None:
+            out.append(assumption)
+    return out
+
+
+def trust_budget_of(
+    terms: tuple[states.Term, ...] | list[states.Term], *, coverage: Mapping[str, str] | None = None
+) -> trust.TrustBudget:
+    """Presupuesto de un conjunto de términos; `coverage=None` lee `docs/COVERAGE.md`."""
+    matrix = trust.load_coverage_states() if coverage is None else coverage
+    builder = trust.BudgetBuilder()
+    for term in terms:
+        builder.examine(term_assumptions(term, coverage=matrix))
+    return builder.build()
+
+
+def payload_trust_errors(
+    payload: Mapping[str, object], *, coverage: Mapping[str, str] | None = None
+) -> list[str]:
+    """Incoherencias de un informe **publicado** (JSON) entre sus términos y su `trust_budget`.
+
+    Un `fully_validated_aeat: true` es falso si algún término del par es `unavailable`,
+    `conditional`, `determined` sin evidencia `catala`, o lleva evidencia `catala` de un módulo que
+    no está en `validado_aeat` o sin casos de contraste oficiales, o si el presupuesto no es
+    internamente coherente. Sirve para revisar un JSON ya escrito, sin reconstruir el informe.
+    """
+    errors: list[str] = []
+    budgets: list[tuple[str, object, list[dict]]] = [
+        ("trust_budget", payload.get("trust_budget"), list(payload.get("terms", [])))  # type: ignore[arg-type]
+    ]
+    for total in payload.get("totals", []):  # type: ignore[union-attr]
+        pair = [
+            t
+            for t in payload.get("terms", [])  # type: ignore[union-attr]
+            if t["actor"] == total["actor"] and t["exercise"] == total["exercise"]
+        ]
+        budgets.append((f"totals[{total['actor']}/{total['exercise']}].trust_budget", total.get("trust_budget"), pair))
+    for name, raw, terms in budgets:
+        if not isinstance(raw, dict):
+            errors.append(f"{name}: falta el presupuesto de supuestos")
+            continue
+        try:
+            budget = trust.TrustBudget.from_json(raw)
+        except (KeyError, TypeError, ValueError) as error:
+            errors.append(f"{name}: {error}")
+            continue
+        if not budget.fully_validated_aeat:
+            continue
+        for term in terms:
+            if term["state"] in ("unavailable", "conditional"):
+                errors.append(
+                    f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']} en "
+                    f"{term['exercise']} `{term['state']}`"
+                )
+            catala_evidence = [e for e in term.get("evidence", []) if e.get("kind") == "catala"]
+            if term["state"] == "determined" and not catala_evidence:
+                errors.append(
+                    f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']} en "
+                    f"{term['exercise']} `determined` sin evidencia `catala`"
+                )
+            for evidence in catala_evidence:
+                assumption = trust.assess_catala_module(
+                    tax=str(term["tax"]),
+                    module=str(evidence.get("module") or ""),
+                    scope=str(evidence.get("scope") or ""),
+                    declared_state=evidence.get("coverage_state") or None,
+                    golden_cases=evidence.get("golden_cases") or (),
+                    coverage=coverage,
+                    actor=str(term.get("actor") or ""),
+                    exercise=term.get("exercise"),
+                )
+                if assumption is not None:
+                    errors.append(
+                        f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']}: "
+                        f"{assumption.reason}"
+                    )
+    return errors
 
 
 # --------------------------------------------------------------------------- #
@@ -806,6 +988,27 @@ def validate(report: Report) -> ReportCheck:
             check.errors.append(
                 f"{term.tax}/{term.actor}/{term.exercise}: `not_applicable` sin el hecho que lo excluye"
             )
+
+    # 8. Presupuesto de supuestos: cada término que no es una cifra validada tiene que figurar en él,
+    #    y `fully_validated_aeat` no puede ser verdadero con un hueco, una condición o un módulo que
+    #    no esté en `validado_aeat`. El presupuesto se deriva, así que esto detecta un constructor o
+    #    un cambio de `term_assumptions` que deje de recoger un bloqueo.
+    matrix = trust.load_coverage_states()
+    budget = report.trust_budget(coverage=matrix)
+    blocked_keys = {(a.tax, a.actor, a.exercise) for a in budget.blocking()}
+    for term in report.terms:
+        needs_block = term.state in (states.State.UNAVAILABLE, states.State.CONDITIONAL) or any(
+            e.kind == "catala" and e.coverage_state != trust.VALIDATED_STATE for e in term.evidence
+        )
+        if needs_block and (term.tax, term.actor, term.exercise) not in blocked_keys:
+            check.errors.append(
+                f"{term.tax}/{term.actor}/{term.exercise}: el término bloquea `validado_aeat` y el "
+                "presupuesto de supuestos no lo recoge"
+            )
+    if budget.fully_validated_aeat and any(
+        t.state in (states.State.UNAVAILABLE, states.State.CONDITIONAL) for t in report.terms
+    ):
+        check.errors.append("`fully_validated_aeat` verdadero con términos `unavailable` o `conditional`")
 
     return check
 
