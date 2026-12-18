@@ -725,6 +725,23 @@ CHEATSHEET = (
     "  contradice el BOE, ábrelo como duda, no lo cambies.\n"
 )
 
+# Guía de reparación para el Coder y el Oracle (auditoría `docs/RATTLE_PATTERNS_AUDIT.md`, patrones
+# P1–P4). Texto genérico y sin nada del módulo de ningún rol: inyectarlo al Oracle no rompe su ceguera.
+REPAIR_LOOP = (
+    "## Bucle de reparación (cuando `clerk` o una puerta fallan)\n"
+    "- Corrige **de uno en uno** y repite el mismo comando: Catala se detiene en el primer error de cada\n"
+    "  módulo, así que el siguiente aparece al arreglar este. Un error de sintaxis (`>` inicial, `€`,\n"
+    "  paréntesis) manda sobre el resto: arréglalo primero.\n"
+    "- Salida larga de `clerk`: filtra con `… 2>&1 | grep -A6 ERROR` y lee primero `fichero:posición` y\n"
+    "  la primera frase del mensaje, no la caja entera.\n"
+    "- **Copia los nombres, no los adivines**: scopes, campos y sub-scopes salen de la\n"
+    "  `catala-metadata` congelada de más abajo y de `docs/SYMBOLS_INDEX.md`.\n"
+    "- **Nunca pases una puerta debilitándola**: no borres, comentes ni relajes un caso, un umbral o\n"
+    "  una aserción, ni cambies un valor esperado para que cuadre con tu código, ni añadas `not cond`\n"
+    "  para callar un `Conflict` (`AGENTS.md` §1.2 y §5.14). Si el BOE no sostiene lo que pide la spec o\n"
+    "  un caso, cierra con la duda en `open_doubts` (artículo y qué diverge) en lugar de forzar el verde.\n"
+)
+
 
 # --------------------------------------------------------------------------------------------
 # Red de seguridad de la 2B (HANDOFF_2C.md §4)
@@ -1633,6 +1650,7 @@ def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
 Ticket `{ticket_id}` — {scope['subject']} — artículos: {articles}.
 
 {CHEATSHEET}
+{REPAIR_LOOP}
 {render_safety_net("coder")}
 {render_boe_excerpts(extract_boe_excerpts(root, ticket), scope['norm_line'], scope['norm_label'])}
 ## Spec congelada por el Planner (no la cambies)
@@ -1729,6 +1747,7 @@ deduzcan del texto legal y de la spec, no de la implementación: si un caso fall
 que el módulo o la spec están mal, y se escala con el cierre JSON.
 
 {CHEATSHEET}
+{REPAIR_LOOP}
 {render_safety_net("oracle")}
 {render_boe_excerpts(extract_boe_excerpts(root, ticket), scope['norm_line'], scope['norm_label'])}
 ## Spec congelada por el Planner (material de trabajo, no la edites)

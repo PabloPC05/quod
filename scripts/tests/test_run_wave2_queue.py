@@ -783,6 +783,14 @@ class IsolationTest(QueueTestCase):
         self.assertIn(coder_failure.split(":")[0], coder_message)
         self.assertIn(oracle_failure.split(":")[0], oracle_message)
 
+    def test_el_reintento_del_coder_prohibe_debilitar_la_puerta(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        message = rq.coder_feedback(ticket, rq.Verdict(coder=["backend ocaml: 1 fallidos de 9"]))
+        self.assertIn("primer error de cada módulo", message)
+        self.assertIn("nunca la puerta", message)
+        self.assertIn("open_doubts", message)
+
     def test_un_mensaje_del_coder_al_oracle_se_aborta(self) -> None:
         self.single_ticket_repo()
         ticket = self.ticket_of("W2-GA-01")

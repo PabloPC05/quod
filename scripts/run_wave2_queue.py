@@ -1778,6 +1778,11 @@ def coder_feedback(ticket: Ticket, verdict: Verdict) -> str:
             "- Solo tu módulo y tu `test_file`; el fichero del Oracle no se toca.",
             "- Redondeo único al final (ADR 003 §3.d): arrastra en `decimal` y convierte a `money`",
             "  una sola vez.",
+            "- Catala se detiene en el primer error de cada módulo: arregla uno y repite el mismo",
+            "  comando hasta verde; no des por hecho que el que ves es el único.",
+            "- Corrige el módulo, nunca la puerta: no borres, comentes ni relajes un caso o un umbral,",
+            "  ni cambies un valor esperado para que cuadre con tu código (AGENTS.md §5.14). Si el BOE",
+            "  no lo sostiene, abre la duda en `open_doubts` de tu cierre.",
             "- `clerk typecheck` global en verde y `clerk test` de tu módulo en verde.",
             f"- Cierre en `docs/ticket_reports/{ticket.id}__coder.json`.",
         ]
