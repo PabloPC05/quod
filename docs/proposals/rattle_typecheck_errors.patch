@@ -1,0 +1,116 @@
+diff --git a/scripts/cross_check_wave2.py b/scripts/cross_check_wave2.py
+index 0015e53b..bcbf939f 100644
+--- a/scripts/cross_check_wave2.py
++++ b/scripts/cross_check_wave2.py
+@@ -293,11 +293,20 @@ def backend_result(output: str, backend: str) -> dict:
+ def typecheck_status(result: CommandResult) -> dict:
+     """Resultado de `clerk typecheck`: estado, código de salida y la cola del mensaje."""
+     tail = [line.strip() for line in result.output.splitlines() if line.strip()][-6:]
+-    return {
++    report = {
+         "status": "ok" if result.returncode == 0 else "fail",
+         "exit_code": result.returncode,
+         "tail": tail,
+     }
++    if result.returncode != 0:
++        # La cola cruda de `clerk` son los bordes de la caja (`│ ‾‾‾‾`), no el error: el mensaje
++        # útil (`fichero:posición: frase`) se extrae de la salida completa, como hace el cableado.
++        import wire_wave2  # noqa: PLC0415  (import perezoso: evita ciclos al cargar el script)
++
++        report["errors"] = [
++            line for line in wire_wave2.clerk_errors(ANSI_RE.sub("", result.output), 8).splitlines() if line.strip()
++        ]
++    return report
+ 
+ 
+ def summarise_failures(report: dict) -> list[str]:
+diff --git a/scripts/run_wave2_queue.py b/scripts/run_wave2_queue.py
+index 9ba9986a..af14c10b 100644
+--- a/scripts/run_wave2_queue.py
++++ b/scripts/run_wave2_queue.py
+@@ -1643,12 +1643,16 @@ def judge(
+     typecheck = report.get("typecheck") or {}
+     if typecheck.get("status") == "fail":
+         tail = [str(line) for line in typecheck.get("tail") or []]
++        errors = [str(line) for line in typecheck.get("errors") or []]
+         oracle_name = Path(ticket.oracle_test_file).name
+         coder_names = [name for name in (Path(ticket.target_file).name,
+                                          Path(ticket.test_file).name) if name]
+-        blames_oracle = bool(oracle_name) and any(oracle_name in line for line in tail)
+-        blames_coder = any(any(name in line for line in tail) for name in coder_names)
+-        detail = "; ".join(tail[-3:]) or "sin detalle"
++        # Con `errors` (mensaje + posición extraídos de la salida completa) la atribución y el
++        # detalle dejan de depender de los últimos renglones de la caja de `clerk`.
++        evidence = errors + tail
++        blames_oracle = bool(oracle_name) and any(oracle_name in line for line in evidence)
++        blames_coder = any(any(name in line for line in evidence) for name in coder_names)
++        detail = "; ".join(errors[:3] or tail[-3:]) or "sin detalle"
+         if blames_oracle:
+             verdict.oracle.append(f"el `clerk typecheck` global falla en tu fichero ({detail})")
+         if blames_coder or not (blames_oracle or blames_coder):
+diff --git a/scripts/tests/test_cross_check_wave2.py b/scripts/tests/test_cross_check_wave2.py
+index efe55f3d..4c1ef764 100644
+--- a/scripts/tests/test_cross_check_wave2.py
++++ b/scripts/tests/test_cross_check_wave2.py
+@@ -583,6 +583,34 @@ class ParseoTest(unittest.TestCase):
+         self.assertEqual(plain["backends"]["python"]["failed"], 3)
+ 
+ 
++class TypecheckStatusTest(unittest.TestCase):
++    # Caja de error de `clerk`: el mensaje y la posición van arriba y la cola son solo bordes.
++    BOX = (
++        "\x1b[1;31m┌─[ERROR]─\x1b[m\n"
++        "│\n"
++        "│  Unknown scope Foo_bar\n"
++        "│\n"
++        "├─➤ src/ccaa/tests/test_x.catala_en.md:12.1-12.4:\n"
++        "│\n"
++        "│    │            ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n"
++        "└─ Metadatos congelados por el Planner\n"
++    )
++
++    def test_un_typecheck_en_rojo_trae_mensaje_y_posicion_ademas_de_la_cola(self) -> None:
++        result = cc.CommandResult(1, self.BOX, "")
++        report = cc.typecheck_status(result)
++        self.assertEqual(report["status"], "fail")
++        self.assertEqual(
++            report["errors"],
++            ["- src/ccaa/tests/test_x.catala_en.md:12.1-12.4: Unknown scope Foo_bar"],
++        )
++        # La cola cruda se conserva (compatibilidad) pero ya no es lo único que se cita.
++        self.assertTrue(any("‾‾‾" in line for line in report["tail"]))
++
++    def test_un_typecheck_en_verde_no_lleva_errores(self) -> None:
++        self.assertNotIn("errors", cc.typecheck_status(cc.CommandResult(0, "ok\n", "")))
++
++
+ class CeroCasosTest(TemporaryRepoTest):
+     """Un backend con `total == 0` es un error, no un backend en verde (ADR 007 §17).
+ 
+diff --git a/scripts/tests/test_run_wave2_queue.py b/scripts/tests/test_run_wave2_queue.py
+index 5acf7851..9c4cda84 100644
+--- a/scripts/tests/test_run_wave2_queue.py
++++ b/scripts/tests/test_run_wave2_queue.py
+@@ -826,6 +826,22 @@ class IsolationTest(QueueTestCase):
+         self.assertTrue(any("typecheck" in reason for reason in verdict.coder))
+         self.assertFalse(any("typecheck" in reason for reason in verdict.oracle))
+ 
++    def test_el_typecheck_cita_el_mensaje_y_no_los_bordes_de_la_caja(self) -> None:
++        self.single_ticket_repo()
++        ticket = self.ticket_of("W2-GA-01")
++        report = cross_report(
++            ticket.raw,
++            ok=False,
++            typecheck="fail",
++            typecheck_tail=["│    │            ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾", "└─ Metadatos congelados"],
++        )
++        report["typecheck"]["errors"] = [f"- {ticket.test_file}:12.1-12.4: Unknown scope Foo"]
++        verdict = rq.judge(ticket, report)
++        detail = " ".join(verdict.coder)
++        self.assertIn("Unknown scope Foo", detail)
++        self.assertNotIn("‾‾‾", detail)
++        self.assertEqual(verdict.oracle, [])
++
+     def test_un_fallo_de_verify_scope_del_coder_no_llega_al_oracle(self) -> None:
+         self.single_ticket_repo()
+         self.verify_sequence["coder"] = [
