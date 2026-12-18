@@ -328,6 +328,7 @@ def assess(case: Case) -> Assessment:
         "DeductibleEmploymentExpenses",
         LIRPF,
         gross_employment_income=vc.money(employment_cents),
+        irregular_work_reduction=_zero(),
         social_security_contributions=vc.money(company_ss_cents),
         passive_rights_deductions=_zero(),
         orphan_school_contributions=_zero(),
@@ -350,6 +351,7 @@ def assess(case: Case) -> Assessment:
         "EmploymentIncomeReduction",
         LIRPF,
         gross_employment_income=vc.money(employment_cents),
+        irregular_work_reduction=_zero(),
         expenses_excluding_other_expenses=expenses.expenses_excluding_other_expenses,
         non_employment_income_excluding_exempt=_zero(),
     )
@@ -362,6 +364,7 @@ def assess(case: Case) -> Assessment:
         "NetEmploymentIncome",
         LIRPF,
         gross_employment_income=vc.money(employment_cents),
+        irregular_work_reduction=_zero(),
         deductible_employment_expenses=expenses.deductible_employment_expenses,
         employment_income_reduction=reduction.employment_income_reduction,
     )

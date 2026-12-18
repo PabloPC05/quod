@@ -109,6 +109,7 @@ scope Test_Eligibility_Turnover_Above_Limit_By_Cent:
   definition eligibility.normal_modality_used_for_any_activity equals false
   assertion eligibility.simplified_modality_applies = false
   assertion eligibility.direct_estimation_modality = Normal
+  assertion eligibility.estimation_method = DirectNormal
   assertion eligibility.business_income_applies = true
   assertion eligibility.real_estate_leasing_is_economic_activity = false
 
@@ -141,6 +142,7 @@ scope Test_Eligibility_Ordinary_Activity:
   definition eligibility.normal_modality_used_for_any_activity equals false
   assertion eligibility.simplified_modality_applies = true
   assertion eligibility.direct_estimation_modality = Simplified
+  assertion eligibility.estimation_method = DirectSimplified
   assertion eligibility.business_income_applies = true
   assertion eligibility.real_estate_leasing_is_economic_activity = false
 
@@ -153,6 +155,9 @@ scope Test_Eligibility_Objective_Estimation:
   definition eligibility.normal_modality_used_for_any_activity equals false
   assertion eligibility.simplified_modality_applies = false
   assertion eligibility.direct_estimation_modality = Normal
+  # Art. 27.1 LIRPF: la estimación objetiva no es una modalidad de la directa, así que el
+  # método no puede quedar en `Normal` aunque el art. 30.1 no tenga modalidad que aplicar.
+  assertion eligibility.estimation_method = Objective
   assertion eligibility.business_income_applies = true
   assertion eligibility.real_estate_leasing_is_economic_activity = false
 

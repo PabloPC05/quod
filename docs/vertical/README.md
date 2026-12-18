@@ -25,6 +25,7 @@ de trabajo ya prestado. No es un informe fiscal ni asesoramiento: es la orquesta
 engine/vertical_states.py       estados, términos, flujos, evidencia
 engine/vertical_coverage.py     estado de cada módulo, LEÍDO de docs/COVERAGE.md
 engine/vertical_catala.py       puente opcional al backend Python de `clerk build`
+engine/bridge.py                puente `ctypes` al backend C (`_target/c`), con `evaluate()`
 engine/vertical_irpf.py         cadena IRPF estatal + Galicia, de las rentas al Modelo 100
 engine/vertical_facts.py        hechos del caso (perfil sintético) y validación de esenciales
 engine/vertical_scenarios.py    catálogo S1…S7, admisibilidad y huella económica
@@ -45,6 +46,8 @@ tests/engine/                   pruebas de integración (sintéticas, no decisio
 ```bash
 # Una vez: backend Python del modelo (no lo genera la ruta)
 LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk build
+# Opcional: backend C del puente (mismo modelo, sin intérprete)
+make -C _target/c libcatala.so lirpf_2026.so ccaa_2026.so
 
 python3 engine/vertical_cli.py summary          # resumen por actor y ejercicio
 python3 engine/vertical_cli.py run              # informe JSON (esquema vertical_route_report)

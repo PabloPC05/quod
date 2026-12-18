@@ -11,11 +11,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 353 |
-| Scopes | 778 |
+| Scopes | 779 |
 | Estructuras | 80 |
-| Enumeraciones | 99 |
-| Variantes de enumeración | 466 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7469 |
+| Enumeraciones | 100 |
+| Variantes de enumeración | 469 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7487 |
 
 ## 1. Resumen por módulo
 
@@ -331,9 +331,9 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | 2 | 0 | 0 | — |
 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | 4 | 0 | 2 | `Differential_deductions`, `Fiscal_math`, `Fiscal_types` |
-| `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
-| `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
-| `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` | 5 | 0 | 1 | `Fiscal_types` |
+| `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` | 3 | 0 | 2 | `Fiscal_types` |
+| `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` | 2 | 0 | 0 | `Business_direct_estimation`, `Fiscal_types` |
+| `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` | 6 | 0 | 1 | `Fiscal_types` |
 | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` | 3 | 0 | 3 | `Fiscal_types` |
 | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` | 6 | 4 | 1 | `Fiscal_types` |
 | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
@@ -7517,7 +7517,7 @@ Dependencias: `Fiscal_types`
 - entradas: `full_time_employee_for_leasing` (boolean), `net_turnover_previous_year` (money), `normal_modality_used_for_any_activity` (boolean), `objectively_estimated` (boolean), `real_estate_leasing` (boolean), `renounces_simplified_modality` (boolean)
 - internos: `turnover_limit_exceeded` (boolean)
 - sub-scopes: —
-- salidas: `business_income_applies` (boolean), `direct_estimation_modality` (DirectEstimationModality), `real_estate_leasing_is_economic_activity` (boolean), `simplified_modality_applies` (boolean)
+- salidas: `business_income_applies` (boolean), `direct_estimation_modality` (DirectEstimationModality), `estimation_method` (EstimationMethod), `real_estate_leasing_is_economic_activity` (boolean), `simplified_modality_applies` (boolean)
 
 **`SimplifiedDirectExpenses`**
 
@@ -7532,16 +7532,20 @@ Dependencias: `Fiscal_types`
 
 - variantes: `Normal`, `Simplified`
 
+**`EstimationMethod`**
+
+- variantes: `DirectNormal`, `DirectSimplified`, `Objective`
+
 ### `Business_objective_and_reductions` — `src/lirpf/2026/business_objective_and_reductions.catala_en.md`
 
-Dependencias: `Fiscal_types`
+Dependencias: `Business_direct_estimation`, `Fiscal_types`
 
 #### Scopes
 
 **`BusinessIncomeReductions`**
 
-- entradas: `activity_regularly_obtains_such_income` (boolean), `all_deliveries_to_single_non_related_customer` (boolean), `all_formal_obligations_met` (boolean), `business_income_determined_by_direct_estimation` (boolean), `business_net_income` (money), `deductible_expenses_within_30_percent_of_gross_income` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `employment_income` (money), `employment_income_reduction` (money), `imputed_in_single_tax_period` (boolean), `long_generation_period_net_income` (money), `no_income_attribution_entity_activity` (boolean), `non_exempt_income_including_business` (money), `notoriously_irregular_net_income` (money), `other_non_exempt_income_excluding_business` (money), `prior_employment_income_from_main_customer_over_50_percent` (boolean), `public_benefits_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `started_economic_activity` (boolean), `withheld_income_at_least_70_percent` (boolean), `within_first_or_next_positive_period` (boolean)
-- internos: `art_20_combined_limit` (money), `computed_activity_income_reduction` (money), `disability_addition` (money), `employment_income_requirement_met` (boolean), `low_income_addition` (money), `low_total_income_activity_reduction` (money), `low_total_income_amount` (money), `reducible_generation_income` (money), `reduction_requirements_met` (boolean)
+- entradas: `activity_regularly_obtains_such_income` (boolean), `all_deliveries_to_single_non_related_customer` (boolean), `all_formal_obligations_met` (boolean), `business_net_income` (money), `deductible_expenses_within_30_percent_of_gross_income` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `employment_income` (money), `employment_income_reduction` (money), `estimation_method` (Business_direct_estimation.EstimationMethod), `imputed_in_single_tax_period` (boolean), `long_generation_period_net_income` (money), `no_income_attribution_entity_activity` (boolean), `non_exempt_income_including_business` (money), `notoriously_irregular_net_income` (money), `other_non_exempt_income_excluding_business` (money), `prior_employment_income_from_main_customer_over_50_percent` (boolean), `public_benefits_income` (money), `requires_assistance_or_reduced_mobility` (boolean), `started_economic_activity` (boolean), `withheld_income_at_least_70_percent` (boolean), `within_first_or_next_positive_period` (boolean)
+- internos: `art_20_combined_limit` (money), `business_income_determined_by_direct_estimation` (boolean), `computed_activity_income_reduction` (money), `disability_addition` (money), `employment_income_requirement_met` (boolean), `low_income_addition` (money), `low_total_income_activity_reduction` (money), `low_total_income_amount` (money), `reducible_generation_income` (money), `reduction_requirements_met` (boolean)
 - sub-scopes: —
 - salidas: `activity_income_reduction` (money), `business_net_income_after_reductions` (money), `generation_period_reduction` (money), `startup_reduction` (money), `startup_reduction_base` (money)
 
@@ -7564,6 +7568,13 @@ Dependencias: `Fiscal_types`
 - internos: `abatement_percentage` (decimal), `accumulated_transmission_value` (money), `annual_abatement_percentage` (decimal), `full_abatement_holding_years` (integer), `protected_pre_2006_gain` (money)
 - sub-scopes: —
 - salidas: `abatement_amount` (money), `applied_abatement_percentage` (decimal), `protected_transmission_value` (money), `taxable_pre_2006_gain` (money)
+
+**`NetCapitalGainsAndLosses`**
+
+- entradas: `abatement_amount` (money), `computed_capital_gain_or_loss` (money), `over65_annuity_reinvestment_exemption` (money), `primary_residence_exemption` (money), `primary_residence_reinvestment_exemption` (money), `startup_reinvestment_exemption` (money), `unjustified_capital_gain` (money)
+- internos: `total_savings_exemptions` (money)
+- sub-scopes: —
+- salidas: `general_capital_gain_or_loss` (money), `savings_capital_gain_or_loss` (money)
 
 **`Over65AnnuityReinvestment`**
 
@@ -7753,22 +7764,22 @@ Dependencias: `Fiscal_types`
 
 **`DeductibleEmploymentExpenses`**
 
-- entradas: `active_worker` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `gross_employment_income` (money), `legal_defence_expenses` (money), `orphan_school_contributions` (money), `passive_rights_deductions` (money), `professional_college_fees` (money), `relocation_period_offset` (optional of integer), `relocation_requires_change_of_residence` (boolean), `requires_assistance_or_reduced_mobility` (boolean), `social_security_contributions` (money), `unemployed_registered_at_employment_office` (boolean), `union_fees` (money)
-- internos: `disability_at_least_65` (boolean), `disability_increment` (money), `is_disabled` (boolean), `legal_defence_expenses_deductible` (money), `other_expenses_before_limit` (money), `other_expenses_limit` (money), `professional_college_fees_deductible` (money), `relocation_increment` (money), `relocation_period_eligible` (boolean)
+- entradas: `active_worker` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `gross_employment_income` (money), `irregular_work_reduction` (money), `legal_defence_expenses` (money), `orphan_school_contributions` (money), `passive_rights_deductions` (money), `professional_college_fees` (money), `relocation_period_offset` (optional of integer), `relocation_requires_change_of_residence` (boolean), `requires_assistance_or_reduced_mobility` (boolean), `social_security_contributions` (money), `unemployed_registered_at_employment_office` (boolean), `union_fees` (money)
+- internos: `disability_at_least_65` (boolean), `disability_increment` (money), `income_computed_after_art_18_2` (money), `is_disabled` (boolean), `legal_defence_expenses_deductible` (money), `other_expenses_before_limit` (money), `other_expenses_limit` (money), `professional_college_fees_deductible` (money), `relocation_increment` (money), `relocation_period_eligible` (boolean)
 - sub-scopes: —
 - salidas: `deductible_employment_expenses` (money), `expenses_excluding_other_expenses` (money), `other_deductible_expenses` (money)
 
 **`EmploymentIncomeReduction`**
 
-- entradas: `expenses_excluding_other_expenses` (money), `gross_employment_income` (money), `non_employment_income_excluding_exempt` (money)
-- internos: `bracket_reduction` (money), `income_limits_met` (boolean), `net_employment_income_for_reduction` (money)
+- entradas: `expenses_excluding_other_expenses` (money), `gross_employment_income` (money), `irregular_work_reduction` (money), `non_employment_income_excluding_exempt` (money)
+- internos: `bracket_reduction` (money), `income_computed_after_art_18_2` (money), `income_limits_met` (boolean), `net_employment_income_for_reduction` (money)
 - sub-scopes: —
 - salidas: `employment_income_reduction` (money)
 
 **`NetEmploymentIncome`**
 
-- entradas: `deductible_employment_expenses` (money), `employment_income_reduction` (money), `gross_employment_income` (money)
-- internos: `net_employment_income_before_reduction` (money), `reduction_applied` (boolean)
+- entradas: `deductible_employment_expenses` (money), `employment_income_reduction` (money), `gross_employment_income` (money), `irregular_work_reduction` (money)
+- internos: `income_computed_after_art_18_2` (money), `net_employment_income_before_reduction` (money), `reduction_applied` (boolean)
 - sub-scopes: —
 - salidas: `net_employment_income` (money)
 
@@ -9256,6 +9267,7 @@ Dependencias: `Fiscal_types`
 | `DonationsDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `EmploymentIncomeReduction` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `EmploymentWithholdingRate` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
+| `EstimationMethod` | enumeration | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
 | `ExtremaduraAlsPatientAndFamilyDeduction` | scope | `Extremadura_als_deductions` | `src/ccaa/2026/extremadura/extremadura_als_deductions.catala_en.md` |
 | `ExtremaduraAlsSubsidyDeduction` | scope | `Extremadura_als_deductions` | `src/ccaa/2026/extremadura/extremadura_als_deductions.catala_en.md` |
 | `ExtremaduraBirthOrAdoptionDeduction` | scope | `Extremadura_birth_and_foster_deductions` | `src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md` |
@@ -9739,6 +9751,7 @@ Dependencias: `Fiscal_types`
 | `MurciaWaterSavingDeviceDeduction` | scope | `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` |
 | `MurciaWorkingWomanChild` | structure | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` |
 | `MurciaWorkingWomenDeduction` | scope | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` |
+| `NetCapitalGainsAndLosses` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `NetEmploymentIncome` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `NetMovableCapitalIncome` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
 | `NetRealEstateIncome` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |

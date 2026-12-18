@@ -94,8 +94,10 @@ scope Test_Golden_Aeat_Caso_Practico_Trabajo:
   definition reduccion_18_2.employer_contributions_imputed_reducing_tax_base equals false
 
   # Art. 19.2: el Manual calcula el límite del apartado f) y el rendimiento neto del art. 20 sobre los
-  # 17.240 euros de «total ingresos computables» (20.300 - 3.060 de reducción del art. 18.2).
-  definition gastos.gross_employment_income equals $17,240.00
+  # 17.240 euros de «total ingresos computables» (20.300 - 3.060 de reducción del art. 18.2). La
+  # reducción entra por el contrato W1-02 → W1-03: el *scope* la descuenta del rendimiento íntegro.
+  definition gastos.gross_employment_income equals $20,300.00
+  definition gastos.irregular_work_reduction equals reduccion_18_2.irregular_work_reduction
   definition gastos.social_security_contributions equals $3,600.00
   definition gastos.passive_rights_deductions equals $0.00
   definition gastos.orphan_school_contributions equals $0.00
@@ -110,12 +112,14 @@ scope Test_Golden_Aeat_Caso_Practico_Trabajo:
   definition gastos.relocation_period_offset equals Absent
 
   # Art. 20: rentas distintas de las del trabajo de 5.500 euros, por debajo del límite de 6.500.
-  definition reduccion_20.gross_employment_income equals $17,240.00
+  definition reduccion_20.gross_employment_income equals $20,300.00
+  definition reduccion_20.irregular_work_reduction equals reduccion_18_2.irregular_work_reduction
   definition reduccion_20.expenses_excluding_other_expenses equals $3,600.00
   definition reduccion_20.non_employment_income_excluding_exempt equals $5,500.00
 
   # Arts. 19.1 y 20: rendimiento neto y saldo no negativo.
-  definition neto.gross_employment_income equals $17,240.00
+  definition neto.gross_employment_income equals $20,300.00
+  definition neto.irregular_work_reduction equals reduccion_18_2.irregular_work_reduction
   definition neto.deductible_employment_expenses equals $9,100.00
   definition neto.employment_income_reduction equals $7,302.00
 

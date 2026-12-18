@@ -11,7 +11,7 @@
     "art_20_tramos": "19.747,5 / 14.852 / 7.302 / 1,75 / 17.673,52 / 2.364,34 / 1,14: art. 20 del mismo fichero, idéntico a la tabla del Manual para 2025.",
     "art_57_1_minimo": "5.550 euros: art. 57.1 del mismo fichero."
   },
-  "chain": "GrossEmploymentIncome (art. 17) → IrregularWorkReduction (art. 18.2) → DeductibleEmploymentExpenses (art. 19.2) → EmploymentIncomeReduction (art. 20) → NetEmploymentIncome (arts. 19.1 y 20) → GeneralTaxBase (arts. 45 y 48) → TaxableBases (art. 50) → StateGrossTax (arts. 56.2, 62 y 63.1) → StateNetTaxLiability (art. 67) → Modelo100StateReturn (art. 79).",
+  "chain": "GrossEmploymentIncome (art. 17) → IrregularWorkReduction (art. 18.2) → DeductibleEmploymentExpenses (art. 19.2) → EmploymentIncomeReduction (art. 20) → NetEmploymentIncome (arts. 18.1, 19.1 y 20) → GeneralTaxBase (arts. 45 y 48) → TaxableBases (art. 50) → StateGrossTax (arts. 56.2, 62 y 63.1) → StateNetTaxLiability (art. 67) → Modelo100StateReturn (art. 79).",
   "inputs": {
     "GrossEmploymentIncome.monetary_compensations": {
       "value": 20300.0,
@@ -37,8 +37,8 @@
     "IrregularWorkReduction.invalidity_benefit": false,
     "IrregularWorkReduction.employer_contributions_imputed_reducing_tax_base": false,
     "DeductibleEmploymentExpenses.gross_employment_income": {
-      "value": 17240.0,
-      "note": "20.300 − 3.060 de reducción del art. 18.2: es el «total ingresos computables» del ejemplo, y el Manual calcula con él tanto el límite del art. 19.2.f) como el rendimiento neto del art. 20."
+      "value": 20300.0,
+      "note": "Rendimiento íntegro del ejemplo; la reducción del art. 18.2 (3.060) entra por su propia entrada y el scope calcula los 17.240 de «total ingresos computables»."
     },
     "DeductibleEmploymentExpenses.social_security_contributions": 3600.0,
     "DeductibleEmploymentExpenses.passive_rights_deductions": 0.0,
@@ -52,20 +52,23 @@
     "DeductibleEmploymentExpenses.unemployed_registered_at_employment_office": false,
     "DeductibleEmploymentExpenses.relocation_requires_change_of_residence": false,
     "DeductibleEmploymentExpenses.relocation_period_offset": "Absent",
-    "EmploymentIncomeReduction.gross_employment_income": 17240.0,
+    "EmploymentIncomeReduction.gross_employment_income": 20300.0,
     "EmploymentIncomeReduction.expenses_excluding_other_expenses": 3600.0,
     "EmploymentIncomeReduction.non_employment_income_excluding_exempt": {
       "value": 5500.0,
       "note": "«Las restantes rentas no exentas del IRPF… ascendieron a 5.500 euros»: no superan 6.500, requisito del art. 20 primer párrafo."
     },
-    "NetEmploymentIncome.gross_employment_income": 17240.0,
+    "NetEmploymentIncome.gross_employment_income": 20300.0,
     "NetEmploymentIncome.deductible_employment_expenses": 9100.0,
     "NetEmploymentIncome.employment_income_reduction": 7302.0,
     "Modelo100StateReturn.net_employment_income": 838.0,
     "Modelo100StateReturn.state_personal_and_family_allowance": {
       "value": 5550.0,
       "note": "Supuesto de trabajo, no cifra del ejemplo: el Manual no cuantifica el mínimo de don L.M.H. Se usa el mínimo general del art. 57.1 para poder ejecutar la cadena; no se afirma ninguna cuota."
-    }
+    },
+    "DeductibleEmploymentExpenses.irregular_work_reduction": 3060.0,
+    "EmploymentIncomeReduction.irregular_work_reduction": 3060.0,
+    "NetEmploymentIncome.irregular_work_reduction": 3060.0
   },
   "expected_boxes": {
     "Employment_gross.GrossEmploymentIncome.gross_employment_income": {
@@ -97,7 +100,7 @@
     "income_computed_after_article_18_2": {
       "value": 17240.0,
       "aeat_line": "Total ingresos computables (20.300 - 3.060) = 17.240",
-      "note": "Paso del llamador: el art. 18.2 no es un scope de la cadena, que recibe el rendimiento íntegro ya reducido."
+      "note": "Ya ligado a los scopes: es la magnitud `internal` `income_computed_after_art_18_2` de `Employment_net.NetEmploymentIncome` (y de los otros dos scopes de W1-03), que se rellena con la salida `IrregularWorkReduction.irregular_work_reduction` de W1-02. Se conserva la cifra del Manual como comprobación de la aritmética."
     },
     "net_employment_income_before_article_20": {
       "value": 8140.0,

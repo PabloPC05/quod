@@ -1,4 +1,5 @@
 > Using Business_objective_and_reductions
+> Using Business_direct_estimation
 > Using Fiscal_types
 
 # Tests W1-07 — Estimación objetiva (módulos) y reducciones del art. 32 LIRPF
@@ -1241,7 +1242,7 @@ scope Test_Reductions_Generation_Cap_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1275,7 +1276,7 @@ scope Test_Reductions_Generation_Cap_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1309,7 +1310,7 @@ scope Test_Reductions_Generation_Cap_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1343,7 +1344,7 @@ scope Test_Reductions_Generation_Cap_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1377,7 +1378,7 @@ scope Test_Reductions_Generation_Cap_Far_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1411,7 +1412,7 @@ scope Test_Reductions_Generation_Not_Single_Period:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals false
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1445,7 +1446,7 @@ scope Test_Reductions_Generation_Regular_Activity:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals true
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1479,7 +1480,7 @@ scope Test_Reductions_Generation_Irregular_Income:
   definition result.notoriously_irregular_net_income equals $100,000.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1513,7 +1514,7 @@ scope Test_Reductions_Low_Income_Threshold_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1547,7 +1548,7 @@ scope Test_Reductions_Low_Income_Threshold_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1581,7 +1582,7 @@ scope Test_Reductions_Low_Income_Threshold_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1615,7 +1616,7 @@ scope Test_Reductions_Low_Income_Threshold_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1649,7 +1650,7 @@ scope Test_Reductions_Low_Income_Bracket_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1683,7 +1684,7 @@ scope Test_Reductions_Low_Income_Bracket_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1717,7 +1718,7 @@ scope Test_Reductions_Low_Income_Bracket_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1751,7 +1752,7 @@ scope Test_Reductions_Other_Income_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1785,7 +1786,7 @@ scope Test_Reductions_Other_Income_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1819,7 +1820,7 @@ scope Test_Reductions_Other_Income_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1853,7 +1854,7 @@ scope Test_Reductions_Other_Income_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1887,7 +1888,7 @@ scope Test_Reductions_Disability_None:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1921,7 +1922,7 @@ scope Test_Reductions_Disability_Between33And65:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1955,7 +1956,7 @@ scope Test_Reductions_Disability_Assistance:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -1989,7 +1990,7 @@ scope Test_Reductions_Disability_AtLeast65:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2023,7 +2024,7 @@ scope Test_Reductions_Public_Benefits_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2057,7 +2058,7 @@ scope Test_Reductions_Public_Benefits_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2091,7 +2092,7 @@ scope Test_Reductions_Public_Benefits_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2125,7 +2126,7 @@ scope Test_Reductions_Public_Benefits_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2159,7 +2160,7 @@ scope Test_Reductions_Employment_Income_Excludes:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2193,7 +2194,7 @@ scope Test_Reductions_Low_Total_Income_Threshold_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2227,7 +2228,7 @@ scope Test_Reductions_Low_Total_Income_Threshold_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2261,7 +2262,7 @@ scope Test_Reductions_Low_Total_Income_Threshold_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2295,7 +2296,7 @@ scope Test_Reductions_Low_Total_Income_Threshold_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2329,7 +2330,7 @@ scope Test_Reductions_Low_Total_Income_Bracket_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2363,7 +2364,7 @@ scope Test_Reductions_Low_Total_Income_Bracket_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2397,7 +2398,7 @@ scope Test_Reductions_Low_Total_Income_Bracket_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2431,7 +2432,7 @@ scope Test_Reductions_Art20_Combined_Limit_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2465,7 +2466,7 @@ scope Test_Reductions_Art20_Combined_Limit_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2499,7 +2500,7 @@ scope Test_Reductions_Art20_Combined_Limit_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2533,7 +2534,7 @@ scope Test_Reductions_Art20_Combined_Limit_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals false
+  definition result.estimation_method equals Objective
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2567,7 +2568,7 @@ scope Test_Reductions_Balance_Not_Negative:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2601,7 +2602,7 @@ scope Test_Reductions_Balance_Zero_Income:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2635,7 +2636,7 @@ scope Test_Reductions_Startup_Cap_Zero:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2669,7 +2670,7 @@ scope Test_Reductions_Startup_Cap_Below:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2704,7 +2705,7 @@ scope Test_Reductions_Startup_Cap_Exact:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2739,7 +2740,7 @@ scope Test_Reductions_Startup_Cap_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2774,7 +2775,7 @@ scope Test_Reductions_Startup_Cap_Far_Above:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2808,7 +2809,7 @@ scope Test_Reductions_Startup_Not_Started:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2842,7 +2843,7 @@ scope Test_Reductions_Startup_Outside_Period:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2876,7 +2877,7 @@ scope Test_Reductions_Startup_Prior_Employer:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true
@@ -2910,7 +2911,7 @@ scope Test_Reductions_All_Three_Reductions:
   definition result.notoriously_irregular_net_income equals $0.00
   definition result.imputed_in_single_tax_period equals true
   definition result.activity_regularly_obtains_such_income equals false
-  definition result.business_income_determined_by_direct_estimation equals true
+  definition result.estimation_method equals DirectNormal
   definition result.all_deliveries_to_single_non_related_customer equals true
   definition result.deductible_expenses_within_30_percent_of_gross_income equals true
   definition result.all_formal_obligations_met equals true

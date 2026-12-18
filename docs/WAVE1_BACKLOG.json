@@ -211,6 +211,22 @@
       "consumes": [
         {
           "scope": "DeductibleEmploymentExpenses",
+          "name": "irregular_work_reduction",
+          "type": "money",
+          "from": "W1-02",
+          "from_scope": "IrregularWorkReduction",
+          "from_name": "irregular_work_reduction"
+        },
+        {
+          "scope": "EmploymentIncomeReduction",
+          "name": "irregular_work_reduction",
+          "type": "money",
+          "from": "W1-02",
+          "from_scope": "IrregularWorkReduction",
+          "from_name": "irregular_work_reduction"
+        },
+        {
+          "scope": "DeductibleEmploymentExpenses",
           "name": "gross_employment_income",
           "type": "money",
           "from": "W1-02",
@@ -231,9 +247,7 @@
           "type": "money",
           "from": "W1-02",
           "from_scope": "IrregularWorkReduction",
-          "from_name": "irregular_work_reduction",
-          "status": "mismatch",
-          "note": "NetEmploymentIncome solo recibe gross_employment_income, los gastos y la reducción del art. 20: la reducción del art. 18.2 que publica W1-02 no entra en ningún input de W1-03 (el propio módulo declara el art. 12 RIRPF ajeno a sus scopes)."
+          "from_name": "irregular_work_reduction"
         }
       ],
       "boundary_thresholds": [
@@ -245,7 +259,8 @@
       ],
       "extra_files": [],
       "notes": [
-        "Recibe gross_employment_income como input (no usa Employment_gross)."
+        "Recibe gross_employment_income como input (no usa Employment_gross).",
+        "La reducción del art. 18.2 (W1-02 IrregularWorkReduction) entra como input irregular_work_reduction de los tres scopes: cada uno calcula la cuantía computable del art. 18.1 y no obliga a quien llama a restar el art. 18 por su cuenta."
       ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-03.md"
     },
@@ -372,6 +387,11 @@
           "scope": "DirectEstimationEligibility",
           "name": "direct_estimation_modality",
           "type": "DirectEstimationModality"
+        },
+        {
+          "scope": "DirectEstimationEligibility",
+          "name": "estimation_method",
+          "type": "EstimationMethod"
         }
       ],
       "consumes": [],
@@ -421,13 +441,11 @@
         },
         {
           "scope": "BusinessIncomeReductions",
-          "name": "business_income_determined_by_direct_estimation",
-          "type": "boolean",
+          "name": "estimation_method",
+          "type": "EstimationMethod",
           "from": "W1-06",
           "from_scope": "DirectEstimationEligibility",
-          "from_name": "direct_estimation_modality",
-          "status": "mismatch",
-          "note": "W1-06 publica `direct_estimation_modality` (tipo `DirectEstimationModality`) y W1-07 espera un booleano: el llamador tiene que reducirlo a verdadero/falso."
+          "from_name": "estimation_method"
         },
         {
           "scope": "BusinessIncomeReductions",
@@ -459,7 +477,8 @@
       ],
       "extra_files": [],
       "notes": [
-        "Cuantías del ejercicio 2026: la disposición transitoria trigésimo segunda de la LIRPF, en la redacción fijada y modificada con efectos 1 de enero de 2026 por el art. 2.3 del Real Decreto-ley 43/2026, fija para 2016-2027 los límites del art. 31.1.3.ª b) a´), párrafo segundo, y c) en 250.000, 125.000 y 250.000 euros; la letra b´) conserva sus 250.000 euros. Sustituye a las cuantías del cuerpo del artículo (150.000, 75.000 y 150.000). Resuelto en docs/ADR/037-duda-oracle-limites-transitorios-w1-07.md."
+        "Cuantías del ejercicio 2026: la disposición transitoria trigésimo segunda de la LIRPF, en la redacción fijada y modificada con efectos 1 de enero de 2026 por el art. 2.3 del Real Decreto-ley 43/2026, fija para 2016-2027 los límites del art. 31.1.3.ª b) a´), párrafo segundo, y c) en 250.000, 125.000 y 250.000 euros; la letra b´) conserva sus 250.000 euros. Sustituye a las cuantías del cuerpo del artículo (150.000, 75.000 y 150.000). Resuelto en docs/ADR/037-duda-oracle-limites-transitorios-w1-07.md.",
+        "El requisito «por el método de estimación directa» de los arts. 32.2 y 32.3 entra como estimation_method (Business_direct_estimation.EstimationMethod, W1-06) y el scope deriva de él el booleano interno: Normal y Simplified lo cumplen, Objective no."
       ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-07.md"
     },
@@ -532,7 +551,8 @@
         "PrimaryResidenceReinvestment",
         "StartupReinvestmentExemption",
         "Over65AnnuityReinvestment",
-        "AbatementCoefficientsDT9"
+        "AbatementCoefficientsDT9",
+        "NetCapitalGainsAndLosses"
       ],
       "produces": [
         {
@@ -558,6 +578,16 @@
         {
           "scope": "UnjustifiedCapitalGain",
           "name": "unjustified_capital_gain",
+          "type": "money"
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "name": "savings_capital_gain_or_loss",
+          "type": "money"
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "name": "general_capital_gain_or_loss",
           "type": "money"
         }
       ],
@@ -591,6 +621,22 @@
           "from_name": "capital_gain_or_loss",
           "status": "mismatch",
           "note": "Idem en el art. 38.4: `capital_gain` frente a `capital_gain_or_loss`."
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "name": "computed_capital_gain_or_loss",
+          "type": "money",
+          "from": "W1-08",
+          "from_scope": "WashSaleLossBlock",
+          "from_name": "computed_capital_gain_or_loss"
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "name": "primary_residence_exemption",
+          "type": "money",
+          "from": "W1-08",
+          "from_scope": "Over65PrimaryResidenceExemption",
+          "from_name": "exempt_capital_gain"
         }
       ],
       "boundary_thresholds": [
@@ -599,7 +645,9 @@
         "$400,000.00"
       ],
       "extra_files": [],
-      "notes": [],
+      "notes": [
+        "NetCapitalGainsAndLosses recibe las tres exenciones del art. 38 (PrimaryResidenceReinvestment, StartupReinvestmentExemption y Over65AnnuityReinvestment), el abatimiento de la DT 9.ª y la ganancia no justificada del art. 39 desde los scopes del propio módulo: son entradas internas de W1-09 y no consumos de otro ticket, salvo computed_capital_gain_or_loss y primary_residence_exemption, que vienen de W1-08."
+      ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-09.md"
     },
     {
@@ -928,10 +976,8 @@
           "name": "general_capital_gain_or_loss",
           "type": "money",
           "from": "W1-09",
-          "from_scope": "UnjustifiedCapitalGain",
-          "from_name": "unjustified_capital_gain",
-          "status": "mismatch",
-          "note": "Art. 39: el único supuesto de ganancia general de la Oleada 1 entra como `general_capital_gain_or_loss` y el productor lo publica como `unjustified_capital_gain`."
+          "from_scope": "NetCapitalGainsAndLosses",
+          "from_name": "general_capital_gain_or_loss"
         },
         {
           "scope": "SavingsTaxBase",
@@ -945,11 +991,9 @@
           "scope": "SavingsTaxBase",
           "name": "savings_capital_gain_or_loss",
           "type": "money",
-          "from": "W1-08",
-          "from_scope": "WashSaleLossBlock",
-          "from_name": "computed_capital_gain_or_loss",
-          "status": "mismatch",
-          "note": "El saldo del art. 46.b) es `computed_capital_gain_or_loss` (W1-08) menos las exenciones y el abatimiento (W1-09): ningún scope publica el saldo ya depurado y el tipo coincide, el nombre no."
+          "from": "W1-09",
+          "from_scope": "NetCapitalGainsAndLosses",
+          "from_name": "savings_capital_gain_or_loss"
         }
       ],
       "boundary_thresholds": [
@@ -958,7 +1002,8 @@
       ],
       "extra_files": [],
       "notes": [
-        "Integra salidas de Batch-1 con `> Using` de cada módulo. Pendiente de fuente: cuantías de dietas y kilometraje (art. 9 RIRPF remite a Orden HFP/792/2023, no fijada en sources/): W1-02 recibe el exceso ya calculado."
+        "Integra salidas de Batch-1 con `> Using` de cada módulo. Pendiente de fuente: cuantías de dietas y kilometraje (art. 9 RIRPF remite a Orden HFP/792/2023, no fijada en sources/): W1-02 recibe el exceso ya calculado.",
+        "general_capital_gain_or_loss y savings_capital_gain_or_loss llegan ya depurados de Capital_gains_exemptions.NetCapitalGainsAndLosses (W1-09): el agregador resta las exenciones de los arts. 33.4.b) y 38 y el abatimiento de la DT 9.ª, y deja pasar la ganancia no justificada del art. 39 sin minorar."
       ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-13.md"
     },

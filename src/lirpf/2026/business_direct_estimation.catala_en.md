@@ -131,6 +131,18 @@ negocios, renuncia e incompatibilidad con la modalidad normal de otra actividad)
 como excepciones etiquetadas por precepto y sin condiciones negativas en la regla general.
 `direct_estimation_modality` traduce el booleano a la enumeración del art. 30.1 LIRPF.
 
+`estimation_method` es la clasificación completa del art. 27.1 LIRPF —«por los métodos de
+estimación directa y objetiva»— y no una segunda lectura de la anterior: el art. 30.1 solo
+enumera las dos modalidades de la estimación directa, así que, cuando concurre la estimación
+objetiva (art. 31.1), la modalidad directa no está en juego y el método es `Objective`. Sus
+variantes se llaman `DirectNormal` y `DirectSimplified` para no colisionar con las de
+`DirectEstimationModality` en el mismo módulo: dos enumeraciones que compartieran constructor
+harían ambigua cualquier mención de `Normal` o `Simplified`. Este es
+el tipo que consume `Business_objective_and_reductions.BusinessIncomeReductions` (W1-07): el
+art. 32.2 y el art. 32.3 exigen que el rendimiento se determine «por el método de estimación
+directa», y ese requisito se lee del método, no de un booleano que quien llama tenga que
+reducir.
+
 El límite del art. 28.1.b) RIRPF se compara con `>` y no con `>=` porque el precepto exige que
 el importe neto de la cifra de negocios «no supere» el umbral: el valor exacto sigue dentro de
 la modalidad simplificada (599.999,99 €, 600.000,00 € y 600.000,01 € en los tests). El art.
@@ -145,6 +157,11 @@ declaration enumeration DirectEstimationModality:
   -- Normal
   -- Simplified
 
+declaration enumeration EstimationMethod:
+  -- DirectNormal
+  -- DirectSimplified
+  -- Objective
+
 declaration scope DirectEstimationEligibility:
   input real_estate_leasing content boolean
   input full_time_employee_for_leasing content boolean
@@ -157,6 +174,7 @@ declaration scope DirectEstimationEligibility:
   output business_income_applies content boolean
   output simplified_modality_applies content boolean
   output direct_estimation_modality content DirectEstimationModality
+  output estimation_method content EstimationMethod
 ```
 
 ```catala
@@ -221,6 +239,21 @@ scope DirectEstimationEligibility:
   definition direct_estimation_modality
   under condition simplified_modality_applies
   consequence equals Simplified
+
+  # Art. 27.1 LIRPF: el rendimiento neto se determina por estimación directa (normal o
+  # simplificada) o por estimación objetiva. La modalidad del art. 30.1 decide entre las dos
+  # formas de la directa.
+  label estimation_method_direct_rule_art_27_1
+  definition estimation_method equals
+    if simplified_modality_applies then DirectSimplified else DirectNormal
+
+  # Art. 31.1 LIRPF y art. 28.1.a) RIRPF: cuando el contribuyente determina el rendimiento por
+  # estimación objetiva, el método no es la directa; su modalidad del art. 30.1 queda sin efecto.
+  label estimation_method_objective_rule_art_31_1
+  exception estimation_method_direct_rule_art_27_1
+  definition estimation_method
+  under condition objectively_estimated
+  consequence equals Objective
 ```
 
 ## 2. Cálculo del rendimiento neto y especialidades de la modalidad simplificada

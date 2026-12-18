@@ -1,5 +1,6 @@
 > Module Business_objective_and_reductions
 > Using Fiscal_types
+> Using Business_direct_estimation
 
 # Ley 35/2006 (LIRPF) arts. 31 y 32 y Real Decreto 439/2007 (RIRPF) arts. 32 a 39
 
@@ -428,6 +429,11 @@ sub-escala de dos tramos que describe el precepto: 6.498 euros hasta 14.047,5 eu
 fórmula lineal (6.498 menos 1,14 veces el exceso) por encima de esa cifra y por debajo de
 19.747,5 euros.
 
+El método de estimación entra como `estimation_method` (`Business_direct_estimation.EstimationMethod`,
+W1-06): el art. 32.2 y el art. 32.3 solo alcanzan a quien determina el rendimiento neto «por el
+método de estimación directa», y esa condición se deriva aquí del método —normal o simplificada
+sí, objetiva no— en vez de recibirla como un booleano que quien llama tenga que decidir.
+
 El *scope* `BusinessIncomeReductions` aplica las tres reducciones del art. 32 en el orden
 del precepto y devuelve el rendimiento neto resultante. Las condiciones de hecho de los
 requisitos del número 2.º y de los párrafos 2 y 3 del apartado 3 entran como entradas
@@ -465,7 +471,7 @@ declaration scope BusinessIncomeReductions:
   input notoriously_irregular_net_income content money
   input imputed_in_single_tax_period content boolean
   input activity_regularly_obtains_such_income content boolean
-  input business_income_determined_by_direct_estimation content boolean
+  input estimation_method content Business_direct_estimation.EstimationMethod
   input all_deliveries_to_single_non_related_customer content boolean
   input deductible_expenses_within_30_percent_of_gross_income content boolean
   input all_formal_obligations_met content boolean
@@ -482,6 +488,7 @@ declaration scope BusinessIncomeReductions:
   input within_first_or_next_positive_period content boolean
   input prior_employment_income_from_main_customer_over_50_percent content boolean
   internal reducible_generation_income content money
+  internal business_income_determined_by_direct_estimation content boolean
   internal employment_income_requirement_met content boolean
   internal reduction_requirements_met content boolean
   internal low_income_addition content money
@@ -499,6 +506,14 @@ declaration scope BusinessIncomeReductions:
 
 ```catala
 scope BusinessIncomeReductions:
+  # Art. 32.2 y 32.3: el requisito es que el rendimiento neto se determine por el método de
+  # estimación directa; sus dos modalidades lo cumplen y la objetiva no.
+  definition business_income_determined_by_direct_estimation equals
+    match estimation_method with pattern
+    -- DirectNormal: true
+    -- DirectSimplified: true
+    -- Objective: false
+
   # Art. 32.1: rendimientos con período de generación superior a dos años y los
   # calificados reglamentariamente como obtenidos de forma notoriamente irregular.
   definition reducible_generation_income equals
