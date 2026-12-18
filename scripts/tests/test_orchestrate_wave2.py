@@ -697,6 +697,19 @@ class BlockquotesDelBoeTest(TemporaryRepoTest):
             self.assertIn("Ninguna otra línea de tu fichero puede empezar por `>`", prompt)
             self.assertIn("sin el `>` inicial", prompt)
 
+    def test_los_dos_prompts_llevan_el_bucle_de_reparacion_sin_material_del_coder(self) -> None:
+        ticket, backlog = self.build()
+        for prompt in (
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        ):
+            self.assertIn("## Bucle de reparación", prompt)
+            self.assertIn("Nunca pases una puerta debilitándola", prompt)
+            self.assertIn("Copia los nombres, no los adivines", prompt)
+        # Genérico: nada de rutas ni ramas de ningún módulo, para no romper la ceguera del Oracle.
+        for token in ("target_file", "test_file", "wave-2c/", "diff --git"):
+            self.assertNotIn(token, ow.REPAIR_LOOP)
+
     def test_la_puerta_de_cierre_de_los_dos_roles_incluye_check_boundaries(self) -> None:
         ticket, backlog = self.build()
         coder = ow.build_coder_prompt(self.root, ticket, backlog)

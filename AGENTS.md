@@ -98,6 +98,11 @@ leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no 
     se propone en `docs/glossary_proposals/<ticket>.md`.
 12. **Cableado automático en cuanto el Planner congela.** `python3 scripts/wire_wave2.py <ccaa>` (idempotente; `--check` no escribe y falla si falta algo) crea los esqueletos de los tickets del fragmento con la `catala-metadata` congelada y los sub-scopes comentados, comprueba que el nombre de fichero casa con su módulo y que los tests no chocan con los de otra comunidad, registra los módulos en el target `ccaa_2026` de `clerk.toml`, añade las filas `pendiente` a `docs/COVERAGE.md` y regenera `docs/SYMBOLS_INDEX.md`; nunca toca `docs/WAVE2_BACKLOG.json`.
 13. **Cruce ciego antes de la auditoría.** `python3 scripts/cross_check_wave2.py <ticket> --coder-branch <b1> --oracle-branch <b2> [--json]` fusiona las dos ramas en un worktree de `mktemp -d`, comprueba el `> Using` del Oracle y la marca propia de sus scopes, corre `clerk typecheck` y `clerk test --backend ocaml|python|c` de los dos ficheros, resume pasados/fallidos y aserciones fallidas, y borra siempre el worktree; nunca abre el código del Coder al Oracle (solo ejecuta y reporta).
+14. **Reparar sin debilitar.** Cuando una puerta falla se corrige el módulo, nunca la puerta. Prohibido
+    borrar, comentar o relajar un caso, un umbral o una aserción —o cambiar un valor esperado para que
+    cuadre con el código— para obtener verde. Si el BOE no sostiene la spec o un caso, el cierre JSON
+    lleva la duda (`open_doubts`, con `needs_adr` si pide ADR) y el ticket se escala. La guía operativa
+    vive en `REPAIR_LOOP` (`scripts/orchestrate_wave2.py`) y en `coder_feedback` (`scripts/run_wave2_queue.py`).
 
 
 ## Política de verificación vigente (2026-12-14)
