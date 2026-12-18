@@ -32,11 +32,18 @@ Gate 3 sigue pendiente. Detalle en [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-
 ## Comandos rápidos
 
 ```bash
-python3 scripts/check_repo.py   # Comprobaciones estructurales (sin Catala)
-python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py
+python3 scripts/check_legal_text.py   # texto literal del BOE, sin redacción con efectos 2027
+python3 scripts/check_boundaries.py   # fronteras de los umbrales del backlog
+python3 scripts/check_contracts.py    # produces/consumes entre tickets
+python3 scripts/check_repo.py         # Comprobaciones estructurales (sin Catala)
+python3 -m unittest discover -s scripts/tests -v
 scripts/clerk_slot.sh clerk typecheck && scripts/clerk_slot.sh clerk test --backend ocaml
 pytest tests/                    # incluye los pilotos; los que necesitan Catala se saltan sin devShell
 ```
+
+Los cinco primeros son, en ese orden, el job `repo-integrity` de la CI: la puerta de la que cuelgan
+`catala-verify` y `fuzzing`. Su reproducción exacta —Python 3.12 y clon `--depth 1`— y el diagnóstico
+de un run que no llega a arrancar están en [`docs/CI_REPO_INTEGRITY.md`](docs/CI_REPO_INTEGRITY.md).
 
 Los pilotos de la tanda de auditoría tienen además sus propios comandos, con el estado esperado de
 cada uno, en [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md) §4.
