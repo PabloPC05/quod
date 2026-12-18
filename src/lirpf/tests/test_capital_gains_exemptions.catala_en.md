@@ -726,3 +726,98 @@ scope Test_Unjustified_Gain_Proven_Title:
   definition result.title_proven_before_prescription_period equals true
   assertion result.unjustified_capital_gain = $0
 ```
+
+## Saldo depurado de las ganancias y pérdidas (`NetCapitalGainsAndLosses`)
+
+_El *scope* agregador no calcula ninguna exención: resta las que ya publican los demás y deja el
+saldo con el nombre que consume W1-13. Los casos cubren el saldo sin exenciones, la exención total
+de una ganancia y el saldo negativo del ahorro, que el módulo no acota en cero porque la
+compensación es del art. 49._
+
+```catala
+#[test]
+declaration scope Test_Net_Capital_Gains_Without_Exemptions:
+  output result scope Capital_gains_exemptions.NetCapitalGainsAndLosses
+
+#[test]
+declaration scope Test_Net_Capital_Gains_Fully_Exempt:
+  output result scope Capital_gains_exemptions.NetCapitalGainsAndLosses
+
+#[test]
+declaration scope Test_Net_Capital_Gains_Negative_Savings_Balance:
+  output result scope Capital_gains_exemptions.NetCapitalGainsAndLosses
+
+#[test]
+declaration scope Test_Net_Capital_Gains_Chain_With_Article_38_And_DT9:
+  output reinversion scope Capital_gains_exemptions.PrimaryResidenceReinvestment
+  output abatimiento scope Capital_gains_exemptions.AbatementCoefficientsDT9
+  output no_justificada scope Capital_gains_exemptions.UnjustifiedCapitalGain
+  output saldo scope Capital_gains_exemptions.NetCapitalGainsAndLosses
+```
+
+```catala
+scope Test_Net_Capital_Gains_Without_Exemptions:
+  definition result.computed_capital_gain_or_loss equals $10,000.00
+  definition result.unjustified_capital_gain equals $3,000.00
+  definition result.primary_residence_exemption equals $0.00
+  definition result.primary_residence_reinvestment_exemption equals $0.00
+  definition result.startup_reinvestment_exemption equals $0.00
+  definition result.over65_annuity_reinvestment_exemption equals $0.00
+  definition result.abatement_amount equals $0.00
+  assertion result.savings_capital_gain_or_loss = $10,000.00
+  assertion result.general_capital_gain_or_loss = $3,000.00
+
+scope Test_Net_Capital_Gains_Fully_Exempt:
+  definition result.computed_capital_gain_or_loss equals $12,000.00
+  definition result.unjustified_capital_gain equals $0.00
+  definition result.primary_residence_exemption equals $12,000.00
+  definition result.primary_residence_reinvestment_exemption equals $0.00
+  definition result.startup_reinvestment_exemption equals $0.00
+  definition result.over65_annuity_reinvestment_exemption equals $0.00
+  definition result.abatement_amount equals $0.00
+  assertion result.savings_capital_gain_or_loss = $0.00
+  assertion result.general_capital_gain_or_loss = $0.00
+
+scope Test_Net_Capital_Gains_Negative_Savings_Balance:
+  definition result.computed_capital_gain_or_loss equals $1,000.00
+  definition result.unjustified_capital_gain equals $0.00
+  definition result.primary_residence_exemption equals $4,000.00
+  definition result.primary_residence_reinvestment_exemption equals $0.00
+  definition result.startup_reinvestment_exemption equals $0.00
+  definition result.over65_annuity_reinvestment_exemption equals $0.00
+  definition result.abatement_amount equals $0.00
+  # La pérdida no se acota en cero: la compensación del art. 49 es del módulo de bases.
+  assertion result.savings_capital_gain_or_loss = -$3,000.00
+
+scope Test_Net_Capital_Gains_Chain_With_Article_38_And_DT9:
+  # Art. 38.1: reinversión total de la ganancia en la vivienda habitual.
+  definition reinversion.transmission_value equals $100,000.00
+  definition reinversion.third_party_financing_used equals false
+  definition reinversion.outstanding_loan_principal equals $0.00
+  definition reinversion.capital_gain equals $20,000.00
+  definition reinversion.reinvested_amount equals $100,000.00
+  definition reinversion.new_home_is_primary_residence equals true
+  definition reinversion.reinvestment_within_two_years equals true
+  # DT 9.ª: ganancia anterior a 2006 de un inmueble con más de diez años de permanencia a 31-12-1996.
+  definition abatimiento.transmission_value equals $100,000.00
+  definition abatimiento.pre_2006_gain equals $50,000.00
+  definition abatimiento.previous_transmissions_value_from_2015 equals $0.00
+  definition abatimiento.years_of_prior_holding equals 20
+  definition abatimiento.asset_type equals RealEstate
+  # Art. 39: ganancia no justificada, renta general.
+  definition no_justificada.assets_or_rights_value equals $4,000.00
+  definition no_justificada.nonexistent_liabilities_amount equals $0.00
+  definition no_justificada.title_proven_before_prescription_period equals false
+  definition saldo.computed_capital_gain_or_loss equals $200,000.00
+  definition saldo.unjustified_capital_gain equals no_justificada.unjustified_capital_gain
+  definition saldo.primary_residence_exemption equals $0.00
+  definition saldo.primary_residence_reinvestment_exemption equals reinversion.exempt_capital_gain
+  definition saldo.startup_reinvestment_exemption equals $0.00
+  definition saldo.over65_annuity_reinvestment_exemption equals $0.00
+  definition saldo.abatement_amount equals abatimiento.abatement_amount
+  assertion reinversion.exempt_capital_gain = $20,000.00
+  assertion abatimiento.abatement_amount = $50,000.00
+  # 200.000 − 20.000 (art. 38.1) − 50.000 (DT 9.ª).
+  assertion saldo.savings_capital_gain_or_loss = $130,000.00
+  assertion saldo.general_capital_gain_or_loss = $4,000.00
+```

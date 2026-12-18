@@ -443,3 +443,59 @@ scope UnjustifiedCapitalGain:
   under condition title_proven_before_prescription_period
   consequence equals $0
 ```
+
+## 6. Saldo depurado de las ganancias y pérdidas patrimoniales (`NetCapitalGainsAndLosses`)
+
+_Destino de las rentas, no un cálculo nuevo: el art. 48.b) LIRPF integra en la base imponible
+general las ganancias y pérdidas patrimoniales «excluidas las previstas en el artículo
+siguiente», y el art. 49.1.b) integra en la del ahorro las que se ponen de manifiesto con ocasión
+de transmisiones de elementos patrimoniales (art. 46.b)). Antes de integrarlas hay que depurar el
+importe del período: descontar las exenciones ya calculadas —el art. 33.4.b) lo publica W1-08 y
+las del art. 38 los *scopes* 1 a 3 de este módulo— y el abatimiento de la disposición transitoria
+novena, que deja «no sujeta» una parte de la ganancia anterior a 20 de enero de 2006.
+
+_Este es el *scope* agregador que cierra el contrato W1-08/W1-09 → W1-13: publica el saldo de cada
+grupo con el nombre que `Tax_bases_integration` consume (`savings_capital_gain_or_loss` y
+`general_capital_gain_or_loss`, `docs/GLOSSARY.md` §5), de modo que quien llama no tenga que
+restar por su cuenta las exenciones ni el abatimiento. Sus entradas llevan el nombre del productor
+—`computed_capital_gain_or_loss` y `unjustified_capital_gain` de W1-08 y W1-09— salvo las cuatro
+exenciones, que se distinguen por su precepto porque las tres del art. 38 y la del art. 33.4.b)
+publican el mismo nombre `exempt_capital_gain` en *scopes* distintos. La ganancia no justificada
+del art. 39 es renta general y no admite ninguna de esas minoraciones, así que su importe pasa sin
+tocar._
+
+```catala-metadata
+declaration scope NetCapitalGainsAndLosses:
+  input computed_capital_gain_or_loss content money
+  input unjustified_capital_gain content money
+  input primary_residence_exemption content money
+  input primary_residence_reinvestment_exemption content money
+  input startup_reinvestment_exemption content money
+  input over65_annuity_reinvestment_exemption content money
+  input abatement_amount content money
+  internal total_savings_exemptions content money
+  output savings_capital_gain_or_loss content money
+  output general_capital_gain_or_loss content money
+```
+
+```catala
+scope NetCapitalGainsAndLosses:
+  # Art. 33.4.b) y art. 38 LIRPF y DT 9.ª: lo que no está sujeto o queda excluido de gravamen
+  # no forma parte del saldo que se integra en la base.
+  definition total_savings_exemptions equals
+    primary_residence_exemption + primary_residence_reinvestment_exemption
+    + startup_reinvestment_exemption + over65_annuity_reinvestment_exemption
+    + abatement_amount
+
+  # Art. 46.b) y art. 49.1.b) LIRPF: saldo de las ganancias y pérdidas patrimoniales de las
+  # transmisiones de elementos patrimoniales, ya depurado. El resultado puede ser negativo: el
+  # art. 49.1.a) y el art. 49.2 lo compensan después.
+  label art_46_b_depurated_savings_balance
+  definition savings_capital_gain_or_loss equals
+    computed_capital_gain_or_loss - total_savings_exemptions
+
+  # Art. 48.b) LIRPF, en relación con el art. 39: la ganancia patrimonial no justificada es renta
+  # general, y ni las exenciones del art. 38 ni el abatimiento de la DT 9.ª recaen sobre ella.
+  label art_48_b_depurated_general_balance
+  definition general_capital_gain_or_loss equals unjustified_capital_gain
+```

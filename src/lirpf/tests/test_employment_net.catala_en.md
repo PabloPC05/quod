@@ -103,6 +103,7 @@ declaration scope Test_EmploymentNet_Relocation_No_Change_Declared:
 ```catala
 scope Test_EmploymentNet_Expenses_Only_Standard:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -121,6 +122,7 @@ scope Test_EmploymentNet_Expenses_Only_Standard:
 
 scope Test_EmploymentNet_Expenses_All_Letters:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $2,000.00
   definition expenses.passive_rights_deductions equals $100.00
   definition expenses.orphan_school_contributions equals $50.00
@@ -139,6 +141,7 @@ scope Test_EmploymentNet_Expenses_All_Letters:
 
 scope Test_EmploymentNet_College_Fees_499_99:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -156,6 +159,7 @@ scope Test_EmploymentNet_College_Fees_499_99:
 
 scope Test_EmploymentNet_College_Fees_500_00:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -173,6 +177,7 @@ scope Test_EmploymentNet_College_Fees_500_00:
 
 scope Test_EmploymentNet_College_Fees_500_01:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -190,6 +195,7 @@ scope Test_EmploymentNet_College_Fees_500_01:
 
 scope Test_EmploymentNet_Legal_Defence_299_99:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -207,6 +213,7 @@ scope Test_EmploymentNet_Legal_Defence_299_99:
 
 scope Test_EmploymentNet_Legal_Defence_300_00:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -224,6 +231,7 @@ scope Test_EmploymentNet_Legal_Defence_300_00:
 
 scope Test_EmploymentNet_Legal_Defence_300_01:
   definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -241,6 +249,7 @@ scope Test_EmploymentNet_Legal_Defence_300_01:
 
 scope Test_EmploymentNet_Other_Expenses_Limit_Below:
   definition expenses.gross_employment_income equals $5,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $3,000.01
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -258,6 +267,7 @@ scope Test_EmploymentNet_Other_Expenses_Limit_Below:
 
 scope Test_EmploymentNet_Other_Expenses_Limit_At:
   definition expenses.gross_employment_income equals $5,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $3,000.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -275,6 +285,7 @@ scope Test_EmploymentNet_Other_Expenses_Limit_At:
 
 scope Test_EmploymentNet_Other_Expenses_Limit_Above:
   definition expenses.gross_employment_income equals $5,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $2,999.99
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -292,6 +303,7 @@ scope Test_EmploymentNet_Other_Expenses_Limit_Above:
 
 scope Test_EmploymentNet_Other_Expenses_Limit_Gross_Zero:
   definition expenses.gross_employment_income equals $0.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -309,6 +321,7 @@ scope Test_EmploymentNet_Other_Expenses_Limit_Gross_Zero:
 
 scope Test_EmploymentNet_Other_Expenses_Limit_Exhausted:
   definition expenses.gross_employment_income equals $0.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $100.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -327,6 +340,7 @@ scope Test_EmploymentNet_Other_Expenses_Limit_Exhausted:
 
 scope Test_EmploymentNet_Disability_Between_33_And_65:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -344,6 +358,7 @@ scope Test_EmploymentNet_Disability_Between_33_And_65:
 
 scope Test_EmploymentNet_Disability_Mobility_Reduced:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -361,6 +376,7 @@ scope Test_EmploymentNet_Disability_Mobility_Reduced:
 
 scope Test_EmploymentNet_Disability_At_Least_65:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -378,6 +394,7 @@ scope Test_EmploymentNet_Disability_At_Least_65:
 
 scope Test_EmploymentNet_Disability_Not_Active_Worker:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -395,6 +412,7 @@ scope Test_EmploymentNet_Disability_Not_Active_Worker:
 
 scope Test_EmploymentNet_Relocation_Year_Of_Change:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -412,6 +430,7 @@ scope Test_EmploymentNet_Relocation_Year_Of_Change:
 
 scope Test_EmploymentNet_Relocation_Next_Year:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -429,6 +448,7 @@ scope Test_EmploymentNet_Relocation_Next_Year:
 
 scope Test_EmploymentNet_Relocation_Out_Of_Window:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -446,6 +466,7 @@ scope Test_EmploymentNet_Relocation_Out_Of_Window:
 
 scope Test_EmploymentNet_Relocation_Not_Registered:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -463,6 +484,7 @@ scope Test_EmploymentNet_Relocation_Not_Registered:
 
 scope Test_EmploymentNet_Relocation_No_Residence_Change:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -480,6 +502,7 @@ scope Test_EmploymentNet_Relocation_No_Residence_Change:
 
 scope Test_EmploymentNet_Relocation_No_Change_Declared:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -554,78 +577,91 @@ declaration scope Test_EmploymentNet_Reduction_Net_19747_51:
 ```catala
 scope Test_EmploymentNet_Reduction_Net_Zero:
   definition reduction.gross_employment_income equals $0.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $7,302.00
 
 scope Test_EmploymentNet_Reduction_Other_Income_6499_99:
   definition reduction.gross_employment_income equals $10,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $6,499.99
   assertion reduction.employment_income_reduction = $7,302.00
 
 scope Test_EmploymentNet_Reduction_Other_Income_6500_00:
   definition reduction.gross_employment_income equals $10,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $6,500.00
   assertion reduction.employment_income_reduction = $7,302.00
 
 scope Test_EmploymentNet_Reduction_Other_Income_6500_01:
   definition reduction.gross_employment_income equals $10,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $6,500.01
   assertion reduction.employment_income_reduction = $0.00
 
 scope Test_EmploymentNet_Reduction_Bracket_A_14851_99:
   definition reduction.gross_employment_income equals $14,851.99
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $7,302.00
 
 scope Test_EmploymentNet_Reduction_Bracket_A_14852_00:
   definition reduction.gross_employment_income equals $14,852.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $7,302.00
 
 scope Test_EmploymentNet_Reduction_Bracket_B_14852_01:
   definition reduction.gross_employment_income equals $14,852.01
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $7,301.98
 
 scope Test_EmploymentNet_Reduction_Bracket_B_17673_51:
   definition reduction.gross_employment_income equals $17,673.51
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $2,364.36
 
 scope Test_EmploymentNet_Reduction_Bracket_B_17673_52:
   definition reduction.gross_employment_income equals $17,673.52
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $2,364.34
 
 scope Test_EmploymentNet_Reduction_Bracket_C_17673_53:
   definition reduction.gross_employment_income equals $17,673.53
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $2,364.33
 
 scope Test_EmploymentNet_Reduction_Bracket_C_19747_49:
   definition reduction.gross_employment_income equals $19,747.49
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $0.01
 
 scope Test_EmploymentNet_Reduction_Net_19747_50:
   definition reduction.gross_employment_income equals $19,747.50
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $0.00
 
 scope Test_EmploymentNet_Reduction_Net_19747_51:
   definition reduction.gross_employment_income equals $19,747.51
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals $0.00
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   assertion reduction.employment_income_reduction = $0.00
@@ -667,6 +703,7 @@ declaration scope Test_EmploymentNet_Chain_Negative_With_Reduction:
 ```catala
 scope Test_EmploymentNet_Chain_No_Reduction:
   definition expenses.gross_employment_income equals $30,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $1,500.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -680,15 +717,18 @@ scope Test_EmploymentNet_Chain_No_Reduction:
   definition expenses.relocation_requires_change_of_residence equals false
   definition expenses.relocation_period_offset equals Absent
   definition reduction.gross_employment_income equals $30,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   definition result.gross_employment_income equals $30,000.00
+  definition result.irregular_work_reduction equals $0.00
   definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
   definition result.employment_income_reduction equals reduction.employment_income_reduction
   assertion result.net_employment_income = $25,900.00
 
 scope Test_EmploymentNet_Chain_With_Bracket_C_Reduction:
   definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $1,500.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -702,15 +742,18 @@ scope Test_EmploymentNet_Chain_With_Bracket_C_Reduction:
   definition expenses.relocation_requires_change_of_residence equals false
   definition expenses.relocation_period_offset equals Absent
   definition reduction.gross_employment_income equals $20,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   definition result.gross_employment_income equals $20,000.00
+  definition result.irregular_work_reduction equals $0.00
   definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
   definition result.employment_income_reduction equals reduction.employment_income_reduction
   assertion result.net_employment_income = $15,077.85
 
 scope Test_EmploymentNet_Chain_Reduction_Floor_Zero:
   definition expenses.gross_employment_income equals $3,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $0.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -724,15 +767,18 @@ scope Test_EmploymentNet_Chain_Reduction_Floor_Zero:
   definition expenses.relocation_requires_change_of_residence equals false
   definition expenses.relocation_period_offset equals Absent
   definition reduction.gross_employment_income equals $3,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
   definition reduction.non_employment_income_excluding_exempt equals $0.00
   definition result.gross_employment_income equals $3,000.00
+  definition result.irregular_work_reduction equals $0.00
   definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
   definition result.employment_income_reduction equals reduction.employment_income_reduction
   assertion result.net_employment_income = $0.00
 
 scope Test_EmploymentNet_Chain_Negative_Without_Reduction:
   definition expenses.gross_employment_income equals $1,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $2,000.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -746,15 +792,18 @@ scope Test_EmploymentNet_Chain_Negative_Without_Reduction:
   definition expenses.relocation_requires_change_of_residence equals false
   definition expenses.relocation_period_offset equals Absent
   definition reduction.gross_employment_income equals $1,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
   definition reduction.non_employment_income_excluding_exempt equals $7,000.00
   definition result.gross_employment_income equals $1,000.00
+  definition result.irregular_work_reduction equals $0.00
   definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
   definition result.employment_income_reduction equals reduction.employment_income_reduction
   assertion result.net_employment_income = -$1,000.00
 
 scope Test_EmploymentNet_Chain_Negative_With_Reduction:
   definition expenses.gross_employment_income equals $1,000.00
+  definition expenses.irregular_work_reduction equals $0.00
   definition expenses.social_security_contributions equals $2,000.00
   definition expenses.passive_rights_deductions equals $0.00
   definition expenses.orphan_school_contributions equals $0.00
@@ -768,10 +817,61 @@ scope Test_EmploymentNet_Chain_Negative_With_Reduction:
   definition expenses.relocation_requires_change_of_residence equals false
   definition expenses.relocation_period_offset equals Absent
   definition reduction.gross_employment_income equals $1,000.00
+  definition reduction.irregular_work_reduction equals $0.00
   definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
   definition reduction.non_employment_income_excluding_exempt equals $6,500.00
   definition result.gross_employment_income equals $1,000.00
+  definition result.irregular_work_reduction equals $0.00
   definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
   definition result.employment_income_reduction equals reduction.employment_income_reduction
   assertion result.net_employment_income = $0.00
+```
+
+## 4. Cadena con la reducción del art. 18 (W1-02 → W1-03)
+
+_Cierra el contrato W1-02 → W1-03: la reducción del art. 18.2 que publica `IrregularWorkReduction`
+entra en los tres *scopes* del módulo y la cadena reproduce al céntimo la aritmética del Manual
+Práctico de la AEAT (cap. 3, caso práctico): 20.300 − 3.060 = 17.240 de «total ingresos
+computables»; 17.240 − 3.600 = 13.640 de base del art. 20; y 8.140 − 7.302 = 838 de rendimiento neto
+reducido._
+
+```catala
+#[test]
+declaration scope Test_EmploymentNet_Chain_With_Article_18_Reduction:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+  output reduction scope Employment_net.EmploymentIncomeReduction
+  output result scope Employment_net.NetEmploymentIncome
+```
+
+```catala
+scope Test_EmploymentNet_Chain_With_Article_18_Reduction:
+  definition expenses.gross_employment_income equals $20,300.00
+  definition expenses.irregular_work_reduction equals $3,060.00
+  definition expenses.social_security_contributions equals $3,600.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals Between33And65
+  definition expenses.active_worker equals true
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  definition reduction.gross_employment_income equals $20,300.00
+  definition reduction.irregular_work_reduction equals $3,060.00
+  definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
+  definition reduction.non_employment_income_excluding_exempt equals $5,500.00
+  definition result.gross_employment_income equals $20,300.00
+  definition result.irregular_work_reduction equals $3,060.00
+  definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
+  definition result.employment_income_reduction equals reduction.employment_income_reduction
+  # «Total ingresos computables» del ejemplo: 20.300 − 3.060.
+  # Gastos: 3.600 (letras a a e) + 2.000 + 3.500 (letra f).
+  assertion expenses.deductible_employment_expenses = $9,100.00
+  # Base del art. 20: rendimiento neto previo 17.240 − 3.600 = 13.640.
+  assertion reduction.employment_income_reduction = $7,302.00
+  # Rendimiento neto reducido: 8.140 − 7.302.
+  assertion result.net_employment_income = $838.00
 ```

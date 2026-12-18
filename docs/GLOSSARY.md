@@ -155,7 +155,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `article_91_and_92_deductions` | `Filing_obligation_and_modelo100` | Deducciones de los arts. 91.10 y 92.4 | LIRPF 79 b) |
 | `Ascendant` | `Differential_deductions`, `Minimo_personal` | Ascendiente | Arts. 59.1 y 60.2 |
 | `base_scale` | `State_gross_tax` | — | — |
-| `business_income_determined_by_direct_estimation` | `Business_objective_and_reductions` | Rendimiento neto de la actividad determinado con arreglo al método de estimación directa | LIRPF 32.2.2.º a) |
+| `business_income_determined_by_direct_estimation` | `Business_objective_and_reductions` | Rendimiento neto de la actividad determinado con arreglo al método de estimación directa; es `internal` y se deriva de `estimation_method` (normal o simplificada sí, objetiva no) | LIRPF 32.2.2.º a) y 32.3 |
 | `business_net_income` | `Business_objective_and_reductions` | Rendimiento neto de las actividades económicas | LIRPF 32.2.1.º y 32.3 |
 | `business_net_income_after_reductions` | `Business_objective_and_reductions`, `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Rendimiento neto de actividades económicas una vez aplicadas las reducciones del artículo 32 | LIRPF 32 |
 | `capital_gain` | `Capital_gains_exemptions` | Ganancia patrimonial obtenida | 38 LIRPF |
@@ -165,7 +165,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `children_entitled_to_descendants_allowance` | `Filing_obligation_and_modelo100`, `Galicia_scale`, `Madrid_regional_gross_tax`, `State_gross_tax`, `Withholdings` | Derecho de los hijos a la aplicación del mínimo por descendientes del artículo 58 | Arts. 64, 75 y 58 |
 | `company_collective_dependency_premium_reduction` | `Tax_base_reductions` | Reducción de las primas a seguros colectivos de dependencia satisfechas por la empresa, con el límite propio de 5.000 euros anuales | Arts. 51.5 y 52.1, último párrafo |
 | `compensatory_pension_and_alimony_reduction` | `Filing_obligation_and_modelo100`, `Tax_base_reductions` | Reducciones del art. 55 (pensiones compensatorias y anualidades por alimentos) | Art. 55 |
-| `computed_capital_gain_or_loss` | `Capital_gains_rules` | Pérdida patrimonial computada en el período | `money` |
+| `computed_capital_gain_or_loss` | `Capital_gains_exemptions`, `Capital_gains_rules` | Pérdida patrimonial computada en el período | `money` |
 | `corporate_transparency_imputed_income` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Imputación de rentas del Capítulo II del Título VII del texto refundido de la Ley del Impuesto sobre Sociedades | Art. 45 |
 | `deductible_expenses` | `BalearicIslands_landlord_and_occupied_home_deductions`, `Movable_capital_income`, `Real_estate_income` | Gastos deducibles del rendimiento o de la deducción en que se declaran | El del precepto que los enumera en cada módulo |
 | `deferred_capital_loss` | `Capital_gains_rules` | Pérdida patrimonial pendiente de integrar (con signo negativo) | `money` |
@@ -182,6 +182,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `employment_withholding_amount` | `Beckham_regime` | Importe de la retención sobre rendimientos del trabajo | Arts. 93.2.f) LIRPF y 114.3 RIRPF |
 | `energy_efficiency_housing_deduction` | `Filing_obligation_and_modelo100`, `State_deductions` | Deducción por obras de mejora de la eficiencia energética de viviendas | DA 50.ª |
 | `excess_related_party_income` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Rendimientos del capital mobiliario correspondientes al exceso que forman parte de la renta general | Art. 46.a), párrafo segundo |
+| `estimation_method` | `Business_direct_estimation`, `Business_objective_and_reductions` | Método de determinación del rendimiento neto de las actividades económicas: estimación directa normal, directa simplificada u objetiva | LIRPF 27.1, 30.1 y 31.1 |
 | `exempt_capital_gain` | `Capital_gains_exemptions`, `Capital_gains_rules` | Ganancia patrimonial exenta | `money` |
 | `exempt_severance_income` | `Exemptions_and_accrual` | Indemnización exenta | Art. 7.e |
 | `family_regime_applies` | `Beckham_regime` | El régimen especial se aplica al familiar | Arts. 93.3, 113.3, 115 y 118.4 RIRPF |
@@ -197,7 +198,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `foreign_taxed_taxable_base` | `Differential_deductions` | Parte de base liquidable gravada en el extranjero | Art. 80.1 b) |
 | `foreign_work_exempt_income` | `Exemptions_and_accrual` | Rendimientos del trabajo exentos por trabajos en el extranjero | Art. 7.p |
 | `general_base_gross_tax` | `State_gross_tax` | Cuota de la escala general estatal sobre la base liquidable general | Art. 63.1 |
-| `general_capital_gain_or_loss` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Ganancias y pérdidas patrimoniales excluidas las previstas en el artículo siguiente | Art. 48.b) |
+| `general_capital_gain_or_loss` | `Capital_gains_exemptions`, `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Ganancias y pérdidas patrimoniales excluidas las previstas en el artículo siguiente | Art. 48.b) |
 | `general_exempt_income` | `Exemptions_and_accrual` | Rentas exentas del contribuyente | Art. 7 |
 | `general_gross_tax` | `Filing_obligation_and_modelo100` | — | — |
 | `general_tax_base_after_joint_filing` | `Tax_base_reductions` | Base imponible general una vez practicada la reducción por tributación conjunta | Arts. 50.1 y 84.2.3.º |
@@ -213,7 +214,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `installment_payment` | `Withholdings` | Importe a ingresar del pago fraccionado | Arts. 110 y 111.1 RIRPF |
 | `international_double_taxation` | `Beckham_regime` | Deducción por doble imposición internacional del art. 80 LIRPF, reutilizada | Art. 114.2.b) b') RIRPF |
 | `international_double_taxation_deduction` | `Beckham_regime`, `Differential_deductions`, `Filing_obligation_and_modelo100` | Deducción por doble imposición internacional (la menor de las dos cantidades) | Art. 80.1 |
-| `irregular_work_reduction` | `Employment_gross` | Reducción del 30 por ciento por rendimientos irregulares | Art. 18.2 y 18.3 |
+| `irregular_work_reduction` | `Employment_gross`, `Employment_net` | Reducción del 30 por ciento por rendimientos irregulares; W1-03 la descuenta del rendimiento íntegro (art. 18.1) en sus tres *scopes* | Art. 18.1, 18.2 y 18.3 |
 | `large_family_and_disability_deduction_against_final_tax_due` | `Differential_deductions`, `Filing_obligation_and_modelo100` | Importe de las deducciones del art. 81 bis que minora la cuota diferencial | Art. 81 bis.3; RIRPF 60 bis.5.3.º |
 | `ley_49_2002_deduction_base` | `State_deductions` | Base de las deducciones de la Ley 49/2002 (computa en el límite del 10 % del art. 69.1) | Art. 68.3.a) y 69.1 |
 | `ley_49_2002_effective_rate` | `State_deductions` | Tipo efectivo de la escala de la Ley 49/2002 aplicado por el llamador (fracción) | Art. 68.3.a); escala fuera de `sources/` |
@@ -228,6 +229,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `other_income_scale` | `Beckham_regime` | Escala del art. 93.2.e).1.º sobre el resto de rentas | Art. 93.2.e).1.º |
 | `other_income_scale_applied` | `Beckham_regime` | Escala del art. 93.2.e).1.º aplicada | Art. 93.2.e).1.º |
 | `payments_on_account` | `Filing_obligation_and_modelo100` | Importes que minoran la cuota líquida total (letras a) a e) del art. 79) | LIRPF 79 a) a e) |
+| `primary_residence_exemption` | `Capital_gains_exemptions` | Ganancia exenta por transmisión de la vivienda habitual de mayores de 65 años o en situación de dependencia severa o gran dependencia, que el agregador descuenta del saldo | Art. 33.4.b) |
 | `pending_capital_losses_from_prior_years` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Saldo negativo de ganancias y pérdidas patrimoniales pendiente de los cuatro ejercicios anteriores | Art. 48.b), párrafos tercero y final |
 | `pending_movable_capital_income_loss_from_prior_years` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Saldo negativo de los rendimientos del ahorro pendiente de los cuatro ejercicios anteriores | Art. 49.1.a), párrafo tercero |
 | `pending_savings_capital_loss_from_prior_years` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Saldo negativo de ganancias y pérdidas patrimoniales del ahorro pendiente de los cuatro ejercicios anteriores | Art. 49.1.b), párrafo tercero |
@@ -247,7 +249,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `requirements_met` | `BalearicIslands_landlord_and_occupied_home_deductions`, `Differential_deductions`, `Exemptions_and_accrual`, `Extremadura_care_deductions`, `Madrid_investment_deductions`, `Murcia_household_care_deductions` | Requisitos del precepto o de la letra correspondiente cumplidos (booleano genérico) | Art. 81 bis.1 en `Differential_deductions`; el del precepto en los demás módulos |
 | `requirements_not_met` | `Differential_deductions`, `Exemptions_and_accrual` | Requisitos de la letra correspondiente no cumplidos (booleano genérico) | Art. 81 bis.1 |
 | `savings_base_gross_tax` | `State_gross_tax` | Cuota de la escala del ahorro sobre la base liquidable del ahorro | Art. 66.1 |
-| `savings_capital_gain_or_loss` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Saldo de las ganancias y pérdidas patrimoniales puestas de manifiesto con ocasión de transmisiones de elementos patrimoniales | Art. 46.b) y art. 49.1.b) |
+| `savings_capital_gain_or_loss` | `Capital_gains_exemptions`, `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Saldo de las ganancias y pérdidas patrimoniales puestas de manifiesto con ocasión de transmisiones de elementos patrimoniales, ya depurado de las exenciones de los arts. 33.4.b) y 38 y del abatimiento de la DT 9.ª | Art. 46.b) y art. 49.1.b) |
 | `savings_gross_tax` | `Filing_obligation_and_modelo100` | — | — |
 | `savings_tax_base_after_joint_filing` | `Tax_base_reductions` | Base imponible del ahorro una vez practicada la reducción por tributación conjunta | Arts. 50.2 y 84.2.3.º |
 | `savings_tax_base_after_joint_filing_reduction` | `Joint_filing` | Base imponible del ahorro una vez aplicada la reducción por tributación conjunta | Art. 84.2.3.º y 4.º |
@@ -379,6 +381,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 2. **Art. 19.2.f) LIRPF, incremento por discapacidad.** El incremento de 7.750 euros sustituye al de 3.500 euros, no se acumula: ambos son «el incremento» de la misma cuantía de 2.000 euros. El modelo lo expresa con `label`/`exception` sobre `disability_increment`.
 3. **Art. 19.2.f) LIRPF, límite de la letra f).** El límite (rendimiento íntegro menos el resto de gastos deducibles) se acota inferiormente en cero: un gasto deducible negativo no está previsto por el texto.
 4. **Art. 20 LIRPF, umbral de 19.747,5 euros.** El texto exige rendimientos netos «inferiores a», así que el umbral es estricto; el de 6.500 euros es «superiores a», de modo que la reducción se mantiene exactamente en 6.500 euros.
+5. **Art. 18.1 LIRPF: la reducción del art. 18 entra por `irregular_work_reduction`.** Los tres *scopes* del módulo reciben el rendimiento íntegro y la reducción que publica `Employment_gross.IrregularWorkReduction` (W1-02), y calculan con ellos la cuantía computable del art. 18.1 (`income_computed_after_art_18_2`). Así quien llama no tiene que restar el art. 18 por su cuenta ni pasar dos «rendimientos íntegros» distintos a *scopes* de la misma cadena; el ejemplo del capítulo 3 del Manual (`tests/golden_aeat/aeat_caso_practico_trabajo.json`) cuadra al céntimo con esta lectura: 20.300 − 3.060 = 17.240.
 
 ### Real_estate_income (W1-04) — `src/lirpf/2026/real_estate_income.catala_en.md`
 
@@ -467,10 +470,16 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | Término BOE | Identificador Catala | Artículo |
 | :--- | :--- | :--- |
 | Modalidad de estimación directa aplicable al contribuyente | `direct_estimation_modality` | LIRPF 30.1 |
+| Método de determinación del rendimiento neto (directa normal, directa simplificada u objetiva) | `estimation_method` (`EstimationMethod`) | LIRPF 27.1, 30.1 y 31.1 |
 | Rendimiento neto de actividades económicas | `direct_business_net_income` | LIRPF 28.1 |
 
 #### Notas para el Integrador
 
+- `EstimationMethod` (`DirectNormal` / `DirectSimplified` / `Objective`) es la clasificación completa del
+  art. 27.1 LIRPF y la consume `Business_objective_and_reductions.BusinessIncomeReductions`
+  (W1-07) para el requisito «por el método de estimación directa» de los arts. 32.2 y 32.3.
+  No se amplía `DirectEstimationModality` con la objetiva: el art. 30.1 solo enumera las dos
+  modalidades de la directa.
 - `Normal` y `Simplified` son constructores de una enumeración nueva y no colisionan con
   `FilingMode` (`Individual`/`Joint`) ni con `DisabilityLevel` (`None`/`Between33And65`/
   `AtLeast65`), que son los otros dos enumerados de `Fiscal_types`.
@@ -507,7 +516,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | :--- | :--- | :--- |
 | Rendimiento neto de las actividades económicas | `business_net_income` | LIRPF 32.2.1.º y 32.3 |
 | Imputación de los rendimientos en un único período impositivo | `imputed_in_single_tax_period` | LIRPF 32.1 |
-| Rendimiento neto de la actividad determinado con arreglo al método de estimación directa | `business_income_determined_by_direct_estimation` | LIRPF 32.2.2.º a) |
+| Método de estimación con el que se determina el rendimiento neto (lo publica W1-06) | `estimation_method` (`Business_direct_estimation.EstimationMethod`) | LIRPF 32.2 y 32.3 |
 | Rendimientos del trabajo percibidos en el período impositivo (requisito de su ausencia) | `employment_income` | LIRPF 32.2.2.º e) |
 
 #### Salidas de `BusinessIncomeReductions`
@@ -518,7 +527,8 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 
 #### Identificadores internos (no forman parte del glosario público, se listan por trazabilidad)
 
-`reducible_generation_income`, `employment_income_requirement_met`,
+`reducible_generation_income`, `business_income_determined_by_direct_estimation` (derivado de
+`estimation_method`), `employment_income_requirement_met`,
 `reduction_requirements_met`, `low_income_addition`, `disability_addition`,
 `low_total_income_amount`, `art_20_combined_limit`, `low_total_income_activity_reduction`,
 `computed_activity_income_reduction`, `startup_reduction_base`.
@@ -596,6 +606,17 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | Edad del contribuyente a la fecha de transmisión | `taxpayer_age` | 38.3 LIRPF, 42.1 RIRPF (ya usado por `Minimo_personal`) |
 | Importe de la reducción por abatimiento | `abatement_amount` | DT 9.ª, regla 1.ª, letras c) a e) |
 | Ganancia patrimonial no justificada | `unjustified_capital_gain` | 39 LIRPF |
+
+#### Scope agregador `NetCapitalGainsAndLosses` (Oleada 3)
+
+Publica el saldo depurado de cada grupo con el nombre que consume `Tax_bases_integration`
+(`savings_capital_gain_or_loss` y `general_capital_gain_or_loss`) y cierra el contrato
+W1-08/W1-09 → W1-13. Sus entradas son `computed_capital_gain_or_loss` y
+`primary_residence_exemption` (de W1-08) y, del propio módulo, las tres exenciones del art. 38
+(`primary_residence_reinvestment_exemption`, `startup_reinvestment_exemption`,
+`over65_annuity_reinvestment_exemption`), `abatement_amount` y `unjustified_capital_gain`. La suma
+de las cinco minoraciones es `total_savings_exemptions` (`internal`). El saldo del ahorro puede
+salir negativo: la compensación del art. 49 es de `Tax_bases_integration`, no de este *scope*.
 
 #### Notas de integración para el Integrador
 
@@ -758,8 +779,8 @@ Internos (no forman interfaz pública, se listan por trazabilidad): `relevant_pa
 #### Notas para el Integrador
 
 1. **`net_general_movable_capital_income` ya existe, pero no se puede cablear.** `Movable_capital_income.NetMovableCapitalIncome` (W1-05) lo declara `internal`; al integrar hay que publicarlo como `output` o pasar el importe ya calculado. No se recalcula en `Tax_bases_integration` para no duplicar el art. 26.
-2. **`general_capital_gain_or_loss` y `unjustified_capital_gain`.** El art. 39 LIRPF manda integrar la ganancia patrimonial no justificada en la base liquidable general, así que su destino es la letra b) del art. 48: `Capital_gains_exemptions.UnjustifiedCapitalGain.unjustified_capital_gain` (W1-09) alimenta `general_capital_gain_or_loss`. Ninguno de los dos nombres se sustituye por el otro: el primero designa el saldo de la categoría, el segundo el importe del supuesto del art. 39.
-3. **`savings_capital_gain_or_loss` frente a `computed_capital_gain_or_loss`.** `computed_capital_gain_or_loss` (W1-08) es el resultado por elemento tras los bloqueos del art. 33.5; `savings_capital_gain_or_loss` es el saldo del período ya depurado de las exenciones de los arts. 33.4 y 38 y del abatimiento de la DT 9.ª (W1-09). El llamador compone el segundo a partir de los dos módulos.
+2. **`general_capital_gain_or_loss` y `unjustified_capital_gain`.** El art. 39 LIRPF manda integrar la ganancia patrimonial no justificada en la base liquidable general, así que su destino es la letra b) del art. 48. Desde la Oleada 3 el productor es el agregador `Capital_gains_exemptions.NetCapitalGainsAndLosses` (W1-09), que recibe `unjustified_capital_gain` y lo publica como `general_capital_gain_or_loss` sin minorarlo. Ninguno de los dos nombres se sustituye por el otro: el primero designa el saldo de la categoría, el segundo el importe del supuesto del art. 39.
+3. **`savings_capital_gain_or_loss` frente a `computed_capital_gain_or_loss`.** `computed_capital_gain_or_loss` (W1-08) es el resultado por elemento tras los bloqueos del art. 33.5; `savings_capital_gain_or_loss` es el saldo del período ya depurado de las exenciones de los arts. 33.4 y 38 y del abatimiento de la DT 9.ª, y desde la Oleada 3 lo publica `Capital_gains_exemptions.NetCapitalGainsAndLosses` (W1-09), que es su único productor: el llamador ya no compone el saldo a mano.
 4. **`tax_haven_iic_imputed_income` y `corporate_transparency_imputed_income`** no tienen módulo en la Oleada 1: la primera pertenece al art. 95 LIRPF (fuera de los artículos de `Imputed_income`, que cubre los arts. 85 a 92) y la segunda a una norma que no está en `sources/`. Se declaran como entradas ya cuantificadas por no perder la literalidad del art. 45.
 5. **Colisión a vigilar.** `Joint_filing.JointFilingReduction` (W1-12) usa `general_tax_base` y `savings_tax_base` como entradas y devuelve `general_tax_base_after_joint_filing_reduction` y `savings_tax_base_after_joint_filing_reduction`; aquí son salidas. Es el mismo concepto del art. 48 y del art. 49 y debe tener una única fila de glosario por cada uno.
 
