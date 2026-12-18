@@ -581,6 +581,32 @@
       "bytes": 734540,
       "source_updated_at": "2025-12-19T12:37:33Z",
       "source_effective_date": "2025-04-03"
+    },
+    {
+      "id": "IP_19_1991",
+      "boe_id": "BOE-A-1991-14392",
+      "title": "Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio",
+      "tax_year": 2026,
+      "legalize_path": "es/48/BOE-A-1991-14392.md",
+      "local_path": "sources/ip_19_1991/2026/BOE-A-1991-14392.md",
+      "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+      "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
+      "bytes": 182279,
+      "source_updated_at": "2026-03-27T07:35:17Z",
+      "source_effective_date": "2023-12-29"
+    },
+    {
+      "id": "ITSGF_38_2022",
+      "boe_id": "BOE-A-2022-22684",
+      "title": "Ley 38/2022, de 27 de diciembre, para el establecimiento de gravámenes temporales energético y de entidades de crédito y establecimientos financieros de crédito y por la que se crea el impuesto temporal de solidaridad de las grandes fortunas, y se modifican determinadas normas tributarias",
+      "tax_year": 2026,
+      "legalize_path": "es/08/BOE-A-2022-22684.md",
+      "local_path": "sources/ip_19_1991/2026/BOE-A-2022-22684.md",
+      "commit": "61d019bd36f13bd4faaa04d0d2123205dc874ff1",
+      "sha256": "c490cf145452d0d7a5d4bbf28ef23c36bdb586633f74ce8439863bb100fd8cb8",
+      "bytes": 152232,
+      "source_updated_at": "2026-06-29T10:23:11Z",
+      "source_effective_date": "2024-12-22"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
