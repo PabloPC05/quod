@@ -607,6 +607,19 @@
       "bytes": 152232,
       "source_updated_at": "2026-06-29T10:23:11Z",
       "source_effective_date": "2024-12-22"
+    },
+    {
+      "id": "LEY_16_1985_PATRIMONIO_HISTORICO",
+      "boe_id": "BOE-A-1985-12534",
+      "title": "Ley 16/1985, de 25 de junio, del Patrimonio Histórico Español",
+      "tax_year": 2026,
+      "legalize_path": "es/ad/BOE-A-1985-12534.md",
+      "local_path": "sources/ip_19_1991/2026/BOE-A-1985-12534.md",
+      "commit": "7edb24699e599860979ffcf80ee55cc45c8553c6",
+      "sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082",
+      "bytes": 302112,
+      "source_updated_at": "2026-10-05T09:14:01Z",
+      "source_effective_date": "2026-10-23"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."

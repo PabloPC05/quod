@@ -137,9 +137,9 @@
       "article": "IP 31.1",
       "summary": "El art. 31.1 dice «la suma de las bases imponibles» del IRPF, pero en la Ley 35/2006 las bases imponibles general y del ahorro son anteriores a las reducciones de los arts. 51 a 55, y la práctica de la AEAT (modelo 714) compara con las magnitudes posteriores. El fragmento publica el límite con las bases que recibe y deja la elección al ADR: si se congela «bases imponibles» en sentido estricto, el límite sale un 60 % de una base mayor y el escudo casi nunca muerde.",
       "severity": "alta",
-      "needs_adr": true,
-      "status": "abierta",
-      "resolution": null,
+      "needs_adr": false,
+      "status": "cerrada",
+      "resolution": "ADR 055 §2: la base de comparación del límite del 60 por 100 son las bases liquidables general y del ahorro del IRPF (arts. 50.1 y 50.4 LIRPF), criterio de la AEAT en el modelo 714, y no las bases imponibles de los arts. 50.2 y 50.3. Los `consumes` de `IpIrpfJointLimit` e `ItsgfJointLimit` ya apuntan a `W1-14 TaxableBases.general_taxable_base` y `savings_taxable_base`, que en este árbol son esas bases liquidables: no hay recongelado. El modelo 714 no es una norma consolidada y no está en `sources/`; el ADR lo declara.",
       "closing_condition": "ADR que fije si la base de comparación son las bases imponibles (arts. 50.2 y 50.3 LIRPF) o las bases liquidables (arts. 50.1 y 50.4) y si el cambio recongela `IpIrpfJointLimit` e `ItsgfJointLimit`."
     },
     {
@@ -147,19 +147,19 @@
       "article": "IP 31 e ITSGF 3.12, 3.15",
       "summary": "Concurrencia de los dos límites: el art. 31 LIP reduce la cuota del IP y el art. 3.Doce L38/2022 la del ITSGF, ambos contra el mismo 60 por 100, y el art. 3.Quince resta después «la cuota del Impuesto sobre el Patrimonio del ejercicio efectivamente satisfecha». El texto no dice si la cuota del IP que entra en la suma del ITSGF y la que se resta en el apartado Quince es la de antes o la de después de la reducción del art. 31, ni si el límite del ITSGF se recalcula con la cuota del IP ya reducida.",
       "severity": "alta",
-      "needs_adr": true,
-      "status": "abierta",
-      "resolution": null,
+      "needs_adr": false,
+      "status": "cerrada",
+      "resolution": "ADR 055 §3: orden IP primero, ITSGF después. El art. 31 LIP reduce la cuota del IP; `ItsgfJointLimit.ip_gross_tax` consume `IpIrpfJointLimit.net_gross_tax`, ya reducida por el art. 31, y su propio tope del 80 por 100 se aplica sobre la cuota del ITSGF; `ItsgfTaxDue.ip_tax_actually_paid` es la cuota «efectivamente satisfecha» del art. 3.Quince, tras esa reducción y tras las deducciones y bonificaciones autonómicas que declare el llamador. Ningún contrato cambia y el término «IP/ITSGF» de la Oleada 7 queda determinado.",
       "closing_condition": "ADR con el orden de aplicación de los dos límites y con el importe de la cuota del IP que consume el art. 3.Quince; mientras no exista, `IpIrpfJointLimit` e `ItsgfJointLimit` publican sus importes por separado y la composición no se declara."
     },
     {
       "id": "A-3",
       "article": "IP 4.3",
-      "summary": "La exención de los objetos de arte y antigüedades depende de que su valor sea inferior a «las cantidades que se establezcan a efectos de lo previsto en el artículo 26.4 de la Ley 16/1985». La cuantía no está en la LIP, la Ley 16/1985 no está fijada en `sources/MANIFEST.json` y el precepto remitido regula la dación en pago de bienes culturales: sin la norma fijada no se puede cerrar el umbral.",
+      "summary": "La exención de los objetos de arte y antigüedades depende de que su valor sea inferior a «las cantidades que se establezcan a efectos de lo previsto en el artículo 26.4 de la Ley 16/1985». La cuantía no está en la LIP y, al plantearse la duda, la Ley 16/1985 no estaba fijada en `sources/MANIFEST.json`; su art. 26.4 tampoco cuantifica el valor (lo remite a la vía reglamentaria), así que fijar la norma no basta para cerrar el umbral por sí solo.",
       "severity": "media",
-      "needs_adr": true,
-      "status": "abierta",
-      "resolution": null,
+      "needs_adr": false,
+      "status": "cerrada",
+      "resolution": "ADR 055 §4: la Ley 16/1985 queda fijada en `sources/ip_19_1991/2026/BOE-A-1985-12534.md` (commit 7edb24699e599860979ffcf80ee55cc45c8553c6, SHA-256 8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082, entrada `LEY_16_1985_PATRIMONIO_HISTORICO`), pero su art. 26.4 no fija cuantía: remite el valor a lo «que se señalen reglamentariamente», y ese reglamento no está en `sources/`. El umbral no se inventa: `W5-IP-03 Ip_exempt_assets` recibe el hecho ya calificado `art_objects_below_ley_16_1985_26_4_threshold` (boolean) junto con `art_objects_value` (money), documentados en el contrato. Cuando se fije el reglamento, un ticket posterior sustituye el booleano por la comparación con la cifra y recongela la `catala-metadata` de `W5-IP-03`.",
       "closing_condition": "Fijar el texto consolidado de la Ley 16/1985 en `sources/` con su SHA-256 y decidir en ADR si la cuantía del art. 26.4 es el umbral de la exención o si la remisión quedó sin contenido."
     },
     {
