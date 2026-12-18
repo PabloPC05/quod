@@ -348,13 +348,15 @@ def trust_budget_of(
     return builder.build()
 
 
-def payload_trust_errors(payload: Mapping[str, object]) -> list[str]:
+def payload_trust_errors(
+    payload: Mapping[str, object], *, coverage: Mapping[str, str] | None = None
+) -> list[str]:
     """Incoherencias de un informe **publicado** (JSON) entre sus términos y su `trust_budget`.
 
     Un `fully_validated_aeat: true` es falso si algún término del par es `unavailable`,
-    `conditional`, o lleva evidencia `catala` de un módulo que no está en `validado_aeat`, o si el
-    presupuesto no es internamente coherente. Sirve para revisar un JSON ya escrito, sin
-    reconstruir el informe.
+    `conditional`, `determined` sin evidencia `catala`, o lleva evidencia `catala` de un módulo que
+    no está en `validado_aeat` o sin casos de contraste oficiales, o si el presupuesto no es
+    internamente coherente. Sirve para revisar un JSON ya escrito, sin reconstruir el informe.
     """
     errors: list[str] = []
     budgets: list[tuple[str, object, list[dict]]] = [
@@ -384,11 +386,27 @@ def payload_trust_errors(payload: Mapping[str, object]) -> list[str]:
                     f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']} en "
                     f"{term['exercise']} `{term['state']}`"
                 )
-            for evidence in term.get("evidence", []):
-                if evidence.get("kind") == "catala" and evidence.get("coverage_state") != trust.VALIDATED_STATE:
+            catala_evidence = [e for e in term.get("evidence", []) if e.get("kind") == "catala"]
+            if term["state"] == "determined" and not catala_evidence:
+                errors.append(
+                    f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']} en "
+                    f"{term['exercise']} `determined` sin evidencia `catala`"
+                )
+            for evidence in catala_evidence:
+                assumption = trust.assess_catala_module(
+                    tax=str(term["tax"]),
+                    module=str(evidence.get("module") or ""),
+                    scope=str(evidence.get("scope") or ""),
+                    declared_state=evidence.get("coverage_state") or None,
+                    golden_cases=evidence.get("golden_cases") or (),
+                    coverage=coverage,
+                    actor=str(term.get("actor") or ""),
+                    exercise=term.get("exercise"),
+                )
+                if assumption is not None:
                     errors.append(
-                        f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']} sobre "
-                        f"`{evidence.get('module')}` en `{evidence.get('coverage_state')}`"
+                        f"{name}: `fully_validated_aeat` con {term['tax']} de {term['actor']}: "
+                        f"{assumption.reason}"
                     )
     return errors
 

@@ -284,7 +284,24 @@ def test_payload_trust_errors_detecta_un_informe_publicado_que_se_declara_valida
     forged["terms"][0]["state"] = "determined"
     forged["trust_budget"] = trust.TrustBudget((), len(forged["terms"])).as_json()
     assert any("`auditado`" in e for e in report_module.payload_trust_errors(forged))
-    # 4. Falta de presupuesto.
+    # 4. Evidencia catala sin casos de contraste oficiales, o término determinado sin evidencia catala.
+    forged = copy.deepcopy(payload)
+    forged["terms"] = [determined(ev=evidence(golden=())).as_json()]
+    forged["totals"] = []
+    forged["trust_budget"] = trust.TrustBudget((), 1).as_json()
+    assert any("contraste oficial" in e for e in report_module.payload_trust_errors(forged))
+    forged_no_catala = copy.deepcopy(forged)
+    forged_no_catala["terms"][0]["evidence"] = [states.Evidence(kind="hecho", reference="declarado").as_json()]
+    assert any("sin evidencia `catala`" in e for e in report_module.payload_trust_errors(forged_no_catala))
+    # 5. Evidencia declara validado_aeat con golden oficial, pero la matriz real dice auditado.
+    forged_live = copy.deepcopy(forged)
+    forged_live["terms"] = [determined().as_json()]
+    assert report_module.payload_trust_errors(forged_live) == []
+    assert any(
+        "manda el más débil" in e
+        for e in report_module.payload_trust_errors(forged_live, coverage={MODULE: "auditado"})
+    )
+    # 6. Falta de presupuesto.
     missing = copy.deepcopy(payload)
     del missing["trust_budget"]
     assert any("falta el presupuesto" in e for e in report_module.payload_trust_errors(missing))

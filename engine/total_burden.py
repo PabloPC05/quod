@@ -434,10 +434,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     with open(args[0], encoding="utf-8") as handle:
         raw = json.load(handle)
-    check = validate_report_json(raw, coverage=trust.load_coverage_states() or None)
+    coverage = trust.load_coverage_states() or None
+    check = validate_report_json(raw, coverage=coverage)
     for error in check.errors:
         print(f"ERROR: {error}")
-    budget = recommendation_trust_budget(recommendation_from_json(raw))
+    budget = recommendation_trust_budget(recommendation_from_json(raw), coverage=coverage)
     print(
         f"presupuesto de supuestos: {budget.assumption_count} ({budget.blocking_count} bloqueantes) · "
         f"fully_validated_aeat={str(budget.fully_validated_aeat).lower()}"

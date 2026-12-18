@@ -296,10 +296,12 @@ class TrustBudgetTest(unittest.TestCase):
 
     def test_cli_cruza_con_la_matriz_real_de_cobertura(self):
         # El informe de prueba declara `validado_aeat` para un módulo que COVERAGE.md tiene en
-        # `auditado`: el documento no puede omitir ese supuesto.
+        # `auditado`: el documento no puede omitir ese supuesto y el resumen refleja el cruce real.
         code, out = self.run_cli(report_json(self.rec()))
         self.assertEqual(code, 1, out)
         self.assertIn("omite", out)
+        self.assertIn("presupuesto de supuestos: 18 (18 bloqueantes)", out)
+        self.assertIn("fully_validated_aeat=false", out)
 
 
 if __name__ == "__main__":
