@@ -1,0 +1,58 @@
+{
+  "id": "lirpf_2026_w1_04_capital_inmobiliario_gastos_deducibles",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado del art. 23.1.a) 1.º, 2.º y 4.º y del art. 23.1.b) LIRPF (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra del precepto: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 23.1.a) 1.º — intereses y demás gastos de financiación, reparación y conservación, con el límite de los rendimientos íntegros",
+    "Art. 23.1.a) 2.º — tributos y recargos no estatales",
+    "Art. 23.1.a) 4.º — cantidades devengadas por terceros por servicios personales",
+    "Art. 23.1.b) — amortización: 3 por ciento sobre el mayor del coste de adquisición satisfecho o el valor catastral sin incluir el valor del suelo"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-04 (capital inmobiliario, art. 23 LIRPF) con la cadena de gastos deducibles del art. 23.1 completa y la frontera del techo de amortización.",
+  "method": "Caso de frontera por encima del techo de amortización. (1) El coste de adquisición satisfecho (150.000,00) es mayor que el valor catastral sin suelo (60.000,00), así que el mayor de los dos es 150.000,00. (2) Techo del art. 23.1.b): 150.000,00 × 3 % = 4.500,00. (3) La amortización declarada (6.000,00) excede el techo, luego la deducible es 4.500,00 y no 6.000,00: es la frontera que se contrasta. (4) Los gastos de financiación y reparación (3.000,00) no exceden los rendimientos íntegros (12.000,00), luego no hay exceso que arrastrar. (5) Total: 3.000,00 + 500,00 + 600,00 + 400,00 + 0,00 + 4.500,00 = 9.000,00.",
+  "inputs": {
+    "RealEstateDeductibleExpenses.gross_real_estate_income": {
+      "value": 12000,
+      "aeat_line": "Art. 22.1 LIRPF: importe que debe satisfacer el adquirente o arrendatario (dato del caso, no publicado por la AEAT)"
+    },
+    "RealEstateDeductibleExpenses.financing_and_repair_expenses": 3000,
+    "RealEstateDeductibleExpenses.non_state_taxes_and_charges": 500,
+    "RealEstateDeductibleExpenses.doubtful_balances": 0,
+    "RealEstateDeductibleExpenses.doubtful_balances_meet_requirements": false,
+    "RealEstateDeductibleExpenses.third_party_personal_services": 600,
+    "RealEstateDeductibleExpenses.other_necessary_expenses": 400,
+    "RealEstateDeductibleExpenses.claimed_amortization": 6000,
+    "RealEstateDeductibleExpenses.asset": "Property",
+    "RealEstateDeductibleExpenses.acquisition_cost_satisfied": 150000,
+    "RealEstateDeductibleExpenses.cadastral_value_excluding_land": 60000,
+    "RealEstateDeductibleExpenses.simplified_amortization_coefficient": 0.1,
+    "RealEstateDeductibleExpenses.use_right_term_years": 1,
+    "RealEstateDeductibleExpenses.use_right_is_lifelong": false
+  },
+  "expected_boxes": {
+    "RealEstateDeductibleExpenses.deductible_financing_and_repair_expenses": {
+      "value": 3000,
+      "derivation": "min(3.000,00; 12.000,00) = 3.000,00 (art. 23.1.a) 1.º)"
+    },
+    "RealEstateDeductibleExpenses.financing_and_repair_carryforward": {
+      "value": 0,
+      "derivation": "3.000,00 − 3.000,00 = 0,00 (art. 23.1.a) 1.º, exceso a los cuatro años siguientes)"
+    },
+    "RealEstateDeductibleExpenses.deductible_doubtful_balances": {
+      "value": 0,
+      "derivation": "Saldos de dudoso cobro no justificados: 0,00 (art. 13.e) RIRPF)"
+    },
+    "RealEstateDeductibleExpenses.deductible_amortization": {
+      "value": 4500,
+      "derivation": "min(6.000,00; 3 % × max(150.000,00; 60.000,00)) = min(6.000,00; 4.500,00) = 4.500,00 (art. 23.1.b))"
+    },
+    "RealEstateDeductibleExpenses.total_deductible_expenses": {
+      "value": 9000,
+      "derivation": "3.000,00 + 500,00 + 600,00 + 400,00 + 0,00 + 4.500,00 = 9.000,00 (art. 23.1)"
+    }
+  },
+  "note": "Caso de frontera propio sobre la letra del art. 23.1 LIRPF: la amortización declarada supera el techo del 3 por ciento y el modelo tiene que deducir el techo, no la cifra declarada. Ninguna de las cinco casillas la publica la AEAT para este contribuyente, porque el contribuyente es sintético; por eso no se citan líneas del Manual, solo el precepto y la derivación aritmética."
+}

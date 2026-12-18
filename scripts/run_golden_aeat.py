@@ -42,8 +42,8 @@ Qué comprueba, y con qué rigor:
    `derived_boxes` y `unasserted_boxes` son documentación —cifras transcritas o prosa—, no
    aserciones ejecutadas, y por eso `partial` las cuenta como omisión. `--require-all` es la puerta
    estricta: falla si queda una casilla sin ejecutar, una casilla documental o un caso sin ejecutar.
-   **La Wave Gate 3 no está superada**: hoy la tanda da `partial` (32 aserciones ejecutadas, 44
-   casillas sin ejecutar y 27 documentales en los 8 casos), y la integración del piloto no es
+   **La Wave Gate 3 no está superada**: hoy la tanda da `partial` (76 aserciones ejecutadas, 44
+   casillas sin ejecutar y 27 documentales en los 16 casos), y la integración del piloto no es
    validación fiscal. Los números concretos se miden con el comando de abajo.
 8. **Backend obsoleto.** El runner compara la fecha del `.py` generado por `clerk build` con la del
    `.catala_en.md`: si el artefacto es más viejo, los módulos afectados salen en `target.stale`, el

@@ -14,7 +14,7 @@ Motor fiscal determinista para la legislación española escrito en **Catala 1.x
 Catala es la única formalización ejecutable del proyecto. No se requiere Lean. Los seis pilotos de la
 tanda de auditoría (contratos ejecutables, trazabilidad, mutaciones, registro normativo, golden
 ejecutables y verificación simbólica) están **revisados e integrados, y ninguno validado**: la Wave
-Gate 3 sigue pendiente y sus cifras (32 aserciones ejecutadas de 8 casos, 44 casillas sin ejecutar)
+Gate 3 sigue pendiente y sus cifras (76 aserciones ejecutadas de 16 casos, 44 casillas sin ejecutar)
 no acreditan exactitud fiscal. Estado, límites, comandos reproducibles y defectos abiertos en
 [`docs/AUDIT_2026-12-14.md`](docs/AUDIT_2026-12-14.md). El bloqueo de facturación de GitHub Actions
 no constituye un fallo de las pruebas: las puertas se ejecutan localmente con Nix, sin desactivar

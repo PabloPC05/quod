@@ -1,0 +1,38 @@
+{
+  "id": "lirpf_2026_w1_05_capital_mobiliario_neto",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado del art. 26.1.a) y del art. 26.2 LIRPF (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra del precepto: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 26.1.a) — gastos de administración y depósito de valores negociables",
+    "Art. 26.2 — reducción del 30 por ciento de los rendimientos del art. 25.4 con período de generación superior a dos años, con el límite de 300.000 euros anuales"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-05 (capital mobiliario, arts. 25 y 26 LIRPF) con la reducción del art. 26.2 sobre los rendimientos del art. 25.4 y el gasto del art. 26.1.a) sobre el resto.",
+  "method": "El rendimiento neto se compone en dos ramas que el art. 26 separa. (1) Ramo del art. 25.4: rendimiento neto = 50.000,00 − 0,00 de gastos del art. 26.1.b) = 50.000,00; cumple período de generación superior a dos años y se imputa en un único período impositivo, luego la reducción es 50.000,00 × 30 % = 15.000,00 y no toca el techo de 300.000,00. (2) Resto del capital mobiliario: 110.000,00 − 300,00 de administración y depósito = 109.700,00. (3) Rendimiento neto del art. 26: 109.700,00 − 15.000,00 = 94.700,00.",
+  "inputs": {
+    "Movable_capital_income.NetMovableCapitalIncome.gross_movable_capital_income": 110000,
+    "Movable_capital_income.NetMovableCapitalIncome.gross_general_movable_capital_income": 50000,
+    "Movable_capital_income.NetMovableCapitalIncome.administration_and_deposit_expenses": 300,
+    "Movable_capital_income.NetMovableCapitalIncome.assistance_technical_and_lease_expenses": 0,
+    "Movable_capital_income.NetMovableCapitalIncome.generation_period_exceeds_two_years": true,
+    "Movable_capital_income.NetMovableCapitalIncome.irregularly_obtained_in_time": false,
+    "Movable_capital_income.NetMovableCapitalIncome.accrued_in_single_tax_period": true
+  },
+  "expected_boxes": {
+    "Movable_capital_income.NetMovableCapitalIncome.net_general_movable_capital_income": {
+      "value": 50000,
+      "derivation": "50.000,00 − 0,00 = 50.000,00 (art. 26.1.b): gastos necesarios de los rendimientos del art. 25.4)"
+    },
+    "Movable_capital_income.NetMovableCapitalIncome.movable_capital_income_reduction": {
+      "value": 15000,
+      "derivation": "min(max(50.000,00; 0,00); 300.000,00) × 30 % = 50.000,00 × 30 % = 15.000,00 (art. 26.2)"
+    },
+    "Movable_capital_income.NetMovableCapitalIncome.net_movable_capital_income": {
+      "value": 94700,
+      "derivation": "(110.000,00 − 300,00) − 15.000,00 = 109.700,00 − 15.000,00 = 94.700,00 (art. 26)"
+    }
+  },
+  "note": "Caso sintético: los rendimientos del art. 25.4 se han fijado en 50.000,00 con período de generación superior a dos años, que es el supuesto al que el art. 26.2 anuda la reducción del 30 por ciento. No se cita ninguna línea del Manual porque el contribuyente no procede de un ejemplo publicado."
+}

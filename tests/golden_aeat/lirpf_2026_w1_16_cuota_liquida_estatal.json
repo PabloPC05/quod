@@ -1,0 +1,44 @@
+{
+  "id": "lirpf_2026_w1_16_cuota_liquida_estatal",
+  "tax_year": 2026,
+  "source_exercise": 2026,
+  "source": "Texto consolidado del art. 67.1 y 67.2 LIRPF, con la DA 50.ª.6 y la DA 58.ª.5 (BOE-A-2006-20764, ejercicio 2026, fijado en sources/MANIFEST.json). Cifras del caso sintéticas, calculadas a mano sobre la letra de los preceptos: no transcriben ningún ejemplo del Manual Práctico de la AEAT.",
+  "source_norm": "LIRPF_35_2006",
+  "source_sections": [
+    "Art. 67.1.a) — se resta la deducción de los apartados 1 y 6 del art. 68",
+    "Art. 67.1.b) — se resta el 50 por ciento del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68",
+    "Art. 67.2 — el resultado no podrá ser negativo",
+    "DA 50.ª.6 y DA 58.ª.5 — las deducciones por eficiencia energética y por vehículo eléctrico se restan después de las del art. 68"
+  ],
+  "case_status": "synthetic_hand_computed_from_boe",
+  "purpose": "Cubrir W1-16 (cuota líquida estatal, arts. 67 a 70 y DA 50.ª y 58.ª LIRPF) con las dos deducciones del art. 67.1, el suelo del art. 67.2 y el orden de las deducciones adicionales de las DA 50.ª y 58.ª.",
+  "method": "Dos invocaciones. (1) Invocación base: 20.000,00 de cuota íntegra estatal − [2.000,00 del art. 67.1.a) + 50 % × 3.000,00 = 1.500,00 del art. 67.1.b)] = 20.000,00 − 3.500,00 = 16.500,00; las deducciones de las DA 50.ª (500,00) y 58.ª (300,00) se restan después: 16.500,00 − 800,00 = 15.700,00. (2) Invocación `suelo`: 1.000,00 de cuota íntegra estatal − 2.000,00 del art. 67.1.a) = −1.000,00, que el art. 67.2 lleva a 0,00; las 800,00 de las DA 50.ª y 58.ª ya no pueden restar nada y el resultado sigue en 0,00.",
+  "inputs": {
+    "State_deductions.StateNetTaxLiability.state_gross_tax": 20000,
+    "State_deductions.StateNetTaxLiability.article_68_1_and_68_6_deductions": 2000,
+    "State_deductions.StateNetTaxLiability.article_68_2_to_68_5_deductions": 3000,
+    "State_deductions.StateNetTaxLiability.energy_efficiency_housing_deduction": 500,
+    "State_deductions.StateNetTaxLiability.electric_vehicle_and_charging_point_deduction": 300,
+    "State_deductions.StateNetTaxLiability_suelo.state_gross_tax": 1000,
+    "State_deductions.StateNetTaxLiability_suelo.article_68_2_to_68_5_deductions": 0
+  },
+  "expected_boxes": {
+    "State_deductions.StateNetTaxLiability.state_net_tax_liability": {
+      "value": 16500,
+      "derivation": "20.000,00 − (2.000,00 + 50 % × 3.000,00) = 20.000,00 − 3.500,00 = 16.500,00 (art. 67.1)"
+    },
+    "State_deductions.StateNetTaxLiability.state_net_tax_liability_after_additional_state_deductions": {
+      "value": 15700,
+      "derivation": "16.500,00 − (500,00 + 300,00) = 15.700,00 (DA 50.ª.6 y DA 58.ª.5)"
+    },
+    "State_deductions.StateNetTaxLiability_suelo.state_net_tax_liability": {
+      "value": 0,
+      "derivation": "1.000,00 − 2.000,00 = −1.000,00, que el art. 67.2 lleva a 0,00"
+    },
+    "State_deductions.StateNetTaxLiability_suelo.state_net_tax_liability_after_additional_state_deductions": {
+      "value": 0,
+      "derivation": "max(0,00; 0,00 − 800,00) = 0,00"
+    }
+  },
+  "note": "La invocación `suelo` es la frontera exacta del art. 67.2: la cuota íntegra estatal del caso (1.000,00) es inferior a la deducción del art. 67.1.a) (2.000,00) y el precepto prohíbe un resultado negativo, no lo arrastra a ejercicios siguientes."
+}
