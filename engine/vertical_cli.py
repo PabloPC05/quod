@@ -94,6 +94,19 @@ def _summary(report: report_module.Report) -> str:
         lines.append("- **no procede**: el total está incompleto")
         for reason in report.ordering.reasons:
             lines.append(f"    - {reason}")
+    budget = report.trust_budget()
+    lines += ["", "**Presupuesto de supuestos (`trusted`)**", ""]
+    lines.append(
+        f"- fully_validated_aeat: {str(budget.fully_validated_aeat).lower()} · "
+        f"{budget.assumption_count} supuesto(s), {budget.blocking_count} bloqueante(s) · "
+        + ", ".join(f"{name} {count}" for name, count in budget.by_category().items() if count)
+    )
+    for assumption in budget.assumptions:
+        marker = "bloquea" if assumption.blocks_validation else "no bloquea"
+        lines.append(
+            f"    - {assumption.tax} de {assumption.actor} en {assumption.exercise} "
+            f"[{assumption.category.value}, {marker}]: {assumption.reason} ({assumption.source})"
+        )
     lines += ["", "**Límites**", ""]
     for limit in report.limits:
         lines.append(f"- {limit}")

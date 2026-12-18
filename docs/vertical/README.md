@@ -34,6 +34,7 @@ engine/vertical_ports.py        puertos de IS (W4-IS-07) e ISD (W5-ISD-04) + sus
 engine/vertical_joint_smoke.py  smoke conjunto de dos alternativas sintéticas (IS + donación gallega)
 engine/vertical_gaps.py         matriz de huecos (genera GAP_MATRIX.md)
 engine/vertical_report.py       informe, comparaciones, orden y validador de publicación
+engine/trust_budget.py          presupuesto de supuestos `trusted` (compartido con total_burden.py)
 engine/vertical_total_burden.py adaptador al contrato de carga total (sin rebajar la puerta)
 engine/vertical_cli.py          CLI: run, summary, gaps, docs, contracts, gate, schema
 engine/schema/vertical_route_report.schema.json
@@ -113,6 +114,29 @@ hechos no son equivalentes y se publica el Δ de cuota sin ordenar.
   publica el Δ de cuota, no un orden.
 - `S1` frente a `S3`: mismo resultado, distinto reparto temporal, sin coste de caja declarado (G-09).
 - `S2` frente a `S4`: misma retribución, distinta exigibilidad; el ejercicio cambia (G-04).
+
+## 6 bis. Presupuesto de supuestos (`trust_budget`)
+
+Cada informe publica qué supuestos **no validados al céntimo contra la AEAT** han tocado sus cifras,
+en el informe entero (`trust_budget`) y en cada par actor-ejercicio (`totals[].trust_budget`). Es la
+frontera `trusted` de la revisión humana: lo que el revisor tiene que dar por bueno, enumerado.
+
+| Categoría | Cuándo aparece | ¿Bloquea `validado_aeat`? |
+| :--- | :--- | :--- |
+| `unvalidated_aeat` | Evidencia `catala` de un módulo que `docs/COVERAGE.md` no tiene en `validado_aeat` (o no declara), o importe sin *scope* ejecutado. | Sí |
+| `parametric_estimate` | Término `parametrico` del contrato de carga total (tipo efectivo, cuota fija…). | Sí |
+| `out_of_scope` | Término `unavailable` (ruta vertical) o `fuera_de_alcance` (carga total): la cifra falta. | Sí |
+| `conditional_fact` | Término `conditional` (depende de una condición no acreditada). La ausencia afirmada de un `not_applicable` se anota igual, pero no bloquea. | Sí / No |
+| `synthetic_golden_only` | Módulo `validado_aeat` sin ningún caso de contraste oficial identificable, o solo sintéticos. | Sí |
+
+`fully_validated_aeat` **se deriva** (`terms_examined > 0` y cero supuestos bloqueantes); no se asigna.
+Cuando la evidencia y la matriz discrepan, manda el estado más débil. Un informe con un solo término
+`unavailable`, `conditional`, `parametrico`, `fuera_de_alcance` o de un módulo que no sea
+`validado_aeat` no puede salir con `fully_validated_aeat: true`: lo impiden la derivación, el esquema
+JSON (`if`/`then`), `vertical_report.validate` y `payload_trust_errors` (para un JSON ya publicado).
+`python3 engine/total_burden.py <informe.json>` hace la misma comprobación contra la matriz real. El
+presupuesto **no sube ningún estado ni relaja la puerta** de ADR 010 §6: solo hace visible lo que ya
+bloqueaba. Hoy ninguna ejecución puede estar validada (ningún módulo está en `validado_aeat`).
 
 ## 7. Huecos
 
