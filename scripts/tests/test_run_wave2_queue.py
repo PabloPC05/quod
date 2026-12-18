@@ -826,6 +826,22 @@ class IsolationTest(QueueTestCase):
         self.assertTrue(any("typecheck" in reason for reason in verdict.coder))
         self.assertFalse(any("typecheck" in reason for reason in verdict.oracle))
 
+    def test_el_typecheck_cita_el_mensaje_y_no_los_bordes_de_la_caja(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        report = cross_report(
+            ticket.raw,
+            ok=False,
+            typecheck="fail",
+            typecheck_tail=["│    │            ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾", "└─ Metadatos congelados"],
+        )
+        report["typecheck"]["errors"] = [f"- {ticket.test_file}:12.1-12.4: Unknown scope Foo"]
+        verdict = rq.judge(ticket, report)
+        detail = " ".join(verdict.coder)
+        self.assertIn("Unknown scope Foo", detail)
+        self.assertNotIn("‾‾‾", detail)
+        self.assertEqual(verdict.oracle, [])
+
     def test_un_fallo_de_verify_scope_del_coder_no_llega_al_oracle(self) -> None:
         self.single_ticket_repo()
         self.verify_sequence["coder"] = [

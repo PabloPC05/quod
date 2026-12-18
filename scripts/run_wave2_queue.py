@@ -1643,12 +1643,16 @@ def judge(
     typecheck = report.get("typecheck") or {}
     if typecheck.get("status") == "fail":
         tail = [str(line) for line in typecheck.get("tail") or []]
+        errors = [str(line) for line in typecheck.get("errors") or []]
         oracle_name = Path(ticket.oracle_test_file).name
         coder_names = [name for name in (Path(ticket.target_file).name,
                                          Path(ticket.test_file).name) if name]
-        blames_oracle = bool(oracle_name) and any(oracle_name in line for line in tail)
-        blames_coder = any(any(name in line for line in tail) for name in coder_names)
-        detail = "; ".join(tail[-3:]) or "sin detalle"
+        # Con `errors` (mensaje + posición extraídos de la salida completa) la atribución y el
+        # detalle dejan de depender de los últimos renglones de la caja de `clerk`.
+        evidence = errors + tail
+        blames_oracle = bool(oracle_name) and any(oracle_name in line for line in evidence)
+        blames_coder = any(any(name in line for line in evidence) for name in coder_names)
+        detail = "; ".join(errors[:3] or tail[-3:]) or "sin detalle"
         if blames_oracle:
             verdict.oracle.append(f"el `clerk typecheck` global falla en tu fichero ({detail})")
         if blames_coder or not (blames_oracle or blames_coder):

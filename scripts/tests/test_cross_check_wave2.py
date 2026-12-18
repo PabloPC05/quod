@@ -583,6 +583,34 @@ class ParseoTest(unittest.TestCase):
         self.assertEqual(plain["backends"]["python"]["failed"], 3)
 
 
+class TypecheckStatusTest(unittest.TestCase):
+    # Caja de error de `clerk`: el mensaje y la posición van arriba y la cola son solo bordes.
+    BOX = (
+        "\x1b[1;31m┌─[ERROR]─\x1b[m\n"
+        "│\n"
+        "│  Unknown scope Foo_bar\n"
+        "│\n"
+        "├─➤ src/ccaa/tests/test_x.catala_en.md:12.1-12.4:\n"
+        "│\n"
+        "│    │            ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\n"
+        "└─ Metadatos congelados por el Planner\n"
+    )
+
+    def test_un_typecheck_en_rojo_trae_mensaje_y_posicion_ademas_de_la_cola(self) -> None:
+        result = cc.CommandResult(1, self.BOX, "")
+        report = cc.typecheck_status(result)
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(
+            report["errors"],
+            ["- src/ccaa/tests/test_x.catala_en.md:12.1-12.4: Unknown scope Foo_bar"],
+        )
+        # La cola cruda se conserva (compatibilidad) pero ya no es lo único que se cita.
+        self.assertTrue(any("‾‾‾" in line for line in report["tail"]))
+
+    def test_un_typecheck_en_verde_no_lleva_errores(self) -> None:
+        self.assertNotIn("errors", cc.typecheck_status(cc.CommandResult(0, "ok\n", "")))
+
+
 class CeroCasosTest(TemporaryRepoTest):
     """Un backend con `total == 0` es un error, no un backend en verde (ADR 007 §17).
 

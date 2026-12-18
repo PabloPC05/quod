@@ -293,11 +293,20 @@ def backend_result(output: str, backend: str) -> dict:
 def typecheck_status(result: CommandResult) -> dict:
     """Resultado de `clerk typecheck`: estado, código de salida y la cola del mensaje."""
     tail = [line.strip() for line in result.output.splitlines() if line.strip()][-6:]
-    return {
+    report = {
         "status": "ok" if result.returncode == 0 else "fail",
         "exit_code": result.returncode,
         "tail": tail,
     }
+    if result.returncode != 0:
+        # La cola cruda de `clerk` son los bordes de la caja (`│ ‾‾‾‾`), no el error: el mensaje
+        # útil (`fichero:posición: frase`) se extrae de la salida completa, como hace el cableado.
+        import wire_wave2  # noqa: PLC0415  (import perezoso: evita ciclos al cargar el script)
+
+        report["errors"] = [
+            line for line in wire_wave2.clerk_errors(ANSI_RE.sub("", result.output), 8).splitlines() if line.strip()
+        ]
+    return report
 
 
 def summarise_failures(report: dict) -> list[str]:
