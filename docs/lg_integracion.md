@@ -60,9 +60,13 @@ las formas documentadas devuelva los eventos del contrato, y el informe publica 
 | `cola` | `run --root {root} --events {events} --format json` |
 | cualquiera | `--root {root} --events {events} --json`, `--root {root} --events {events}`, `--root {root} --json` |
 
-`{events}` es un fichero temporal con una lista vacía. La salida puede ser un **array** de eventos o
-un **documento** con `events`/`eventos`; en los dos casos se validan los ocho campos de cada evento.
-Los logs de arranque antes del JSON se toleran (se busca el último array JSON de la salida).
+`{events}` es un fichero temporal con **un evento válido** (el primero de la semilla sintética), no
+una lista vacía: una CLI que solo sabe impactar un cambio real no demuestra nada con cero eventos
+—`grafo` sale con «sin cambios que impactar»— y el contrato se convertiría en un falso negativo. La
+salida puede ser un **array** de eventos o un **documento** con `events`/`eventos`; en los dos casos
+se validan los ocho campos de cada evento. Los logs de arranque antes del JSON se toleran (se busca
+el último array JSON de la salida) y el código 1 se acepta si la salida es válida, porque un módulo
+puede usarlo como aviso propio (`cola`: «algún evento bloqueado»).
 
 ## 2. El evento
 
@@ -107,13 +111,21 @@ está reservado y documentado:
 
 | Etapa | Claves | Contenido |
 | :--- | :--- | :--- |
-| `monitor` | `code`, `key`, `detail`, `sintetico`, `tipo`, `titulo` | la detección (`integridad`, `baseline`, `catalogo`, `candidato`, `cobertura`…); `sintetico: true` solo en las semillas de prueba |
+| `monitor` | `code`, `key`, `detail`, `sintetico`, `tipo`, `titulo`, `cambio` | la detección (`integridad`, `baseline`, `catalogo`, `candidato`, `cobertura`…); `sintetico: true` y `cambio: modificacion\|alta` en las semillas de prueba |
 | `temporal` | `lagunas`, `vigencia`, `ejercicio`, `fecha_de_conocimiento`, `version` | la vigencia que el texto sostiene; `null`/laguna cuando no la sostiene |
 | `grafo` | `modules`, `tests`, `adrs`, `modo`, `confianza`, `evidencia` | el impacto con su evidencia y cómo se atribuyó cada vínculo |
 | `auditoria` | `tipo`, `clase`, `severidad`, `detalle`, `valores`, `modulo` | `resumen`, `cobertura` y cada hallazgo con su clase y severidad |
 | `backlog` | `ticket`, `origen`, `edge_classes`, `boundary_thresholds` | la petición de ticket derivada del impacto |
 | `cola` | `accion`, `simulado`, `origen`, `fuente`, `impacto`, `version`, `tarea`, `motivos` | `tarea`, `sin_cambios`, `invalidacion` o `bloqueo`, con la tarea serializada |
 | `integracion` | `schema`, `estado`, `resumen`, `etapas`, `pendientes`, `queue_dir`, `tickets_en_cola` | el informe del flujo (ver §4) |
+
+**`grafo` solo impacta lo que declara la clase de cambio.** `lg_grafo.run` filtra por
+`payload.cambio in {alta, modificacion, baja}`; un evento de reforma sin esa clave no genera impacto,
+por mucho que traiga `boe_id` y `article`. El `monitor` publica su detección con `payload.code`
+(`cambio_articulo`, `cambio_commit`…), no con `cambio`, así que **la interfaz monitor → grafo no está
+cerrada en la línea**: las semillas de este integrador sí declaran `cambio` (una reforma es una
+modificación), y un `pipeline --events` funciona si los eventos de entrada lo declaran. Esto se
+reporta como límite, no se rellena a mano.
 
 Ninguna de esas claves es obligatoria para el flujo: cada módulo pone lo suyo. Lo que el flujo sí
 exige es que lo que se declara encolado **se pueda ver en disco**: el integrador inspecciona las
@@ -165,9 +177,11 @@ cambiar el comportamiento de quien llame a `run(root, events)` a secas.
 | `src/…`, `docs/…`, `tests/…`, `scripts/…` | ruta del repo | el fichero existe | `forma_ok` |
 | cualquier otra cosa | prosa, URL, recuerdo | `sin_esquema`: no verifica | `sin_esquema` |
 
-Una ruta admite `:<línea>` al final (`docs/ADR/011-x.md:42`). Estados posibles de una evidencia:
-`ok`, `forma_ok`, `sin_esquema`, `ruta_ausente`, `fuente_no_fijada`, `commit_no_fijado`,
-`commit_invalido`, `boe_no_fijado`, `sha256_no_fijado`. Solo `ok` (modo `fijada`) y `forma_ok` (modo
+Una ruta admite `:<línea>` al final y puede llevar **prosa detrás** (`src/…md:3 sección «Tests
+(Coder)»`, como las escribe `lg_auditoria.py`): se toma el primer token como ruta. Estados posibles
+de una evidencia: `ok`, `forma_ok`, `sin_esquema`, `ruta_ausente`, `ruta_ilegible` (el sistema de
+ficheros no puede ni comprobarla), `fuente_no_fijada`, `commit_no_fijado`, `commit_invalido`,
+`boe_no_fijado`, `sha256_no_fijado`. Solo `ok` (modo `fijada`) y `forma_ok` (modo
 `estructural`) cuentan como verificadas; el resto se lista con su motivo y marca el evento como
 pendiente de revisión.
 
@@ -197,6 +211,7 @@ python3 scripts/lg_integracion.py contract --no-cli        # sin lanzar la CLI d
 # 2. Simulación offline con semillas sintéticas (sin red, sin corpus nuevo, marcada como sintética).
 python3 scripts/lg_integracion.py simulate --tax-year 2026
 python3 scripts/lg_integracion.py simulate --json --out _target/lg19/simulacion.json
+python3 scripts/lg_integracion.py simulate --json --max-events 0     # el JSON con todos los eventos
 
 # 3. Flujo de extremo a extremo con eventos reales.
 python3 scripts/lg_integracion.py pipeline --events eventos.json --queue-dir /tmp/cola-lg19
@@ -222,7 +237,10 @@ Códigos de salida: `0` correcto; `1` contrato incumplido, etapa fallida o halla
 
 `--json` da el informe completo (`schema: quod.lg19.integracion/1`) con `estado`, `etapas`,
 `resumen`, `impacto`, `cobertura`, `evidencia`, `cola_ficheros`, `cola_artefactos`, `pendientes` y
-`eventos`. Sin `--json` sale un Markdown con las secciones:
+`eventos`. La lista de `eventos` se recorta a `--max-events` (2000 por defecto) y el recorte se
+declara en `eventos_truncados` / `eventos_incluidos` / `eventos_totales`: **las cifras se calculan
+sobre la historia completa antes del recorte**, así que truncar el JSON no cambia ningún número y
+solo evita publicar cien megas. Sin `--json` sale un Markdown con las secciones:
 
 1. **Etapas** — estado, entrada, salida, segundos y el motivo de cada etapa no ejecutada.
 2. **Impacto posible** — por norma, precepto y ejercicio: etapas que lo tocan, eventos, si pide
@@ -242,8 +260,10 @@ fuentes, ni otros trabajos. El orden de fusión es el del flujo
 (`monitor → temporal → grafo → auditoria → backlog → cola`), y después se corren los tests de cada
 módulo, el contrato y la simulación sobre el resultado.
 
-Incompatibilidades encontradas y cómo se resolvieron, todas en el integrador y sin tocar el
-comportamiento que cada módulo declara en sus tests:
+Estado de la rama de integración: las seis ramas están fusionadas con `--no-ff` y, sobre el
+resultado, el contrato sale `correcto`, `simulate` sale `completo` y el flujo deja las tareas en la
+cola temporal. Incompatibilidades encontradas y cómo se resolvieron, todas en el integrador y sin
+tocar el comportamiento que cada módulo declara en sus tests:
 
 | Incompatibilidad | Resolución |
 | :--- | :--- |
@@ -253,6 +273,11 @@ comportamiento que cada módulo declara en sus tests:
 | `lg_cola.py` solo escribe en `_target/lg_cola/` | se inspeccionan esos artefactos (`cola_artefactos`) en vez de suponer que la cola está donde el flujo la anunció |
 | identificadores de boletín que no son del BOE (`BOCM-…`) | la comprobación de forma deja de ser exclusiva del BOE |
 | 194 avisos idénticos en un módulo grande | recorte por etapa con «… y N más» |
+| `lg_grafo.py` exige `payload.cambio` y un `--root` **antes** del subcomando `impacto` | forma de invocación propia (`--root {root} impacto --events {events}`) y semillas con `cambio`; la interfaz monitor → grafo queda documentada como límite |
+| `lg_cola.py` sale 1 cuando bloquea algún evento | la sonda acepta 0 y 1 si la salida es un array de eventos válidos |
+| `lg_auditoria.py` escribe la evidencia como `ruta:línea prosa` | se parsea el primer token y la prosa se tolera |
+| un `run` que solo simula (`cola`) deja la cola vacía | `apply=True` por firma + inspección de `_target/lg_cola/queue.json` |
+| el corpus real produce ≈79.000 eventos en una pasada | recorte de eventos publicados; la clasificación de evidencias se cachea por cadena |
 
 Lo que no se hizo nunca: relajar una comprobación del integrador, borrar un caso ni dar por bueno un
 evento sin evidencia para que el flujo salga verde.
@@ -266,7 +291,8 @@ permisos de escritura en el repositorio), sin Nix, sin Catala, sin secretos y si
 2. `python3 scripts/lg_integracion.py contract` — falla si un módulo incumple; un módulo ausente se
    anuncia como `warning` y **no** se convierte en verde silencioso.
 3. `python3 scripts/lg_integracion.py simulate` — el flujo entero con semillas sintéticas; mismo
-   criterio: incumplimiento falla, ausencia se anuncia.
+   criterio: incumplimiento falla, ausencia se anuncia. Si el flujo termina `completo`, el job exige
+   que la cola temporal tenga al menos una tarea: «completo y sin tickets» es un fallo, no un verde.
 
 Los informes se publican como artefacto del job. Nada de eso escribe en el repositorio.
 
@@ -284,14 +310,18 @@ Los informes se publican como artefacto del job. Nada de eso escribe en el repos
   tareas programadas y no se activa nada.
 - **`simulate` no demuestra que exista una reforma.** Las semillas son sintéticas y el informe lo
   dice en la primera línea.
-- **El flujo con los módulos reales es pesado**: el auditor recorre el corpus entero (≈900 eventos) y
-  la cola traduce cada impacto a varias tareas. Es una pasada de auditoría, no un test unitario.
+- **El flujo con los módulos reales es pesado**: el grafo expande el corpus entero (≈37 000 eventos de
+  impacto), el auditor añade ≈900 y la cola traduce cada uno a varias tareas; una pasada completa son
+  ≈79 000 eventos, ≈75 s y ≈400 MB de RSS en esta máquina, con ≈2 000 tareas en la cola. Es una
+  pasada de auditoría, no un test unitario.
+- **La interfaz monitor → grafo no está cerrada** (ver §3): sin `payload.cambio` en los eventos de
+  entrada, el impacto es 0 aunque la reforma exista. El informe lo dice con el recuento, no lo tapa.
 
 ## Tests
 
 ```bash
-python3 tests/normative/test_lg_integracion.py       # contrato, flujo, evidencia y cola, sin red ni Catala
-python3 -m unittest discover -s tests/normative -p "test_lg_*.py"   # la línea entera
+python3 tests/normative/test_lg_integracion.py       # 84 tests: contrato, flujo, evidencia y cola, sin red ni Catala
+python3 -m unittest discover -s tests/normative -p "test_lg_*.py"   # la línea entera: 415 tests
 ```
 
 Los tests de este script construyen un repo mínimo (`sources/MANIFEST.json`, una fuente fijada, un

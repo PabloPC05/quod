@@ -666,7 +666,10 @@ class CompatibilityTests(RepoCase):
 
     def test_las_formas_de_invocacion_son_por_etapa_y_genericas(self) -> None:
         self.assertIn(("run", "--root", "{root}", "--events", "{events}", "--format", "json"), lg.cli_invocations("cola"))
-        self.assertEqual(lg.cli_invocations("grafo"), lg.CLI_FALLBACK)
+        self.assertEqual(lg.cli_invocations("backlog"), lg.CLI_FALLBACK)
+        self.assertIn(
+            ("--root", "{root}", "impacto", "--events", "{events}"), lg.cli_invocations("grafo")
+        )
         self.assertEqual(lg.cli_invocations("monitor")[-1], lg.CLI_FALLBACK[-1])
 
     def test_el_flujo_activa_apply_si_la_etapa_lo_declara(self) -> None:
@@ -816,6 +819,11 @@ class EvidenceTests(RepoCase):
         self.assertEqual(self.classify(f"sha256:{SHA256}"), "ok")
         self.assertEqual(self.classify(f"sha256:{'d' * 64}"), "sha256_no_fijado")
 
+    def test_la_prosa_detras_de_la_ruta_no_rompe_la_evidencia(self) -> None:
+        self.assertEqual(self.classify(f"{ADR_REL}:3 sección «Tests (Coder)»"), "ok")
+        self.assertEqual(self.classify(f"{SOURCE_REL}:12 con efectos 2027"), "ok")
+        self.assertEqual(self.classify("x" * 5000), "sin_esquema")
+
     def test_las_rutas_del_repo_se_comprueban(self) -> None:
         self.assertEqual(self.classify(ADR_REL), "ok")
         self.assertEqual(self.classify(f"{ADR_REL}:42"), "ok")
@@ -848,6 +856,13 @@ class EvidenceTests(RepoCase):
         self.assertEqual(validation["eventos_con_pendiente"], [1])
         self.assertEqual(validation["eventos_sin_evidencia"], [2])
         self.assertFalse(validation["ok"])
+        self.assertFalse(lg.evidence_ok(validation, 1))
+        self.assertTrue(lg.evidence_ok(validation, 0))
+
+    def test_el_conjunto_de_pendientes_se_consulta_una_vez(self) -> None:
+        events = [canonical_event(), canonical_event(evidence=["fuera/de/sitio.md"])]
+        validation = lg.validate_evidence(self.root, events)
+        self.assertEqual(lg.pending_events(validation), {1})
         self.assertFalse(lg.evidence_ok(validation, 1))
         self.assertTrue(lg.evidence_ok(validation, 0))
 
@@ -943,6 +958,31 @@ class ReportTests(RepoCase):
         text = lg.render_markdown(report)
         self.assertIn("Pendientes", text)
         self.assertIn("`grafo`", text)
+
+    def test_el_informe_no_arrastra_todos_los_eventos_al_json(self) -> None:
+        events = [canonical_event(article=f"art-{index}") for index in range(10)]
+        report = lg.build_report(
+            self.root,
+            events,
+            stages=[],
+            pendientes=[],
+            queue_dir=self.root / "_target" / "cola",
+            synthetic=False,
+            evidence_validation=lg.validate_evidence(self.root, events),
+            kinds=lg.KINDS,
+            failed=False,
+        )
+        self.assertEqual(report["eventos_totales"], 10)
+        self.assertFalse(report["eventos_truncados"])
+        trimmed = lg.limit_events(report, 4)
+        self.assertEqual(len(trimmed["eventos"]), 4)
+        self.assertEqual(trimmed["eventos_totales"], 10)
+        self.assertEqual(trimmed["eventos_incluidos"], 4)
+        self.assertTrue(trimmed["eventos_truncados"])
+        # Las cifras no cambian al recortar la lista publicada.
+        self.assertEqual(trimmed["resumen"], report["resumen"])
+        self.assertEqual(lg.limit_events(report, 0), report)
+        self.assertEqual(lg.limit_events(report, 50)["eventos_totales"], 10)
 
     def test_el_reporte_reutiliza_un_informe_guardado(self) -> None:
         self.repo.write_all()

@@ -104,6 +104,8 @@ jobs:
               f"tickets: {resumen['tickets']} · revisión: {resumen['revision']}"
           )
           print(f"cola: {report['queue_dir']} ({len(report['cola_ficheros'])} fichero(s))")
+          for row in report.get("cola_artefactos", []):
+              print(f"artefacto: {row['ruta']} existe={row['existe']} tareas={row['tareas']}")
           for stage in report["etapas"]:
               print(f"  {stage['kind']:>9}  {stage['status']}  in={stage['entrada']} out={stage['salida']}")
           PY
@@ -113,6 +115,15 @@ jobs:
           fi
           if [ "$code" -eq 3 ]; then
             echo "::warning::el flujo LG19 está incompleto: falta alguna etapa (ver pendientes)"
+            exit 0
+          fi
+          # Flujo completo: los tickets tienen que estar de verdad en la cola. Si la etapa dice
+          # haber encolado y el fichero está vacío, no se declara verde.
+          tareas=$(python3 -c "import json; print(sum(row['tareas'] or 0 for row in json.load(open('_target/lg19/simulacion.json'))['cola_artefactos']))")
+          echo "tareas encoladas: $tareas"
+          if [ "$tareas" -eq 0 ]; then
+            echo "::error::el flujo LG19 terminó completo pero no dejó ni una tarea en la cola temporal"
+            exit 1
           fi
           exit 0
 

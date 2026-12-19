@@ -175,6 +175,7 @@ REQUIRED_KEYS: tuple[str, ...] = (
 CLI_INVOCATIONS: dict[str, tuple[tuple[str, ...], ...]] = {
     "monitor": (("--root", "{root}", "scan", "--no-write", "--all"),),
     "temporal": (("--root", "{root}", "--events", "{events}"),),
+    "grafo": (("--root", "{root}", "impacto", "--events", "{events}"),),
     "cola": (("run", "--root", "{root}", "--events", "{events}", "--format", "json"),),
 }
 
@@ -502,6 +503,18 @@ def cli_invocations(kind: str) -> tuple[tuple[str, ...], ...]:
     return CLI_INVOCATIONS.get(kind, ()) + CLI_FALLBACK
 
 
+def cli_seed(root: Path) -> list[dict[str, Any]]:
+    """Un evento válido de la línea para que la CLI de una etapa tenga algo que procesar.
+
+    Una CLI que solo sabe calcular el impacto de un cambio real no puede demostrar nada con una
+    lista vacía: el grafo sale con «sin cambios que impactar» y el paso 2 se convierte en un falso
+    negativo. La sonda le da un evento de la semilla sintética (un cambio declarado del corpus
+    fijado) y así prueba el camino de verdad.
+    """
+
+    return synthetic_events(root)[:1]
+
+
 def probe_cli(
     root: Path,
     path: Path,
@@ -509,8 +522,9 @@ def probe_cli(
     kind: str,
     timeout: float = 60.0,
     queue_dir: Path | None = None,
+    seed: Sequence[dict[str, Any]] | None = None,
 ) -> tuple[bool, str | None, list[str], list[str]]:
-    """Ejecuta la CLI del módulo con una lista vacía y valida los eventos que imprime.
+    """Ejecuta la CLI del módulo con una lista de eventos de prueba y valida lo que imprime.
 
     Devuelve `(ok, invocación, errores, avisos)`. La invocación que funciona se conserva porque es
     parte del contrato comprobado: una CLI que solo responde a `run --format json` no es la misma
@@ -520,7 +534,8 @@ def probe_cli(
     attempts: list[str] = []
     with tempfile.TemporaryDirectory(prefix="lg19-cli-") as tmp:
         events_path = Path(tmp) / "events.json"
-        events_path.write_text("[]", encoding="utf-8")
+        payload_seed = list(cli_seed(root) if seed is None else seed)
+        events_path.write_text(json.dumps(payload_seed, ensure_ascii=False), encoding="utf-8")
         env = dict(os.environ)
         env[OFFLINE_ENV] = "1"
         env[QUEUE_ENV] = str(queue_dir or (Path(tmp) / "queue"))
@@ -546,17 +561,17 @@ def probe_cli(
                 attempts.append(f"`{' '.join(shape)}`: no se puede ejecutar ({exc})")
                 continue
 
-            if completed.returncode != 0:
-                tail = " / ".join((completed.stderr or "").strip().splitlines()[-2:])
-                attempts.append(
-                    f"`{' '.join(shape)}`: sale {completed.returncode}"
-                    + (f" (stderr: {tail})" if tail else "")
-                )
+            tail = " / ".join((completed.stderr or "").strip().splitlines()[-2:])
+            detail = f"sale {completed.returncode}" + (f" (stderr: {tail})" if tail else "")
+            # Un 1 puede ser el aviso propio del módulo (`cola`: «algún evento bloqueado»), así que
+            # lo que decide es que imprima eventos válidos; el código solo se descarta si es otro.
+            if completed.returncode not in (0, 1):
+                attempts.append(f"`{' '.join(shape)}`: {detail}")
                 continue
             try:
                 payload = _parse_cli_stdout(completed.stdout or "")
             except ValueError as exc:
-                attempts.append(f"`{' '.join(shape)}`: {exc}")
+                attempts.append(f"`{' '.join(shape)}`: {detail}, {exc}")
                 continue
             events = _cli_events(payload)
             if events is None:
@@ -737,6 +752,7 @@ EVIDENCE_STATUSES = (
     "forma_ok",
     "sin_esquema",
     "ruta_ausente",
+    "ruta_ilegible",
     "fuente_no_fijada",
     "commit_no_fijado",
     "commit_invalido",
@@ -793,7 +809,12 @@ def classify_evidence(
             return "boe_no_fijado", f"`{boe_id}` no está en el MANIFEST"
         return "ok", "norma fijada en el MANIFEST"
 
+    # La ruta va primero y puede llevar detrás la sección o el motivo (`…md:3 sección «Tests»`).
+    # Se toma el primer token; una cadena larguísima sin espacios no es una ruta.
+    if len(raw) > 4096:
+        return "sin_esquema", "cadena demasiado larga para ser una ruta o una huella"
     path_part, _, anchor = raw.partition("#")
+    path_part = path_part.split(maxsplit=1)[0] if path_part.split() else ""
     match = LINE_SUFFIX_RE.match(path_part)
     if match:
         path_part = match.group("path")
@@ -805,7 +826,11 @@ def classify_evidence(
         if mode == "estructural":
             return "forma_ok", "ruta de fuente (no fijada en modo estructural)"
         candidate = root / path_part
-        if not candidate.is_file():
+        try:
+            exists = candidate.is_file()
+        except OSError as exc:
+            return "ruta_ilegible", f"no se puede comprobar `{path_part}` ({exc.__class__.__name__})"
+        if not exists:
             return "ruta_ausente", f"no existe `{path_part}`"
         if manifest is None:
             return "fuente_no_fijada", "no hay `sources/MANIFEST.json` que fije la ruta"
@@ -817,7 +842,11 @@ def classify_evidence(
     if path_part.startswith(repo_prefixes):
         if mode == "estructural":
             return "forma_ok", "ruta del repo (no comprobada en modo estructural)"
-        if not (root / path_part).exists():
+        try:
+            exists = (root / path_part).exists()
+        except OSError as exc:
+            return "ruta_ilegible", f"no se puede comprobar `{path_part}` ({exc.__class__.__name__})"
+        if not exists:
             return "ruta_ausente", f"no existe `{path_part}`"
         return "ok", f"ruta del repo ({anchor})" if anchor else "ruta del repo"
 
@@ -834,6 +863,7 @@ def validate_evidence(
     """Evidencias de una lista de eventos, agrupadas por estado y por evento."""
 
     manifest = load_manifest(root) if mode == "fijada" else None
+    cache: dict[str, tuple[str, str]] = {}
     findings: list[dict[str, Any]] = []
     totals: dict[str, int] = {status: 0 for status in EVIDENCE_STATUSES}
     pending: set[int] = set()
@@ -846,7 +876,11 @@ def validate_evidence(
         for item in evidence if isinstance(evidence, list) else []:
             if not isinstance(item, str):
                 continue
-            status, detail = classify_evidence(root, item, manifest=manifest, mode=mode)
+            cached = cache.get(item)
+            if cached is None:
+                cached = classify_evidence(root, item, manifest=manifest, mode=mode)
+                cache[item] = cached
+            status, detail = cached
             totals[status] = totals.get(status, 0) + 1
             if status not in EVIDENCE_ACCEPTED:
                 pending.add(index)
@@ -873,9 +907,19 @@ def validate_evidence(
 
 
 def evidence_ok(validation: dict[str, Any], index: int) -> bool:
-    """¿La evidencia de este evento se tiene por verificada en el modo del informe?"""
+    """¿La evidencia de este evento se tiene por verificada en el modo del informe?
 
-    return index not in set(validation.get("eventos_con_pendiente", ()))
+    Para recorrer miles de eventos, usa `pending_events()` una vez en lugar de esta función: aquí
+    el conjunto se reconstruye en cada llamada.
+    """
+
+    return index not in pending_events(validation)
+
+
+def pending_events(validation: dict[str, Any]) -> set[int]:
+    """Índices con evidencia no verificada, como conjunto listo para consultar."""
+
+    return set(validation.get("eventos_con_pendiente", ()))
 
 
 # ---------------------------------------------------------------------------
@@ -931,7 +975,11 @@ def check_queue_dir(queue_dir: Path, root: Path) -> str | None:
     return None
 
 
-def new_events(produced: Sequence[dict[str, Any]], income: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+def new_events(
+    produced: Sequence[dict[str, Any]],
+    income: Sequence[dict[str, Any]],
+    origin: int | None = None,
+) -> list[dict[str, Any]]:
     """Lo que una etapa **aporta** al flujo.
 
     Los módulos de la línea leyeron el contrato de dos maneras: unos devuelven solo sus eventos
@@ -942,8 +990,15 @@ def new_events(produced: Sequence[dict[str, Any]], income: Sequence[dict[str, An
     historia en cada etapa y las cifras del informe mentirían.
     """
 
-    if len(produced) >= len(income) and list(produced[: len(income)]) == list(income):
-        return list(produced[len(income) :])
+    prefix = origin if origin is not None else len(income)
+    if len(produced) <= prefix:
+        return list(produced)
+    # Camino barato: la etapa ha devuelto los mismos objetos que recibió (los ha extendido en el
+    # sitio, como `lg_auditoria.run`). Comparar por identidad evita comparar 40.000 diccionarios.
+    if all(a is b for a, b in zip(produced[:prefix], income[:prefix])):
+        return list(produced[prefix:])
+    if list(produced[:prefix]) == list(income[:prefix]):
+        return list(produced[prefix:])
     return list(produced)
 
 
@@ -1042,8 +1097,8 @@ def _run_stages(
             continue
 
         stage = Stage(kind=kind, status="ejecutada", entrada=len(history))
-        snapshot = copy.deepcopy(history)
-        income = copy.deepcopy(snapshot)
+        origin = len(history)
+        income = copy.deepcopy(history)
         started = time.perf_counter()
         try:
             produced = module.run(root, income, **stage_kwargs(module.run))
@@ -1057,7 +1112,7 @@ def _run_stages(
             continue
         stage.segundos = time.perf_counter() - started
 
-        if income != snapshot:
+        if len(income) != origin or any(a is not b for a, b in zip(income, history)):
             stage.warnings.append("run: muta la historia de entrada")
 
         if not isinstance(produced, list):
@@ -1072,7 +1127,7 @@ def _run_stages(
         errors, warnings = split_issues(issues)
         stage.errors.extend(limited([issue.render() for issue in errors], 20))
         stage.warnings.extend(limited([issue.render() for issue in warnings], 20))
-        added = new_events(produced, snapshot)
+        added = new_events(produced, income, origin)
         stage.salida = len(added)
         if len(added) != len(produced):
             stage.warnings.append(
@@ -1134,6 +1189,7 @@ def impact_rows(events: Sequence[dict[str, Any]], validation: dict[str, Any] | N
     """Impacto agregado por (norma, precepto, ejercicio), con sus evidencias."""
 
     grouped: dict[tuple[Any, Any, Any], dict[str, Any]] = {}
+    pending = pending_events(validation) if validation is not None else set()
     for index, event in enumerate(events):
         key = (event.get("boe_id"), event.get("article"), event.get("tax_year"))
         row = grouped.setdefault(
@@ -1157,7 +1213,7 @@ def impact_rows(events: Sequence[dict[str, Any]], validation: dict[str, Any] | N
         evidence = event.get("evidence")
         if isinstance(evidence, list):
             row["evidence"] += len(evidence)
-        if validation is not None and not evidence_ok(validation, index):
+        if index in pending:
             row["evidencia_ok"] = False
 
     rows = []
@@ -1250,6 +1306,9 @@ def build_report(
         "evidencia": evidence_validation,
         "pendientes": list(pendientes),
         "eventos": list(events),
+        "eventos_incluidos": len(events),
+        "eventos_totales": len(events),
+        "eventos_truncados": False,
     }
 
 
@@ -1287,6 +1346,9 @@ def synthetic_events(root: Path, tax_year: int = 2026) -> list[dict[str, Any]]:
                 "sintetico": True,
                 "tipo": "reforma_publicada",
                 "titulo": "Semilla sintética LG19: reforma del art. 24",
+                # `grafo` solo impacta eventos que declaran la clase de cambio: una reforma es una
+                # modificación del texto del precepto.
+                "cambio": "modificacion",
             },
         },
         {
@@ -1302,6 +1364,7 @@ def synthetic_events(root: Path, tax_year: int = 2026) -> list[dict[str, Any]]:
                 "tipo": "reforma_publicada",
                 "titulo": "Semilla sintética LG19: nota de efectos de la DA 61.ª",
                 "motivo": "la nota de efectos no está fechada en el texto simulado",
+                "cambio": "alta",
             },
         },
     ]
@@ -1349,6 +1412,25 @@ def _table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[str]:
     for row in rows:
         lines.append("| " + " | ".join(_cell(value) for value in row) + " |")
     return lines
+
+
+def limit_events(report: dict[str, Any], limit: int | None) -> dict[str, Any]:
+    """Recorta la lista de eventos del informe que se publica, sin tocar las cifras.
+
+    Los agregados (`resumen`, `impacto`, `cobertura`) se calculan sobre la historia completa antes
+    de este recorte, así que truncar `eventos` no cambia ningún número: solo evita publicar un JSON
+    de cien megas. El recorte se declara en `eventos_truncados`.
+    """
+
+    events = report.get("eventos") or []
+    if not limit or limit < 0 or len(events) <= limit:
+        return report
+    trimmed = dict(report)
+    trimmed["eventos"] = events[:limit]
+    trimmed["eventos_incluidos"] = limit
+    trimmed["eventos_totales"] = len(events)
+    trimmed["eventos_truncados"] = True
+    return trimmed
 
 
 def render_markdown(report: dict[str, Any]) -> str:
@@ -1600,7 +1682,13 @@ def _emit(payload: Any, *, out: Path | None, json_format: bool) -> None:
     if not text.endswith("\n"):
         text += "\n"
     if out is None:
-        sys.stdout.write(text)
+        try:
+            sys.stdout.write(text)
+            sys.stdout.flush()
+        except BrokenPipeError:
+            # `| head`: el consumidor cerró la tubería. No es un fallo del informe, así que no se
+            # devuelve un traceback por algo que el usuario ha pedido.
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     else:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
@@ -1650,7 +1738,7 @@ def _flow_exit(report: dict[str, Any], strict: bool) -> int:
 def cmd_simulate(args: argparse.Namespace) -> int:
     events = synthetic_events(args.root, tax_year=args.tax_year)
     report = _flow_report(args, events, synthetic=True)
-    body = report if args.json else render_markdown(report)
+    body = limit_events(report, args.max_events) if args.json else render_markdown(report)
     _emit(body, out=args.out, json_format=args.json)
     return _flow_exit(report, args.strict)
 
@@ -1668,7 +1756,7 @@ def cmd_pipeline(args: argparse.Namespace) -> int:
     for issue in warnings:
         print(f"AVISO: semilla: {issue.render()}", file=sys.stderr)
     report = _flow_report(args, events, synthetic=False)
-    body = report if args.json else render_markdown(report)
+    body = limit_events(report, args.max_events) if args.json else render_markdown(report)
     _emit(body, out=args.out, json_format=args.json)
     return _flow_exit(report, args.strict)
 
@@ -1777,6 +1865,12 @@ def build_parser() -> argparse.ArgumentParser:
         flow.add_argument("--queue-dir", type=Path, default=None, help="cola temporal (por defecto, un `mkdtemp`)")
         flow.add_argument("--strict", action="store_true", help="sale 1 si hay hallazgos de evidencia")
         flow.add_argument("--json", action="store_true", help="salida JSON")
+        flow.add_argument(
+            "--max-events",
+            type=int,
+            default=2000,
+            help="tope de eventos en el informe JSON (0 = sin tope; las cifras no cambian)",
+        )
         flow.add_argument("--out", type=Path, default=None, help="escribe el informe en esta ruta")
         if name == "simulate":
             flow.add_argument("--tax-year", type=int, default=2026, help="ejercicio de las semillas")
