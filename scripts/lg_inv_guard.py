@@ -42,6 +42,12 @@ línea, en secuencia y con un solo proceso pesado en vuelo, y publica un eje por
 | `planificador` | `planner` y `t3` | hay tareas del Planner y de T3 simuladas, y **cero enviadas** |
 | `recortes` | `simulate --max-events` | un subconjunto se declara `subconjunto` y no cierra como corpus |
 
+El piloto corre **por lotes** (`--batch-size`, por defecto `LOTE_NORMAS`): el integrador reparte las
+44 normas en ventanas y deja la historia consolidada en disco, así que el pico es el del lote más
+caro. Un lote no es un recorte —se recorren las 44 normas y el piloto lo declara
+`alcance: "corpus"`—, pero el informe de la guardia publica con cuántas normas por ventana se midió,
+porque sin ese dato un RSS menor no se puede atribuir a nada.
+
 Ningún eje se deduce de otro y ninguno se da por bueno si su paso no llegó a correr: un paso que la
 guardia cortó deja sus ejes `pendiente`, no `ok`. El estado global solo es `acreditado` cuando los
 siete ejes están verdes, el piloto declara `alcance: "corpus"` y ninguna guardia se disparó.
@@ -80,6 +86,12 @@ SCHEMA_VALIDACION = "quod.inv19.validacion/1"
 
 #: Tope por defecto del árbol entero, en MiB. Es el que pidió la ronda: 2 GiB.
 LIMITE_MB = 2048
+#: Normas por lote con el que corre el piloto. Se pasa tal cual a `lg_inv_integra.py pilot`; el
+#: valor tiene que ser el mismo que el defecto del integrador, o la validación mediría otro flujo
+#: que el que corre por defecto. Medido con esta guardia sobre 8 de las 44 normas: 1 400 MB de pico
+#: sin lotes, 916 MB con lotes de 4 y 812 MB con lotes de 2.
+LOTE_NORMAS = 2
+
 #: Cadencia de medida. `ps` sobre ~850 procesos cuesta ~15 ms: a 0,25 s no llega al 6 % de un núcleo.
 INTERVALO_S = 0.25
 #: Lo que se guarda de la salida de un hijo en el informe. El texto completo se reenvía al llamar.
@@ -627,6 +639,7 @@ def validate(
     memory: dict[str, Any] | None = None,
     workdir: Path | None = None,
     tiempo_max_s: float | None = TIEMPO_MAX_S,
+    lote_normas: int = LOTE_NORMAS,
 ) -> dict[str, Any]:
     """Las 44 normas, en secuencia, bajo la guardia externa. Devuelve el informe y su estado.
 
@@ -643,6 +656,7 @@ def validate(
             "limite_mb": limite_mb,
             "intervalo_s": intervalo,
             "tiempo_max_s": tiempo_max_s,
+            "lote_normas": int(lote_normas),
             "externa": True,
             "arbol": "el hijo y todos sus descendientes por ppid",
             "corte": "SIGKILL al grupo de procesos",
@@ -692,6 +706,10 @@ def validate(
                     str(base),
                     "pilot",
                     "--all-sources",
+                    # El lote va después de `--all-sources` para que la traza de la llamada siga
+                    # diciendo, tal cual, qué modo de corpus se pidió.
+                    "--batch-size",
+                    str(int(lote_normas)),
                     "--json",
                     "--max-rss-mb",
                     str(int(limite_mb)),
@@ -783,6 +801,9 @@ def validate(
             "code": codigos.get("piloto"),
             "bloqueos": list((piloto or {}).get("bloqueos") or []),
         }
+        # El plan de lotes del piloto se copia para que el informe de la guardia diga con cuántas
+        # normas por ventana se midió el pico: sin ese dato, un RSS menor no se puede atribuir a nada.
+        report["lotes"] = (piloto or {}).get("lotes")
         report["rss_pico_mb"] = max(
             (paso.get("rss_pico_mb") or 0 for paso in report["pasos"]), default=0
         )
@@ -840,7 +861,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"- cobertura: {cobertura.get('normas_cubiertas')} de {cobertura.get('normas_esperadas')} "
             f"normas (alcance `{cobertura.get('alcance_piloto')}`)"
         )
-    lines.append(f"- guardia: {report['guardia']['limite_mb']:g} MB del árbol entero, externa")
+    lines.append(
+        f"- guardia: {report['guardia']['limite_mb']:g} MB del árbol entero, externa · "
+        f"lotes de {report['guardia'].get('lote_normas', LOTE_NORMAS)} norma(s)"
+    )
     lines.append(f"- RSS máximo medido: {report.get('rss_pico_mb')} MB")
     lines.append(f"- segundos: {report.get('segundos')}")
     lines.append("")
@@ -924,6 +948,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
             intervalo=args.intervalo,
             workdir=args.workdir,
             tiempo_max_s=args.tiempo_max,
+            lote_normas=args.lote_normas,
         )
     except GuardError as exc:
         report = _informe_bloqueado(args.root, str(exc), limite_mb=args.limite_mb)
@@ -1001,6 +1026,15 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=TIEMPO_MAX_S,
         help="tope de pared de cada paso en segundos",
+    )
+    val.add_argument(
+        "--batch-size",
+        "--lote-normas",
+        dest="lote_normas",
+        type=int,
+        default=LOTE_NORMAS,
+        metavar="N",
+        help=f"normas por lote del piloto (por defecto {LOTE_NORMAS})",
     )
     val.add_argument("--workdir", type=Path, default=None)
     val.add_argument("--json", action="store_true")

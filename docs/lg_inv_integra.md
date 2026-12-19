@@ -160,18 +160,94 @@ El inventario son las filas de las etapas `inventario` y `faltantes` (por su `ki
 (norma, precepto, ruta de apartado). Una fila sin `source_id` demostrado se conserva y se proyecta
 con `review_required`: el hueco también es un ticket.
 
+## 6-bis. El procesamiento por lotes (`--batch-size` / `--lote-normas`)
+
+El flujo directo arrastra la historia entera en una lista. Con el corpus completo eso no cabe: medido
+sobre **8 de las 44 normas** de `sources/`, el flujo directo pasaba de 2 GiB (2 089 MB y el corte de
+la guardia a los 28 s) antes de la corrección de huellas y, ya corregido, gastaba 1 400 MB donde el
+modo por lotes gasta 916 MB. Con 44 normas la historia del flujo directo serían cientos de miles de
+eventos vivos a la vez.
+
+El modo por lotes recorre **el mismo corpus**, en el mismo orden de etapas y con las mismas reglas,
+pero pide a cada etapa solo la ventana de un lote de normas:
+
+| Pieza | Qué hace |
+| :--- | :--- |
+| `planificar_lotes` | agrupa las normas en lotes de ≤ `batch_size`, en orden de aparición y **sin partir una norma** entre dos lotes (sus dos versiones viajan juntas) |
+| `AlmacenEventos` | la historia consolidada, **en disco**: un fichero JSONL por lote, y en memoria solo las huellas ya vistas (SHA-256 de 32 B) y los recuentos |
+| ventana de un lote | lo que la etapa ve en ese lote: sus semillas (solo en la primera etapa) y su rebanada de lo anterior a la etapa. Después de cada lote se suelta la ventana y se llama a `gc.collect()` |
+| lote común | los eventos que no se pueden atribuir a una norma se procesan igual, en su propia ventana: lo que no tiene norma no se pierde |
+| fase de cruce | `remisiones` se ejecuta **una sola vez** sobre el índice consolidado, así que las aristas entre normas de lotes distintos se resuelven contra el corpus entero |
+
+```bash
+# Las 44 normas con lotes de 2 (el defecto), bajo la guardia externa de RSS:
+python3 scripts/lg_inv_guard.py validate --limite-mb 2048 --batch-size 4
+# El mismo corpus con lotes de 2 (menos pico, más ventanas) desde la CLI del integrador:
+python3 scripts/lg_inv_integra.py pilot --all-sources --lote-normas 2 --json
+# El flujo directo de siempre, explícito:
+python3 scripts/lg_inv_integra.py simulate --sin-lotes --json
+```
+
+`--batch-size` y `--lote-normas` son el mismo parámetro; `--sin-lotes` pide el flujo directo. Un
+tamaño de lote `0` o negativo es **error de uso** (salida `2`): un lote vacío no recorre ninguna
+norma. El alcance no cambia: el modo por lotes recorre todas las normas del corpus y declara
+`alcance: "corpus"`; `--max-events` sigue declarando `subconjunto` y nunca acredita el corpus.
+
+**Remisiones entre lotes.** Con lotes de una norma, toda arista entre dos normas cruza de lote. El
+informe publica `lotes.cruce` con `aristas`, `entre_leyes`, `entre_lotes` y `sin_lote`: las aristas
+se leen del índice consolidado y `sin_lote` cuenta las que tienen un extremo fuera del plan, que es
+el único agujero posible de esa fase. Sobre la referencia de cuatro normas que se remiten entre sí
+(`IP_19_1991`, `ITSGF_38_2022`, `ISD_29_1987`, `LEY_16_1985_PATRIMONIO_HISTORICO`), las aristas son
+las mismas que en el flujo directo y las 6 que cruzan de ley cruzan también de lote.
+
+**Equivalencia con la referencia pequeña** (lo que fija `tests/normative/test_lg_inv_lotes.py`,
+comparando el flujo directo con lotes de 1 y de 2):
+
+| Qué se compara | Resultado |
+| :--- | :--- |
+| filas del inventario (norma, precepto, apartado, evidencia, etapas, resolución) | **idénticas** |
+| remisiones entre leyes (aristas, ordenadas) | **idénticas** |
+| tareas del Planner y tareas de T3 simuladas (`enviada`/`simulado`) | **idénticas** |
+| `resumen.normas`, `preceptos`, `apartados` | idénticos |
+| segunda pasada sobre la propia salida | `0` eventos nuevos, misma huella |
+| dos ejecuciones por lotes | misma huella y mismo reparto por lote |
+
+**Lo que no promete.** Algunas etapas deciden mirando **su ventana**, no la unidad: `adversarial`
+compara afirmaciones de la ventana, `scheduler` detecta unidades en conflicto dentro del lote y
+`scopes` resume lo que ve. Por eso `resumen.huella` de un flujo por lotes no coincide con la del
+flujo directo —produce más hallazgos por ventana—, y tampoco coinciden `resumen.evidencia.prosa` ni
+`resumen.sin_atribucion`, que cuentan esos hallazgos. Lo que sí es equivalente es lo que la ronda
+promete: inventario, remisiones, Planner y T3. La doble pasada del piloto compara sus propias cifras
+entre pasadas, que es donde la idempotencia se mide.
+
+**Coste medido** (misma máquina, guardia externa de 2 048 MB, 8 de las 44 normas):
+
+| Modo | Pico de RSS | Segundos | Eventos |
+| :--- | ---: | ---: | ---: |
+| directo (`--sin-lotes`) | 1 400 MB | 19 | 148 649 |
+| lotes de 1 | 782 MB | 31 | 178 649 |
+| lotes de 2 (defecto) | 812 MB | 27 | 178 613 |
+| lotes de 4 | 916 MB | 38 | 178 595 |
+
+Las ventanas pequeñas no solo gastan menos: `adversarial` —la etapa que manda en el pico, con casi
+1 GB de coste propio— tarda menos con ventanas de dos normas que con ventanas de cuatro.
+
+El volcado vive en `_target/inv19/lotes/paso-XXXX/` (derivado e ignorado por git) y se borra al
+cerrar el informe: no queda corpus en disco entre pasadas.
+
 ## 7. El piloto reproducible
 
 `python3 scripts/lg_inv_integra.py pilot` hace tres pasadas del flujo sobre el corpus fijado y
 publica el informe en `_target/inv19/piloto.json` (más `inventario.json`, `planner.json` y
 `t3_simulado.json` en el mismo directorio).
 
-**El piloto va acotado, y lo dice.** `extrae` recorre el corpus entero en cada llamada y emite unos
-38 890 eventos por semilla; con dos semillas el flujo duplicaba historia y el intento completo se
-quedó en 5,7 GB y 67 minutos antes de abortar. Por eso el piloto usa una sola versión
+**El piloto va acotado por defecto, y lo dice.** `extrae` recorre el corpus entero en cada llamada y
+emite unos 38 890 eventos; por eso el piloto usa una sola versión
 (`IRPF_SOURCES = ("LIRPF_35_2006",)`) y `--max-seeds` (defecto 1) como tope declarado. Recorrer las
-44 normas sigue disponible con `--all-sources`, pero no cabe en esta máquina: el informe lo advierte
-y no se presenta como si se hubiera hecho.
+44 normas se pide con `--all-sources`, y desde el §6-bis se puede hacer con memoria acotada:
+`--batch-size` reparte las normas en lotes y la historia vive en disco, así que el pico es el del
+lote más caro. La guardia externa (`lg_inv_guard.py validate`) es quien comprueba que el árbol
+entero cabe en el tope de la ronda.
 
 1. **Pasada 1**: semillas del `MANIFEST` → eventos.
 2. **Pasada 2**: semillas = los eventos de la pasada 1. Mide **idempotencia**: la huella no cambia y

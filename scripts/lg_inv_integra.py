@@ -49,6 +49,17 @@ La misma pasada dos veces no puede duplicar el inventario: un evento idéntico a
 (misma huella canónica) no se incorpora y se cuenta como duplicado. Es lo que verifica la doble
 pasada del piloto.
 
+Lotes
+-----
+El flujo arrastra la historia de todas las etapas, y con las 44 normas eso no cabe en 2 GiB. Con
+`--batch-size N` (o su alias `--lote-normas N`; por defecto `DEFAULT_BATCH_SIZE`) las normas se
+reparten en lotes y cada etapa recibe solo la ventana de un lote: la historia consolidada vive en un
+`AlmacenEventos` en disco, las huellas se guardan como SHA-256 de 32 B y cada ventana se suelta con
+`gc.collect()`. Se recorre **el corpus entero** —el alcance no cambia— y `remisiones` se resuelve en
+una sola pasada sobre el índice consolidado, que es la fase de cruce que conserva las remisiones
+entre normas de lotes distintos. `--sin-lotes` pide el flujo directo; un `--batch-size` de cero o
+menos es error de uso.
+
 CLI
 ---
 ```bash
@@ -56,6 +67,8 @@ python3 scripts/lg_inv_integra.py contract --json            # firma, retorno, n
 python3 scripts/lg_inv_integra.py simulate --json            # flujo completo sobre las semillas del MANIFEST
 python3 scripts/lg_inv_integra.py inventory --json --out _target/inv19/inventario.json
 python3 scripts/lg_inv_integra.py pilot --json --out _target/inv19/piloto.json
+python3 scripts/lg_inv_integra.py pilot --all-sources --lote-normas 2 --json   # las 44 normas, por lotes
+python3 scripts/lg_inv_integra.py simulate --sin-lotes --json                  # flujo directo
 python3 scripts/lg_inv_integra.py report --report _target/inv19/piloto.json --json
 ```
 
@@ -66,9 +79,10 @@ bien».
 
 Dónde se guarda
 ---------------
-Nada, salvo el informe que se le pida con `--out` y el directorio del piloto (por defecto
-`_target/inv19/`, derivado e ignorado por git). El integrador no escribe en `sources/`, `src/`,
-`docs/` ni en ninguna cola viva.
+Nada, salvo el informe que se le pida con `--out`, el directorio del piloto (por defecto
+`_target/inv19/`, derivado e ignorado por git) y el volcado por lotes
+(`_target/inv19/lotes/paso-XXXX/`, que se borra al cerrar el informe). El integrador no escribe en
+`sources/`, `src/`, `docs/` ni en ninguna cola viva.
 
 Límites conocidos
 -----------------
@@ -81,25 +95,34 @@ Límites conocidos
   y las de T3 son filas `estado: "no_enviada"`: no se crea ningún hilo ni se encola nada.
 - **La doble pasada mide idempotencia y determinismo**, no que el inventario sea completo: un
   componente mudo produce las mismas cifras dos veces y eso no lo convierte en correcto.
+- **El modo por lotes no es equivalente evento a evento.** Inventario, remisiones entre leyes y
+  tareas del Planner y de T3 son idénticos al flujo directo (lo fija
+  `tests/normative/test_lg_inv_lotes.py`), pero `adversarial`, `scheduler` y `scopes` deciden
+  mirando su ventana: producen más hallazgos por lote y por eso la `huella` del resumen no coincide
+  con la del flujo directo. Tampoco coinciden `resumen.evidencia.prosa` ni
+  `resumen.sin_atribucion`, que cuentan esos hallazgos.
 """
 
 from __future__ import annotations
 
 import argparse
 import copy
+import gc
 import hashlib
 import importlib.util
 import inspect
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
 import traceback
+import weakref
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable, Iterator, Sequence
 
 SCHEMA = "quod.inv19.integra/1"
 CONTRACT_SCHEMA = "quod.inv19.contrato/1"
@@ -164,6 +187,24 @@ MAX_RSS_MB = 3072
 IRPF_SOURCES: tuple[str, ...] = ("LIRPF_35_2006",)
 SCRIPTS_REL = Path("scripts")
 TARGET_REL = Path("_target") / "inv19"
+
+#: Tamaño de lote por defecto (normas por lote). Dos normas dejan el pico muy por debajo del tope de
+#: 2 GiB. Medido con la guardia externa sobre 8 de las 44 normas: el flujo directo gastaba 1 400 MB,
+#: el de lotes de 4 unos 916 MB y el de lotes de 2 unos 812 MB, y `adversarial` —la etapa que manda
+#: en el pico— no solo gasta menos con ventanas más pequeñas, también tarda menos.
+DEFAULT_BATCH_SIZE = 2
+
+#: Etapas que razonan sobre el corpus entero y no se pueden cortar por lote sin perder enlaces.
+#: `remisiones` construye el grafo del corpus completo desde `sources/` y solo lee de la historia
+#: los eventos que declaran un cambio (`payload.cambio`): se ejecuta **una vez** sobre el índice
+#: consolidado, que es la fase de cruce que resuelve las remisiones entre lotes.
+CRUCE_STAGES: tuple[str, ...] = ("remisiones",)
+
+#: Claves con las que un evento declara un cambio de la norma (las mismas que lee `remisiones`).
+CAMBIO_KEYS: tuple[str, ...] = ("cambio", "change")
+
+#: Nombre del lote que recoge los eventos que no se pueden atribuir a una norma del corpus.
+LOTE_COMUN = "sin-norma"
 
 EXIT_OK = 0
 EXIT_FALLO = 1
@@ -438,9 +479,21 @@ def split_issues(issues: Iterable[Issue]) -> tuple[list[Issue], list[Issue]]:
 
 
 def canonical(event: Any) -> str:
-    """Huella canónica de un evento: dos iguales tienen la misma huella, el orden no importa."""
+    """Forma canónica de un evento: dos iguales la tienen idéntica y el orden de claves no importa."""
 
     return json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def huella(event: Any) -> bytes:
+    """Huella de deduplicación: SHA-256 de la forma canónica, no la forma canónica entera.
+
+    `seen` guarda una huella por evento de toda la historia. Con el JSON canónico completo cada
+    entrada costaba ~1 KB y el conjunto de las 44 normas se iba a un giga; con el resumen de 32
+    bytes, a una décima parte. La colisión de SHA-256 no es un riesgo que este conjunto tenga que
+    considerar: un evento cuya huella colisione sería idéntico a otro a todos los efectos prácticos.
+    """
+
+    return hashlib.sha256(canonical(event).encode("utf-8")).digest()
 
 
 #: Recursos con los que se puede acotar el proceso, en orden de preferencia. macOS no admite
@@ -582,6 +635,299 @@ def new_events(entrada: Sequence[dict], salida: Any) -> tuple[list[dict], str]:
     ] == [canonical(event) for event in entrada]:
         return [event for event in salida[len(entrada) :] if isinstance(event, dict)], "acumulada"
     return [event for event in salida if isinstance(event, dict)], "propia"
+
+
+# ---------------------------------------------------------------------------
+# Lotes: planificación, volcado en disco y ventana de cada lote
+# ---------------------------------------------------------------------------
+
+
+def norma_de(event: Any) -> str:
+    """Norma a la que se atribuye un evento: `payload.source_id`, o `""` si no declara ninguna."""
+
+    if not isinstance(event, dict):
+        return ""
+    payload = event.get("payload")
+    source_id = payload.get("source_id") if isinstance(payload, dict) else None
+    return source_id.strip() if isinstance(source_id, str) else ""
+
+
+@dataclass(frozen=True)
+class Lote:
+    """Un lote: las normas que procesa juntas y, si son semillas, las que le tocan."""
+
+    indice: int
+    normas: tuple[str, ...]
+    semillas: tuple[dict, ...] = ()
+
+    @property
+    def etiqueta(self) -> str:
+        return ", ".join(self.normas) if self.normas else LOTE_COMUN
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "indice": self.indice,
+            "normas": list(self.normas),
+            "semillas": len(self.semillas),
+        }
+
+
+def planificar_lotes(
+    eventos: Sequence[Any], batch_size: int | None
+) -> list[Lote]:
+    """Agrupa los eventos por norma, en orden de aparición, en lotes de ≤ `batch_size` normas.
+
+    Las normas de un lote son contiguas y ninguna se parte entre dos lotes: una norma con dos
+    versiones (`main` y `pre2027`) viaja entera en el mismo lote, para que la comparación de
+    versiones de una misma unidad siga viéndose donde se veía. Un evento sin norma va al lote
+    común, que se procesa como uno más: lo que no se puede atribuir no se pierde.
+
+    `batch_size` `None` (o un corpus que cabe en un lote) devuelve un solo lote, que es el modo
+    directo: el flujo de siempre. Un `batch_size` no positivo es un error de uso, no un lote de
+    cero normas.
+    """
+
+    if batch_size is not None:
+        if isinstance(batch_size, bool) or not isinstance(batch_size, int):
+            raise ValueError(f"el tamaño de lote debe ser un entero, llegó {type(batch_size).__name__}")
+        if batch_size <= 0:
+            raise ValueError(
+                f"el tamaño de lote debe ser mayor que cero, llegó {batch_size}: "
+                "un lote vacío no recorre ninguna norma"
+            )
+    limites = batch_size if batch_size is not None else len(eventos) or 1
+    grupos: dict[str, list[dict]] = {}
+    for event in eventos:
+        if not isinstance(event, dict):
+            continue
+        grupos.setdefault(norma_de(event), []).append(event)
+    lotes: list[Lote] = []
+    pendientes: list[tuple[str, list[dict]]] = list(grupos.items())
+    while pendientes:
+        caben: list[tuple[str, list[dict]]] = []
+        while pendientes and len(caben) < limites:
+            caben.append(pendientes.pop(0))
+        normas = tuple(nombre for nombre, _ in caben if nombre)
+        semillas = tuple(event for _, items in caben for event in items)
+        lotes.append(Lote(indice=len(lotes), normas=normas, semillas=semillas))
+    return lotes
+
+
+class AlmacenEventos:
+    """Historia consolidada **en disco**: la memoria solo guarda una ventana de un lote.
+
+    El flujo directo arrastra la historia entera en una lista: con las 44 normas son cientos de
+    miles de eventos y el pico se come el tope de la ronda. Aquí cada lote tiene su fichero JSONL
+    —una línea por evento, en el orden en que se aceptó— y en memoria quedan las huellas ya vistas
+    (para no duplicar) y los recuentos. La historia se lee por lotes, así que ninguna etapa recibe
+    el corpus entero de golpe.
+
+    Cumple lo que el informe necesita de una lista —`len`, iteración, indexación y verdad—, así que
+    `summarize`, `inventory_rows` y `digest` funcionan sin materializarla. No es una `list`:
+    `json.dumps` no la serializa, y `_json_ready` la resume con su ruta y su tamaño.
+
+    `base` encadena un almacén sobre otro: la doble pasada lee la historia ya volcada por la primera
+    y solo escribe lo que de verdad añada, que es exactamente lo que la idempotencia tiene que medir.
+    """
+
+    def __init__(
+        self,
+        lotes: Sequence[Lote],
+        *,
+        directorio: Path | None = None,
+        base: AlmacenEventos | None = None,
+    ) -> None:
+        self.lotes: list[Lote] = list(lotes)
+        self._base = base
+        raiz = Path(directorio) if directorio is not None else Path(tempfile.gettempdir())
+        self._directorio = _directorio_de_volcado(raiz)
+        self._rutas: list[Path] = []
+        self._cuentas: list[int] = []
+        self._manejadores: list[Any] = []
+        self._por_norma: dict[str, int] = {}
+        self._comun: int | None = None
+        for lote in self.lotes:
+            for nombre in lote.normas:
+                self._por_norma.setdefault(nombre, lote.indice)
+        for lote in self.lotes:
+            self._abrir(lote.indice)
+        self._total = 0
+        #: Huellas ya aceptadas. El motor de lotes usa este mismo conjunto como su `seen`, así que
+        #: lo que una etapa descarta por duplicado es exactamente lo que el almacén no vuelve a escribir.
+        self._vistas: set[bytes] = set()
+        weakref.finalize(self, shutil.rmtree, self._directorio, ignore_errors=True)
+
+    # -- planificación -----------------------------------------------------
+
+    def plan(self) -> list[Lote]:
+        """Los lotes del almacén, con el común al final si acabó haciendo falta."""
+
+        plan = list(self.lotes)
+        if self._comun is not None:
+            plan.append(Lote(indice=self._comun, normas=()))
+        return plan
+
+    def indices(self) -> list[int]:
+        """Índices de los ficheros abiertos, en orden (los lotes del plan y, si hay, el común)."""
+
+        return list(range(len(self._rutas)))
+
+    def _abrir(self, indice: int) -> int:
+        """Abre el fichero del lote `indice` y devuelve su posición en las tablas internas."""
+
+        while len(self._rutas) <= indice:
+            ruta = self._directorio / f"lote_{len(self._rutas):03d}.jsonl"
+            self._rutas.append(ruta)
+            self._cuentas.append(0)
+            self._manejadores.append(open(ruta, "a+", encoding="utf-8"))  # noqa: SIM115 - se cierra
+        return indice
+
+    # -- atribución --------------------------------------------------------
+
+    def lote_de(self, event: Any) -> int:
+        """Lote al que va un evento: el de su norma o el común, que se abre si hace falta."""
+
+        indice = self._por_norma.get(norma_de(event))
+        if indice is not None:
+            return indice
+        if self._comun is None:
+            self._comun = len(self._rutas)
+            self._abrir(self._comun)
+        return self._comun
+
+    # -- escritura ---------------------------------------------------------
+
+    def anadir(self, eventos: Iterable[dict[str, Any]]) -> int:
+        """Reparte los eventos al lote de su norma, sin repetir ninguno. Devuelve cuántos añade.
+
+        La huella de cada evento se comprueba contra las ya aceptadas: reejecutar un lote o reanudar
+        una pasada sobre lo mismo no escribe ni una línea, que es lo que la idempotencia exige.
+        """
+
+        por_lote: dict[int, list[dict[str, Any]]] = {}
+        for event in eventos:
+            marca = huella(event)
+            if marca in self._vistas:
+                continue
+            self._vistas.add(marca)
+            por_lote.setdefault(self.lote_de(event), []).append((marca, event))
+        añadidos = 0
+        for indice, items in sorted(por_lote.items()):
+            manejador = self._manejadores[self._abrir(indice)]
+            for marca, event in items:
+                manejador.write(canonical(event) + "\n")
+                self._cuentas[indice] += 1
+                self._total += 1
+                añadidos += 1
+            manejador.flush()
+        return añadidos
+
+    # -- lectura -----------------------------------------------------------
+
+    def iter_lote(self, indice: int) -> Iterator[dict[str, Any]]:
+        """Eventos de un lote, en orden de aceptación, sin cargar los demás."""
+
+        if self._base is not None:
+            yield from self._base.iter_lote(indice)
+        if indice >= len(self._rutas) or not self._cuentas[indice]:
+            return
+        lector = open(self._rutas[indice], "r", encoding="utf-8")  # noqa: SIM115 - se cierra
+        try:
+            for linea in lector:
+                linea = linea.strip()
+                if linea:
+                    yield json.loads(linea)
+        finally:
+            lector.close()
+
+    def __iter__(self) -> Iterator[dict[str, Any]]:
+        for indice in self.indices():
+            yield from self.iter_lote(indice)
+
+    def __len__(self) -> int:
+        return len(self._base) + self._total if self._base is not None else self._total
+
+    def __bool__(self) -> bool:
+        return len(self) > 0
+
+    def __getitem__(self, posicion: Any) -> Any:
+        if isinstance(posicion, slice):
+            return self.materializar()[posicion]
+        if not isinstance(posicion, int):
+            raise TypeError("el índice de la historia tiene que ser un entero")
+        total = len(self)
+        if posicion < 0:
+            posicion += total
+        if not 0 <= posicion < total:
+            raise IndexError(posicion)
+        for indice, event in enumerate(self):
+            if indice == posicion:
+                return event
+        raise IndexError(posicion)  # pragma: no cover - `posicion` está dentro del total
+
+    # -- informes ----------------------------------------------------------
+
+    def cuentas(self) -> list[int]:
+        """Eventos aceptados por lote en esta pasada, en el orden de los lotes."""
+
+        return list(self._cuentas)
+
+    @property
+    def vistas(self) -> set[bytes]:
+        """Huellas ya aceptadas, compartidas con el motor del flujo."""
+
+        return self._vistas
+
+    def lote_de_norma(self, source_id: str) -> int | None:
+        """Lote en el que cae una norma; `None` si el plan no la recorre."""
+
+        return self._por_norma.get(source_id)
+
+    def a_json(self) -> dict[str, Any]:
+        return {
+            "schema": "quod.inv19.lotes/1",
+            "directorio": str(self._directorio),
+            "lotes": [
+                dict(lote.as_dict(), eventos=cuenta)
+                for lote, cuenta in zip(self.lotes, self._cuentas)
+            ],
+            "comun": self._comun,
+            "heredados": len(self._base) if self._base is not None else 0,
+            "eventos": len(self),
+        }
+
+    def materializar(self) -> list[dict[str, Any]]:
+        """Todo el contenido en una lista: es lo que el modo directo ya tiene y aquí cuesta."""
+
+        return list(self)
+
+    def cerrar(self) -> None:
+        """Cierra los ficheros y borra el volcado de esta pasada."""
+
+        for manejador in self._manejadores:
+            try:
+                manejador.close()
+            except OSError:  # pragma: no cover - cerrar dos veces
+                pass
+        self._manejadores = []
+        shutil.rmtree(self._directorio, ignore_errors=True)
+
+
+def _directorio_de_volcado(raiz: Path) -> Path:
+    """Un directorio propio por pasada bajo `raiz`, que se borra solo al terminar.
+
+    Si `raiz` no se puede escribir (un checkout de solo lectura) el volcado se va al directorio
+    temporal del sistema: no poder dejar el volcado en `_target/` no puede impedir recorrer el
+    corpus.
+    """
+
+    for candidato in (Path(raiz), Path(tempfile.gettempdir())):
+        try:
+            candidato.mkdir(parents=True, exist_ok=True)
+            return Path(tempfile.mkdtemp(prefix="paso-", dir=candidato))
+        except OSError:  # pragma: no cover - depende del sistema de ficheros
+            continue
+    raise RuntimeError("no hay un directorio escribible para el volcado por lotes")
 
 
 # ---------------------------------------------------------------------------
@@ -1126,6 +1472,8 @@ class Stage:
     segundos: float = 0.0
     rss_mb: float | None = None
     descartados: int = 0
+    #: Ventanas (lotes) que sostienen la fila: 1 en el flujo directo, N en el modo por lotes.
+    lotes: int = 1
     errores: list[str] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
 
@@ -1143,9 +1491,260 @@ class Stage:
             "segundos": round(self.segundos, 3),
             "rss_mb": self.rss_mb,
             "descartados": self.descartados,
+            "lotes": self.lotes,
             "errores": self.errores,
             "avisos": self.avisos,
         }
+
+
+@dataclass
+class ResultadoEtapa:
+    """Una etapa ejecutada sobre una ventana: su fila del informe y lo que añadió."""
+
+    stage: Stage
+    fresh: list[dict] = field(default_factory=list)
+    pendiente: bool = False
+    fallo: bool = False
+    ejecutada: bool = False
+
+
+#: Gravedad de los estados de una etapa, para fusionar los lotes de uno en uno sin perder el peor.
+GRAVEDAD: dict[str, int] = {"ok": 0, "invalido": 1, "fallido": 2, "ausente": 3}
+
+
+def fusionar_stages(filas: Sequence[Stage]) -> Stage:
+    """Un solo renglón por etapa a partir de sus lotes: se suman cifras y se queda el peor estado.
+
+    El informe publica una fila por etapa —once, no once por lote— para que se pueda leer de un
+    vistazo; `lotes` dice cuántas ventanas la sostienen. Avisos y errores se recortan como en el
+    flujo directo: cien veces el mismo aviso no informa de nada.
+    """
+
+    if not filas:
+        return Stage(kind="", status="ausente")
+    primero = filas[0]
+    peor = max(filas, key=lambda fila: GRAVEDAD.get(fila.status, 3))
+    errores: list[str] = []
+    avisos: list[str] = []
+    for fila in filas:
+        errores.extend(fila.errores)
+        avisos.extend(fila.avisos)
+    return Stage(
+        kind=primero.kind,
+        status=peor.status,
+        entrada=sum(fila.entrada for fila in filas),
+        salida=sum(fila.salida for fila in filas),
+        nuevos=sum(fila.nuevos for fila in filas),
+        duplicados=sum(fila.duplicados for fila in filas),
+        lectura=primero.lectura,
+        ruta=primero.ruta,
+        cli=primero.cli,
+        segundos=sum(fila.segundos for fila in filas),
+        rss_mb=max((fila.rss_mb or 0.0) for fila in filas) or None,
+        descartados=sum(fila.descartados for fila in filas),
+        errores=limited(errores),
+        avisos=limited(list(dict.fromkeys(avisos))),
+        lotes=len(filas),
+    )
+
+
+def _ejecutar_etapa(
+    base: Path,
+    directory: Path,
+    kind: str,
+    *,
+    entrada: list[dict],
+    esperado: list[dict],
+    limite: int | None,
+    anchors: dict[str, str],
+    seen: set[bytes],
+) -> ResultadoEtapa:
+    """El cuerpo de una etapa, sin decidir qué ventana recibe: eso lo pone quien llama.
+
+    El modo directo le da la historia entera y el modo por lotes, la rebanada de un lote. Todo lo
+    que se publica —estado, avisos, descartes y contadores— sale de aquí, así que los dos modos no
+    pueden diferir en la forma del informe aunque difieran en la ventana.
+    """
+
+    path = module_path(directory, kind)
+    if not path.is_file():
+        return ResultadoEtapa(Stage(kind=kind, status="ausente", ruta=str(path)), pendiente=True)
+
+    module, _loaded, error = load_module(directory, kind)
+    if error or module is None:
+        return ResultadoEtapa(
+            Stage(kind=kind, status="fallido", ruta=str(path), errores=[error or "no se pudo cargar"]),
+            pendiente=True,
+            fallo=True,
+        )
+
+    func = getattr(module, "run", None)
+    if not callable(func):
+        return ResultadoEtapa(
+            Stage(kind=kind, status="fallido", ruta=str(path), errores=["no expone `run(root, events)`"]),
+            pendiente=True,
+            fallo=True,
+        )
+
+    # Se pasa una lista nueva (así un `append` del componente no toca la historia) y se compara con
+    # la instantánea previa a la llamada: la mutación de la entrada se detecta y se informa.
+    pasada = list(entrada)
+    started = time.perf_counter()
+    try:
+        salida = func(base, pasada)
+    except Exception as exc:  # noqa: BLE001 - una etapa que revienta se informa, no se disimula
+        elapsed = time.perf_counter() - started
+        return ResultadoEtapa(
+            Stage(
+                kind=kind,
+                status="fallido",
+                entrada=len(entrada),
+                ruta=str(path),
+                segundos=elapsed,
+                errores=[f"`run` lanzó {exc.__class__.__name__}: {exc}"],
+            ),
+            pendiente=True,
+            fallo=True,
+        )
+    elapsed = time.perf_counter() - started
+
+    avisos: list[str] = []
+    if pasada != esperado[: len(pasada)]:
+        avisos.append(
+            "muta la lista que recibe: el integrador le da una lista nueva y la comparación lo caza"
+        )
+    añadidos, lectura = new_events(esperado, salida)
+    descartados_salida = 0
+    if limite and len(añadidos) > limite:
+        descartados_salida = len(añadidos) - limite
+        añadidos = añadidos[:limite]
+        avisos.append(f"{descartados_salida} evento(s) descartados por el tope de {limite} de la prueba")
+    if lectura == "no_lista":
+        return ResultadoEtapa(
+            Stage(
+                kind=kind,
+                status="invalido",
+                entrada=len(entrada),
+                ruta=str(path),
+                segundos=elapsed,
+                errores=[f"devolvió {type(salida).__name__} y el contrato es list[dict]"],
+            ),
+            pendiente=True,
+            fallo=True,
+        )
+
+    issues = validate_events(añadidos)
+    errors, warnings = split_issues(issues)
+    avisos.extend(limited([issue.render() for issue in warnings]))
+    if errors:
+        return ResultadoEtapa(
+            Stage(
+                kind=kind,
+                status="invalido",
+                entrada=len(entrada),
+                salida=len(salida) if isinstance(salida, list) else 0,
+                ruta=str(path),
+                segundos=elapsed,
+                errores=limited([issue.render() for issue in errors]),
+                avisos=avisos,
+            ),
+            pendiente=True,
+            fallo=True,
+        )
+
+    # Lo que el MANIFEST puede demostrar se completa aquí y se declara en `payload.derivado`.
+    derivados = 0
+    normalizados: list[dict] = []
+    for event in añadidos:
+        normalizado, campos = normalize_event(event, base, anchors)
+        if campos:
+            derivados += 1
+        normalizados.append(normalizado)
+    añadidos = normalizados
+    if derivados:
+        avisos.append(f"{derivados} evento(s) completados desde el MANIFEST (`boe_id` y ancla)")
+
+    fresh: list[dict] = []
+    duplicados = 0
+    # Las huellas de esta entrega se apartan sin tocar `seen`: lo que aquí se descarta por repetido
+    # es exactamente lo que quien llama ya tiene, y es él quien registra lo aceptado (la lista del
+    # flujo directo o el almacén de los lotes). Así el almacén no puede creer que ya escribió algo
+    # que solo pasó por el filtro.
+    pendientes: set[bytes] = set()
+    for event in añadidos:
+        fingerprint = huella(event)
+        if fingerprint in seen or fingerprint in pendientes:
+            duplicados += 1
+            continue
+        pendientes.add(fingerprint)
+        fresh.append(event)
+    if duplicados:
+        avisos.append(f"{duplicados} evento(s) idénticos a otros ya presentes: no se duplican")
+    if not añadidos:
+        avisos.append("la etapa no añadió eventos con esta entrada")
+
+    return ResultadoEtapa(
+        Stage(
+            kind=kind,
+            status="ok",
+            entrada=len(entrada),
+            salida=len(salida) if isinstance(salida, list) else 0,
+            nuevos=len(fresh),
+            duplicados=duplicados,
+            lectura=lectura,
+            ruta=str(path),
+            cli="no_probado",
+            segundos=elapsed,
+            rss_mb=current_rss_mb(),
+            descartados=descartados_salida,
+            avisos=avisos,
+        ),
+        fresh=fresh,
+        ejecutada=True,
+    )
+
+
+def _cierre_informe(
+    base: Path,
+    *,
+    estado: str,
+    results: Sequence[Stage],
+    pendientes: Sequence[str],
+    limite: int | None,
+    max_rss_mb: int | None,
+    aviso_tope: str | None,
+    historia: Any,
+    semillas: Sequence[dict],
+    lotes: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """El informe del flujo, con la historia tal y como se haya guardado (lista o almacén)."""
+
+    if estado == "completo" and pendientes:
+        estado = "incompleto"
+    informe: dict[str, Any] = {
+        "schema": SCHEMA,
+        "root": str(base),
+        "estado": estado,
+        "alcance": "subconjunto" if limite else "corpus",
+        "recortado": bool(limite),
+        # Un tope duro que la plataforma no admite (macOS rechaza `RLIMIT_AS`) no se calla: se
+        # publica con el RSS medido al lado, para que nadie lea «acotado» donde no lo está.
+        "tope_memoria": {
+            "pedido_mb": int(max_rss_mb) if max_rss_mb else None,
+            "aplicado": aviso_tope is None,
+            "aviso": aviso_tope,
+        },
+        "limite_eventos": limite,
+        "rss_max_mb": max((stage.rss_mb or 0.0) for stage in results) if results else None,
+        "etapas": [stage.as_dict() for stage in results],
+        "pendientes": list(pendientes),
+        "eventos": historia,
+        "semillas": list(semillas),
+        "resumen": summarize(historia, seeds=semillas, root=base),
+    }
+    if lotes is not None:
+        informe["lotes"] = lotes
+    return informe
 
 
 def run_pipeline(
@@ -1157,6 +1756,7 @@ def run_pipeline(
     corpus_seeds: bool = False,
     limit_events: int | None = None,
     max_rss_mb: int | None = None,
+    batch_size: int | None = DEFAULT_BATCH_SIZE,
 ) -> dict[str, Any]:
     """Encadena los componentes presentes sobre la historia acumulada. No lanza por uno ausente.
 
@@ -1173,15 +1773,70 @@ def run_pipeline(
       —declaraciones de fuente del `MANIFEST`, no eventos de inventario—. Se entregan a la primera
       etapa presente y no entran en la historia, así que una etapa posterior no vuelve a contar la
       fuente como si fuera un precepto. El informe las conserva en `semillas`.
+
+    `batch_size` decide cuántas normas ve una etapa a la vez: `None`, o un corpus que quepa en un
+    solo lote, es el flujo directo de siempre. Con más de un lote la historia consolidada vive en un
+    `AlmacenEventos` en disco y cada etapa recibe solo la rebanada del lote que toca, así que el pico
+    de memoria es el del lote más caro y no el del corpus. El alcance no cambia —se recorren todas
+    las normas— y `remisiones` se resuelve una sola vez sobre el índice consolidado: esa es la fase
+    de cruce que conserva las remisiones entre normas de lotes distintos.
     """
 
     base = Path(root)
     directory = Path(scripts_dir) if scripts_dir is not None else base / SCRIPTS_REL
+    aviso_tope = apply_memory_limit(max_rss_mb) if max_rss_mb else None
+    # Una historia ya volcada se lee tal cual: materializarla aquí sería volver a tener el corpus
+    # entero en memoria justo para lo que el modo por lotes existe.
+    heredada = seed_events if isinstance(seed_events, AlmacenEventos) else None
+    given = (
+        []
+        if heredada is not None
+        else [dict(event) if isinstance(event, dict) else event for event in (seed_events or [])]
+    )
+    lotes = planificar_lotes(given, batch_size) if heredada is None else heredada.plan()
+    if heredada is None and len(lotes) <= 1:
+        return _flujo_una_pasada(
+            base,
+            directory,
+            given,
+            stages=stages,
+            corpus_seeds=corpus_seeds,
+            limit_events=limit_events,
+            max_rss_mb=max_rss_mb,
+            aviso_tope=aviso_tope,
+        )
+    return _flujo_por_lotes(
+        base,
+        directory,
+        given,
+        lotes=lotes,
+        heredada=heredada,
+        stages=stages,
+        corpus_seeds=corpus_seeds,
+        limit_events=limit_events,
+        max_rss_mb=max_rss_mb,
+        aviso_tope=aviso_tope,
+        batch_size=batch_size,
+    )
+
+
+def _flujo_una_pasada(
+    base: Path,
+    directory: Path,
+    given: list[dict],
+    *,
+    stages: Sequence[str],
+    corpus_seeds: bool,
+    limit_events: int | None,
+    max_rss_mb: int | None,
+    aviso_tope: str | None,
+) -> dict[str, Any]:
+    """El flujo directo: una sola ventana con toda la historia, como antes de los lotes."""
+
     # Copia superficial por evento: basta para que un componente no cambie las claves de arriba, y
     # la historia acumulada ya es propiedad del flujo. Copiarla en profundidad por etapa eran dos
     # corpus más en memoria (medido: 12 GB en la doble pasada). Los componentes no deben mutar el
     # `payload`; si lo hacen, el defecto es suyo y el informe lo publica.
-    given = [dict(event) if isinstance(event, dict) else event for event in (seed_events or [])]
     history: list[dict] = [] if corpus_seeds else list(given)
     seeds_original = copy.deepcopy(given) if corpus_seeds else []
     entry: list[dict] = list(given) if corpus_seeds else []
@@ -1189,9 +1844,8 @@ def run_pipeline(
     pendientes: list[str] = []
     estado = "completo"
     limite = int(limit_events) if limit_events is not None and limit_events > 0 else None
-    aviso_tope = apply_memory_limit(max_rss_mb) if max_rss_mb else None
     # Huellas ya vistas, incrementales: recalcularlas por etapa era O(etapas × historia) de JSON.
-    seen: set[str] = {canonical(event) for event in history}
+    seen: set[bytes] = {huella(event) for event in history}
     anchors = manifest_anchors(base)
     # Una semilla cuyo fichero no es el que el MANIFEST declara deja el flujo `incompleto`: sus
     # eventos se publican con la huella rota a la vista, pero no cuentan como evidencia fijada.
@@ -1201,242 +1855,355 @@ def run_pipeline(
         estado = "incompleto"
 
     for position, kind in enumerate(stages):
-        path = module_path(directory, kind)
-        if not path.is_file():
-            results.append(Stage(kind=kind, status="ausente", ruta=str(path)))
-            pendientes.append(kind)
-            if estado == "completo":
-                estado = "incompleto"
-            continue
-
-        module, loaded_path, error = load_module(directory, kind)
-        if error or module is None:
-            results.append(
-                Stage(kind=kind, status="fallido", ruta=str(path), errores=[error or "no se pudo cargar"])
-            )
-            pendientes.append(kind)
-            estado = "fallido"
-            continue
-
-        func = getattr(module, "run", None)
-        if not callable(func):
-            results.append(
-                Stage(kind=kind, status="fallido", ruta=str(path), errores=["no expone `run(root, events)`"])
-            )
-            pendientes.append(kind)
-            estado = "fallido"
-            continue
-
-        # Entrada por referencia: la historia del corpus real ronda los 130 000 eventos con el
-        # texto de cada unidad, y copiarla en profundidad por etapa llevaba el flujo a 6,8 GB. Se
-        # pasa una lista nueva (así un `append` del componente no toca la historia) y se compara
-        # antes/después: la mutación de la lista se detecta y se informa.
-        #
-        # Y solo lo que existe **antes** de esta etapa: un componente no consume sus propios
-        # hallazgos ni los de las etapas que van detrás. Sin ese corte, la doble pasada del piloto
-        # realimentaba el flujo con su propia salida y crecía en cada vuelta (idempotencia).
-        #
-        # El tope de la prueba se aplica **después** del corte: recorta lo que la etapa ve, no la
-        # historia que ya existe, y lo descartado se cuenta aparte.
+        # Solo lo que existe **antes** de esta etapa: un componente no consume sus propios hallazgos
+        # ni los de las etapas que van detrás. Sin ese corte, la doble pasada del piloto realimentaba
+        # el flujo con su propia salida y crecía en cada vuelta (idempotencia).
         posteriores = {f"inv_{name}" for name in stages[position:]}
         previa = [event for event in history if event_kind(event) not in posteriores]
         esperado = list(entry) + previa
+        # El tope de la prueba se aplica **después** del corte: recorta lo que la etapa ve, no la
+        # historia que ya existe, y lo descartado se cuenta aparte.
         entrada = list(esperado[:limite] if limite else esperado)
-        descartados_entrada = (len(esperado) - len(entrada)) if limite else 0
-        started = time.perf_counter()
-        try:
-            salida = func(base, entrada)
-        except Exception as exc:  # noqa: BLE001 - una etapa que revienta se informa, no se disimula
-            elapsed = time.perf_counter() - started
-            results.append(
-                Stage(
-                    kind=kind,
-                    status="fallido",
-                    entrada=len(history),
-                    ruta=str(path),
-                    segundos=elapsed,
-                    errores=[f"`run` lanzó {exc.__class__.__name__}: {exc}"],
-                )
-            )
-            pendientes.append(kind)
-            estado = "fallido"
-            continue
-        elapsed = time.perf_counter() - started
-
-        entry = []
-        avisos: list[str] = []
-        if entrada != esperado[:len(entrada)]:
-            avisos.append(
-                "muta la lista que recibe: el integrador le da una lista nueva y la comparación lo caza"
-            )
-        # La comparación se hace contra la instantánea previa a la llamada: un componente que muta
-        # su argumento no puede usar esa mutación para que su propia cola parezca la entrada.
-        añadidos, lectura = new_events(esperado, salida)
-        descartados_salida = 0
-        if limite and len(añadidos) > limite:
-            descartados_salida = len(añadidos) - limite
-            añadidos = añadidos[:limite]
-            avisos.append(
-                f"{descartados_salida} evento(s) descartados por el tope de {limite} de la prueba"
-            )
-        if lectura == "no_lista":
-            results.append(
-                Stage(
-                    kind=kind,
-                    status="invalido",
-                    entrada=len(history),
-                    ruta=str(path),
-                    segundos=elapsed,
-                    errores=[f"devolvió {type(salida).__name__} y el contrato es list[dict]"],
-                )
-            )
-            pendientes.append(kind)
-            estado = "fallido"
-            continue
-
-        issues = validate_events(añadidos)
-        errors, warnings = split_issues(issues)
-        avisos.extend(limited([issue.render() for issue in warnings]))
-        if errors:
-            results.append(
-                Stage(
-                    kind=kind,
-                    status="invalido",
-                    entrada=len(history),
-                    salida=len(salida) if isinstance(salida, list) else 0,
-                    ruta=str(path),
-                    segundos=elapsed,
-                    errores=limited([issue.render() for issue in errors]),
-                    avisos=avisos,
-                )
-            )
-            pendientes.append(kind)
-            estado = "fallido"
-            continue
-
-        # Lo que el MANIFEST puede demostrar se completa aquí y se declara en `payload.derivado`.
-        derivados = 0
-        normalizados: list[dict] = []
-        for event in añadidos:
-            normalizado, campos = normalize_event(event, base, anchors)
-            if campos:
-                derivados += 1
-            normalizados.append(normalizado)
-        añadidos = normalizados
-        if derivados:
-            avisos.append(f"{derivados} evento(s) completados desde el MANIFEST (`boe_id` y ancla)")
-
-        fresh: list[dict] = []
-        duplicados = 0
-        for event in añadidos:
-            fingerprint = canonical(event)
-            if fingerprint in seen:
-                duplicados += 1
-                continue
-            seen.add(fingerprint)
-            fresh.append(event)
-        if duplicados:
-            avisos.append(f"{duplicados} evento(s) idénticos a otros ya presentes: no se duplican")
-        if not añadidos:
-            avisos.append("la etapa no añadió eventos con esta entrada")
-
-        history.extend(fresh)
-        results.append(
-            Stage(
-                kind=kind,
-                status="ok",
-                entrada=len(entrada),
-                salida=len(salida) if isinstance(salida, list) else 0,
-                nuevos=len(fresh),
-                duplicados=duplicados,
-                lectura=lectura,
-                ruta=str(path),
-                cli="no_probado",
-                segundos=elapsed,
-                rss_mb=current_rss_mb(),
-                descartados=descartados_entrada + descartados_salida,
-                avisos=avisos,
-            )
+        resultado = _ejecutar_etapa(
+            base,
+            directory,
+            kind,
+            entrada=entrada,
+            esperado=esperado,
+            limite=limite,
+            anchors=anchors,
+            seen=seen,
         )
+        resultado.stage.descartados += (len(esperado) - len(entrada)) if limite else 0
+        results.append(resultado.stage)
+        if resultado.ejecutada:
+            entry = []
+        if resultado.pendiente:
+            pendientes.append(kind)
+            if resultado.fallo:
+                estado = "fallido"
+            elif estado == "completo":
+                estado = "incompleto"
+            continue
+        seen.update(huella(event) for event in resultado.fresh)
+        history.extend(resultado.fresh)
 
-    if estado == "completo" and pendientes:
-        estado = "incompleto"
+    return _cierre_informe(
+        base,
+        estado=estado,
+        results=results,
+        pendientes=pendientes,
+        limite=limite,
+        max_rss_mb=max_rss_mb,
+        aviso_tope=aviso_tope,
+        historia=history,
+        semillas=seeds_original,
+    )
+
+
+def _eventos_de_cruce(historia: AlmacenEventos, limite: int | None) -> list[dict]:
+    """Lo que la fase de cruce necesita de la historia: los eventos que declaran un cambio.
+
+    `remisiones` construye el grafo del corpus entero desde `sources/` y de la historia solo lee
+    `payload.cambio` / `payload.change` (todo lo demás lo descarta `eventos_de_cambios`). Pasarle la
+    historia entera sería volver a tenerla en memoria sin que cambiara un solo vínculo; pasarle esta
+    lista da exactamente el mismo resultado con el tamaño de lo que declara cambios.
+    """
+
+    seleccion: list[dict] = []
+    for event in historia:
+        payload = event.get("payload") if isinstance(event, dict) else None
+        if isinstance(payload, dict) and any(clave in payload for clave in CAMBIO_KEYS):
+            seleccion.append(event)
+        if limite and len(seleccion) >= limite:
+            break
+    return seleccion[:limite] if limite else seleccion
+
+
+def cruce_de_lotes(historia: Iterable[dict], almacen: AlmacenEventos) -> dict[str, Any]:
+    """Informe del cruce: cuántas aristas de remisión van de un lote a otro.
+
+    Las remisiones se resuelven una sola vez sobre el índice consolidado, así que una arista entre
+    dos normas de lotes distintos no puede perderse. Lo que hay que publicar es **cuántas hay**: un
+    cero significaría que el corpus no cruza normas y que el modo por lotes no se ha probado contra
+    ningún enlace real. `sin_lote` cuenta las aristas con un extremo fuera del plan de lotes, que es
+    el único agujero posible de esa fase.
+    """
+
+    aristas: set[tuple[str, str]] = set()
+    vistas = 0
+    entre_leyes = 0
+    entre_lotes = 0
+    sin_lote = 0
+    for event in historia:
+        payload = event.get("payload") if isinstance(event, dict) else None
+        if not isinstance(payload, dict) or payload.get("tipo") != "remision":
+            continue
+        vistas += 1
+        origen = str(payload.get("origen") or "")
+        destino = str(payload.get("destino") or "")
+        aristas.add((origen, destino))
+        if payload.get("entre_leyes"):
+            entre_leyes += 1
+        lote_origen = almacen.lote_de_norma(origen.split("#", 1)[0])
+        lote_destino = almacen.lote_de_norma(destino.split("#", 1)[0])
+        if lote_origen is None or lote_destino is None:
+            sin_lote += 1
+        elif lote_origen != lote_destino:
+            entre_lotes += 1
     return {
-        "schema": SCHEMA,
-        "root": str(base),
-        "estado": estado,
-        "alcance": "subconjunto" if limite else "corpus",
-        "recortado": bool(limite),
-        # Un tope duro que la plataforma no admite (macOS rechaza `RLIMIT_AS`) no se calla: se
-        # publica con el RSS medido al lado, para que nadie lea «acotado» donde no lo está.
-        "tope_memoria": {
-            "pedido_mb": int(max_rss_mb) if max_rss_mb else None,
-            "aplicado": aviso_tope is None,
-            "aviso": aviso_tope,
-        },
-        "limite_eventos": limite,
-        "rss_max_mb": max((stage.rss_mb or 0.0) for stage in results) if results else None,
-        "etapas": [stage.as_dict() for stage in results],
-        "pendientes": pendientes,
-        "eventos": history,
-        "semillas": seeds_original,
-        "resumen": summarize(history, seeds=seeds_original, root=base),
+        "fase": "remisiones sobre el índice consolidado, una sola pasada",
+        "aristas": vistas,
+        "distintas": len(aristas),
+        "entre_leyes": entre_leyes,
+        "entre_lotes": entre_lotes,
+        "sin_lote": sin_lote,
     }
+
+
+def _ventana_de_lote(
+    almacen: AlmacenEventos,
+    indice: int,
+    posteriores: set[str],
+    limite: int | None,
+    *,
+    semillas: Sequence[dict] = (),
+) -> tuple[list[dict], int]:
+    """Lo que ve una etapa en un lote: sus semillas y su rebanada de lo anterior a la etapa.
+
+    Devuelve la ventana y cuántos eventos se quedaron fuera por el tope de la prueba, para que el
+    descarte se cuente en el lote que lo produjo en vez de perderse en la suma.
+    """
+
+    esperado: list[dict] = list(semillas)
+    for event in almacen.iter_lote(indice):
+        if event_kind(event) not in posteriores:
+            esperado.append(event)
+    if limite:
+        return esperado[:limite], max(len(esperado) - limite, 0)
+    return esperado, 0
+
+
+def _flujo_por_lotes(
+    base: Path,
+    directory: Path,
+    given: list[dict],
+    *,
+    lotes: Sequence[Lote],
+    heredada: AlmacenEventos | None,
+    stages: Sequence[str],
+    corpus_seeds: bool,
+    limit_events: int | None,
+    max_rss_mb: int | None,
+    aviso_tope: str | None,
+    batch_size: int | None,
+) -> dict[str, Any]:
+    """El flujo por lotes: una ventana por lote y la historia consolidada en disco.
+
+    Se recorre el corpus entero —cada lote aporta sus normas y no se recorta ninguna— y lo que cambia
+    es cuánto se pide a la vez. Después de cada etapa se sueltan las ventanas y se llama a
+    `gc.collect`: el pico deja de ser la suma del corpus y pasa a ser el del lote más caro.
+    """
+
+    seeds_original = copy.deepcopy(given) if corpus_seeds else []
+    results: list[Stage] = []
+    pendientes: list[str] = []
+    estado = "completo"
+    limite = int(limit_events) if limit_events is not None and limit_events > 0 else None
+    anchors = manifest_anchors(base)
+    rotas = huellas_rotas(seeds_original)
+    if rotas:
+        pendientes.append(f"huella_rota:{','.join(sorted(rotas))}")
+        estado = "incompleto"
+
+    almacen = AlmacenEventos(lotes, directorio=base / TARGET_REL / "lotes", base=heredada)
+    # Un solo conjunto de huellas para las dos piezas: la historia que llegó y la que se va aceptando.
+    seen = almacen.vistas
+    for event in given:
+        seen.add(huella(event))
+    if heredada is not None:
+        for event in heredada:
+            seen.add(huella(event))
+    try:
+        semillas_por_lote: dict[int, tuple[dict, ...]] = {}
+        if corpus_seeds:
+            semillas_por_lote = {lote.indice: lote.semillas for lote in lotes}
+        entrega = bool(semillas_por_lote)
+
+        for position, kind in enumerate(stages):
+            posteriores = {f"inv_{name}" for name in stages[position:]}
+            if kind in CRUCE_STAGES and len(lotes) > 1:
+                # Fase de cruce: una sola llamada sobre el índice consolidado. Las aristas que
+                # produce remiten a normas de lotes distintos por construcción, así que se reparten
+                # a su lote después de obtenerlas.
+                entrada = _eventos_de_cruce(almacen, limite)
+                if entrega:
+                    # Solo si ninguna etapa anterior llegó a correr: las semillas son de la primera
+                    # etapa presente, como en el flujo directo.
+                    entrada = [event for lote in lotes for event in lote.semillas] + entrada
+                    entrega = False
+                    semillas_por_lote = {}
+                resultado = _ejecutar_etapa(
+                    base,
+                    directory,
+                    kind,
+                    entrada=entrada,
+                    esperado=entrada,
+                    limite=None,
+                    anchors=anchors,
+                    seen=seen,
+                )
+                almacen.anadir(resultado.fresh)
+                results.append(resultado.stage)
+                if resultado.pendiente:
+                    pendientes.append(kind)
+                    if resultado.fallo:
+                        estado = "fallido"
+                    elif estado == "completo":
+                        estado = "incompleto"
+                del resultado, entrada
+                gc.collect()
+                continue
+
+            filas: list[Stage] = []
+            corrio = False
+            # Se recorre el plan **y** el lote común, que se abre en cuanto aparece un evento que
+            # no se puede atribuir a una norma: lo que no tiene norma también se procesa, y en su
+            # propia ventana, igual que la doble pasada encontrará.
+            for indice in almacen.indices():
+                ventana, descartados = _ventana_de_lote(
+                    almacen,
+                    indice,
+                    posteriores,
+                    limite,
+                    semillas=semillas_por_lote.get(indice, ()) if entrega else (),
+                )
+                resultado = _ejecutar_etapa(
+                    base,
+                    directory,
+                    kind,
+                    entrada=ventana,
+                    esperado=ventana,
+                    limite=limite,
+                    anchors=anchors,
+                    seen=seen,
+                )
+                resultado.stage.descartados += descartados
+                filas.append(resultado.stage)
+                corrio = corrio or resultado.ejecutada
+                pendiente_lote = resultado.pendiente
+                fallo_lote = resultado.fallo
+                if pendiente_lote:
+                    if kind not in pendientes:
+                        pendientes.append(kind)
+                    if fallo_lote:
+                        estado = "fallido"
+                    elif estado == "completo":
+                        estado = "incompleto"
+                else:
+                    almacen.anadir(resultado.fresh)
+                # La ventana del lote se suelta aquí: sin esto, once lotes son once historias.
+                del resultado, ventana
+            if corrio and entrega:
+                # Las semillas se entregan a la primera etapa que corre, como en el flujo directo:
+                # una etapa ausente no se las queda, y cada lote recibe las suyas.
+                entrega = False
+                semillas_por_lote = {}
+            results.append(fusionar_stages(filas))
+            del filas
+            gc.collect()
+
+        plan = {
+            "tamano": int(batch_size) if batch_size else None,
+            "lotes": len(lotes),
+            "normas_por_lote": [len(lote.normas) for lote in lotes],
+            "eventos_por_lote": almacen.cuentas(),
+            "almacen": almacen.a_json(),
+            "cruce": cruce_de_lotes(
+                (event for event in almacen if event_stage(event) == "remisiones"), almacen
+            ),
+        }
+        return _cierre_informe(
+            base,
+            estado=estado,
+            results=results,
+            pendientes=pendientes,
+            limite=limite,
+            max_rss_mb=max_rss_mb,
+            aviso_tope=aviso_tope,
+            historia=almacen,
+            semillas=seeds_original,
+            lotes=plan,
+        )
+    except BaseException:
+        almacen.cerrar()
+        raise
 
 
 def summarize(
-    events: Sequence[dict], *, seeds: Sequence[dict] | None = None, root: Path | None = None
+    events: Iterable[dict], *, seeds: Sequence[dict] | None = None, root: Path | None = None
 ) -> dict[str, Any]:
-    """Cifras del flujo: normas, preceptos, apartados, eventos, revisión y etapas."""
+    """Cifras del flujo: normas, preceptos, apartados, eventos, revisión y etapas.
 
-    normas = {
-        str((event.get("payload") or {}).get("source_id"))
-        for event in events
-        if (event.get("payload") or {}).get("source_id")
-    }
-    preceptos = {
-        (str((event.get("payload") or {}).get("source_id")), str(event.get("article")))
-        for event in events
-        if event.get("article")
-    }
-    apartados = {
-        (
-            str((event.get("payload") or {}).get("source_id")),
-            str(event.get("article")),
-            tuple(str(step) for step in (event.get("payload") or {}).get("unit_path") or []),
-        )
-        for event in events
-        if event.get("article") and (event.get("payload") or {}).get("unit_path")
-    }
+    En una sola pasada y sin materializar la historia: en el modo por lotes `events` es un
+    `AlmacenEventos` en disco y cada vuelta más sería releerlo entero. La huella se acumula aquí
+    —suma de SHA-256 de cada evento, independiente del orden— en vez de recorrerlo otra vez.
+    """
+
+    normas: set[str] = set()
+    preceptos: set[tuple[str, str]] = set()
+    apartados: set[tuple[str, str, tuple[str, ...]]] = set()
     por_etapa: dict[str, int] = {}
-    for event in events:
-        stage = event_stage(event) or "sin_etapa"
-        por_etapa[stage] = por_etapa.get(stage, 0) + 1
-    revisión = sum(1 for event in events if event.get("review_required"))
     evidencia: dict[str, int] = {"fijada": 0, "manifest": 0, "estructurada": 0, "prosa": 0}
+    revisión = 0
     irresolubles = 0
     sin_atribucion = 0
+    total = 0
+    huella = 0
+    modulo = 1 << 256
     for event in events:
-        if not (event.get("payload") or {}).get("source_id"):
+        total += 1
+        huella = (
+            huella + int.from_bytes(hashlib.sha256(canonical(event).encode("utf-8")).digest(), "big")
+        ) % modulo
+        payload = event.get("payload") if isinstance(event, dict) else None
+        payload = payload if isinstance(payload, dict) else {}
+        source_id = payload.get("source_id")
+        article = event.get("article") if isinstance(event, dict) else None
+        if source_id:
+            normas.add(str(source_id))
+        else:
             sin_atribucion += 1
-        buckets = classify_evidence(event.get("evidence") or [], root)
-        for name, items in buckets.items():
+        if article:
+            preceptos.add((str(source_id), str(article)))
+            if payload.get("unit_path"):
+                apartados.add(
+                    (
+                        str(source_id),
+                        str(article),
+                        tuple(str(step) for step in payload["unit_path"]),
+                    )
+                )
+        stage = event_stage(event) or "sin_etapa"
+        por_etapa[stage] = por_etapa.get(stage, 0) + 1
+        if event.get("review_required"):
+            revisión += 1
+        for name, items in classify_evidence(event.get("evidence") or [], root).items():
             evidencia[name] += len(items)
-        article = event.get("article")
         if isinstance(article, str) and UNRESOLVED_ARTICLE_RE.search(article):
             irresolubles += 1
     return {
         "normas": len(normas),
         "preceptos": len(preceptos),
         "apartados": len(apartados),
-        "eventos": len(events),
+        "eventos": total,
         "semillas": len(seeds or []),
         "revision": revisión,
         "evidencia": evidencia,
         "identificadores_irresolubles": irresolubles,
         "sin_atribucion": sin_atribucion,
         "por_etapa": dict(sorted(por_etapa.items())),
-        "huella": digest(events),
+        "huella": f"{huella:064x}",
     }
 
 
@@ -1697,6 +2464,7 @@ def run_pilot(
     max_seeds: int | None = 1,
     max_events: int | None = None,
     max_rss_mb: int | None = None,
+    batch_size: int | None = DEFAULT_BATCH_SIZE,
 ) -> dict[str, Any]:
     """Piloto reproducible: inventario IRPF → tareas del Planner → T3 simulado, con negativos.
 
@@ -1705,6 +2473,9 @@ def run_pilot(
     - **Determinismo**: dos ejecuciones de la primera pasada con las mismas semillas dan la misma
       huella.
     - **Caso negativo**: un componente que muta y devuelve basura rompe la puerta, no la pasa.
+
+    `batch_size` se pasa tal cual a las tres pasadas, así que la doble pasada de un flujo por lotes
+    también va por lotes: la segunda lee el volcado de la primera lote a lote y no lo materializa.
     """
 
     base = Path(root)
@@ -1715,7 +2486,12 @@ def run_pilot(
         base, None if all_sources else IRPF_SOURCES, limit=None if all_sources else max_seeds
     )
     first = run_pipeline(
-        base, seeds, corpus_seeds=True, limit_events=max_events, max_rss_mb=max_rss_mb
+        base,
+        seeds,
+        corpus_seeds=True,
+        limit_events=max_events,
+        max_rss_mb=max_rss_mb,
+        batch_size=batch_size,
     )
 
     # Un inventario incompleto o fallido no se proyecta a tareas: la línea no simula éxito.
@@ -1730,22 +2506,39 @@ def run_pilot(
     # Doble pasada: el flujo se alimenta de su propia salida. La segunda historia se libera antes
     # de la repetición para no tener tres historias del corpus vivas a la vez.
     second = run_pipeline(
-        base, first["eventos"], limit_events=max_events, max_rss_mb=max_rss_mb
+        base,
+        first["eventos"],
+        limit_events=max_events,
+        max_rss_mb=max_rss_mb,
+        batch_size=batch_size,
     )
     second_keys = {event_key_of(row) for row in inventory_rows(second["eventos"])}
     huella_2 = second["resumen"]["huella"]
     eventos_2 = len(second["eventos"])
     duplicated = eventos_2 - eventos_1
     stable = huella_2 == huella_1 and not duplicated
+    if isinstance(second["eventos"], AlmacenEventos):
+        second["eventos"].cerrar()
     del second
-    # Lo que queda del informe son cifras: la historia de la primera pasada ya no hace falta.
-    first.pop("eventos", None)
+    # Lo que queda del informe son cifras: la historia de la primera pasada ya no hace falta, y si
+    # está volcada en disco se cierra para no dejar el corpus en `_target/` entre pasadas.
+    volcado_1 = first.pop("eventos", None)
+    if isinstance(volcado_1, AlmacenEventos):
+        volcado_1.cerrar()
+    del volcado_1
 
     repeat = run_pipeline(
-        base, seeds, corpus_seeds=True, limit_events=max_events, max_rss_mb=max_rss_mb
+        base,
+        seeds,
+        corpus_seeds=True,
+        limit_events=max_events,
+        max_rss_mb=max_rss_mb,
+        batch_size=batch_size,
     )
     deterministic = repeat["resumen"]["huella"] == huella_1
     huella_repeticion = repeat["resumen"]["huella"]
+    if isinstance(repeat["eventos"], AlmacenEventos):
+        repeat["eventos"].cerrar()
     del repeat
 
     with tempfile.TemporaryDirectory(prefix="inv19-negativo-") as tmp:
@@ -1843,6 +2636,7 @@ def run_pilot(
             "muestra": t3[:5],
             "motivo": "" if flujo_ok else "sin tareas del Planner no hay tareas que simular",
         },
+        "lotes": first.get("lotes"),
         "doble_pasada": {
             "estable": stable,
             "determinista": deterministic,
@@ -1964,6 +2758,13 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"Planner: {report['planner']['tareas']} tarea(s) · "
             f"T3: {report['t3']['tareas']} tarea(s) simuladas (enviadas: {report['t3']['enviadas']})"
         )
+        if report.get("lotes"):
+            planes = report["lotes"]
+            lines.append(
+                f"- Lotes: {planes.get('lotes')} de {planes.get('tamano')} norma(s) · "
+                f"cruce de remisiones: {planes['cruce']['entre_lotes']} arista(s) entre lotes "
+                f"(de {planes['cruce']['aristas']})"
+            )
         doble = report["doble_pasada"]
         lines.append(
             f"- Doble pasada: estable {_cell(doble['estable'])} · determinista "
@@ -2055,14 +2856,22 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Normas: {resumen.get('normas')} · preceptos: {resumen.get('preceptos')} · "
         f"apartados: {resumen.get('apartados')} · eventos: {resumen.get('eventos')}"
     )
+    if report.get("lotes"):
+        planes = report["lotes"]
+        lines.append(
+            f"- Lotes: {planes.get('lotes')} de {planes.get('tamano')} norma(s) · almacén en "
+            f"`{planes['almacen']['directorio']}` · cruce de remisiones: "
+            f"{planes['cruce']['entre_lotes']} arista(s) entre lotes (de {planes['cruce']['aristas']})"
+        )
     lines.append("")
     lines.extend(
         _table(
-            ("Etapa", "Estado", "Entrada", "Salida", "Nuevos", "Lectura", "s"),
+            ("Etapa", "Estado", "Lotes", "Entrada", "Salida", "Nuevos", "Lectura", "s"),
             [
                 (
                     stage["kind"],
                     stage["status"],
+                    stage.get("lotes", 1),
                     stage["entrada"],
                     stage["salida"],
                     stage["nuevos"],
@@ -2116,6 +2925,10 @@ def run(root: Path, events: list[dict]) -> list[dict]:
     El cierre es un evento `inv_integra` más, con `payload.stage` = `integracion` y el informe en
     `payload.data`. `review_required` queda a `true` si falta algún componente o si alguna etapa no
     se ejecutó: un flujo parcial nunca se presenta como completo.
+
+    Este contrato devuelve `list[dict]`, así que materializa la historia: es la puerta de los otros
+    consumidores de la línea, no el camino acotado. El camino acotado es `run_pipeline` con lotes,
+    que deja la historia en disco y la lee por ventanas.
     """
 
     started = time.perf_counter()
@@ -2146,7 +2959,10 @@ def run(root: Path, events: list[dict]) -> list[dict]:
             },
         },
     }
-    return list(report["eventos"]) + [closure]
+    historia = list(report["eventos"])
+    if isinstance(report.get("eventos"), AlmacenEventos):
+        report["eventos"].cerrar()
+    return historia + [closure]
 
 
 # ---------------------------------------------------------------------------
@@ -2158,8 +2974,29 @@ class UsageError(Exception):
     """Error de uso de la CLI: se informa por stderr y sale con 2, no con 1."""
 
 
+def _json_ready(payload: Any) -> Any:
+    """Prepara un informe para JSON: un almacén por lotes se resume, no se materializa.
+
+    El modo por lotes deja la historia en disco; volcarla en el informe sería exactamente la memoria
+    que el modo ahorra. Lo que se publica es su ruta, sus lotes y su número de eventos, que es lo que
+    hace falta para auditar de dónde salió cada cifra.
+    """
+
+    if isinstance(payload, AlmacenEventos):
+        return payload.a_json()
+    if isinstance(payload, dict):
+        return {clave: _json_ready(valor) for clave, valor in payload.items()}
+    if isinstance(payload, (list, tuple)):
+        return [_json_ready(valor) for valor in payload]
+    return payload
+
+
 def _emit(payload: Any, *, out: Path | None, json_format: bool) -> None:
-    text = json.dumps(payload, ensure_ascii=False, indent=2) if json_format else str(payload)
+    text = (
+        json.dumps(_json_ready(payload), ensure_ascii=False, indent=2)
+        if json_format
+        else str(payload)
+    )
     if not text.endswith("\n"):
         text += "\n"
     if out is None:
@@ -2195,6 +3032,7 @@ def _flow_report(args: argparse.Namespace, seeds: list[dict]) -> dict[str, Any]:
         corpus_seeds=True,
         limit_events=getattr(args, "max_events", None),
         max_rss_mb=getattr(args, "max_rss_mb", MAX_RSS_MB),
+        batch_size=_batch_de(args),
     )
     report["segundos_totales"] = round(time.perf_counter() - started, 3)
     return report
@@ -2223,6 +3061,26 @@ def _check_memory_flag(args: argparse.Namespace) -> None:
     """
 
     apply_memory_limit(getattr(args, "max_rss_mb", None))
+
+
+def _batch_de(args: argparse.Namespace) -> int | None:
+    """Tamaño de lote pedido en la CLI, validado antes de arrancar nada.
+
+    Un lote de cero normas no recorre el corpus, así que es un error de uso (salida 2) y no un flujo
+    vacío; `--sin-lotes` es la forma explícita de pedir el flujo directo de siempre.
+    """
+
+    valor = getattr(args, "batch_size", DEFAULT_BATCH_SIZE)
+    if getattr(args, "sin_lotes", False):
+        return None
+    if valor is None:
+        return None
+    if isinstance(valor, bool) or not isinstance(valor, int) or valor <= 0:
+        raise UsageError(
+            f"el tamaño de lote tiene que ser un entero mayor que cero, llegó {valor!r}: "
+            "un lote vacío no recorre ninguna norma (`--sin-lotes` pide el flujo directo)"
+        )
+    return valor
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
@@ -2262,6 +3120,8 @@ def cmd_inventory(args: argparse.Namespace) -> int:
         "pendientes": report["pendientes"],
         "avisos_semillas": limited(problems),
     }
+    if report.get("lotes"):
+        payload["lotes"] = report["lotes"]
     if args.json:
         _emit(payload, out=args.out, json_format=True)
     else:
@@ -2290,6 +3150,7 @@ def cmd_pilot(args: argparse.Namespace) -> int:
         max_seeds=args.max_seeds,
         max_events=args.max_events,
         max_rss_mb=args.max_rss_mb,
+        batch_size=_batch_de(args),
     )
     if args.json:
         _emit(report, out=args.out, json_format=True)
@@ -2317,6 +3178,28 @@ def cmd_report(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _add_batch_flags(parser: argparse.ArgumentParser) -> None:
+    """Las dos formas de pedir el lote (`--batch-size` y `--lote-normas`) y la de no usarlo."""
+
+    parser.add_argument(
+        "--batch-size",
+        "--lote-normas",
+        dest="batch_size",
+        type=int,
+        default=DEFAULT_BATCH_SIZE,
+        metavar="N",
+        help=(
+            f"normas por lote (por defecto {DEFAULT_BATCH_SIZE}): el flujo recorre el corpus entero "
+            "pidiendo a cada etapa solo la ventana de un lote"
+        ),
+    )
+    parser.add_argument(
+        "--sin-lotes",
+        action="store_true",
+        help="flujo directo: una sola ventana con toda la historia (el de siempre)",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="lg_inv_integra.py",
@@ -2341,6 +3224,7 @@ def build_parser() -> argparse.ArgumentParser:
     simulate.add_argument(
         "--max-rss-mb", type=int, default=MAX_RSS_MB, help="tope duro de memoria del proceso"
     )
+    _add_batch_flags(simulate)
     simulate.add_argument(
         "--all-sources",
         action="store_true",
@@ -2362,6 +3246,7 @@ def build_parser() -> argparse.ArgumentParser:
     inventory.add_argument("--max-seeds", type=int, default=1, help="tope de semillas")
     inventory.add_argument("--max-events", type=int, default=None, help="acota la prueba a N eventos")
     inventory.add_argument("--max-rss-mb", type=int, default=MAX_RSS_MB, help="tope duro de memoria")
+    _add_batch_flags(inventory)
     inventory.set_defaults(func=cmd_inventory)
 
     pilot = sub.add_parser("pilot", help="piloto IRPF: inventario → Planner → T3 simulado")
@@ -2377,6 +3262,7 @@ def build_parser() -> argparse.ArgumentParser:
     pilot.add_argument("--max-seeds", type=int, default=1, help="tope de semillas del piloto")
     pilot.add_argument("--max-events", type=int, default=None, help="acota el piloto a N eventos")
     pilot.add_argument("--max-rss-mb", type=int, default=MAX_RSS_MB, help="tope duro de memoria")
+    _add_batch_flags(pilot)
     pilot.set_defaults(func=cmd_pilot)
 
     report = sub.add_parser("report", help="vuelve a renderizar un informe JSON")
