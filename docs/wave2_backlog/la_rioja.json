@@ -754,9 +754,11 @@
           "scope": "LaRiojaDescendantsDisabilityAllowance",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         },
         {
           "scope": "LaRiojaDescendantsDisabilityAllowance",
@@ -782,7 +784,9 @@
           "type": "money",
           "from": "W1-11",
           "from_scope": "DisabilityAllowance",
-          "from_name": "descendants_disability_allowance"
+          "from_name": "descendants_disability_allowance",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 (Minimo_personal) declara y publica `DisabilityAllowance.descendants_disability_allowance`, pero docs/WAVE1_BACKLOG.json no la lista en el `produces` de W1-11: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."
         },
         {
           "scope": "LaRiojaPersonalAndFamilyAllowance",
@@ -1354,17 +1358,21 @@
           "scope": "LaRiojaInternetAccessDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         },
         {
           "scope": "LaRiojaUtilitiesDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         }
       ],
       "rounding_notes": [
@@ -1466,17 +1474,21 @@
           "scope": "LaRiojaYoungHomeInvestmentDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         },
         {
           "scope": "LaRiojaYoungHomeRentDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         }
       ],
       "rounding_notes": [
@@ -1686,9 +1698,11 @@
           "scope": "LaRiojaSportDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         }
       ],
       "rounding_notes": [
@@ -1868,17 +1882,21 @@
           "scope": "LaRiojaTransitionalRehabilitationDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         },
         {
           "scope": "LaRiojaTransitionalAcquisitionDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         }
       ],
       "rounding_notes": [
