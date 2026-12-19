@@ -368,6 +368,27 @@ class RegisterExistingTest(TemporaryRepoTest):
         self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
         self.assertEqual((self.root / "clerk.toml").read_text(encoding="utf-8"), before)
 
+    def test_con_check_no_escribe_y_falla_si_falta_por_registrar(self) -> None:
+        """`--register-existing --check` es un `--check`: no toca `clerk.toml` y falla si falta algo."""
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        module = self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md"
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.write_text("> Module Galicia_scale\n\nmódulo del Coder\n", encoding="utf-8")
+        before = (self.root / "clerk.toml").read_text(encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia", "--register-existing", "--check"]), 1)
+        self.assertEqual((self.root / "clerk.toml").read_text(encoding="utf-8"), before)
+        self.assertEqual(ww.registered_modules(self.root), ["Galicia_minimum"])
+
+    def test_con_check_en_verde_cuando_ya_esta_registrado(self) -> None:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        module = self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md"
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.write_text("> Module Galicia_scale\n\nmódulo del Coder\n", encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
+        before = (self.root / "clerk.toml").read_text(encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia", "--register-existing", "--check"]), 0)
+        self.assertEqual((self.root / "clerk.toml").read_text(encoding="utf-8"), before)
+
 
 class CoberturaTest(TemporaryRepoTest):
     def test_anade_la_fila_pendiente(self) -> None:

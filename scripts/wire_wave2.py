@@ -1043,7 +1043,7 @@ def registered_modules_from(clerk_text: str, target: str = TARGET_NAME) -> list[
     return []
 
 
-def register_existing(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
+def register_existing(root: Path, ccaa: str, *, check: bool = False) -> tuple[list[str], list[str]]:
     """(acciones, errores) de registrar en `clerk.toml` los módulos del fragmento que **ya existen**.
 
     A diferencia de `wire()` no crea esqueletos ni filas de cobertura: lo usa el `merge_worker`
@@ -1051,6 +1051,11 @@ def register_existing(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
     fragmento. Un esqueleto en el target chocaría (`add/add`) con el módulo y los tests que esa
     rama añade desde cero, y `clerk` falla si un módulo registrado no tiene fichero, así que estos
     módulos se registran uno a uno, cuando su fichero entra en el target. Idempotente.
+
+    Con `check=True` (`--register-existing --check`) **no escribe** `clerk.toml`: devuelve como
+    error cada módulo que faltaría por registrar, que es el contrato de `--check` («no escribe y
+    falla si algo no está cableado»). Esa combinación escribía el `clerk.toml` del checkout sin
+    avisar, porque esta rama del CLI se resolvía antes de mirar `--check`.
     """
     fragment = load_fragment(root, ccaa)
     tickets = [
@@ -1071,6 +1076,8 @@ def register_existing(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
                 actions.append(f"registrado en el target {target} de {CLERK_PATH}: {', '.join(added)}")
     except ValueError as error:
         return [], [f"revisa {CLERK_PATH}: {error}"]
+    if check:
+        return [], [f"--check: falta registrar en {CLERK_PATH} lo que ya tiene fichero — {action}" for action in actions]
     if updated != clerk_text:
         clerk_path.write_text(updated, encoding="utf-8", newline="\n")
     return actions, []
@@ -1108,12 +1115,15 @@ def cmd_wire(args: argparse.Namespace) -> int:
         return 1
 
     if args.register_existing:
-        actions, problems = register_existing(args.root, ccaa)
+        actions, problems = register_existing(args.root, ccaa, check=args.check)
         if problems:
             print(f"ERROR [{ccaa}]: no se pueden registrar los módulos existentes:", file=sys.stderr)
             for problem in problems:
                 print(f"  - {problem}", file=sys.stderr)
             return 1
+        if args.check:
+            print(f"wire_wave2.py --check OK: '{ccaa}' ya tiene registrados los módulos existentes.")
+            return 0
         for action in actions:
             print(action)
         print(f"wire_wave2.py --register-existing OK: '{ccaa}' " + ("registrado." if actions else "sin nada que registrar."))
