@@ -102,6 +102,7 @@ Códigos de salida: ``0`` sin hallazgos del nivel pedido, ``1`` con hallazgos de
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -403,9 +404,14 @@ class Apartado:
     linea: int
     fin: int
     texto: str
-    # Filas de tabla del apartado, tal cual: el texto corrido las descarta (no son prosa) pero la
-    # escala de un impuesto se lee justo de ahí.
-    filas: tuple[str, ...] = ()
+    # Filas de tabla del apartado con la línea en la que están escritas: el texto corrido las
+    # descarta (no son prosa) pero la escala de un impuesto se lee justo de ahí, y la evidencia de
+    # un tipo de tramo tiene que citar su fila y no el encabezado del artículo.
+    filas: tuple[tuple[int, str], ...] = ()
+    # Pares ``(desplazamiento, línea)`` de cada trozo de ``texto``: permiten publicar un hecho con
+    # la línea en la que está escrito y no con la primera del apartado cuando el párrafo ocupa
+    # varias líneas del fichero.
+    origen: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -454,11 +460,61 @@ RE_NUMERO_PARTIDO = re.compile(r"(\d)\.\s+(\d{3})(?!\d)")
 RE_DECIMAL_PARTIDO = re.compile(r"(\d),\s+(\d{2})(?!\d)")
 
 
-def _unir_lineas(utiles: Sequence[tuple[int, str]]) -> str:
-    """Une las líneas de un párrafo sin romper las cifras partidas por el salto de línea."""
-    texto = " ".join(texto for _, texto in utiles)
-    texto = RE_NUMERO_PARTIDO.sub(r"\1.\2", texto)
-    return RE_DECIMAL_PARTIDO.sub(r"\1,\2", texto)
+def _unir_lineas(utiles: Sequence[tuple[int, str]]) -> tuple[str, tuple[tuple[int, int], ...]]:
+    """Une las líneas de un párrafo sin romper las cifras partidas por el salto de línea.
+
+    Devuelve el texto y el mapa ``(desplazamiento, línea)`` de cada trozo, para que un hecho
+    extraído del párrafo se publique con la línea en la que está escrito: la primera línea del
+    apartado no es la línea del importe cuando el párrafo ocupa cinco.
+    """
+    partes: list[str] = []
+    origen: list[tuple[int, int]] = []
+    desplazamiento = 0
+    for numero, texto in utiles:
+        if partes:
+            desplazamiento += 1
+        origen.append((desplazamiento, numero))
+        partes.append(texto)
+        desplazamiento += len(texto)
+    return _coser_cifras(" ".join(partes), origen)
+
+
+def _coser_cifras(
+    texto: str, origen: list[tuple[int, int]]
+) -> tuple[str, tuple[tuple[int, int], ...]]:
+    """Pega las cifras que el salto de línea partió y arrastra el mapa de líneas con el texto."""
+    for patron, reemplazo in ((RE_NUMERO_PARTIDO, r"\1.\2"), (RE_DECIMAL_PARTIDO, r"\1,\2")):
+        for encontrado in reversed(list(patron.finditer(texto))):
+            nuevo = encontrado.expand(reemplazo)
+            sobra = (encontrado.end() - encontrado.start()) - len(nuevo)
+            texto = texto[: encontrado.start()] + nuevo + texto[encontrado.end():]
+            if sobra:
+                origen = [
+                    (inicio if inicio <= encontrado.start() else inicio - sobra, linea)
+                    for inicio, linea in origen
+                ]
+    return texto, tuple(origen)
+
+
+def _linea_en(apartado: Apartado, posicion: int) -> int:
+    """Línea del fichero en la que está escrita esa posición del texto del apartado."""
+    linea = apartado.linea
+    for inicio, numero in apartado.origen:
+        if inicio > posicion:
+            break
+        linea = numero
+    return linea
+
+
+def _fragmento_en_linea(apartado: Apartado, linea: int, maximo: int = 160) -> str:
+    """Texto del apartado escrito en esa línea, recortado para la evidencia."""
+    trozos = apartado.origen
+    for indice, (inicio, numero) in enumerate(trozos):
+        if numero != linea:
+            continue
+        fin = trozos[indice + 1][0] - 1 if indice + 1 < len(trozos) else len(apartado.texto)
+        return apartado.texto[inicio:fin].strip()[:maximo]
+    return apartado.texto.strip()[:maximo]
 
 
 def _agrupar_apartados(lineas: Sequence[tuple[int, str]]) -> tuple[Apartado, ...]:
@@ -477,19 +533,21 @@ def _agrupar_apartados(lineas: Sequence[tuple[int, str]]) -> tuple[Apartado, ...
     for clave, grupo in zip(claves, grupos):
         utiles = _texto_util(grupo)
         filas = tuple(
-            clean_inline(texto).strip()
-            for _, texto in grupo
+            (numero, clean_inline(texto).strip())
+            for numero, texto in grupo
             if texto.strip().startswith("|")
         )
         if not utiles and not filas:
             continue
+        texto, origen = _unir_lineas(utiles)
         apartados.append(
             Apartado(
                 clave=clave,
                 linea=utiles[0][0] if utiles else grupo[0][0],
                 fin=utiles[-1][0] if utiles else grupo[-1][0],
-                texto=_unir_lineas(utiles),
+                texto=texto,
                 filas=filas,
+                origen=origen,
             )
         )
     return tuple(apartados)
@@ -674,7 +732,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                 valor=valor,
                 unidad="euros",
                 fichero=fichero,
-                linea=apartado.linea,
+                linea=_linea_en(apartado, encontrado.start()),
                 texto=encontrado.group(0),
                 apartado=apartado.clave,
                 cuantificador=cuantificador_antes(texto[inicio:encontrado.start()]),
@@ -692,14 +750,14 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                 valor=valor,
                 unidad="porcentaje",
                 fichero=fichero,
-                linea=apartado.linea,
+                linea=_linea_en(apartado, encontrado.start()),
                 texto=encontrado.group(0),
                 apartado=apartado.clave,
                 cuantificador=cuantificador_antes(texto[inicio:encontrado.start()]),
             )
         )
 
-    for fila in apartado.filas:
+    for numero_fila, fila in apartado.filas:
         celdas = [celda.strip() for celda in fila.strip("|").split("|")]
         valores = [
             valor for valor in (parse_es_number(celda) for celda in celdas) if valor is not None
@@ -713,7 +771,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                     valor=valor,
                     unidad="euros",
                     fichero=fichero,
-                    linea=apartado.linea,
+                    linea=numero_fila,
                     texto=fila.strip(),
                     apartado=apartado.clave,
                     cuantificador=None,
@@ -726,7 +784,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                     valor=valores[-1],
                     unidad="porcentaje",
                     fichero=fichero,
-                    linea=apartado.linea,
+                    linea=numero_fila,
                     texto=fila.strip(),
                     apartado=apartado.clave,
                     cuantificador=None,
@@ -740,7 +798,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                 valor=Decimal(_fecha_iso(*encontrado.groups()).replace("-", "")),
                 unidad="fecha",
                 fichero=fichero,
-                linea=apartado.linea,
+                linea=_linea_en(apartado, encontrado.start()),
                 texto=encontrado.group(0),
                 apartado=apartado.clave,
                 cuantificador=None,
@@ -764,7 +822,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                         valor=valor,
                         unidad="años",
                         fichero=fichero,
-                        linea=apartado.linea,
+                        linea=_linea_en(apartado, posicion),
                         texto=texto[posicion: unidad.end()],
                         apartado=apartado.clave,
                         cuantificador=cuantificador,
@@ -777,7 +835,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                 valor=valor,
                 unidad=unidad.group(1).lower(),
                 fichero=fichero,
-                linea=apartado.linea,
+                linea=_linea_en(apartado, posicion),
                 texto=texto[posicion: unidad.end()],
                 apartado=apartado.clave,
                 cuantificador=None,
@@ -796,7 +854,7 @@ def _hechos_apartado(apartado: Apartado, fichero: str) -> list[Hecho]:
                 valor=valor,
                 unidad=encontrado.group(2).lower(),
                 fichero=fichero,
-                linea=apartado.linea,
+                linea=_linea_en(apartado, encontrado.start()),
                 texto=encontrado.group(0),
                 apartado=apartado.clave,
                 cuantificador=None,
@@ -863,6 +921,10 @@ class Region:
     linea_inicio: int
     linea_fin: int
     hechos: list[HechoCodigo] = field(default_factory=list)
+    # Números que el código de la región escribe dentro de un identificador que también nombra una
+    # unidad de tiempo (`five_years`, `period_5`). Se calcula una vez por región: un plazo puede
+    # llegar así, sin ninguna comparación con la que conciliarlo.
+    numeros_con_unidad: frozenset[str] = frozenset()
 
 
 @dataclass
@@ -873,13 +935,18 @@ class Modulo:
     candidatas: tuple[str, ...]
     regiones: list[Region]
     hechos: list[HechoCodigo]
-    excepciones: list[tuple[int, str]]
+    # ``(línea, texto, scope)`` de cada ``exception``: el scope decide si la excepción modelada
+    # pertenece al precepto aunque la línea esté antes del primer hecho de su región.
+    excepciones: list[tuple[int, str, str | None]]
     redondeos: list[tuple[int, str, str]]
     citas: tuple[tuple[str | None, str], ...]
     lineas: tuple[str, ...] = ()
     # Preceptos que el módulo declara como suyos (título y encabezados `Artículo N`), frente a
     # las citas de pasada en la prosa o en un comentario.
     declaradas: tuple[tuple[str | None, str], ...] = ()
+    # ``(línea, norma citada, clave, fragmento)`` de cada cita, para que una cita sin fuente
+    # fijada se publique con la línea en la que está escrita.
+    citas_lineas: tuple[tuple[int, str | None, str, str], ...] = ()
 
 
 def _norma_por_alias(texto: str, manifiesto: Manifiesto) -> str | None:
@@ -980,29 +1047,40 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
 
     contexto: list[tuple[str | None, str]] = []
     citas: list[tuple[str | None, str]] = []
+    citas_lineas: list[tuple[int, str | None, str, str]] = []
     declaradas: list[tuple[str | None, str]] = []
     regiones: list[Region] = []
     hechos: list[HechoCodigo] = []
-    excepciones: list[tuple[int, str]] = []
+    excepciones: list[tuple[int, str, str | None]] = []
     redondeos: list[tuple[int, str, str]] = []
+    # ``(scope, primera línea, última línea)`` de cada scope del módulo: el respaldo por
+    # identificador se busca en el scope entero, no solo en las líneas que tienen hechos.
+    escopos: list[tuple[str, int, int | None]] = []
 
     bloque: str | None = None
     scope: str | None = None
     region: Region | None = None
-    definicion: tuple[int, str, list[str]] | None = None
+    definicion: tuple[int, str, list[tuple[int, str]]] | None = None
 
     def cerrar_definicion() -> None:
         nonlocal definicion
         if definicion is None:
             return
         linea_inicio, nombre_def, cuerpo = definicion
-        operaciones = _operaciones_superiores("\n".join(cuerpo))
-        if operaciones >= 2 and "$" in "\n".join(cuerpo):
+        texto_def = "\n".join(texto for _, texto in cuerpo)
+        operaciones = _operaciones_superiores(texto_def)
+        if operaciones >= 2 and "$" in texto_def:
+            # La evidencia cita la línea del producto encadenado y no un resumen inventado: una
+            # evidencia que no está escrita en el fichero no se puede comprobar.
+            linea_operacion = next(
+                (linea for linea, texto in cuerpo if _operaciones_superiores(texto) >= 1),
+                linea_inicio,
+            )
             redondeos.append(
                 (
-                    linea_inicio,
+                    linea_operacion,
                     "redondeo_encadenado",
-                    f"{nombre_def}: {' '.join(' '.join(cuerpo).split())[:200]}",
+                    f"{nombre_def}: {' '.join(texto_def.split())[:200]}",
                 )
             )
         definicion = None
@@ -1027,6 +1105,9 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
                     norma = _norma_por_alias(linea, manifiesto)
                     contexto = [(norma, clave) for clave in claves]
                     citas.extend(contexto)
+                    citas_lineas.extend(
+                        (numero, norma, clave, linea.strip()[:160]) for clave in claves
+                    )
                 if RE_TITULO.match(linea) or RE_ENCABEZADO_ARTICULO.match(
                     linea
                 ) or RE_ENCABEZADO_DISPOSICION.match(linea):
@@ -1039,14 +1120,18 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
         definicion_linea = RE_DEFINICION.match(cuerpo)
         if definicion_linea:
             cerrar_definicion()
-            definicion = (numero, definicion_linea.group("nombre"), [cuerpo.strip()])
+            definicion = (numero, definicion_linea.group("nombre"), [(numero, cuerpo.strip())])
         elif re.match(r"^\s*(label|exception|scope|declaration|test)\b", cuerpo):
             cerrar_definicion()
         elif definicion is not None:
-            definicion[2].append(cuerpo.strip())
+            definicion[2].append((numero, cuerpo.strip()))
         alcance = re.match(r"^\s*scope\s+(\w+)", cuerpo)
         if alcance:
+            if escopos and escopos[-1][2] is None:
+                anterior, desde, _ = escopos[-1]
+                escopos[-1] = (anterior, desde, numero - 1)
             scope = alcance.group(1)
+            escopos.append((scope, numero, None))
         elif alcance is None and re.match(r"^\s*(declaration|scope)\b", cuerpo):
             scope = scope
 
@@ -1055,6 +1140,9 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
             norma = _norma_por_alias(cuerpo, manifiesto)
             contexto = [(norma, clave) for clave in citas_linea]
             citas.extend(contexto)
+            citas_lineas.extend(
+                (numero, norma, clave, cuerpo.strip()[:160]) for clave in citas_linea
+            )
 
         hechos_linea: list[HechoCodigo] = []
         for encontrado in RE_MONEY.finditer(cuerpo):
@@ -1102,7 +1190,7 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
                 HechoCodigo("fecha", valor, numero, encontrado.group(0), None, None, scope)
             )
         if RE_EXCEPCION_CODIGO.match(cuerpo):
-            excepciones.append((numero, cuerpo.strip()))
+            excepciones.append((numero, cuerpo.strip(), scope))
 
         if not hechos_linea:
             continue
@@ -1116,6 +1204,19 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
         hechos.extend(hechos_linea)
 
     cerrar_definicion()
+    escopos = [
+        (nombre, desde, hasta if hasta is not None else len(lineas))
+        for nombre, desde, hasta in escopos
+    ]
+    for region in regiones:
+        inicio, fin = region.linea_inicio, region.linea_fin
+        for _, desde, hasta in escopos:
+            if desde <= region.linea_inicio <= hasta:
+                # El scope entero y no solo las líneas con hechos: la unión de los dos, porque una
+                # región puede cruzar el límite de dos scopes.
+                inicio, fin = min(inicio, desde), max(fin, hasta)
+                break
+        region.numeros_con_unidad = _numeros_con_unidad(lineas, inicio, fin)
     return Modulo(
         lineas=tuple(lineas),
         declaradas=tuple(dict.fromkeys(declaradas)),
@@ -1128,6 +1229,7 @@ def analizar_modulo(ruta: Path, root: Path, manifiesto: Manifiesto) -> Modulo | 
         excepciones=excepciones,
         redondeos=redondeos,
         citas=tuple(dict.fromkeys(citas)),
+        citas_lineas=tuple(citas_lineas),
     )
 
 
@@ -1171,6 +1273,8 @@ _PALABRAS_INGLESAS = {
     80: "eighty", 90: "ninety", 100: "hundred",
 }
 
+_NUMEROS_EN_PALABRAS = frozenset(_PALABRAS_INGLESAS.values())
+
 
 @dataclass
 class Hallazgo:
@@ -1197,8 +1301,22 @@ def _evidencia_fuente(hecho: Hecho) -> str:
     return f"{hecho.fichero}:{hecho.linea}: «{hecho.texto.strip()}»"
 
 
+def _evidencia_fila(articulo: ArticuloFuente, fila: tuple[Decimal, int, str]) -> str:
+    """Evidencia de una fila de tabla del artículo: su línea y el texto de la fila."""
+    _, linea, texto = fila
+    return f"{articulo.fichero}:{linea}: «{texto.strip()[:160]}»"
+
+
 def _evidencia_codigo(modulo: Modulo, hecho: HechoCodigo) -> str:
     return f"{modulo.ruta}:{hecho.linea}: «{hecho.texto.strip()}»"
+
+
+def _evidencia_linea(modulo: Modulo, linea: int) -> str:
+    """Evidencia de una línea del módulo con el texto que hay escrito en ella."""
+    texto = ""
+    if 1 <= linea <= len(modulo.lineas):
+        texto = modulo.lineas[linea - 1].split("#", 1)[0].strip()
+    return f"{modulo.ruta}:{linea}: «{texto[:160]}»"
 
 
 def _valores(hechos: Iterable[Hecho | HechoCodigo]) -> dict[Decimal, list[int]]:
@@ -1248,14 +1366,18 @@ def resolver_articulos(
     modulo: Modulo,
     manifiesto: Manifiesto,
     indices: dict[str, dict[str, ArticuloFuente]],
-) -> dict[tuple[str, str], ArticuloFuente]:
+) -> tuple[dict[tuple[str, str], ArticuloFuente], list[tuple[str | None, str]]]:
     """Resuelve cada cita del módulo a un artículo de una fuente fijada.
 
     Orden: la norma que nombra la propia cita, luego la norma principal del área del módulo y
     después el resto de candidatas; en todas, la instantánea ``snapshot_of`` que declare el
     precepto en su ``use_for`` gana sobre el fichero principal del ejercicio.
+
+    Devuelve además las citas que **no** resuelven: una cita sin fuente fijada se publica con la
+    línea en la que está escrita, no como un aviso del módulo entero.
     """
     resueltos: dict[tuple[str, str], ArticuloFuente] = {}
+    fallidas: list[tuple[str | None, str]] = []
     principales = AREAS.get(modulo.area, ())
     for norma_citada, clave in modulo.citas:
         candidatas: list[str] = []
@@ -1282,24 +1404,101 @@ def resolver_articulos(
             if articulo is not None:
                 resueltos[(norma, clave)] = articulo
                 break
-    return resueltos
+        else:
+            fallidas.append((norma_citada, clave))
+    return resueltos, fallidas
 
 
-def _numero_en_region(valor: Decimal, modulo: Modulo, regiones: Sequence[Region]) -> bool:
-    if valor == valor.to_integral_value():
-        entero = int(valor)
-        patron = re.compile(rf"(?<![\w.]){entero}(?![\w.])")
-        palabra = _PALABRAS_INGLESAS.get(entero)
-        for region in regiones:
-            for hecho in region.hechos:
-                if patron.search(hecho.texto):
-                    return True
-            palabra_patron = (
-                re.compile(rf"[_a-z]{palabra}[_s]", re.IGNORECASE) if palabra else None
+# Piezas de un identificador que nombran una duración. Un plazo puede llegar como
+# `leased_to_non_relatives_for_five_years` sin ninguna comparación, y entonces el respaldo está en
+# el nombre; pero `art_23_2_b_4_young_tenant` no respalda un plazo de cuatro años: el número tiene
+# que ir con su unidad.
+_UNIDADES_IDENTIFICADOR = frozenset(
+    {
+        "year", "years", "anio", "anios", "ano", "anos", "ejercicio", "ejercicios",
+        "month", "months", "mes", "meses", "day", "days", "dia", "dias",
+        "week", "weeks", "semana", "semanas", "period", "periods", "periodo", "periodos",
+        "hour", "hours", "hora", "horas",
+    }
+)
+
+
+def _numeros_con_unidad(lineas: Sequence[str], inicio: int, fin: int) -> frozenset[str]:
+    """Números que el código escribe en un identificador que nombra una unidad de tiempo."""
+    numeros: set[str] = set()
+    for numero in range(inicio, min(fin, len(lineas)) + 1):
+        codigo = lineas[numero - 1].split("#", 1)[0]
+        for identificador in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", codigo):
+            piezas = {trozo.lower() for trozo in identificador.split("_") if trozo}
+            if not piezas & _UNIDADES_IDENTIFICADOR:
+                continue
+            numeros.update(
+                pieza for pieza in piezas if pieza.isdigit() or pieza in _NUMEROS_EN_PALABRAS
             )
-            if palabra_patron and palabra_patron.search(f"{region.linea_inicio}"):
-                return True
-    return any(hecho.valor == valor for region in regiones for hecho in region.hechos)
+    return frozenset(numeros)
+
+
+def _identificadores_con_numero(valor: Decimal, region: Region) -> bool:
+    """¿Algún identificador del código de la región nombra ese plazo?
+
+    Se exige que el identificador lleve el número **y** la unidad de tiempo: así un `5%` o el
+    número de un artículo citado en el nombre (`art_58_1`) no pasan por respaldo de un plazo de
+    cinco años.
+    """
+    if valor != valor.to_integral_value():
+        return False
+    entero = int(valor)
+    candidatos = {str(entero)}
+    palabra = _PALABRAS_INGLESAS.get(entero)
+    if palabra:
+        candidatos.add(palabra)
+    return bool(candidatos & region.numeros_con_unidad)
+
+
+# Naturalezas del código que pueden respaldar cada hecho del precepto. Un importe conciliado con
+# un porcentaje del mismo valor no es un respaldo: es el mismo número diciendo otra cosa.
+_CLASES_RESPALDO: dict[str, frozenset[str]] = {
+    "importe": frozenset({"importe", "umbral"}),
+    "tasa": frozenset({"tasa"}),
+    "edad": frozenset({"edad", "umbral"}),
+    "fecha": frozenset({"fecha"}),
+    "plazo": frozenset({"umbral", "importe", "edad"}),
+}
+
+
+def _plazo_en_codigo(valor: Decimal, regiones: Sequence[Region]) -> bool:
+    """¿El código de la región escribe ese plazo?
+
+    Solo cuenta un hecho de naturaleza comparable (un umbral, un importe o una edad) o un
+    identificador que lo nombre: un `5%` del mismo precepto no es el plazo de cinco años, y darlo
+    por respaldo silencia el hallazgo.
+    """
+    for region in regiones:
+        if any(
+            hecho.clase in _CLASES_RESPALDO["plazo"] and hecho.valor == valor
+            for hecho in region.hechos
+        ):
+            return True
+        if _identificadores_con_numero(valor, region):
+            return True
+    return False
+
+
+def _hecho_conciliado(
+    hecho: Hecho,
+    hechos_codigo: Sequence[HechoCodigo],
+    regiones: Sequence[Region],
+) -> bool:
+    """¿El código del artículo repite ese hecho del precepto, con su misma naturaleza?
+
+    Un importe solo lo concilia un importe o un umbral, un tipo solo un tipo y una fecha solo una
+    fecha: emparejar por valor sin mirar la naturaleza da por modelado un «5 por ciento» que la
+    ley escribe como «cinco euros», y la cobertura diría «conciliado» sobre un hueco.
+    """
+    if hecho.clase == "plazo":
+        return _plazo_en_codigo(hecho.valor, regiones)
+    clases = _CLASES_RESPALDO.get(hecho.clase, frozenset({hecho.clase}))
+    return any(h.clase in clases and h.valor == hecho.valor for h in hechos_codigo)
 
 
 def auditar_articulo(
@@ -1472,8 +1671,8 @@ def auditar_articulo(
             "escala_tramos_distintos",
             INDICIO,
             [
-                f"{articulo.fichero}:{articulo.linea}: «{articulo.etiqueta}»",
-                f"{modulo.ruta}:{tasas_tramo[0].linea}: escala con {ancho_codigo} tramos",
+                _evidencia_fila(articulo, tasas_tabla[0]),
+                _evidencia_linea(modulo, tasas_tramo[0].linea),
             ],
             {
                 "tipo": "hallazgo",
@@ -1493,16 +1692,14 @@ def auditar_articulo(
             tasas_tramo[0].linea,
         )
     elif tasas_tabla and tasas_tramo and len(tasas_tabla) == len(tasas_tramo):
-        for valor_fuente, hecho in zip(tasas_tabla, tasas_tramo):
+        for fila, hecho in zip(tasas_tabla, tasas_tramo):
+            valor_fuente = fila[0]
             if valor_fuente == hecho.valor:
                 continue
             add(
                 "escala_divergente",
                 ERROR,
-                [
-                    f"{articulo.fichero}:{articulo.linea}: tabla con tipo {_formato(valor_fuente)}",
-                    _evidencia_codigo(modulo, hecho),
-                ],
+                [_evidencia_fila(articulo, fila), _evidencia_codigo(modulo, hecho)],
                 {
                     "tipo": "hallazgo",
                     "concepto": "porcentaje",
@@ -1635,19 +1832,28 @@ def auditar_articulo(
         )
 
     # --- fechas -------------------------------------------------------------
-    if codigo_fechas and not (set(codigo_fechas) & respaldo["fechas"]):
-        hecho = next(h for h in hechos_codigo if h.clase == "fecha")
+    # Fecha a fecha, no por intersección: una fecha del código que el artículo no escribe no queda
+    # respaldada porque otra del mismo módulo sí lo esté, y la evidencia cita la que falta.
+    fechas_sin_respaldo = {
+        valor: lineas for valor, lineas in codigo_fechas.items() if valor not in respaldo["fechas"]
+    }
+    if fechas_sin_respaldo:
+        hechos_sin_respaldo = [
+            hecho
+            for hecho in hechos_codigo
+            if hecho.clase == "fecha" and hecho.valor in fechas_sin_respaldo
+        ][:5]
         add(
             "fecha_sin_respaldo",
             INDICIO,
-            [_evidencia_codigo(modulo, hecho)],
+            [_evidencia_codigo(modulo, hecho) for hecho in hechos_sin_respaldo],
             {
                 "tipo": "hallazgo",
                 "concepto": "fecha",
                 "apartado": None,
                 "valores": {
                     "fuente": sorted(_formato(v) for v in fuente_fechas) or None,
-                    "catala": sorted(_formato(v) for v in codigo_fechas),
+                    "catala": sorted(_formato(v) for v in fechas_sin_respaldo),
                     "unidad": "fecha",
                 },
                 "detalle": (
@@ -1655,7 +1861,7 @@ def auditar_articulo(
                     "copian; si son parámetros del ejercicio, no van literales en el código"
                 ),
             },
-            hecho.linea,
+            hechos_sin_respaldo[0].linea,
         )
     if len(fuente_fechas) == 1 and len(codigo_fechas) == 1:
         (valor_fuente, _), (valor_codigo, lineas_codigo) = (
@@ -1770,7 +1976,7 @@ def auditar_articulo(
         apartado.clave
         for apartado in articulo.apartados
         if all(
-            hecho.valor in _valores(hechos_codigo) or hecho.clase == "plazo"
+            hecho.clase == "plazo" or _hecho_conciliado(hecho, hechos_codigo, regiones)
             for hecho in hechos_fuente
             if hecho.apartado == apartado.clave
         )
@@ -1783,7 +1989,7 @@ def auditar_articulo(
     for hecho in fuente_plazos:
         if hecho.apartado not in apartados_modelados:
             continue
-        if _numero_en_region(hecho.valor, modulo, regiones):
+        if _plazo_en_codigo(hecho.valor, regiones):
             continue
         add(
             "plazo_no_modelado",
@@ -1818,17 +2024,33 @@ def auditar_articulo(
             if hecho.apartado == apartado.clave
         )
     ]
+    # Una `exception` modela el precepto si está en su región de código o si vive en el scope en el
+    # que empieza el código del artículo: un módulo puede declarar todas sus etiquetas al principio
+    # del scope, antes del primer hecho, y entonces ninguna región la contiene. El scope de otro
+    # bloque del mismo módulo no la respalda.
+    escopo_del_articulo = next(
+        (hecho.scope for region in regiones for hecho in region.hechos if hecho.scope is not None),
+        None,
+    )
     excepciones_del_articulo = [
         (linea, texto)
-        for linea, texto in modulo.excepciones
+        for linea, texto, escopo in modulo.excepciones
         if any(region.linea_inicio <= linea <= region.linea_fin for region in regiones)
+        or (escopo is not None and escopo == escopo_del_articulo)
     ]
     if apartados_con_excepcion and not excepciones_del_articulo:
         apartado = apartados_con_excepcion[0]
+        encontrado = RE_EXCEPCION.search(apartado.texto)
+        linea_excepcion = (
+            _linea_en(apartado, encontrado.start()) if encontrado else apartado.linea
+        )
         add(
             "excepcion_no_modelada",
             INDICIO,
-            [f"{articulo.fichero}:{apartado.linea}: «{apartado.texto.strip()[:160]}»"],
+            [
+                f"{articulo.fichero}:{linea_excepcion}: "
+                f"«{_fragmento_en_linea(apartado, linea_excepcion)}»"
+            ],
             {
                 "tipo": "hallazgo",
                 "concepto": "excepcion",
@@ -1855,7 +2077,7 @@ def auditar_articulo(
         add(
             clase,
             INDICIO,
-            [f"{modulo.ruta}:{linea}: «{detalle}»"],
+            [_evidencia_linea(modulo, linea)],
             {
                 "tipo": "hallazgo",
                 "concepto": "redondeo",
@@ -1872,7 +2094,7 @@ def auditar_articulo(
     cobertura = {
         "articulo": etiqueta,
         "norma": norma.id,
-        "apartados": _cobertura_apartados(articulo, hechos_fuente, hechos_codigo, modulo, regiones),
+        "apartados": _cobertura_apartados(articulo, hechos_fuente, hechos_codigo, regiones),
     }
     return hallazgos, cobertura
 
@@ -1900,16 +2122,17 @@ def _escalas_en_region(modulo: Modulo, regiones: Sequence[Region]) -> int:
 
 def _comparar_escala(
     articulo: ArticuloFuente, hechos_fuente: Sequence[Hecho], tasas_tramo: Sequence[HechoCodigo]
-) -> tuple[list[Decimal], tuple[int, int] | None]:
-    """Tipos de la tabla del artículo (si la hay) y desajuste de número de tramos.
+) -> tuple[list[tuple[Decimal, int, str]], tuple[int, int] | None]:
+    """Tipos de la tabla del artículo con su fila y desajuste de número de tramos.
 
     Una tabla del BOE se copia fila a fila en el módulo y el último número de cada fila es el
     tipo del tramo; la comparación solo se intenta cuando hay al menos dos filas con tipo y el
-    módulo declara tramos, y el número de filas tiene que casar para poder atar 1:1.
+    módulo declara tramos, y el número de filas tiene que casar para poder atar 1:1. Cada tipo
+    viaja con la línea de su fila, que es la que cita la evidencia.
     """
-    tasas: list[Decimal] = []
+    tasas: list[tuple[Decimal, int, str]] = []
     for apartado in articulo.apartados:
-        for fila in apartado.filas:
+        for numero_fila, fila in apartado.filas:
             celdas = [celda.strip() for celda in fila.strip("|").split("|")]
             valores = [
                 valor for valor in (parse_es_number(celda) for celda in celdas) if valor is not None
@@ -1919,7 +2142,7 @@ def _comparar_escala(
             ultimo = valores[-1]
             if ultimo > 60:
                 continue
-            tasas.append(ultimo)
+            tasas.append((ultimo, numero_fila, fila))
     if len(tasas) < 2 or not tasas_tramo:
         return [], None
     if len(tasas) != len(tasas_tramo):
@@ -1931,10 +2154,8 @@ def _cobertura_apartados(
     articulo: ArticuloFuente,
     hechos_fuente: Sequence[Hecho],
     hechos_codigo: Sequence[HechoCodigo],
-    modulo: Modulo,
     regiones: Sequence[Region],
 ) -> list[dict]:
-    valores_codigo = _valores(hechos_codigo)
     apartados: list[dict] = []
     for apartado in articulo.apartados:
         propios = [hecho for hecho in hechos_fuente if hecho.apartado == apartado.clave]
@@ -1949,13 +2170,9 @@ def _cobertura_apartados(
                 }
             )
             continue
-        conciliados = 0
-        for hecho in propios:
-            if hecho.clase == "plazo":
-                if _numero_en_region(hecho.valor, modulo, regiones):
-                    conciliados += 1
-            elif hecho.valor in valores_codigo:
-                conciliados += 1
+        conciliados = sum(
+            1 for hecho in propios if _hecho_conciliado(hecho, hechos_codigo, regiones)
+        )
         if conciliados == len(propios):
             estado = "conciliado"
         elif conciliados == 0:
@@ -1980,7 +2197,10 @@ def _cobertura_apartados(
 
 def _evento(hallazgo: Hallazgo) -> dict:
     norma = hallazgo.norma
-    payload = dict(hallazgo.payload)
+    # Copia profunda: el evento que se entrega al llamador no comparte ni el objeto `valores` ni
+    # la lista `apartados` con el hallazgo interno, así que mutar un evento no puede corromper
+    # otro evento ni una auditoría posterior.
+    payload = copy.deepcopy(hallazgo.payload)
     payload.setdefault("clase", hallazgo.clase)
     payload.setdefault("severidad", hallazgo.severidad)
     payload.setdefault("modulo", hallazgo.modulo)
@@ -2052,9 +2272,10 @@ def auditar(root: Path = ROOT, rutas: Sequence[Path] | None = None) -> list[dict
         modulo = analizar_modulo(ruta, root, manifiesto)
         if modulo is None:
             continue
-        resueltos = resolver_articulos(modulo, manifiesto, _IndicesPerezosos(indice))
+        resueltos, fallidas = resolver_articulos(modulo, manifiesto, _IndicesPerezosos(indice))
         if not resueltos:
-            if modulo.citas:
+            claves_fallidas = {clave for _, clave in fallidas}
+            if claves_fallidas:
                 hallazgos.append(
                     Hallazgo(
                         clase="cita_sin_fuente",
@@ -2063,11 +2284,15 @@ def auditar(root: Path = ROOT, rutas: Sequence[Path] | None = None) -> list[dict
                         linea_modulo=None,
                         norma=None,
                         article=None,
-                        evidencias=[f"{modulo.ruta}: citas sin fuente fijada"],
+                        evidencias=[
+                            f"{modulo.ruta}:{linea}: «{fragmento}»"
+                            for linea, _, clave, fragmento in modulo.citas_lineas
+                            if clave in claves_fallidas
+                        ][:5],
                         payload={
                             "tipo": "hallazgo",
                             "concepto": "fuente",
-                            "claves_citadas": sorted({clave for _, clave in modulo.citas}),
+                            "claves_citadas": sorted(claves_fallidas),
                             "valores": {"fuente": None, "catala": None, "unidad": None},
                             "detalle": (
                                 "ninguna de las citas del módulo resuelve a una fuente del "
