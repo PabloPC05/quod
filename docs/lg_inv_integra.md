@@ -68,7 +68,13 @@ impone un `kind` único; exige que el evento sea de la línea y lee la etapa de 
 Reglas que se comprueban de verdad (no son adorno):
 
 - un `payload.unit_path` que no es lista de cadenas no vacías es **error**;
-- un `unit_path` no vacío sin `article` es **error**: un apartado sin precepto no es inventariable;
+- un `unit_path` no vacío sin `article` es **error**: un apartado sin precepto no es inventariable.
+  La única excepción es un **bloqueo** (`payload.accion: bloqueo`), que no inventaría nada y puede
+  declarar la unidad que no supo leer: entonces la referencia original viaja en
+  `payload.unidad_original` y el evento queda en **aviso** (`unidad_sin_articulo_en_bloqueo`). Sin
+  esa referencia el bloqueo es **error** (`bloqueo_sin_rastro`): un «no» que no dice a qué se
+  refiere no se puede seguir. Un bloqueo sin `evidence` ni `unidad_original` tampoco pasa
+  (`bloqueo_sin_evidencia`);
 - un `unit_path` con una forma que no parece un apartado o una letra es **aviso**, no error: el
   criterio de forma no puede tirar un precepto real;
 - `review_required` tiene que ser `bool` (ni `null` ni `"sí"`);
@@ -83,6 +89,13 @@ semilla por norma, con `payload.stage` = `semilla`, su `local_path`, su `sha256`
 `tax_year`. Si el fichero no está en disco, falta el `sha256` o falta el `commit`, la semilla queda
 con `review_required: true` y la evidencia dice **por qué** (`falta:sources/…`): «no hay fichero» no
 se confunde con «no hay preceptos».
+
+El `sha256` del `MANIFEST` **no se cree: se comprueba** con los bytes del fichero. Si no casa, la
+semilla queda con `review_required: true`, `payload.fingerprint.huella_rota: true`, el `sha256`
+declarado junto al calculado y la evidencia `sha256_roto:<norma>:<declarado>!=<calculado>`. Con una
+huella rota el flujo queda **`incompleto`** (`pendiente` `huella_rota:<norma>`) y el piloto no cierra:
+`comprobaciones.semillas_con_huella_rota > 0` apaga `sin_falso_verde`. El corpus no se toca ni se
+reescribe el `MANIFEST`: se publica qué norma no cuadra y con qué dos huellas.
 
 Un `MANIFEST.json` ausente o ilegible no es un flujo vacío: `simulate`/`inventory`/`pilot` fallan con
 error de uso (código 2) y el informe lo dice.
@@ -100,6 +113,12 @@ La misma pasada dos veces no puede duplicar el inventario: un evento idéntico a
 (misma huella canónica, con las claves ordenadas) no se incorpora y se cuenta como `duplicados` en la
 etapa. Es lo que verifica la **doble pasada** del piloto y lo que separa «el flujo es idempotente» de
 «el flujo vuelve a contar lo mismo».
+
+Además, cada etapa recibe **solo lo que existe antes de ella**: ni sus propios hallazgos ni los de
+las etapas que van detrás. Sin ese corte, la segunda pasada del piloto realimentaba el flujo con su
+propia salida —la etapa `scheduler` volvía a leer sus `tarea`/`bloqueo` como unidades y la
+`adversarial` se auditaba a sí misma— y la historia crecía en cada vuelta (medido: de 7 893 a
+18 510 eventos). Con el corte, la segunda pasada da la misma huella y ni un evento nuevo.
 
 ## 5. Contrato: qué se comprueba y con qué severidad
 
@@ -257,7 +276,9 @@ colas vivas no se tocan; el workflow lo comprueba con `git status --porcelain`.
 - **El T3 es simulado.** No hay hilo, ni token, ni envío: `estado: "no_enviada"` es el dato que lo
   dice y el workflow falla si alguna vez dijera lo contrario.
 - **La doble pasada mide idempotencia y determinismo**, no completitud: un componente mudo produce las
-  mismas cifras dos veces y eso no lo hace correcto.
+  mismas cifras dos veces y eso no lo hace correcto. Por eso el «completo» del piloto exige además
+  inventario con filas, tareas del Planner, tareas de T3 y ninguna fila sin ancla
+  (`comprobaciones.sin_falso_verde`): cero tareas no es un verde.
 - **El piloto depende del corpus fijado.** Si el `MANIFEST` no tiene sus ficheros, las semillas piden
   revisión y el informe lo publica; el piloto no rellena el hueco con datos sintéticos.
 - **El piloto real va con una semilla y no con las 44 normas.** Medido en esta máquina: dos semillas

@@ -466,6 +466,88 @@ class ValidacionYBloqueos(unittest.TestCase):
         self.assertIn("unidad_en_conflicto", " ".join(salidas[0]["payload"]["motivos"]))
 
 
+class IdentificadorCalificadoYBloqueos(unittest.TestCase):
+    """`fuente#art-24.1.a`: el extractor identifica la unidad con el precepto y su ruta pegada.
+
+    El productor tiene que separar lo derivable —precepto y ruta— sin inventar artículos, y un
+    bloqueo no puede publicar `payload.unit_path` sin `article`: el integrador lo rechaza con
+    `unidad_sin_articulo` y, sin la referencia original, no se sabría qué unidad se bloqueó.
+    """
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = build_root(Path(self.tmp.name))
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_identificador_calificado_con_su_fuente(self) -> None:
+        ident = inv._identificador("LIRPF_35_2006#art-24") or {}
+        self.assertEqual(ident["identifier"], "art-24")
+        self.assertEqual(ident["unit_path"], [])
+        self.assertEqual(ident["raw"], "LIRPF_35_2006#art-24")
+
+    def test_identificador_con_la_ruta_pegada(self) -> None:
+        ident = inv._identificador("LIRPF_35_2006#art-24.1.a") or {}
+        self.assertEqual((ident["identifier"], ident["unit_path"]), ("art-24", ["1", "a"]))
+        ident = inv._identificador("art-684-2.5") or {}
+        self.assertEqual((ident["identifier"], ident["unit_path"]), ("art-684-2", ["5"]))
+        ident = inv._identificador("da-61") or {}
+        self.assertEqual((ident["identifier"], ident["unit_path"]), ("da-61", []))
+
+    def test_identificador_que_no_casa_no_se_inventa(self) -> None:
+        for texto in ("art. 24", "LIRPF_35_2006#art-", "", None, 24):
+            self.assertIsNone(inv._identificador(texto), texto)
+
+    def test_una_ruta_pegada_fuera_de_grano_se_bloquea(self) -> None:
+        evento = unidad(article="art-24.a.1.x", payload={"unit_path": [], "unidad_id": ""})
+        salida = inv.run(self.root, [evento])[0]
+        self.assertEqual(accion(salida), "bloqueo")
+        self.assertIn("identificador_no_interpretable", " ".join(salida["payload"]["motivos"]))
+
+    def test_la_unidad_con_ruta_pegada_planifica_sin_bloquearse(self) -> None:
+        evento = unidad(
+            article="LIRPF_35_2006#art-24.1",
+            payload={"unit_path": [], "unidad_id": "art-24.1"},
+        )
+        salidas = inv.run(self.root, [evento, spec_event()])
+        self.assertNotEqual([accion(item) for item in salidas], ["bloqueo"], salidas)
+        self.assertIn("tarea", {accion(item) for item in salidas})
+
+    def test_la_ruta_pegada_y_el_sobre_tienen_que_coincidir(self) -> None:
+        evento = unidad(
+            article="LIRPF_35_2006#art-24.1",
+            payload={"unit_path": ["2"], "unidad_id": "art-24.2"},
+        )
+        salidas = inv.run(self.root, [evento])
+        self.assertEqual(accion(salidas[0]), "bloqueo")
+        self.assertIn("unidad_incoherente", " ".join(salidas[0]["payload"]["motivos"]))
+
+    def test_un_bloqueo_no_publica_ruta_sin_precepto(self) -> None:
+        evento = unidad()
+        evento["article"] = "art. 24"
+        salida = inv.run(self.root, [evento])[0]
+        self.assertEqual(accion(salida), "bloqueo")
+        self.assertIsNone(salida["article"])
+        self.assertEqual(salida["payload"]["unit_path"], [])
+        self.assertEqual(salida["payload"]["unidad_original"], "art. 24")
+        self.assertTrue(salida["payload"]["motivos"])
+
+    def test_un_bloqueo_con_precepto_conocido_conserva_la_ruta(self) -> None:
+        """Un bloqueo de una unidad que sí se entiende mantiene su ruta y su precepto."""
+        salida = inv.run(self.root, [unidad(evidence=[])])[0]
+        self.assertEqual(accion(salida), "bloqueo")
+        self.assertEqual(salida["article"], "art-24")
+        self.assertEqual(salida["payload"]["unit_path"], ["1"])
+
+    def test_ninguna_salida_lleva_ruta_sin_precepto(self) -> None:
+        eventos = [unidad(), spec_event(), unidad(article="art. 24"), unidad(evidence=[])]
+        for salida in inv.run(self.root, eventos):
+            with self.subTest(evento=salida["payload"].get("accion")):
+                if salida["payload"].get("unit_path"):
+                    self.assertIsNotNone(salida.get("article"), salida)
+
+
 class PlanDeTareas(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

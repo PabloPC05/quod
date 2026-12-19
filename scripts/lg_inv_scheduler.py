@@ -96,6 +96,14 @@ IDENT_RE = re.compile(
     r"^(?P<kind>art|da|dt|dd|df)-(?P<numero>\d{1,3}|unica)"
     r"(?:-(?P<sufijo>\d{1,3}))?(?:-(?P<cualificador>bis|ter|quater))?$"
 )
+#: El mismo identificador **sin anclar al final**: delante puede venir la ruta de la unidad que el
+#: extractor pega con puntos (`art-24.1.a`), y detrás no puede seguir nada más.
+IDENT_PREFIX_RE = re.compile(
+    r"^(?P<kind>art|da|dt|dd|df)-(?P<numero>\d{1,3}|unica)"
+    r"(?:-(?P<sufijo>\d{1,3}))?(?:-(?P<cualificador>bis|ter|quater))?"
+)
+#: Tramos que puede traer la ruta pegada al identificador (apartado, letra, ordinal, bis…).
+UNIT_TRAMO_RE = re.compile(r"^(?:\d{1,3}[ºª]?|[a-z]|bis|ter|quater|quinquies|sexies|septies)$")
 APARTADO_RE = re.compile(r"^\d{1,3}$")
 LETRA_RE = re.compile(r"^[a-z]$")
 ORDINAL_RE = re.compile(r"^\d{1,2}$")
@@ -137,18 +145,34 @@ MOTIVO_UNIDAD_NO_EJECUTABLE = "unidad_no_ejecutable"
 
 
 def _identificador(texto: Any) -> dict[str, Any] | None:
-    """`art-24`, `art-684-2`, `da-61` → piezas del identificador completo de INV19.
+    """`art-24`, `LIRPF_35_2006#art-24`, `art-24.1.a` → piezas del identificador de INV19.
 
     No se normaliza a la clave de LG19: el identificador completo de INV19 distingue `art-684-2`
     de `art-684`, y perder el sufijo haría que dos unidades distintas compartieran ticket.
+
+    Se aceptan las dos formas que el contrato de la línea da por buenas —el precepto suelto
+    (`art-24`) y el calificado con su fuente (`LIRPF_35_2006#art-24`)— y se separa lo **derivable**:
+    el extractor identifica la unidad con el precepto y su ruta pegada con puntos
+    (`LIRPF_35_2006#art-24.1.a`), así que aquí se devuelve el precepto en `identifier` y la ruta en
+    `unit_path`, sin inventar ni tirar nada. Si el texto no casa, `None`: el evento se bloquea.
     """
     if not isinstance(texto, str) or not texto.strip():
         return None
-    match = IDENT_RE.match(texto.strip())
+    texto = texto.strip()
+    cuerpo = texto.split("#", 1)[1] if "#" in texto else texto
+    match = IDENT_PREFIX_RE.match(cuerpo)
     if not match:
         return None
+    resto = cuerpo[match.end():]
+    if resto and not resto.startswith("."):
+        return None
+    unit_path = [tramo for tramo in resto.split(".") if tramo]
+    if any(not UNIT_TRAMO_RE.match(tramo) for tramo in unit_path):
+        return None
     return {
-        "identifier": texto.strip(),
+        "identifier": match.group(0),
+        "raw": texto,
+        "unit_path": unit_path,
         "kind": match.group("kind"),
         "numero": match.group("numero"),
         "sufijo": match.group("sufijo"),
@@ -448,7 +472,9 @@ def validate_event(
     if ident is None:
         motivos.append(
             f"articulo_no_interpretable: `{raw.get('article')!r}` "
-            "(usa el identificador completo: `art-24`, `art-684-2`, `da-61`)"
+            "(usa el identificador completo: `art-24`, `art-684-2`, `da-61`, "
+            "calificado con su fuente `LIRPF_35_2006#art-24` y con la ruta de la unidad "
+            "pegada `LIRPF_35_2006#art-24.1.a`)"
         )
     article = str(ident["identifier"]) if ident else ""
 
@@ -504,6 +530,25 @@ def validate_event(
     if ruta_motivo:
         motivos.append(ruta_motivo)
     unit_path = ruta or []
+
+    # La ruta puede venir pegada al identificador (`LIRPF_35_2006#art-24.1.a`, que es como la
+    # publica el extractor): se usa la que se deduce, y si el sobre dice otra cosa se bloquea en vez
+    # de elegir una. Así el evento nunca sale con `unit_path` y sin precepto.
+    deducida = list(ident.get("unit_path") or []) if ident else []
+    if deducida:
+        deducida_normal, deducida_motivo = normalise_unit_path(deducida)
+        if deducida_motivo:
+            motivos.append(f"identificador_no_interpretable: {deducida_motivo}")
+            deducida = []
+        else:
+            deducida = deducida_normal or []
+    if deducida and unit_path and deducida != unit_path:
+        motivos.append(
+            f"unidad_incoherente: el identificador `{ident['raw']}` lleva la ruta "
+            f"`{'.'.join(deducida)}` y `payload.unit_path` dice `{'.'.join(unit_path)}`"
+        )
+    elif deducida and not unit_path:
+        unit_path = deducida
 
     declared_unidad = payload.get("unidad_id")
     if isinstance(declared_unidad, str) and article and declared_unidad.strip():
@@ -628,6 +673,9 @@ def validate_event(
         "source_id": source_id,
         "local_path": local_path,
         "article": article,
+        "article_raw": (ident or {}).get("raw")
+        if isinstance(ident, dict)
+        else (raw.get("article") if isinstance(raw.get("article"), str) else None),
         "unit_path": unit_path,
         "unidad_id": unidad,
         "rule_id": rule_of(source_id, unidad) if source_id and unidad else "",
@@ -1518,22 +1566,32 @@ def read_queue(path: Path) -> list[scheduler.Task]:
 def _evento(
     spec: Mapping[str, Any], accion: str, payload: Mapping[str, Any]
 ) -> dict[str, Any]:
-    """Evento de salida del contrato INV19, con el sobre de ocho claves completo."""
+    """Evento de salida del contrato INV19, con el sobre de ocho claves completo.
+
+    Un evento nunca publica `payload.unit_path` sin `article`: un apartado sin precepto no es
+    inventariable (el integrador lo rechaza, con razón). Si el precepto no se pudo interpretar, la
+    ruta no se publica como inventariable y el texto original que sí se leyó queda en
+    `payload.unidad_original`, para no perder el rastro de qué se bloqueó.
+    """
+    article = spec.get("article") or None
+    ruta = list(spec.get("unit_path") or [])
     body = {
         "schema": SCHEMA,
         "accion": accion,
         "source_id": spec.get("source_id") or None,
-        "unit_path": list(spec.get("unit_path") or []),
+        "unit_path": ruta if article else [],
         "unidad_id": spec.get("unidad_id") or None,
         "rule_id": spec.get("rule_id") or None,
         "ticket": ticket_of(spec) if spec.get("source_id") and spec.get("article") else None,
         "version": spec.get("version") or None,
     }
+    if not article and (ruta or spec.get("article_raw")):
+        body["unidad_original"] = spec.get("article_raw") or ".".join(ruta) or None
     body.update(payload)
     return lg_cola.envelope(
         kind=KIND,
         boe_id=spec.get("boe_id") or None,
-        article=spec.get("article") or None,
+        article=article,
         tax_year=spec.get("tax_year"),
         source_commit=spec.get("commit") or None,
         evidence=list(spec.get("evidence") or []),

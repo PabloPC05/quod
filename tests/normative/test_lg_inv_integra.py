@@ -18,6 +18,7 @@ promete —orquestar, validar y verificar— y no el contenido de los componente
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import sys
@@ -33,7 +34,10 @@ import lg_inv_integra as inv  # noqa: E402
 
 COMMIT = "688dc2066620c95c604b1d2673bcc8e1b8c5386b"
 OTRO_COMMIT = "d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d"
-SHA256 = "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347"
+#: Lo que se escribe en la fuente del fixture y su huella real: el `MANIFEST` declara el sha256 de
+#: los bytes que hay en disco, así que un fichero tocado se puede detectar.
+SOURCE_TEXT = "###### Artículo 24. Parentesco.\n"
+SHA256 = hashlib.sha256(SOURCE_TEXT.encode("utf-8")).hexdigest()
 BOE_ID = "BOE-A-2006-20764"
 SOURCE_REL = "sources/a.md"
 SOURCE_ID = "LIRPF_35_2006"
@@ -102,7 +106,7 @@ def write_manifest(root: Path, norms: list[dict] | None = None) -> Path:
     """Manifiesto mínimo con una norma fijada y su fuente en disco."""
 
     (root / "sources").mkdir(parents=True, exist_ok=True)
-    (root / SOURCE_REL).write_text("###### Artículo 24. Parentesco.\n", encoding="utf-8")
+    (root / SOURCE_REL).write_text(SOURCE_TEXT, encoding="utf-8")
     document = {
         "source_repo": "https://example.invalid/legalize-es",
         "pinned_commit": None,
@@ -209,6 +213,48 @@ class EventContractTests(unittest.TestCase):
 
     def test_un_apartado_sin_articulo_no_es_inventariable(self) -> None:
         event = self.valid(article=None)
+        self.assertIn("unidad_sin_articulo", self.codes(event))
+
+    def test_un_bloqueo_sin_precepto_no_es_inventariable_y_conserva_el_rastro(self) -> None:
+        """Un bloqueo no inventaría: puede declarar la unidad que no supo leer, con su referencia."""
+        event = self.valid(
+            article=None,
+            payload={
+                "source_id": SOURCE_ID,
+                "unit_path": ["1"],
+                "accion": "bloqueo",
+                "unidad_original": "art. 24.1",
+            },
+        )
+        issues = inv.validate_event(event)
+        self.assertEqual([issue.code for issue in issues if issue.level == inv.ERROR], [], issues)
+        self.assertIn("unidad_sin_articulo_en_bloqueo", [issue.code for issue in issues])
+
+    def test_un_bloqueo_sin_precepto_ni_rastro_es_error(self) -> None:
+        event = self.valid(
+            article=None,
+            payload={"source_id": SOURCE_ID, "unit_path": ["1"], "accion": "bloqueo"},
+        )
+        self.assertIn("bloqueo_sin_rastro", self.codes(event))
+
+    def test_un_bloqueo_que_no_se_puede_auditar_es_error(self) -> None:
+        event = self.valid(
+            article=None,
+            evidence=[],
+            payload={"source_id": SOURCE_ID, "unit_path": [], "accion": "bloqueo"},
+        )
+        self.assertIn("bloqueo_sin_evidencia", self.codes(event))
+
+    def test_la_exencion_del_bloqueo_no_ampara_a_un_evento_inventariable(self) -> None:
+        event = self.valid(
+            article=None,
+            payload={
+                "source_id": SOURCE_ID,
+                "unit_path": ["1"],
+                "accion": "tarea",
+                "unidad_original": "art. 24.1",
+            },
+        )
         self.assertIn("unidad_sin_articulo", self.codes(event))
 
     def test_falta_source_id(self) -> None:
@@ -458,6 +504,61 @@ class SeedTests(unittest.TestCase):
             seeds, problems = inv.manifest_seeds(root)
         self.assertEqual(seeds, [])
         self.assertIn("ilegible", problems[0])
+
+    def test_un_fichero_tocado_no_es_la_fuente_que_fija_el_manifiesto(self) -> None:
+        """El `sha256` del MANIFEST se comprueba con los bytes: un corpus tocado no es evidencia fijada."""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(root)
+            (root / SOURCE_REL).write_text(SOURCE_TEXT + "linea intrusa\n", encoding="utf-8")
+            seeds, problems = inv.manifest_seeds(root)
+        seed = seeds[0]
+        self.assertTrue(seed["review_required"])
+        fingerprint = seed["payload"]["fingerprint"]
+        self.assertTrue(fingerprint["huella_rota"])
+        self.assertEqual(fingerprint["sha256"], SHA256)
+        self.assertNotEqual(fingerprint["sha256_calculado"], SHA256)
+        roto = [item for item in seed["evidence"] if item.startswith("sha256_roto:")]
+        self.assertEqual(len(roto), 1)
+        self.assertIn(SHA256, roto[0])
+        self.assertIn(fingerprint["sha256_calculado"], roto[0])
+        self.assertTrue(any("no es el fichero que fija el MANIFEST" in problem for problem in problems))
+        self.assertEqual(inv.huellas_rotas(seeds), [SOURCE_ID])
+
+    def test_la_fuente_intacta_no_se_marca_como_rota(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(root)
+            seeds, problems = inv.manifest_seeds(root)
+        self.assertEqual(problems, [])
+        fingerprint = seeds[0]["payload"]["fingerprint"]
+        self.assertFalse(fingerprint["huella_rota"])
+        self.assertEqual(fingerprint["sha256_calculado"], SHA256)
+        self.assertEqual(inv.huellas_rotas(seeds), [])
+
+    def test_sin_fichero_no_se_acusa_a_la_huella_de_estar_rota(self) -> None:
+        """Un fichero que falta ya pide revisión: no se inventa además una huella rota."""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(
+                root,
+                norms=[
+                    {
+                        "id": SOURCE_ID,
+                        "boe_id": BOE_ID,
+                        "local_path": "sources/no-existe.md",
+                        "sha256": SHA256,
+                        "commit": COMMIT,
+                        "tax_year": 2026,
+                    }
+                ],
+            )
+            seeds, problems = inv.manifest_seeds(root)
+        self.assertFalse(seeds[0]["payload"]["fingerprint"]["huella_rota"])
+        self.assertIsNone(seeds[0]["payload"]["fingerprint"]["sha256_calculado"])
+        self.assertEqual(inv.huellas_rotas(seeds), [])
 
 
 class ContractTests(unittest.TestCase):
@@ -805,6 +906,61 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(any("no añadió" in aviso for aviso in extrae["avisos"]))
 
 
+SPY = '''\
+"""Componente espía: deja en `vista-<etapa>.json` los `kind` que recibe y no emite nada."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+def run(root, events):
+    kinds = sorted({event.get("kind") for event in events if isinstance(event, dict)})
+    Path(root, "vista-@STAGE@.json").write_text(json.dumps(kinds), encoding="utf-8")
+    return []
+'''
+
+
+class IdempotenciaDelFlujo(unittest.TestCase):
+    """La doble pasada no puede realimentar el flujo con su propia salida."""
+
+    def test_una_etapa_no_consume_los_hallazgos_de_si_misma_ni_de_las_de_despues(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            primera = run_fixture(root)
+            self.assertTrue(any(event.get("kind") == "inv_scheduler" for event in primera["eventos"]))
+            for stage in ("scheduler", "adversarial"):
+                (root / "scripts" / f"inv_{stage}.py").write_text(
+                    SPY.replace("@STAGE@", stage), encoding="utf-8"
+                )
+            inv.run_pipeline(
+                root,
+                primera["eventos"],
+                scripts_dir=root / "scripts",
+                stages=list(inv.STAGES),
+            )
+            vistas = {
+                stage: json.loads((root / f"vista-{stage}.json").read_text(encoding="utf-8"))
+                for stage in ("scheduler", "adversarial")
+            }
+        self.assertNotIn("inv_scheduler", vistas["scheduler"])
+        self.assertNotIn("inv_adversarial", vistas["scheduler"])
+        self.assertNotIn("inv_adversarial", vistas["adversarial"], "no se audita a sí misma")
+        self.assertIn("inv_inventario", vistas["scheduler"], "lo anterior sí llega")
+
+    def test_la_doble_pasada_no_crece_ni_cambia_la_huella(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            primera = run_fixture(root)
+            segunda = inv.run_pipeline(
+                root, primera["eventos"], scripts_dir=root / "scripts", stages=list(inv.STAGES)
+            )
+        self.assertEqual(segunda["resumen"]["huella"], primera["resumen"]["huella"])
+        self.assertEqual(len(segunda["eventos"]), len(primera["eventos"]))
+        self.assertEqual([stage["status"] for stage in segunda["etapas"]], ["ok"] * len(inv.STAGES))
+
+
 class DeepCopyBoundaryTests(unittest.TestCase):
     """`run` copia en profundidad lo que le llega: el flujo interno no, y eso se nota aquí."""
 
@@ -1137,6 +1293,9 @@ class PilotTests(unittest.TestCase):
         self.assertTrue(report["doble_pasada"]["determinista"])
         self.assertEqual(report["inventario"]["duplicados"], 0)
         self.assertTrue(report["negativo"]["detectado"])
+        self.assertTrue(report["comprobaciones"]["sin_falso_verde"], report["comprobaciones"])
+        self.assertGreater(report["comprobaciones"]["tareas_del_planner"], 0)
+        self.assertEqual(report["comprobaciones"]["semillas_con_huella_rota"], 0)
 
     def test_piloto_sin_componentes_queda_pendiente_y_no_inventa_tareas(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1151,6 +1310,39 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(report["t3"]["tareas"], 0)
         self.assertEqual(report["pendientes"], list(inv.STAGES))
         self.assertNotIn("ficheros", report)
+
+    def test_una_fuente_tocada_no_cierra_el_piloto_en_verde(self) -> None:
+        """Un fichero que no es el del MANIFEST invalida la evidencia: ni tareas ni verde."""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            (root / SOURCE_REL).write_text(SOURCE_TEXT + "linea intrusa\n", encoding="utf-8")
+            report = inv.run_pilot(root, write=False)
+        self.assertFalse(report["ok"], report)
+        self.assertNotEqual(report["estado"], "completo")
+        self.assertEqual(report["comprobaciones"]["semillas_con_huella_rota"], 1)
+        self.assertFalse(report["comprobaciones"]["sin_falso_verde"])
+        self.assertEqual(report["planner"]["tareas"], 0)
+        self.assertEqual(report["t3"]["tareas"], 0)
+        self.assertTrue(any("MANIFEST" in bloqueo for bloqueo in report["bloqueos"]), report["bloqueos"])
+        self.assertTrue(
+            any("huella_rota" in pendiente for pendiente in report["pendientes"]), report["pendientes"]
+        )
+
+    def test_cero_tareas_no_es_un_verde(self) -> None:
+        """Sin inventario ni tareas el piloto no puede cerrarse en verde, aunque no falle nada."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            for stage in inv.STAGES:
+                (root / "scripts" / f"inv_{stage}.py").write_text(
+                    "def run(root, events):\n    return []\n", encoding="utf-8"
+                )
+            report = inv.run_pilot(root, write=False)
+        self.assertFalse(report["ok"])
+        self.assertNotEqual(report["estado"], "completo")
+        self.assertEqual(report["comprobaciones"]["filas_de_inventario"], 0)
+        self.assertEqual(report["comprobaciones"]["tareas_del_planner"], 0)
+        self.assertFalse(report["comprobaciones"]["sin_falso_verde"])
 
     def test_piloto_con_una_etapa_rota(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

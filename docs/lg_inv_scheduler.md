@@ -65,12 +65,22 @@ leen como unidades: su evidencia y su `review_required` cuentan, y no se reorden
 | `bloqueo` | No se ha creado nada | `motivos` (lista, todos los del evento) |
 
 Todas llevan además `schema`, `source_id`, `unit_path`, `unidad_id`, `rule_id`, `ticket` y
-`version`.
+`version`. Ninguna publica `unit_path` sin `article` —el integrador lo rechaza
+(`unidad_sin_articulo`) y con razón, porque un apartado sin precepto no es inventariable—: si el
+precepto no se pudo interpretar, la ruta no se publica y el texto original que sí se leyó queda en
+`payload.unidad_original`, para no perder de qué unidad se está hablando.
 
 ## 2. Identificador, unidad y ticket
 
 `article` es el identificador **completo** de INV19 y no se normaliza a la clave de LG19:
 `art-684-2` y `art-684` no son el mismo precepto y no pueden compartir ticket.
+
+Se aceptan las tres formas que el contrato de la línea da por buenas: el precepto suelto
+(`art-24`), el calificado con su fuente (`LIRPF_35_2006#art-24`, que es como lo publica el
+extractor) y la ruta de la unidad pegada al identificador (`LIRPF_35_2006#art-24.1.a`), que se
+**separa** en precepto y `unit_path` sin inventar nada. Si la ruta pegada no casa con el grano
+(`identificador_no_interpretable`) o no coincide con `payload.unit_path`
+(`unidad_incoherente`), la unidad se bloquea en vez de elegir una de las dos.
 
 | Texto | `article` | `unit_path` | `unidad_id` | `rule_id` |
 | :--- | :--- | :--- | :--- | :--- |

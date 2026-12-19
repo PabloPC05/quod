@@ -355,11 +355,44 @@ def validate_event(event: Any, *, index: int | None = None) -> list[Issue]:
                                 f"`payload.unit_path[{position}]` = {step!r} no parece un apartado o letra",
                             )
                     if unit_path and event.get("article") is None:
-                        add(
-                            ERROR,
-                            "unidad_sin_articulo",
-                            "`payload.unit_path` no vacía exige `article`: un apartado sin precepto no es inventariable",
-                        )
+                        original = payload.get("unidad_original")
+                        bloqueo = payload.get("accion") == "bloqueo"
+                        if bloqueo and isinstance(original, str) and original.strip():
+                            # Un bloqueo no es inventariable: puede decir que no supo leer el
+                            # precepto de una unidad concreta, pero no en silencio. La referencia
+                            # original viaja en `payload.unidad_original`, así que se sigue el rastro
+                            # sin inventar el artículo que falta.
+                            add(
+                                AVISO,
+                                "unidad_sin_articulo_en_bloqueo",
+                                "`payload.unit_path` sin `article` en un bloqueo: no es inventariable "
+                                f"y la unidad bloqueada queda como `{original.strip()}`",
+                            )
+                        elif bloqueo:
+                            add(
+                                ERROR,
+                                "bloqueo_sin_rastro",
+                                "un bloqueo publica `payload.unit_path` sin `article` y sin "
+                                "`payload.unidad_original`: no se puede seguir qué unidad bloqueó",
+                            )
+                        else:
+                            add(
+                                ERROR,
+                                "unidad_sin_articulo",
+                                "`payload.unit_path` no vacía exige `article`: un apartado sin precepto no es inventariable",
+                            )
+            if payload.get("accion") == "bloqueo":
+                # Un bloqueo es un «no» y tiene que poder auditarse: o cita su evidencia o deja la
+                # referencia original de la unidad. Sin ninguna de las dos no se puede seguir.
+                original = payload.get("unidad_original")
+                if not event.get("evidence") and not (
+                    isinstance(original, str) and original.strip()
+                ):
+                    add(
+                        ERROR,
+                        "bloqueo_sin_evidencia",
+                        "un bloqueo sin `evidence` ni `payload.unidad_original`: no se puede auditar",
+                    )
             stage = payload.get("stage")
             if stage is not None and not isinstance(stage, str):
                 add(ERROR, "stage_forma", "`payload.stage`, si está, debe ser cadena")
@@ -421,6 +454,14 @@ def digest(events: Iterable[Any]) -> str:
         item = hashlib.sha256(canonical(event).encode("utf-8")).digest()
         total = (total + int.from_bytes(item, "big")) % modulo
     return f"{total:064x}"
+
+
+def event_kind(event: Any) -> str:
+    """`kind` de un evento, tal cual y sin normalizar; `""` si no lo trae."""
+    if not isinstance(event, dict):
+        return ""
+    kind = event.get("kind")
+    return kind.strip() if isinstance(kind, str) else ""
 
 
 def event_stage(event: Any) -> str | None:
@@ -532,6 +573,7 @@ def manifest_seeds(
             continue
         evidence: list[str] = []
         review = False
+        target: Path | None = None
         if isinstance(local_path, str) and local_path:
             target = Path(root) / local_path
             evidence.append(local_path)
@@ -542,12 +584,27 @@ def manifest_seeds(
         else:
             review = True
             problems.append(f"{source_id}: sin `local_path` fijado")
+        # El `sha256` del MANIFEST no se cree: se comprueba con los bytes del fichero. Un corpus
+        # tocado sigue teniendo forma de corpus, y sin esta comparación la evidencia se publicaba
+        # como fijada aunque el fichero ya no fuera el que el MANIFEST declara.
+        calculado = None
+        if target is not None and target.is_file():
+            calculado = hashlib.sha256(target.read_bytes()).hexdigest()
+        huella_rota = False
         sha256 = entry.get("sha256")
         if isinstance(sha256, str) and sha256:
             evidence.append(f"sha256:{source_id}:{sha256}")
             if not SHA256_RE.match(sha256):
                 review = True
                 problems.append(f"{source_id}: `sha256` con forma inválida")
+            elif calculado is not None and calculado != sha256:
+                review = True
+                huella_rota = True
+                evidence.append(f"sha256_roto:{source_id}:{sha256}!={calculado}")
+                problems.append(
+                    f"{source_id}: `{local_path}` no es el fichero que fija el MANIFEST "
+                    f"(sha256 declarado {sha256[:12]}…, calculado {calculado[:12]}…)"
+                )
         else:
             review = True
             problems.append(f"{source_id}: sin `sha256` fijado")
@@ -581,6 +638,8 @@ def manifest_seeds(
                     "snapshot_of": entry.get("snapshot_of"),
                     "fingerprint": {
                         "sha256": sha256 if isinstance(sha256, str) else None,
+                        "sha256_calculado": calculado,
+                        "huella_rota": huella_rota,
                         "commit": commit if isinstance(commit, str) else None,
                     },
                 },
@@ -593,6 +652,22 @@ def manifest_seeds(
             "se recorren todas"
         ] + problemas_todas
     return seeds, problems
+
+
+def huellas_rotas(seeds: Sequence[dict]) -> list[str]:
+    """Semillas cuyo fichero no es el que fija el `MANIFEST` (`sha256` declarado ≠ calculado).
+
+    No se arregla el corpus ni se reescribe el `MANIFEST`: se dice qué norma no cuadra y el flujo
+    deja de declararse completo, para que una fuente tocada no se lea como evidencia verificada.
+    """
+
+    rotas: list[str] = []
+    for seed in seeds:
+        payload = seed.get("payload") or {}
+        fingerprint = payload.get("fingerprint") or {}
+        if fingerprint.get("huella_rota"):
+            rotas.append(str(payload.get("source_id")))
+    return rotas
 
 
 # ---------------------------------------------------------------------------
@@ -1031,8 +1106,14 @@ def run_pipeline(
     # Huellas ya vistas, incrementales: recalcularlas por etapa era O(etapas × historia) de JSON.
     seen: set[str] = {canonical(event) for event in history}
     anchors = manifest_anchors(base)
+    # Una semilla cuyo fichero no es el que el MANIFEST declara deja el flujo `incompleto`: sus
+    # eventos se publican con la huella rota a la vista, pero no cuentan como evidencia fijada.
+    rotas = huellas_rotas(seeds_original)
+    if rotas:
+        pendientes.append(f"huella_rota:{','.join(sorted(rotas))}")
+        estado = "incompleto"
 
-    for kind in stages:
+    for position, kind in enumerate(stages):
         path = module_path(directory, kind)
         if not path.is_file():
             results.append(Stage(kind=kind, status="ausente", ruta=str(path)))
@@ -1063,7 +1144,13 @@ def run_pipeline(
         # texto de cada unidad, y copiarla en profundidad por etapa llevaba el flujo a 6,8 GB. Se
         # pasa una lista nueva (así un `append` del componente no toca la historia) y se compara
         # antes/después: la mutación de la lista se detecta y se informa.
-        esperado = list(entry) + history
+        #
+        # Y solo lo que existe **antes** de esta etapa: un componente no consume sus propios
+        # hallazgos ni los de las etapas que van detrás. Sin ese corte, la doble pasada del piloto
+        # realimentaba el flujo con su propia salida y crecía en cada vuelta (idempotencia).
+        posteriores = {f"inv_{name}" for name in stages[position:]}
+        previa = [event for event in history if event_kind(event) not in posteriores]
+        esperado = list(entry) + previa
         entrada = list(esperado)
         started = time.perf_counter()
         try:
@@ -1543,17 +1630,35 @@ def run_pilot(
     with tempfile.TemporaryDirectory(prefix="inv19-negativo-") as tmp:
         negative = negative_case(base, Path(tmp))
 
+    sin_ancla = sum(1 for row in rows_first if not row.get("anclas"))
+    rotas = huellas_rotas(seeds)
+    # Cero tareas no es un verde: sin tareas no hay nada que demuestre la línea, y una fila sin ancla
+    # es evidencia que no se puede verificar. Las dos cosas se cuentan y bloquean el «completo» para
+    # que un informe sin trabajo real no se lea como éxito.
+    comprobaciones = {
+        "filas_de_inventario": len(rows_first),
+        "tareas_del_planner": len(tasks),
+        "tareas_de_t3": len(t3),
+        "filas_sin_ancla": sin_ancla,
+        "semillas_con_huella_rota": len(rotas),
+        "sin_falso_verde": (
+            bool(rows_first) and bool(tasks) and bool(t3) and sin_ancla == 0 and not rotas
+        ),
+    }
     completo = (
         first["estado"] == "completo"
         and not first["pendientes"]
-        and bool(rows_first)
-        and bool(tasks)
-        and bool(t3)
+        and comprobaciones["sin_falso_verde"]
     )
     versiones = version_conflicts(rows_first)
     # Lo que impide que una fila llegue al Planner se dice con su cifra, no se deja en el detalle.
     bloqueos: list[str] = []
     resumen_1 = first["resumen"]
+    if rotas:
+        bloqueos.append(
+            f"{len(rotas)} semilla(s) cuyo fichero no es el que fija el MANIFEST "
+            f"(sha256 distinto: {', '.join(sorted(rotas))}): la evidencia no se puede verificar"
+        )
     if resumen_1.get("sin_atribucion"):
         bloqueos.append(
             f"{resumen_1['sin_atribucion']} evento(s) sin `payload.source_id`: no se pueden "
@@ -1629,6 +1734,7 @@ def run_pilot(
             "errores": limited(versiones["errores"], 20),
         },
         "negativo": negative,
+        "comprobaciones": comprobaciones,
         "bloqueos": bloqueos,
         "pendientes": first["pendientes"],
         "etapas": first["etapas"],
