@@ -137,6 +137,8 @@ class SchedulerTestCase(unittest.TestCase):
             run=self.git, prompt=lambda root, task, worktree: f"prompt de {task.id}",
             clock=self.clock, sleep=self.clock.sleep, log=self.logs.append, pid=4242,
             planner_check=lambda task: [],
+            # Disco holgado y fijo: ningún test depende del espacio libre de la máquina.
+            disk_usage=lambda path: (100 * 1024**3, 40 * 1024**3, 60 * 1024**3),
         )
         defaults.update(kwargs)
         return ws.Scheduler(self.root, self.store, self.pool, **defaults)
@@ -916,7 +918,7 @@ class StatusTest(SchedulerTestCase):
         data = json.loads((self.root / ws.STATUS_FILE).read_text(encoding="utf-8"))
         self.assertEqual(
             set(data),
-            {"updated_at", "launch_enabled", "slots", "pool", "active", "ready", "blocked", "verifying",
+            {"updated_at", "launch_enabled", "disk", "slots", "pool", "active", "ready", "blocked", "verifying",
              "review_opus", "merged", "escalated", "post_merge_errors"},
         )
         self.assertEqual(data["slots"], {"max": 9, "busy": 1})
@@ -1784,6 +1786,165 @@ class PrioridadesTest(SchedulerTestCase):
         self.assertTrue(scheduler.merge_step())
         fix = self.task("W2-NA-01:fix1")
         self.assertEqual((fix.role, fix.priority), ("coder", ws.PRIORITY_FIX))
+
+
+class GuardaDeDiscoTest(SchedulerTestCase):
+    def usage(self, free_gb: float, total_gb: float = 100.0):
+        gib = 1024**3
+        self.reading = (int(total_gb * gib), 0, int(free_gb * gib))
+        return lambda path: self.reading
+
+    def auditor(self, ticket: str) -> ws.Task:
+        return ws.Task(id=f"{ticket}:auditor", role="auditor", ticket=ticket, ccaa="navarra", phase="F2",
+                       priority=ws.PRIORITY_AUDIT, state="READY", branch=f"wave-2c/{ticket}/auditor",
+                       target_branch="wave-2c/navarra")
+
+    def test_con_poco_disco_no_se_lanzan_f1_pero_si_auditor_y_fix(self) -> None:
+        self.add(self.coder("W2-NA-01"), self.coder("W2-NA-02", id="W2-NA-02:fix1", priority=0, phase="F2"),
+                 self.auditor("W2-NA-03"))
+        scheduler = self.make(disk_usage=self.usage(free_gb=5.0, total_gb=100.0))
+        self.cycles(scheduler, 6)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY", "F1 nuevo: frenado por el disco")
+        self.assertEqual(self.task("W2-NA-03:auditor").state, "RUNNING")
+        self.assertEqual(self.task("W2-NA-02:fix1").state, "RUNNING")
+        self.assertTrue(scheduler.disk_low)
+        avisos = [line for line in self.logs if "AVISO disco" in line]
+        self.assertEqual(len(avisos), 1, "un aviso claro al cruzar el umbral, no uno por ciclo")
+        self.assertIn("5.0 GB", avisos[0])
+        self.assertTrue(scheduler.status_payload(self.store.load())["disk"]["low"])
+
+    def test_al_recuperar_espacio_se_reanuda_f1(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(disk_usage=self.usage(free_gb=3.0))
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY")
+        self.usage(free_gb=60.0)  # el lambda anterior lee `self.reading`
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        self.assertFalse(scheduler.disk_low)
+        self.assertTrue(any("disco recuperado" in line for line in self.logs))
+
+    def test_umbral_por_porcentaje_o_por_gb_y_cero_lo_desactiva(self) -> None:
+        # 20 GB libres de 100 → 20 %: pasa el 10 % y pasa los 10 GB.
+        self.assertFalse(self.make(disk_usage=self.usage(20.0)).refresh_disk())
+        # 8 GB de 100 (8 %): salta por porcentaje y por GB.
+        self.assertTrue(self.make(disk_usage=self.usage(8.0)).refresh_disk())
+        # 200 GB libres de 4000 (5 %): salta solo por porcentaje.
+        self.assertTrue(self.make(disk_usage=self.usage(200.0, 4000.0)).refresh_disk())
+        self.assertFalse(self.make(disk_usage=self.usage(200.0, 4000.0), min_free_pct=0).refresh_disk())
+        # 9 GB libres de 20 (45 %): salta solo por GB.
+        self.assertTrue(self.make(disk_usage=self.usage(9.0, 20.0)).refresh_disk())
+        self.assertFalse(self.make(disk_usage=self.usage(9.0, 20.0), min_free_gb=0).refresh_disk())
+
+    def test_un_disco_que_no_se_puede_medir_no_frena_a_nadie(self) -> None:
+        def broken(path):
+            raise OSError("sin acceso")
+
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(disk_usage=broken)
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        self.assertFalse(scheduler.disk_low)
+
+
+class LimpiezaTest(RealGitTestCase):
+    """Limpieza segura de ramas de tareas fusionadas, con git de verdad."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=2, mode="project")
+        self.pool.init()
+        self.store = ws.TaskStore(self.root / ws.TASKS_FILE)
+        self.logs: list[str] = []
+        self.scheduler = ws.Scheduler(
+            self.root, self.store, self.pool, runner=ws.MockPoolRunner(), log=self.logs.append,
+            disk_usage=lambda path: (100 * 1024**3, 0, 60 * 1024**3),
+        )
+
+    def branch(self, name: str) -> None:
+        git(self.root, "branch", name, "main")
+        git(self.root, "switch", "-q", name)
+        (self.root / f"{name.replace('/', '_')}.txt").write_text(name, encoding="utf-8")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", name)
+        git(self.root, "switch", "-q", "main")
+
+    def merge_into_main(self, name: str) -> None:
+        git(self.root, "merge", "--no-ff", "--no-edit", "-q", name)
+
+    def exists(self, name: str) -> bool:
+        return rq.branch_exists(self.root, name)
+
+    def task(self, ticket: str, role: str, state: str, **kwargs) -> ws.Task:
+        values = dict(id=f"{ticket}:{role}", role=role, ticket=ticket, ccaa="navarra", phase="F1",
+                      state=state, branch=f"wave-2c/{ticket}/{role}", target_branch="main")
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def test_borra_solo_ramas_merged_ya_dentro_del_target(self) -> None:
+        for name in ("wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-02/coder", "wave-2c/W2-NA-03/coder",
+                     "wave-2c/W2-NA-04/coder", "auto/staging"):
+            self.branch(name)
+        for name in ("wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-04/coder", "auto/staging"):
+            self.merge_into_main(name)
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "MERGED"))  # fusionada → se borra
+            tasks.add(self.task("W2-NA-02", "coder", "MERGED"))  # MERGED pero sus commits NO están en main
+            tasks.add(self.task("W2-NA-03", "coder", "RUNNING"))  # viva
+            tasks.add(self.task("W2-NA-04", "coder", "RUNNING"))  # viva aunque ya esté dentro de main
+            tasks.add(self.task("W2-NA-05", "coder", "MERGED", branch="auto/staging"))  # protegida
+        done = self.scheduler.cleanup(force=True)
+        self.assertEqual(done, ["rama wave-2c/W2-NA-01/coder"])
+        self.assertFalse(self.exists("wave-2c/W2-NA-01/coder"))
+        for kept in ("wave-2c/W2-NA-02/coder", "wave-2c/W2-NA-03/coder", "wave-2c/W2-NA-04/coder",
+                     "auto/staging", "main"):
+            self.assertTrue(self.exists(kept), kept)
+
+    def test_no_borra_target_ni_rama_echada_en_un_worktree_ni_oracle_de_tarea_viva(self) -> None:
+        for name in ("wave-2c/navarra", "wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-02/coder"):
+            self.branch(name)
+            self.merge_into_main(name)
+        slot = self.pool.names()[0]
+        git(self.pool.path_of(slot), "switch", "-q", "wave-2c/W2-NA-02/coder")  # echada en el pool
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "MERGED", branch="wave-2c/navarra"))
+            tasks.add(self.task("W2-NA-02", "coder", "MERGED"))
+            tasks.add(self.task("W2-NA-09", "coder", "VERIFYING", target_branch="wave-2c/navarra",
+                                oracle_branch="wave-2c/W2-NA-01/coder"))
+        self.assertEqual(self.scheduler.cleanup(force=True), [])
+        for kept in ("wave-2c/navarra", "wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-02/coder"):
+            self.assertTrue(self.exists(kept), kept)
+
+    def test_con_disco_bajo_borra_la_cache_de_compilacion_solo_de_los_worktrees_ociosos(self) -> None:
+        libre = [60]
+        self.scheduler.disk_usage = lambda path: (100 * 1024**3, 0, libre[0] * 1024**3)
+        names = self.pool.names()
+        for name in names:
+            (self.pool.path_of(name) / "_build").mkdir()
+            (self.pool.path_of(name) / "_build" / "obj").write_text("x", encoding="utf-8")
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "RUNNING", pool_slot=names[0]))
+        self.scheduler.refresh_disk()
+        self.scheduler.cleanup(force=True)  # disco holgado: no se toca ninguna caché
+        self.assertTrue(all((self.pool.path_of(n) / "_build").is_dir() for n in names))
+        libre[0] = 4
+        self.scheduler.refresh_disk()
+        done = self.scheduler.cleanup(force=True)
+        self.assertEqual(done, [f"caché {names[1]}/_build"])
+        self.assertTrue((self.pool.path_of(names[0]) / "_build").is_dir(), "el worktree con tarea no se toca")
+        self.assertFalse((self.pool.path_of(names[1]) / "_build").exists())
+
+    def test_la_limpieza_periodica_respeta_el_intervalo(self) -> None:
+        self.branch("wave-2c/W2-NA-01/coder")
+        self.merge_into_main("wave-2c/W2-NA-01/coder")
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "MERGED"))
+        self.scheduler.cleanup_every = 3600.0
+        self.scheduler.last_cleanup = time.time()
+        self.assertEqual(self.scheduler.cleanup(), [], "aún no toca")
+        self.assertTrue(self.exists("wave-2c/W2-NA-01/coder"))
+        self.scheduler.last_cleanup = 0.0
+        self.assertEqual(self.scheduler.cleanup(), ["rama wave-2c/W2-NA-01/coder"])
 
 
 if __name__ == "__main__":

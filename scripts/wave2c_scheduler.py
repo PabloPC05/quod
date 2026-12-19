@@ -71,6 +71,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -117,6 +118,20 @@ RATE_LIMIT_BACKOFF_MAX = 600.0
 MERGE_RETRY_SEC = 60.0
 # Tope de reintentos por caída de infraestructura del cruce ciego sin gastar intento al Coder.
 MAX_INFRA_RETRIES = 3
+
+# Guarda de disco: con menos de este espacio libre (porcentaje o GB, el que salte antes) no se
+# lanzan tareas `F1` nuevas (las de auditor, fuzz, corrección y rebase siguen: cierran lo ya hecho).
+# `0` desactiva el criterio. Se mide en el repo y en el directorio del pool de worktrees.
+DISK_MIN_FREE_PCT = 10.0
+DISK_MIN_FREE_GB = 10.0
+DISK_WARN_EVERY_SEC = 600.0
+# Limpieza segura de lo que el scheduler genera: ramas de tareas ya fusionadas y, solo con el disco
+# bajo, la caché de compilación de los worktrees del pool que nadie usa.
+CLEANUP_EVERY_SEC = 900.0
+CLEANUP_BRANCH_PREFIX = "wave-2c/"
+PROTECTED_BRANCHES = ("main", "master", "auto/staging")
+PROTECTED_BRANCH_PREFIXES = ("auto/",)
+RECLAIM_DIRS = ("_build",)
 
 POOL_SIZE = 14
 # Rondas de corrección automática que puede pedir un auditor antes de escalar a Opus.
@@ -1722,6 +1737,10 @@ class Scheduler:
         priorities: Mapping[str, int] | None = None,
         targets: Mapping[str, str] | None = None,
         allow_slugs: Collection[str] = (),
+        min_free_pct: float = DISK_MIN_FREE_PCT,
+        min_free_gb: float = DISK_MIN_FREE_GB,
+        disk_usage: Callable[[Path], tuple[int, int, int]] | None = None,
+        cleanup_every: float = CLEANUP_EVERY_SEC,
     ):
         if max_workers < 1 or max_workers > rq.MAX_WORKERS_LIMIT:
             raise ValueError(f"--max-workers fuera de rango: {max_workers} (1 a {rq.MAX_WORKERS_LIMIT})")
@@ -1761,6 +1780,14 @@ class Scheduler:
         self.pid = pid if pid is not None else os.getpid()
         self.last_launch = -1e18
         self.last_poll = -1e18
+        self.min_free_pct = float(min_free_pct)
+        self.min_free_gb = float(min_free_gb)
+        self.disk_usage = disk_usage or shutil.disk_usage
+        self.cleanup_every = cleanup_every
+        self.last_cleanup = -1e18
+        self.last_disk_warn = -1e18
+        self.disk_low = False
+        self.disk: dict = {}
         # Motivo de la puerta de lanzamiento por ticket, refrescado en cada ciclo: levantar
         # `launch: false` en el fragmento surte efecto sin reiniciar el scheduler (ADR 038 §17.10).
         self._launch_gates: dict[str, str] = {}
@@ -1771,6 +1798,138 @@ class Scheduler:
         self._merge_lock = threading.Lock()
         self._stop = threading.Event()
         self._merge_thread: threading.Thread | None = None
+
+    # -- disco y limpieza ---------------------------------------------------------------------
+
+    def measure_disk(self) -> dict:
+        """Espacio libre del peor de los volúmenes del scheduler (repo y pool de worktrees).
+
+        Un volumen que no se puede medir no cuenta: sin datos no se frena a nadie. Devuelve `{}` si
+        no se midió ninguno.
+        """
+        worst: dict = {}
+        for path in dict.fromkeys((self.root, self.pool.pool_dir)):
+            probe = path
+            while not probe.exists() and probe != probe.parent:
+                probe = probe.parent
+            try:
+                total, _used, free = self.disk_usage(probe)
+            except (OSError, ValueError):
+                continue
+            if total <= 0:
+                continue
+            reading = {
+                "path": str(path), "free_gb": round(free / 1024**3, 1),
+                "free_pct": round(100.0 * free / total, 1),
+            }
+            if not worst or reading["free_pct"] < worst["free_pct"]:
+                worst = reading
+        return worst
+
+    def refresh_disk(self) -> bool:
+        """Actualiza la guarda de disco; `True` si no se deben lanzar tareas `F1` nuevas."""
+        reading = self.measure_disk()
+        low = bool(reading) and (
+            (self.min_free_pct > 0 and reading["free_pct"] < self.min_free_pct)
+            or (self.min_free_gb > 0 and reading["free_gb"] < self.min_free_gb)
+        )
+        now = self.clock()
+        if low and (not self.disk_low or now - self.last_disk_warn >= DISK_WARN_EVERY_SEC):
+            self.last_disk_warn = now
+            self.log(
+                f"AVISO disco: {reading['free_gb']} GB libres ({reading['free_pct']} %) en "
+                f"{reading['path']}, por debajo del mínimo ({self.min_free_pct:g} % / "
+                f"{self.min_free_gb:g} GB): no se lanzan tareas F1 nuevas hasta que se libere espacio"
+            )
+        elif not low and self.disk_low:
+            self.log(
+                f"disco recuperado ({reading.get('free_gb')} GB, {reading.get('free_pct')} % libres): "
+                "se reanuda el lanzamiento de tareas F1"
+            )
+        self.disk_low = low
+        self.disk = {**reading, "low": low}
+        return low
+
+    @staticmethod
+    def protected_branch(name: str, tasks: Sequence[Task], base: str) -> bool:
+        """Ramas que la limpieza no toca jamás: la base, `main`, `auto/*` y cualquier target."""
+        if name in PROTECTED_BRANCHES or name == base or name.startswith(PROTECTED_BRANCH_PREFIXES):
+            return True
+        return any(task.target_branch == name for task in tasks)
+
+    def prune_merged_branches(self, tasks: Sequence[Task]) -> list[str]:
+        """Borra las ramas locales de tareas `MERGED` cuyos commits ya están en su target.
+
+        Solo `wave-2c/…` y solo si: todas las tareas que la usan están `MERGED`, no está echada en
+        ningún worktree, no es el target de nadie ni una rama protegida, ninguna tarea viva la
+        referencia como `oracle_branch` y `git merge-base --is-ancestor` confirma que está dentro
+        de su target (así `branch -D` no pierde commits).
+        """
+        by_branch: dict[str, list[Task]] = {}
+        for task in tasks:
+            if task.branch:
+                by_branch.setdefault(task.branch, []).append(task)
+        live_refs = {
+            task.oracle_branch for task in tasks if task.oracle_branch and task.state != "MERGED"
+        }
+        deleted: list[str] = []
+        for branch, owners in by_branch.items():
+            if not branch.startswith(CLEANUP_BRANCH_PREFIX):
+                continue
+            if self.protected_branch(branch, tasks, self.base) or branch in live_refs:
+                continue
+            if any(owner.state != "MERGED" for owner in owners):
+                continue
+            if not rq.branch_exists(self.root, branch, self.run):
+                continue
+            if rq.branch_worktree(self.root, branch, self.run):
+                continue
+            target = owners[0].target_branch
+            if not rq.branch_exists(self.root, target, self.run):
+                continue
+            merged = self.run(["git", "merge-base", "--is-ancestor", branch, target], self.root, None)
+            if merged.returncode != 0:
+                continue
+            if self.run(["git", "branch", "-D", branch], self.root, None).returncode == 0:
+                deleted.append(branch)
+        return deleted
+
+    def reclaim_idle_pool(self, tasks: Sequence[Task]) -> list[str]:
+        """Con el disco bajo, borra la caché de compilación de los worktrees que nadie usa."""
+        if self.pool_mode != "project":
+            return []
+        busy = self.busy_slots(tasks) | set(self.pool.quarantined())
+        pool_dir = self.pool.pool_dir.resolve()
+        freed: list[str] = []
+        for name in self.pool.names():
+            if name in busy:
+                continue
+            for directory in RECLAIM_DIRS:
+                target = self.pool.path_of(name) / directory
+                try:
+                    inside = target.resolve().is_relative_to(pool_dir)
+                except OSError:
+                    continue
+                if target.is_symlink() or not target.is_dir() or not inside:
+                    continue
+                shutil.rmtree(target, ignore_errors=True)
+                freed.append(f"{name}/{directory}")
+        return freed
+
+    def cleanup(self, *, force: bool = False) -> list[str]:
+        """Limpieza periódica (`cleanup_every`) o forzada. Devuelve lo que borró, para el log."""
+        now = self.clock()
+        if not force and now - self.last_cleanup < self.cleanup_every:
+            return []
+        self.last_cleanup = now
+        tasks = self.store.load()
+        done = [f"rama {name}" for name in self.prune_merged_branches(tasks)]
+        if self.disk_low:
+            done += [f"caché {name}" for name in self.reclaim_idle_pool(tasks)]
+        self.run(["git", "worktree", "prune"], self.root, None)
+        if done:
+            self.log(f"limpieza: {len(done)} elemento(s): {', '.join(done[:10])}" + (" …" if len(done) > 10 else ""))
+        return done
 
     # -- utilidades ---------------------------------------------------------------------------
 
@@ -2234,6 +2393,10 @@ class Scheduler:
             and task.not_before <= now
             and not self.launch_gate(task)
         ]
+        if self.disk_low:
+            # Guarda de disco: lo nuevo (`F1`) espera; auditor, fuzz, correcciones y rebases cierran
+            # lo ya empezado y siguen saliendo.
+            ready = [task for task in ready if task.phase != "F1" or task.rebase_only]
         return sorted(ready, key=queue_key)
 
     def launch_next(self, tasks: Sequence[Task]) -> Task | None:
@@ -2530,6 +2693,7 @@ class Scheduler:
         """
         now = self.clock()
         self._launch_gates.clear()
+        self.refresh_disk()
         due = now - self.last_poll >= self.poll_every
         late: dict[str, str] = {}
         with self.store.edit() as tasks:
@@ -2557,6 +2721,11 @@ class Scheduler:
                     self.recover_late_deliveries(tasks, late, statuses)
             self.launch_next(tasks)
             snapshot = [copy.deepcopy(task) for task in tasks]
+        try:
+            # Con el disco bajo se limpia en cuanto se puede (el intervalo ya acota la frecuencia).
+            self.cleanup()
+        except Exception as error:  # noqa: BLE001  (la limpieza nunca para el ciclo)
+            self.log(f"limpieza: error inesperado: {error}")
         self.write_status(snapshot)
         return snapshot
 
@@ -2611,6 +2780,7 @@ class Scheduler:
         return {
             "updated_at": now_iso(self.clock),
             "launch_enabled": self.launch_enabled,
+            "disk": dict(self.disk),
             "slots": {"max": self.max_workers, "busy": len(running)},
             "pool": {"free": free, "busy": len(busy) if self.pool_mode == "project" else len(running), "quarantined": len(quarantined)},
             "active": [
@@ -2988,6 +3158,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             status_path=status_path_of(args), escalation_dir=args.root / ESCALATION_DIR,
             priorities=options["priorities"], targets=options["targets"],
             allow_slugs=options["allowed"],
+            min_free_pct=args.min_free_disk_pct, min_free_gb=args.min_free_disk_gb,
         )
         try:
             with scheduler_lock(args.root):
@@ -3050,6 +3221,14 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     p_run.add_argument(
         "--no-launch", dest="launch_enabled", action="store_false", default=True,
         help="recupera y fusiona entregas sin lanzar agentes (delegación externa)",
+    )
+    p_run.add_argument(
+        "--min-free-disk-pct", type=float, default=DISK_MIN_FREE_PCT,
+        help=f"% de disco libre por debajo del cual no se lanzan F1 nuevos ({DISK_MIN_FREE_PCT:g}; 0 lo desactiva)",
+    )
+    p_run.add_argument(
+        "--min-free-disk-gb", type=float, default=DISK_MIN_FREE_GB,
+        help=f"GB libres por debajo de los cuales no se lanzan F1 nuevos ({DISK_MIN_FREE_GB:g}; 0 lo desactiva)",
     )
     p_run.add_argument("--auto-push", action="store_true", help="`git push origin <target>` tras cada fusión")
     p_run.add_argument("--runner", choices=("t3", "mock"), default="t3")
