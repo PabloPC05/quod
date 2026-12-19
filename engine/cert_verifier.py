@@ -10,8 +10,11 @@ módulo, pequeño, de funciones puras y solo stdlib, comprueba por su cuenta:
    se pasa por callback (devuelve ``Mapping[Tax, int]``), coincide al céntimo con lo declarado en
    cada término cuantificado y en el total, y el candidato la reduce estrictamente; el desglose
    ``delta_by_tax_cents`` sale solo de los importes reevaluados, nunca del certificado;
-4. (opcional, ``coverage=``) los módulos Catala citados figuran como ``validado_aeat`` en la matriz
-   real de ``docs/COVERAGE.md``, no solo en lo que declara el certificado;
+4. (opcional, ``coverage=`` o ``golden_registry=``) los módulos Catala citados figuran como
+   ``validado_aeat`` en la matriz real de ``docs/COVERAGE.md`` y sus referencias ``golden_cases``
+   se acreditan de forma positiva contra ``engine/aeat_evidence_registry.py`` (por defecto el
+   registro real de ``tests/golden_aeat/``: existe, es oficial, ejecuta aserciones y cubre el
+   módulo y el *scope*);
 5. se cumplen las reglas de publicación de ``engine/total_burden.py`` (totales completos, términos
    ``fuera_de_alcance`` declarados, procedencias mezcladas con desglose).
 
@@ -25,6 +28,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Mapping
 
+import aeat_evidence_registry as registry
 import total_burden as tb
 import trust_budget as trust
 
@@ -41,6 +45,7 @@ EVALUATOR_ERROR = "evaluador_fallido"
 EVALUATOR_BREAKDOWN = "evaluador_desglose_incompleto"
 TAX_MISMATCH = "impuesto_declarado_no_coincide"
 COVERAGE_NOT_VALIDATED = "cobertura_no_validada"
+GOLDEN_EVIDENCE_UNVERIFIED = "evidencia_aeat_no_verificada"
 CANDIDATE_NOT_WINNER = "certificado_de_otro_escenario"
 BASELINE_NOT_BOUND = "certificado_de_otro_baseline"
 TOTAL_NOT_OPTIMUM = "total_distinto_del_optimo"
@@ -215,6 +220,45 @@ def _check_coverage(cert: OptimizationCertificate, coverage: Mapping[str, str], 
             elif live != trust.VALIDATED_STATE:
                 add(COVERAGE_NOT_VALIDATED,
                     f"`{module}` figura como `{live}` en docs/COVERAGE.md y el certificado lo declara `{declared}`")
+            elif declared != trust.VALIDATED_STATE:
+                add(COVERAGE_NOT_VALIDATED,
+                    f"`{module}` figura como `{live}` en docs/COVERAGE.md pero el certificado lo declara `{declared}`")
+
+
+def _check_golden_evidence(
+    cert: OptimizationCertificate,
+    golden_registry: registry.GoldenRegistry,
+    add,
+) -> None:
+    """Verifica positivamente contra ``tests/golden_aeat/`` todo término Catala que declare ``validado_aeat``."""
+    seen: set[tuple[str, str, tuple[str, ...]]] = set()
+    for scenario in (cert.baseline, cert.candidate):
+        for term in scenario.terms:
+            if term.provenance is not tb.Provenance.CATALA or term.catala is None:
+                continue
+            if term.catala.coverage_state != trust.VALIDATED_STATE:
+                continue
+            module, scope = term.catala.module, term.catala.scope
+            cases = tuple(c.strip() for c in term.catala.golden_cases if c and c.strip())
+            key = (module, scope, cases)
+            if key in seen:
+                continue
+            seen.add(key)
+            where = f"{module}.{scope}" if scope else module
+            if not cases:
+                add(
+                    GOLDEN_EVIDENCE_UNVERIFIED,
+                    f"`{where}` declara `{trust.VALIDATED_STATE}` pero no cita ningún caso de contraste oficial identificable",
+                )
+                continue
+            verdicts = golden_registry.verify(cases, module=module, scope=scope)
+            if any(v.ok for v in verdicts):
+                continue
+            rejected = "; ".join(v.reason for v in verdicts)
+            add(
+                GOLDEN_EVIDENCE_UNVERIFIED,
+                f"`{where}` declara `{trust.VALIDATED_STATE}` pero ninguna referencia acredita validación AEAT ({rejected})",
+            )
 
 
 def verify_certificate(
@@ -223,12 +267,16 @@ def verify_certificate(
     *,
     legal_levers: Mapping[str, LeverDomain] | None = None,
     coverage: Mapping[str, str] | None = None,
+    golden_registry: registry.GoldenRegistry | None = None,
 ) -> VerificationResult:
     """Comprueba el certificado por su cuenta. ``legal_levers`` (opcional) es el catálogo de confianza
     de dominios: si se pasa, el dominio que declara el solver debe coincidir con él. ``coverage``
     (opcional, p. ej. ``trust_budget.load_coverage_states()``) es la matriz real de
     ``docs/COVERAGE.md``: si se pasa, todo módulo Catala citado debe figurar en ella como
-    ``validado_aeat`` (un mapa vacío, p. ej. matriz ausente, rechaza todo término Catala)."""
+    ``validado_aeat`` (un mapa vacío, p. ej. matriz ausente, rechaza todo término Catala) y sus
+    ``golden_cases`` se verifican contra ``golden_registry`` (por defecto el registro real de
+    ``tests/golden_aeat/``). Si solo se pasa ``golden_registry``, se comprueba igualmente la
+    evidencia AEAT de cada término que declare ``validado_aeat``."""
     found: dict[str, list[str]] = {}
 
     def add(code: str, message: str) -> None:
@@ -247,6 +295,9 @@ def verify_certificate(
         _check_levers(cert.levers, legal_levers, add)
         if coverage is not None:
             _check_coverage(cert, coverage, add)
+        if coverage is not None or golden_registry is not None:
+            reg = golden_registry if golden_registry is not None else registry.default_registry()
+            _check_golden_evidence(cert, reg, add)
         if cert.cash_cost_cents > cert.available_liquidity_cents:
             add(LIQUIDITY, f"coste de caja {cert.cash_cost_cents} > liquidez disponible {cert.available_liquidity_cents}")
         rec = tb.Recommendation(cert.baseline, cert.candidate, tuple(lv.name for lv in cert.levers),

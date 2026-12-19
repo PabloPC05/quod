@@ -18,6 +18,7 @@ ENGINE_DIR = Path(__file__).resolve().parents[2] / "engine"
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
+import aeat_evidence_registry as registry  # noqa: E402
 import cert_verifier as cv  # noqa: E402
 import optimizer  # noqa: E402
 import total_burden as tb  # noqa: E402
@@ -378,7 +379,25 @@ class CoverageMatrixTest(unittest.TestCase):
 
     def test_matriz_con_los_modulos_validados_pasa(self):
         ok = {"Filing_obligation_and_modelo100": "validado_aeat", "Galicia_tax_liability": "validado_aeat"}
-        r = cv.verify_certificate(cert(), honest, coverage=ok)
+        # Con el registro real, el texto libre `GOLDEN` no acredita nada y rechaza.
+        rejected = cv.verify_certificate(cert(), honest, coverage=ok)
+        self.assertFalse(rejected.ok)
+        self.assertIn(cv.GOLDEN_EVIDENCE_UNVERIFIED, rejected.codes)
+        # Con un registro inyectado que acredita ambos módulos y scopes, pasa.
+        fixture = registry.GoldenRegistry((
+            registry.GoldenCase(
+                ref=GOLDEN[0],
+                case_id=GOLDEN[0],
+                case_status=None,
+                kind=registry.KIND_OFFICIAL,
+                executable=True,
+                covers={
+                    "Filing_obligation_and_modelo100": frozenset({"Modelo100StateReturn"}),
+                    "Galicia_tax_liability": frozenset({"Modelo100StateReturn"}),
+                },
+            ),
+        ))
+        r = cv.verify_certificate(cert(), honest, coverage=ok, golden_registry=fixture)
         self.assertTrue(r.ok, r.messages)
 
     def test_sin_coverage_no_se_comprueba(self):
@@ -390,6 +409,81 @@ class CoverageMatrixTest(unittest.TestCase):
             optimizer.optimize_discrete_verified(
                 {"cand": CAND}.values(), lambda s: 1_650_000, BASE, build, honest, coverage={})
         self.assertIn(cv.COVERAGE_NOT_VALIDATED, ctx.exception.verification.codes)
+
+
+class GoldenEvidenceRegistryTest(unittest.TestCase):
+    """Costura cert_verifier <-> aeat_evidence_registry: `validado_aeat` exige golden real, oficial y del módulo."""
+
+    MIN_MODULE = "Minimo_personal"
+    MIN_SCOPE = "TaxpayerPersonalAllowance"
+    EMP_MODULE = "Employment_net"
+    EMP_SCOPE = "NetEmploymentIncome"
+    REAL_COVERAGE = {MIN_MODULE: "validado_aeat", EMP_MODULE: "validado_aeat"}
+
+    def cert_with_sources(self, estatal_source: tb.CatalaSource, autonomico_source: tb.CatalaSource | None = None):
+        auto = autonomico_source or tb.CatalaSource(
+            self.EMP_MODULE, self.EMP_SCOPE, "net_employment_income", "validado_aeat",
+            ("aeat_caso_practico_trabajo",),
+        )
+
+        def make_scenario(name: str, estatal_cents: int) -> tb.Scenario:
+            terms = [
+                tb.ObjectiveTerm(tb.Tax.IRPF_ESTATAL, tb.Provenance.CATALA, estatal_cents, catala=estatal_source),
+                tb.ObjectiveTerm(tb.Tax.IRPF_AUTONOMICO, tb.Provenance.CATALA, 400_000, catala=auto),
+                tb.ObjectiveTerm(tb.Tax.IMPUESTO_SOCIEDADES, tb.Provenance.PARAMETRICO, 0, parameter=IS_PARAM),
+                tb.ObjectiveTerm(tb.Tax.COTIZACIONES_SS, tb.Provenance.PARAMETRICO, 350_000, parameter=SS_PARAM),
+            ]
+            terms += [tb.ObjectiveTerm(t, tb.Provenance.FUERA_DE_ALCANCE, None, out_of_scope_reason="sin módulo ni parámetro") for t in OUT]
+            return tb.Scenario(name, tuple(terms))
+
+        return cert(baseline=make_scenario("base", 1_000_000), candidate=make_scenario("cand", 900_000))
+
+    def test_golden_oficial_real_que_cubre_modulo_y_scope_pasa(self):
+        src = tb.CatalaSource(
+            self.MIN_MODULE, self.MIN_SCOPE, "taxpayer_personal_allowance", "validado_aeat",
+            ("aeat_minimo_personal_familiar",),
+        )
+        r = cv.verify_certificate(self.cert_with_sources(src), honest, coverage=self.REAL_COVERAGE)
+        self.assertTrue(r.ok, r.messages)
+
+    def test_rechaza_referencias_inexistentes_sinteticas_documentales_y_de_otro_modulo(self):
+        casos = {
+            "inexistente": (self.MIN_MODULE, self.MIN_SCOPE, ("NO_EXISTE",), "no existe en tests/golden_aeat/"),
+            "vacia": (self.MIN_MODULE, self.MIN_SCOPE, (), "no cita ningún caso de contraste oficial"),
+            "sintetico": (
+                "Differential_deductions", "MaternityDeduction",
+                ("lirpf_2026_w1_17_deduccion_por_maternidad",), "es sintético",
+            ),
+            "otro_modulo": (self.MIN_MODULE, self.MIN_SCOPE, ("aeat_caso_practico_trabajo",), "no cubre el módulo"),
+            "otro_scope": (self.EMP_MODULE, "MaternityDeduction", ("aeat_caso_practico_trabajo",), "no el scope"),
+            "documental": ("State_gross_tax", "StateGrossTax", ("aeat_cuota_integra_estatal",), "solo documental"),
+        }
+        for nombre, (mod, scope, refs, expected_fragment) in casos.items():
+            src = tb.CatalaSource(mod, scope, "out", "validado_aeat", refs)
+            cov = {**self.REAL_COVERAGE, mod: "validado_aeat"}
+            with self.subTest(caso=nombre, via="coverage"):
+                r = cv.verify_certificate(self.cert_with_sources(src), honest, coverage=cov)
+                self.assertFalse(r.ok)
+                self.assertIn(cv.GOLDEN_EVIDENCE_UNVERIFIED, r.codes)
+                self.assertIn(expected_fragment, " ".join(r.messages))
+                self.assertIsNone(r.verified)
+            with self.subTest(caso=nombre, via="golden_registry_solo"):
+                r2 = cv.verify_certificate(self.cert_with_sources(src), honest, golden_registry=registry.default_registry())
+                self.assertFalse(r2.ok)
+                self.assertIn(cv.GOLDEN_EVIDENCE_UNVERIFIED, r2.codes)
+                self.assertIn(expected_fragment, " ".join(r2.messages))
+
+    def test_el_optimizador_propaga_golden_registry_y_rechaza_no_existe(self):
+        src = tb.CatalaSource(self.MIN_MODULE, self.MIN_SCOPE, "taxpayer_personal_allowance", "validado_aeat", ("NO_EXISTE",))
+        c = self.cert_with_sources(src)
+        with self.assertRaises(optimizer.CertificateRejected) as ctx:
+            optimizer.optimize_discrete_verified(
+                [c.candidate], lambda s: s.total_cents(), c.baseline,
+                lambda b, best: c, honest,
+                coverage=self.REAL_COVERAGE,
+                golden_registry=registry.default_registry(),
+            )
+        self.assertIn(cv.GOLDEN_EVIDENCE_UNVERIFIED, ctx.exception.verification.codes)
 
 
 class VerifiedOptimizerTest(unittest.TestCase):

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Iterable, Mapping, TypeVar
 
+import aeat_evidence_registry as registry
 import cert_verifier
 import total_burden as tb
 
@@ -97,6 +98,7 @@ def optimize_discrete_verified(
     *,
     legal_levers: Mapping[str, cert_verifier.LeverDomain] | None = None,
     coverage: Mapping[str, str] | None = None,
+    golden_registry: registry.GoldenRegistry | None = None,
     certified_scenario: Callable[[ScenarioT], tb.Scenario] | None = None,
 ) -> VerifiedOptimizationResult:
     """`optimize_discrete` y, antes de emitir el óptimo, certificado y verificación independiente.
@@ -114,7 +116,12 @@ def optimize_discrete_verified(
     expected_candidate = to_scenario(result.best_scenario)
     certificate = build_certificate(baseline, result.best_scenario)
     verification = cert_verifier.verify_certificate(
-        certificate, evaluate_total_burden_cents, legal_levers=legal_levers, coverage=coverage)
+        certificate,
+        evaluate_total_burden_cents,
+        legal_levers=legal_levers,
+        coverage=coverage,
+        golden_registry=golden_registry,
+    )
     binding = _binding_failures(certificate, expected_baseline, expected_candidate, verification, result.min_tax_cents)
     if binding:
         raise CertificateRejected(cert_verifier.VerificationResult(
