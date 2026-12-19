@@ -336,6 +336,19 @@ class CanonicalTests(unittest.TestCase):
     def test_dos_eventos_distintos_tienen_huellas_distintas(self) -> None:
         self.assertNotEqual(inv.canonical({"a": 1}), inv.canonical({"a": 2}))
 
+    def test_la_huella_no_materializa_la_historia(self) -> None:
+        """Se puede hashear un iterable de un solo uso: no se ordena ni se une el corpus."""
+
+        eventos = [{"kind": inv.EVENT_KIND, "n": n} for n in range(5)]
+        self.assertEqual(inv.digest(iter(eventos)), inv.digest(eventos))
+        self.assertEqual(len(inv.digest(eventos)), 64)
+        self.assertTrue(all(character in "0123456789abcdef" for character in inv.digest(eventos)))
+
+    def test_la_huella_cambia_si_cambia_un_solo_evento(self) -> None:
+        base = [{"kind": inv.EVENT_KIND, "n": n} for n in range(20)]
+        cambiado = base + [{"kind": inv.EVENT_KIND, "n": 99}]
+        self.assertNotEqual(inv.digest(base), inv.digest(cambiado))
+
     def test_lectura_propia_devuelve_todo(self) -> None:
         entrada = [{"kind": inv.EVENT_KIND, "n": 1}]
         salida = [{"kind": inv.EVENT_KIND, "n": 2}]
@@ -619,6 +632,19 @@ class ContractTests(unittest.TestCase):
             self.assertTrue(check.ok, (pattern, check.errors))
 
 
+MUTANTE = '''\
+"""Componente de prueba que muta el `payload` del primer evento y no devuelve nada."""
+
+from pathlib import Path
+
+
+def run(root: Path, events: list[dict]) -> list[dict]:
+    if events:
+        events[0].setdefault("payload", {})["unit_path"] = ["mutado"]
+    return []
+'''
+
+
 class PipelineTests(unittest.TestCase):
     """El flujo: cadena, dos lecturas, deduplicación y estados que no se disimulan."""
 
@@ -777,6 +803,28 @@ class PipelineTests(unittest.TestCase):
         extrae = next(stage for stage in report["etapas"] if stage["kind"] == "extrae")
         self.assertEqual(extrae["status"], "ok")
         self.assertTrue(any("no añadió" in aviso for aviso in extrae["avisos"]))
+
+
+class DeepCopyBoundaryTests(unittest.TestCase):
+    """`run` copia en profundidad lo que le llega: el flujo interno no, y eso se nota aquí."""
+
+    def test_run_no_deja_que_un_componente_mute_la_entrada_del_llamador(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name), stages=[])
+        (root / "scripts" / "inv_xml.py").write_text(MUTANTE, encoding="utf-8")
+        event = {
+            "kind": inv.EVENT_KIND,
+            "boe_id": BOE_ID,
+            "article": "art-24",
+            "tax_year": 2026,
+            "source_commit": COMMIT,
+            "evidence": [f"{SOURCE_REL}:1"],
+            "review_required": False,
+            "payload": {"source_id": SOURCE_ID, "unit_path": ["1"]},
+        }
+        inv.run(root, [event])
+        self.assertEqual(event["payload"]["unit_path"], ["1"])
 
 
 class InventoryTests(unittest.TestCase):
