@@ -15,14 +15,20 @@ Qué hace, en orden, con cada evento:
    normaliza a la clave del registro (`art-24`, `da-61`, `df-unica`) y toda URL citada tiene que
    ser de un dominio oficial. Lo que no se puede comprobar **bloquea** el evento; no se adivina.
 2. **Invalida la evidencia afectada** en un registro propio, separado de la cola de tareas y
-   versionado: cada versión de una evidencia es `(commit, artículo, ejercicio)` y guarda de qué
-   otras evidencias depende; el texto de las pruebas se acumula en su versión. Una versión nueva invalida la anterior y,
-   en cascada, las versiones que dependían de ella (`dependencia_invalidada`), con su cadena
-   `via`. La evidencia no se borra nunca: se marca `invalidada` y se dice por qué.
-3. **Crea tareas** del scheduler por cada evento válido —Planner (F0), corrección (Coder),
-   revisión jurídica (Auditor, F2) y regresión (fuzz, F3)— con sus dependencias, y **deduplica**
-   por id determinista contra la cola de destino y contra el propio lote.
-4. **Bloquea ante incertidumbre**: sin fuente fijada, con commit que no es el del `MANIFEST`, sin
+   versionado: cada versión de una evidencia es `(norma, commit, artículo, ejercicio)` y guarda de
+   qué otras evidencias depende; el texto de las pruebas se acumula en su versión. Una versión
+   nueva invalida la anterior y, en cascada, las versiones que dependían de ella
+   (`dependencia_invalidada`), con su cadena `via`. La evidencia no se borra nunca: se marca
+   `invalidada` y se dice por qué.
+3. **Crea tareas** del scheduler por cada evento válido —Planner (F0), revisión jurídica (Auditor,
+   F2), corrección (Coder, P4) y regresión (fuzz, F3)— con sus dependencias, y **deduplica** por id
+   determinista contra la cola de destino y contra el propio lote.
+4. **Filtra por destino y separa revisión de ejecución** (segunda ronda, `docs/lg_cola_r2.md`): el
+   destino de una corrección son los módulos que citan el precepto —de la instantánea del registro
+   o de lo que declara el propio evento— más `payload.targets`; una regresión exige tests citados.
+   Sin destino **no se inventa una tarea de ejecución**: el evento se escala a revisión jurídica
+   (`motivo_revision: sin_destino_ejecutable`) y se dice en `payload.filtros`.
+5. **Bloquea ante incertidumbre**: sin fuente fijada, con commit que no es el del `MANIFEST`, sin
    evidencia, con un artículo que la fuente no indexa, con URL no oficial, con dos commits
    distintos para la misma clave en el mismo lote o con un cierre que pide revisión, no se crea
    ninguna tarea automática: se emite un evento de bloqueo con sus motivos.
@@ -37,6 +43,7 @@ Uso:
     python3 scripts/lg_cola.py run --events eventos.json             # simulación (no escribe)
     python3 scripts/lg_cola.py run --events eventos.json --apply     # escribe cola + registro
     python3 scripts/lg_cola.py status                                # resumen de cola y registro
+    python3 scripts/lg_cola.py audit --sample 3                      # auditoría de calidad de la cola
 
 Código de salida: 0 sin bloqueos, 1 si algún evento queda bloqueado, 2 si los argumentos o la
 ruta de escritura no son válidos.
@@ -109,6 +116,24 @@ KIND_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 EVIDENCE_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]+#(?:art|da|dt|dd|df)-[a-z0-9]+(?:-[a-z]+)?$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 URL_RE = re.compile(r"https?://[^\s,;)\]]+", re.IGNORECASE)
+# Ruta de módulo o de test del corpus al principio de una evidencia (`src/…:42 prosa`).
+PATH_EVIDENCE_RE = re.compile(r"^(?:src|tests)/[^\s:,;]+\.catala_en\.md")
+# Cabecera de módulo de un `.catala_en.md` (`> Module Andalucia_scale`).
+MODULE_HEADER_RE = re.compile(r"(?m)^>\s*Module\s+([A-Za-z][A-Za-z0-9_]*)\s*$")
+
+#: Etiqueta de cada rol en el encargo de la tarea (campo `brief`).
+ROLE_LABEL = {
+    "planner": "Planner (F0): congela la spec del precepto",
+    "auditor": "revisión jurídica (F2): el texto fijado, antes de tocar código",
+    "coder": "corrección (Coder, P4): los módulos que citan el precepto",
+    "fuzz": "regresión (F3): los tests que citan el precepto",
+}
+
+#: Filtros que explican por qué una tarea no se ha creado (`payload.filtros`).
+FILTRO_CORRECCION_SIN_DESTINO = "correccion_sin_destino"
+FILTRO_REGRESION_SIN_DESTINO = "regresion_sin_destino"
+FILTRO_REVISION_POR_DEFECTO = "revision_por_defecto"
+FILTRO_DEPENDENCIA_CICLICA = "dependencia_ciclica"
 
 ARTICLE_KINDS = {
     "art": "art",
@@ -203,15 +228,20 @@ def envelope(**fields: Any) -> dict[str, Any]:
     }
 
 
-def version_of(source_commit: str, article: str, tax_year: int | None) -> str:
-    """Versión de una evidencia: huella corta de (commit fijado, artículo, ejercicio).
+def version_of(source_id: str, source_commit: str, article: str, tax_year: int | None) -> str:
+    """Versión de una evidencia: huella corta de (norma, commit fijado, artículo, ejercicio).
 
     El texto de la evidencia **no** entra en la versión: dos módulos que citan el mismo precepto
     con commits distintos pruebas distintas del mismo texto no son dos versiones de la norma y no
     deben duplicar tareas. Su evidencia se acumula en la misma versión.
+
+    La **norma sí entra** (segunda ronda): el commit fijado es el del fichero y no identifica la
+    norma, así que dos normas distintas que comparten commit y número de artículo producían la
+    misma versión —el registro de evidencias se pisaba entre claves y la cascada saltaba la versión
+    de la otra norma—. Las versiones anteriores a la segunda ronda no se reutilizan.
     """
     digest = normative_impact.sha256_text(
-        json.dumps([source_commit, article, tax_year], ensure_ascii=False)
+        json.dumps([source_id, source_commit, article, tax_year], ensure_ascii=False)
     )
     return "v" + digest[:12]
 
@@ -333,6 +363,164 @@ def host_problems(url: str) -> list[str]:
 # ---------------------------------------------------------------------------------------------
 # Grafo de impacto (`normative_impact`)
 # ---------------------------------------------------------------------------------------------
+
+
+def module_index(root: Path) -> dict[str, str]:
+    """`> Module <nombre>` → ruta, leído una sola vez por tanda de `src/**/*.catala_en.md`.
+
+    Los eventos de `lg_grafo` nombran el destino por **módulo** (`payload.destino:
+    "module:Andalucia_scale"`) y el fichero solo aparece en su evidencia. Este índice traduce lo
+    uno en lo otro sin repetir el trabajo del grafo: es un mapa de nombres, no un impacto.
+    """
+    index: dict[str, str] = {}
+    base = root / "src"
+    if not base.is_dir():
+        return index
+    for path in sorted(base.rglob("*.catala_en.md")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        match = MODULE_HEADER_RE.search(text)
+        if match:
+            index.setdefault(match.group(1), path.relative_to(root).as_posix())
+    return index
+
+
+def _is_test_file(path: str) -> bool:
+    """Un test del corpus: bajo `tests/` o con nombre `test_…` (mismo criterio que el grafo)."""
+    return "/tests/" in path or path.rsplit("/", 1)[-1].startswith("test_")
+
+
+def declared_destinations(
+    payload: Mapping[str, Any], evidence: Sequence[str], index: Mapping[str, str]
+) -> dict[str, list[str]]:
+    """Destinos que **declara el propio evento**: `payload.modules/tests/adrs/destino` y evidencia.
+
+    Es la segunda fuente de impacto del adaptador (la primera es la instantánea del registro) y
+    existe porque un evento de `lg_grafo` ya trae resuelta su arista `artículo → módulo`: tirarla
+    dejaba la corrección sin ningún fichero que tocar aunque el evento lo nombrara. Devuelve rutas
+    del repo, nunca nombres sueltos: una corrección necesita un fichero que se pueda abrir.
+    """
+    modules: dict[str, str] = {}
+    tests: dict[str, str] = {}
+    adrs: dict[str, None] = {}
+
+    def note_module(name: Any = "", file: Any = "") -> None:
+        module = str(name or "").strip()
+        path = str(file or "").strip().replace("\\", "/")
+        if not path and module:
+            path = index.get(module, "")
+        if not module and path and path in index.values():
+            module = next(key for key, value in index.items() if value == path)
+        if path.startswith("src/") and path.endswith(".catala_en.md") and not _is_test_file(path):
+            modules.setdefault(path, module)
+        elif module and index.get(module):
+            modules.setdefault(index[module], module)
+
+    def note_test(name: Any = "", file: Any = "") -> None:
+        path = str(file or "").strip().replace("\\", "/")
+        if not path:
+            candidate = str(name or "").strip()
+            path = next(
+                (
+                    value
+                    for key, value in sorted(index.items())
+                    if key == candidate and _is_test_file(value)
+                ),
+                "",
+            )
+        if (
+            path.startswith(("src/", "tests/"))
+            and path.endswith(".catala_en.md")
+            and _is_test_file(path)
+        ):
+            tests.setdefault(path, "")
+
+    destino = payload.get("destino")
+    if isinstance(destino, str) and ":" in destino:
+        kind, _, value = destino.partition(":")
+        if kind == "module":
+            note_module(name=value)
+        elif kind == "test":
+            note_test(name=value)
+        elif kind == "adr":
+            adrs.setdefault(value.strip(), None)
+
+    for item in payload.get("modules") or []:
+        if isinstance(item, str):
+            note_module(name=item)
+        elif isinstance(item, Mapping):
+            note_module(name=item.get("module"), file=item.get("file"))
+    for item in payload.get("tests") or []:
+        if isinstance(item, str):
+            note_test(file=item, name=item)
+        elif isinstance(item, Mapping):
+            note_test(name=item.get("test"), file=item.get("file"))
+    for item in payload.get("adrs") or []:
+        if isinstance(item, str) and item.strip():
+            adrs.setdefault(item.strip(), None)
+
+    for item in evidence:
+        if not isinstance(item, str):
+            continue
+        match = PATH_EVIDENCE_RE.match(item)
+        if not match:
+            continue
+        path = match.group(0)
+        if _is_test_file(path):
+            note_test(file=path)
+        else:
+            note_module(file=path)
+    return {
+        "modules": [{"module": name, "file": path} for path, name in sorted(modules.items())],
+        "tests": sorted(tests),
+        "adrs": sorted(adrs),
+    }
+
+
+def merge_impact(
+    impact: dict[str, Any], declared: Mapping[str, list[str]], article: str
+) -> dict[str, Any]:
+    """Une la instantánea del registro con lo que declara el evento (la instantánea manda).
+
+    Sin instantánea el impacto pasa a estar **disponible por lo que declara el evento**
+    (`motivo: impacto_declarado_en_evento`): la cola deja de decir que no hay impacto cuando el
+    evento trae sus propias aristas, y sigue diciéndolo cuando no trae ninguna.
+    """
+    merged = {**impact}
+    modules = {
+        (item.get("module") or "", item.get("file") or "")
+        for item in impact.get("modules") or []
+    }
+    tests = set(impact.get("tests") or [])
+    adrs = set(impact.get("adrs") or [])
+    evidence = list(impact.get("evidencia") or [])
+    for item in declared.get("modules") or []:
+        key = (item.get("module") or "", item.get("file") or "")
+        if key in modules or not key[1]:
+            continue
+        modules.add(key)
+        evidence.append(f"modulo:{key[1]} cita {article} (evento)")
+    for path in declared.get("tests") or []:
+        if path in tests:
+            continue
+        tests.add(path)
+        evidence.append(f"test:{path} cita {article} (evento)")
+    for adr in declared.get("adrs") or []:
+        if adr in adrs:
+            continue
+        adrs.add(adr)
+        evidence.append(f"adr:{adr} documenta {article} (evento)")
+    merged["modules"] = [{"module": name, "file": path} for name, path in sorted(modules)]
+    merged["tests"] = sorted(tests)
+    merged["adrs"] = sorted(adrs)
+    merged["evidencia"] = evidence
+    if not impact.get("disponible") and (modules or tests or adrs):
+        merged["disponible"] = True
+        merged["instantanea"] = None
+        merged["motivo"] = "impacto_declarado_en_evento"
+    return merged
 
 
 def impact_for(
@@ -495,6 +683,7 @@ def validate_event(
     *,
     impact_snapshot: str = "",
     impact_registry: Path | None = None,
+    index: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Evalúa un evento: sobre, fuente fijada, evidencia, URL oficiales e impacto.
 
@@ -636,6 +825,11 @@ def validate_event(
             motivos.append(
                 f"precepto_no_indexado: la fuente fijada `{source_id}` no tiene `{article}`"
             )
+        impact = merge_impact(
+            impact,
+            declared_destinations(payload, evidence, index if index is not None else {}),
+            article,
+        )
 
     spec = {
         "envelope": envelope(
@@ -661,10 +855,13 @@ def validate_event(
         "targets": targets,
         "depends_on": depends_on,
         "impact": impact,
+        "filtros": [],
+        "motivo_revision": "revision_pedida" if review else "",
+        "dependencias_sin_tarea": [],
         "version": "",
     }
     if not motivos:
-        spec["version"] = version_of(source_commit, article, tax_year)
+        spec["version"] = version_of(source_id, source_commit, article, tax_year)
     return {"ok": not motivos, "motivos": motivos, "spec": spec}
 
 
@@ -806,26 +1003,57 @@ def ticket_of(spec: Mapping[str, Any]) -> str:
     return f"LG19-{spec['source_id']}-{spec['article']}-{year}"
 
 
+#: Cuántas pruebas caben en el `brief`. El resto cuenta pero no se copia: pegar la evidencia entera
+#: convierte cada tarea en un fichero de decenas de líneas (medido en la pasada de 1971 tareas).
+BRIEF_EVIDENCE_LIMIT = 8
+
+
 def brief_of(spec: Mapping[str, Any], role: str) -> str:
-    """Encargo que el scheduler inyecta en el prompt de la tarea (campo `feedback`)."""
+    """Encargo de la tarea (campo `brief`, el que el scheduler inyecta como `## Encargo`).
+
+    Lleva la fuente fijada, el precepto, la evidencia (recortada, con el total dicho) y, para la
+    corrección y la regresión, los ficheros que se pueden tocar. Va en `brief` y **no** en
+    `feedback`: `build_prompt` usa `brief` como encargo y `feedback` como «reintento», y lo vacía en
+    cada relanzamiento, así que el encargo se perdía en el primer reintento.
+    """
     impact = spec["impact"]
+    evidence = list(spec["evidence"])
+    shown = evidence[:BRIEF_EVIDENCE_LIMIT]
+    rest = len(evidence) - len(shown)
     parts = [
-        f"LG19 — impacto normativo ({role}).",
+        f"LG19 — {ROLE_LABEL.get(role, role)}.",
         f"Fuente fijada: {spec['source_id']} ({spec['boe_id']}) {spec['article']}, "
         f"ejercicio {spec['tax_year']}, commit {spec['commit']}.",
-        f"Evento de `lg_{spec['kind']}`; evidencia: " + " | ".join(spec["evidence"]),
+        f"Evento de `lg_{spec['kind']}`; evidencia ({len(evidence)}): "
+        + " | ".join(shown)
+        + (f" | … y {rest} más" if rest > 0 else ""),
     ]
-    if impact.get("modules"):
+    modules = [item for item in impact.get("modules") or [] if item.get("file")]
+    if modules:
         parts.append(
-            "Módulos que citan el precepto: "
-            + ", ".join(item["module"] for item in impact["modules"])
+            "Módulos que citan el precepto: " + ", ".join(str(item["file"]) for item in modules)
         )
     if impact.get("tests"):
         parts.append("Tests que lo citan: " + ", ".join(impact["tests"]))
     if impact.get("adrs"):
         parts.append("ADR relacionados: " + ", ".join(impact["adrs"]))
+    if role in ("coder", "fuzz"):
+        owned = list(spec.get("targets") or []) + [str(item["file"]) for item in modules]
+        if role == "coder":
+            if owned:
+                parts.append("Ficheros que puedes tocar: " + ", ".join(sorted(dict.fromkeys(owned))))
+        elif impact.get("tests"):
+            parts.append("Tests que puedes tocar: " + ", ".join(impact["tests"]))
     if not impact.get("disponible"):
         parts.append(f"Sin grafo de impacto: {impact.get('motivo') or 'sin_instantanea'}.")
+    elif impact.get("motivo") == "impacto_declarado_en_evento":
+        parts.append("Impacto declarado por el propio evento (no hay instantánea del registro).")
+    if spec.get("filtros"):
+        parts.append("Filtros aplicados: " + ", ".join(spec["filtros"]) + ".")
+    if spec.get("motivo_revision") and role != "auditor":
+        parts.append(f"Motivo de la revisión previa: {spec['motivo_revision']}.")
+    if role == "auditor":
+        parts.append("Cierra en tu informe y no toques módulos: la ejecución no es tuya.")
     parts.append(
         "Revisa el texto fijado antes de tocar código; si el BOE no sostiene la spec, abre la "
         "duda en el cierre JSON en vez de ajustar el caso."
@@ -833,14 +1061,95 @@ def brief_of(spec: Mapping[str, Any], role: str) -> str:
     return " ".join(parts)
 
 
-def plan_tasks(spec: Mapping[str, Any]) -> list[scheduler.Task]:
-    """Tareas del scheduler para un evento válido: Planner, revisión jurídica, corrección y regresión.
+def dependency_tasks(
+    spec: Mapping[str, Any], queue_tasks: Sequence[scheduler.Task]
+) -> tuple[list[str], list[str]]:
+    """Tareas de las que depende este evento por `payload.depends_on`, y las claves sin tarea.
+
+    Una corrección no puede adelantar a la corrección de la evidencia de la que depende: si el
+    texto del que depende ya tiene trabajo en la cola, se enlaza por id. Sin tarea en la cola la
+    dependencia **no se inventa** (un id colgante rompería el lanzamiento): la clave se informa en
+    `dependencias_sin_tarea` y el evento se sigue creando.
+    """
+    ids: list[str] = []
+    missing: list[str] = []
+    own = ticket_of(spec)
+    for key in spec.get("depends_on") or []:
+        source_id, _, article = key.partition("#")
+        prefix = f"LG19-{source_id}-{article}-"
+        if own.startswith(prefix):
+            continue  # una evidencia no depende de sí misma
+        candidates = [task for task in queue_tasks if task.ticket.startswith(prefix)]
+        chosen = next((task for task in candidates if task.role == "coder"), None) or next(
+            (task for task in candidates if task.role == "planner"), None
+        )
+        if chosen is None:
+            missing.append(key)
+        elif chosen.id not in ids:
+            ids.append(chosen.id)
+    return ids, missing
+
+
+def break_cycles(planned: Sequence[tuple[dict[str, Any], list[scheduler.Task]]]) -> list[str]:
+    """Rompe ciclos de dependencia entre las tareas del lote, diciendo qué arista se ha quitado.
+
+    Dos evidencias pueden declararse dependientes la una de la otra (`payload.depends_on`): el
+    registro ya protege su cascada con `seen`, y la cola tiene que hacer lo mismo o el motor se
+    queda con dos tareas que se esperan eternamente. Se quita la arista que cierra el ciclo y el
+    filtro queda en el `spec` afectado; ninguna otra dependencia se toca.
+    """
+    edges: dict[str, list[str]] = {}
+    for spec, tasks in planned:
+        for task in tasks:
+            edges[task.id] = list(task.depends_on)
+    removed: list[str] = []
+
+    def reaches(start: str, goal: str, seen: set[str]) -> bool:
+        for dep in edges.get(start, []):
+            if dep == goal:
+                return True
+            if dep not in seen:
+                seen.add(dep)
+                if reaches(dep, goal, seen):
+                    return True
+        return False
+
+    for spec, tasks in planned:
+        for task in tasks:
+            for dep in list(task.depends_on):
+                if dep in edges and reaches(dep, task.id, set()):
+                    task.depends_on = [item for item in task.depends_on if item != dep]
+                    edges[task.id] = list(task.depends_on)
+                    removed.append(f"{task.id} -/-> {dep}")
+                    filtros = spec.setdefault("filtros", [])
+                    if FILTRO_DEPENDENCIA_CICLICA not in filtros:
+                        filtros.append(FILTRO_DEPENDENCIA_CICLICA)
+    return removed
+
+
+def plan_tasks(
+    spec: dict[str, Any], *, queue_tasks: Sequence[scheduler.Task] = ()
+) -> list[scheduler.Task]:
+    """Tareas del scheduler para un evento válido, filtradas por destino y con revisión aparte.
 
     Fases y roles son los del motor real (`PHASES`, `ROLES`): F0 planner, F2 auditor, F3 fuzz y P4
-    para la corrección del Coder con prioridad de corrección (`PRIORITY_FIX`). Las correcciones y
-    la regresión nacen `BLOCKED` con sus dependencias, igual que la expansión de un Planner. Los
-    ids son deterministas e incluyen la versión de la evidencia, que es lo que deduplica el lote y
-    lo que hace que un commit nuevo (versión nueva) sí genere trabajo nuevo.
+    para la corrección del Coder. Las correcciones y la regresión nacen `BLOCKED` con sus
+    dependencias, igual que la expansión de un Planner. Los ids son deterministas e incluyen la
+    versión de la evidencia, que es lo que deduplica el lote y lo que hace que un commit nuevo
+    (versión nueva) sí genere trabajo nuevo.
+
+    Filtros y separación de la segunda ronda (el motivo queda en `spec["filtros"]`):
+
+    - La corrección solo existe con **destino**: módulos que citan el precepto, `payload.targets`
+      o ambos. Sin destino no se crea —antes se creaba sin `files_owned`: 1665 tareas así en la
+      pasada de 1971— y el evento se escala a revisión jurídica (`revision_por_defecto`).
+    - La regresión solo existe con tests citados y con corrección previa
+      (`regresion_sin_destino` en el resto): una tarea mecánica sin tests que pueda ejecutar no es
+      verificable.
+    - La revisión no toca código y la ejecución no toca el informe de la revisión.
+    - La prioridad de la corrección depende del impacto: un módulo es `PRIORITY_FIX`, solo
+      documentación (`docs/ADR/`, `docs/glossary_proposals/`) es `PRIORITY_BACKFILL`, para no
+      adelantar un glosario a un cálculo.
     """
     ticket = ticket_of(spec)
     version = spec["version"]
@@ -851,8 +1160,11 @@ def plan_tasks(spec: Mapping[str, Any]) -> list[scheduler.Task]:
     fuzz_id = f"{ticket}:fuzz:{version}"
 
     targets = list(spec["targets"])
-    module_files = [item["file"] for item in spec["impact"].get("modules") or [] if item.get("file")]
-    test_files = [item for item in spec["impact"].get("tests") or [] if item]
+    impact = spec["impact"]
+    module_files = [item["file"] for item in impact.get("modules") or [] if item.get("file")]
+    test_files = [item for item in impact.get("tests") or [] if item]
+    owned = sorted(dict.fromkeys(targets + module_files))
+    filtros: list[str] = []
 
     planner = scheduler.Task(
         id=planner_id,
@@ -865,12 +1177,28 @@ def plan_tasks(spec: Mapping[str, Any]) -> list[scheduler.Task]:
         target_branch=base,
         state="READY",
         branch=f"lg19/{ticket}/planner/{version}",
-        feedback=brief_of(spec, "planner"),
+        brief=brief_of(spec, "planner"),
     )
+
+    review = bool(spec["review"])
+    motivo = spec.get("motivo_revision") or ("revision_pedida" if review else "")
+    if not owned:
+        filtros.append(FILTRO_CORRECCION_SIN_DESTINO)
+        if not review:
+            review = True
+            motivo = "sin_destino_ejecutable"
+            filtros.append(FILTRO_REVISION_POR_DEFECTO)
+    if owned and not test_files:
+        filtros.append(FILTRO_REGRESION_SIN_DESTINO)
+
+    # Los filtros y el motivo se publican antes de construir las tareas: el encargo (`brief`) de
+    # una corrección sin tests de regresión tiene que poder decirlo.
+    spec["filtros"] = filtros
+    spec["motivo_revision"] = motivo
 
     created = [planner]
     review_deps: list[str] = []
-    if spec["review"]:
+    if review:
         auditor = scheduler.Task(
             id=auditor_id,
             kind="agent",
@@ -883,41 +1211,51 @@ def plan_tasks(spec: Mapping[str, Any]) -> list[scheduler.Task]:
             target_branch=base,
             state="BLOCKED",
             branch=f"lg19/{ticket}/auditor/{version}",
-            feedback=brief_of(spec, "auditor"),
+            brief=brief_of(spec, "auditor"),
         )
         created.append(auditor)
         review_deps = [auditor_id]
 
-    coder_deps = [planner_id] + review_deps
-    owned = sorted(dict.fromkeys(targets + module_files))
-    coder = scheduler.Task(
-        id=coder_id,
-        kind="agent",
-        role="coder",
-        ticket=ticket,
-        phase="P4",
-        priority=scheduler.PRIORITY_FIX,
-        depends_on=coder_deps,
-        files_owned=owned,
-        target_branch=base,
-        state="BLOCKED" if coder_deps else "READY",
-        branch=f"lg19/{ticket}/coder/{version}",
-        feedback=brief_of(spec, "coder"),
-    )
-    fuzz = scheduler.Task(
-        id=fuzz_id,
-        kind="mechanical",
-        role="fuzz",
-        ticket=ticket,
-        phase="F3",
-        priority=scheduler.PRIORITY_AUDIT,
-        depends_on=[coder_id],
-        files_owned=sorted(dict.fromkeys(test_files)),
-        target_branch=base,
-        state="BLOCKED",
-        feedback=brief_of(spec, "fuzz"),
-    )
-    created.extend([coder, fuzz])
+    if owned:
+        extra_deps, missing = dependency_tasks(spec, queue_tasks)
+        spec["dependencias_sin_tarea"] = missing
+        priority = (
+            scheduler.PRIORITY_FIX
+            if any(path.startswith("src/") for path in owned)
+            else scheduler.PRIORITY_BACKFILL
+        )
+        coder = scheduler.Task(
+            id=coder_id,
+            kind="agent",
+            role="coder",
+            ticket=ticket,
+            phase="P4",
+            priority=priority,
+            depends_on=[planner_id] + review_deps + extra_deps,
+            files_owned=owned,
+            target_branch=base,
+            state="BLOCKED",
+            branch=f"lg19/{ticket}/coder/{version}",
+            brief=brief_of(spec, "coder"),
+        )
+        created.append(coder)
+        if test_files:
+            created.append(
+                scheduler.Task(
+                    id=fuzz_id,
+                    kind="mechanical",
+                    role="fuzz",
+                    ticket=ticket,
+                    phase="F3",
+                    priority=scheduler.PRIORITY_AUDIT,
+                    depends_on=[coder_id],
+                    files_owned=sorted(dict.fromkeys(test_files)),
+                    target_branch=base,
+                    state="BLOCKED",
+                    branch="",
+                    brief=brief_of(spec, "fuzz"),
+                )
+            )
     return created
 
 
@@ -1002,11 +1340,13 @@ def run(
     queue = own_path(root, queue_path, QUEUE_REL)
     registry_file = own_path(root, registry_path, REGISTRY_REL)
     manifest = read_manifest(root)
+    index = module_index(root)
     store = scheduler.TaskStore(queue)
     try:
-        existing_ids = {task.id for task in read_queue(queue)}
+        existing = read_queue(queue)
     except (ValueError, json.JSONDecodeError) as error:
         raise ValueError(f"{queue}: la cola de destino no se puede leer ({error})") from error
+    existing_ids = {task.id for task in existing}
     registry = load_registry(registry_file)
     registry_before = json.dumps(registry, ensure_ascii=False, sort_keys=True)
 
@@ -1017,6 +1357,7 @@ def run(
             manifest,
             impact_snapshot=impact_snapshot,
             impact_registry=impact_registry,
+            index=index,
         )
         for raw in events
     ]
@@ -1036,6 +1377,7 @@ def run(
     outputs: list[dict[str, Any]] = []
     planned: list[tuple[dict[str, Any], list[scheduler.Task]]] = []
     batch_ids: set[str] = set()
+    batch_tasks: list[scheduler.Task] = []
 
     def emit(spec: Mapping[str, Any], action: str, **payload: Any) -> None:
         body = {
@@ -1052,10 +1394,15 @@ def run(
                 "disponible": spec["impact"].get("disponible"),
                 "instantanea": spec["impact"].get("instantanea"),
                 "motivo": spec["impact"].get("motivo") or None,
-                "modules": [item.get("module") for item in spec["impact"].get("modules") or []],
+                "modules": [
+                    item.get("module") or item.get("file")
+                    for item in spec["impact"].get("modules") or []
+                ],
                 "tests": list(spec["impact"].get("tests") or []),
                 "adrs": list(spec["impact"].get("adrs") or []),
             },
+            "filtros": list(spec.get("filtros") or []),
+            "motivo_revision": spec.get("motivo_revision") or None,
             "version": spec["version"] or None,
         }
         body.update(payload)
@@ -1101,7 +1448,7 @@ def run(
             continue
 
         try:
-            tasks = plan_tasks(spec)
+            tasks = plan_tasks(spec, queue_tasks=[*existing, *batch_tasks])
         except (ValueError, TypeError) as error:
             emit(spec, "bloqueo", motivos=[f"tarea_invalida: {error}"])
             continue
@@ -1133,6 +1480,11 @@ def run(
                 )
             )
         planned.append((spec, tasks))
+        batch_tasks.extend(tasks)
+
+    # Dos evidencias pueden declararse dependientes la una de la otra: el motor no puede arrancar
+    # dos tareas que se esperan. Se quita la arista que cierra el ciclo y el filtro lo dice.
+    break_cycles(planned)
 
     # Cola: una sola edición bajo `flock` en `apply`; en simulación solo se compara.
     added: set[str] = set()
@@ -1154,7 +1506,13 @@ def run(
     for spec, tasks in planned:
         for task in tasks:
             if task.id in added or (not apply and task.id in batch_ids):
-                emit(spec, "tarea", tarea=_task_payload(task), depende_de=list(task.depends_on))
+                emit(
+                    spec,
+                    "tarea",
+                    tarea=_task_payload(task),
+                    depende_de=list(task.depends_on),
+                    dependencias_sin_tarea=list(spec.get("dependencias_sin_tarea") or []),
+                )
             else:
                 emit(
                     spec,
@@ -1162,9 +1520,8 @@ def run(
                     motivo="duplicada: la tarea ya está en la cola",
                     tarea_id=task.id,
                 )
-        for entry in registry["evidencias"].values():
-            if not isinstance(entry, dict):
-                continue
+        entry = registry["evidencias"].get(evidence_key(spec["source_id"], spec["article"]))
+        if isinstance(entry, dict):
             for version in entry.get("versions") or []:
                 if version.get("version") == spec["version"]:
                     version["tareas"] = sorted(
@@ -1177,6 +1534,257 @@ def run(
         normative_impact.write_json(registry_file, registry)
 
     return outputs
+
+
+# ---------------------------------------------------------------------------------------------
+# Auditoría de calidad de la cola (`audit`)
+# ---------------------------------------------------------------------------------------------
+
+#: Roles que ejecutan (tocan ficheros del corpus) frente al que revisa.
+EXECUTION_ROLES = ("coder", "fuzz")
+#: Marcas de que el `brief` de una tarea cita algo comprobable.
+BRIEF_EVIDENCE_MARKS = ("sources/", "src/", "tests/", "modulo:", "test:", "adr:", "docs/ADR/")
+
+
+def _counters(values: Sequence[str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def _evidence_index(registry: Mapping[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """`tarea → versión de evidencia` y las versiones que comparten clave dos evidencias."""
+    by_task: dict[str, dict[str, Any]] = {}
+    shared: list[str] = []
+    owners: dict[str, set[str]] = {}
+    for key, entry in sorted((registry.get("evidencias") or {}).items()):
+        if not isinstance(entry, dict):
+            continue
+        for version in entry.get("versions") or []:
+            if not isinstance(version, dict):
+                continue
+            owners.setdefault(str(version.get("version") or ""), set()).add(key)
+            record = {
+                "clave": key,
+                "version": version.get("version"),
+                "kind": version.get("kind"),
+                "estado": version.get("estado"),
+                "tareas": list(version.get("tareas") or []),
+                "instantanea": version.get("instantanea"),
+            }
+            for task_id in version.get("tareas") or []:
+                by_task[str(task_id)] = record
+    for version, keys in owners.items():
+        if len(keys) > 1:
+            shared.append(version)
+    return by_task, sorted(shared)
+
+
+def audit_queue(
+    tasks: Sequence[scheduler.Task],
+    registry: Mapping[str, Any],
+    *,
+    sample: int = 3,
+) -> dict[str, Any]:
+    """Audita la calidad de una cola LG19 sin ejecutar nada (offline, solo lectura).
+
+    Mide lo que la cola no dice de sí misma: **de qué causa viene cada tarea**, si hay
+    duplicados, cuántas tareas **no tienen evidencia** (sin ficheros, sin encargo o con un encargo
+    que no cita nada comprobable), cuánto trabajo es **irrelevante** (ejecución sin destino,
+    regresión sin tests), cómo quedan las **dependencias** y si la **revisión está separada de la
+    ejecución**. El muestreo es **estratificado por (rol, causa)** y reproducible: dentro de cada
+    estrato se ordena por `sha256(id)` y se toman los primeros `sample`, así que la misma cola da
+    siempre la misma muestra, sin depender del orden del fichero ni de la máquina.
+    """
+    by_task, shared_versions = _evidence_index(registry)
+    roles = [task.role for task in tasks]
+    causas: dict[str, str] = {}
+    estados: dict[str, str] = {}
+    for task in tasks:
+        record = by_task.get(task.id)
+        causas[task.id] = str((record or {}).get("kind") or "sin_registro")
+        estados[task.id] = str((record or {}).get("estado") or "sin_registro")
+
+    tickets: dict[str, set[str]] = {}
+    for task in tasks:
+        version = task.id.rsplit(":", 1)[-1]
+        tickets.setdefault(task.ticket, set()).add(version)
+
+    briefs = {task.id: (task.brief or "") for task in tasks}
+    execution = [task for task in tasks if task.role in EXECUTION_ROLES]
+    revisados = {
+        task.ticket for task in tasks if task.role == "auditor"
+    }
+
+    ids = [task.id for task in tasks]
+    duplicates = _counters(ids)
+    dependencias = [dep for task in tasks for dep in task.depends_on]
+    known = set(ids)
+    intra = sum(
+        1
+        for task in tasks
+        for dep in task.depends_on
+        if dep.startswith(f"{task.ticket}:")
+    )
+    auditores: dict[str, int] = {}
+    for task in tasks:
+        if task.role == "auditor":
+            auditores[task.ticket] = auditores.get(task.ticket, 0) + 1
+    return {
+        "schema": "quod.lg.cola.audit/1",
+        "total": len(tasks),
+        "por_rol": _counters(roles),
+        "por_fase": _counters([task.phase for task in tasks]),
+        "por_estado": _counters([task.state for task in tasks]),
+        "por_prioridad": _counters([str(task.priority) for task in tasks]),
+        "por_causa": {
+            "origen": _counters([causas[task.id] for task in tasks]),
+            "origen_por_rol": {
+                kind: _counters([task.role for task in tasks if causas[task.id] == kind])
+                for kind in sorted({causas[task.id] for task in tasks})
+            },
+            "estado_evidencia": _counters([estados[task.id] for task in tasks]),
+            "sin_registro": sum(1 for task in tasks if causas[task.id] == "sin_registro"),
+        },
+        "duplicados": {
+            "ids_repetidos": sum(1 for _, count in duplicates.items() if count > 1),
+            "tickets_con_varias_versiones": sum(1 for _, versions in tickets.items() if len(versions) > 1),
+            "versiones_compartidas_por_varias_claves": len(shared_versions),
+            "versiones_compartidas": shared_versions[:10],
+        },
+        "sin_evidencia": {
+            "sin_ficheros": _counters([task.role for task in tasks if not task.files_owned]),
+            "sin_encargo": _counters([task.role for task in tasks if not briefs[task.id].strip()]),
+            "encargo_sin_cita": _counters(
+                [
+                    task.role
+                    for task in tasks
+                    if briefs[task.id].strip()
+                    and not any(mark in briefs[task.id] for mark in BRIEF_EVIDENCE_MARKS)
+                ]
+            ),
+            "agente_sin_rama": _counters(
+                [task.role for task in tasks if task.kind == "agent" and not task.branch]
+            ),
+            "total": sum(
+                1
+                for task in tasks
+                if not briefs[task.id].strip()
+                or (task.role != "planner" and not task.files_owned)
+            ),
+        },
+        "irrelevantes": {
+            "ejecucion_sin_destino": _counters(
+                [task.role for task in execution if not task.files_owned]
+            ),
+            "regresion_sin_tests": sum(
+                1
+                for task in tasks
+                if task.role == "fuzz"
+                and not any(
+                    path.endswith(".catala_en.md")
+                    and _is_test_file(path)
+                    for path in task.files_owned
+                )
+            ),
+            "revision_duplicada": sum(
+                1
+                for ticket, versions in tickets.items()
+                if auditores.get(ticket, 0) > len(versions)
+            ),
+        },
+        "dependencias": {
+            "declaradas": len(dependencias),
+            "dentro_del_ticket": intra,
+            "entre_tickets": len(dependencias) - intra,
+            "colgantes": sum(1 for dep in dependencias if dep not in known),
+            "sin_dependencias": sum(1 for task in tasks if not task.depends_on),
+        },
+        "separacion": {
+            "ejecucion_toca_src_sin_revision": sum(
+                1
+                for task in execution
+                if any(path.startswith("src/") for path in task.files_owned)
+                and task.ticket not in revisados
+            ),
+            "revision_toca_codigo": _counters(
+                [
+                    task.id
+                    for task in tasks
+                    if task.role == "auditor"
+                    and any(
+                        not path.startswith("docs/ticket_reports/") for path in task.files_owned
+                    )
+                ]
+            ),
+            "ejecucion_toca_informe": _counters(
+                [
+                    task.id
+                    for task in execution
+                    if any(path.startswith("docs/ticket_reports/") for path in task.files_owned)
+                ]
+            ),
+        },
+        "muestreo": _stratified_sample(tasks, causas, sample=sample),
+    }
+
+
+def _stratified_sample(
+    tasks: Sequence[scheduler.Task], causas: Mapping[str, str], *, sample: int
+) -> dict[str, Any]:
+    """Muestra reproducible por estrato `(rol, causa)`: orden por `sha256(id)`, primeros `sample`."""
+    strata: dict[str, list[scheduler.Task]] = {}
+    for task in tasks:
+        strata.setdefault(f"{task.role}|{causas.get(task.id, 'sin_registro')}", []).append(task)
+    footprint = {stratum: len(members) for stratum, members in sorted(strata.items())}
+    sample = max(0, int(sample))
+    picked: dict[str, list[dict[str, Any]]] = {}
+    for stratum, members in sorted(strata.items()):
+        ordered = sorted(members, key=lambda task: normative_impact.sha256_text(task.id))
+        picked[stratum] = [
+            {
+                "id": task.id,
+                "estado": task.state,
+                "prioridad": task.priority,
+                "ficheros": len(task.files_owned),
+                "brief": (task.brief or "")[:160],
+            }
+            for task in ordered[:sample]
+        ]
+    return {
+        "estratos": footprint,
+        "estratos_distintos": len(footprint),
+        "por_estrato": sample,
+        "metodo": "sha256(id) ascendente dentro del estrato (rol|causa)",
+        "muestra": picked,
+    }
+
+
+def format_audit(payload: Mapping[str, Any]) -> str:
+    lines = [
+        f"cola LG19 auditada: {payload['total']} tarea(s)",
+        "  roles: " + (", ".join(f"{k}={v}" for k, v in payload["por_rol"].items()) or "—"),
+        "  causa: " + (", ".join(f"{k}={v}" for k, v in payload["por_causa"]["origen"].items()) or "—"),
+        "  prioridad: " + (", ".join(f"P{k}={v}" for k, v in payload["por_prioridad"].items()) or "—"),
+        f"  duplicados: ids={payload['duplicados']['ids_repetidos']} "
+        f"tickets_multiversión={payload['duplicados']['tickets_con_varias_versiones']} "
+        f"versiones_compartidas={payload['duplicados']['versiones_compartidas_por_varias_claves']}",
+        f"  sin evidencia: {payload['sin_evidencia']['total']} "
+        f"(sin ficheros={sum(payload['sin_evidencia']['sin_ficheros'].values())}, "
+        f"sin encargo={sum(payload['sin_evidencia']['sin_encargo'].values())})",
+        f"  irrelevantes: ejecución sin destino="
+        f"{sum(payload['irrelevantes']['ejecucion_sin_destino'].values())}, "
+        f"regresión sin tests={payload['irrelevantes']['regresion_sin_tests']}",
+        f"  dependencias: {payload['dependencias']['declaradas']} declarada(s), "
+        f"colgantes={payload['dependencias']['colgantes']}",
+        f"  separación: ejecución toca src sin revisión="
+        f"{payload['separacion']['ejecucion_toca_src_sin_revision']}, "
+        f"revisión toca código={len(payload['separacion']['revision_toca_codigo'])}",
+        f"  muestreo: {payload['muestreo']['estratos_distintos']} estrato(s), "
+        f"{payload['muestreo']['por_estrato']} por estrato ({payload['muestreo']['metodo']})",
+    ]
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1323,6 +1931,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--queue", default=None)
     p_status.add_argument("--registry", default=None)
     p_status.add_argument("--format", choices=("json", "text"), default="json")
+
+    p_audit = subparsers.add_parser(
+        "audit", help="auditoría de calidad de la cola (causas, duplicados, evidencia, muestreo)"
+    )
+    p_audit.add_argument("--root", default=".")
+    p_audit.add_argument("--queue", default=None)
+    p_audit.add_argument("--registry", default=None)
+    p_audit.add_argument(
+        "--sample", type=int, default=3, help="tareas por estrato en el muestreo (0 = sin muestra)"
+    )
+    p_audit.add_argument("--format", choices=("json", "text"), default="json")
     return parser
 
 
@@ -1347,6 +1966,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(json.dumps(outputs, ensure_ascii=False, indent=2))
             blocked = any((event.get("payload") or {}).get("accion") == "bloqueo" for event in outputs)
             return 1 if blocked else 0
+        if args.command == "audit":
+            queue = own_path(root.resolve(), Path(args.queue) if args.queue else None, QUEUE_REL)
+            registry_file = own_path(
+                root.resolve(), Path(args.registry) if args.registry else None, REGISTRY_REL
+            )
+            tasks = read_queue(queue)
+            registry = load_registry(registry_file) if registry_file.is_file() else {"evidencias": {}}
+            payload = audit_queue(tasks, registry, sample=args.sample)
+            print(
+                json.dumps(payload, ensure_ascii=False, indent=2)
+                if args.format == "json"
+                else format_audit(payload)
+            )
+            return 0
         payload = status_payload(
             root,
             Path(args.queue) if args.queue else None,
