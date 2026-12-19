@@ -1,0 +1,1620 @@
+#!/usr/bin/env python3
+"""Integrador de la línea INV19: inventario por precepto y apartado hasta tareas.
+
+`lg_inv_integra.py` encadena los once componentes de la ronda —`xml`, `extrae`, `inventario`,
+`vigencia`, `remisiones`, `clasifica`, `scopes`, `spec`, `faltantes`, `scheduler` y `adversarial`—
+sobre el corpus fijado de `sources/`, comprueba su contrato común y proyecta el inventario a tareas
+del Planner y a tareas de T3 **simuladas**. No reimplementa ningún componente, no escribe en
+`sources/` ni en `src/` y no activa nada: no hay hilos de T3, ni colas vivas, ni red.
+
+Contrato de los componentes
+---------------------------
+Cada `scripts/<componente>.py` (también se aceptan `scripts/lg_inv_<componente>.py` y
+`scripts/inv19_<componente>.py`) expone:
+
+```python
+def run(root: pathlib.Path, events: list[dict]) -> list[dict]
+```
+
+`run` es puro y offline: no escribe, no descarga y no ejecuta Catala. Devuelve eventos del contrato
+LG19 con **un solo `kind`**, `inv_integra`:
+
+| Campo | Contenido |
+| :--- | :--- |
+| `kind` | `inv_integra` (el de toda la línea) |
+| `boe_id` | identificador del boletín (`BOE-A-2006-20764`) o `null` |
+| `article` | identificador completo del precepto (`art-24`) o `null` |
+| `tax_year` | ejercicio (`2026`) o `null` |
+| `source_commit` | SHA-1 de 40 hex del que sale el texto, o `null` |
+| `evidence` | rutas y anclas verificables (`sources/…md:974`, `boe:…`) |
+| `review_required` | `true` si el evento no se puede dar por bueno sin una persona |
+| `payload.source_id` | `id` de la norma en `sources/MANIFEST.json` |
+| `payload.unit_path` | lista de apartados y letras (`["1", "a"]`); vacía si es del artículo entero |
+| `payload.<etapa>` | los datos propios del componente; `payload.stage`, si está, debe coincidir |
+
+El integrador **exige** los tres campos de `payload` que nombra el contrato de la ronda
+(`source_id`, `unit_path`) y no inventa los que falten. Un componente ausente es `pendiente`
+(código 3), nunca un verde: la línea no simula etapas que no existen.
+
+Dos lecturas del retorno, las dos aceptadas
+-------------------------------------------
+Unos componentes devuelven solo sus eventos y otros devuelven la lista que reciben con los suyos
+añadidos. Si la salida **empieza por la entrada tal cual**, el integrador incorpora solo la cola (lo
+añadido) y lo deja dicho; si no, incorpora todo. Sin esa regla, un acumulador duplicaría la historia
+en cada etapa y las cifras del inventario mentirían.
+
+Deduplicación
+-------------
+La misma pasada dos veces no puede duplicar el inventario: un evento idéntico a otro ya presente
+(misma huella canónica) no se incorpora y se cuenta como duplicado. Es lo que verifica la doble
+pasada del piloto.
+
+CLI
+---
+```bash
+python3 scripts/lg_inv_integra.py contract --json            # firma, retorno, no mutación y evidencia
+python3 scripts/lg_inv_integra.py simulate --json            # flujo completo sobre las semillas del MANIFEST
+python3 scripts/lg_inv_integra.py inventory --json --out _target/inv19/inventario.json
+python3 scripts/lg_inv_integra.py pilot --json --out _target/inv19/piloto.json
+python3 scripts/lg_inv_integra.py report --report _target/inv19/piloto.json --json
+```
+
+Códigos de salida: `0` todo ejecutado y sin errores; `1` contrato incumplido, etapa rota, evidencia
+obligatoria en falta con `--strict` o piloto que no cierra; `2` error de uso; `3` **pendiente**
+(falta algún componente o alguna etapa no se ejecutó). El 3 distingue «no hemos terminado» de «está
+bien».
+
+Dónde se guarda
+---------------
+Nada, salvo el informe que se le pida con `--out` y el directorio del piloto (por defecto
+`_target/inv19/`, derivado e ignorado por git). El integrador no escribe en `sources/`, `src/`,
+`docs/` ni en ninguna cola viva.
+
+Límites conocidos
+-----------------
+- **No valida el fondo jurídico.** Comprueba forma, contrato, deduplicación y trazabilidad de la
+  evidencia; que un precepto salga limpio no acredita que esté bien inventariado. Eso es la revisión
+  del rol 3 de `AGENTS.md` §2.
+- **Los componentes corren en el proceso del integrador.** Que no llamen a la red no se puede
+  impedir desde aquí: los imports de red se detectan de forma estática y se informan como aviso.
+- **El piloto es sintético en la proyección.** Las tareas del Planner se derivan del inventario real
+  y las de T3 son filas `estado: "no_enviada"`: no se crea ningún hilo ni se encola nada.
+- **La doble pasada mide idempotencia y determinismo**, no que el inventario sea completo: un
+  componente mudo produce las mismas cifras dos veces y eso no lo convierte en correcto.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import importlib.util
+import inspect
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+SCHEMA = "quod.inv19.integra/1"
+CONTRACT_SCHEMA = "quod.inv19.contrato/1"
+PILOT_SCHEMA = "quod.inv19.piloto/1"
+
+#: El `kind` de todos los eventos de la ronda: los once componentes hablan el mismo.
+EVENT_KIND = "inv_integra"
+
+#: Componentes de la línea, en el orden en que se encadenan.
+STAGES: tuple[str, ...] = (
+    "xml",
+    "extrae",
+    "inventario",
+    "vigencia",
+    "remisiones",
+    "clasifica",
+    "scopes",
+    "spec",
+    "faltantes",
+    "scheduler",
+    "adversarial",
+)
+
+#: Nombres de fichero admitidos para un componente, en orden de preferencia.
+MODULE_PATTERNS: tuple[str, ...] = ("inv_{kind}.py", "lg_inv_{kind}.py", "inv19_{kind}.py")
+
+REQUIRED_KEYS: tuple[str, ...] = (
+    "kind",
+    "boe_id",
+    "article",
+    "tax_year",
+    "source_commit",
+    "evidence",
+    "review_required",
+    "payload",
+)
+
+#: Claves que este integrador exige dentro de `payload` (las del contrato de la ronda).
+PAYLOAD_KEYS: tuple[str, ...] = ("source_id", "unit_path")
+
+#: Etapas que el informe cuenta como inventario (precepto y apartado).
+INVENTORY_STAGES: tuple[str, ...] = ("inventario", "faltantes")
+
+MANIFEST_REL = Path("sources") / "MANIFEST.json"
+SCRIPTS_REL = Path("scripts")
+TARGET_REL = Path("_target") / "inv19"
+
+EXIT_OK = 0
+EXIT_FALLO = 1
+EXIT_USO = 2
+EXIT_PENDIENTE = 3
+
+TAX_YEAR_MIN = 1900
+TAX_YEAR_MAX = 2100
+
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+BULLETIN_ID_RE = re.compile(r"^[A-Z]{2,6}-[A-Za-z0-9]+-\d{4}-\d+$")
+ARTICLE_RE = re.compile(r"^art-\d+(?:[.-][a-z0-9]+)*$")
+UNIT_RE = re.compile(r"^[1-9]\d{0,2}[ºª]?$|^[a-z]$|^(?:bis|ter|quater|quinquies|sexies)$")
+SOURCE_ID_RE = re.compile(r"^[A-Z0-9][A-Z0-9_]*$")
+NETWORK_IMPORT_RE = re.compile(
+    r"^[ \t]*(?:from|import)[ \t]+"
+    r"(requests|urllib3?|httpx|aiohttp|socket|ssl|http|ftplib|telnetlib|smtplib)"
+    r"\b",
+    re.MULTILINE,
+)
+
+ERROR = "error"
+AVISO = "aviso"
+
+
+# ---------------------------------------------------------------------------
+# Eventos: forma, tipos y motivos de rechazo
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Issue:
+    """Un problema de un evento: `level` decide si rompe la puerta o solo se avisa."""
+
+    level: str
+    code: str
+    detail: str
+    index: int | None = None
+
+    def render(self) -> str:
+        where = f"evento[{self.index}]" if self.index is not None else "evento"
+        return f"{where}: {self.code}: {self.detail}"
+
+
+def validate_event(event: Any, *, index: int | None = None) -> list[Issue]:
+    """Comprueba el contrato de un evento `inv_integra`. No normaliza nada."""
+
+    issues: list[Issue] = []
+
+    def add(level: str, code: str, detail: str) -> None:
+        issues.append(Issue(level, code, detail, index))
+
+    if not isinstance(event, dict):
+        add(ERROR, "evento_no_objeto", f"se esperaba un objeto, llegó {type(event).__name__}")
+        return issues
+
+    for key in REQUIRED_KEYS:
+        if key not in event:
+            add(ERROR, "campo_ausente", f"falta `{key}`")
+    for key in event:
+        if key not in REQUIRED_KEYS:
+            add(AVISO, "campo_desconocido", f"`{key}` no está en el contrato")
+
+    if "kind" in event:
+        kind = event["kind"]
+        if kind != EVENT_KIND:
+            add(ERROR, "kind_ajeno", f"`kind` debe ser `{EVENT_KIND}`, llegó {kind!r}")
+
+    if "boe_id" in event:
+        boe_id = event["boe_id"]
+        if boe_id is not None:
+            if not isinstance(boe_id, str) or not boe_id.strip():
+                add(ERROR, "boe_id_forma", "`boe_id` debe ser cadena no vacía o null")
+            elif not BULLETIN_ID_RE.match(boe_id):
+                add(
+                    AVISO,
+                    "boe_id_forma",
+                    f"`{boe_id}` no tiene la forma de un identificador de boletín (BOE-A-2006-20764)",
+                )
+
+    if "article" in event:
+        article = event["article"]
+        if article is not None:
+            if not isinstance(article, str) or not article.strip():
+                add(ERROR, "article_forma", "`article` debe ser cadena no vacía o null")
+            elif not ARTICLE_RE.match(article):
+                add(
+                    AVISO,
+                    "article_forma",
+                    f"`{article}` no tiene la forma `art-24` (identificador completo del precepto)",
+                )
+
+    if "tax_year" in event:
+        year = event["tax_year"]
+        if year is not None:
+            if isinstance(year, bool) or not isinstance(year, int):
+                add(ERROR, "tax_year_forma", f"`tax_year` debe ser int o null, llegó {type(year).__name__}")
+            elif not TAX_YEAR_MIN <= year <= TAX_YEAR_MAX:
+                add(ERROR, "tax_year_rango", f"`{year}` fuera de [{TAX_YEAR_MIN}, {TAX_YEAR_MAX}]")
+
+    if "source_commit" in event:
+        commit = event["source_commit"]
+        if commit is not None and (not isinstance(commit, str) or not COMMIT_RE.match(commit)):
+            add(ERROR, "commit_forma", "`source_commit` debe ser un SHA-1 de 40 hex en minúsculas o null")
+
+    if "evidence" in event:
+        evidence = event["evidence"]
+        if not isinstance(evidence, list):
+            add(ERROR, "evidence_forma", f"`evidence` debe ser lista, llegó {type(evidence).__name__}")
+        else:
+            for position, item in enumerate(evidence):
+                if not isinstance(item, str):
+                    add(ERROR, "evidence_item", f"`evidence[{position}]` no es una cadena")
+                elif not item.strip():
+                    add(ERROR, "evidence_item", f"`evidence[{position}]` está vacía")
+            if not evidence:
+                add(AVISO, "sin_evidencia", "`evidence` vacía: nada que verificar")
+
+    if "review_required" in event:
+        flag = event["review_required"]
+        if not isinstance(flag, bool):
+            add(ERROR, "review_no_bool", f"`review_required` debe ser bool (no null ni {type(flag).__name__})")
+
+    if "payload" in event:
+        payload = event["payload"]
+        if not isinstance(payload, dict):
+            add(ERROR, "payload_forma", f"`payload` debe ser objeto, llegó {type(payload).__name__}")
+        else:
+            for key in PAYLOAD_KEYS:
+                if key not in payload:
+                    add(ERROR, "payload_ausente", f"falta `payload.{key}`")
+            source_id = payload.get("source_id")
+            if "source_id" in payload:
+                if not isinstance(source_id, str) or not source_id.strip():
+                    add(ERROR, "source_id_forma", "`payload.source_id` debe ser cadena no vacía")
+                elif not SOURCE_ID_RE.match(source_id):
+                    add(
+                        AVISO,
+                        "source_id_forma",
+                        f"`{source_id}` no tiene la forma de un `id` del MANIFEST (LIRPF_35_2006)",
+                    )
+            if "unit_path" in payload:
+                unit_path = payload["unit_path"]
+                if not isinstance(unit_path, list):
+                    add(
+                        ERROR,
+                        "unit_path_forma",
+                        f"`payload.unit_path` debe ser lista de cadenas, llegó {type(unit_path).__name__}",
+                    )
+                else:
+                    for position, step in enumerate(unit_path):
+                        if not isinstance(step, str):
+                            add(ERROR, "unit_path_item", f"`payload.unit_path[{position}]` no es cadena")
+                        elif not step.strip():
+                            add(ERROR, "unit_path_item", f"`payload.unit_path[{position}]` está vacía")
+                        elif not UNIT_RE.match(step):
+                            add(
+                                AVISO,
+                                "unit_path_item",
+                                f"`payload.unit_path[{position}]` = {step!r} no parece un apartado o letra",
+                            )
+                    if unit_path and event.get("article") is None:
+                        add(
+                            ERROR,
+                            "unidad_sin_articulo",
+                            "`payload.unit_path` no vacía exige `article`: un apartado sin precepto no es inventariable",
+                        )
+            stage = payload.get("stage")
+            if stage is not None and not isinstance(stage, str):
+                add(ERROR, "stage_forma", "`payload.stage`, si está, debe ser cadena")
+
+    return issues
+
+
+def validate_events(events: Any) -> list[Issue]:
+    """Valida una lista de eventos. Una lista que no es lista es un error en sí misma."""
+
+    if not isinstance(events, list):
+        return [Issue(ERROR, "eventos_no_lista", f"se esperaba una lista, llegó {type(events).__name__}")]
+    issues: list[Issue] = []
+    for index, event in enumerate(events):
+        issues.extend(validate_event(event, index=index))
+    return issues
+
+
+def limited(messages: Sequence[str], limit: int = 20) -> list[str]:
+    """Recorta una lista de mensajes para que el informe no sea una pared de repeticiones."""
+
+    items = list(messages)
+    if len(items) <= limit:
+        return items
+    return items[:limit] + [f"… y {len(items) - limit} más"]
+
+
+def split_issues(issues: Iterable[Issue]) -> tuple[list[Issue], list[Issue]]:
+    errors: list[Issue] = []
+    warnings: list[Issue] = []
+    for issue in issues:
+        (errors if issue.level == ERROR else warnings).append(issue)
+    return errors, warnings
+
+
+# ---------------------------------------------------------------------------
+# Huellas, deduplicación y lectura del retorno
+# ---------------------------------------------------------------------------
+
+
+def canonical(event: Any) -> str:
+    """Huella canónica de un evento: dos iguales tienen la misma huella, el orden no importa."""
+
+    return json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def digest(events: Iterable[Any]) -> str:
+    """SHA-256 de la historia ordenada de forma canónica: sirve para comparar dos pasadas."""
+
+    lines = sorted(canonical(event) for event in events)
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
+def event_key(event: dict) -> tuple[str, str, tuple[str, ...], str]:
+    """Clave legible del inventario: norma, precepto, ruta de apartado y etapa que lo emitió."""
+
+    payload = event.get("payload") or {}
+    return (
+        str(payload.get("source_id") or ""),
+        str(event.get("article") or ""),
+        tuple(str(step) for step in payload.get("unit_path") or []),
+        str(payload.get("stage") or ""),
+    )
+
+
+def new_events(entrada: Sequence[dict], salida: Any) -> tuple[list[dict], str]:
+    """Aplica la regla de las dos lecturas del retorno y devuelve (añadido, lectura)."""
+
+    if not isinstance(salida, list):
+        return [], "no_lista"
+    if len(salida) >= len(entrada) and [
+        canonical(event) for event in salida[: len(entrada)]
+    ] == [canonical(event) for event in entrada]:
+        return [event for event in salida[len(entrada) :] if isinstance(event, dict)], "acumulada"
+    return [event for event in salida if isinstance(event, dict)], "propia"
+
+
+# ---------------------------------------------------------------------------
+# Semillas: el MANIFEST fijado es la entrada del flujo
+# ---------------------------------------------------------------------------
+
+
+def load_manifest(root: Path) -> tuple[dict[str, Any] | None, list[str]]:
+    """Carga `sources/MANIFEST.json`. Devuelve (documento, errores)."""
+
+    path = Path(root) / MANIFEST_REL
+    if not path.is_file():
+        return None, [f"falta `{MANIFEST_REL.as_posix()}`: sin corpus fijado no hay inventario"]
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, [f"`{MANIFEST_REL.as_posix()}` ilegible: {exc}"]
+    if not isinstance(document, dict):
+        return None, [f"`{MANIFEST_REL.as_posix()}` no es un objeto JSON"]
+    norms = document.get("norms")
+    if not isinstance(norms, list):
+        return None, [f"`{MANIFEST_REL.as_posix()}` no trae lista `norms`"]
+    return document, []
+
+
+def manifest_seeds(root: Path) -> tuple[list[dict], list[str]]:
+    """Un evento semilla por norma fijada, con su commit, su SHA-256 y su ruta real.
+
+    La semilla no inventa preceptos: dice qué fuente hay y si está fijada. Un `local_path` que no
+    existe deja `review_required` a `true` y la evidencia con el motivo, para que la etapa
+    `inventario` no confunda «no hay fichero» con «no hay preceptos».
+    """
+
+    document, errors = load_manifest(root)
+    if document is None:
+        return [], errors
+
+    seeds: list[dict] = []
+    problems: list[str] = []
+    for entry in document["norms"]:
+        if not isinstance(entry, dict):
+            problems.append("entrada de `norms` que no es objeto")
+            continue
+        source_id = entry.get("id")
+        local_path = entry.get("local_path")
+        if not isinstance(source_id, str) or not source_id:
+            problems.append(f"norma sin `id`: {entry!r}")
+            continue
+        evidence: list[str] = []
+        review = False
+        if isinstance(local_path, str) and local_path:
+            target = Path(root) / local_path
+            evidence.append(local_path)
+            if not target.is_file():
+                evidence.append(f"falta:{local_path}")
+                review = True
+                problems.append(f"{source_id}: `{local_path}` no existe en el corpus")
+        else:
+            review = True
+            problems.append(f"{source_id}: sin `local_path` fijado")
+        sha256 = entry.get("sha256")
+        if isinstance(sha256, str) and sha256:
+            evidence.append(f"sha256:{source_id}:{sha256}")
+            if not SHA256_RE.match(sha256):
+                review = True
+                problems.append(f"{source_id}: `sha256` con forma inválida")
+        else:
+            review = True
+            problems.append(f"{source_id}: sin `sha256` fijado")
+        commit = entry.get("commit")
+        if isinstance(commit, str) and commit:
+            evidence.append(f"commit:{source_id}:{commit}")
+            if not COMMIT_RE.match(commit):
+                review = True
+                problems.append(f"{source_id}: `commit` con forma inválida")
+        else:
+            review = True
+            problems.append(f"{source_id}: sin `commit` fijado")
+        year = entry.get("tax_year")
+        if not isinstance(year, int) or isinstance(year, bool):
+            year = None
+        seeds.append(
+            {
+                "kind": EVENT_KIND,
+                "boe_id": entry.get("boe_id"),
+                "article": None,
+                "tax_year": year,
+                "source_commit": commit if isinstance(commit, str) and COMMIT_RE.match(commit) else None,
+                "evidence": evidence,
+                "review_required": review,
+                "payload": {
+                    "source_id": source_id,
+                    "unit_path": [],
+                    "stage": "semilla",
+                    "local_path": local_path if isinstance(local_path, str) else None,
+                    "sha256": sha256 if isinstance(sha256, str) else None,
+                    "snapshot_of": entry.get("snapshot_of"),
+                    "fingerprint": {
+                        "sha256": sha256 if isinstance(sha256, str) else None,
+                        "commit": commit if isinstance(commit, str) else None,
+                    },
+                },
+            }
+        )
+    return seeds, problems
+
+
+# ---------------------------------------------------------------------------
+# Carga de componentes y contrato común
+# ---------------------------------------------------------------------------
+
+
+def module_path(scripts_dir: Path, kind: str) -> Path:
+    """Primer nombre de fichero admitido que exista para `kind` (`scripts/<x>.py`)."""
+
+    for pattern in MODULE_PATTERNS:
+        candidate = Path(scripts_dir) / pattern.format(kind=kind)
+        if candidate.is_file():
+            return candidate
+    return Path(scripts_dir) / MODULE_PATTERNS[0].format(kind=kind)
+
+
+def load_module(scripts_dir: Path, kind: str) -> tuple[Any | None, Path, str | None]:
+    """Importa el componente de `kind`. Devuelve (módulo, ruta, error)."""
+
+    path = module_path(scripts_dir, kind)
+    if not path.is_file():
+        return None, path, f"no existe `{path.name}`"
+    spec = importlib.util.spec_from_file_location(f"inv19_{kind}", path)
+    if spec is None or spec.loader is None:
+        return None, path, f"no se puede importar `{path}`"
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as exc:  # noqa: BLE001 - el informe publica el error de importación
+        return None, path, f"error al importar: {exc.__class__.__name__}: {exc}"
+    return module, path, None
+
+
+def check_signature(func: Any) -> tuple[list[str], list[str]]:
+    """Comprueba `run(root, events)`: dos parámetros posicionales, sin obligatorios de más."""
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError) as exc:
+        return [f"no se puede inspeccionar la firma: {exc}"], warnings
+    positional = [
+        parameter
+        for parameter in signature.parameters.values()
+        if parameter.kind
+        in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+    ]
+    if len(positional) < 2:
+        errors.append(
+            f"`run` debe aceptar (root, events); declara {len(positional)} parámetro(s) posicional(es)"
+        )
+    for parameter in positional[:2]:
+        if parameter.default is not inspect.Parameter.empty:
+            warnings.append(f"`run` da valor por defecto a `{parameter.name}`")
+    for parameter in signature.parameters.values():
+        if parameter.kind is inspect.Parameter.VAR_KEYWORD:
+            warnings.append("`run` acepta `**kwargs`: el contrato no los usa")
+    return errors, warnings
+
+
+def network_imports(source: str) -> list[str]:
+    """Imports de red del módulo: se informan como aviso, no se pueden impedir desde aquí."""
+
+    return sorted({match.group(1) for match in NETWORK_IMPORT_RE.finditer(source)})
+
+
+def _cli_help_ok(path: Path) -> bool:
+    """`--help` del componente responde 0: hay CLI, aunque no fije la forma de sus eventos."""
+
+    import subprocess
+
+    try:
+        result = subprocess.run(
+            [sys.executable, str(path), "--help"],
+            cwd=str(path.parent.parent),
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
+
+
+@dataclass
+class KindCheck:
+    """Resultado de comprobar un componente. `errors` rompe la puerta; `warnings` solo informa."""
+
+    kind: str
+    path: str
+    present: bool
+    ok: bool = False
+    cli: str = "no"
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    eventos: int = 0
+    segundos: float = 0.0
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "kind": self.kind,
+            "ruta": self.path,
+            "present": self.present,
+            "ok": self.ok,
+            "cli": self.cli,
+            "errors": self.errors,
+            "warnings": self.warnings,
+            "eventos": self.eventos,
+            "segundos": round(self.segundos, 3),
+        }
+
+
+def probe_seed() -> dict[str, Any]:
+    """Semilla mínima y válida para llamar a un componente en la comprobación de contrato."""
+
+    return {
+        "kind": EVENT_KIND,
+        "boe_id": "BOE-A-2006-20764",
+        "article": "art-24",
+        "tax_year": 2026,
+        "source_commit": "0" * 40,
+        "evidence": ["sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:974"],
+        "review_required": False,
+        "payload": {
+            "source_id": "LIRPF_35_2006",
+            "unit_path": [],
+            "stage": "semilla",
+        },
+    }
+
+
+def check_kind(root: Path, kind: str, scripts_dir: Path | None = None) -> KindCheck:
+    """Comprueba un componente: importación, firma, retorno, no mutación, eventos y CLI."""
+
+    base = Path(root)
+    directory = Path(scripts_dir) if scripts_dir is not None else base / SCRIPTS_REL
+    path = module_path(directory, kind)
+    check = KindCheck(kind=kind, path=str(path), present=path.is_file())
+    if not check.present:
+        check.errors.append(f"falta `{path.name}`")
+        return check
+
+    module, loaded_path, error = load_module(directory, kind)
+    if error or module is None:
+        check.errors.append(error or "no se pudo cargar")
+        return check
+
+    source = loaded_path.read_text(encoding="utf-8", errors="replace")
+    found = network_imports(source)
+    if found:
+        check.warnings.append(f"importa red ({', '.join(found)}): el flujo corre offline")
+
+    func = getattr(module, "run", None)
+    if not callable(func):
+        check.errors.append("no expone `run(root, events)`")
+        return check
+    signature_errors, signature_warnings = check_signature(func)
+    check.errors.extend(signature_errors)
+    check.warnings.extend(signature_warnings)
+
+    declared = getattr(module, "EVENT_KIND", None) or getattr(module, "KIND", None)
+    if declared is not None and declared != EVENT_KIND:
+        check.errors.append(f"declara `{declared}` como `kind` y el contrato de la ronda es `{EVENT_KIND}`")
+
+    entrada = [probe_seed()]
+    before = copy.deepcopy(entrada)
+    started = time.perf_counter()
+    try:
+        salida = func(base, entrada)
+    except Exception as exc:  # noqa: BLE001 - un componente que revienta es un fallo de contrato
+        check.segundos = time.perf_counter() - started
+        check.errors.append(f"`run` lanzó {exc.__class__.__name__}: {exc}")
+        check.errors.extend(traceback.format_exc().splitlines()[-3:])
+        return check
+    check.segundos = time.perf_counter() - started
+
+    if entrada != before:
+        check.errors.append("`run` muta la lista que recibe: el integrador entrega una copia, pero el contrato es puro")
+
+    if not isinstance(salida, list):
+        check.errors.append(f"`run` debe devolver list, devolvió {type(salida).__name__}")
+        return check
+
+    añadidos, lectura = new_events(entrada, salida)
+    if lectura == "acumulada":
+        check.warnings.append("devuelve la entrada con lo suyo añadido (lectura acumulada)")
+    check.eventos = len(añadidos)
+    if not añadidos:
+        check.warnings.append("no añade ningún evento con la semilla de prueba")
+    issues = validate_events(añadidos)
+    errors, warnings = split_issues(issues)
+    check.errors.extend(limited([issue.render() for issue in errors]))
+    check.warnings.extend(limited([issue.render() for issue in warnings]))
+
+    stage_declared = {
+        (event.get("payload") or {}).get("stage")
+        for event in añadidos
+        if isinstance(event, dict)
+    }
+    ajenas = sorted(stage for stage in stage_declared if stage and stage != kind)
+    if ajenas:
+        check.warnings.append(f"eventos con `payload.stage` de otra etapa: {', '.join(ajenas)}")
+
+    check.cli = "sí" if _cli_help_ok(loaded_path) else "no"
+    if check.cli == "no":
+        check.warnings.append("`--help` no responde 0: sin CLI utilizable")
+    check.ok = not check.errors
+    return check
+
+
+def check_contract(root: Path, scripts_dir: Path | None = None) -> dict[str, Any]:
+    """Contrato de los once componentes. `pendientes` son los ausentes; `incumplen`, los rotos."""
+
+    checks = [check_kind(root, kind, scripts_dir) for kind in STAGES]
+    pendientes = [check.kind for check in checks if not check.present]
+    incumplen = [check.kind for check in checks if check.present and not check.ok]
+    return {
+        "schema": CONTRACT_SCHEMA,
+        "root": str(Path(root)),
+        "kinds": [check.as_dict() for check in checks],
+        "pendientes": pendientes,
+        "incumplen": incumplen,
+        "estado": "ausente" if len(pendientes) == len(STAGES) else ("incompleto" if pendientes else "completo"),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Flujo: de las semillas del MANIFEST al inventario
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Stage:
+    """Una etapa ejecutada: qué entró, qué añadió y con qué estado quedó."""
+
+    kind: str
+    status: str
+    entrada: int = 0
+    salida: int = 0
+    nuevos: int = 0
+    duplicados: int = 0
+    lectura: str = "propia"
+    ruta: str = ""
+    cli: str = "no"
+    segundos: float = 0.0
+    errores: list[str] = field(default_factory=list)
+    avisos: list[str] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "kind": self.kind,
+            "status": self.status,
+            "entrada": self.entrada,
+            "salida": self.salida,
+            "nuevos": self.nuevos,
+            "duplicados": self.duplicados,
+            "lectura": self.lectura,
+            "ruta": self.ruta,
+            "cli": self.cli,
+            "segundos": round(self.segundos, 3),
+            "errores": self.errores,
+            "avisos": self.avisos,
+        }
+
+
+def run_pipeline(
+    root: Path,
+    seed_events: Sequence[dict] | None = None,
+    *,
+    scripts_dir: Path | None = None,
+    stages: Sequence[str] = STAGES,
+) -> dict[str, Any]:
+    """Encadena los componentes presentes sobre la historia acumulada. No lanza por uno ausente."""
+
+    base = Path(root)
+    directory = Path(scripts_dir) if scripts_dir is not None else base / SCRIPTS_REL
+    history: list[dict] = [copy.deepcopy(event) for event in (seed_events or [])]
+    seeds_original = copy.deepcopy(history)
+    results: list[Stage] = []
+    pendientes: list[str] = []
+    estado = "completo"
+
+    for kind in stages:
+        path = module_path(directory, kind)
+        if not path.is_file():
+            results.append(Stage(kind=kind, status="ausente", ruta=str(path)))
+            pendientes.append(kind)
+            if estado == "completo":
+                estado = "incompleto"
+            continue
+
+        module, loaded_path, error = load_module(directory, kind)
+        if error or module is None:
+            results.append(
+                Stage(kind=kind, status="fallido", ruta=str(path), errores=[error or "no se pudo cargar"])
+            )
+            pendientes.append(kind)
+            estado = "fallido"
+            continue
+
+        func = getattr(module, "run", None)
+        if not callable(func):
+            results.append(
+                Stage(kind=kind, status="fallido", ruta=str(path), errores=["no expone `run(root, events)`"])
+            )
+            pendientes.append(kind)
+            estado = "fallido"
+            continue
+
+        entrada = copy.deepcopy(history)
+        before = copy.deepcopy(entrada)
+        started = time.perf_counter()
+        try:
+            salida = func(base, entrada)
+        except Exception as exc:  # noqa: BLE001 - una etapa que revienta se informa, no se disimula
+            elapsed = time.perf_counter() - started
+            results.append(
+                Stage(
+                    kind=kind,
+                    status="fallido",
+                    entrada=len(history),
+                    ruta=str(path),
+                    segundos=elapsed,
+                    errores=[f"`run` lanzó {exc.__class__.__name__}: {exc}"],
+                )
+            )
+            pendientes.append(kind)
+            estado = "fallido"
+            continue
+        elapsed = time.perf_counter() - started
+
+        avisos: list[str] = []
+        if entrada != before:
+            avisos.append("muta la lista que recibe: el integrador trabaja sobre su copia")
+        # La comparación se hace contra la instantánea previa a la llamada: un componente que muta
+        # su argumento no puede usar esa mutación para que su propia cola parezca la entrada.
+        añadidos, lectura = new_events(before, salida)
+        if lectura == "no_lista":
+            results.append(
+                Stage(
+                    kind=kind,
+                    status="invalido",
+                    entrada=len(history),
+                    ruta=str(path),
+                    segundos=elapsed,
+                    errores=[f"devolvió {type(salida).__name__} y el contrato es list[dict]"],
+                )
+            )
+            pendientes.append(kind)
+            estado = "fallido"
+            continue
+
+        issues = validate_events(añadidos)
+        errors, warnings = split_issues(issues)
+        avisos.extend(issue.render() for issue in limited([issue.render() for issue in warnings]))
+        if errors:
+            results.append(
+                Stage(
+                    kind=kind,
+                    status="invalido",
+                    entrada=len(history),
+                    salida=len(salida) if isinstance(salida, list) else 0,
+                    ruta=str(path),
+                    segundos=elapsed,
+                    errores=limited([issue.render() for issue in errors]),
+                    avisos=avisos,
+                )
+            )
+            pendientes.append(kind)
+            estado = "fallido"
+            continue
+
+        seen = {canonical(event) for event in history}
+        fresh: list[dict] = []
+        duplicados = 0
+        for event in añadidos:
+            fingerprint = canonical(event)
+            if fingerprint in seen:
+                duplicados += 1
+                continue
+            seen.add(fingerprint)
+            fresh.append(event)
+        if duplicados:
+            avisos.append(f"{duplicados} evento(s) idénticos a otros ya presentes: no se duplican")
+        if not añadidos:
+            avisos.append("la etapa no añadió eventos con esta entrada")
+
+        history.extend(fresh)
+        results.append(
+            Stage(
+                kind=kind,
+                status="ok",
+                entrada=len(entrada),
+                salida=len(salida) if isinstance(salida, list) else 0,
+                nuevos=len(fresh),
+                duplicados=duplicados,
+                lectura=lectura,
+                ruta=str(path),
+                cli="no_probado",
+                segundos=elapsed,
+                avisos=avisos,
+            )
+        )
+
+    if estado == "completo" and pendientes:
+        estado = "incompleto"
+    return {
+        "schema": SCHEMA,
+        "root": str(base),
+        "estado": estado,
+        "etapas": [stage.as_dict() for stage in results],
+        "pendientes": pendientes,
+        "eventos": history,
+        "semillas": seeds_original,
+        "resumen": summarize(history, seeds=seeds_original),
+    }
+
+
+def summarize(events: Sequence[dict], *, seeds: Sequence[dict] | None = None) -> dict[str, Any]:
+    """Cifras del flujo: normas, preceptos, apartados, eventos, revisión y etapas."""
+
+    normas = {
+        str((event.get("payload") or {}).get("source_id"))
+        for event in events
+        if (event.get("payload") or {}).get("source_id")
+    }
+    preceptos = {
+        (str((event.get("payload") or {}).get("source_id")), str(event.get("article")))
+        for event in events
+        if event.get("article")
+    }
+    apartados = {
+        (
+            str((event.get("payload") or {}).get("source_id")),
+            str(event.get("article")),
+            tuple(str(step) for step in (event.get("payload") or {}).get("unit_path") or []),
+        )
+        for event in events
+        if event.get("article") and (event.get("payload") or {}).get("unit_path")
+    }
+    por_etapa: dict[str, int] = {}
+    for event in events:
+        stage = str((event.get("payload") or {}).get("stage") or "sin_etapa")
+        por_etapa[stage] = por_etapa.get(stage, 0) + 1
+    revisión = sum(1 for event in events if event.get("review_required"))
+    return {
+        "normas": len(normas),
+        "preceptos": len(preceptos),
+        "apartados": len(apartados),
+        "eventos": len(events),
+        "semillas": len(seeds or []),
+        "revision": revisión,
+        "por_etapa": dict(sorted(por_etapa.items())),
+        "huella": digest(events),
+    }
+
+
+def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
+    """Filas del inventario: una por (norma, precepto, apartado) con su evidencia y su etapa."""
+
+    rows: dict[tuple[str, str, tuple[str, ...]], dict[str, Any]] = {}
+    for event in events:
+        payload = event.get("payload") or {}
+        source_id = payload.get("source_id")
+        if not source_id or not event.get("article"):
+            continue
+        if str(payload.get("stage") or "") not in INVENTORY_STAGES:
+            continue
+        unit = tuple(str(step) for step in payload.get("unit_path") or [])
+        key = (str(source_id), str(event.get("article")), unit)
+        row = rows.setdefault(
+            key,
+            {
+                "source_id": str(source_id),
+                "boe_id": event.get("boe_id"),
+                "article": str(event.get("article")),
+                "unit_path": list(unit),
+                "tax_year": event.get("tax_year"),
+                "source_commit": event.get("source_commit"),
+                "etapas": [],
+                "evidence": [],
+                "review_required": False,
+                "datos": {},
+            },
+        )
+        stage = str(payload.get("stage"))
+        if stage not in row["etapas"]:
+            row["etapas"].append(stage)
+        for item in event.get("evidence") or []:
+            if item not in row["evidence"]:
+                row["evidence"].append(item)
+        row["review_required"] = bool(row["review_required"] or event.get("review_required"))
+        if isinstance(payload.get("data"), dict):
+            row["datos"].update(payload["data"])
+        elif isinstance(payload.get("datos"), dict):
+            row["datos"].update(payload["datos"])
+    return [rows[key] for key in sorted(rows)]
+
+
+# ---------------------------------------------------------------------------
+# Proyección: inventario → tareas del Planner → tareas de T3 simuladas
+# ---------------------------------------------------------------------------
+
+
+def planner_tasks(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Una tarea de Planner por apartado inventariado. Determinista y sin escribir nada."""
+
+    tasks: list[dict[str, Any]] = []
+    ordered = sorted(
+        rows,
+        key=lambda row: (
+            str(row.get("source_id")),
+            str(row.get("article")),
+            tuple(str(step) for step in row.get("unit_path") or []),
+        ),
+    )
+    for position, row in enumerate(ordered, start=1):
+        unit = [str(step) for step in row.get("unit_path") or []]
+        unit_label = ".".join(unit) if unit else "artículo"
+        tasks.append(
+            {
+                "id": f"PT-INV19-{position:04d}",
+                "origen": "inventario",
+                "source_id": row.get("source_id"),
+                "boe_id": row.get("boe_id"),
+                "article": row.get("article"),
+                "unit_path": unit,
+                "tax_year": row.get("tax_year"),
+                "source_commit": row.get("source_commit"),
+                "titulo": f"{row.get('source_id')} {row.get('article')} {unit_label}",
+                "etapas": list(row.get("etapas") or []),
+                "evidence": list(row.get("evidence") or []),
+                "review_required": bool(row.get("review_required")),
+                "estado": "pendiente_revision" if row.get("review_required") else "listo_para_planner",
+            }
+        )
+    return tasks
+
+
+def t3_tasks(tasks: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Tareas de T3 **simuladas**: se describen, no se envían; ninguna sale del informe.
+
+    `estado: "no_enviada"` es el dato que impide confundir el piloto con una activación real: no se
+    abre ningún hilo, no se toca ninguna cola viva y no hay red.
+    """
+
+    rows: list[dict[str, Any]] = []
+    for position, task in enumerate(tasks, start=1):
+        rows.append(
+            {
+                "id": f"T3-INV19-{position:04d}",
+                "planner_id": task["id"],
+                "titulo": task["titulo"],
+                "prompt": (
+                    f"Inventaria {task['titulo']} del ejercicio {task['tax_year']} "
+                    f"desde el commit {task['source_commit']} y declara apartados y letras."
+                ),
+                "estado": "no_enviada",
+                "destino": "simulado",
+                "review_required": bool(task.get("review_required")),
+            }
+        )
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Piloto: caso negativo y doble pasada
+# ---------------------------------------------------------------------------
+
+BAD_STUB = '''\
+"""Componente de prueba `{name}`: incumple el contrato a propósito."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+
+def run(root: Path, events: list[dict]) -> list[dict]:
+    events.append({{"kind": "otra_cosa"}})
+    return [{{"kind": "inv_integra", "payload": {{"source_id": "LIRPF_35_2006", "unit_path": "1.a"}}}}]
+'''
+
+GOOD_STUB = '''\
+"""Componente de prueba `{name}`: cumple el contrato y no muta la entrada."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+
+def run(root: Path, events: list[dict]) -> list[dict]:
+    return [
+        {{
+            "kind": "inv_integra",
+            "boe_id": "BOE-A-2006-20764",
+            "article": "art-24",
+            "tax_year": 2026,
+            "source_commit": "0" * 40,
+            "evidence": ["sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:974"],
+            "review_required": False,
+            "payload": {{"source_id": "LIRPF_35_2006", "unit_path": ["1"], "stage": "{name}"}},
+        }}
+    ]
+'''
+
+
+def negative_case(root: Path, workdir: Path) -> dict[str, Any]:
+    """Caso negativo: un componente que muta y devuelve basura no puede salir `ok`.
+
+    Se ejecuta en un directorio temporal con componentes de mentira: comprobar que la puerta caza
+    un contrato roto no depende del contenido de los once componentes reales.
+    """
+
+    scripts = Path(workdir) / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    (scripts / "inv_inventario.py").write_text(BAD_STUB.format(name="inventario"), encoding="utf-8")
+    (scripts / "inv_clasifica.py").write_text(GOOD_STUB.format(name="clasifica"), encoding="utf-8")
+    report = check_contract(root, scripts)
+    inventario = next(row for row in report["kinds"] if row["kind"] == "inventario")
+    clasifica = next(row for row in report["kinds"] if row["kind"] == "clasifica")
+    detected = (
+        inventario["present"] and not inventario["ok"] and bool(inventario["errors"]) and clasifica["ok"]
+    )
+    return {
+        "detectado": detected,
+        "inventario": {
+            "ok": inventario["ok"],
+            "errores": inventario["errors"],
+        },
+        "clasifica": {"ok": clasifica["ok"]},
+        "regla": "un componente que muta la entrada o devuelve eventos sin contrato no sale `ok`",
+    }
+
+
+def run_pilot(root: Path, *, workdir: Path | None = None, write: bool = True) -> dict[str, Any]:
+    """Piloto reproducible: inventario IRPF → tareas del Planner → T3 simulado, con negativos.
+
+    - **Doble pasada**: dos pasadas del flujo (la segunda alimentada por la primera) deben dar la
+      misma huella de inventario y no duplicar ni una fila.
+    - **Determinismo**: dos ejecuciones de la primera pasada con las mismas semillas dan la misma
+      huella.
+    - **Caso negativo**: un componente que muta y devuelve basura rompe la puerta, no la pasa.
+    """
+
+    base = Path(root)
+    started = time.perf_counter()
+    seeds, seed_problems = manifest_seeds(base)
+    first = run_pipeline(base, seeds)
+    second = run_pipeline(base, first["eventos"])
+    repeat = run_pipeline(base, seeds)
+
+    # Un inventario incompleto o fallido no se proyecta a tareas: la línea no simula éxito.
+    flujo_ok = first["estado"] == "completo" and not first["pendientes"]
+    rows_first = inventory_rows(first["eventos"])
+    rows_second = inventory_rows(second["eventos"])
+    tasks = planner_tasks(rows_first) if flujo_ok else []
+    t3 = t3_tasks(tasks) if flujo_ok else []
+    first_keys = {event_key_of(row) for row in rows_first}
+    second_keys = {event_key_of(row) for row in rows_second}
+    duplicated = len(second["eventos"]) - len(first["eventos"])
+    stable = second["resumen"]["huella"] == first["resumen"]["huella"] and not duplicated
+    deterministic = repeat["resumen"]["huella"] == first["resumen"]["huella"]
+
+    with tempfile.TemporaryDirectory(prefix="inv19-negativo-") as tmp:
+        negative = negative_case(base, Path(tmp))
+
+    completo = (
+        first["estado"] == "completo"
+        and not first["pendientes"]
+        and bool(rows_first)
+        and bool(tasks)
+        and bool(t3)
+    )
+    ok = completo and stable and deterministic and negative["detectado"]
+    report = {
+        "schema": PILOT_SCHEMA,
+        "root": str(base),
+        "estado": "completo" if completo else ("fallido" if first["estado"] == "fallido" else "incompleto"),
+        "ok": ok,
+        "resumen": first["resumen"],
+        "inventario": {
+            "filas": len(rows_first),
+            "claves": len(first_keys),
+            "segunda_pasada": len(rows_second),
+            "nuevas_en_segunda": len(second_keys - first_keys),
+            "duplicados": duplicated,
+            "muestra": rows_first[:5],
+        },
+        "planner": {
+            "tareas": len(tasks),
+            "muestra": tasks[:5],
+            "motivo": "" if flujo_ok else "el flujo no está completo: no se proyecta a tareas",
+        },
+        "t3": {
+            "tareas": len(t3),
+            "enviadas": 0,
+            "muestra": t3[:5],
+            "motivo": "" if flujo_ok else "sin tareas del Planner no hay tareas que simular",
+        },
+        "doble_pasada": {
+            "estable": stable,
+            "determinista": deterministic,
+            "huella_pasada_1": first["resumen"]["huella"],
+            "huella_pasada_2": second["resumen"]["huella"],
+            "huella_repeticion": repeat["resumen"]["huella"],
+            "eventos_pasada_1": len(first["eventos"]),
+            "eventos_pasada_2": len(second["eventos"]),
+        },
+        "negativo": negative,
+        "pendientes": first["pendientes"],
+        "etapas": first["etapas"],
+        "avisos_semillas": limited(seed_problems, 20),
+        "segundos": round(time.perf_counter() - started, 3),
+        "huella_informe": digest([{"estado": first["estado"], "filas": len(rows_first)}]),
+    }
+    if write:
+        target = Path(workdir) if workdir is not None else base / TARGET_REL
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "inventario.json").write_text(
+            json.dumps(rows_first, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (target / "planner.json").write_text(
+            json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (target / "t3_simulado.json").write_text(
+            json.dumps(t3, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (target / "piloto.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        report["ficheros"] = sorted(
+            str(path.relative_to(target)) for path in target.glob("*.json")
+        )
+    return report
+
+
+def event_key_of(row: dict[str, Any]) -> tuple[str, str, tuple[str, ...]]:
+    """Clave de inventario de una fila: norma, precepto y ruta de apartado."""
+
+    return (
+        str(row.get("source_id")),
+        str(row.get("article")),
+        tuple(str(step) for step in row.get("unit_path") or []),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Informes
+# ---------------------------------------------------------------------------
+
+
+def _cell(value: Any) -> str:
+    if value is None:
+        return "—"
+    if value is True:
+        return "sí"
+    if value is False:
+        return "no"
+    if isinstance(value, (list, tuple)):
+        return ".".join(str(step) for step in value) if value else "—"
+    return str(value)
+
+
+def _table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> list[str]:
+    lines = ["| " + " | ".join(headers) + " |", "| " + " | ".join(":---" for _ in headers) + " |"]
+    for row in rows:
+        lines.append("| " + " | ".join(_cell(value) for value in row) + " |")
+    return lines
+
+
+def render_markdown(report: dict[str, Any]) -> str:
+    """Informe en markdown del flujo o del piloto, con las cifras y las etapas."""
+
+    lines: list[str] = []
+    if report.get("schema") == PILOT_SCHEMA:
+        resumen = report["resumen"]
+        lines.append("# Piloto INV19 — inventario IRPF → Planner → T3 simulado")
+        lines.append("")
+        lines.append(f"- Estado: **{report['estado']}** · ok: {_cell(report['ok'])}")
+        lines.append(
+            f"- Normas: {resumen['normas']} · preceptos: {resumen['preceptos']} · "
+            f"apartados: {resumen['apartados']} · eventos: {resumen['eventos']} · "
+            f"revisión: {resumen['revision']}"
+        )
+        lines.append(
+            f"- Inventario: {report['inventario']['filas']} fila(s) · "
+            f"Planner: {report['planner']['tareas']} tarea(s) · "
+            f"T3: {report['t3']['tareas']} tarea(s) simuladas (enviadas: {report['t3']['enviadas']})"
+        )
+        doble = report["doble_pasada"]
+        lines.append(
+            f"- Doble pasada: estable {_cell(doble['estable'])} · determinista "
+            f"{_cell(doble['determinista'])} · {doble['eventos_pasada_1']} → {doble['eventos_pasada_2']} eventos"
+        )
+        lines.append(
+            f"- Caso negativo detectado: {_cell(report['negativo']['detectado'])} "
+            f"({'; '.join(report['negativo']['inventario']['errores'][:3])})"
+        )
+        if report.get("ficheros"):
+            lines.append(f"- Ficheros: {', '.join(report['ficheros'])}")
+        lines.append("")
+        lines.append("## Etapas")
+        lines.append("")
+        lines.extend(
+            _table(
+                ("Etapa", "Estado", "Entrada", "Nuevos", "Duplicados", "Lectura", "s"),
+                [
+                    (
+                        stage["kind"],
+                        stage["status"],
+                        stage["entrada"],
+                        stage["nuevos"],
+                        stage["duplicados"],
+                        stage["lectura"],
+                        stage["segundos"],
+                    )
+                    for stage in report["etapas"]
+                ],
+            )
+        )
+        lines.append("")
+        lines.append("## Inventario (muestra)")
+        lines.append("")
+        lines.extend(
+            _table(
+                ("Norma", "Precepto", "Apartado", "Etapas", "Revisión"),
+                [
+                    (
+                        row["source_id"],
+                        row["article"],
+                        row["unit_path"],
+                        ", ".join(row["etapas"]),
+                        row["review_required"],
+                    )
+                    for row in report["inventario"]["muestra"]
+                ],
+            )
+        )
+        return "\n".join(lines) + "\n"
+
+    resumen = report.get("resumen", {})
+    lines.append("# Flujo INV19 — inventario por precepto y apartado")
+    lines.append("")
+    lines.append(f"- Estado: **{report.get('estado')}** · pendientes: {', '.join(report.get('pendientes') or []) or '—'}")
+    lines.append(
+        f"- Normas: {resumen.get('normas')} · preceptos: {resumen.get('preceptos')} · "
+        f"apartados: {resumen.get('apartados')} · eventos: {resumen.get('eventos')}"
+    )
+    lines.append("")
+    lines.extend(
+        _table(
+            ("Etapa", "Estado", "Entrada", "Salida", "Nuevos", "Lectura", "s"),
+            [
+                (
+                    stage["kind"],
+                    stage["status"],
+                    stage["entrada"],
+                    stage["salida"],
+                    stage["nuevos"],
+                    stage["lectura"],
+                    stage["segundos"],
+                )
+                for stage in report.get("etapas", [])
+            ],
+        )
+    )
+    return "\n".join(lines) + "\n"
+
+
+def render_contract_markdown(report: dict[str, Any]) -> str:
+    """Informe del contrato: una fila por componente, con lo que incumple y lo que solo avisa."""
+
+    lines = ["# Contrato INV19 — once componentes", ""]
+    lines.append(
+        f"Pendientes: {', '.join(report['pendientes']) or '—'} · "
+        f"incumplen: {', '.join(report['incumplen']) or '—'}"
+    )
+    lines.append("")
+    lines.extend(
+        _table(
+            ("Componente", "Presente", "OK", "CLI", "Eventos", "Errores", "Avisos"),
+            [
+                (
+                    row["kind"],
+                    row["present"],
+                    row["ok"],
+                    row["cli"],
+                    row["eventos"],
+                    "; ".join(row["errors"]) or "—",
+                    "; ".join(row["warnings"]) or "—",
+                )
+                for row in report["kinds"]
+            ],
+        )
+    )
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Contrato `run(root, events)` del propio integrador
+# ---------------------------------------------------------------------------
+
+
+def run(root: Path, events: list[dict]) -> list[dict]:
+    """Contrato común: ejecuta el flujo completo y devuelve los eventos más el cierre.
+
+    El cierre es un evento `inv_integra` más, con `payload.stage` = `integracion` y el informe en
+    `payload.data`. `review_required` queda a `true` si falta algún componente o si alguna etapa no
+    se ejecutó: un flujo parcial nunca se presenta como completo.
+    """
+
+    started = time.perf_counter()
+    report = run_pipeline(root, list(events))
+    report["segundos_totales"] = round(time.perf_counter() - started, 3)
+    closure = {
+        "kind": EVENT_KIND,
+        "boe_id": None,
+        "article": None,
+        "tax_year": None,
+        "source_commit": None,
+        "evidence": [],
+        "review_required": bool(report["pendientes"]) or report["estado"] != "completo",
+        "payload": {
+            "source_id": "INV19",
+            "unit_path": [],
+            "stage": "integracion",
+            "schema": SCHEMA,
+            "data": {
+                "estado": report["estado"],
+                "resumen": report["resumen"],
+                "pendientes": report["pendientes"],
+                "etapas": [
+                    {"kind": stage["kind"], "status": stage["status"], "nuevos": stage["nuevos"]}
+                    for stage in report["etapas"]
+                ],
+                "segundos_totales": report["segundos_totales"],
+            },
+        },
+    }
+    return list(report["eventos"]) + [closure]
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+
+class UsageError(Exception):
+    """Error de uso de la CLI: se informa por stderr y sale con 2, no con 1."""
+
+
+def _emit(payload: Any, *, out: Path | None, json_format: bool) -> None:
+    text = json.dumps(payload, ensure_ascii=False, indent=2) if json_format else str(payload)
+    if not text.endswith("\n"):
+        text += "\n"
+    if out is None:
+        try:
+            sys.stdout.write(text)
+            sys.stdout.flush()
+        except BrokenPipeError:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    else:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+
+
+def cmd_contract(args: argparse.Namespace) -> int:
+    report = check_contract(args.root, args.scripts_dir)
+    if args.json:
+        _emit(report, out=args.out, json_format=True)
+    else:
+        _emit(render_contract_markdown(report), out=args.out, json_format=False)
+    if report["incumplen"]:
+        return EXIT_FALLO
+    if report["pendientes"]:
+        return EXIT_PENDIENTE
+    return EXIT_OK
+
+
+def _flow_report(args: argparse.Namespace, seeds: list[dict]) -> dict[str, Any]:
+    started = time.perf_counter()
+    report = run_pipeline(args.root, seeds, scripts_dir=args.scripts_dir)
+    report["segundos_totales"] = round(time.perf_counter() - started, 3)
+    return report
+
+
+def _flow_exit(report: dict[str, Any], *, strict: bool) -> int:
+    if report["estado"] == "fallido":
+        return EXIT_FALLO
+    if report["estado"] != "completo":
+        return EXIT_FALLO if strict else EXIT_PENDIENTE
+    if not report["resumen"]["eventos"] and strict:
+        return EXIT_FALLO
+    return EXIT_OK
+
+
+def cmd_simulate(args: argparse.Namespace) -> int:
+    seeds, problems = manifest_seeds(args.root)
+    if problems and not seeds:
+        raise UsageError("no hay semillas: " + "; ".join(problems))
+    report = _flow_report(args, seeds)
+    report["avisos_semillas"] = limited(problems)
+    if args.json:
+        _emit(report, out=args.out, json_format=True)
+    else:
+        _emit(render_markdown(report), out=args.out, json_format=False)
+    return _flow_exit(report, strict=args.strict)
+
+
+def cmd_inventory(args: argparse.Namespace) -> int:
+    seeds, problems = manifest_seeds(args.root)
+    report = _flow_report(args, seeds)
+    rows = inventory_rows(report["eventos"])
+    payload = {
+        "schema": SCHEMA,
+        "root": str(args.root),
+        "estado": report["estado"],
+        "filas": rows,
+        "total": len(rows),
+        "resumen": report["resumen"],
+        "pendientes": report["pendientes"],
+        "avisos_semillas": limited(problems),
+    }
+    if args.json:
+        _emit(payload, out=args.out, json_format=True)
+    else:
+        lines = render_markdown(report).rstrip().splitlines()
+        lines.extend(["", "## Inventario", ""])
+        lines.extend(
+            _table(
+                ("Norma", "Precepto", "Apartado", "Etapas", "Revisión"),
+                [
+                    (row["source_id"], row["article"], row["unit_path"], ", ".join(row["etapas"]), row["review_required"])
+                    for row in rows[:40]
+                ],
+            )
+        )
+        _emit("\n".join(lines) + "\n", out=args.out, json_format=False)
+    return _flow_exit(report, strict=args.strict)
+
+
+def cmd_pilot(args: argparse.Namespace) -> int:
+    report = run_pilot(args.root, workdir=args.workdir, write=not args.no_write)
+    if args.json:
+        _emit(report, out=args.out, json_format=True)
+    else:
+        _emit(render_markdown(report), out=args.out, json_format=False)
+    if report["ok"]:
+        return EXIT_OK
+    return EXIT_FALLO if report["estado"] == "fallido" else EXIT_PENDIENTE
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    path = Path(args.report)
+    if not path.is_file():
+        raise UsageError(f"no existe el informe `{path}`")
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise UsageError(f"informe ilegible: {exc}") from exc
+    if args.json:
+        _emit(report, out=args.out, json_format=True)
+    elif report.get("schema") == CONTRACT_SCHEMA:
+        _emit(render_contract_markdown(report), out=args.out, json_format=False)
+    else:
+        _emit(render_markdown(report), out=args.out, json_format=False)
+    return EXIT_OK
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="lg_inv_integra.py",
+        description="Integrador INV19: inventario por precepto y apartado hasta tareas (offline).",
+    )
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--scripts-dir", type=Path, default=None, help="directorio de componentes (tests)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    contract = sub.add_parser("contract", help="comprueba el contrato de los once componentes")
+    contract.add_argument("--json", action="store_true")
+    contract.add_argument("--out", type=Path, default=None)
+    contract.set_defaults(func=cmd_contract)
+
+    simulate = sub.add_parser("simulate", help="ejecuta el flujo sobre las semillas del MANIFEST")
+    simulate.add_argument("--json", action="store_true")
+    simulate.add_argument("--out", type=Path, default=None)
+    simulate.add_argument("--strict", action="store_true", help="un flujo incompleto es un fallo")
+    simulate.set_defaults(func=cmd_simulate)
+
+    inventory = sub.add_parser("inventory", help="filas del inventario y resumen del flujo")
+    inventory.add_argument("--json", action="store_true")
+    inventory.add_argument("--out", type=Path, default=None)
+    inventory.add_argument("--strict", action="store_true")
+    inventory.set_defaults(func=cmd_inventory)
+
+    pilot = sub.add_parser("pilot", help="piloto IRPF: inventario → Planner → T3 simulado")
+    pilot.add_argument("--json", action="store_true")
+    pilot.add_argument("--out", type=Path, default=None)
+    pilot.add_argument("--workdir", type=Path, default=None, help="dónde deja los informes del piloto")
+    pilot.add_argument("--no-write", action="store_true", help="no escribe los informes del piloto")
+    pilot.set_defaults(func=cmd_pilot)
+
+    report = sub.add_parser("report", help="vuelve a renderizar un informe JSON")
+    report.add_argument("--report", type=Path, required=True)
+    report.add_argument("--json", action="store_true")
+    report.add_argument("--out", type=Path, default=None)
+    report.set_defaults(func=cmd_report)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except UsageError as exc:
+        sys.stderr.write(f"lg_inv_integra.py: {exc}\n")
+        return EXIT_USO
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
