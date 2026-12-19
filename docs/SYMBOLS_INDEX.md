@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7595 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7594 |
 
 ## 1. Resumen por módulo
 
@@ -4924,7 +4924,7 @@ Dependencias: `Fiscal_types`
 
 **`LaRiojaTransitionalRehabilitationDeduction`**
 
-- entradas: `accrual_date` (date), `amounts_satisfied` (money), `filing_mode` (Fiscal_types.FilingMode), `income_limit_met` (boolean), `state_home_investment_deduction_base` (money), `taxpayer_birth_date` (date)
+- entradas: `accrual_date` (date), `amounts_satisfied` (money), `filing_mode` (Fiscal_types.FilingMode), `income_limit_met` (boolean), `taxpayer_birth_date` (date)
 - internos: `applicable_rate` (decimal), `deduction_base` (money), `maximum_base` (money), `young_taxpayer` (boolean)
 - sub-scopes: —
 - salidas: `transitional_rehabilitation_deduction` (money), `transitional_rehabilitation_deduction_base` (money)
