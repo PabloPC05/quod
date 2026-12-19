@@ -43,11 +43,17 @@ def run(root: pathlib.Path, events: list[dict]) -> list[dict]:
   se mide siempre contra la instantánea **previa** a la llamada, así que la mutación no puede
   disfrazar sus propios eventos de «entrada».
 
-### El evento: un solo `kind`
+### El evento
+
+La línea publicó —como LG19— **un `kind` por componente** (`inv_vigencia`, `inv_inventario`, …) y
+reserva `inv_integra` para las semillas y para el evento de cierre del integrador. El formato es el
+mismo en todos: ocho claves de LG19 y un `payload` con `source_id` y `unit_path`. El integrador no
+impone un `kind` único; exige que el evento sea de la línea y lee la etapa de su `kind` (con
+`payload.stage` como respaldo, que es lo que usan semilla y cierre).
 
 | Campo | Contenido |
 | :--- | :--- |
-| `kind` | `inv_integra`, el de toda la ronda |
+| `kind` | `inv_<componente>` del componente que lo publica; `inv_integra` en semillas y cierre |
 | `boe_id` | identificador del boletín (`BOE-A-2006-20764`) o `null` |
 | `article` | identificador completo del precepto (`art-24`) o `null` |
 | `tax_year` | ejercicio (`2026`) o `null` |
@@ -56,7 +62,7 @@ def run(root: pathlib.Path, events: list[dict]) -> list[dict]:
 | `review_required` | `true` si el evento no se puede dar por bueno sin una persona |
 | `payload.source_id` | `id` de la norma en `sources/MANIFEST.json` (`LIRPF_35_2006`) |
 | `payload.unit_path` | lista de apartados y letras (`["1", "a"]`); **vacía** si el evento es del artículo entero |
-| `payload.stage` | opcional; si está, tiene que coincidir con la etapa que lo produce |
+| `payload.stage` | opcional; solo lo usan las semillas (`semilla`) y el cierre (`integracion`) |
 | `payload.data` | los datos propios del componente; el integrador no los interpreta ni los inventa |
 
 Reglas que se comprueban de verdad (no son adorno):
@@ -66,7 +72,9 @@ Reglas que se comprueban de verdad (no son adorno):
 - un `unit_path` con una forma que no parece un apartado o una letra es **aviso**, no error: el
   criterio de forma no puede tirar un precepto real;
 - `review_required` tiene que ser `bool` (ni `null` ni `"sí"`);
-- `source_commit` tiene que ser un SHA-1 de 40 hex en minúsculas o `null`.
+- `source_commit` tiene que ser un SHA-1 de 40 hex en minúsculas o `null`;
+- `payload.source_id` es obligatorio: una cadena del `MANIFEST` **o `null`** con aviso («sin fuente
+  demostrada»), porque un evento bloqueado que declara no tener versión no es un evento roto.
 
 ## 2. Las semillas salen del `MANIFEST`
 
@@ -126,7 +134,12 @@ Una etapa que no añade eventos con la entrada que recibe es `ok` con **aviso**:
 
 El resumen publica `normas`, `preceptos`, `apartados`, `eventos`, `revision` (eventos con
 `review_required`), `por_etapa` y una `huella` SHA-256 canónica de la historia: es lo que se compara
-entre pasadas.
+entre pasadas. La etapa de cada evento se lee de su `kind`; el `payload.stage` de las semillas y del
+cierre es la única excepción.
+
+El inventario son las filas de las etapas `inventario` y `faltantes` (por su `kind`), una por
+(norma, precepto, ruta de apartado). Una fila sin `source_id` demostrado se conserva y se proyecta
+con `review_required`: el hueco también es un ticket.
 
 ## 7. El piloto reproducible
 
