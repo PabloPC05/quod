@@ -982,16 +982,17 @@ def new_events(
 ) -> list[dict[str, Any]]:
     """Lo que una etapa **aporta** al flujo.
 
-    Los módulos de la línea leyeron el contrato de dos maneras: unos devuelven solo sus eventos
-    (`monitor`, `temporal`, `cola`) y otros devuelven la lista que reciben con los suyos añadidos
-    (`auditoria`, que además los añade en el sitio). Las dos son defendibles, así que el integrador
-    no elige por ellos: si la salida empieza por la entrada tal cual, se queda con la cola —lo
-    añadido—, y si no, se queda con todo. Sin esta regla, un módulo acumulador duplicaría la
-    historia en cada etapa y las cifras del informe mentirían.
+    Los módulos de la línea leyeron el contrato de tres maneras, y las tres son defendibles: unos
+    devuelven solo sus eventos (`monitor`, `temporal`, `cola`), otros devuelven la lista que reciben
+    con los suyos añadidos (`auditoria`, que además los añade en el sitio) y otros devuelven la
+    entrada **sin añadir nada** —que es el caso de `auditoria` cuando no encuentra hallazgos—. El
+    integrador no elige por ellos: si la salida empieza por la entrada tal cual, se queda con la cola
+    —lo añadido, que puede estar vacía—, y si no, se queda con todo. Sin esta regla, un módulo
+    acumulador duplicaría la historia en cada etapa y las cifras del informe mentirían.
     """
 
     prefix = origin if origin is not None else len(income)
-    if len(produced) <= prefix:
+    if len(produced) < prefix:
         return list(produced)
     # Camino barato: la etapa ha devuelto los mismos objetos que recibió (los ha extendido en el
     # sitio, como `lg_auditoria.run`). Comparar por identidad evita comparar 40.000 diccionarios.

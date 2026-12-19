@@ -429,7 +429,27 @@ class MedidorTests(unittest.TestCase):
         self.assertEqual(json.dumps(primera, sort_keys=True), json.dumps(segunda, sort_keys=True))
 
     def test_los_siete_modulos_se_parsean(self) -> None:
-        self.assertEqual(len(SCRIPTS), 7, "la línea publica seis módulos y el integrador")
+        """Los seis módulos y el integrador están, y **todos** los `lg_*.py` se parsean.
+
+        Antes se contaba `len(SCRIPTS) == 7`. El glob es del repo y la ronda 2 añade módulos
+        propios (`lg_ci_r2.py`), así que el número caduca y el recuento no dice lo que importa:
+        qué módulos son imprescindibles. Nombrarlos es más fuerte que contarlos y no se rompe
+        cuando la línea crece.
+        """
+        imprescindibles = {
+            "lg_monitor.py",
+            "lg_temporal.py",
+            "lg_grafo.py",
+            "lg_auditoria.py",
+            "lg_backlog.py",
+            "lg_cola.py",
+            "lg_integracion.py",
+        }
+        nombres = {path.name for path in SCRIPTS}
+        self.assertTrue(
+            imprescindibles <= nombres,
+            f"faltan módulos de la línea: {sorted(imprescindibles - nombres)}",
+        )
         for path in SCRIPTS:
             with self.subTest(modulo=path.name):
                 ast.parse(path.read_text(encoding="utf-8"))
@@ -685,33 +705,35 @@ class EquivalenciaTests(unittest.TestCase):
 
 
 class AlcanceCiTests(unittest.TestCase):
-    """El patrón de nombres permitidos de `legalize.yml` tiene que admitir los ficheros de ronda."""
+    """El alcance de la CI tiene que admitir los ficheros de ronda y rechazar lo ajeno.
 
-    def _patron(self) -> str:
-        if not LEGALIZE.exists():
-            self.skipTest("no hay workflow de la línea en este árbol")
-        texto = LEGALIZE.read_text(encoding="utf-8")
-        match = re.search(r"grep -vE '(\^\(.*\)\$)'", texto)
-        if match is None:
-            self.skipTest("el workflow no trae el paso de alcance con la forma esperada")
-        return match.group(1)
+    En la ronda 1 el patrón de nombres vivía en un `grep` de `legalize.yml`. La ronda 2 lo mueve a
+    `scripts/lg_ci_r2.py` (`scope`), que es quien decide ahora, así que la comprobación se hace
+    contra el decisor y no contra el texto del workflow: leer el YAML dejaría estos dos casos en
+    `skip` —un verde que no comprueba nada— en cuanto el workflow cambie de forma.
+    """
+
+    def _alcance(self, *rutas: str) -> dict:
+        import lg_ci_r2
+
+        return lg_ci_r2.receipt(rutas)
 
     def test_admite_los_ficheros_de_la_ronda(self) -> None:
-        patron = self._patron()
-        for relativo in (
+        informe = self._alcance(
             "scripts/lg_temporal.py",
             "tests/normative/test_lg_simplifica_r2.py",
             "docs/lg_simplifica_r2.md",
             "docs/lg_simplifica.md",
-        ):
-            with self.subTest(fichero=relativo):
-                self.assertRegex(relativo, patron)
+        )
+        self.assertTrue(informe["ok"], informe["inesperados"])
+        self.assertEqual(informe["aceptados"], 4)
 
     def test_sigue_rechazando_lo_que_no_es_de_la_linea(self) -> None:
-        patron = self._patron()
-        for relativo in ("sources/MANIFEST.json", "src/core/fiscal_types.catala_en.md"):
-            with self.subTest(fichero=relativo):
-                self.assertNotRegex(relativo, patron)
+        informe = self._alcance("sources/MANIFEST.json", "src/core/fiscal_types.catala_en.md")
+        self.assertFalse(informe["ok"])
+        motivos = {row["ruta"]: row["motivo"] for row in informe["inesperados"]}
+        self.assertIn("sources/", motivos["sources/MANIFEST.json"])
+        self.assertIn("src/", motivos["src/core/fiscal_types.catala_en.md"])
 
 
 if __name__ == "__main__":
