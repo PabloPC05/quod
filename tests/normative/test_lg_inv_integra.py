@@ -176,6 +176,22 @@ class EventContractTests(unittest.TestCase):
         event = self.valid(payload={"source_id": SOURCE_ID, "unit_path": []})
         self.assertEqual(inv.validate_event(event), [])
 
+    def test_unit_path_ausente_se_trata_como_articulo_entero(self) -> None:
+        errors, warnings = inv.split_issues(
+            inv.validate_event(self.valid(payload={"source_id": SOURCE_ID}))
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual([issue.code for issue in warnings], ["unit_path_ausente"])
+
+    def test_unit_path_con_forma_invalida_sigue_siendo_error(self) -> None:
+        event = self.valid(payload={"source_id": SOURCE_ID, "unit_path": [1]})
+        self.assertIn("unit_path_item", self.codes(event))
+
+    def test_el_identificador_puede_ir_calificado_con_su_fuente(self) -> None:
+        for article in ("LIRPF_35_2006#art-24", "CCAA_CATALUNA#art-684-2"):
+            with self.subTest(article=article):
+                self.assertEqual(inv.validate_event(self.valid(article=article)), [])
+
     def test_unit_path_en_texto_es_un_error(self) -> None:
         event = self.valid(payload={"source_id": SOURCE_ID, "unit_path": "1.a"})
         self.assertIn("unit_path_forma", self.codes(event))
@@ -461,12 +477,25 @@ class ContractTests(unittest.TestCase):
         self.assertFalse(check.ok)
         self.assertTrue(any("kind_ajeno" in error for error in check.errors))
 
-    def test_evento_sin_unit_path(self) -> None:
+    def test_evento_sin_unit_path_avisa_pero_no_rompe(self) -> None:
+        """Ausente y lista vacía dicen lo mismo (artículo entero): no se tira la etapa por eso."""
+
         source = (
             "def run(root, events):\n"
             "    return [{'kind': 'inv_integra', 'boe_id': None, 'article': 'art-24', 'tax_year': 2026,\n"
             "             'source_commit': None, 'evidence': [], 'review_required': False,\n"
             "             'payload': {'source_id': 'LIRPF_35_2006'}}]\n"
+        )
+        check = self.check(source)
+        self.assertTrue(check.ok, check.errors)
+        self.assertTrue(any("unit_path_ausente" in warning for warning in check.warnings))
+
+    def test_evento_sin_source_id_si_rompe(self) -> None:
+        source = (
+            "def run(root, events):\n"
+            "    return [{'kind': 'inv_integra', 'boe_id': None, 'article': 'art-24', 'tax_year': 2026,\n"
+            "             'source_commit': None, 'evidence': [], 'review_required': False,\n"
+            "             'payload': {'unit_path': []}}]\n"
         )
         check = self.check(source)
         self.assertFalse(check.ok)

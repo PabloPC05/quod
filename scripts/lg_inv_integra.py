@@ -163,7 +163,9 @@ TAX_YEAR_MAX = 2100
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 BULLETIN_ID_RE = re.compile(r"^[A-Z]{2,6}-[A-Za-z0-9]+-\d{4}-\d+$")
-ARTICLE_RE = re.compile(r"^(?:art|da|dt|dd|df)-\d+(?:[.-][a-z0-9]+)*$")
+ARTICLE_RE = re.compile(
+    r"^(?:[A-Z0-9_]+#)?(?:art|da|dt|dd|df)-\d+(?:[.-][^\s#.-]+)*$"
+)
 UNIT_RE = re.compile(r"^[1-9]\d{0,2}[ºª]?$|^[a-z]$|^(?:bis|ter|quater|quinquies|sexies)$")
 SOURCE_ID_RE = re.compile(r"^[A-Z0-9][A-Z0-9_]*$")
 NETWORK_IMPORT_RE = re.compile(
@@ -245,7 +247,8 @@ def validate_event(event: Any, *, index: int | None = None) -> list[Issue]:
                 add(
                     AVISO,
                     "article_forma",
-                    f"`{article}` no tiene la forma `art-24` (identificador completo del precepto)",
+                    f"`{article}` no tiene la forma `art-24` (identificador completo del precepto), "
+                    "ni la calificada con su fuente `LIRPF_35_2006#art-24`",
                 )
 
     if "tax_year" in event:
@@ -286,6 +289,16 @@ def validate_event(event: Any, *, index: int | None = None) -> list[Issue]:
         else:
             for key in PAYLOAD_KEYS:
                 if key not in payload:
+                    if key == "unit_path":
+                        # Ausente = lista vacía = el artículo entero. La clave no aporta nada que
+                        # no diga ya su ausencia, así que se avisa (y se trata como `[]`) en vez de
+                        # romper la etapa por un evento que dice exactamente lo mismo.
+                        add(
+                            AVISO,
+                            "unit_path_ausente",
+                            "`payload.unit_path` ausente: se trata como lista vacía (artículo entero)",
+                        )
+                        continue
                     add(ERROR, "payload_ausente", f"falta `payload.{key}`")
             source_id = payload.get("source_id")
             if "source_id" in payload:
