@@ -7,7 +7,10 @@ su cuenta: consume [`scripts/lg_grafo.py`](lg_grafo.md) (`load_corpus`, `constru
 mismas aristas:
 
 1. **Unidad como nodo.** Cada evento lleva `article` (identificador completo, `art-24.1.a`),
-   `payload.source_id` y `payload.unit_path` (lista de apartado/letra, vacía en el artículo).
+   `payload.source_id` y `payload.unit_path` (lista de apartado/letra, vacía en el artículo). La
+   excepción declarada son las referencias sin resolver que viven en un fichero que no es una norma
+   fijada: ahí `article` es `null`, `unit_path` vacía y el precepto citado queda en
+   `payload.clave`/`payload.apartado`.
 2. **Dependencias transitivas por unidad**, de ida y de vuelta, con profundidad y el salto anterior.
 3. **Ciclos** entre unidades, marcando los que solo se pueden nombrar con la unidad.
 4. **Remisiones entre leyes**, separadas de las internas y agregadas por par ordenado de leyes.
@@ -62,6 +65,10 @@ CLI que emite JSON. Cada evento:
 | `evidence` | lista de cadenas `fichero:línea …` con el hecho que sostiene el vínculo |
 | `review_required` | `true` si el vínculo lo sostiene una inferencia, no una prueba |
 | `payload` | objeto; `payload.tipo` dice qué es, y siempre lleva `source_id` y `unit_path` |
+
+Un evento afirma una unidad (`article` + `payload.unit_path`) solo cuando esa unidad tiene norma: si
+la cita vive en un fichero que no es una fuente fijada (un módulo, un test, un ADR), `article` va a
+`null`, `unit_path` vacía y el precepto citado se queda en `payload.clave`/`payload.apartado`.
 
 `payload.tipo`:
 
@@ -165,6 +172,40 @@ que **discrepan** sobre el apartado, que es justo la evidencia que faltaba. Un c
 resolver con 29 candidatas, y la tabla dice que el apartado solo existe en `CCAA_ARAGON` y en las
 tres instantáneas de la LIRPF. El dato está delante de quien revise; el vínculo no lo crea este
 módulo.
+
+### El identificador de una referencia
+
+Una cita sin resolver **no tiene norma**, y ese es el dato: `lg_grafo` no pudo decidir de qué norma
+es. Por eso el evento se identifica por el fichero que la hace —`payload.origen` y `payload.linea`,
+que son la miga rastreable— y no por el precepto citado. `payload.source_id` es la norma del fichero
+citante cuando ese fichero **es** una fuente fijada (la cita vive en el texto de la norma y la unidad
+es suya) y `null` cuando no lo es (un módulo de `src/`, un test, un ADR: un fichero no es una norma).
+En ese segundo caso el evento no publica `article` ni `payload.unit_path`.
+
+Lo que se corrigió aquí, y por qué: publicar el precepto citado como `article` de un evento con
+`payload.source_id: null` afirmaba una unidad que ninguna norma sostiene. En el corpus fijado eran
+**4 492** eventos (`payload_sin_source_id` del arnés adversario, hallazgo 7 de
+[`lg_inv_integra.md`](lg_inv_integra.md) §11) y, además, fundía en una sola clave de identificador
+(«», `art-73`, `[]`) las citas de **51** ficheros distintos. Medido antes y después sobre el mismo
+corpus y la misma pasada, con el arnés del adversario como medidor:
+
+| Medición (`resolver`, 44 fuentes) | Antes | Después |
+| :--- | ---: | ---: |
+| Eventos del flujo | 25 138 | 25 138 |
+| `payload_sin_source_id` | 4 492 | **0** |
+| `articulo_no_interpretable` | 6 694 | 3 961 |
+| `unit_path_invalido` | 59 | 7 |
+| Hallazgos nuevos | — | **0** |
+| `identificadores_irresolubles` (integrador, `dd-?`) | 371 | 371 |
+| `sin_atribucion` (integrador) | 4 568 | 4 568 |
+
+Lo que baja de `articulo_no_interpretable` y de `unit_path_invalido` es la misma cita disfrazada de
+unidad (`art-48.a`, `["ª"]`): el precepto citado no se pierde, se queda en `payload.clave` y
+`payload.apartado`. Lo que **no** se mueve es el bloqueo del identificador irresoluble (`dd-?`),
+porque esas citas sí viven en una norma fijada: ahí el evento sigue publicando su unidad y el
+integrador la sigue marcando. `sin_atribucion` tampoco se mueve: son eventos sin norma y contarlos
+es lo honesto; acotar ese recuento a los eventos que de verdad afirman una unidad es una decisión
+del integrador, no de este módulo.
 
 ## Efectos de un cambio
 

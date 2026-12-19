@@ -312,9 +312,14 @@ colas vivas no se tocan; el workflow lo comprueba con `git status --porcelain`.
   no terminaron (67 min, 5,7 GB, SIGTERM) porque cada componente barre el corpus por llamada y
   `extrae` emite ~38 890 eventos por semilla. El barrido completo queda pendiente de una máquina con
   más memoria o de componentes que acepten un subconjunto.
-- **Los eventos sin `payload.source_id` quedan bloqueados, no adivinados.** `remisiones` publica
-  4 485 con `source_id` nulo (hallazgo 7 del adversario): el integrador los marca `resoluble: False`,
-  los deja en `pendiente_revision` y los cuenta en `sin_atribucion`. Corregirlos es de su rama.
+- **Los eventos sin `payload.source_id` quedan bloqueados, no adivinados.** `remisiones` publicaba
+  4 485 eventos con `source_id` nulo (hallazgo 7 del adversario): eran citas de ficheros que no son
+  normas fijadas y afirmaban la unidad citada. Corregido en su rama: esas citas ya no afirman unidad
+  (0 `payload_sin_source_id` medidos, sin hallazgos nuevos) y el precepto citado sigue en
+  `payload.clave`/`payload.apartado`. El integrador no cambia de criterio: una fila sin norma sigue
+  siendo `resoluble: False`, la clave `payload.source_id` ausente sigue invalidando la etapa y
+  `sin_atribucion` sigue contando los eventos que de verdad no tienen norma (4 568), que es lo que
+  un revisor necesita ver.
 - **El piloto completo queda pendiente de Luffy.** En esta máquina no se relanza: el árbol integrado,
   las pruebas y la puerta estática quedan verdes, y el informe del piloto (`_target/inv19/piloto.json`)
   se genera allí. Los resultados anteriores se conservan en `/tmp/inv19/` (sondas, suite, `check_repo`
@@ -339,7 +344,7 @@ entraron en la integración (`xml e80080a6`, `extrae 2437e01c`, `inventario 9cea
 | 4 | `extrae`/`scopes` `unit_path` inválido | `extrae` publica eventos estructurales sin `article` ni `unit_path`: aviso `unit_path_ausente` y no entran al inventario. `scopes` usa el ordinal partido, que se une | corregido donde se puede, avisado donde no |
 | 5 | `vigencia` (92) y `xml` (26) sin `fichero:línea` | `classify_evidence` las cuenta como `estructurada` (`boe:`, `commit:`) o `prosa`; se añade el ancla `sources/MANIFEST.json:<línea>` de la fuente fijada | publicado y anclado, no borrado |
 | 6 | Evidencia mayoritaria sin `fichero:línea` en seis componentes | mismo tratamiento, con las cifras por cesta en `resumen.evidencia` y una línea en `bloqueos` | publicado; corregirlo es de cada componente |
-| 7 | Discrepancias de contrato (`payload_sin_source_id` 4 485 en `remisiones`) | `source_id` nulo → fila `resoluble: False`, contada en `sin_atribucion`. La clave `payload.source_id` **ausente** sigue siendo error de contrato que invalida la etapa: no se ha debilitado la puerta | bloqueado, puerta intacta |
+| 7 | Discrepancias de contrato (`payload_sin_source_id` 4 485 en `remisiones`) | `source_id` nulo → fila `resoluble: False`, contada en `sin_atribucion`. La clave `payload.source_id` **ausente** sigue siendo error de contrato que invalida la etapa: no se ha debilitado la puerta | **corregido en el origen** por `remisiones`: una referencia de un fichero que no es norma fijada ya no afirma unidad (`article: null`, `unit_path: []`) y el precepto citado queda en `payload.clave`/`payload.apartado`. Medido: 4 492 → 0 `payload_sin_source_id` y 0 hallazgos nuevos; `sin_atribucion` sigue en 4 568, que son los eventos sin norma |
 
 Lo que el integrador **no** hace con estos hallazgos: no cambia la severidad para que el piloto salga
 verde, no rellena identificadores que nadie puede resolver, no borra evidencia en prosa y no convierte

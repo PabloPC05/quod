@@ -551,6 +551,97 @@ class ReferenciaTests(FixtureTestCase):
                 )
 
 
+class IdentificadorDeReferenciaTests(FixtureTestCase):
+    """Una cita sin resolver no puede afirmar una unidad: su norma es justo la que no se conoce.
+
+    El defecto que fijan estos tests: la cita escrita en un fichero que **no** es una norma fijada
+    (un módulo, un test, un ADR) publicaba el precepto citado como `article` del evento, con
+    `payload.source_id: null`. Eso dejaba eventos afirmando una unidad que ninguna norma sostiene
+    (la regla `payload_sin_source_id` del adversario, 4 492 en el corpus fijado) y colapsaba en la
+    misma clave de identificador las citas de ficheros distintos.
+    """
+
+    def referencias(self) -> list[dict]:
+        return [
+            evento
+            for evento in self.eventos()
+            if str(evento["payload"]["tipo"]).startswith("referencia_")
+        ]
+
+    def test_una_referencia_de_un_fichero_sin_norma_no_afirma_unidad(self) -> None:
+        sin_norma = [item for item in self.referencias() if item["payload"]["ley_origen"] is None]
+        self.assertTrue(sin_norma)
+        for evento in sin_norma:
+            payload = evento["payload"]
+            self.assertIsNone(evento["article"])
+            self.assertEqual(payload["unit_path"], [])
+            self.assertIsNone(payload["source_id"])
+            self.assertIsNone(evento["boe_id"])
+            self.assertIsNone(evento["tax_year"])
+            # Nada se borra: la cita sigue dicha donde el corpus la deja.
+            self.assertTrue(payload["clave"])
+            self.assertTrue(str(payload["origen"]).endswith(".catala_en.md") or "/ADR/" in str(payload["origen"]))
+            self.assertIsInstance(payload["linea"], int)
+
+    def test_ningun_evento_afirma_una_unidad_sin_norma(self) -> None:
+        """La invariante que sostiene el identificador: unidad afirmada ⇒ norma declarada."""
+        for evento in self.eventos():
+            payload = evento["payload"]
+            if evento["article"] is None and not payload["unit_path"]:
+                continue
+            self.assertTrue(
+                payload["source_id"],
+                f"unidad sin norma en {payload['tipo']}: {evento['article']!r}",
+            )
+
+    def test_una_referencia_de_una_fuente_fijada_conserva_su_norma_y_su_unidad(self) -> None:
+        """La cita que vive en el texto de una norma fijada sí es una unidad suya: no se toca."""
+        ley = self.root / "sources" / "ley_a.md"
+        ley.write_text(
+            LEY_A + "\n6\\. Texto que se remite al artículo 99 de esta Ley.\n", encoding="utf-8"
+        )
+        self.fixture.write_manifest()
+        en_la_fuente = [
+            item for item in self.referencias() if item["payload"]["origen"] == "sources/ley_a.md"
+        ]
+        self.assertTrue(en_la_fuente)
+        for evento in en_la_fuente:
+            payload = evento["payload"]
+            self.assertEqual(payload["ley_origen"], "LEY_A")
+            self.assertEqual(payload["source_id"], "LEY_A")
+            self.assertEqual(evento["boe_id"], "BOE-A-2020-0001")
+            self.assertEqual(evento["source_commit"], COMMIT_A)
+            self.assertIsNotNone(evento["article"])
+            self.assertEqual(evento["article"], payload["clave"])
+
+    def test_dos_ficheros_que_citan_el_mismo_precepto_no_comparten_identificador(self) -> None:
+        """La misma cita desde dos ficheros son dos hechos: el identificador no los funde."""
+        for nombre in ("primero", "segundo"):
+            (self.root / "src" / "lirpf" / "2026" / f"cita_{nombre}.catala_en.md").write_text(
+                f"""> Module Cita{nombre.title()}
+
+# Copiado de `sources/ley_a.md`
+
+El art. 98 no está transcrito en ninguna norma fijada.
+""",
+                encoding="utf-8",
+            )
+        self.fixture.write_manifest()
+        citas = [
+            item
+            for item in self.referencias()
+            if item["payload"]["clave"] == "art-98"
+        ]
+        self.assertEqual(len(citas), 2)
+        self.assertEqual(len({item["payload"]["origen"] for item in citas}), 2)
+        for evento in citas:
+            self.assertIsNone(evento["article"])
+            self.assertEqual(evento["payload"]["unit_path"], [])
+            self.assertIsNone(evento["payload"]["source_id"])
+            self.assertEqual(evento["payload"]["tipo"], "referencia_ausente")
+            self.assertTrue(evento["review_required"])
+
+
 # --------------------------------------------------------------- cambios
 
 
