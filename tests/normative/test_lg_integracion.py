@@ -384,6 +384,30 @@ class ContractTests(RepoCase):
         self.assertFalse(check.ok)
         self.assertTrue(any("sale 1" in error for error in check.errors), check.errors)
 
+    def test_la_cli_tolera_logs_antes_del_array(self) -> None:
+        self.repo.write_raw(
+            "monitor",
+            "import json\n\n\ndef run(root, events):\n    return []\n\n"
+            "def main():\n"
+            "    print('arrancando modulo de prueba')\n"
+            "    print(json.dumps(run(None, [])))\n"
+            "    return 0\n\n"
+            "if __name__ == '__main__':\n    raise SystemExit(main())\n",
+        )
+        check = lg.check_kind(self.root, self.repo.scripts, "monitor", probe=True, timeout=30)
+        self.assertTrue(check.ok, check.errors)
+
+    def test_una_cli_sin_salida_se_informa(self) -> None:
+        self.repo.write_raw(
+            "monitor",
+            "def run(root, events):\n    return []\n\n"
+            "def main():\n    return 0\n\n"
+            "if __name__ == '__main__':\n    raise SystemExit(main())\n",
+        )
+        check = lg.check_kind(self.root, self.repo.scripts, "monitor", probe=True, timeout=30)
+        self.assertFalse(check.ok)
+        self.assertTrue(any("stdout vacío" in error for error in check.errors), check.errors)
+
     def test_un_modulo_que_no_importa_se_informa(self) -> None:
         self.repo.write_raw("monitor", "def run(root, events:\n    return []\n")
         check = lg.check_kind(self.root, self.repo.scripts, "monitor", probe=False)
@@ -501,6 +525,13 @@ class PipelineTests(RepoCase):
                 lg.synthetic_events(self.root),
                 queue_dir=self.root / "src" / "cola",
             )
+
+    def test_la_cola_puede_vivir_en_target(self) -> None:
+        self.repo.write_all()
+        queue = self.root / lg.DEFAULT_QUEUE_DIRNAME
+        self.assertIsNone(lg.check_queue_dir(queue, self.root))
+        report = lg.run_pipeline(self.root, lg.synthetic_events(self.root), queue_dir=queue)
+        self.assertEqual(report["estado"], "completo")
 
     def test_la_cola_por_defecto_es_un_temporal(self) -> None:
         previous = os.environ.pop(lg.QUEUE_ENV, None)

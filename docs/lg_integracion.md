@@ -248,7 +248,7 @@ El informe y la simulación se publican como artefacto del job. Nada de eso escr
 ## Tests
 
 ```bash
-python3 tests/normative/test_lg_integracion.py       # 67 tests, sin red, sin Catala y sin los seis módulos reales
+python3 tests/normative/test_lg_integracion.py       # 70 tests, sin red, sin Catala y sin los seis módulos reales
 ```
 
 Los tests construyen un repo mínimo (`sources/MANIFEST.json`, una fuente fijada, un ADR) y escriben
