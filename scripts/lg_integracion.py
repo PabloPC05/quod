@@ -168,6 +168,33 @@ REQUIRED_KEYS: tuple[str, ...] = (
     "payload",
 )
 
+#: Invocaciones documentadas por etapa para su modo JSON. Se prueban en orden; cada forma puede
+#: usar `{root}` y `{events}` (un fichero temporal con una lista vacía). Los módulos de la línea
+#: publicaron CLI distintas (subcomandos, documentos con `events`, …), así que el contrato no
+#: impone una sola forma: impone que **una** de estas devuelva sus eventos en JSON.
+CLI_INVOCATIONS: dict[str, tuple[tuple[str, ...], ...]] = {
+    "monitor": (("--root", "{root}", "scan", "--no-write", "--all"),),
+    "temporal": (("--root", "{root}", "--events", "{events}"),),
+    "cola": (("run", "--root", "{root}", "--events", "{events}", "--format", "json"),),
+}
+
+#: Formas genéricas que se prueban para cualquier etapa, después de las suyas.
+CLI_FALLBACK: tuple[tuple[str, ...], ...] = (
+    ("--root", "{root}", "--events", "{events}", "--json"),
+    ("--root", "{root}", "--events", "{events}"),
+    ("--root", "{root}", "--json"),
+)
+
+#: Artefactos que una etapa declara fuera de la cola del flujo. El informe los inspecciona en
+#: disco: si una etapa dice haber encolado y el fichero no está, se ve.
+STAGE_ARTIFACTS: dict[str, tuple[str, ...]] = {
+    "cola": ("_target/lg_cola/queue.json", "_target/lg_cola/registry.json"),
+}
+
+#: Parámetros que el flujo activa cuando la etapa los declara: `apply` convierte la simulación por
+#: defecto en escritura real sobre la cola temporal (nunca sobre una cola viva).
+STAGE_ACTIVATION: tuple[str, ...] = ("apply",)
+
 QUEUE_ENV = "QUOD_LG19_QUEUE_DIR"
 OFFLINE_ENV = "QUOD_LG19_OFFLINE"
 DEFAULT_QUEUE_DIRNAME = Path("_target") / "lg19" / "queue"
@@ -402,6 +429,7 @@ class KindCheck:
     kind: str
     path: Path
     present: bool = False
+    cli: str | None = None
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
@@ -415,6 +443,7 @@ class KindCheck:
             "module": self.path.name,
             "present": self.present,
             "ok": self.ok,
+            "cli": self.cli,
             "errors": list(self.errors),
             "warnings": list(self.warnings),
         }
@@ -441,59 +470,98 @@ def _parse_cli_stdout(stdout: str) -> Any:
     raise ValueError("stdout no contiene un array JSON")
 
 
+def _cli_events(payload: Any) -> list[dict[str, Any]] | None:
+    """Los eventos de una salida de CLI: una lista, o un documento con `events`/`eventos`."""
+
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict):
+        for key in ("events", "eventos"):
+            candidate = payload.get(key)
+            if isinstance(candidate, list):
+                return candidate
+    return None
+
+
+def cli_invocations(kind: str) -> tuple[tuple[str, ...], ...]:
+    """Las formas de invocación de la CLI que se prueban para una etapa, en orden."""
+
+    return CLI_INVOCATIONS.get(kind, ()) + CLI_FALLBACK
+
+
 def probe_cli(
     root: Path,
     path: Path,
     *,
+    kind: str,
     timeout: float = 60.0,
     queue_dir: Path | None = None,
-) -> tuple[list[str], list[str]]:
-    """Ejecuta la CLI del módulo con una lista vacía y valida el array JSON de salida."""
+) -> tuple[bool, str | None, list[str], list[str]]:
+    """Ejecuta la CLI del módulo con una lista vacía y valida los eventos que imprime.
 
-    errors: list[str] = []
-    warnings: list[str] = []
+    Devuelve `(ok, invocación, errores, avisos)`. La invocación que funciona se conserva porque es
+    parte del contrato comprobado: una CLI que solo responde a `run --format json` no es la misma
+    que una que responde a `--events --json`, y el informe lo dice.
+    """
+
+    attempts: list[str] = []
     with tempfile.TemporaryDirectory(prefix="lg19-cli-") as tmp:
         events_path = Path(tmp) / "events.json"
         events_path.write_text("[]", encoding="utf-8")
         env = dict(os.environ)
         env[OFFLINE_ENV] = "1"
         env[QUEUE_ENV] = str(queue_dir or (Path(tmp) / "queue"))
-        command = [
-            sys.executable,
-            str(path),
-            "--root",
-            str(root),
-            "--events",
-            str(events_path),
-            "--json",
-        ]
-        try:
-            completed = subprocess.run(
-                command,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                cwd=str(root),
-                env=env,
-            )
-        except subprocess.TimeoutExpired:
-            return [f"cli: no termina en {timeout:g} s"], warnings
-        except OSError as exc:
-            return [f"cli: no se puede ejecutar ({exc})"], warnings
+        for shape in cli_invocations(kind):
+            argv = [
+                str(part).replace("{root}", str(root)).replace("{events}", str(events_path))
+                for part in shape
+            ]
+            command = [sys.executable, str(path), *argv]
+            try:
+                completed = subprocess.run(
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    cwd=str(root),
+                    env=env,
+                )
+            except subprocess.TimeoutExpired:
+                attempts.append(f"`{' '.join(shape)}`: no termina en {timeout:g} s")
+                continue
+            except OSError as exc:
+                attempts.append(f"`{' '.join(shape)}`: no se puede ejecutar ({exc})")
+                continue
 
-        if completed.returncode != 0:
-            tail = (completed.stderr or "").strip().splitlines()[-3:]
-            return [f"cli: sale {completed.returncode} (stderr: {' / '.join(tail) or '—'})"], warnings
-        try:
-            payload = _parse_cli_stdout(completed.stdout or "")
-        except ValueError as exc:
-            return [f"cli: {exc}"], warnings
-        if not isinstance(payload, list):
-            return [f"cli: la salida es {type(payload).__name__}, no una lista"], warnings
-        cli_errors, cli_warnings = split_issues(validate_events(payload))
-        errors.extend(f"cli: {issue.render()}" for issue in cli_errors)
-        warnings.extend(f"cli: {issue.render()}" for issue in cli_warnings)
-    return errors, warnings
+            if completed.returncode != 0:
+                tail = " / ".join((completed.stderr or "").strip().splitlines()[-2:])
+                attempts.append(
+                    f"`{' '.join(shape)}`: sale {completed.returncode}"
+                    + (f" (stderr: {tail})" if tail else "")
+                )
+                continue
+            try:
+                payload = _parse_cli_stdout(completed.stdout or "")
+            except ValueError as exc:
+                attempts.append(f"`{' '.join(shape)}`: {exc}")
+                continue
+            events = _cli_events(payload)
+            if events is None:
+                attempts.append(
+                    f"`{' '.join(shape)}`: la salida es {type(payload).__name__} y no lleva eventos"
+                )
+                continue
+            errors, warnings = split_issues(validate_events(events))
+            rendered = " ".join(argv)
+            if errors:
+                return (
+                    False,
+                    rendered,
+                    [f"cli: {issue.render()}" for issue in errors],
+                    [f"cli: {issue.render()}" for issue in warnings],
+                )
+            return True, rendered, [], [f"cli: {issue.render()}" for issue in warnings]
+    return False, None, [f"cli: ninguna invocación funciona ({'; '.join(attempts)})"], []
 
 
 def check_kind(
@@ -566,7 +634,10 @@ def check_kind(
     check.warnings.extend(f"run: {issue.render()}" for issue in run_warnings[:10])
 
     if probe:
-        cli_errors, cli_warnings = probe_cli(root, check.path, timeout=timeout)
+        _ok, invocation, cli_errors, cli_warnings = probe_cli(
+            root, check.path, kind=kind, timeout=timeout
+        )
+        check.cli = invocation
         check.errors.extend(cli_errors)
         check.warnings.extend(cli_warnings)
     return check
@@ -847,6 +918,43 @@ def check_queue_dir(queue_dir: Path, root: Path) -> str | None:
     return None
 
 
+def stage_kwargs(func: Any) -> dict[str, Any]:
+    """Parámetros de activación que la etapa declara en su propio `run`.
+
+    El contrato es `run(root, events)` y se respeta llamándolo así. Esto añade **solo** lo que la
+    firma del módulo ya declara (hoy `apply`), para que una etapa que simula por defecto escriba de
+    verdad en la cola temporal cuando la ejecuta el flujo. Una etapa sin ese parámetro no recibe
+    nada de más.
+    """
+
+    try:
+        params = inspect.signature(func).parameters
+    except (TypeError, ValueError):  # pragma: no cover - defensivo
+        return {}
+    return {name: True for name in STAGE_ACTIVATION if name in params}
+
+
+def collect_artifacts(root: Path, kinds: Sequence[str]) -> list[dict[str, Any]]:
+    """Ficheros que las etapas declaran fuera de la cola del flujo, con su recuento de tareas."""
+
+    rows: list[dict[str, Any]] = []
+    for kind in kinds:
+        for rel in STAGE_ARTIFACTS.get(kind, ()):
+            path = root / rel
+            row: dict[str, Any] = {"kind": kind, "ruta": rel, "existe": path.is_file(), "tareas": None}
+            if row["existe"]:
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    data = None
+                if isinstance(data, dict) and isinstance(data.get("tasks"), list):
+                    row["tareas"] = len(data["tasks"])
+                elif isinstance(data, list):
+                    row["tareas"] = len(data)
+            rows.append(row)
+    return rows
+
+
 def run_pipeline(
     root: Path,
     events: Sequence[dict[str, Any]],
@@ -908,7 +1016,7 @@ def _run_stages(
         before = copy.deepcopy(history)
         started = time.perf_counter()
         try:
-            produced = module.run(root, history)
+            produced = module.run(root, history, **stage_kwargs(module.run))
         except Exception as exc:  # noqa: BLE001 - la etapa falla y se informa
             stage.segundos = time.perf_counter() - started
             stage.status = "fallo"
@@ -1097,6 +1205,7 @@ def build_report(
         "root": str(root),
         "queue_dir": str(queue_dir),
         "cola_ficheros": queue_files(queue_dir),
+        "cola_artefactos": collect_artifacts(root, kinds),
         "sintetico": synthetic,
         "estado": estado,
         "etapas": [stage.as_dict() for stage in stages],
@@ -1341,14 +1450,30 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append("- Sin hallazgos: todas las evidencias encajan con su esquema.")
     lines.append("")
 
-    if report["cola_ficheros"]:
+    tiene_cola = bool(report["cola_ficheros"] or report.get("cola_artefactos"))
+    if tiene_cola:
         lines.append("## 5. Cola temporal")
         lines.append("")
-        lines.extend(f"- `{name}`" for name in report["cola_ficheros"])
+        if report["cola_ficheros"]:
+            lines.append(f"En el directorio del flujo (`{report['queue_dir']}`):")
+            lines.extend(f"- `{name}`" for name in report["cola_ficheros"])
+        else:
+            lines.append(f"El directorio del flujo (`{report['queue_dir']}`) está vacío.")
+        if report.get("cola_artefactos"):
+            lines.append("")
+            lines.extend(
+                _table(
+                    ("Etapa", "Fichero", "Existe", "Tareas"),
+                    [
+                        (row["kind"], row["ruta"], row["existe"], row["tareas"])
+                        for row in report["cola_artefactos"]
+                    ],
+                )
+            )
         lines.append("")
 
     if report["pendientes"]:
-        number = 6 if report["cola_ficheros"] else 5
+        number = 6 if tiene_cola else 5
         lines.append(f"## {number}. Pendientes")
         lines.append("")
         for kind in report["pendientes"]:
@@ -1418,6 +1543,9 @@ def run(root: Path, events: list[dict]) -> list[dict]:
             ],
             "pendientes": report["pendientes"],
             "queue_dir": report["queue_dir"],
+            "tickets_en_cola": sum(
+                row["tareas"] or 0 for row in report.get("cola_artefactos", [])
+            ),
         },
     }
     return list(report["eventos"]) + [closure]

@@ -632,6 +632,100 @@ class PipelineTests(RepoCase):
 
 
 # ---------------------------------------------------------------------------
+# Compatibilidad con los módulos de la línea
+# ---------------------------------------------------------------------------
+
+
+class CompatibilityTests(RepoCase):
+    """Lo que el integrador hace cuando un módulo no es idéntico a los demás.
+
+    Los seis módulos se escribieron en paralelo: sus CLI no son la misma (subcomandos, documentos
+    con `events`) y el de la cola simula por defecto. El flujo tiene que aceptar esa variedad sin
+    fingir que todos son iguales, y tiene que informar de qué forma ha usado.
+    """
+
+    def test_la_invocacion_de_la_cli_que_funciona_se_registra(self) -> None:
+        self.repo.write_raw(
+            "monitor",
+            "import json\n\n\ndef run(root, events):\n    return []\n\n"
+            "def main():\n    print(json.dumps({'schema': 'x', 'events': run(None, [])}))\n"
+            "    return 0\n\n"
+            "if __name__ == '__main__':\n    raise SystemExit(main())\n",
+        )
+        check = lg.check_kind(self.root, self.repo.scripts, "monitor", probe=True, timeout=30)
+        self.assertTrue(check.ok, check.errors)
+        self.assertIsNotNone(check.cli)
+        self.assertIn("scan", check.cli)
+        self.assertIn(str(self.root), check.cli)
+
+    def test_un_documento_con_events_es_una_salida_valida(self) -> None:
+        self.assertEqual(lg._cli_events({"events": []}), [])
+        self.assertEqual(lg._cli_events({"eventos": [{"kind": "monitor"}]}), [{"kind": "monitor"}])
+        self.assertIsNone(lg._cli_events({"nada": 1}))
+        self.assertIsNone(lg._cli_events("texto"))
+
+    def test_las_formas_de_invocacion_son_por_etapa_y_genericas(self) -> None:
+        self.assertIn(("run", "--root", "{root}", "--events", "{events}", "--format", "json"), lg.cli_invocations("cola"))
+        self.assertEqual(lg.cli_invocations("grafo"), lg.CLI_FALLBACK)
+        self.assertEqual(lg.cli_invocations("monitor")[-1], lg.CLI_FALLBACK[-1])
+
+    def test_el_flujo_activa_apply_si_la_etapa_lo_declara(self) -> None:
+        self.repo.write_all()
+        self.repo.write_raw(
+            "cola",
+            "import json\nimport os\nfrom pathlib import Path\n\n\n"
+            "def run(root, events, *, apply=False):\n"
+            "    queue = Path(os.environ['QUOD_LG19_QUEUE_DIR'])\n"
+            "    queue.mkdir(parents=True, exist_ok=True)\n"
+            "    (queue / 'apply.txt').write_text(str(apply), encoding='utf-8')\n"
+            "    return []\n\n"
+            "def main():\n    print('[]')\n    return 0\n\n"
+            "if __name__ == '__main__':\n    raise SystemExit(main())\n",
+        )
+        report = lg.run_pipeline(self.root, lg.synthetic_events(self.root))
+        apply_file = self.root / report["queue_dir"] / "apply.txt"
+        self.assertTrue(apply_file.is_file())
+        self.assertEqual(apply_file.read_text(encoding="utf-8"), "True")
+
+    def test_sin_apply_declarado_no_se_pasa_nada_de_mas(self) -> None:
+        def run(root, events):  # firma del contrato, sin extras
+            return []
+
+        self.assertEqual(lg.stage_kwargs(run), {})
+        self.assertEqual(lg.stage_kwargs(lambda root, events, *, apply=False: []), {"apply": True})
+
+    def test_los_artefactos_declarados_se_cuentan_en_disco(self) -> None:
+        queue = self.root / "_target" / "lg_cola" / "queue.json"
+        queue.parent.mkdir(parents=True)
+        queue.write_text(json.dumps({"tasks": [{"id": "a"}, {"id": "b"}]}), encoding="utf-8")
+        rows = lg.collect_artifacts(self.root, lg.KINDS)
+        cola = [row for row in rows if row["kind"] == "cola"]
+        self.assertEqual(len(cola), len(lg.STAGE_ARTIFACTS["cola"]))
+        self.assertTrue(cola[0]["existe"])
+        self.assertEqual(cola[0]["tareas"], 2)
+        self.assertFalse(cola[1]["existe"])
+
+    def test_el_informe_publica_los_artefactos_y_las_tareas(self) -> None:
+        self.repo.write_all()
+        queue = self.root / "_target" / "lg_cola" / "queue.json"
+        queue.parent.mkdir(parents=True)
+        queue.write_text(json.dumps({"tasks": [{"id": "a"}]}), encoding="utf-8")
+        report = lg.run_pipeline(self.root, lg.synthetic_events(self.root))
+        self.assertEqual(report["cola_artefactos"][0]["tareas"], 1)
+        text = lg.render_markdown(report)
+        self.assertIn("## 5. Cola temporal", text)
+        self.assertIn("_target/lg_cola/queue.json", text)
+
+    def test_el_cierre_cuenta_los_tickets_encolados_de_verdad(self) -> None:
+        self.repo.write_all()
+        queue = self.root / "_target" / "lg_cola" / "queue.json"
+        queue.parent.mkdir(parents=True)
+        queue.write_text(json.dumps({"tasks": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}), encoding="utf-8")
+        events = lg.run(self.root, lg.synthetic_events(self.root))
+        self.assertEqual(events[-1]["payload"]["tickets_en_cola"], 3)
+
+
+# ---------------------------------------------------------------------------
 # Evidencias
 # ---------------------------------------------------------------------------
 
