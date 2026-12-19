@@ -1,4 +1,4 @@
-# ADR-056: cierre de A-7 y A-9 del ADR 055 y divisor del art. 4.8.Dos.c) — **propuesta**
+# ADR-063: cierre de A-7 y A-9 del ADR 055 y divisor del art. 4.8.Dos.c) — **propuesta**
 
 - **Fecha:** 2026-12-19
 - **Estado:** **Propuesto.** No ratificado. Este ADR **no decide**: deja las tres lecturas con su
@@ -12,6 +12,17 @@
   `sources/MANIFEST.json`, commit `979d7f19896992b8cdc3244b906dec39297ad2f0`) y
   `sources/ip_19_1991/2026/BOE-A-2022-22684.md` (Ley 38/2022, art. 3; `ITSGF_38_2022`). Todas las
   líneas citadas se han leído en esas dos copias fijadas, y son las que se citan abajo.
+- **Número:** **063**, y no 056. El 056 está ocupado por
+  `docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones.md` en las ramas `feat/lg19-*` y `feat/inv19-*`
+  de `dev-machine`, y por encima de él hay más números tomados en otras líneas de trabajo
+  (`057-imputacion-precio-aplazado-art-14-2-d`, `058-guarda-consumidor-w4-is-03`,
+  `059-recongelado-w4-is-05-dominio-estrecho`, dos ficheros distintos con el `060`, `061-reverso-…` y
+  `062-donacion-genuina-donante-irpf-galicia`). La regla del ADR 055 («el siguiente correlativo por
+  encima del máximo de `main` y de `auto/staging`») no basta cuando el trabajo vive en ramas de
+  función: el máximo de `main` y `auto/staging` es 055, pero el máximo de todas las refs publicadas es
+  **062**, y el propio árbol ya tiene dos `060`. Se reserva el **063**, el primero libre por encima de
+  ese máximo. Comprobado el 2026-12-19 con `git ls-tree` sobre todas las refs de `dev-machine` y de
+  este checkout.
 - **Respaldo:** `docs/ADR/003` §3.d, §4.1 y §4.4; `docs/ADR/055` (A-7 y A-9 siguen abiertas);
   `AGENTS.md` §1.2 (prohibido ocultar conflictos), §5.1 (la `catala-metadata` la congela el Planner)
   y §5.14 (reparar sin debilitar). Revisión que motiva esta propuesta:

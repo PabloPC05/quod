@@ -18,13 +18,13 @@ Fuentes fijadas consultadas: `sources/ip_19_1991/2026/BOE-A-1991-14392.md` (LIP,
 
 | # | Bloqueo del triaje | Veredicto contra el texto | Estado tras esta rama |
 | :--- | :--- | :--- | :--- |
-| 1 | `W5-IP-01:auditor` — doble cómputo de la presunción del art. 3, párr. 2 | **Confirmado.** LIP línea 118; la presunción dice qué bienes forman parte del patrimonio, no cuánto se suma | Nota del fragmento corregida; módulo **no** corregido (no está en `main`) con parche preparado; ADR 056 §2 propuesto. **Sigue bloqueado** hasta ratificar A-7 |
+| 1 | `W5-IP-01:auditor` — doble cómputo de la presunción del art. 3, párr. 2 | **Confirmado.** LIP línea 118; la presunción dice qué bienes forman parte del patrimonio, no cuánto se suma | Nota del fragmento corregida; módulo corregido y **ejecutado** en copia aislada sobre `auto/staging` `e537d545` (20 de 68 escenarios fallaban, los 68 pasan en `interpret`, `ocaml`, `python` y `c`; `patches/w5ip-2026-12-19/`); ADR 063 §2 propuesto. **Sigue bloqueado** hasta ratificar A-7 |
 | 2 | `W5-IP-03:auditor` — supuestos del art. 4.Uno fundidos | **Confirmado y más grave de lo que dice el triaje.** LIP 126-130: además de la antigüedad, la protección es distinta en cada supuesto y el contrato comparte los dos booleanos | Propuesta de `catala-metadata` que separa los cuatro hechos, con `catala typecheck` en verde; **no aplicada**. Recongelado del Planner |
-| 3 | `W5-IP-04:oracle` — vía familiar del art. 4.Ocho y divisor ≤ 0 | **Confirmado en las dos partes.** LIP 202 es una condición «al menos en una de las personas del grupo»; LIP 198 no prevé una totalidad de rendimientos ≤ 0 | División indeterminada: la vía familiar es corrección de módulo sin ADR (el contrato ya tiene el hecho); el divisor ≤ 0 va al ADR 056 §4 con tres alternativas. **Bloqueado** |
+| 3 | `W5-IP-04:oracle` — vía familiar del art. 4.Ocho y divisor ≤ 0 | **Confirmado en las dos partes.** LIP 202 es una condición «al menos en una de las personas del grupo»; LIP 198 no prevé una totalidad de rendimientos ≤ 0 | División indeterminada: la vía familiar es corrección de módulo sin ADR (el contrato ya tiene el hecho); el divisor ≤ 0 va al ADR 063 §4 con tres alternativas. **Bloqueado** |
 | 4 | `W5-IP-06:oracle` — deuda del vendedor del art. 8.Dos y hecho de la titularidad | **Confirmado, y con dos citas mal, no una.** LIP 336 impone la deuda al vendedor; LIP 326 es el hecho del párrafo 4 del art. 7 | **18 `source_lines` corregidas** (las dos del triaje y 16 más, §3); propuesta de contrato con `seller_debt_value` y `title_duly_proven`, con `catala typecheck` en verde. Recongelado |
-| 5 | `W5-IP-07:oracle` — A-9, el divisor del art. 25.3 | **Confirmado que es la duda; refutado que se cierre con el texto.** LIP 486 no dice sobre qué se mide la proporción | ADR 056 §3 con las tres lecturas y **sin recomendación**. `W5-IP-07` **bloqueado**, y con él la ruta crítica 16-20 y 22-25 |
+| 5 | `W5-IP-07:oracle` — A-9, el divisor del art. 25.3 | **Confirmado que es la duda; refutado que se cierre con el texto.** LIP 486 no dice sobre qué se mide la proporción | ADR 063 §3 con las tres lecturas y **sin recomendación**. `W5-IP-07` **bloqueado**, y con él la ruta crítica 16-20 y 22-25 |
 | 6 | `W5-IP-08:oracle` — valor contable del inmueble afecto | **Confirmado para el valor contable; refutado el «indicador de multipropiedad».** LIP 374 exige el valor del art. 10; LIP 362-366 ya está en el contrato (`timeshare_gives_partial_ownership`, `timeshare_acquisition_price`) | Propuesta aditiva con `business_real_estate_accounting_value`, `catala typecheck` en verde. Recongelado |
-| 7 | `W5-IP-14:coder` + `oracle` — la rama del art. 22 y los casos 4.1 a 4.4 | **Confirmado.** LIP 466: «sin perjuicio de lo previsto en el artículo 11» y el contrato ya tiene `rights_affected_to_business` | Cuatro casos de regresión reescritos desde el BOE (no ejecutados) y la regla «afecto ⇒ `$0.00`» formulada para la enmienda del Planner. **Sin recongelado** |
+| 7 | `W5-IP-14:coder` + `oracle` — la rama del art. 22 y los casos 4.1 a 4.4 | **Confirmado.** LIP 466: «sin perjuicio de lo previsto en el artículo 11» y el contrato ya tiene `rights_affected_to_business` | La rama afecta ya está fijada por cinco casos del Coder (`caf6a112`), comprobados como no vacuos con una mutación sobre copia desechable; el Oracle (`111915d0`) la deja sin aserto a propósito. No hay defecto de cálculo que parchear: falta la enmienda del Planner. **Sin recongelado** |
 | 8 | `W2-LR-14:oracle` — base de la letra a) y rama del coder mal apuntada | **Confirmado y con un defecto mayor que el del triaje: el módulo de `main` contradice su `catala-metadata` congelada** | **Corregido y ejecutado**: módulo + dos ficheros de tests contra ADR 009 §7; 107/107 en `ocaml`, `python` y `c`. `python3 scripts/check_repo.py` en verde |
 
 ## 2. Lo que he corregido y ejecutado
@@ -53,22 +53,33 @@ Fuentes fijadas consultadas: `sources/ip_19_1991/2026/BOE-A-1991-14392.md` (LIP,
    no probados al patrimonio» y sus `rounding_notes` describían `taxable_net_wealth` como la suma de dos
    `money`: eso era la licencia con la que el Coder sumó. Sustituido por la lectura que el texto
    sostiene y por la advertencia equivalente en `W5-IP-21` (art. 3.Tres, párr. 2 de la Ley 38/2022,
-   línea 296, es la misma frase). La decisión sigue en el ADR 056 §2.
+   línea 296, es la misma frase). La decisión sigue en el ADR 063 §2.
 5. **`docs/SYMBOLS_INDEX.md`** regenerado tras el cambio de símbolos de `W2-LR-14`.
+6. **El doble cómputo de la presunción (bloqueo 1), ejecutado.** Con acceso de solo lectura a
+   `dev-machine` (`BatchMode=yes`, `StrictHostKeyChecking=yes`) se leyeron los módulos y las pruebas de
+   `auto/staging` = `e537d545` con `git show` selectivo, y se compuso una copia aislada fuera del
+   repositorio con esos 19 módulos de `ip_2026`. Sobre ella: los dos módulos pasan de
+   `taxable_net_wealth = net_wealth + presumed_assets_value` a `taxable_net_wealth = net_wealth`; con
+   las pruebas de la serie, **antes 48/68 y después 68/68** en `interpret`, `ocaml`, `python` y `c`. Los
+   veinte escenarios que fallaban, con su valor obtenido y el esperado, están en
+   `patches/w5ip-2026-12-19/README.md` §4. La rama `auto/staging` no se ha modificado y su árbol no se
+   ha republicado; el parche se aplica solo a un árbol que lleve esos módulos.
 
 ## 3. Lo que está preparado y **no** se ha ejecutado
 
 Los módulos de `W5-IP` **no existen en `main`**: los nueve ficheros de `src/ip/2026/` son esqueletos de
 `scripts/wire_wave2.py` sin código efectivo (`check_repo.py` avisa de los 25 tickets sin módulo), y el
-`auto/staging` que el triaje cita es local del otro checkout y no está publicado en ninguna rama de
-`origin`. Por eso:
+`auto/staging` que el triaje cita vive en `dev-machine` (`e537d545`), no en una rama de `origin`. Por
+eso los cambios de módulo se entregan como parches y no como ficheros de `src/`: un
+`test_*.catala_en.md` que use un módulo inexistente rompe el target `ip_2026` de `clerk.toml`, y un
+módulo de prueba sería un módulo huérfano (AGENTS §1.5). Lo que sigue **sin ejecutarse**:
 
-- Los parches de módulo del doble cómputo (IP y ITSGF), la regla «afecto ⇒ `$0.00`» de `W5-IP-14` y sus
-  cuatro casos de regresión 4.1 a 4.4 están en
-  `docs/reports/cambios_aplicables_w5ip_20261219.md` §2 y §4, **sin ejecutar y sin afirmar que pasan**.
-  No se han metido como ficheros de `src/` porque un `test_*.catala_en.md` que use un módulo
-  inexistente rompe el target `ip_2026` de `clerk.toml`, y porque un módulo de prueba sería un módulo
-  huérfano (AGENTS §1.5).
+- Los recongelados de contrato de `W5-IP-03`, `W5-IP-06` y `W5-IP-08`
+  (`docs/reports/cambios_aplicables_w5ip_20261219.md` §3) y la enmienda de `W5-IP-14` (§4): dependen del
+  Planner y no se pueden probar sin escribir el fragmento.
+- **El doble cómputo de la presunción sí se ha ejecutado** en copia aislada (§2.6): parches
+  `patches/w5ip-2026-12-19/01-…` y `02-…`, con 68/68 en cuatro backends. Ejecutado no es ratificado:
+  A-7 sigue abierta (ADR 063 §2) y los dos tickets siguen bloqueados para `auditado`.
 - Las tres `catala-metadata` propuestas (W5-IP-03, W5-IP-06, W5-IP-08) **sí** se han pasado por
   `catala typecheck --language en` con Catala 1.3.2 del `flake.nix`, y las tres compilan. No se han
   escrito en el fragmento: recongelar es del Planner y `check_repo.py` comprueba la huella.
@@ -78,10 +89,10 @@ Los módulos de `W5-IP` **no existen en `main`**: los nueve ficheros de `src/ip/
 - **`W5-IP-07` (ruta crítica).** A-9 no se cierra con el texto: ni el art. 25.3 (línea 486) ni ninguna
   otra línea de la LIP fijan la magnitud sobre la que se mide «la parte proporcional de las deudas», y
   la AEAT no tiene criterio fijado en `sources/` (el modelo 714 no es norma consolidada, ADR 055 §2).
-  El ADR 056 §3 deja las tres lecturas con su coste de contrato y **no recomienda**. Con `W5-IP-07`
+  El ADR 063 §3 deja las tres lecturas con su coste de contrato y **no recomienda**. Con `W5-IP-07`
   bloqueado siguen bloqueados `W5-IP-16` a `W5-IP-20` y `W5-IP-22` a `W5-IP-25`, porque
   `IpTaxableEvent` e `ItsgfNetTaxableBase` consumen su `net_wealth`.
-- **`W5-IP-01` y `W5-IP-21`** hasta ratificar A-7 (ADR 056 §2). Las notas del fragmento ya no permiten
+- **`W5-IP-01` y `W5-IP-21`** hasta ratificar A-7 (ADR 063 §2). Las notas del fragmento ya no permiten
   la suma, pero el contrato publica el importe y la lectura canónica no está ratificada.
 - **`W5-IP-03`, `W5-IP-04`, `W5-IP-06`, `W5-IP-08`, `W5-IP-14`.** Los cuatro primeros necesitan
   recongelado del Planner (con o sin ADR: `W5-IP-03` y `W5-IP-06`/`W5-IP-08` no requieren ADR, el texto

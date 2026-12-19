@@ -2,12 +2,15 @@
 
 Nota técnica, **no un ADR**. Recoge los cambios que un Planner o un Coder pueden aplicar tal cual sobre
 `docs/wave5_backlog/ip_itsgf.json` y sobre los módulos del fragmento, con su cita comprobada en las
-fuentes fijadas. **Ninguno se ha aplicado en esta rama y ninguno se ha ejecutado**: los módulos de
-`W5-IP-01`, `W5-IP-02`, `W5-IP-03`, `W5-IP-06`, `W5-IP-08`, `W5-IP-14` y `W5-IP-21` **no existen en
-`main`** (son esqueletos de `scripts/wire_wave2.py` o no existen), solo en el `auto/staging` local del
-otro checkout, así que aquí no hay nada que compilar ni testear. Lo único que se ha podido pasar por el
-compilador son las tres `catala-metadata` propuestas, con `catala typecheck --language en` (Catala
-1.3.2 del `flake.nix`), y las tres compilan.
+fuentes fijadas. **Ninguno se ha aplicado en esta rama**: los módulos de `W5-IP-01`, `W5-IP-02`,
+`W5-IP-03`, `W5-IP-06`, `W5-IP-08`, `W5-IP-14` y `W5-IP-21` **no existen en `main`** (son esqueletos de
+`scripts/wire_wave2.py` o no existen), solo en `auto/staging` de `dev-machine` (`e537d545`) y en ramas
+de función. Lo que sí se ha hecho es **ejecutarlos en una copia aislada** construida con `git show`
+selectivo de ese `staging`: el doble cómputo de la presunción (§2) queda medido —20 escenarios fallaban
+y los 68 pasan en cuatro backends— y los dos parches reproducibles están en
+`patches/w5ip-2026-12-19/`. Lo demás sigue en propuesta: las tres `catala-metadata` de §3 compilan con
+`catala typecheck --language en` (Catala 1.3.2 del `flake.nix`) y la enmienda de `W5-IP-14` (§4) no se
+ha escrito.
 
 Fuente de todas las citas: `sources/ip_19_1991/2026/BOE-A-1991-14392.md` (LIP, `IP_19_1991` del
 `sources/MANIFEST.json`) y `sources/ip_19_1991/2026/BOE-A-2022-22684.md` (Ley 38/2022). Revisión que
@@ -21,6 +24,7 @@ las motiva: `docs/reports/revision_bloqueos_pr117_20261219.md`.
 | `notes` de `W5-IP-01` y `W5-IP-21` y `rounding_notes` de `W5-IP-01` sobre la presunción | **Aplicado**; ver §2 |
 | `W2-LR-14`: módulo y sus dos ficheros de tests alineados con la `catala-metadata` congelada (ADR 009 §7) | **Aplicado y ejecutado**; `clerk test --backend ocaml|python|c` = 107/107 en los tres |
 | `scripts/wire_wave2.py --register-existing --check` deja de escribir `clerk.toml` | **Aplicado y ejecutado**; `python3 -m unittest scripts.tests.test_wire_wave2` = 71/71 |
+| Doble cómputo de la presunción en `W5-IP-01` y `W5-IP-21` sobre los módulos de `auto/staging` `e537d545` | **Ejecutado en copia aislada**, no aplicado aquí; parches y medidas en `patches/w5ip-2026-12-19/` |
 
 ## 1. `source_lines` corregidas (aplicado)
 
@@ -52,23 +56,24 @@ consolidación `<small>` en lugar del precepto. Verificado línea a línea contr
 No se han tocado las citas que ya eran correctas (`W5-IP-01`, `W5-IP-07`, `W5-IP-08`, `W5-IP-14`,
 `W5-IP-21`, `W5-IP-23`, `W5-IP-25`).
 
-## 2. La presunción de continuidad no se suma (notas aplicadas; módulo preparado)
+## 2. La presunción de continuidad no se suma (notas aplicadas; módulo ejecutado en copia aislada)
 
 Las `notes` de `W5-IP-01` decían que «la lectura literal suma los bienes no probados al patrimonio» y
 las `rounding_notes` describían `taxable_net_wealth` como «la suma de dos `money`»; ese texto es la
 licencia con la que el Coder sumó. Se sustituyen por la lectura que el art. 3, párr. 2 (línea 118)
 sostiene —la presunción no crea importe— y se añade la misma advertencia a `W5-IP-21` para el
 art. 3.Tres, párr. 2 de la Ley 38/2022 (línea 296), que es la misma frase. La decisión sigue en
-`docs/ADR/056` §2 (A-7, **propuesto**).
+`docs/ADR/063` §2 (A-7, **propuesto**).
 
-**Cambio preparado para los dos módulos** (no aplicado: no existen en `main`):
+**Cambio ejecutado en copia aislada** (los módulos no existen en `main`; el parche va en
+`patches/w5ip-2026-12-19/01-modulos-presuncion-sin-doble-computo.patch`):
 
 ```catala
 # ip_taxable_event.catala_en.md — IpTaxableEvent
 # Art. 3, párr. 2 LIP: «Se presumirá que forman parte del patrimonio los bienes y derechos que
 # hubieran pertenecido al sujeto pasivo en el momento del anterior devengo, salvo prueba de
 # transmisión o pérdida patrimonial». La presunción es probatoria: el bien que sigue siendo del
-# sujeto pasivo ya está en `net_wealth`, así que no se suma (ADR 056 §2).
+# sujeto pasivo ya está en `net_wealth`, así que no se suma (ADR 063 §2).
 definition taxable_net_wealth equals net_wealth
 definition presumption_of_continuity equals continuity_presumed
 definition presumed_assets_value equals assets_to_presume
@@ -82,7 +87,8 @@ definition meets_wealth_threshold equals taxable_net_wealth > $3,000,000.00
 definition subject_to_itsgf equals (subject_is_natural_person and meets_wealth_threshold)
 ```
 
-**Regresión que el Oracle debe añadir en los dos dominios** (cuatro casos por módulo):
+**Regresión añadida y ejecutada en los dos dominios** (cuatro casos por módulo, en
+`patches/w5ip-2026-12-19/02-tests-presuncion-etiquetas.patch`):
 
 | Caso | Entradas | Esperado |
 | :--- | :--- | :--- |
@@ -91,7 +97,11 @@ definition subject_to_itsgf equals (subject_is_natural_person and meets_wealth_t
 | Transmisión probada | mismo importe, `transmission_or_loss_proven = true` | `presumed_assets_value = $0.00` y `taxable_net_wealth = $100,000.00` |
 | Frontera del ITSGF | `net_wealth = $3,000,000.00` y `$3,000,000.01` | `meets_wealth_threshold = false` y `true` |
 
-El caso segundo es el que discrimina: con la suma, devuelve 140.000,00 y falla.
+El caso segundo es el que discrimina: con la suma, devuelve 140.000,00 y falla. Resultado medido sobre
+la copia aislada con los módulos de `e537d545`: **antes 48/68, después 68/68** en `interpret`, `ocaml`,
+`python` y `c`; el detalle de los veinte escenarios que fallaban está en
+`patches/w5ip-2026-12-19/README.md` §4. Ejecutado no es ratificado: A-7 sigue abierta y la base
+agregada la decide el Integrador mientras el ADR 063 §2 no se ratifique.
 
 ## 3. Recongelados propuestos (no aplicados)
 
@@ -351,7 +361,7 @@ declaration scope IpBusinessAssetsValue:
   que es activo circulante de una promotora → no se sustituye; (iii) sin contabilidad →
   `other_rules_value`.
 
-## 4. `W5-IP-14` — la enmienda del Planner y los cuatro casos que el Oracle quitó
+## 4. `W5-IP-14` — la enmienda del Planner y los casos que el Oracle quitó
 
 **Texto (art. 22, línea 466).** «Los derechos derivados de la Propiedad Intelectual e Industrial,
 adquiridos de terceros, deberán incluirse en el patrimonio del adquirente por su valor de adquisición,
@@ -365,8 +375,13 @@ ser `$0.00` para no computarlo dos veces. El contrato ya tiene las dos entradas
 Planner lo escriba como regla del fragmento (el «afecto ⇒ `$0.00` en este scope» del triaje) y que el
 Oracle vuelva a poner los casos.
 
-**Regresión preparada — los cuatro casos 4.1 a 4.4 que se quitaron** (no ejecutados: el módulo no está
-en este árbol). Van en el `oracle_test_file` del ticket, con la `catala-metadata` congelada tal cual:
+**Regresión — los cuatro casos 4.1 a 4.4 que se quitaron.** No hace falta escribirlos en el Coder: su
+fichero ya fija la rama afecta con cinco escenarios (`caf6a112`), y una mutación sobre copia desechable
+—devolver `acquisition_value` también cuando el derecho está afecto— hace fallar tres de ellos
+(`Test_W5IP14_Art22_Afecto_Regla_Art11`, `…_Afecto_Adquisicion_Un_Centimo`, `…_Afecto_Valor_Alto`) y
+deja intacto el Oracle, que no afirma nada sobre esa rama por decisión propia (§4 de su fichero). Los
+cuatro casos se reponen en el `oracle_test_file` **cuando el Planner escriba la regla**; su forma, con
+la `catala-metadata` congelada tal cual, es la del borrador que sigue:
 
 > Using Ip_concessions_and_intangible_rights
 > Using Fiscal_types
