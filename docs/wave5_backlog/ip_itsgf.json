@@ -452,11 +452,11 @@
         }
       ],
       "rounding_notes": [
-        "`taxable_net_wealth` es la suma de dos `money` ya redondeados: no hay producto ni división, así que la regla de redondeo único (ADR 003 §3.d) solo exige no reintroducir decimales."
+        "`taxable_net_wealth` reproduce `net_wealth`, un `money` que llega ya redondeado de `W5-IP-07`: la presunción del art. 3, párr. 2 no añade importe (no hay suma que redondear) y `presumed_assets_value` es una salida informativa. No hay producto ni división, así que la regla de redondeo único (ADR 003 §3.d) solo exige no reintroducir decimales."
       ],
       "notes": [
         "El hecho imponible del art. 3 no fija umbral: con patrimonio neto cero o negativo el impuesto se devenga igual y la cuota sale cero por la base liquidable del art. 28. El umbral de 3.000.000 de euros es del ITSGF (W5-IP-21) y no se traslada aquí.",
-        "La presunción del art. 3, párr. 2 se publica como dos salidas (`presumption_of_continuity` y `presumed_assets_value`) para que el Integrador pueda sumar el importe o solo señalarlo: la lectura literal suma los bienes no probados al patrimonio (duda A-7)."
+        "La presunción del art. 3, párr. 2 se publica como dos salidas (`presumption_of_continuity` y `presumed_assets_value`) para que el Integrador decida qué hacer con ella, pero **no se suma a `net_wealth`**: los bienes del devengo anterior que siguen siendo del sujeto pasivo ya están dentro del patrimonio neto del devengo actual, así que sumarlos los computa dos veces (hallazgo de la auditoría de `W5-IP-01`). El texto no añade importe alguno —«se presumirá que forman parte del patrimonio»—: la presunción es probatoria y la duda A-7 sigue abierta solo para decidir si el importe se publica como señal de comprobación. La lectura queda razonada en el ADR propuesto `docs/ADR/056-cierre-a7-a9-y-divisor-art-4-8-2-c.md`, que no cambia el contrato."
       ],
       "target_file": "src/ip/2026/ip_taxable_event.catala_en.md",
       "test_file": "src/ip/tests/test_ip_taxable_event.catala_en.md",
@@ -481,9 +481,9 @@
       "module_header": "> Module Ip_taxpayer\n> Using Fiscal_types",
       "source_lines": {
         "ambito_art_2_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:104-108",
-        "sujeto_pasivo_art_5_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:246-262",
-        "residencia_art_5_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:264-264",
-        "representantes_art_5_3": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:266-266"
+        "sujeto_pasivo_art_5_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:246-256",
+        "residencia_art_5_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:258-258",
+        "representantes_art_5_3": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:260-260"
       },
       "scopes": [
         "IpTaxpayerObligation"
@@ -590,13 +590,13 @@
       ],
       "module_header": "> Module Ip_exempt_assets",
       "source_lines": {
-        "patrimonio_historico_espanol_art_4_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:122-132",
-        "patrimonio_historico_ccaa_art_4_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:134-134",
-        "objetos_de_arte_art_4_3": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:136-148",
-        "ajuar_domestico_art_4_4": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:150-150",
-        "prevision_social_art_4_5": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:152-168",
-        "propiedad_intelectual_e_industrial_art_4_6": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:170-170",
-        "valores_no_residentes_art_4_7": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:172-172"
+        "patrimonio_historico_espanol_art_4_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:122-130",
+        "patrimonio_historico_ccaa_art_4_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:132-132",
+        "objetos_de_arte_art_4_3": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:134-140",
+        "ajuar_domestico_art_4_4": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:142-142",
+        "prevision_social_art_4_5": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:144-156",
+        "propiedad_intelectual_e_industrial_art_4_6": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:158-158",
+        "valores_no_residentes_art_4_7": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:160-160"
       },
       "scopes": [
         "IpExemptAssets"
@@ -834,9 +834,9 @@
       ],
       "module_header": "> Module Ip_business_and_shareholding_exemption",
       "source_lines": {
-        "bienes_afectos_art_4_8_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:174-180",
-        "participaciones_art_4_8_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:182-216",
-        "desarrollo_reglamentario_art_4_8_3": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:218-222"
+        "bienes_afectos_art_4_8_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:162-166",
+        "participaciones_art_4_8_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:168-204",
+        "desarrollo_reglamentario_art_4_8_3": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:206-210"
       },
       "scopes": [
         "IpBusinessAssetsExemption",
@@ -1061,7 +1061,7 @@
       ],
       "module_header": "> Module Ip_primary_residence_exemption",
       "source_lines": {
-        "vivienda_habitual_art_4_9": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:224-226"
+        "vivienda_habitual_art_4_9": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:212-212"
       },
       "scopes": [
         "IpPrimaryResidenceExemption"
@@ -1136,8 +1136,8 @@
       "module_header": "> Module Ip_asset_attribution",
       "source_lines": {
         "titularidad_art_7": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:318-328",
-        "precio_aplazado_art_8_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:330-336",
-        "reserva_de_dominio_art_8_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:338-338"
+        "precio_aplazado_art_8_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:330-334",
+        "reserva_de_dominio_art_8_2": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:336-336"
       },
       "scopes": [
         "IpAssetAttribution",
@@ -3204,7 +3204,8 @@
       "notes": [
         "El hecho imponible del ITSGF es cuantitativo —«superior a 3.000.000 de euros»— y por eso el scope publica `meets_wealth_threshold` separado de `subject_to_itsgf`: con 3.000.000 exactos no hay sujeción, porque el texto dice «superior».",
         "El mínimo exento del ITSGF son 700.000 euros (art. 3.Nueve) y el primer tramo de la escala grava al 0 % hasta 3.000.000 de base liquidable (art. 3.Once): la conjunción de ambos es lo que hace que el impuesto empiece a morder por encima de 3.700.000 de patrimonio (W5-IP-23).",
-        "El art. 3.Veintiocho fija dos ejercicios de vigencia y la disposición adicional 5.2 del Real Decreto-ley 8/2023 prorroga su aplicación: el fragmento modela el ejercicio 2026 sin juicio sobre la vigencia futura (duda A-11)."
+        "El art. 3.Veintiocho fija dos ejercicios de vigencia y la disposición adicional 5.2 del Real Decreto-ley 8/2023 prorroga su aplicación: el fragmento modela el ejercicio 2026 sin juicio sobre la vigencia futura (duda A-11).",
+        "La presunción del art. 3.Tres, párr. 2 del ITSGF es literalmente la del art. 3 de la LIP y tiene el mismo efecto: no añade importe a `taxable_net_wealth`, porque los bienes del devengo anterior que siguen siendo del sujeto pasivo ya están en el patrimonio neto que llega de `W5-IP-22`. El umbral de 3.000.000 de euros del art. 3.Uno se compara con ese patrimonio neto y no con una suma; el defecto opuesto —sumar `presumed_assets_value`— computa dos veces el mismo bien y está prohibido en los dos dominios (IP y ITSGF), como razona el ADR propuesto `docs/ADR/056-cierre-a7-a9-y-divisor-art-4-8-2-c.md`."
       ],
       "target_file": "src/ip/2026/itsgf_taxable_event.catala_en.md",
       "test_file": "src/ip/tests/test_itsgf_taxable_event.catala_en.md",
@@ -3234,7 +3235,7 @@
       "module_header": "> Module Itsgf_taxable_base",
       "source_lines": {
         "titularidad_3_7": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:310-310",
-        "base_imponible_3_8": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:312-316"
+        "base_imponible_3_8": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:312-318"
       },
       "scopes": [
         "ItsgfNetTaxableBase"
@@ -3454,7 +3455,7 @@
       ],
       "module_header": "> Module Itsgf_joint_limit",
       "source_lines": {
-        "limite_3_12": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:335-340",
+        "limite_3_12": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:335-341",
         "impuestos_extranjero_3_13": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:343-343",
         "ceuta_melilla_3_14": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:345-345"
       },
