@@ -407,10 +407,20 @@ def canonical(event: Any) -> str:
 
 
 def digest(events: Iterable[Any]) -> str:
-    """SHA-256 de la historia ordenada de forma canónica: sirve para comparar dos pasadas."""
+    """Huella de la historia **independiente del orden**, sin materializarla.
 
-    lines = sorted(canonical(event) for event in events)
-    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+    Antes se ordenaban todas las formas canónicas y se unían en una sola cadena: con 38 890 eventos
+    eso eran dos copias del corpus en memoria justo al cerrar cada pasada. Ahora se suma el SHA-256
+    de cada evento en un entero de 256 bits: el resultado no depende del orden, cabe en memoria
+    constante y sigue distinguiendo dos historias distintas.
+    """
+
+    total = 0
+    modulo = 1 << 256
+    for event in events:
+        item = hashlib.sha256(canonical(event).encode("utf-8")).digest()
+        total = (total + int.from_bytes(item, "big")) % modulo
+    return f"{total:064x}"
 
 
 def event_stage(event: Any) -> str | None:
@@ -1007,10 +1017,14 @@ def run_pipeline(
 
     base = Path(root)
     directory = Path(scripts_dir) if scripts_dir is not None else base / SCRIPTS_REL
-    given = [copy.deepcopy(event) for event in (seed_events or [])]
-    history: list[dict] = [] if corpus_seeds else copy.deepcopy(given)
+    # Copia superficial por evento: basta para que un componente no cambie las claves de arriba, y
+    # la historia acumulada ya es propiedad del flujo. Copiarla en profundidad por etapa eran dos
+    # corpus más en memoria (medido: 12 GB en la doble pasada). Los componentes no deben mutar el
+    # `payload`; si lo hacen, el defecto es suyo y el informe lo publica.
+    given = [dict(event) if isinstance(event, dict) else event for event in (seed_events or [])]
+    history: list[dict] = [] if corpus_seeds else list(given)
     seeds_original = copy.deepcopy(given) if corpus_seeds else []
-    entry: list[dict] = copy.deepcopy(given) if corpus_seeds else []
+    entry: list[dict] = list(given) if corpus_seeds else []
     results: list[Stage] = []
     pendientes: list[str] = []
     estado = "completo"
@@ -1841,7 +1855,7 @@ def run(root: Path, events: list[dict]) -> list[dict]:
     """
 
     started = time.perf_counter()
-    report = run_pipeline(root, list(events))
+    report = run_pipeline(root, copy.deepcopy(list(events)))
     report["segundos_totales"] = round(time.perf_counter() - started, 3)
     closure = {
         "kind": EVENT_KIND,

@@ -170,6 +170,20 @@ y no se presenta como si se hubiera hecho.
 Un flujo `incompleto` o `fallido` **no se proyecta a tareas**: el informe deja `planner.tareas: 0` y
 `t3.tareas: 0` con su motivo. Un inventario a medias no se presenta como una cola de trabajo.
 
+**Coste medido en esta máquina.** Cada etapa barre el corpus entero por llamada: `extrae` 2,2 s y
+38 890 eventos; `inventario` 17 s y 15 792; `vigencia` 7,5 s y 15 792; `remisiones` 32 s y 24 207;
+`scopes` 41 s y 3 119; `spec` 17 s y 8 359. Con eso, una pasada del flujo ronda los 10 minutos y la
+memoria la manda la historia acumulada, no el código del integrador.
+
+**Corrección de memoria.** `digest` sumaba el SHA-256 de cada evento y unía el corpus entero en una
+cadena; ahora suma los hashes en un entero de 256 bits, sin materializar la historia. La historia
+tampoco se copia en profundidad por etapa: se copia la lista y cada evento por encima, y `run` —la
+frontera pública— sigue copiando en profundidad lo que le llega, así que el llamador no ve
+mutaciones. Medido en la misma máquina: antes, 12,0 GB a los 5:58 de la segunda pasada; después,
+6,47 GB a los 3:26. El piloto completo no termina aquí: se ha trasladado a la máquina de pruebas
+(Luffy), y este árbol deja las pruebas y la puerta en verde, no un piloto a medias presentado como
+bueno.
+
 **Evidencia y resolución.** El informe no se queda en el recuento de eventos: publica
 `resumen.evidencia` con las cuatro cestas de migas (`fijada`, `manifest`, `estructurada`, `prosa`),
 `resumen.identificadores_irresolubles`, `resumen.sin_atribucion`, y `resolucion` con las filas
@@ -253,6 +267,10 @@ colas vivas no se tocan; el workflow lo comprueba con `git status --porcelain`.
 - **Los eventos sin `payload.source_id` quedan bloqueados, no adivinados.** `remisiones` publica
   4 485 con `source_id` nulo (hallazgo 7 del adversario): el integrador los marca `resoluble: False`,
   los deja en `pendiente_revision` y los cuenta en `sin_atribucion`. Corregirlos es de su rama.
+- **El piloto completo queda pendiente de Luffy.** En esta máquina no se relanza: el árbol integrado,
+  las pruebas y la puerta estática quedan verdes, y el informe del piloto (`_target/inv19/piloto.json`)
+  se genera allí. Los resultados anteriores se conservan en `/tmp/inv19/` (sondas, suite, `check_repo`
+  y las dos medidas de memoria), no en el repositorio.
 - **La evidencia en prosa no se convierte en ancla.** Se clasifica y se cuenta (`prosa`), y se añade
   el ancla del `MANIFEST` cuando la fuente está fijada; una miga ilegible sigue siendo ilegible y el
   informe lo dice en vez de inventar una línea.
