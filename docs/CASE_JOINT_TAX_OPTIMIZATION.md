@@ -185,12 +185,15 @@ Lo que existe hoy:
 - `engine/total_burden.py` (contrato y validador del informe de carga total, ADR 010 §6) y su
   esquema `engine/schema/total_burden_report.schema.json`.
 - `engine/optimizer.py`: `optimize_discrete`, que se queda con el escenario de menor cuota
-  evaluada, y `optimize_discrete_verified`, que no emite el óptimo sin pasar por el verificador.
+  evaluada, y `optimize_discrete_verified`, que no emite el óptimo sin pasar por el verificador y
+  que vincula el certificado al óptimo (baseline y candidato idénticos a los recibidos y total
+  reevaluado igual a `min_tax_cents`).
   **No es el optimizador del caso**: no conoce contribuyentes, ejercicios ni restricciones.
 - `engine/cert_verifier.py`: *small trusted kernel* independiente del solver. Comprueba cada
   certificado (dominio e incompatibilidades de las palancas, liquidez, reevaluación al céntimo de
-  baseline y candidato con el evaluador Catala, mejora estricta y reglas de publicación de
-  `total_burden`) y rechaza con códigos explícitos. El solver de la Oleada 7 no puede emitir una
+  baseline y candidato **impuesto a impuesto** con el evaluador Catala, que devuelve
+  `Mapping[Tax, int]`; mejora estricta; reglas de publicación de `total_burden`; y, con
+  `coverage=`, el estado real de cada módulo en `docs/COVERAGE.md`) y rechaza con códigos explícitos. El solver de la Oleada 7 no puede emitir una
   recomendación que no lo atraviese. Tests sintéticos en `tests/engine/test_cert_verifier.py`.
 
 Lo que falta, y es el encargo real de P2:

@@ -125,6 +125,21 @@ class JsonTest(unittest.TestCase):
         rec = tb.recommendation_from_json(json.loads(json.dumps(raw)))
         self.assertFalse(tb.validate_recommendation(rec).ok)
 
+    def test_provenance_breakdown_shown_es_un_booleano_estricto(self):
+        """`bool("false")` es `True`: una cadena `"false"` habría activado el desglose sin mostrarlo."""
+        rec = tb.Recommendation(scenario("base"), scenario("sl", irpf=600_000), ("palanca",))
+        for bad in ("false", "true", "", 0, 1, None):
+            raw = report_json(rec)
+            raw["provenance_breakdown_shown"] = bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                tb.recommendation_from_json(raw)
+            with self.subTest(bad=bad, via="validate_report_json"), self.assertRaises(ValueError):
+                tb.validate_report_json(raw)
+        for good in (True, False):
+            raw = report_json(rec)
+            raw["provenance_breakdown_shown"] = good
+            self.assertIs(tb.recommendation_from_json(raw).provenance_breakdown_shown, good)
+
     def test_esquema_es_json(self):
         schema = json.loads((ROOT / "engine/schema/total_burden_report.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(set(schema["$defs"]["tax"]["enum"]), {t.value for t in tb.Tax})
