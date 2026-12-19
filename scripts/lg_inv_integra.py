@@ -101,6 +101,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+import lg_inv_unidad  # noqa: E402
+
 SCHEMA = "quod.inv19.integra/1"
 CONTRACT_SCHEMA = "quod.inv19.contrato/1"
 PILOT_SCHEMA = "quod.inv19.piloto/1"
@@ -1441,23 +1447,42 @@ def summarize(
 
 
 def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
-    """Filas del inventario: una por (norma, precepto, apartado) con su evidencia y su etapa."""
+    """Filas del inventario: una por (norma, versión, precepto, apartado) con su evidencia y etapa."""
 
-    rows: dict[tuple[str, str, tuple[str, ...]], dict[str, Any]] = {}
+    rows: dict[tuple[str, str, str, tuple[str, ...]], dict[str, Any]] = {}
+    sin_commit_index: dict[tuple[str, str, tuple[str, ...]], list[tuple[str, str, str, tuple[str, ...]]]] = {}
     for event in events:
         payload = event.get("payload") or {}
         source_id = payload.get("source_id")
         stage = event_stage(event)
-        if not event.get("article") or stage not in INVENTORY_STAGES:
+        raw_article = event.get("article")
+        if not raw_article or stage not in INVENTORY_STAGES:
             continue
-        unit = tuple(str(step) for step in payload.get("unit_path") or [])
-        key = (str(source_id or ""), str(event.get("article")), unit)
+        prefijo, clave, unit = lg_inv_unidad.separar_referencia(
+            str(raw_article), payload.get("unit_path")
+        )
+        if not clave:
+            continue
+        effective_source = source_id if source_id is not None else prefijo
+        commit = str(event.get("source_commit") or "")
+        base_key = (str(effective_source or ""), clave, unit)
+        key = (base_key[0], commit, base_key[1], base_key[2])
+        if not commit and len(sin_commit_index.get(base_key, ())) == 1:
+            key = sin_commit_index[base_key][0]
+        elif commit and (base_key[0], "", base_key[1], base_key[2]) in rows and key not in rows:
+            # Fusiona una fila previa sin commit con la misma unidad cuando aparece el commit.
+            prev_key = (base_key[0], "", base_key[1], base_key[2])
+            rows[key] = rows.pop(prev_key)
+            rows[key]["source_commit"] = commit
+            sin_commit_index[base_key] = [k for k in sin_commit_index.get(base_key, []) if k != prev_key]
+            sin_commit_index[base_key].append(key)
+        is_new = key not in rows
         row = rows.setdefault(
             key,
             {
-                "source_id": source_id,
+                "source_id": effective_source,
                 "boe_id": event.get("boe_id"),
-                "article": str(event.get("article")),
+                "article": clave,
                 "unit_path": list(unit),
                 "tax_year": event.get("tax_year"),
                 "source_commit": event.get("source_commit"),
@@ -1469,15 +1494,17 @@ def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
                 "datos": {},
             },
         )
+        if is_new:
+            sin_commit_index.setdefault(base_key, []).append(key)
         if stage not in row["etapas"]:
             row["etapas"].append(stage)
         for item in event.get("evidence") or []:
             if item not in row["evidence"]:
                 row["evidence"].append(item)
         row["review_required"] = bool(row["review_required"] or event.get("review_required"))
-        if UNRESOLVED_ARTICLE_RE.search(str(event.get("article"))):
+        if UNRESOLVED_ARTICLE_RE.search(clave):
             row["resoluble"] = False
-        if not source_id:
+        if not effective_source:
             # `payload.source_id` nulo: el evento dice de qué habla pero no de qué norma fijada.
             row["resoluble"] = False
         if isinstance(payload.get("data"), dict):
@@ -1902,12 +1929,16 @@ def run_pilot(
 
 
 def event_key_of(row: dict[str, Any]) -> tuple[str, str, tuple[str, ...]]:
-    """Clave de inventario de una fila: norma, precepto y ruta de apartado."""
+    """Clave de inventario de una fila: norma, precepto y ruta de apartado (normalizados)."""
 
+    prefijo, clave, ruta = lg_inv_unidad.separar_referencia(
+        row.get("article"), row.get("unit_path")
+    )
+    source = row.get("source_id") if row.get("source_id") is not None else prefijo
     return (
-        str(row.get("source_id")),
-        str(row.get("article")),
-        tuple(str(step) for step in row.get("unit_path") or []),
+        str(source),
+        str(clave or row.get("article")),
+        ruta,
     )
 
 

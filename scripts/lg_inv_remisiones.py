@@ -106,6 +106,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import lg_grafo
+import lg_inv_unidad
 
 #: Nombre del módulo sin el prefijo `lg_`: es el `kind` de todos sus eventos.
 KIND = "inv_remisiones"
@@ -120,7 +121,7 @@ LOCUTOR_RE = re.compile(r"^(?P<locutor>[^\s:]+:\d+(?::\d+)?)(?:\s+(?P<nota>.*))?
 ANCLA_RE = re.compile(r"^[^\s#]+#(?:art|da|dt|dd|df)-[a-z0-9]+(?:-[a-z]+)?$")
 
 #: Marcas de ordinal que el BOE escribe pegadas al número del precepto (`art-7.º`, `DT 13.ª`).
-MARCAS_DE_ORDINAL = frozenset({"º", "ª"})
+MARCAS_DE_ORDINAL = lg_inv_unidad.MARCAS_DE_ORDINAL
 
 #: Profundidad por defecto del cierre de dependencias y del impacto.
 DEFAULT_MAX_DEPTH = 4
@@ -168,6 +169,7 @@ MOTIVOS_DE_CAMBIO = {
     "precepto_ambiguo": "varias fuentes transcriben ese precepto y el evento no dice de cuál es",
     "boe_ambiguo": "varias fuentes del `MANIFEST` comparten ese BOE ID",
     "boe_desconocido": "ninguna fuente del `MANIFEST` tiene ese BOE ID",
+    "unidad_contradictoria": "el sufijo de `article` contradice `payload.unit_path`",
 }
 
 
@@ -181,21 +183,9 @@ class RemisionError(ValueError):
 def _tramos_de(apartado: str) -> list[str]:
     """`3.ª.a` → `["3.ª", "a"]`; una marca de ordinal suelta no abre tramo.
 
-    El ordinal del BOE lleva un punto dentro (`3.ª`), así que partir por el punto sin más publica
-    `["3", "ª"]` — que no es apartado ni letra. La marca se pega al número que la precede. Y una
-    marca **sin número delante** (`art-7.º`, `dt-13.ª`) no es una unidad: es el ordinal del propio
-    precepto, que ya viaja en la clave, así que no abre tramo.
+    Delega en la normalización compartida (`lg_inv_unidad.tramos_de_apartado`).
     """
-    tramos: list[str] = []
-    for segmento in apartado.split("."):
-        if not segmento:
-            continue
-        if segmento in MARCAS_DE_ORDINAL:
-            if tramos:
-                tramos[-1] = f"{tramos[-1]}.{segmento}"
-            continue
-        tramos.append(segmento)
-    return tramos
+    return lg_inv_unidad.tramos_de_apartado(apartado)
 
 
 def unit_path_de(nodo: str) -> list[str]:
@@ -208,7 +198,9 @@ def _unidad(clave: str | None, apartado: str | None = None) -> tuple[str | None,
     """Clave del registro y camino de la unidad, dichos una sola vez para todo el módulo."""
     if not clave:
         return None, []
-    return clave, _tramos_de(apartado) if apartado else []
+    declarados = _tramos_de(apartado) if apartado else None
+    _, key, ruta = lg_inv_unidad.separar_referencia(clave, declarados)
+    return key, list(ruta)
 
 
 def _procedencia(item: str) -> tuple[str, str] | None:
@@ -255,8 +247,9 @@ def _notas(items: Sequence[str]) -> list[str]:
 
 def nodo_de(source_id: str, article: str, unit_path: Sequence[str] = ()) -> str:
     """`LIRPF_35_2006`, `art-24`, `["1", "a"]` → `LIRPF_35_2006#art-24.1.a`."""
-    base = article.split("#", 1)[1] if "#" in article else article
-    base = ".".join([base, *[str(segment) for segment in unit_path if str(segment)]])
+    _, clave, ruta = lg_inv_unidad.separar_referencia(article, unit_path)
+    base = clave or (article.split("#", 1)[1] if "#" in article else article)
+    base = ".".join([base, *ruta])
     return f"{source_id}#{base}"
 
 
@@ -1013,16 +1006,19 @@ def resolver_cambio(corpus: lg_grafo.Corpus, event: dict[str, Any]) -> tuple[Cam
     article = str(event.get("article") or "").strip()
     if not article:
         return None, "sin_precepto"
-    # El `article` puede traer ya la norma delante (`NORMA#art-24.1`); si no, se resuelve abajo.
-    prefijo = article.split("#", 1)[0] if "#" in article else None
-    body = article.split("#", 1)[1] if "#" in article else article
-    key = body.split(".")[0]
+    # El `article` puede traer la norma delante (`NORMA#art-24.1`) y/o el apartado legado pegado
+    # (`art-14.2` con `unit_path` omitido o vacío); se separan con la normalización compartida.
     payload = event.get("payload") or {}
     declarada = payload.get("unit_path")
-    if declarada is None:
-        unit_path = [segment for segment in body.split(".")[1:] if segment]
-    else:
-        unit_path = [str(segment) for segment in declarada if str(segment)]
+    try:
+        prefijo, key, ruta = lg_inv_unidad.separar_referencia(
+            article, declarada if isinstance(declarada, (list, tuple)) else None, estricto=True
+        )
+    except ValueError:
+        return None, "unidad_contradictoria"
+    if not key:
+        return None, "sin_precepto"
+    unit_path = list(ruta)
     source_id, identidad = _fuente_del_evento(corpus, event, prefijo, key)
     if source_id is None:
         return None, identidad
