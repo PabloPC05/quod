@@ -1265,25 +1265,18 @@ def _resolver_fuente_xml(
     return (fijada, ruta, None, True)
 
 
-def _evidencia(
-    entrada: dict[str, Any],
-    article: str | None,
-    sha256: str | None,
-) -> list[str]:
-    """Evidencias en la gramática de `docs/lg_integracion.md`: fuente, huella, commit y norma."""
-    items: list[str] = []
+def _evidencia(entrada: dict[str, Any], article: str | None) -> list[str]:
+    """Evidencia con procedencia: el ancla del precepto en el fichero fijado, y nada más.
+
+    `evidence` es lo que un consumidor puede seguir hasta la fuente. La huella y el commit
+    identifican la fuente pero no la línea, así que no son evidencia: viajan en
+    `payload.trazabilidad` (y en `source_commit`), donde nadie los confunde con una cita. Sin
+    precepto no hay ancla que ofrecer: se publica una lista vacía en vez de una miga legible.
+    """
     relativa = entrada.get("local_path")
-    if isinstance(relativa, str) and relativa:
-        items.append(f"{relativa}#{article}" if article else relativa)
-    if sha256:
-        items.append(f"sha256:{sha256}")
-    commit = _commit_de(entrada)
-    if commit:
-        items.append(f"commit:{commit}")
-    boe_id = entrada.get("boe_id")
-    if isinstance(boe_id, str) and boe_id:
-        items.append(f"boe:{boe_id}")
-    return items
+    if isinstance(relativa, str) and relativa and article:
+        return [f"{relativa}#{article}"]
+    return []
 
 
 def _payload_base(
@@ -1556,7 +1549,7 @@ def _eventos_de_consulta(raiz: Path, manifest: dict[str, Any], evento: dict[str,
             boe_id=boe_id,
             article=article,
             tax_year=tax_year,
-            evidencia=_evidencia(entrada_fuente, article, sha_xml),
+            evidencia=_evidencia(entrada_fuente, article),
             review=review,
             avisos=avisos,
         )
@@ -1570,7 +1563,7 @@ def _eventos_de_consulta(raiz: Path, manifest: dict[str, Any], evento: dict[str,
             article=article,
             tax_year=tax_year,
             source_commit=commit,
-            evidencia=_evidencia(entrada_fuente, article, sha_xml),
+            evidencia=_evidencia(entrada_fuente, article),
             review_required=review,
             payload=base,
         )

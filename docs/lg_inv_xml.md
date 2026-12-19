@@ -212,9 +212,12 @@ supuesto: un camino que no consta no se emite.
 | `payload.referencias` | `referencia` de las `<a class="refPost">` del texto elegido |
 | `payload.notas` | notas `<blockquote>` con su fecha de efectos, resuelta con `normative_impact.find_dates` |
 
-Las `evidence` del evento usan la gramática de `docs/lg_integracion.md`:
-`sources/<ruta>#art-24`, `sha256:<64 hex>`, `commit:<40 hex>` y `boe:BOE-A-…`. Nada de prosa: una
-evidencia que el integrador no pueda verificar no es una evidencia.
+Las `evidence` del evento son el **ancla del precepto en el fichero fijado**
+(`sources/<ruta>#art-24`): lo único que un consumidor puede seguir hasta la fuente. La huella
+(`sha256`), el commit y el `boe_id` identifican la fuente pero **no** la línea, así que no se
+publican como evidencia: viajan en `payload.trazabilidad` y en `source_commit`, donde nadie los
+confunde con una cita. Sin precepto no hay ancla que ofrecer y la lista va vacía, en vez de llevar
+una miga legible.
 
 ### 2.8. Contrato
 
@@ -229,7 +232,7 @@ def run(root: pathlib.Path, events: list[dict]) -> list[dict]:
 | `article` | identificador completo (`art-24`, `da-61`); `null` si el evento no nombra precepto (no se deduce) |
 | `tax_year` | entero o `null` |
 | `source_commit` | commit de la fuente usada, 40 hex, o `null` |
-| `evidence` | lista de cadenas en la gramática de §2.7; vacía solo cuando no hay fuente |
+| `evidence` | ancla del precepto en el fichero fijado (§2.7); vacía cuando no hay precepto o no hay fuente |
 | `review_required` | decisión, nunca `null` |
 | `payload` | `schema`, `modo`, `boe_id`, `source_id`, `unit_path`, `devengo`, `registros`, `bloques`, `preceptos`, `seleccion`, `bloque`, `version`, `fechas`, `unidades`, `unidad`, `referencias`, `notas`, `trazabilidad`, `avisos` y, según el modo, `comparacion` o `markdown` |
 

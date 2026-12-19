@@ -6,8 +6,10 @@ su cuenta: consume [`scripts/lg_grafo.py`](lg_grafo.md) (`load_corpus`, `constru
 (`NORMA#art-24.1`); aquí la unidad es el **apartado y la letra**, y el grafo se recompone sobre las
 mismas aristas:
 
-1. **Unidad como nodo.** Cada evento lleva `article` (identificador completo, `art-24.1.a`),
-   `payload.source_id` y `payload.unit_path` (lista de apartado/letra, vacía en el artículo). La
+1. **Unidad como nodo.** Cada evento lleva `article` (la clave del registro, `art-24`),
+   `payload.source_id` y `payload.unit_path` (lista de apartado/letra, vacía en el artículo). El
+   identificador completo con la unidad dentro (`art-24.1.a`) no se publica en `article`: se
+   recompone con los dos, y los eventos lo llevan en `payload.origen`/`payload.destino`. La
    excepción declarada son las referencias sin resolver que viven en un fichero que no es una norma
    fijada: ahí `article` es `null`, `unit_path` vacía y el precepto citado queda en
    `payload.clave`/`payload.apartado`.
@@ -59,10 +61,10 @@ CLI que emite JSON. Cada evento:
 | :--- | :--- |
 | `kind` | `"inv_remisiones"` |
 | `boe_id` | BOE de la norma del sujeto del evento, o `null` |
-| `article` | identificador completo de la unidad del sujeto (`art-24.1.a`), o `null` |
+| `article` | clave del registro del sujeto (`art-24`); la unidad va en `payload.unit_path`. `null` si el evento no habla de un precepto |
 | `tax_year` | ejercicio de la fuente (`int`) o `null` |
 | `source_commit` | commit fijado de la fuente en `sources/MANIFEST.json`, o `null` |
-| `evidence` | lista de cadenas `fichero:línea …` con el hecho que sostiene el vínculo |
+| `evidence` | lista de localizadores `fichero:línea` (o anclas `fichero#art-N`) que sostienen el vínculo; el texto literal que se leyó en esa línea va en `payload` |
 | `review_required` | `true` si el vínculo lo sostiene una inferencia, no una prueba |
 | `payload` | objeto; `payload.tipo` dice qué es, y siempre lleva `source_id` y `unit_path` |
 
@@ -87,7 +89,9 @@ la cita vive en un fichero que no es una fuente fijada (un módulo, un test, un 
 
 Los nombres de nodo de `payload` (`origen`, `destino`, `nodo`, `procedencia`, `via`, `desde`) están
 en la forma de `lg_grafo` (`NORMA#art-24.1`) para que encadenen con su impacto; `article` +
-`payload.unit_path` dan esa misma unidad descompuesta.
+`payload.unit_path` dan esa misma unidad descompuesta. Las remisiones conservan además el
+identificador completo en `payload.origen_article`/`payload.destino_article` y el texto literal del
+marcador en `payload.marcadores`.
 
 ## Comandos
 
@@ -110,8 +114,10 @@ dice en vez de disimularlo:
 - el apartado vive en el destino y en el camino que lo alcanza, no en el origen;
 - una remisión al artículo entero cubre a sus apartados (`se_solapan` de LG19), así que el cierre de
   `art-24` expande lo escrito en `art-24.1` y el de `art-24.1` no arrastra lo de `art-24.2`;
-- `unit_path` es la descomposición del `article` del evento: `art-24.1.a` → `["1", "a"]`, `art-24` →
-  `[]`. Un test comprueba que las dos formas no se contradicen en ningún evento.
+- `unit_path` es la descomposición del nodo del evento: `art-24.1.a` → `["1", "a"]`, `art-24` →
+  `[]`. El ordinal del precepto **no** es una unidad (`art-7.º` → `[]`), y el del apartado no se
+  parte (`3.ª` → `["3.ª"]`, no `["3", "ª"]`). Un test comprueba que la clave y el camino no se
+  contradicen con el nodo en ningún evento.
 
 ## Remisiones entre leyes
 
@@ -207,6 +213,14 @@ integrador la sigue marcando. `sin_atribucion` tampoco se mueve: son eventos sin
 es lo honesto; acotar ese recuento a los eventos que de verdad afirman una unidad es una decisión
 del integrador, no de este módulo.
 
+Esa tabla es la medición de la rama que trajo este contrato. La rama que trajo la evidencia
+rastreable y la clave de precepto (`fix/qnext19-evidencia`) mide el mismo corpus con estas dos filas
+más abajo —`articulo_no_interpretable` a **1 364** y `unit_path_invalido` a **0**, con
+`evidencia_sin_procedencia` de 23 033 a **0**—, y este árbol integra las dos mitades: la cita de un
+fichero que no es norma no afirma unidad (`article` a `null`, `unit_path` vacía) y la que sí la tiene
+publica la clave del registro en `article` con los tramos en `payload.unit_path`. El número conjunto
+sobre las 44 fuentes lo da el piloto del coordinador, no este documento.
+
 ## Efectos de un cambio
 
 Un evento de entrada declara el cambio con `article` (con o sin `NORMA#` delante), `payload.cambio`
@@ -255,9 +269,15 @@ alcanza 18 tests, 8 scopes, 4 módulos y 1 ADR, y marca el apartado como no tran
 ## Tests
 
 ```bash
-python3 tests/normative/test_lg_inv_remisiones.py     # 42 tests, sin red y sin Catala
+python3 tests/normative/test_lg_inv_remisiones.py     # 46 tests, sin red y sin Catala
+python3 tests/normative/test_lg_inv_evidencia.py      # 25 tests de localizador, clave y unidad
 pytest tests/normative/                               # junto con los demás de la línea
 ```
+
+`test_lg_inv_evidencia.py` se llama así —y no con el nombre de la rama que lo trajo— porque el
+patrón canónico de la línea (`test_lg_inv_*.py`) es el que `scripts/lg_ci_r2.py scope --line inv19`
+acepta y el que `unittest discover` de `.github/workflows/inv19.yml` ejecuta: un fichero con otro
+nombre ni entraba en el alcance ni se descubría, así que sus 25 casos no contaban.
 
 Construyen un repo mínimo con dos leyes (una con artículos 24, 25, 30, 51 y 68 con apartados, otra
 con 24 y 25), una remisión entre leyes, cuatro módulos, dos tests y un ADR, y fijan: el contrato de
