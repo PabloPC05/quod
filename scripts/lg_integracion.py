@@ -213,7 +213,7 @@ TAX_YEAR_MAX = 2100
 
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-BOE_ID_RE = re.compile(r"^BOE-[A-Z]-\d{4}-\d+$")
+BULLETIN_ID_RE = re.compile(r"^[A-Z]{2,6}-[A-Za-z0-9]+-\d{4}-\d+$")
 LINE_SUFFIX_RE = re.compile(r"^(?P<path>.+):(?P<line>\d+)$")
 NETWORK_IMPORT_RE = re.compile(
     r"^[ \t]*(?:from|import)[ \t]+"
@@ -281,8 +281,12 @@ def validate_event(
         if boe_id is not None:
             if not isinstance(boe_id, str) or not boe_id.strip():
                 add(ERROR, "boe_id_forma", "`boe_id` debe ser cadena no vacía o null")
-            elif not BOE_ID_RE.match(boe_id):
-                add(AVISO, "boe_id_forma", f"`{boe_id}` no tiene la forma BOE-X-AAAA-N")
+            elif not BULLETIN_ID_RE.match(boe_id):
+                add(
+                    AVISO,
+                    "boe_id_forma",
+                    f"`{boe_id}` no tiene la forma de un identificador de boletín (BOE-A-2006-20764)",
+                )
 
     if "article" in event:
         article = event["article"]
@@ -343,6 +347,15 @@ def validate_events(
     for index, event in enumerate(events):
         issues.extend(validate_event(event, index=index, allowed=allowed))
     return issues
+
+
+def limited(messages: Sequence[str], limit: int = 20) -> list[str]:
+    """Recorta una lista de mensajes para que el informe no sea una pared de repeticiones."""
+
+    items = list(messages)
+    if len(items) <= limit:
+        return items
+    return items[:limit] + [f"… y {len(items) - limit} más"]
 
 
 def split_issues(issues: Iterable[Issue]) -> tuple[list[Issue], list[Issue]]:
@@ -630,16 +643,16 @@ def check_kind(
         check.errors.append(f"run: devuelve {type(returned).__name__}, el contrato pide `list[dict]`")
         return check
     run_errors, run_warnings = split_issues(validate_events(returned))
-    check.errors.extend(f"run: {issue.render()}" for issue in run_errors[:10])
-    check.warnings.extend(f"run: {issue.render()}" for issue in run_warnings[:10])
+    check.errors.extend(limited([f"run: {issue.render()}" for issue in run_errors], 10))
+    check.warnings.extend(limited([f"run: {issue.render()}" for issue in run_warnings], 10))
 
     if probe:
         _ok, invocation, cli_errors, cli_warnings = probe_cli(
             root, check.path, kind=kind, timeout=timeout
         )
         check.cli = invocation
-        check.errors.extend(cli_errors)
-        check.warnings.extend(cli_warnings)
+        check.errors.extend(limited(cli_errors, 10))
+        check.warnings.extend(limited(cli_warnings, 10))
     return check
 
 
@@ -772,8 +785,8 @@ def classify_evidence(
 
     if raw.startswith("boe:"):
         boe_id = raw[len("boe:") :].strip()
-        if not BOE_ID_RE.match(boe_id):
-            return "sin_esquema", f"`{boe_id}` no tiene la forma BOE-X-AAAA-N"
+        if not BULLETIN_ID_RE.match(boe_id):
+            return "sin_esquema", f"`{boe_id}` no tiene la forma de un identificador de boletín"
         if mode == "estructural":
             return "forma_ok", "forma de identificador BOE"
         if manifest is None or boe_id not in manifest.boe_ids:
@@ -918,6 +931,22 @@ def check_queue_dir(queue_dir: Path, root: Path) -> str | None:
     return None
 
 
+def new_events(produced: Sequence[dict[str, Any]], income: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Lo que una etapa **aporta** al flujo.
+
+    Los módulos de la línea leyeron el contrato de dos maneras: unos devuelven solo sus eventos
+    (`monitor`, `temporal`, `cola`) y otros devuelven la lista que reciben con los suyos añadidos
+    (`auditoria`, que además los añade en el sitio). Las dos son defendibles, así que el integrador
+    no elige por ellos: si la salida empieza por la entrada tal cual, se queda con la cola —lo
+    añadido—, y si no, se queda con todo. Sin esta regla, un módulo acumulador duplicaría la
+    historia en cada etapa y las cifras del informe mentirían.
+    """
+
+    if len(produced) >= len(income) and list(produced[: len(income)]) == list(income):
+        return list(produced[len(income) :])
+    return list(produced)
+
+
 def stage_kwargs(func: Any) -> dict[str, Any]:
     """Parámetros de activación que la etapa declara en su propio `run`.
 
@@ -1013,10 +1042,11 @@ def _run_stages(
             continue
 
         stage = Stage(kind=kind, status="ejecutada", entrada=len(history))
-        before = copy.deepcopy(history)
+        snapshot = copy.deepcopy(history)
+        income = copy.deepcopy(snapshot)
         started = time.perf_counter()
         try:
-            produced = module.run(root, history, **stage_kwargs(module.run))
+            produced = module.run(root, income, **stage_kwargs(module.run))
         except Exception as exc:  # noqa: BLE001 - la etapa falla y se informa
             stage.segundos = time.perf_counter() - started
             stage.status = "fallo"
@@ -1027,7 +1057,7 @@ def _run_stages(
             continue
         stage.segundos = time.perf_counter() - started
 
-        if history != before:
+        if income != snapshot:
             stage.warnings.append("run: muta la historia de entrada")
 
         if not isinstance(produced, list):
@@ -1040,14 +1070,19 @@ def _run_stages(
 
         issues = validate_events(produced, allowed=ALL_EVENT_KINDS)
         errors, warnings = split_issues(issues)
-        stage.errors.extend(issue.render() for issue in errors)
-        stage.warnings.extend(issue.render() for issue in warnings)
-        stage.salida = len(produced)
+        stage.errors.extend(limited([issue.render() for issue in errors], 20))
+        stage.warnings.extend(limited([issue.render() for issue in warnings], 20))
+        added = new_events(produced, snapshot)
+        stage.salida = len(added)
+        if len(added) != len(produced):
+            stage.warnings.append(
+                f"run: devuelve la historia con {len(added)} evento(s) añadido(s); se incorpora solo lo nuevo"
+            )
         if errors:
             stage.status = "salida_invalida"
             failed = True
             pendientes.append(kind)
-        history.extend(copy.deepcopy(produced))
+        history.extend(copy.deepcopy(added))
         stages.append(stage)
 
     evidence_mode = "estructural" if synthetic else "fijada"
@@ -1423,10 +1458,15 @@ def render_markdown(report: dict[str, Any]) -> str:
     evidence = report["evidencia"]
     lines.append("## 4. Evidencias")
     lines.append("")
-    lines.append(
-        f"- Modo: `{evidence['modo']}`"
-        + (" (MANIFEST leído)" if evidence["manifest"] else " (sin `sources/MANIFEST.json`)")
-    )
+    if evidence["modo"] == "estructural":
+        lines.append(
+            "- Modo: `estructural` (solo la forma de la evidencia: **no** se ha comprobado contra "
+            "`sources/MANIFEST.json`, así que ninguna se da por verificada)"
+        )
+    elif evidence["manifest"]:
+        lines.append("- Modo: `fijada` (MANIFEST leído)")
+    else:
+        lines.append("- Modo: `fijada`, pero no hay `sources/MANIFEST.json`: nada se da por fijado")
     lines.append(
         "- Estados: "
         + (", ".join(f"`{status}` {count}" for status, count in evidence["totales"].items() if count) or "—")
@@ -1643,7 +1683,11 @@ def cmd_evidence(args: argparse.Namespace) -> int:
             "# Evidencias LG19",
             "",
             f"- Modo: `{validation['modo']}`"
-            + (" (MANIFEST leído)" if validation["manifest"] else " (sin `sources/MANIFEST.json`)"),
+            + (
+                " (no se comprueba contra el MANIFEST)"
+                if validation["modo"] == "estructural"
+                else (" (MANIFEST leído)" if validation["manifest"] else " (sin `sources/MANIFEST.json`)")
+            ),
             "- Estados: "
             + (", ".join(f"`{s}` {n}" for s, n in validation["totales"].items() if n) or "—"),
         ]

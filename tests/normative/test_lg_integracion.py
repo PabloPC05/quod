@@ -687,6 +687,61 @@ class CompatibilityTests(RepoCase):
         self.assertTrue(apply_file.is_file())
         self.assertEqual(apply_file.read_text(encoding="utf-8"), "True")
 
+    def test_solo_se_incorpora_lo_que_la_etapa_aporta(self) -> None:
+        a, b = canonical_event(), canonical_event(article="art-25")
+        self.assertEqual(lg.new_events([a, b], [a]), [b])
+        self.assertEqual(lg.new_events([b], [a]), [b])
+        self.assertEqual(lg.new_events([], []), [])
+        self.assertEqual(lg.new_events([a], []), [a])
+
+    def test_una_etapa_que_acumula_no_duplica_la_historia(self) -> None:
+        self.repo.write_all()
+        self.repo.write_raw(
+            "auditoria",
+            "def run(root, events):\n"
+            "    events.append({\n"
+            "        'kind': 'auditoria',\n"
+            "        'boe_id': 'BOE-A-2006-20764',\n"
+            "        'article': 'art-24',\n"
+            "        'tax_year': 2026,\n"
+            "        'source_commit': None,\n"
+            "        'evidence': ['sources/lirpf_35_2006/2026/BOE-A-2006-20764.md'],\n"
+            "        'review_required': False,\n"
+            "        'payload': {'tipo': 'resumen'},\n"
+            "    })\n"
+            "    return events\n\n"
+            "def main():\n    print('[]')\n    return 0\n\n"
+            "if __name__ == '__main__':\n    raise SystemExit(main())\n",
+        )
+        report = lg.run_pipeline(self.root, lg.synthetic_events(self.root))
+        # Este módulo añade un único evento y devuelve la historia: no se duplica nada.
+        self.assertEqual(report["resumen"]["por_kind"]["auditoria"], 1)
+        # 2 semillas + 2 de monitor + 2 de temporal + 2 del grafo + 1 del auditor = 9, y ni uno
+        # de más: el auditor devuelve la historia entera y aun así no se duplica.
+        self.assertEqual(report["resumen"]["eventos"], 9)
+        auditoria = [stage for stage in report["etapas"] if stage["kind"] == "auditoria"][0]
+        self.assertTrue(
+            any("se incorpora solo lo nuevo" in warning for warning in auditoria["warnings"]),
+            auditoria["warnings"],
+        )
+        self.assertEqual(auditoria["salida"], 1)
+
+    def test_la_etapa_recibe_una_copia_de_la_historia(self) -> None:
+        self.repo.write_all()
+        self.repo.write_raw(
+            "temporal",
+            "def run(root, events):\n"
+            "    events.clear()\n"
+            "    return []\n\n"
+            "def main():\n    print('[]')\n    return 0\n\n"
+            "if __name__ == '__main__':\n    raise SystemExit(main())\n",
+        )
+        report = lg.run_pipeline(self.root, lg.synthetic_events(self.root))
+        # La etapa ha vaciado su copia, no la historia del flujo.
+        self.assertEqual(report["resumen"]["semilla"], 2)
+        self.assertEqual(report["resumen"]["por_kind"]["monitor"], 4)
+        self.assertEqual(report["estado"], "completo")
+
     def test_sin_apply_declarado_no_se_pasa_nada_de_mas(self) -> None:
         def run(root, events):  # firma del contrato, sin extras
             return []
