@@ -859,6 +859,174 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual([row["planner_id"] for row in t3], ["PT-INV19-0001", "PT-INV19-0002", "PT-INV19-0003"])
 
 
+def _row(**overrides) -> dict:
+    """Fila de inventario completa, con lo mínimo para las pruebas de contrato."""
+
+    row = {
+        "source_id": SOURCE_ID,
+        "boe_id": BOE_ID,
+        "article": "art-24",
+        "unit_path": ["1"],
+        "tax_year": 2026,
+        "source_commit": COMMIT,
+        "etapas": ["inventario"],
+        "evidence": [f"{SOURCE_REL}:1"],
+        "review_required": False,
+        "resoluble": True,
+        "anclas": [f"{SOURCE_REL}:1"],
+        "datos": {},
+    }
+    row.update(overrides)
+    return row
+
+
+class NormalizationTests(unittest.TestCase):
+    """Lo derivado se declara y lo legítimo no se confunde con un error.
+
+    Los cuatro hallazgos de `docs/lg_inv_adversarial.md` que tocan al integrador: `boe_id` que falta
+    y el `MANIFEST` demuestra, evidencia sin `file:line` que se clasifica sin borrarse, artículos que
+    el corpus no resuelve y dos versiones publicadas de la misma unidad.
+    """
+
+    def root(self) -> Path:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "repo"
+        root.mkdir(parents=True)
+        write_manifest(root)
+        return root
+
+    def test_manifest_anchors_da_la_linea_de_cada_norma(self) -> None:
+        root = self.root()
+        anchors = inv.manifest_anchors(root)
+        self.assertEqual(anchors[SOURCE_ID], "sources/MANIFEST.json:1")
+
+    def test_normalize_event_completa_boe_id_y_ancla_y_lo_declara(self) -> None:
+        root = self.root()
+        event = {
+            "kind": "inv_scopes",
+            "boe_id": None,
+            "article": "art-24",
+            "tax_year": 2026,
+            "source_commit": COMMIT,
+            "evidence": ["boe:BOE-A-2006-20764"],
+            "review_required": False,
+            "payload": {"source_id": SOURCE_ID, "unit_path": ["1"]},
+        }
+        normalizado, campos = inv.normalize_event(event, root, inv.manifest_anchors(root))
+        self.assertEqual(sorted(campos), ["ancla", "boe_id"])
+        self.assertEqual(normalizado["boe_id"], BOE_ID)
+        self.assertEqual(normalizado["payload"]["derivado"], {"boe_id": "MANIFEST"})
+        self.assertIn("sources/MANIFEST.json:1", normalizado["evidence"])
+        self.assertIn("boe:BOE-A-2006-20764", normalizado["evidence"])
+        self.assertIsNone(event["boe_id"], "el original no se muta")
+
+    def test_normalize_event_respeta_lo_que_ya_venia(self) -> None:
+        root = self.root()
+        event = {
+            "kind": "inv_scopes",
+            "boe_id": BOE_ID,
+            "article": "art-24",
+            "tax_year": 2026,
+            "source_commit": COMMIT,
+            "evidence": ["sources/MANIFEST.json:1"],
+            "review_required": False,
+            "payload": {"source_id": SOURCE_ID, "unit_path": []},
+        }
+        normalizado, campos = inv.normalize_event(event, root, inv.manifest_anchors(root))
+        self.assertEqual(campos, [], "sin nada que derivar no se declara nada")
+        self.assertNotIn("derivado", normalizado["payload"])
+        self.assertEqual(normalizado["evidence"], ["sources/MANIFEST.json:1"])
+
+    def test_classify_evidence_no_borra_la_prosa(self) -> None:
+        root = self.root()
+        buckets = inv.classify_evidence(
+            [
+                f"{SOURCE_REL}:1",
+                "sources/MANIFEST.json:1",
+                "boe:BOE-A-2006-20764",
+                "MANIFEST › LIRPF_35_2006",
+                "sources/inexistente.md:9",
+            ],
+            root,
+        )
+        self.assertEqual(buckets["fijada"], [f"{SOURCE_REL}:1"])
+        self.assertEqual(buckets["manifest"], ["sources/MANIFEST.json:1"])
+        self.assertEqual(buckets["estructurada"], ["boe:BOE-A-2006-20764"])
+        self.assertEqual(
+            buckets["prosa"],
+            ["MANIFEST › LIRPF_35_2006", "sources/inexistente.md:9"],
+            "una ruta que no existe no es un ancla",
+        )
+
+    def test_un_articulo_que_el_corpus_no_resuelve_no_es_resoluble(self) -> None:
+        rows = inv.inventory_rows(
+            [
+                {
+                    "kind": inv.EVENT_KIND,
+                    "boe_id": BOE_ID,
+                    "article": "dd-?",
+                    "tax_year": 2026,
+                    "source_commit": COMMIT,
+                    "evidence": [f"{SOURCE_REL}:1"],
+                    "review_required": False,
+                    "payload": {"source_id": SOURCE_ID, "unit_path": [], "stage": "inventario"},
+                }
+            ]
+        )
+        self.assertFalse(rows[0]["resoluble"])
+        task = inv.planner_tasks(
+            [dict(rows[0], unit_path=[], resoluble=False, anclas=[f"{SOURCE_REL}:1"])]
+        )[0]
+        self.assertEqual(task["estado"], "pendiente_revision")
+
+    def test_una_fila_sin_ancla_no_queda_lista_para_el_planner(self) -> None:
+        task = inv.planner_tasks([_row(anclas=[])])[0]
+        self.assertEqual(task["estado"], "pendiente_revision")
+
+    def test_unit_re_acepta_los_apartados_reales_del_corpus(self) -> None:
+        for unit in ("1", "20", "3.ª", "3.º", "ª", "a", "bis", "sexies", "septies"):
+            self.assertTrue(inv.UNIT_RE.match(unit), unit)
+        self.assertFalse(inv.UNIT_RE.match("apartado tercero"))
+
+    def test_dos_versiones_publicadas_son_legitimas_si_cada_una_tiene_ancla(self) -> None:
+        rows = [
+            _row(source_id="LIRPF_35_2006", source_commit=COMMIT),
+            _row(
+                source_id="LIRPF_35_2006_PRE2027_A",
+                source_commit=OTRO_COMMIT,
+                evidence=["sources/b.md:1"],
+                anclas=["sources/b.md:1"],
+            ),
+        ]
+        conflicts = inv.version_conflicts(rows)
+        self.assertEqual(conflicts["errores"], [])
+        self.assertEqual(len(conflicts["legitimas"]), 1)
+        self.assertEqual(
+            conflicts["legitimas"][0]["commits"], sorted([COMMIT, OTRO_COMMIT])
+        )
+        self.assertEqual(conflicts["legitimas"][0]["clase"], "legitima")
+
+    def test_el_mismo_source_id_con_dos_commits_es_un_error(self) -> None:
+        rows = [
+            _row(source_commit=COMMIT),
+            _row(source_commit=OTRO_COMMIT),
+        ]
+        conflicts = inv.version_conflicts(rows)
+        self.assertEqual(conflicts["legitimas"], [])
+        self.assertEqual(len(conflicts["errores"]), 1)
+        self.assertEqual(conflicts["errores"][0]["motivo"], "un mismo `source_id` con dos commits")
+
+    def test_una_version_sin_ancla_no_se_da_por_buena(self) -> None:
+        rows = [
+            _row(source_commit=COMMIT),
+            _row(source_id="LIRPF_35_2006_PRE2027_A", source_commit=OTRO_COMMIT, anclas=[]),
+        ]
+        conflicts = inv.version_conflicts(rows)
+        self.assertEqual(conflicts["legitimas"], [])
+        self.assertEqual(conflicts["errores"][0]["motivo"], "una versión sin ancla rastreable")
+
+
 class PilotTests(unittest.TestCase):
     """El piloto: completo, determinista, idempotente y con el caso negativo cazado."""
 

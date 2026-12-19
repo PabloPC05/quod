@@ -152,7 +152,12 @@ MANIFEST_REL = Path("sources") / "MANIFEST.json"
 
 #: Fuentes del piloto: la LIRPF de 2026 y su instantánea `pre2027`. Es el corpus que la ronda usa
 #: como referencia («piloto reproducible IRPF»); el resto de normas se recorren con `--all-sources`.
-IRPF_SOURCES: tuple[str, ...] = ("LIRPF_35_2006", "LIRPF_35_2006_PRE2027_A")
+# El piloto va acotado a propósito: `extrae` recorre el corpus entero por llamada y emite ~38 890
+# eventos por semilla, y el flujo completo los copia por etapa. Dos semillas duplican historia y
+# memoria (medido: 5,7 GB y 67 min, abortado). Una sola versión basta para el flujo IRPF; la
+# colisión legítima de versiones (`main` frente a `pre2027`) se prueba con casos sintéticos y con
+# las referencias de `docs/lg_inv_adversarial.md`.
+IRPF_SOURCES: tuple[str, ...] = ("LIRPF_35_2006",)
 SCRIPTS_REL = Path("scripts")
 TARGET_REL = Path("_target") / "inv19"
 
@@ -170,7 +175,16 @@ BULLETIN_ID_RE = re.compile(r"^[A-Z]{2,6}-[A-Za-z0-9]+-\d{4}-\d+$")
 ARTICLE_RE = re.compile(
     r"^(?:[A-Z0-9_]+#)?(?:art|da|dt|dd|df)-\d+(?:[.-][^\s#.-]+)*$"
 )
-UNIT_RE = re.compile(r"^[1-9]\d{0,2}[ºª]?$|^[a-z]$|^(?:bis|ter|quater|quinquies|sexies)$")
+#: Marcas de apartado/letra que el BOE usa de verdad: `1`, `3.ª`, `ª`, `a`, `bis`, `sexies`.
+UNIT_RE = re.compile(
+    r"^\d{1,3}(?:\.?[ºª])?$|^[ºª]$|^[a-z]$|^(?:bis|ter|quater|quinquies|sexies|septies)$"
+)
+#: Un identificador que el corpus publica sin resolver (`dd-?`): no se puede modelar ni encolar.
+UNRESOLVED_ARTICLE_RE = re.compile(r"[?#]")
+#: Ancla rastreable: `ruta:línea`.
+ANCHOR_RE = re.compile(r"^(?P<path>[^:]+):(?P<line>\d+)$")
+#: `id` de cada norma dentro del `MANIFEST`, para anclar su línea.
+MANIFEST_ID_RE = re.compile(r'"id"\s*:\s*"(?P<id>[A-Za-z0-9_]+)"')
 SOURCE_ID_RE = re.compile(r"^[A-Z0-9][A-Z0-9_]*$")
 NETWORK_IMPORT_RE = re.compile(
     r"^[ \t]*(?:from|import)[ \t]+"
@@ -469,7 +483,7 @@ def load_manifest(root: Path) -> tuple[dict[str, Any] | None, list[str]]:
 
 
 def manifest_seeds(
-    root: Path, only: Sequence[str] | None = None
+    root: Path, only: Sequence[str] | None = None, limit: int | None = None
 ) -> tuple[list[dict], list[str]]:
     """Un evento semilla por norma fijada, con su commit, su SHA-256 y su ruta real.
 
@@ -477,7 +491,9 @@ def manifest_seeds(
     existe deja `review_required` a `true` y la evidencia con el motivo, para que la etapa
     `inventario` no confunda «no hay fichero» con «no hay preceptos».
 
-    `only` limita las semillas a esas normas (el piloto usa `IRPF_SOURCES`). Si el filtro no casa
+    `only` limita las semillas a esas normas (el piloto usa `IRPF_SOURCES`) y `limit` recorta el
+    número de semillas en el orden del `MANIFEST`, para que el piloto acotado tenga un tope declarado
+    y no dependa de la memoria disponible. Si el filtro no casa
     con ninguna norma del `MANIFEST` —un corpus mínimo de test, una línea futura— se devuelven todas
     y el problema se anota: quedarse sin semillas por un filtro sería peor que recorrer de más.
     """
@@ -488,6 +504,8 @@ def manifest_seeds(
 
     seeds: list[dict] = []
     problems: list[str] = []
+    if limit is not None and limit >= 0:
+        document["norms"] = document["norms"][:limit]
     wanted = {str(name) for name in only} if only else None
     matched = 0
     for entry in document["norms"]:
@@ -682,6 +700,90 @@ class KindCheck:
             "eventos": self.eventos,
             "segundos": round(self.segundos, 3),
         }
+
+
+def manifest_anchors(root: Path) -> dict[str, str]:
+    """`source_id` → `sources/MANIFEST.json:<línea>`: el ancla rastreable de cada fuente fijada."""
+
+    path = Path(root) / MANIFEST_REL
+    if not path.is_file():
+        return {}
+    anchors: dict[str, str] = {}
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        for match in MANIFEST_ID_RE.finditer(line):
+            anchors.setdefault(match.group("id"), f"{MANIFEST_REL.as_posix()}:{lineno}")
+    return anchors
+
+
+def classify_evidence(
+    items: Sequence[str], root: Path
+) -> dict[str, list[str]]:
+    """Clasifica la evidencia de un evento: `fijada`, `manifest`, `estructurada` o `prosa`.
+
+    `fijada` es la única que un consumidor puede saltar a ver: `ruta:línea` con el fichero en
+    disco. `estructurada` (`boe:`, `commit:`, `sha256:`) identifica la fuente pero no la línea;
+    `prosa` es una miga legible (`MANIFEST › …`) que no se puede seguir. Se informan las cuatro:
+    el integrador no borra la prosa, la cuenta.
+    """
+
+    base = Path(root)
+    buckets: dict[str, list[str]] = {"fijada": [], "manifest": [], "estructurada": [], "prosa": []}
+    for item in items:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        anchor = ANCHOR_RE.match(item)
+        if item.startswith("sources/MANIFEST.json"):
+            buckets["manifest"].append(item)
+        elif anchor and (base / anchor.group("path")).is_file():
+            buckets["fijada"].append(item)
+        elif item.split(":", 1)[0] in {"boe", "commit", "sha256"}:
+            buckets["estructurada"].append(item)
+        else:
+            buckets["prosa"].append(item)
+    return buckets
+
+
+def normalize_event(
+    event: dict[str, Any], root: Path, anchors: dict[str, str]
+) -> tuple[dict[str, Any], list[str]]:
+    """Completa lo que el `MANIFEST` demuestra y **declara** lo derivado.
+
+    - `boe_id` ausente con `payload.source_id` fijado: se rellena desde el `MANIFEST` y se anota
+      `payload.derivado.boe_id = "MANIFEST"` (nunca se inventa un boletín).
+    - Se añade el ancla `sources/MANIFEST.json:<línea>` de esa fuente a la evidencia, para que el
+      evento tenga al menos una miga rastreable.
+
+    Devuelve `(evento, campos_derivados)`. No toca el `kind`, ni el `article`, ni la evidencia que
+    ya venía: añade, no sustituye.
+    """
+
+    normalizado = copy.deepcopy(event)
+    payload = normalizado.setdefault("payload", {})
+    source_id = payload.get("source_id")
+    anchor = anchors.get(str(source_id)) if source_id else None
+    derivados: list[str] = []
+    if source_id and anchor:
+        if normalizado.get("boe_id") is None:
+            manifest, _ = load_manifest(root)
+            boe_id = None
+            if manifest:
+                for entry in manifest.get("norms") or []:
+                    if isinstance(entry, dict) and entry.get("id") == source_id:
+                        boe_id = entry.get("boe_id")
+                        break
+            if isinstance(boe_id, str) and boe_id:
+                normalizado["boe_id"] = boe_id
+                derivados.append("boe_id")
+                derivado = payload.get("derivado")
+                if not isinstance(derivado, dict):
+                    derivado = {}
+                derivado["boe_id"] = "MANIFEST"
+                payload["derivado"] = derivado
+        evidence = normalizado.setdefault("evidence", [])
+        if isinstance(evidence, list) and anchor not in evidence:
+            evidence.append(anchor)
+            derivados.append("ancla")
+    return normalizado, derivados
 
 
 def probe_seed(root: Path | None = None) -> dict[str, Any]:
@@ -884,6 +986,7 @@ def run_pipeline(
     estado = "completo"
     # Huellas ya vistas, incrementales: recalcularlas por etapa era O(etapas × historia) de JSON.
     seen: set[str] = {canonical(event) for event in history}
+    anchors = manifest_anchors(base)
 
     for kind in stages:
         path = module_path(directory, kind)
@@ -982,6 +1085,18 @@ def run_pipeline(
             estado = "fallido"
             continue
 
+        # Lo que el MANIFEST puede demostrar se completa aquí y se declara en `payload.derivado`.
+        derivados = 0
+        normalizados: list[dict] = []
+        for event in añadidos:
+            normalizado, campos = normalize_event(event, base, anchors)
+            if campos:
+                derivados += 1
+            normalizados.append(normalizado)
+        añadidos = normalizados
+        if derivados:
+            avisos.append(f"{derivados} evento(s) completados desde el MANIFEST (`boe_id` y ancla)")
+
         fresh: list[dict] = []
         duplicados = 0
         for event in añadidos:
@@ -1023,11 +1138,13 @@ def run_pipeline(
         "pendientes": pendientes,
         "eventos": history,
         "semillas": seeds_original,
-        "resumen": summarize(history, seeds=seeds_original),
+        "resumen": summarize(history, seeds=seeds_original, root=base),
     }
 
 
-def summarize(events: Sequence[dict], *, seeds: Sequence[dict] | None = None) -> dict[str, Any]:
+def summarize(
+    events: Sequence[dict], *, seeds: Sequence[dict] | None = None, root: Path | None = None
+) -> dict[str, Any]:
     """Cifras del flujo: normas, preceptos, apartados, eventos, revisión y etapas."""
 
     normas = {
@@ -1054,6 +1171,15 @@ def summarize(events: Sequence[dict], *, seeds: Sequence[dict] | None = None) ->
         stage = event_stage(event) or "sin_etapa"
         por_etapa[stage] = por_etapa.get(stage, 0) + 1
     revisión = sum(1 for event in events if event.get("review_required"))
+    evidencia: dict[str, int] = {"fijada": 0, "manifest": 0, "estructurada": 0, "prosa": 0}
+    irresolubles = 0
+    for event in events:
+        buckets = classify_evidence(event.get("evidence") or [], root)
+        for name, items in buckets.items():
+            evidencia[name] += len(items)
+        article = event.get("article")
+        if isinstance(article, str) and UNRESOLVED_ARTICLE_RE.search(article):
+            irresolubles += 1
     return {
         "normas": len(normas),
         "preceptos": len(preceptos),
@@ -1061,6 +1187,8 @@ def summarize(events: Sequence[dict], *, seeds: Sequence[dict] | None = None) ->
         "eventos": len(events),
         "semillas": len(seeds or []),
         "revision": revisión,
+        "evidencia": evidencia,
+        "identificadores_irresolubles": irresolubles,
         "por_etapa": dict(sorted(por_etapa.items())),
         "huella": digest(events),
     }
@@ -1090,6 +1218,8 @@ def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
                 "etapas": [],
                 "evidence": [],
                 "review_required": False,
+                "resoluble": True,
+                "anclas": [],
                 "datos": {},
             },
         )
@@ -1099,11 +1229,71 @@ def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
             if item not in row["evidence"]:
                 row["evidence"].append(item)
         row["review_required"] = bool(row["review_required"] or event.get("review_required"))
+        if UNRESOLVED_ARTICLE_RE.search(str(event.get("article"))):
+            row["resoluble"] = False
         if isinstance(payload.get("data"), dict):
             row["datos"].update(payload["data"])
         elif isinstance(payload.get("datos"), dict):
             row["datos"].update(payload["datos"])
-    return [rows[key] for key in sorted(rows)]
+    # El ancla rastreable de cada fila se calcula una vez, sobre su evidencia completa.
+    resultado = [rows[key] for key in sorted(rows)]
+    for row in resultado:
+        row["anclas"] = [
+            item
+            for item in row["evidence"]
+            if ANCHOR_RE.match(item) or item.startswith("sources/MANIFEST.json")
+        ]
+    return resultado
+
+
+def version_conflicts(rows: Sequence[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Separa las dos versiones legítimas de una unidad de una colisión de verdad.
+
+    La LIRPF está fijada dos veces en el corpus (`main` y la foto `pre2027`): misma norma, mismo
+    precepto y mismo apartado, con `source_id` y `commit` distintos. Eso **no** es un error: son dos
+    versiones publicadas, cada una con su evidencia. Lo que sí es un error es que un mismo
+    `source_id` aparezca con dos commits, o que una versión no tenga ninguna ancla rastreable.
+    """
+
+    groups: dict[tuple[str, tuple[str, ...]], list[dict[str, Any]]] = {}
+    for row in rows:
+        key = (str(row.get("article")), tuple(str(step) for step in row.get("unit_path") or []))
+        groups.setdefault(key, []).append(row)
+
+    legitimas: list[dict[str, Any]] = []
+    errores: list[dict[str, Any]] = []
+    for (article, unit), members in sorted(groups.items()):
+        commits = {str(row.get("source_commit")) for row in members if row.get("source_commit")}
+        if len(commits) <= 1:
+            continue
+        versiones = [
+            {
+                "source_id": row.get("source_id"),
+                "source_commit": row.get("source_commit"),
+                "con_ancla": bool(row.get("anclas")),
+            }
+            for row in members
+        ]
+        fuentes = {str(row.get("source_id")) for row in members}
+        entry = {
+            "article": article,
+            "unit_path": list(unit),
+            "commits": sorted(commits),
+            "versiones": versiones,
+        }
+        if len(fuentes) > 1 and all(item["con_ancla"] for item in versiones):
+            entry["clase"] = "legitima"
+            entry["motivo"] = "dos versiones publicadas de la misma norma, cada una con su ancla"
+            legitimas.append(entry)
+        else:
+            entry["clase"] = "error"
+            entry["motivo"] = (
+                "un mismo `source_id` con dos commits"
+                if len(fuentes) == 1
+                else "una versión sin ancla rastreable"
+            )
+            errores.append(entry)
+    return {"legitimas": legitimas, "errores": errores}
 
 
 # ---------------------------------------------------------------------------
@@ -1140,7 +1330,15 @@ def planner_tasks(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                 "etapas": list(row.get("etapas") or []),
                 "evidence": list(row.get("evidence") or []),
                 "review_required": bool(row.get("review_required")),
-                "estado": "pendiente_revision" if row.get("review_required") else "listo_para_planner",
+                "resoluble": bool(row.get("resoluble", True)),
+                "anclas": list(row.get("anclas") or []),
+                "estado": (
+                    "listo_para_planner"
+                    if row.get("resoluble", True)
+                    and row.get("anclas")
+                    and not row.get("review_required")
+                    else "pendiente_revision"
+                ),
             }
         )
     return tasks
@@ -1247,6 +1445,7 @@ def run_pilot(
     workdir: Path | None = None,
     write: bool = True,
     all_sources: bool = False,
+    max_seeds: int | None = 1,
 ) -> dict[str, Any]:
     """Piloto reproducible: inventario IRPF → tareas del Planner → T3 simulado, con negativos.
 
@@ -1259,7 +1458,9 @@ def run_pilot(
 
     base = Path(root)
     started = time.perf_counter()
-    seeds, seed_problems = manifest_seeds(base, None if all_sources else IRPF_SOURCES)
+    seeds, seed_problems = manifest_seeds(
+        base, None if all_sources else IRPF_SOURCES, limit=None if all_sources else max_seeds
+    )
     first = run_pipeline(base, seeds, corpus_seeds=True)
 
     # Un inventario incompleto o fallido no se proyecta a tareas: la línea no simula éxito.
@@ -1298,7 +1499,8 @@ def run_pilot(
         and bool(tasks)
         and bool(t3)
     )
-    ok = completo and stable and deterministic and negative["detectado"]
+    versiones = version_conflicts(rows_first)
+    ok = completo and stable and deterministic and negative["detectado"] and not versiones["errores"]
     report = {
         "schema": PILOT_SCHEMA,
         "root": str(base),
@@ -1332,6 +1534,25 @@ def run_pilot(
             "huella_repeticion": huella_repeticion,
             "eventos_pasada_1": eventos_1,
             "eventos_pasada_2": eventos_2,
+        },
+        "resolucion": {
+            "filas": len(rows_first),
+            "resolubles": sum(1 for row in rows_first if row.get("resoluble", True)),
+            "irresolubles": sum(1 for row in rows_first if not row.get("resoluble", True)),
+            "con_ancla": sum(1 for row in rows_first if row.get("anclas")),
+            "sin_ancla": sum(1 for row in rows_first if not row.get("anclas")),
+            "revision": sum(1 for row in rows_first if row.get("review_required")),
+            # Dos versiones de la misma unidad (main / pre2027) son legítimas si cada una tiene ancla.
+            "versiones_legitimas": len(versiones["legitimas"]),
+            "colisiones_error": len(versiones["errores"]),
+            "listas_para_planner": sum(1 for task in tasks if task.get("estado") == "listo_para_planner"),
+            "pendientes_de_revision": sum(
+                1 for task in tasks if task.get("estado") == "pendiente_revision"
+            ),
+        },
+        "versiones": {
+            "legitimas": limited(versiones["legitimas"], 20),
+            "errores": limited(versiones["errores"], 20),
         },
         "negativo": negative,
         "pendientes": first["pendientes"],
@@ -1423,6 +1644,24 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"- Caso negativo detectado: {_cell(report['negativo']['detectado'])} "
             f"({'; '.join(report['negativo']['inventario']['errores'][:3])})"
         )
+        resumen_ev = resumen.get("evidencia") or {}
+        if resumen_ev:
+            lines.append(
+                f"- Evidencia: fijada {resumen_ev.get('fijada', 0)} · manifest "
+                f"{resumen_ev.get('manifest', 0)} · estructurada "
+                f"{resumen_ev.get('estructurada', 0)} · prosa {resumen_ev.get('prosa', 0)} · "
+                f"artículos irresolubles {resumen.get('identificadores_irresolubles', 0)}"
+            )
+        resolucion = report.get("resolucion") or {}
+        if resolucion:
+            lines.append(
+                f"- Resolución: {resolucion['resolubles']} resoluble(s) · "
+                f"{resolucion['irresolubles']} irresoluble(s) · {resolucion['con_ancla']} con ancla · "
+                f"{resolucion['sin_ancla']} sin ancla · versiones legítimas "
+                f"{resolucion['versiones_legitimas']} · colisiones no explicadas "
+                f"{resolucion['colisiones_error']} · Planner: {resolucion['listas_para_planner']} "
+                f"lista(s), {resolucion['pendientes_de_revision']} pendiente(s)"
+            )
         if report.get("ficheros"):
             lines.append(f"- Ficheros: {', '.join(report['ficheros'])}")
         lines.append("")
@@ -1624,7 +1863,11 @@ def _flow_exit(report: dict[str, Any], *, strict: bool) -> int:
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
-    seeds, problems = manifest_seeds(args.root, None if args.all_sources else IRPF_SOURCES)
+    seeds, problems = manifest_seeds(
+        args.root,
+        None if args.all_sources else IRPF_SOURCES,
+        limit=None if args.all_sources else args.max_seeds,
+    )
     if problems and not seeds:
         raise UsageError("no hay semillas: " + "; ".join(problems))
     report = _flow_report(args, seeds)
@@ -1637,7 +1880,11 @@ def cmd_simulate(args: argparse.Namespace) -> int:
 
 
 def cmd_inventory(args: argparse.Namespace) -> int:
-    seeds, problems = manifest_seeds(args.root, None if args.all_sources else IRPF_SOURCES)
+    seeds, problems = manifest_seeds(
+        args.root,
+        None if args.all_sources else IRPF_SOURCES,
+        limit=None if args.all_sources else args.max_seeds,
+    )
     report = _flow_report(args, seeds)
     rows = inventory_rows(report["eventos"])
     payload = {
@@ -1670,7 +1917,11 @@ def cmd_inventory(args: argparse.Namespace) -> int:
 
 def cmd_pilot(args: argparse.Namespace) -> int:
     report = run_pilot(
-        args.root, workdir=args.workdir, write=not args.no_write, all_sources=args.all_sources
+        args.root,
+        workdir=args.workdir,
+        write=not args.no_write,
+        all_sources=args.all_sources,
+        max_seeds=args.max_seeds,
     )
     if args.json:
         _emit(report, out=args.out, json_format=True)
@@ -1721,6 +1972,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="recorre las 44 normas del MANIFEST (lento: cada componente barre el corpus)",
     )
+    simulate.add_argument(
+        "--max-seeds",
+        type=int,
+        default=1,
+        help="tope de semillas del piloto; 0 o negativo para no recortar",
+    )
     simulate.set_defaults(func=cmd_simulate)
 
     inventory = sub.add_parser("inventory", help="filas del inventario y resumen del flujo")
@@ -1728,6 +1985,7 @@ def build_parser() -> argparse.ArgumentParser:
     inventory.add_argument("--out", type=Path, default=None)
     inventory.add_argument("--strict", action="store_true")
     inventory.add_argument("--all-sources", action="store_true")
+    inventory.add_argument("--max-seeds", type=int, default=1, help="tope de semillas")
     inventory.set_defaults(func=cmd_inventory)
 
     pilot = sub.add_parser("pilot", help="piloto IRPF: inventario → Planner → T3 simulado")
@@ -1740,6 +1998,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="piloto sobre las 44 normas en vez del corpus IRPF fijado",
     )
+    pilot.add_argument("--max-seeds", type=int, default=1, help="tope de semillas del piloto")
     pilot.set_defaults(func=cmd_pilot)
 
     report = sub.add_parser("report", help="vuelve a renderizar un informe JSON")
