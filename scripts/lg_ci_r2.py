@@ -114,7 +114,73 @@ FORBIDDEN: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^sources/"), "la línea LG19 no escribe en sources/ (fuentes fijadas)"),
     (re.compile(r"^src/"), "la línea LG19 no escribe en src/ (módulos Catala)"),
     (re.compile(r"^_target/"), "es salida derivada y ya está ignorada por git"),
+    (
+        re.compile(rf"^scripts/lg_inv_{NAME}\.py$"),
+        "es de la línea INV19 (inventario): su alcance se decide con `--line inv19`",
+    ),
+    (
+        re.compile(rf"^tests/normative/test_lg_inv_{NAME}\.py$"),
+        "es de la línea INV19 (inventario): su alcance se decide con `--line inv19`",
+    ),
+    (
+        re.compile(rf"^docs/lg_inv_{NAME}\.md$"),
+        "es de la línea INV19 (inventario): su alcance se decide con `--line inv19`",
+    ),
 )
+
+#: La ronda INV19 (inventario por precepto y apartado) usa la misma puerta con su propia lista: el
+#: decisor es uno, las familias de cada línea no se mezclan. Se mide contra la base de la ronda
+#: (`feat/lg19-r2-revision`), así que la herencia de LG19 no aparece como cambio ajeno.
+ALLOWED_INV19: tuple[tuple[str, str], ...] = (
+    (rf"scripts/lg_inv_{NAME}\.py", "integrador de la línea INV19"),
+    (rf"scripts/inv_{NAME}\.py", "componente de la línea INV19"),
+    (rf"tests/normative/test_lg_inv_{NAME}\.py", "tests de la línea INV19"),
+    (rf"tests/normative/test_inv_{NAME}\.py", "tests de la línea INV19"),
+    (rf"docs/lg_inv_{NAME}\.md", "documentación de la línea INV19"),
+    (rf"docs/inv19_{NAME}\.md", "documentación de la línea INV19"),
+    (r"docs/ADR/\d{3}-linea-inv19-[a-z0-9-]+\.md", "ADR de la línea INV19"),
+    (r"scripts/lg_ci_r2\.py", "alcance compartido de la CI de la línea"),
+    (r"\.github/workflows/inv19\.yml", "este workflow"),
+)
+
+ALLOWED_RE_INV19: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(rf"^{pattern}$"), motivo) for pattern, motivo in ALLOWED_INV19
+)
+
+FORBIDDEN_INV19: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"^sources/"), "la línea INV19 no escribe en sources/ (fuentes fijadas)"),
+    (re.compile(r"^src/"), "la línea INV19 no escribe en src/ (módulos Catala)"),
+    (re.compile(r"^_target/"), "es salida derivada y ya está ignorada por git"),
+)
+
+#: Las dos líneas, con lo que cada una acepta, lo que prohíbe y cómo se llama en los mensajes.
+LINES: dict[str, dict[str, object]] = {
+    "lg19": {
+        "allowed": ALLOWED_RE,
+        "forbidden": FORBIDDEN,
+        "label": "LG19",
+        "families": ("scripts/lg_*.py", "tests/normative/test_lg_*.py", "docs/lg_*.md"),
+    },
+    "inv19": {
+        "allowed": ALLOWED_RE_INV19,
+        "forbidden": FORBIDDEN_INV19,
+        "label": "INV19",
+        "families": (
+            "scripts/lg_inv_*.py o scripts/inv_*.py",
+            "tests/normative/test_lg_inv_*.py o test_inv_*.py",
+            "docs/lg_inv_*.md o docs/inv19_*.md",
+        ),
+    },
+}
+DEFAULT_LINE = "lg19"
+
+
+def line_config(line: str) -> dict[str, object]:
+    """La configuración de una línea; un nombre desconocido es un error de uso."""
+
+    if line not in LINES:
+        raise UsageError(f"línea desconocida `{line}`: las hay {', '.join(sorted(LINES))}")
+    return LINES[line]
 
 EXIT_OK = 0
 EXIT_AJENO = 1
@@ -161,50 +227,70 @@ def suspicious(path: str) -> str | None:
     return None
 
 
-def allowed(path: str) -> bool:
-    """¿La ruta es de la línea?"""
+def allowed(path: str, line: str = DEFAULT_LINE) -> bool:
+    """¿La ruta es de la línea pedida?
+
+    Las familias prohibidas se miran **antes** que la lista blanca: si no, un patrón blanco ancho
+    (`docs/lg_*.md`) ampararía un fichero de la otra línea (`docs/lg_inv_*.md`) y el recibo diría
+    «dentro» sin pasar nunca por el motivo del rechazo.
+    """
+
+    config = line_config(line)
     candidate = normalize(path)
-    return suspicious(candidate) is None and any(
-        pattern.match(candidate) for pattern, _motivo in ALLOWED_RE
+    if suspicious(candidate) is not None:
+        return False
+    if any(pattern.match(candidate) for pattern, _motivo in config["forbidden"]):  # type: ignore[union-attr]
+        return False
+    return any(
+        pattern.match(candidate) for pattern, _motivo in config["allowed"]  # type: ignore[union-attr]
     )
 
 
-def motif(path: str) -> str:
-    """Por qué se rechaza una ruta. Cadena vacía si la ruta sí es de la línea."""
+def motif(path: str, line: str = DEFAULT_LINE) -> str:
+    """Por qué se rechaza una ruta. Cadena vacía si la ruta sí es de la línea pedida."""
+    config = line_config(line)
     candidate = normalize(path)
     if not candidate:
         return "ruta vacía"
     odd = suspicious(candidate)
     if odd is not None:
         return odd
-    for pattern, motivo in FORBIDDEN:
+    for pattern, motivo in config["forbidden"]:  # type: ignore[union-attr]
         if pattern.match(candidate):
             return motivo
-    if allowed(candidate):
+    if allowed(candidate, line):
         return ""
+    label = config["label"]
+    scripts, tests, docs = config["families"]  # type: ignore[misc]
     if candidate.startswith("scripts/"):
-        return "no es un `scripts/lg_*.py` de la línea (los scripts compartidos son de `ci.yml`)"
+        if line == DEFAULT_LINE:
+            return "no es un `scripts/lg_*.py` de la línea (los scripts compartidos son de `ci.yml`)"
+        return f"no es un {scripts} de la línea (los scripts compartidos son de `ci.yml`)"
     if candidate.startswith("tests/"):
-        return "no es un `tests/normative/test_lg_*.py` de la línea"
+        return f"no es un `{tests}` de la línea"
     if candidate.startswith("docs/"):
-        return "no es un `docs/lg_*.md` de la línea"
+        return f"no es un {docs} de la línea"
     if candidate.startswith(".github/"):
         return "no es el workflow de la línea"
-    return "no es un fichero de la línea LG19"
+    return f"no es un fichero de la línea {label}"
 
 
-def receipt(paths: Iterable[str]) -> dict[str, object]:
+def receipt(paths: Iterable[str], line: str = DEFAULT_LINE) -> dict[str, object]:
     """Informe del alcance: cuántos ficheros pasan y cuáles no, con su motivo."""
+    config = line_config(line)
     seen: list[str] = []
     for raw in paths:
         candidate = normalize(raw)
         if not candidate or candidate in seen:
             continue
         seen.append(candidate)
-    inside = [path for path in seen if allowed(path)]
-    outside = [{"ruta": path, "motivo": motif(path)} for path in seen if not allowed(path)]
+    inside = [path for path in seen if allowed(path, line)]
+    outside = [
+        {"ruta": path, "motivo": motif(path, line)} for path in seen if not allowed(path, line)
+    ]
     return {
         "schema": SCHEMA,
+        "linea": config["label"],
         "aceptados": len(inside),
         "ficheros": inside,
         "inesperados": outside,
@@ -223,14 +309,15 @@ def read_paths(source: Path | None) -> list[str]:
 def render(report: dict[str, object]) -> str:
     """El informe en texto: una línea por fichero ajeno, y el recuento al final."""
     outside = report["inesperados"]
+    label = report.get("linea") or "LG19"
     lines = [f"AJENO - {row['ruta']}: {row['motivo']}" for row in outside]
     if report["ok"]:
         lines.append(
-            f"alcance LG19 OK: los {report['aceptados']} fichero(s) del cambio son de la línea"
+            f"alcance {label} OK: los {report['aceptados']} fichero(s) del cambio son de la línea"
         )
     else:
         lines.append(
-            f"alcance LG19 rechazado: {len(outside)} de {report['total']} fichero(s) del cambio"
+            f"alcance {label} rechazado: {len(outside)} de {report['total']} fichero(s) del cambio"
             " no son de la línea"
         )
     return "\n".join(lines)
@@ -239,7 +326,7 @@ def render(report: dict[str, object]) -> str:
 def cmd_scope(args: argparse.Namespace) -> int:
     if args.from_file is not None and not Path(args.from_file).exists():
         raise UsageError(f"{args.from_file}: no existe")
-    report = receipt(read_paths(args.from_file))
+    report = receipt(read_paths(args.from_file), args.line)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -420,6 +507,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="fichero con una ruta por línea (por defecto, la entrada estándar; `-` es stdin)",
+    )
+    scope.add_argument(
+        "--line",
+        choices=tuple(sorted(LINES)),
+        default=DEFAULT_LINE,
+        help="línea cuyo alcance se comprueba: lg19 (por defecto) o inv19",
     )
     scope.add_argument("--json", action="store_true", help="informe en JSON")
     scope.set_defaults(func=cmd_scope)

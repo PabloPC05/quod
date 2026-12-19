@@ -135,6 +135,10 @@ TEST_MARKER_LIKE_RE = re.compile(r"^#*\s*\[\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s
 LG19_KINDS: tuple[str, ...] = ("monitor", "temporal", "grafo", "auditoria", "backlog", "cola")
 LG19_INTEGRATOR = "integracion"
 LG19_SCRIPTS_GLOB = "lg_*.py"
+#: Prefijo de los scripts de la línea INV19 (inventario por precepto): comparten el prefijo `lg_`
+#: pero no son etapas de esta línea ni se les pide registro en su `KINDS`. Su contrato lo comprueba
+#: `scripts/lg_inv_integra.py contract` y su alcance, `lg_ci_r2.py scope --line inv19`.
+LG19_OTHER_LINE_PREFIX = "lg_inv_"
 LG19_TESTS_DIR = Path("tests") / "normative"
 #: La suite normativa que la CI de la línea ejecuta además de los tests de cada módulo.
 LG19_NORMATIVE_TEST = LG19_TESTS_DIR / "test_normative_impact.py"
@@ -1682,7 +1686,15 @@ def check_lg19_line(
     `check_repo.py` sin coste apreciable.
     """
     scripts = root / "scripts"
-    modules = sorted(scripts.glob(LG19_SCRIPTS_GLOB)) if scripts.is_dir() else []
+    modules = (
+        [
+            path
+            for path in sorted(scripts.glob(LG19_SCRIPTS_GLOB))
+            if not path.name.startswith(LG19_OTHER_LINE_PREFIX)
+        ]
+        if scripts.is_dir()
+        else []
+    )
     kinds = lg19_kinds()
     # La línea «empieza» con una etapa o con su integrador, no con una herramienta suelta.
     started = (scripts / f"lg_{LG19_INTEGRATOR}.py").is_file() or any(

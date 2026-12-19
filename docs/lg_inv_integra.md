@@ -1,0 +1,231 @@
+# Línea INV19 — inventario por precepto y apartado hasta tareas
+
+`scripts/lg_inv_integra.py` es el integrador de la línea INV19: comprueba el contrato de los once
+componentes de la ronda, los encadena sobre el corpus fijado de `sources/` y proyecta el inventario a
+tareas del Planner y a tareas de T3 **simuladas**. No reimplementa ningún componente, no toca
+`sources/`, `src/` ni `main` y no activa nada: no se crea ningún hilo de T3 y no se escribe en
+ninguna cola viva.
+
+| Componente | Qué aporta al flujo |
+| :--- | :--- |
+| `xml` | deja la fuente fijada en la forma estructurada que consume el resto de la línea |
+| `extrae` | saca el texto del precepto y de sus apartados, con su ancla verificable |
+| `inventario` | una fila por precepto y apartado: qué hay que modelar y dónde está |
+| `vigencia` | ata cada fila al ejercicio, a la instantánea y a su fecha de efectos |
+| `remisiones` | citas y remisiones entre preceptos, sin contarlas como impacto resuelto |
+| `clasifica` | qué clase de precepto es cada fila (umbral, mínimo, escala, exención, …) |
+| `scopes` | a qué `scope` de Catala corresponde cada fila del inventario |
+| `spec` | la spec congelada que el Planner necesita para un ticket |
+| `faltantes` | lo que el corpus declara y el repositorio no cubre todavía |
+| `scheduler` | convierte el inventario en tareas ordenadas, sin activar ninguna |
+| `adversarial` | casos negativos: lo que tiene que romperse para que el flujo no mienta |
+
+`integracion` no es una etapa más: es el `payload.stage` del evento de cierre que emite la función
+`run()` de este script, con el informe del flujo en su `payload.data`.
+
+## 1. El contrato común
+
+Todo componente de la línea es un `scripts/<componente>.py` (también se aceptan
+`scripts/lg_inv_<componente>.py` y `scripts/inv19_<componente>.py`) que cumple dos cosas.
+
+### `run(root, events) -> list[dict]`, offline
+
+```python
+def run(root: pathlib.Path, events: list[dict]) -> list[dict]:
+    """Recibe la historia acumulada y devuelve eventos del contrato."""
+```
+
+- **Offline**: no lee la red y no necesita `clerk` ni Catala.
+- **Determinista**: la misma entrada da la misma salida; la fecha de hoy no entra en el cálculo.
+- **Sin efectos fuera de lo suyo**: no escribe en `sources/` ni en `src/`, y no toca una cola viva.
+- **Sin mutar la entrada**: el integrador entrega una **copia** y compara antes/después; si un
+  componente muta su argumento se informa (`muta la lista que recibe`) y, además, la cola que añade
+  se mide siempre contra la instantánea **previa** a la llamada, así que la mutación no puede
+  disfrazar sus propios eventos de «entrada».
+
+### El evento: un solo `kind`
+
+| Campo | Contenido |
+| :--- | :--- |
+| `kind` | `inv_integra`, el de toda la ronda |
+| `boe_id` | identificador del boletín (`BOE-A-2006-20764`) o `null` |
+| `article` | identificador completo del precepto (`art-24`) o `null` |
+| `tax_year` | ejercicio (`2026`) o `null` |
+| `source_commit` | SHA-1 de 40 hex del que sale el texto, o `null` |
+| `evidence` | rutas y anclas verificables (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:974`, `sha256:…`, `commit:…`) |
+| `review_required` | `true` si el evento no se puede dar por bueno sin una persona |
+| `payload.source_id` | `id` de la norma en `sources/MANIFEST.json` (`LIRPF_35_2006`) |
+| `payload.unit_path` | lista de apartados y letras (`["1", "a"]`); **vacía** si el evento es del artículo entero |
+| `payload.stage` | opcional; si está, tiene que coincidir con la etapa que lo produce |
+| `payload.data` | los datos propios del componente; el integrador no los interpreta ni los inventa |
+
+Reglas que se comprueban de verdad (no son adorno):
+
+- un `payload.unit_path` que no es lista de cadenas no vacías es **error**;
+- un `unit_path` no vacío sin `article` es **error**: un apartado sin precepto no es inventariable;
+- un `unit_path` con una forma que no parece un apartado o una letra es **aviso**, no error: el
+  criterio de forma no puede tirar un precepto real;
+- `review_required` tiene que ser `bool` (ni `null` ni `"sí"`);
+- `source_commit` tiene que ser un SHA-1 de 40 hex en minúsculas o `null`.
+
+## 2. Las semillas salen del `MANIFEST`
+
+La primera etapa no adivina el corpus: el integrador lee `sources/MANIFEST.json` y emite un evento
+semilla por norma, con `payload.stage` = `semilla`, su `local_path`, su `sha256`, su `commit` y su
+`tax_year`. Si el fichero no está en disco, falta el `sha256` o falta el `commit`, la semilla queda
+con `review_required: true` y la evidencia dice **por qué** (`falta:sources/…`): «no hay fichero» no
+se confunde con «no hay preceptos».
+
+Un `MANIFEST.json` ausente o ilegible no es un flujo vacío: `simulate`/`inventory`/`pilot` fallan con
+error de uso (código 2) y el informe lo dice.
+
+## 3. Dos lecturas del retorno, las dos aceptadas
+
+Unos componentes devuelven solo sus eventos y otros devuelven la lista que reciben con los suyos
+añadidos. Si la salida **empieza por la entrada tal cual**, el integrador incorpora solo la cola (lo
+añadido, `lectura: "acumulada"`); si no, incorpora todo (`lectura: "propia"`). Sin esa regla, un
+acumulador duplicaría la historia en cada etapa y las cifras del inventario mentirían.
+
+## 4. Deduplicación
+
+La misma pasada dos veces no puede duplicar el inventario: un evento idéntico a otro ya presente
+(misma huella canónica, con las claves ordenadas) no se incorpora y se cuenta como `duplicados` en la
+etapa. Es lo que verifica la **doble pasada** del piloto y lo que separa «el flujo es idempotente» de
+«el flujo vuelve a contar lo mismo».
+
+## 5. Contrato: qué se comprueba y con qué severidad
+
+`python3 scripts/lg_inv_integra.py contract` recorre los once componentes y, para cada uno:
+
+1. existe (`scripts/<componente>.py`, `lg_inv_<componente>.py` o `inv19_<componente>.py`);
+2. importa sin reventar;
+3. expone `run` con dos parámetros posicionales (`root`, `events`);
+4. no muta la lista que recibe;
+5. devuelve `list[dict]` y **cada evento añadido pasa el contrato**;
+6. si declara `EVENT_KIND`/`KIND`, tiene que ser `inv_integra`;
+7. `--help` responde 0 (la CLI es del componente; el integrador no impone una forma única);
+8. los imports de red se detectan de forma estática y se informan como **aviso** (no se pueden
+   impedir desde aquí: el componente corre en el proceso del integrador).
+
+Severidades: un componente **ausente** es `pendiente`; uno **presente que incumple** es
+`incumplen`. La salida es `0` si están los once y cumplen, `1` si alguno incumple y `3` si falta
+alguno. **El 3 es «no hemos terminado», no «está bien».**
+
+## 6. El flujo
+
+`run_pipeline` encadena las once etapas en el orden de la tabla sobre la historia acumulada:
+
+| Estado | Cuándo | Salida de `simulate`/`inventory` |
+| :--- | :--- | :--- |
+| `completo` | las once presentes y `ok` | `0` |
+| `incompleto` | falta alguna etapa | `3` (`1` con `--strict`) |
+| `fallido` | una etapa revienta, devuelve algo que no es lista o eventos inválidos | `1` |
+
+Una etapa que no añade eventos con la entrada que recibe es `ok` con **aviso**: puede ser legítimo
+(no hay nada nuevo que decir), pero el informe no lo confunde con haber inventariado.
+
+El resumen publica `normas`, `preceptos`, `apartados`, `eventos`, `revision` (eventos con
+`review_required`), `por_etapa` y una `huella` SHA-256 canónica de la historia: es lo que se compara
+entre pasadas.
+
+## 7. El piloto reproducible
+
+`python3 scripts/lg_inv_integra.py pilot` hace tres pasadas del flujo sobre el corpus fijado y
+publica el informe en `_target/inv19/piloto.json` (más `inventario.json`, `planner.json` y
+`t3_simulado.json` en el mismo directorio):
+
+1. **Pasada 1**: semillas del `MANIFEST` → eventos.
+2. **Pasada 2**: semillas = los eventos de la pasada 1. Mide **idempotencia**: la huella no cambia y
+   no aparece ni una fila nueva (`nuevas_en_segunda: 0`, `duplicados: 0`).
+3. **Repetición** de la pasada 1: mide **determinismo** (misma huella).
+
+**Proyección a tareas.** Solo si el flujo está `completo`:
+
+- `planner_tasks`: una tarea por fila del inventario (norma, precepto y apartado), con `PT-INV19-NNNN`,
+  la evidencia de la fila y `estado: "listo_para_planner"` — o `"pendiente_revision"` si la fila pide
+  revisión;
+- `t3_tasks`: tareas de T3 **simuladas** (`T3-INV19-NNNN`), con `estado: "no_enviada"` y
+  `destino: "simulado"`. Ninguna sale del informe.
+
+Un flujo `incompleto` o `fallido` **no se proyecta a tareas**: el informe deja `planner.tareas: 0` y
+`t3.tareas: 0` con su motivo. Un inventario a medias no se presenta como una cola de trabajo.
+
+**Caso negativo.** El piloto construye un directorio temporal con dos componentes de mentira —uno que
+muta la entrada y devuelve eventos sin contrato, otro correcto— y comprueba que la puerta **no** los
+da por buenos: `negativo.detectado` tiene que ser `true`. La comprobación es independiente de los once
+componentes reales, así que sigue valiendo cuando la línea esté completa y cuando no.
+
+`pilot` sale `0` solo si el flujo está completo, hay inventario y tareas, la doble pasada es estable y
+determinista y el caso negativo se detecta; `1` si el flujo falla o no cierra; `3` si falta algún
+componente. Nunca convierte un 3 en un 0: el verde de una rama de componente no acredita la línea.
+
+## 8. La CI de la línea
+
+`.github/workflows/inv19.yml` es la CI aislada y de solo lectura (`contents: read`): no levanta Nix,
+no compila Catala, no corre el fuzzing y no toca `sources/` ni `src/`.
+
+| Paso | Qué acredita |
+| :--- | :--- |
+| Suite `test_lg_inv_*.py` y `test_inv_*.py` | la línea se prueba sin red ni Catala |
+| `lg_ci_r2.py scope --line inv19` | el cambio solo toca ficheros de la línea |
+| `lg_inv_integra.py contract` | los componentes presentes cumplen el contrato |
+| `lg_inv_integra.py pilot` + invariantes | el inventario llega a tareas, sin enviar T3, con doble pasada y caso negativo |
+| `git status --porcelain` | el piloto no ha tocado el repositorio |
+
+**El alcance lo decide una sola lista.** `scripts/lg_ci_r2.py` (de la revisión LG19) acepta `--line
+lg19|inv19`: la misma puerta, dos familias. La lista de INV19 acepta `scripts/lg_inv_*.py`,
+`scripts/inv_*.py`, `tests/normative/test_lg_inv_*.py`, `tests/normative/test_inv_*.py`,
+`docs/lg_inv_*.md`, `docs/inv19_*.md`, su ADR y este workflow. Las familias de una línea se rechazan
+en la otra **antes** de mirar la lista blanca: `docs/lg_*.md` no ampara `docs/lg_inv_*.md`, y
+`scripts/lg_inv_integra.py` no entra en un cambio de LG19.
+
+**La base de la ronda es `feat/lg19-r2-revision`.** El diff del paso de alcance se mide contra esa
+punta —la revisión LG19 que la línea integra antes de empezar—, así que la herencia de LG19 no
+aparece como cambio ajeno. Si la referencia no existe en el clon, cae a `main` y lo dice.
+
+**Contexto estricto (`STRICT`)**: `main`, **cualquier PR**, `workflow_dispatch` y la integración
+(`feat/inv19-integra`). Ahí faltar un componente, no cerrar el piloto, una doble pasada inestable o
+una sola tarea de T3 enviada **rompen el job**. En una rama de componente
+(`feat/inv19-<componente>`) faltar los demás es lo esperable y se anuncia como aviso.
+
+El piloto no se declara verde por su propio `ok`: las invariantes se comprueban en el workflow
+(`enviadas == 0`, `estable`, `determinista`, `negativo.detectado`, y si el flujo está `completo` tiene
+que haber filas y tareas). Un informe sin esas claves no acredita nada.
+
+## 9. Dónde se guarda
+
+Nada versionado. Los informes del piloto van a `_target/inv19/` (derivado e ignorado por git) y
+cualquier otro informe, al `--out` que se le pida. `sources/`, `src/`, `docs/`, `clerk.toml` y las
+colas vivas no se tocan; el workflow lo comprueba con `git status --porcelain`.
+
+## 10. Límites conocidos
+
+- **No valida el fondo jurídico.** Comprueba forma, contrato, deduplicación y trazabilidad de la
+  evidencia; que un precepto salga inventariado no acredita que esté bien transcrito ni bien
+  clasificado. Eso es la revisión del rol 3 de `AGENTS.md` §2.
+- **El contrato es de forma, no de contenido.** Un componente que devuelve eventos válidos y vacíos
+  pasa el contrato; el aviso «no añade eventos» lo dice, pero no lo convierte en un fallo.
+- **Los componentes corren en el proceso del integrador.** La pureza no se puede imponer desde aquí:
+  se detecta la mutación de la entrada, no una escritura en disco. Los imports de red se informan.
+- **La proyección a tareas es del integrador, no de los componentes.** `planner_tasks`/`t3_tasks`
+  derivan del inventario y son deterministas; no sustituyen a la cola real de LG19 ni la tocan.
+- **El T3 es simulado.** No hay hilo, ni token, ni envío: `estado: "no_enviada"` es el dato que lo
+  dice y el workflow falla si alguna vez dijera lo contrario.
+- **La doble pasada mide idempotencia y determinismo**, no completitud: un componente mudo produce las
+  mismas cifras dos veces y eso no lo hace correcto.
+- **El piloto depende del corpus fijado.** Si el `MANIFEST` no tiene sus ficheros, las semillas piden
+  revisión y el informe lo publica; el piloto no rellena el hueco con datos sintéticos.
+
+## Tests
+
+```bash
+python3 tests/normative/test_lg_inv_integra.py                     # integrador: contrato, flujo, piloto y alcance
+python3 -m unittest discover -s tests/normative -p "test_lg_inv_*.py"
+python3 -m unittest discover -s tests/normative -p "test_lg_*.py"  # la línea LG19 entera, sin cambios
+```
+
+Los tests del integrador construyen un repo mínimo (`sources/MANIFEST.json` y una fuente fijada) y
+escriben sus propios componentes de mentira, así que fijan la orquestación y no el contenido de los
+once componentes reales: contrato (firma, retorno, no mutación, eventos, CLI), las formas de romper
+una etapa, las dos lecturas del retorno, la deduplicación, la proyección a tareas, el piloto con su
+caso negativo y su doble pasada, y el alcance de las dos líneas.

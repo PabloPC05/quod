@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
+import lg_ci_r2  # noqa: E402
 import lg_inv_integra as inv  # noqa: E402
 
 COMMIT = "688dc2066620c95c604b1d2673bcc8e1b8c5386b"
@@ -883,6 +884,159 @@ class CliTests(unittest.TestCase):
             code, rendered = self.run_cli(["report", "--report", str(path)])
         self.assertEqual(code, 0)
         self.assertIn("Piloto INV19", rendered)
+
+
+class ScopeLaneTests(unittest.TestCase):
+    """El alcance de la línea: misma puerta que LG19, familias separadas."""
+
+    def test_la_linea_inv19_acepta_sus_ficheros(self) -> None:
+        for rel in (
+            "scripts/lg_inv_integra.py",
+            "scripts/inv_xml.py",
+            "scripts/inv_scheduler.py",
+            "tests/normative/test_lg_inv_integra.py",
+            "tests/normative/test_inv_extrae.py",
+            "docs/lg_inv_integra.md",
+            "docs/inv19_notas.md",
+            "docs/ADR/057-linea-inv19-inventario.md",
+            "scripts/lg_ci_r2.py",
+            ".github/workflows/inv19.yml",
+        ):
+            with self.subTest(rel=rel):
+                self.assertTrue(lg_ci_r2.allowed(rel, "inv19"), rel)
+
+    def test_la_linea_inv19_rechaza_lo_ajeno(self) -> None:
+        for rel, needle in (
+            ("sources/MANIFEST.json", "sources/"),
+            ("src/lirpf/2026/tarifa.catala_en.md", "src/"),
+            ("_target/inv19/piloto.json", "salida derivada"),
+            ("clerk.toml", "no es un fichero"),
+            ("docs/COVERAGE.md", "docs/"),
+            (".github/workflows/ci.yml", "workflow"),
+            ("scripts/lg_grafo.py", "no es un"),
+            ("tests/normative/test_lg_grafo.py", "no es un"),
+            ("docs/lg_grafo.md", "no es un"),
+        ):
+            with self.subTest(rel=rel):
+                self.assertFalse(lg_ci_r2.allowed(rel, "inv19"), rel)
+                self.assertIn(needle, lg_ci_r2.motif(rel, "inv19"))
+
+    def test_lg19_sigue_siendo_estricta_con_las_familias_de_inv19(self) -> None:
+        """Las dos líneas no se mezclan: `lg_inv_*` no entra en un cambio de LG19."""
+
+        for rel in (
+            "scripts/lg_inv_integra.py",
+            "tests/normative/test_lg_inv_integra.py",
+            "docs/lg_inv_integra.md",
+        ):
+            with self.subTest(rel=rel):
+                self.assertFalse(lg_ci_r2.allowed(rel))
+                self.assertIn("INV19", lg_ci_r2.motif(rel))
+
+    def test_el_recibo_de_inv19_dice_su_linea_y_su_motivo(self) -> None:
+        report = lg_ci_r2.receipt(
+            ["scripts/inv_xml.py", "src/lirpf/2026/tarifa.catala_en.md"], "inv19"
+        )
+        self.assertEqual(report["linea"], "INV19")
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["aceptados"], 1)
+        self.assertIn("alcance INV19 rechazado", lg_ci_r2.render(report))
+        self.assertIn("alcance LG19 OK", lg_ci_r2.render(lg_ci_r2.receipt(["scripts/lg_grafo.py"])))
+
+    def test_cli_scope_linea_inv19(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            inside = Path(tmp) / "dentro.txt"
+            inside.write_text("scripts/inv_xml.py\ndocs/lg_inv_integra.md\n", encoding="utf-8")
+            outside = Path(tmp) / "fuera.txt"
+            outside.write_text("scripts/inv_xml.py\nclerk.toml\n", encoding="utf-8")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                ok = lg_ci_r2.main(["scope", "--line", "inv19", "--from-file", str(inside), "--json"])
+            self.assertEqual(ok, 0)
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["linea"], "INV19")
+            with redirect_stdout(io.StringIO()):
+                ko = lg_ci_r2.main(["scope", "--line", "inv19", "--from-file", str(outside)])
+            self.assertEqual(ko, 1)
+            with redirect_stdout(io.StringIO()):
+                default = lg_ci_r2.main(["scope", "--from-file", str(inside)])
+            self.assertEqual(default, 1)
+
+    def test_una_linea_desconocida_es_error_de_uso(self) -> None:
+        with self.assertRaises(lg_ci_r2.UsageError):
+            lg_ci_r2.allowed("scripts/inv_xml.py", "wave9")
+
+
+class WorkflowTests(unittest.TestCase):
+    """El workflow de la línea, leído como texto: sus invariantes no pueden volver atrás."""
+
+    def setUp(self) -> None:
+        self.path = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "inv19.yml"
+        self.text = self.path.read_text(encoding="utf-8")
+
+    def test_el_workflow_existe_y_es_de_solo_lectura(self) -> None:
+        self.assertTrue(self.path.is_file())
+        self.assertIn("permissions:", self.text)
+        self.assertIn("contents: read", self.text)
+        self.assertNotIn("contents: write", self.text)
+
+    def test_el_alcance_lo_decide_la_lista_unica(self) -> None:
+        self.assertIn("lg_ci_r2.py scope --line inv19", self.text)
+        self.assertIn("origin/$base...HEAD", self.text)
+
+    def test_la_base_es_la_punta_de_la_revision_lg19(self) -> None:
+        self.assertIn("BASE_REF: feat/lg19-r2-revision", self.text)
+        self.assertIn('base="main"', self.text)
+
+    def test_el_piloto_y_sus_invariantes_son_la_puerta(self) -> None:
+        for needle in (
+            "lg_inv_integra.py pilot",
+            "t3",
+            "enviadas",
+            "doble_pasada",
+            "negativo",
+            "git status --porcelain",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.text)
+        piloto = self.text.split("Piloto reproducible (inventario → Planner → T3 simulado)")[1]
+        piloto = piloto.split("El piloto no ha tocado el repositorio")[0]
+        self.assertIn("set -euo pipefail", piloto)
+        self.assertNotIn("|| true", piloto)
+
+    def test_la_severidad_distingue_rama_de_componente_de_integracion(self) -> None:
+        self.assertIn("feat/inv19-integra", self.text)
+        self.assertIn("STRICT", self.text)
+        self.assertIn("feat/inv19-<componente>", self.text)
+
+
+class RepoGateTests(unittest.TestCase):
+    """`check_repo.py` no confunde una etapa INV19 con una séptima etapa de LG19."""
+
+    def test_lg_inv_no_cuenta_como_etapa_de_lg19(self) -> None:
+        import check_repo
+
+        root = Path(__file__).resolve().parents[2]
+        errors: list[str] = []
+        warnings: list[str] = []
+        check_repo.check_lg19_line(root, errors, warnings, strict=True)
+        self.assertFalse(
+            any("lg_inv_" in error for error in errors),
+            [error for error in errors if "lg_inv_" in error],
+        )
+
+    def test_la_puerta_estatica_de_lg19_sigue_en_verde_en_este_repositorio(self) -> None:
+        import subprocess
+
+        root = Path(__file__).resolve().parents[2]
+        result = subprocess.run(
+            [sys.executable, str(root / "scripts" / "check_repo.py"), "--only-lg19"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
