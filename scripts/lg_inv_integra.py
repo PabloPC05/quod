@@ -912,11 +912,12 @@ def run_pipeline(
             estado = "fallido"
             continue
 
-        # Una sola copia profunda por etapa: `esperado` son las referencias intactas (entrada de
-        # corpus + historia) y se comparan con lo que el componente haya hecho de su copia. Con dos
-        # copias profundas, el flujo sobre el corpus real pasaba de 2,5 GB de RSS.
+        # Entrada por referencia: la historia del corpus real ronda los 130 000 eventos con el
+        # texto de cada unidad, y copiarla en profundidad por etapa llevaba el flujo a 6,8 GB. Se
+        # pasa una lista nueva (así un `append` del componente no toca la historia) y se compara
+        # antes/después: la mutación de la lista se detecta y se informa.
         esperado = list(entry) + history
-        entrada = copy.deepcopy(esperado)
+        entrada = list(esperado)
         started = time.perf_counter()
         try:
             salida = func(base, entrada)
@@ -940,7 +941,9 @@ def run_pipeline(
         entry = []
         avisos: list[str] = []
         if entrada != esperado:
-            avisos.append("muta la lista que recibe: el integrador trabaja sobre su copia")
+            avisos.append(
+                "muta la lista que recibe: el integrador le da una lista nueva y la comparación lo caza"
+            )
         # La comparación se hace contra la instantánea previa a la llamada: un componente que muta
         # su argumento no puede usar esa mutación para que su propia cola parezca la entrada.
         añadidos, lectura = new_events(esperado, salida)
@@ -1258,20 +1261,32 @@ def run_pilot(
     started = time.perf_counter()
     seeds, seed_problems = manifest_seeds(base, None if all_sources else IRPF_SOURCES)
     first = run_pipeline(base, seeds, corpus_seeds=True)
-    second = run_pipeline(base, first["eventos"])
-    repeat = run_pipeline(base, seeds, corpus_seeds=True)
 
     # Un inventario incompleto o fallido no se proyecta a tareas: la línea no simula éxito.
     flujo_ok = first["estado"] == "completo" and not first["pendientes"]
     rows_first = inventory_rows(first["eventos"])
-    rows_second = inventory_rows(second["eventos"])
     tasks = planner_tasks(rows_first) if flujo_ok else []
     t3 = t3_tasks(tasks) if flujo_ok else []
     first_keys = {event_key_of(row) for row in rows_first}
-    second_keys = {event_key_of(row) for row in rows_second}
-    duplicated = len(second["eventos"]) - len(first["eventos"])
-    stable = second["resumen"]["huella"] == first["resumen"]["huella"] and not duplicated
-    deterministic = repeat["resumen"]["huella"] == first["resumen"]["huella"]
+    huella_1 = first["resumen"]["huella"]
+    eventos_1 = len(first["eventos"])
+
+    # Doble pasada: el flujo se alimenta de su propia salida. La segunda historia se libera antes
+    # de la repetición para no tener tres historias del corpus vivas a la vez.
+    second = run_pipeline(base, first["eventos"])
+    second_keys = {event_key_of(row) for row in inventory_rows(second["eventos"])}
+    huella_2 = second["resumen"]["huella"]
+    eventos_2 = len(second["eventos"])
+    duplicated = eventos_2 - eventos_1
+    stable = huella_2 == huella_1 and not duplicated
+    del second
+    # Lo que queda del informe son cifras: la historia de la primera pasada ya no hace falta.
+    first.pop("eventos", None)
+
+    repeat = run_pipeline(base, seeds, corpus_seeds=True)
+    deterministic = repeat["resumen"]["huella"] == huella_1
+    huella_repeticion = repeat["resumen"]["huella"]
+    del repeat
 
     with tempfile.TemporaryDirectory(prefix="inv19-negativo-") as tmp:
         negative = negative_case(base, Path(tmp))
@@ -1293,7 +1308,7 @@ def run_pilot(
         "inventario": {
             "filas": len(rows_first),
             "claves": len(first_keys),
-            "segunda_pasada": len(rows_second),
+            "segunda_pasada": len(second_keys),
             "nuevas_en_segunda": len(second_keys - first_keys),
             "duplicados": duplicated,
             "muestra": rows_first[:5],
@@ -1312,11 +1327,11 @@ def run_pilot(
         "doble_pasada": {
             "estable": stable,
             "determinista": deterministic,
-            "huella_pasada_1": first["resumen"]["huella"],
-            "huella_pasada_2": second["resumen"]["huella"],
-            "huella_repeticion": repeat["resumen"]["huella"],
-            "eventos_pasada_1": len(first["eventos"]),
-            "eventos_pasada_2": len(second["eventos"]),
+            "huella_pasada_1": huella_1,
+            "huella_pasada_2": huella_2,
+            "huella_repeticion": huella_repeticion,
+            "eventos_pasada_1": eventos_1,
+            "eventos_pasada_2": eventos_2,
         },
         "negativo": negative,
         "pendientes": first["pendientes"],
