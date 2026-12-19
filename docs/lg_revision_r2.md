@@ -48,6 +48,10 @@ python3 -m unittest discover -s tests/normative -p 'test_*.py' -t tests/normativ
 python3 scripts/lg_integracion.py contract --json --out _target/lg19/contrato.json
 python3 scripts/lg_integracion.py simulate --json --out _target/lg19/simulacion.json
 
+# La cola temporal aislada y su veredicto de lanzabilidad (no arranca nada)
+rm -rf _target/lg_cola
+python3 scripts/lg_cola.py audit --format json --root .
+
 # La puerta del repo entero
 python3 scripts/check_repo.py
 ```
@@ -216,6 +220,88 @@ contexto estricto, fallo dentro—, que es exactamente lo que `flujo` dice con s
 `completo` sin una sola tarea sigue siendo error aunque no sea estricto. Se fija con
 `PuertaCiTestCase` (cuatro casos: aviso, fallo estricto, estado inventado y completo sin tareas).
 
+### H10 — La cola encolaba correcciones sobre `src/` sin revisión efectiva (base, medido aquí)
+
+`lg_cola` pedía revisión solo si el evento la pedía (`review_required`). El `monitor` emite un cambio
+de artículo con `review_required: false` y sus destinos dentro de `src/`, así que la cola construía
+`planner → coder → fuzz` con la corrección esperando **solo** al planner: en cuanto el planner se
+fusionaba, `unblock()` la ponía `READY` y la corrección se ejecutaba sobre código fiscal sin que
+nadie la hubiera revisado. Medido sobre la cola temporal aislada, con las siete puntas ya integradas
+y la cola borrada antes de la pasada: **190** tareas de ejecución sobre `src/` sin auditor en su
+ticket, de 526 de ejecución que tocan `src/` (`383` `coder` + `143` `fuzz`).
+
+Corrección, en `scripts/lg_cola.py` y en esta rama: si los destinos de la tarea incluyen una ruta
+`src/` y el evento no pedía revisión, la cola **la pide** —`filtros: ["codigo_fiscal_sin_revision"]`
+y `motivo_revision` con el mismo nombre—, crea el auditor y deja la corrección `BLOCKED` con el
+auditor entre sus dependencias. La regresión no salta la puerta: espera a la corrección, que espera a
+la revisión. El sobre no cambia lo que el evento declaró (`review_required` sigue siendo `false`): la
+escalera se publica en `payload`, donde ya se publicaban los demás filtros.
+
+Medido, misma pasada y misma cola borrada antes de cada medida:
+
+| Cifra | Antes | Después |
+| :--- | :--- | :--- |
+| Ejecución sobre `src/` sin revisión (`separacion`) | **190** | **0** |
+| Tareas `coder` / `fuzz` | 383 / 143 | **383 / 143** (los mismos tickets) |
+| Tareas `auditor` | 419 | **554** (+135: uno por ticket escalado) |
+| Tareas totales | 1 499 | **1 634** |
+| De las 526 de ejecución sobre `src/`, en `READY` en reposo | 0 | **0** |
+| De esas 526, liberadas por `unblock()` tras fusionar **sólo** los planners | **142** | **0** |
+
+La fila del reposo explica por qué el defecto no se veía a simple vista: en la cola aislada las 526
+están `BLOCKED` antes y después, porque en reposo no hay nada fusionado. Lo que cambia es lo que pasa
+cuando el trabajo avanza. Fusionando **sólo** los planners y llamando a la puerta real del *scheduler*
+—`wave2c_scheduler.Scheduler.unblock()`, sobre las tareas leídas del disco—, antes salían **142**
+tareas de ejecución sobre `src/` listas para lanzar sin que nadie las hubiera revisado; ahora salen
+**0**. Y con el planner y el auditor fusionados, la corrección pasa a `READY` y la regresión sigue
+`BLOCKED` hasta que la corrección se fusione: la revisión no se puede saltar por la puerta de atrás.
+Se fija en
+`CodigoFiscalTestCase` (cuatro casos, con control inverso para que la regla no bloquee un destino que
+no es código fiscal) y en las expectativas de `test_lg_cola.py`/`test_lg_cola_r2.py`, que ahora
+cuentan cuatro tareas donde contaban tres: el auditor que antes no existía. No se ha borrado ni
+relajado ninguna aserción; las que cambian de número dicen además qué rol nuevo aparece, en qué
+estado y de qué depende.
+
+### H11 — `find_ticket` no admite un ticket LG19 (base; bloqueo no corregido)
+
+El arranque de una tarea pasa por `wave2c_scheduler.build_prompt` → `find_ticket`, que solo lee
+`orchestrate_wave2` y `docs/wave*_backlog/*.json`. Los tickets de esta línea se llaman `LG19-…` y la
+cola no escribe esos fragmentos. Comprobado en ensayo temporal, de solo lectura y sin arrancar
+ningún agente:
+
+```
+$ python3 -c "import sys; sys.path.insert(0,'scripts'); import wave2c_scheduler as s; s.find_ticket('.', 'LG19-LEY_A-art-24-2026')"
+RuntimeError: LG19-LEY_A-art-24-2026: no está en docs/wave*_backlog/*.json
+```
+
+Control, mismo ensayo: `W4-IS-01`, `W5-ISD-GA-05` y `W2-GA-01` sí se localizan. La consecuencia ya
+estaba en el código: `launch_gate()` devuelve «la puerta de lanzamiento no se puede leer: …»,
+`launchable()` filtra la tarea y `launch()` escala en vez de arrancar. Es decir: **la cola LG19 no es
+ejecutable**, aunque sus tareas estén `READY`. No se ha corregido: hacerlo exige escribir el fragmento
+de backlog de la línea o enseñar al *scheduler* a leer tickets LG19, y ninguna de las dos es de esta
+rama. Lo que sí se ha hecho es **medirlo y publicarlo**, para que nadie lea «encolado» como
+«ejecutable»: `audit` devuelve ahora `lanzable` (§5bis).
+
+### H12 — Ocho eventos del flujo sin ninguna evidencia (base; diagnósticos, no evidencia)
+
+`simulate` cierra con `evidencia.eventos_sin_evidencia = [5, 6, 7, 37993, 38378, 38379, 38380,
+75797]`, y la puerta lo emite como aviso. Clasificados uno a uno sobre el flujo completo:
+
+| Índice | `kind` | Qué es | `source_commit` | `evidence` |
+| :--- | :--- | :--- | :--- | :--- |
+| 5, 6, 7 | `temporal` | diagnóstico de redacción, fases y retroactividad | `null` | `[]` |
+| 37993 | `auditoria` | agregación por severidad, sin hallazgos que citar | `null` | `[]` |
+| 38378, 38379, 38380, 75797 | `cola` | `accion: bloqueo`: la cola diciendo que no construye tarea | `null` | `[]` |
+
+Ninguno de los ocho es evidencia de una reforma: son diagnósticos (tres), un resumen (uno) y cuatro
+negativas (cuatro). Pasados por `lg_cola.validate_event` con el `MANIFEST` y el registro reales, los
+ocho dan `ok=False` con `sin_evidencia` y `commit_invalido`, y producen **0** tareas; los cuatro de
+`cola` además ya venían con `accion: bloqueo`. No habilitan ejecución, no la pueden habilitar y no se
+han contado como evidencia en ningún sitio: el validador los lleva en una lista aparte
+(`eventos_sin_evidencia`) y la CI los trata como aviso, nunca como puerta verde. Se fija en
+`EventosSinEvidenciaTestCase`, con control inverso: la misma reforma **con** su evidencia y su commit
+sí abre trabajo.
+
 ## 4bis. Las siete ramas
 
 Todas se han traído con `git fetch` y `git merge --no-ff` sobre esta rama, un commit real cada una, y
@@ -270,9 +356,15 @@ Lo que el integrador tuvo que añadir es solo lo que ninguna rama cubría:
 | C2 | **integración** | `new_events` reconoce la tercera lectura —la historia devuelta sin añadir nada— y no la cuenta como nueva | `test_el_integrador_lee_las_dos_formas_de_retorno` |
 | C3 | `feat/lg19-r2-cola` | filtro de destino, `merge_impact` del impacto declarado, versión con la norma, `depends_on` traducido y `audit` de la cola | `test_la_reforma_produce_la_tarea_correcta_en_la_cola`, `test_con_destino_declarado_la_correccion_si_se_encola` |
 | C4 | `feat/lg19-r2-simplifica` | patrón de alcance de la CI a `[a-z0-9_]+` (repetido por `contrato` y `cobertura`; resuelto una sola vez) | el paso *Alcance del cambio* del workflow |
+| C5 | **integración** | `codigo_fiscal_sin_revision`: un destino `src/` obliga a revisión efectiva aunque el evento no la pida; el auditor entra en las dependencias de la corrección y la regresión hereda la puerta (H10) | `CodigoFiscalTestCase` (4 casos), `test_lg_cola.py`, `test_lg_cola_r2.py` |
+| C6 | **integración** | `launchability()` y la clave `lanzable` en el `audit`: si el *scheduler* localiza el ticket de la cola, con qué motivo y con cuántas tareas arrancables (H11) | `LanzabilidadTestCase` (5 casos) |
+| C7 | **integración** | `EventosSinEvidenciaTestCase`: los diagnósticos con `evidence: []` no abren trabajo, con control inverso (H12) | `test_lg_revision_r2.py` |
 
-C2 es el único cambio de código propio de la integración. Se aplicó después de comprobar con
-`git diff --stat` de cada rama contra la base que ninguna tocaba `scripts/lg_integracion.py`.
+C2, C5, C6 y C7 son los cambios propios de la integración. Se aplicaron después de comprobar con
+`git diff --stat` de cada rama contra la base que ninguna tocaba `scripts/lg_integracion.py` ni
+`scripts/lg_cola.py`. C5 no relaja nada de lo que había: endurece la cola y actualiza los recuentos
+que cambiaban a consecuencia (3 → 4 tareas donde el evento toca `src/`), añadiendo en el mismo sitio
+la aserción del rol nuevo, su estado y su dependencia.
 
 ## 5bis. Medidas antes / después
 
@@ -281,15 +373,16 @@ Todo medido en esta máquina, offline, sobre el corpus fijado. «Antes» es un w
 
 ### Las puertas
 
-| Puerta | Antes (`ef1140a1`) | Después (`feat/lg19-r2-revision`) |
-| :--- | :--- | :--- |
-| `unittest discover -s tests/normative -p 'test_*.py'` | 415 OK | **652 OK** |
-| `unittest discover -s tests/normative -p 'test_lg_*.py'` | 369 OK | **606 OK** |
-| `unittest discover -s scripts/tests` | 1102 OK (6 omitidos) | **1102 OK (6 omitidos)** |
-| `scripts/check_repo.py` | OK, 152 avisos | **OK, 153 avisos** (el aviso nuevo es el `urllib` de `lg_monitor`) |
-| `lg_integracion.py contract` | correcto, 0 | **correcto, 0** |
-| `tests/normative/test_lg_revision_r2.py` | 27 OK / 5 FAIL | **32 OK** |
-| Alcance de la CI sobre el diff | — | **36 ficheros, todos de la línea** (`lg_ci_r2.py scope`) |
+| Puerta | Antes (`ef1140a1`) | Siete puntas | Con H10–H12 |
+| :--- | :--- | :--- | :--- |
+| `unittest discover -s tests/normative -p 'test_*.py'` | 415 OK | 652 OK | **664 OK** |
+| `unittest discover -s tests/normative -p 'test_lg_*.py'` | 369 OK | 606 OK | **618 OK** |
+| `unittest discover -s scripts/tests` | 1102 OK (6 omitidos) | 1102 OK (6 omitidos) | **1102 OK (6 omitidos)** |
+| `scripts/check_repo.py` | OK, 152 avisos | OK, 153 avisos | **OK, 153 avisos** (el aviso nuevo es el `urllib` de `lg_monitor`) |
+| `lg_integracion.py contract` | correcto, 0 | correcto, 0 | **correcto, 0** (4 avisos, los declarados) |
+| `tests/normative/test_lg_revision_r2.py` | 27 OK / 5 FAIL | 32 OK | **44 OK** |
+| `lg_integracion.py simulate` | `completo` | `sin_trazabilidad`, salida 3 | **`sin_trazabilidad`, salida 3** |
+| Alcance de la CI sobre el diff | — | 36 ficheros | **36 ficheros, todos de la línea** (`lg_ci_r2.py scope`) |
 
 ### El flujo y la traza
 
@@ -327,6 +420,54 @@ Las dos últimas filas son el cambio de fondo: la cola de antes creaba correcci�
 decirle a nadie qué fichero tocar y dejaba el encargo en un campo que el motor no lee. Ahora cada
 tarea de ejecución lleva sus ficheros o no existe, y lleva su encargo donde se lee.
 
+### La cola temporal, con la corrección de H10
+
+Medida con la cola borrada antes de la pasada, sobre la misma reforma y el mismo corpus:
+
+| Cifra | Siete puntas | Con H10 |
+| :--- | :--- | :--- |
+| Tareas | 1 499 | **1 634** |
+| Tickets | 554 | **554** |
+| Ejecución sobre `src/` sin revisión | **190** | **0** |
+| `coder` / `fuzz` | 383 / 143 | **383 / 143** |
+| `auditor` | 419 | **554** |
+| Identificadores repetidos | 0 | **0** |
+| `depends_on` colgantes | 0 | **0** |
+| Tareas de ejecución sin un solo fichero | 0 | **0** |
+| Agentes sin rama | 0 | **0** |
+| De las 526 de ejecución sobre `src/`, liberadas por `unblock()` con sólo los planners fusionados | **142** | **0** |
+
+Lo que cambia es exactamente lo que tenía que cambiar: +135 auditores, los mismos 526 tickets de
+ejecución, cero duplicados, cero dependencias colgantes y ninguna corrección sobre `src/` sin revisión
+que se pueda liberar.
+Reenviar el mismo evento sigue sin duplicar: dos pasadas de `simulate`, con la cola borrada entre
+ellas, dan el mismo informe salvo `queue_dir` y los `segundos` de cada etapa, que son reloj.
+
+### La puerta de lanzamiento
+
+`audit` publica ahora si la cola se puede **arrancar**, con la prueba que lo decide y sin arrancar
+nada:
+
+```
+$ python3 scripts/lg_cola.py audit --format json     # la clave `lanzable` del informe
+{
+  "veredicto": "no",
+  "motivo": "el *scheduler* no localiza `LG19-CCAA_ANDALUCIA-art-10-2026` en sus
+             fragmentos: LG19-CCAA_ANDALUCIA-art-10-2026: no está en
+             docs/wave*_backlog/*.json de … La puerta de lanzamiento se cierra para todo
+             ticket LG19, así que la cola no es ejecutable aunque haya tareas en `READY`.",
+  "ticket_probado": "LG19-CCAA_ANDALUCIA-art-10-2026",
+  "tareas_con_ticket": 1634,
+  "ejecutables": 0,
+  "prueba": "wave2c_scheduler.find_ticket"
+}
+```
+
+Es una llamada de lectura (`find_ticket`), con un ticket de la propia cola: no crea agentes, no escribe
+ficheros y no toca ninguna cola viva. Sin `--root` el veredicto no se inventa: queda
+`sin_comprobar`. Se fija en `LanzabilidadTestCase`, que además comprueba con huellas que la prueba no
+deja ni un fichero escrito.
+
 ### Cobertura
 
 `lg_backlog.py` publica la cobertura por norma, artículo y apartado con numerador, denominador y
@@ -336,8 +477,8 @@ siguen sin generar ticket (§3, `InventarioTestCase`).
 
 ## 6. Límites y pendientes
 
-Lo que **no** queda resuelto, con el motivo. Los tres primeros son decisiones de la línea, no del
-integrador; el cuarto es un bloqueo declarado.
+Lo que **no** queda resuelto, con el motivo. Hay dos bloqueos declarados (1 y 5): mientras sigan
+abiertos, la línea no se declara verde ni ejecutable.
 
 1. **BLOQUEO: el job LG19 de la CI queda en rojo en contexto estricto.** Con el flujo nuevo, la
    reforma que el corpus sostiene (Cataluña, `art-684`) **no llega a ticket**: `lg_backlog` abre
@@ -358,12 +499,16 @@ integrador; el cuarto es un bloqueo declarado.
    tarea sigue vacío sin instantánea del registro.
 4. **H6, la evidencia del monitor.** `lg_monitor` sigue escribiendo «fuente fijada: sources/…», que la
    gramática del integrador clasifica `sin_esquema`. Es de otro agente de la ronda.
-5. **Correcciones que tocan `src/` sin revisión previa** porque el evento no la pedía: `cola` mide
-   190 sobre la pasada de la ronda 1 y lo deja documentado en `docs/lg_cola_r2.md`. Esta integración
-   no lo ha vuelto a medir (`lg_cola.py audit` es del módulo, no del flujo), así que se cita como
-   suyo y no como comprobado aquí. El pendiente es real: una corrección que toca `src/` sin auditor
-   no debería entrar `READY`.
-6. **`sin_reforma` y `sin_trazabilidad` no son un éxito con otro nombre.** La salida `3` los distingue
+5. **BLOQUEO: la cola LG19 no es ejecutable con el *scheduler* real.** `wave2c_scheduler.find_ticket`
+   solo lee `docs/wave*_backlog/*.json` y ningún ticket `LG19-…` está ahí (H11), así que la puerta de
+   lanzamiento se cierra para todas las tareas de la línea. La cola se mide, se encola y se audita;
+   arrancarla, hoy, no. Se cierra escribiendo el fragmento de backlog de la línea o enseñando al
+   *scheduler* a leer tickets LG19, y ninguna de las dos es de esta rama. Hasta entonces el `audit`
+   publica `lanzable.veredicto: "no"` con `ejecutables: 0`, y la documentación no dice «ejecutable».
+6. **Las correcciones sobre `src/` sin revisión** que `cola` midió en 190: **resueltas y medidas** en
+   esta rama (H10). Ya no quedan tareas de ejecución sobre `src/` sin auditor y ninguna se libera sin
+   que la revisión esté fusionada. No era un límite, era un defecto, y se corrigió con sus pruebas.
+7. **`sin_reforma` y `sin_trazabilidad` no son un éxito con otro nombre.** La salida `3` los distingue
    del `1` (fallo) y del `0` (correcto), y la puerta los trata como `incompleto`. Es la única lectura
    compatible con «integrar no es validar».
 
@@ -374,8 +519,9 @@ integrador; el cuarto es un bloqueo declarado.
 - Las siete ramas de la ronda están integradas en `feat/lg19-r2-revision` como commits reales, con su
   SHA verificado como ancestro y sin sustitutos (§4bis).
 - La base era `ef1140a1`, punta de `origin/feat/lg19-integracion`, y sigue siendo ancestro de todo.
-- Las puertas verdes: 652 tests de `tests/normative`, 606 de la línea, 1102 de `scripts/tests`,
-  `check_repo.py` y `contract`.
+- Las puertas verdes: 664 tests de `tests/normative`, 618 de la línea, 1102 de `scripts/tests`,
+  `check_repo.py` (153 avisos, ninguno nuevo de esta corrección) y `contract` (0 errores, 4 avisos
+  declarados).
 - La cadena reforma → impacto → tarea se puede recorrer **sin inyectar el evento**: el candidato lo
   publica el test en el estado derivado del monitor y el evento lo emite `lg_monitor.run`. En el repo
   de juguete produce impacto, tareas de planner y auditor y la revisión pedida; con el destino
@@ -384,6 +530,14 @@ integrador; el cuarto es un bloqueo declarado.
   impacto y **no** produce ni un ticket inventado.
 - El inventario no genera tickets para preceptos que nadie cita, y su control inverso sí los genera.
 - El flujo es idempotente y la cola temporal no duplica tareas al reenviar el mismo evento.
+- Ninguna corrección sobre código fiscal (`src/`) se arranca sin revisión efectiva: la cola pedía
+  revisión solo si el evento la pedía, y ahora la pide también cuando el destino es `src/`. Medido:
+  190 → **0**; las 526 tareas de ejecución que tocan `src/` están `BLOCKED`, y `unblock()` no libera
+  ninguna mientras el auditor no esté `MERGED` (H10).
+- Los ocho eventos del flujo sin evidencia son diagnósticos, resúmenes y negativas: ninguno habilita
+  ejecución, y su control inverso (la misma reforma con evidencia y commit) sí abre trabajo (H12).
+- La cola **no** se declara ejecutable: `audit` publica `lanzable.veredicto: "no"` con `ejecutables: 0`
+  y el ticket probado (H11).
 
 **No se puede afirmar:**
 
@@ -392,3 +546,5 @@ integrador; el cuarto es un bloqueo declarado.
 - Que la traza reforma → tarea se cierre sobre el corpus real. Hoy se cierra sobre el repo de juguete
   y no sobre el corpus, por el mismo motivo.
 - Que `src/` esté auditado: ninguna de las siete ramas escribe en `src/` y esta integración tampoco.
+- Que la cola LG19 se pueda **arrancar**: el *scheduler* no localiza sus tickets (§6.5, H11). Que las
+  tareas estén encoladas y bloqueadas correctamente no las hace ejecutables.

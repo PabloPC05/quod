@@ -297,16 +297,22 @@ class R2TestCase(unittest.TestCase):
                 "src/lirpf/tests/test_mod_a.catala_en.md:3 cita «art. 24»",
             ])],
         )
-        self.assertEqual(roles_of(con_tests), ["planner", "coder", "fuzz"])
+        # Los destinos son código fiscal (`src/…`): además del auditor que ya pedía el test, la
+        # cola escala a revisión aunque el evento no la pida.
+        self.assertEqual(roles_of(con_tests), ["planner", "auditor", "coder", "fuzz"])
         fuzz = tasks_of(con_tests)[-1]
+        coder = next(task for task in tasks_of(con_tests) if task["role"] == "coder")
         self.assertEqual(fuzz["files_owned"], ["src/lirpf/tests/test_mod_a.catala_en.md"])
-        self.assertEqual(fuzz["depends_on"], [tasks_of(con_tests)[1]["id"]])
+        self.assertEqual(fuzz["depends_on"], [coder["id"]])
 
         sin_tests = lg_cola.run(
             self.root, [self.repo.event(payload={"targets": ["src/lirpf/mod_a.catala_en.md"]})]
         )
-        self.assertEqual(roles_of(sin_tests), ["planner", "coder"])
-        self.assertEqual(sin_tests[0]["payload"]["filtros"], ["regresion_sin_destino"])
+        self.assertEqual(roles_of(sin_tests), ["planner", "auditor", "coder"])
+        self.assertEqual(
+            sin_tests[0]["payload"]["filtros"],
+            ["regresion_sin_destino", lg_cola.FILTRO_CODIGO_SIN_REVISION],
+        )
 
     def test_prioridad_de_la_correccion_depende_del_impacto(self) -> None:
         modulo = lg_cola.run(
@@ -334,9 +340,10 @@ class R2TestCase(unittest.TestCase):
             self.assertTrue(task["brief"].strip())
             self.assertEqual(task["feedback"], "")
             self.assertIn("sources/lirpf/BOE-A-2006-20764.md", task["brief"])
-        planner, coder = tasks_of(outputs)
-        self.assertIn("src/lirpf/mod_a.catala_en.md", coder["brief"])
-        self.assertIn("Planner", planner["brief"])
+        by_role = {task["role"]: task for task in tasks_of(outputs)}
+        self.assertEqual(set(by_role), {"planner", "auditor", "coder"})
+        self.assertIn("src/lirpf/mod_a.catala_en.md", by_role["coder"]["brief"])
+        self.assertIn("Planner", by_role["planner"]["brief"])
 
     def test_el_encargo_recorta_la_evidencia_y_dice_cuantas_quedan(self) -> None:
         evidence = [f"sources/lirpf/BOE-A-2006-20764.md:{line} art. 24" for line in range(1, 15)]
@@ -384,8 +391,12 @@ class R2TestCase(unittest.TestCase):
         )
         payload = outputs[0]["payload"]
         self.assertEqual(payload["dependencias_sin_tarea"], [f"{LIS}#art-24"])
-        coder = next(task for task in tasks_of(outputs) if task["role"] == "coder")
-        self.assertEqual(coder["depends_on"], [tasks_of(outputs)[0]["id"]])
+        by_role = {task["role"]: task for task in tasks_of(outputs)}
+        # La corrección espera al Planner y, por ser código fiscal, también al auditor.
+        self.assertEqual(
+            by_role["coder"]["depends_on"],
+            [by_role["planner"]["id"], by_role["auditor"]["id"]],
+        )
 
     def test_el_guardian_rompe_el_ciclo_y_lo_dice(self) -> None:
         uno = scheduler.Task(id="t1:coder:v1", role="coder", ticket="t1", phase="P4")
@@ -437,12 +448,15 @@ class AuditTestCase(unittest.TestCase):
         tasks = lg_cola.read_queue(self.root / lg_cola.QUEUE_REL)
         registry = json.loads((self.root / lg_cola.REGISTRY_REL).read_text(encoding="utf-8"))
         audit = lg_cola.audit_queue(tasks, registry)
-        self.assertEqual(audit["total"], 2)
-        self.assertEqual(audit["por_rol"], {"coder": 1, "planner": 1})
-        self.assertEqual(audit["por_causa"]["origen"], {"grafo": 2})
+        self.assertEqual(audit["total"], 3)
+        self.assertEqual(audit["por_rol"], {"auditor": 1, "coder": 1, "planner": 1})
+        self.assertEqual(audit["por_causa"]["origen"], {"grafo": 3})
         self.assertEqual(audit["por_causa"]["sin_registro"], 0)
-        self.assertEqual(audit["por_causa"]["origen_por_rol"]["grafo"], {"coder": 1, "planner": 1})
-        self.assertEqual(audit["por_causa"]["estado_evidencia"], {"vigente": 2})
+        self.assertEqual(
+            audit["por_causa"]["origen_por_rol"]["grafo"],
+            {"auditor": 1, "coder": 1, "planner": 1},
+        )
+        self.assertEqual(audit["por_causa"]["estado_evidencia"], {"vigente": 3})
 
     def test_detecta_duplicados_ejecucion_sin_destino_y_revision_sobre_codigo(self) -> None:
         duplicada = scheduler.Task(
@@ -503,12 +517,12 @@ class AuditTestCase(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["schema"], "quod.lg.cola.audit/1")
-        self.assertEqual(payload["total"], 2)
+        self.assertEqual(payload["total"], 3)
         text = subprocess.run(
             [*command, "--format", "text"], capture_output=True, text=True, timeout=120
         )
         self.assertEqual(text.returncode, 0, text.stderr)
-        self.assertIn("cola LG19 auditada: 2 tarea(s)", text.stdout)
+        self.assertIn("cola LG19 auditada: 3 tarea(s)", text.stdout)
 
 
 if __name__ == "__main__":

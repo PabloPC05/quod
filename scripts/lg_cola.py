@@ -134,6 +134,11 @@ FILTRO_CORRECCION_SIN_DESTINO = "correccion_sin_destino"
 FILTRO_REGRESION_SIN_DESTINO = "regresion_sin_destino"
 FILTRO_REVISION_POR_DEFECTO = "revision_por_defecto"
 FILTRO_DEPENDENCIA_CICLICA = "dependencia_ciclica"
+FILTRO_CODIGO_SIN_REVISION = "codigo_fiscal_sin_revision"
+
+#: Prefijo del código fiscal formalizado. Un cambio normativo que lo toca no se ejecuta sin
+#: revisión efectiva: es el mismo `src/` que `AGENTS.md` prohíbe alterar sin auditoría.
+CODIGO_FISCAL_PREFIX = "src/"
 
 ARTICLE_KINDS = {
     "art": "art",
@@ -1190,6 +1195,14 @@ def plan_tasks(
             filtros.append(FILTRO_REVISION_POR_DEFECTO)
     if owned and not test_files:
         filtros.append(FILTRO_REGRESION_SIN_DESTINO)
+    # Un cambio normativo que toca código fiscal (`src/`) no se ejecuta sin revisión efectiva. Si el
+    # evento no la pedía, se pide aquí: la corrección nace `BLOCKED` con el auditor entre sus
+    # dependencias, y `unblock()` solo la pone `READY` cuando esa revisión está `MERGED`. Antes de
+    # esto la cola encolaba correcciones sobre `src/` que el evento no mandaba revisar.
+    if any(path.startswith(CODIGO_FISCAL_PREFIX) for path in owned) and not review:
+        review = True
+        motivo = FILTRO_CODIGO_SIN_REVISION
+        filtros.append(FILTRO_CODIGO_SIN_REVISION)
 
     # Los filtros y el motivo se publican antes de construir las tareas: el encargo (`brief`) de
     # una corrección sin tests de regresión tiene que poder decirlo.
@@ -1581,11 +1594,71 @@ def _evidence_index(registry: Mapping[str, Any]) -> tuple[dict[str, dict[str, An
     return by_task, sorted(shared)
 
 
+def launchability(root: Path | None, tasks: Sequence[scheduler.Task]) -> dict[str, Any]:
+    """Si esta cola se puede **arrancar** con el *scheduler* real, con la prueba que lo decide.
+
+    El arranque pasa por `wave2c_scheduler.build_prompt`, que para `coder`, `oracle` y `auditor`
+    pide el ticket a `wave2c_scheduler.find_ticket`: los fragmentos `docs/wave*_backlog/*.json`.
+    Este módulo no escribe esos fragmentos y sus tickets se llaman `LG19-…`, así que la pregunta hay
+    que hacerla, no suponerla.
+
+    La comprobación es **una** llamada de lectura con un ticket de la cola: no arranca agentes, no
+    escribe nada y no toca ninguna cola viva. Si el ticket no se localiza, la puerta de lanzamiento
+    del *scheduler* se cierra (`launch_gate`) y **ninguna** tarea con ticket de esta cola puede
+    ejecutarse, por mucho que esté en `READY`: la cola se mide, se encola y se revisa, pero no se
+    declara ejecutable.
+    """
+    order = ["coder", "fuzz", "auditor", "planner"]
+    con_ticket = [task for task in tasks if task.ticket]
+    con_ticket.sort(key=lambda task: (order.index(task.role) if task.role in order else 99, task.id))
+    informe: dict[str, Any] = {
+        "veredicto": "sin_comprobar",
+        "motivo": "sin `root` ni tareas con ticket: no hay nada que probar",
+        "ticket_probado": None,
+        "tareas_con_ticket": len(con_ticket),
+        "ejecutables": None,
+        "prueba": "wave2c_scheduler.find_ticket",
+    }
+    if root is None:
+        informe["motivo"] = "sin `root`: no se ha podido probar el arranque"
+        return informe
+    if not con_ticket:
+        informe.update(
+            veredicto="no",
+            motivo="la cola no tiene ninguna tarea con ticket: no hay nada que arrancar",
+        )
+        return informe
+    muestra = con_ticket[0]
+    try:
+        scheduler.find_ticket(Path(root), muestra.ticket)
+    except RuntimeError as error:
+        informe.update(
+            veredicto="no",
+            motivo=(
+                f"el *scheduler* no localiza `{muestra.ticket}` en sus fragmentos: "
+                f"{error}. La puerta de lanzamiento se cierra para todo ticket LG19, así que la "
+                "cola no es ejecutable aunque haya tareas en `READY`."
+            ),
+            ticket_probado=muestra.ticket,
+            ejecutables=0,
+        )
+        return informe
+    arrancables = [task for task in con_ticket if task.state in ("READY", "BLOCKED")]
+    informe.update(
+        veredicto="si",
+        motivo="el *scheduler* localiza el ticket: la cola puede arrancar",
+        ticket_probado=muestra.ticket,
+        ejecutables=len(arrancables),
+    )
+    return informe
+
+
 def audit_queue(
     tasks: Sequence[scheduler.Task],
     registry: Mapping[str, Any],
     *,
     sample: int = 3,
+    root: Path | None = None,
 ) -> dict[str, Any]:
     """Audita la calidad de una cola LG19 sin ejecutar nada (offline, solo lectura).
 
@@ -1726,6 +1799,7 @@ def audit_queue(
                 ]
             ),
         },
+        "lanzable": launchability(root, tasks),
         "muestreo": _stratified_sample(tasks, causas, sample=sample),
     }
 
@@ -1781,6 +1855,7 @@ def format_audit(payload: Mapping[str, Any]) -> str:
         f"  separación: ejecución toca src sin revisión="
         f"{payload['separacion']['ejecucion_toca_src_sin_revision']}, "
         f"revisión toca código={len(payload['separacion']['revision_toca_codigo'])}",
+        f"  lanzable: {payload['lanzable']['veredicto']} — {payload['lanzable']['motivo']}",
         f"  muestreo: {payload['muestreo']['estratos_distintos']} estrato(s), "
         f"{payload['muestreo']['por_estrato']} por estrato ({payload['muestreo']['metodo']})",
     ]
@@ -1973,7 +2048,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             tasks = read_queue(queue)
             registry = load_registry(registry_file) if registry_file.is_file() else {"evidencias": {}}
-            payload = audit_queue(tasks, registry, sample=args.sample)
+            payload = audit_queue(tasks, registry, sample=args.sample, root=root.resolve())
             print(
                 json.dumps(payload, ensure_ascii=False, indent=2)
                 if args.format == "json"

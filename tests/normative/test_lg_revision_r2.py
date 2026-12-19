@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -47,6 +48,7 @@ import lg_integracion  # noqa: E402
 import lg_monitor  # noqa: E402
 import lg_temporal  # noqa: E402
 import normative_impact  # noqa: E402
+import wave2c_scheduler  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 
@@ -823,6 +825,254 @@ class EvidenciaTestCase(RevisionTestCase):
         )
         self.assertFalse(estructural["manifest"])
         self.assertEqual(estructural["modo"], "estructural")
+
+
+def sin_revision(repo: ToyRepo, **payload: object) -> dict:
+    """La reforma del monitor con `review_required` apagado, como la emite el `monitor`.
+
+    El `monitor` publica `review_required=False` para un cambio de artículo: la revisión no la pide
+    él. Que el cambio toque o no código fiscal lo sabe la cola, mirando los destinos.
+    """
+    repo.publish_reform()
+    evento = reform_events(repo)[0]
+    return dict(
+        evento,
+        review_required=False,
+        payload=dict(evento["payload"], **payload),
+    )
+
+
+def por_rol(cola: list[dict]) -> dict[str, dict]:
+    return {tarea["role"]: tarea for tarea in tasks(cola)}
+
+
+class CodigoFiscalTestCase(RevisionTestCase):
+    """Un cambio normativo sobre `src/` no se ejecuta hasta que la revisión es efectiva.
+
+    La cola aislada de la ronda encolaba 190 correcciones sobre `src/` cuyo evento no pedía
+    revisión: la corrección nacía `BLOCKED` esperando solo al Planner y se ejecutaba sin auditoría.
+    La regla que se prueba aquí es la que lo cierra, con su control inverso para que no sea una
+    regla que bloquea todo.
+    """
+
+    def test_una_reforma_sobre_codigo_fiscal_obliga_a_revision(self) -> None:
+        evento = sin_revision(self.repo, targets=[MODULE_REL], tests=[TEST_REL])
+        cola = lg_cola.run(self.root, [evento], apply=True)
+
+        tareas = por_rol(cola)
+        self.assertEqual(set(tareas), {"planner", "auditor", "coder", "fuzz"})
+        auditor = tareas["auditor"]
+        coder = tareas["coder"]
+        self.assertEqual(auditor["state"], "BLOCKED")
+        self.assertEqual(coder["state"], "BLOCKED")
+        self.assertIn(auditor["id"], coder["depends_on"])
+        self.assertIn(MODULE_REL, coder["files_owned"])
+
+        payload = cola[0]["payload"]
+        self.assertEqual(payload["motivo_revision"], lg_cola.FILTRO_CODIGO_SIN_REVISION)
+        self.assertIn(lg_cola.FILTRO_CODIGO_SIN_REVISION, payload["filtros"])
+
+    def test_el_control_inverso_un_destino_fuera_de_src_no_obliga(self) -> None:
+        """Sin `src/` no hay escala: la regla mira el destino, no el módulo que la ejecuta."""
+        evento = sin_revision(
+            self.repo, targets=["docs/glossary_proposals/LG19-art24.md"], tests=[]
+        )
+        cola = lg_cola.run(self.root, [evento], apply=True)
+
+        tareas = por_rol(cola)
+        self.assertEqual(set(tareas), {"planner", "coder"})
+        self.assertEqual(tareas["coder"]["depends_on"], [tareas["planner"]["id"]])
+        self.assertEqual(
+            tareas["coder"]["files_owned"], ["docs/glossary_proposals/LG19-art24.md"]
+        )
+        self.assertEqual(cola[0]["payload"]["filtros"], ["regresion_sin_destino"])
+        self.assertIsNone(cola[0]["payload"]["motivo_revision"])
+
+    def test_el_sobre_no_cambia_lo_que_el_evento_declaro(self) -> None:
+        """`review_required` sigue contando lo que dijo el evento; la escala va en `payload`."""
+        evento = sin_revision(self.repo, targets=[MODULE_REL], tests=[TEST_REL])
+        cola = lg_cola.run(self.root, [evento], apply=True)
+
+        self.assertIs(cola[0]["review_required"], False)
+        for tarea in tasks(cola):
+            self.assertEqual(tarea["ticket"], "LG19-LEY_A-art-24-2026")
+
+    def test_la_revision_pendiente_mantiene_la_correccion_bloqueada(self) -> None:
+        """`unblock()` es la otra mitad: con el auditor sin fusionar, la corrección no se libera.
+
+        Se llama a la puerta real del *scheduler* (`wave2c_scheduler…unblock`) sobre las tareas
+        leídas de la cola; lo único que se sustituye es su `note`, que solo escribe trazas.
+        """
+        evento = sin_revision(self.repo, targets=[MODULE_REL], tests=[TEST_REL])
+        lg_cola.run(self.root, [evento], apply=True)
+        tareas = lg_cola.read_queue(self.root / lg_cola.QUEUE_REL)
+
+        apuntes: list[str] = []
+
+        class _Traza:
+            def note(self, task, message: str) -> None:
+                apuntes.append(f"{task.id}: {message}")
+
+        for tarea in tareas:
+            if tarea.role == "planner":
+                tarea.state = "MERGED"
+        wave2c_scheduler.Scheduler.unblock(_Traza(), tareas)
+        estados = {tarea.role: tarea.state for tarea in tareas}
+        # El auditor sí queda listo con su Planner fusionado; la corrección no, porque espera la
+        # revisión y la revisión no está fusionada.
+        self.assertEqual(estados["auditor"], "READY")
+        self.assertEqual(estados["coder"], "BLOCKED", "la corrección se liberó sin revisión efectiva")
+        self.assertEqual(estados["fuzz"], "BLOCKED")
+
+        for tarea in tareas:
+            if tarea.role in ("planner", "auditor"):
+                tarea.state = "MERGED"
+        wave2c_scheduler.Scheduler.unblock(_Traza(), tareas)
+        estados = {tarea.role: tarea.state for tarea in tareas}
+        self.assertEqual(estados["coder"], "READY", "la corrección no se liberó con la revisión hecha")
+        self.assertEqual(estados["fuzz"], "BLOCKED", "la regresión se liberó sin su corrección")
+        self.assertTrue(any("coder" in apunte for apunte in apuntes))
+
+
+class LanzabilidadTestCase(RevisionTestCase):
+    """La cola se mide, se encola y se audita; arrancarla es otra cosa y se prueba aparte."""
+
+    def _tareas_de_una_reforma(self, **payload: object) -> list:
+        evento = sin_revision(self.repo, targets=[MODULE_REL], tests=[TEST_REL], **payload)
+        lg_cola.run(self.root, [evento], apply=True)
+        return lg_cola.read_queue(self.root / lg_cola.QUEUE_REL)
+
+    def test_el_scheduler_no_localiza_un_ticket_lg19(self) -> None:
+        """La prueba del bloqueo, hecha con la función real y sin arrancar nada."""
+        with self.assertRaises(RuntimeError) as caja:
+            wave2c_scheduler.find_ticket(self.root, "LG19-LEY_A-art-24-2026")
+        self.assertIn("no está en docs/wave*_backlog/*.json", str(caja.exception))
+
+    def test_la_cola_no_se_declara_ejecutable_sin_ticket_en_los_fragmentos(self) -> None:
+        informe = lg_cola.launchability(self.root, self._tareas_de_una_reforma())
+
+        self.assertEqual(informe["veredicto"], "no")
+        self.assertEqual(informe["ticket_probado"], "LG19-LEY_A-art-24-2026")
+        self.assertEqual(informe["ejecutables"], 0)
+        self.assertIn("no está en docs/wave*_backlog/*.json", informe["motivo"])
+        self.assertEqual(informe["prueba"], "wave2c_scheduler.find_ticket")
+
+    def test_sin_raiz_el_informe_no_finge_haber_probado(self) -> None:
+        informe = lg_cola.launchability(None, self._tareas_de_una_reforma())
+
+        self.assertEqual(informe["veredicto"], "sin_comprobar")
+        self.assertIn("sin `root`", informe["motivo"])
+        self.assertIsNone(informe["ejecutables"])
+
+    def test_el_informe_de_auditoria_publica_el_veredicto(self) -> None:
+        tareas = self._tareas_de_una_reforma()
+        registro = json.loads((self.root / lg_cola.REGISTRY_REL).read_text(encoding="utf-8"))
+
+        audit = lg_cola.audit_queue(tareas, registro, sample=1, root=self.root)
+        self.assertEqual(audit["lanzable"]["veredicto"], "no")
+        self.assertEqual(audit["separacion"]["ejecucion_toca_src_sin_revision"], 0)
+        self.assertEqual(audit["por_rol"]["auditor"], 1)
+
+        sin_raiz = lg_cola.audit_queue(tareas, registro, sample=0)
+        self.assertEqual(sin_raiz["lanzable"]["veredicto"], "sin_comprobar")
+
+        # El resumen de texto lo dice con la misma claridad que el JSON: nadie tiene que leer el
+        # informe crudo para enterarse de que esta cola no se arranca.
+        resumen = lg_cola.format_audit(audit)
+        self.assertIn("lanzable: no", resumen)
+        self.assertIn("no está en docs/wave*_backlog/*.json", resumen)
+
+    def test_la_prueba_no_arranca_agentes_ni_escribe(self) -> None:
+        tareas = self._tareas_de_una_reforma()
+        antes = sorted(
+            ruta.relative_to(self.root).as_posix()
+            for ruta in self.root.rglob("*")
+            if ruta.is_file()
+        )
+        huellas = tree_digests(self.root, "_target/lg_cola", "sources", "src", "docs")
+        pid = os.getpid()
+
+        lg_cola.launchability(self.root, tareas)
+
+        despues = sorted(
+            ruta.relative_to(self.root).as_posix()
+            for ruta in self.root.rglob("*")
+            if ruta.is_file()
+        )
+        self.assertEqual(antes, despues, "la prueba de lanzabilidad ha escrito en el repo de juguete")
+        self.assertEqual(huellas, tree_digests(self.root, "_target/lg_cola", "sources", "src", "docs"))
+        self.assertEqual(os.getpid(), pid)
+        self.assertFalse((self.root / "_target" / "wave_state_dev.json").exists())
+
+    def test_la_regresion_hereda_la_puerta_a_traves_de_la_correccion(self) -> None:
+        """El `fuzz` no espera al auditor directamente: espera a la corrección, que sí lo espera.
+
+        La revisión no se salta por la puerta de atrás: si el `coder` no está fusionado, la
+        regresión tampoco se libera.
+        """
+        evento = sin_revision(self.repo, targets=[MODULE_REL], tests=[TEST_REL])
+        cola = lg_cola.run(self.root, [evento], apply=True)
+
+        tareas = por_rol(cola)
+        self.assertEqual(tareas["fuzz"]["depends_on"], [tareas["coder"]["id"]])
+        self.assertIn(tareas["auditor"]["id"], tareas["coder"]["depends_on"])
+        self.assertEqual(tareas["coder"]["state"], "BLOCKED")
+        self.assertEqual(tareas["fuzz"]["state"], "BLOCKED")
+
+
+class EventosSinEvidenciaTestCase(RevisionTestCase):
+    """Los diagnósticos sin evidencia se cuentan aparte y no son evidencia de nada.
+
+    El flujo de la ronda deja ocho eventos con `evidence: []`: tres diagnósticos de `temporal`
+    (redacción, fases, retroactividad), una agregación de `auditoria` por severidad y cuatro
+    bloqueos de `cola`. Ninguno de los ocho cita una fuente ni un commit, así que ninguno puede
+    abrir una corrección. Se prueba con la forma de esos eventos, no con su texto.
+    """
+
+    def diagnostico(self, kind: str, **payload: object) -> dict:
+        return {
+            "kind": kind,
+            "boe_id": None,
+            "article": None,
+            "tax_year": None,
+            "source_commit": None,
+            "evidence": [],
+            "review_required": True,
+            "payload": dict(payload),
+        }
+
+    def test_ningun_diagnostico_sin_evidencia_abre_ejecucion(self) -> None:
+        eventos = [
+            self.diagnostico("temporal", redaccion={"estado": "sin revisar"}, fases=[], lagunas=[]),
+            self.diagnostico("temporal", retroactividad={"disponible": False}, consulta=None),
+            self.diagnostico("auditoria", por_severidad={"alta": 0}, por_clase={}, concepto=""),
+            self.diagnostico("cola", accion="bloqueo", motivos=["sin destino"]),
+        ]
+        cola = lg_cola.run(self.root, eventos, apply=True)
+
+        self.assertTrue(cola)
+        self.assertEqual(
+            {evento["payload"]["accion"] for evento in cola}, {"bloqueo"}, "un diagnóstico abrió trabajo"
+        )
+        for evento in cola:
+            self.assertIn("sin_evidencia", " ".join(evento["payload"]["motivos"]))
+            self.assertIn("commit_invalido", " ".join(evento["payload"]["motivos"]))
+        self.assertEqual(tasks(cola), [])
+        self.assertFalse((self.root / lg_cola.QUEUE_REL).exists(), "se escribió una cola desde un diagnóstico")
+
+    def test_la_misma_reforma_sin_evidencia_no_abre_trabajo(self) -> None:
+        """El control del anterior: lo que bloquea es la falta de evidencia, no la forma del evento."""
+        self.repo.publish_reform()
+        evento = reform_events(self.repo)[0]
+        self.assertTrue(tasks(lg_cola.run(self.root, [evento])), "la reforma del monitor no abre trabajo")
+
+        mutilado = dict(evento, evidence=[], source_commit=None)
+        cola = lg_cola.run(self.root, [mutilado], apply=True)
+
+        self.assertEqual(tasks(cola), [])
+        motivos = " ".join(cola[0]["payload"]["motivos"])
+        self.assertIn("sin_evidencia", motivos)
+        self.assertIn("commit_invalido", motivos)
 
 
 if __name__ == "__main__":
