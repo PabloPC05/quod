@@ -552,11 +552,16 @@ class LgColaTestCase(unittest.TestCase):
             payload={"urls": ["https://www.bizkaia.eus/documents/880307"]},
         )
         outputs = lg_cola.run(self.root, [event])
-        self.assertEqual(actions(outputs), ["tarea", "tarea", "tarea"])
+        # Sin índice ni módulo que cite el art. 13 no hay destino ejecutable: la segunda ronda
+        # (docs/lg_cola_r2.md) deja el Planner y escala a revisión en vez de inventar una
+        # corrección y una regresión sin ficheros.
+        self.assertEqual(actions(outputs), ["tarea", "tarea"])
+        self.assertEqual([task["role"] for task in tasks_of(outputs)], ["planner", "auditor"])
         payload = outputs[0]["payload"]
         self.assertEqual(payload["fuente"]["source_id"], FORAL)
         self.assertIsNone(payload["impacto"]["motivo"])
         self.assertEqual(payload["impacto"]["modules"], [])
+        self.assertEqual(payload["filtros"], ["correccion_sin_destino", "revision_por_defecto"])
 
     # -- cola viva ---------------------------------------------------------------------------
 
@@ -638,7 +643,9 @@ class LgColaTestCase(unittest.TestCase):
         )
         result = self.cli("run", "--root", str(self.root), "--events", str(events))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(json.loads(result.stdout)), 6)
+        # art. 24 tiene módulo y test que lo citan (3 tareas); el art. 29 no tiene destino
+        # ejecutable y se queda en Planner + revisión (2), la separación de la segunda ronda.
+        self.assertEqual(len(json.loads(result.stdout)), 5)
 
 
 class NormalisationTestCase(unittest.TestCase):
