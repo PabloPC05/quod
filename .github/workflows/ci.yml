@@ -81,6 +81,17 @@ jobs:
             clerk build
           '
 
+      # Tests del motor (`engine/`: verificador de certificados, presupuesto de confianza, puente y
+      # ruta vertical). Corren aquí, con `_target/python` recién generado por `clerk build`, para que un
+      # error del optimizador o del verificador no escape cuando el CI esté activo. Los tests que
+      # necesitan `_target/c` compilado con `make` (el puente por C) se saltan solos si no existe: no
+      # se compila aquí. Con `_target/python` la suite entera pasa (185 pasados, 12 saltados).
+      - name: Tests del motor (tests/engine)
+        run: |
+          LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c '
+            python3 -m pytest tests/engine -q
+          '
+
       # El fuzzing importa el backend Python que acaba de generar `clerk build`
       # (`_bridge.py` en `_target/python`). Se publica una vez y cada shard lo
       # descarga, en lugar de recompilar los 55 módulos una vez por shard.
