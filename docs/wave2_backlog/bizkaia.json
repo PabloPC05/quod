@@ -2364,7 +2364,7 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": "hueco documentado",
+          "status": "pending",
           "note": "Lo publica `BizkaiaListedSecuritiesSpecialLevy` en el ticket de cierre W2-BI-29 (DA 24). Se enlaza como hueco del llamador y no con `from: \"W2-BI-29\"` para no crear un ciclo: el cierre del art. 95 consume la cuota líquida de W2-BI-17, que sale de esta cuota íntegra. El Integrador lo cablea en el cierre."
         }
       ],
