@@ -93,7 +93,11 @@ jobs:
             exit 0
           fi
           git diff --name-only "origin/$base...HEAD" | tee /tmp/lg19-alcance.txt
-          inesperados=$(grep -vE '^(scripts/lg_[a-z]+\.py|tests/normative/test_lg_[a-z]+\.py|docs/lg_[a-z]+\.md|docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones\.md|\.github/workflows/legalize\.yml)$' /tmp/lg19-alcance.txt || true)
+          # El patrón admite dígitos y guion bajo en el nombre del fichero (`test_lg_contrato_r2.py`,
+          # `docs/lg_contrato_r2.md`): una ronda de corrección de la línea se nombra así. Lo que no
+          # se relaja es el sitio —solo `scripts/lg_*`, `tests/normative/test_lg_*`, `docs/lg_*`, el
+          # ADR de la línea y este workflow—, que es lo que la puerta defiende.
+          inesperados=$(grep -vE '^(scripts/lg_[a-z0-9_]+\.py|tests/normative/test_lg_[a-z0-9_]+\.py|docs/lg_[a-z0-9_]+\.md|docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones\.md|\.github/workflows/legalize\.yml)$' /tmp/lg19-alcance.txt || true)
           if [ -n "$inesperados" ]; then
             echo "::error::la línea LG19 no puede tocar estos ficheros:"
             printf '%s\n' "$inesperados"

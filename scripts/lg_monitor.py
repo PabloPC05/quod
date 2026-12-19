@@ -38,6 +38,12 @@ Cada evento es un objeto con exactamente estas claves:
 | `review_required` | `bool` | si alguien tiene que leerlo antes de fusionar |
 | `payload` | `dict` | detalle estructurado (claves documentadas en `docs/lg_monitor.md`) |
 
+La clase de cambio viaja en `payload.cambio` (`alta`, `modificacion`, `baja`), que es la clave
+canónica de la línea. `payload.change` es el nombre anterior: se sigue leyendo (los eventos ya
+guardados solo lo traen), se sigue emitiendo con el mismo valor para no romper a un consumidor
+antiguo, y si las dos claves vienen y no coinciden el evento se rechaza con `MonitorError` en vez de
+quedarse con una de las dos. `cambio_de_payload()` es el lector único de esa regla.
+
 Estado derivado (nunca versionado)
 ----------------------------------
 Todo vive en `_target/lg_monitor/` (ya excluido por `.gitignore`):
@@ -98,7 +104,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -143,6 +149,18 @@ CODES = (
     "manifiesto_sin_pin",
     "nota_efectos",
 )
+
+# Clase de cambio de un precepto o de una fuente. `cambio` es la clave canónica y `change` el nombre
+# anterior: se lee el que venga (los eventos ya guardados en `events.json` solo traen `change`), se
+# emiten los dos con el mismo valor (un consumidor antiguo sigue leyendo el suyo) y, si los dos
+# vienen y no coinciden, se rechaza el evento: una contradicción no se resuelve eligiendo una de las
+# dos en silencio.
+CAMBIO_KEY = "cambio"
+CAMBIO_ANTERIOR_KEY = "change"
+CAMBIOS = ("alta", "modificacion", "baja")
+
+#: Códigos cuyo payload declara la clase de cambio.
+CODIGOS_CON_CAMBIO = ("alta_fuente", "baja_fuente", "cambio_articulo", "cambio_fichero")
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "catalog": {
@@ -734,7 +752,7 @@ def _article_events(
                     "source_id": entry.get("id"),
                     "source_path": head_doc.get("local_path"),
                     "article_label": label,
-                    "change": row["cambio"],
+                    CAMBIO_KEY: row["cambio"],
                     "clasificaciones": row.get("clasificaciones", []),
                     "lineas_antes": row.get("lineas_antes"),
                     "lineas_despues": row.get("lineas_despues"),
@@ -802,6 +820,30 @@ def _file_event(
 # ------------------------------------------------------------------ eventos
 
 
+def cambio_de_payload(payload: Any, *, origen: str = "payload") -> str | None:
+    """Clase de cambio del payload: `cambio` canónico, con lectura del `change` anterior.
+
+    Devuelve `alta`, `modificacion` o `baja`, o `None` si el payload no declara clase de cambio.
+    Un valor fuera de esas tres clases o dos claves que se contradicen levantan `MonitorError`:
+    el evento se rechaza y se dice por qué, en vez de quedarse con una de las dos versiones.
+    """
+    if not isinstance(payload, Mapping):
+        raise MonitorError(f"{origen}: el payload no es un objeto")
+    canonico = payload.get(CAMBIO_KEY)
+    anterior = payload.get(CAMBIO_ANTERIOR_KEY)
+    for clave, valor in ((CAMBIO_KEY, canonico), (CAMBIO_ANTERIOR_KEY, anterior)):
+        if valor is not None and valor not in CAMBIOS:
+            raise MonitorError(
+                f"{origen}: {clave}={valor!r} no es una clase de cambio ({'/'.join(CAMBIOS)})"
+            )
+    if canonico is not None and anterior is not None and canonico != anterior:
+        raise MonitorError(
+            f"{origen}: {CAMBIO_KEY}={canonico!r} y {CAMBIO_ANTERIOR_KEY}={anterior!r} se "
+            "contradicen; el evento se rechaza y no se elige una de las dos"
+        )
+    return canonico if canonico is not None else anterior
+
+
 def _make_event(
     code: str,
     *,
@@ -816,6 +858,12 @@ def _make_event(
     """Compone un evento con las ocho claves del contrato y su clave de identidad."""
     body = dict(payload)
     body["code"] = code
+    clasificacion = cambio_de_payload(body, origen=f"evento {code}")
+    if clasificacion is not None:
+        # Las dos claves con el mismo valor: `cambio` es la canónica y `change` la que ya leen los
+        # consumidores anteriores. Así el evento se puede encadenar sin renegociar el formato.
+        body[CAMBIO_KEY] = clasificacion
+        body[CAMBIO_ANTERIOR_KEY] = clasificacion
     identity = {
         "code": code,
         "scope": body.get("scope", "manifiesto"),
@@ -864,8 +912,37 @@ def validate_event(event: dict[str, Any]) -> list[str]:
         problems.append("evidence debe ser list[str]")
     if not isinstance(event.get("review_required"), bool):
         problems.append("review_required debe ser bool")
-    if not isinstance(event.get("payload"), dict):
+    payload = event.get("payload")
+    if not isinstance(payload, dict):
         problems.append("payload debe ser un objeto")
+    else:
+        problems.extend(_payload_problems(event, payload))
+    return problems
+
+
+def _payload_problems(event: dict[str, Any], payload: dict[str, Any]) -> list[str]:
+    """Incumplimientos del payload: clase de cambio y identificación del precepto."""
+    problems: list[str] = []
+    code = payload.get("code")
+    try:
+        clasificacion = cambio_de_payload(payload, origen=f"evento {code}")
+    except MonitorError as exc:
+        problems.append(str(exc))
+        clasificacion = None
+    if code in CODIGOS_CON_CAMBIO and clasificacion is None:
+        problems.append(f"el código {code} declara cambio y no trae payload.{CAMBIO_KEY}")
+    if clasificacion is not None and payload.get(CAMBIO_KEY) is None:
+        problems.append(f"el evento solo trae el payload.{CAMBIO_ANTERIOR_KEY} anterior")
+    if code == "cambio_articulo":
+        # El precepto se identifica con su clave (`art-24`, no `art. 24`) y con la fuente de la que
+        # sale; el ejercicio y el BOE son los del `MANIFEST` y van en el evento, no en la evidencia.
+        article = event.get("article")
+        if not isinstance(article, str) or not article.strip() or article != article.strip():
+            problems.append("cambio_articulo sin la clave del precepto en `article`")
+        elif any(char.isspace() for char in article):
+            problems.append(f"article {article!r} no es una clave de precepto")
+        if not isinstance(payload.get("source_id"), str):
+            problems.append("cambio_articulo sin payload.source_id: no se sabe de qué fuente es")
     return problems
 
 
@@ -1044,7 +1121,7 @@ def _baseline_events(
                     head_label=head_label,
                     detail=f"{entry_id} aparece en el MANIFEST y no estaba en el baseline",
                     extra_evidence=[f"commit fijado: {entry.get('commit') or 'sin commit'}"],
-                    payload_extra={"change": "alta"},
+                    payload_extra={CAMBIO_KEY: "alta"},
                 )
             )
             continue
@@ -1088,7 +1165,7 @@ def _baseline_events(
                             )
                         ),
                         extra_evidence=[f"structure: {head_doc.get('estructura')}"],
-                        payload_extra={"change": "modificacion"},
+                        payload_extra={CAMBIO_KEY: "modificacion"},
                     )
                 )
 
@@ -1205,7 +1282,7 @@ def _baseline_events(
                     "scope": "manifiesto",
                     "entry_id": entry_id,
                     "source_id": prior.get("id"),
-                    "change": "baja",
+                    CAMBIO_KEY: "baja",
                     "fingerprint": str(prior.get("sha256"))[:16],
                 },
             )
@@ -1627,7 +1704,7 @@ def _candidate_events(
                         "el cambio solo se ve a nivel de fichero"
                     ),
                     extra_evidence=extra,
-                    payload_extra={"change": "modificacion"},
+                    payload_extra={CAMBIO_KEY: "modificacion"},
                 )
             )
     return events
