@@ -64,7 +64,7 @@ def _events() -> list[dict]:
         for unit in units:
             rows.append(
                 {
-                    "kind": "inv_integra",
+                    "kind": f"inv_{STAGE}",
                     "boe_id": "@BOE@",
                     "article": article,
                     "tax_year": 2026,
@@ -74,7 +74,6 @@ def _events() -> list[dict]:
                     "payload": {
                         "source_id": SOURCE_ID,
                         "unit_path": list(unit),
-                        "stage": STAGE,
                         "data": {"tipo": "umbral", "umbral": 1000},
                     },
                 }
@@ -258,6 +257,56 @@ class EventContractTests(unittest.TestCase):
         issues = inv.validate_events([self.valid(), {"kind": "otra"}])
         self.assertTrue(any(issue.index == 1 for issue in issues))
         self.assertTrue(any("evento[1]" in issue.render() for issue in issues))
+
+
+class LineKindTests(unittest.TestCase):
+    """La línea tiene un `kind` por componente y uno genérico para semillas y cierre."""
+
+    def event(self, **overrides) -> dict:
+        event = {
+            "kind": "inv_vigencia",
+            "boe_id": BOE_ID,
+            "article": "art-684-2",
+            "tax_year": 2026,
+            "source_commit": COMMIT,
+            "evidence": ["sources/a.md:974"],
+            "review_required": False,
+            "payload": {"source_id": SOURCE_ID, "unit_path": ["1"]},
+        }
+        event.update(overrides)
+        if isinstance(overrides.get("payload"), dict):
+            event["payload"] = overrides["payload"]
+        return event
+
+    def test_cada_componente_tiene_su_kind(self) -> None:
+        for stage in inv.STAGES:
+            with self.subTest(stage=stage):
+                self.assertEqual(inv.validate_event(self.event(kind=f"inv_{stage}")), [])
+
+    def test_el_kind_generico_sigue_siendo_valido(self) -> None:
+        self.assertEqual(inv.validate_event(self.event(kind=inv.EVENT_KIND)), [])
+
+    def test_un_kind_que_no_es_de_la_linea_es_error(self) -> None:
+        issues = inv.validate_event(self.event(kind="vigencia"))
+        self.assertIn("kind_ajeno", [issue.code for issue in issues])
+
+    def test_los_identificadores_completos_no_llevan_aviso(self) -> None:
+        for article in ("art-24", "art-684-2", "da-61", "dt-18", "dd-12", "df-3"):
+            with self.subTest(article=article):
+                self.assertEqual(inv.validate_event(self.event(article=article)), [])
+
+    def test_source_id_nulo_es_aviso_y_no_error(self) -> None:
+        errors, warnings = inv.split_issues(
+            inv.validate_event(self.event(payload={"source_id": None, "unit_path": ["1"]}))
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual([issue.code for issue in warnings], ["source_id_null"])
+
+    def test_la_etapa_se_lee_del_kind_y_no_del_payload(self) -> None:
+        self.assertEqual(inv.event_stage({"kind": "inv_inventario"}), "inventario")
+        self.assertEqual(inv.event_stage({"kind": inv.EVENT_KIND, "payload": {"stage": "semilla"}}), "semilla")
+        self.assertEqual(inv.event_stage({"kind": inv.EVENT_KIND, "payload": {}}), "integracion")
+        self.assertIsNone(inv.event_stage({"kind": "vigencia"}))
 
 
 class CanonicalTests(unittest.TestCase):
@@ -571,8 +620,9 @@ class PipelineTests(unittest.TestCase):
             for kind in ("xml", "extrae"):
                 (root / "scripts" / f"inv_{kind}.py").write_text(
                     "from pathlib import Path\n"
-                    f"def run(root, events):\n"
-                    f"    Path(root, 'sources', 'orden.txt').open('a').write('{kind}\\n')\n"
+                    "def run(root, events):\n"
+                    "    with Path(root, 'sources', 'orden.txt').open('a') as fh:\n"
+                    f"        fh.write('{kind}\\n')\n"
                     "    return []\n",
                     encoding="utf-8",
                 )

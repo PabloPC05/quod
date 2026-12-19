@@ -105,7 +105,7 @@ SCHEMA = "quod.inv19.integra/1"
 CONTRACT_SCHEMA = "quod.inv19.contrato/1"
 PILOT_SCHEMA = "quod.inv19.piloto/1"
 
-#: El `kind` de todos los eventos de la ronda: los once componentes hablan el mismo.
+#: `kind` del integrador: el de las semillas y el del evento de cierre.
 EVENT_KIND = "inv_integra"
 
 #: Componentes de la línea, en el orden en que se encadenan.
@@ -125,6 +125,11 @@ STAGES: tuple[str, ...] = (
 
 #: Nombres de fichero admitidos para un componente, en orden de preferencia.
 MODULE_PATTERNS: tuple[str, ...] = ("inv_{kind}.py", "lg_inv_{kind}.py", "inv19_{kind}.py")
+
+#: `kind` admitidos: el genérico del integrador y el propio de cada componente (`inv_vigencia`, …).
+#: La línea publicó un `kind` por componente —como LG19—, así que el integrador no impone uno solo:
+#: exige que el evento sea de la línea y que su `payload` cumpla el contrato.
+LINE_KINDS: tuple[str, ...] = (EVENT_KIND,) + tuple(f"inv_{kind}" for kind in STAGES)
 
 REQUIRED_KEYS: tuple[str, ...] = (
     "kind",
@@ -158,7 +163,7 @@ TAX_YEAR_MAX = 2100
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 BULLETIN_ID_RE = re.compile(r"^[A-Z]{2,6}-[A-Za-z0-9]+-\d{4}-\d+$")
-ARTICLE_RE = re.compile(r"^art-\d+(?:[.-][a-z0-9]+)*$")
+ARTICLE_RE = re.compile(r"^(?:art|da|dt|dd|df)-\d+(?:[.-][a-z0-9]+)*$")
 UNIT_RE = re.compile(r"^[1-9]\d{0,2}[ºª]?$|^[a-z]$|^(?:bis|ter|quater|quinquies|sexies)$")
 SOURCE_ID_RE = re.compile(r"^[A-Z0-9][A-Z0-9_]*$")
 NETWORK_IMPORT_RE = re.compile(
@@ -212,8 +217,12 @@ def validate_event(event: Any, *, index: int | None = None) -> list[Issue]:
 
     if "kind" in event:
         kind = event["kind"]
-        if kind != EVENT_KIND:
-            add(ERROR, "kind_ajeno", f"`kind` debe ser `{EVENT_KIND}`, llegó {kind!r}")
+        if kind not in LINE_KINDS:
+            add(
+                ERROR,
+                "kind_ajeno",
+                f"`kind` debe ser uno de la línea (`{EVENT_KIND}` o `inv_<componente>`), llegó {kind!r}",
+            )
 
     if "boe_id" in event:
         boe_id = event["boe_id"]
@@ -280,8 +289,14 @@ def validate_event(event: Any, *, index: int | None = None) -> list[Issue]:
                     add(ERROR, "payload_ausente", f"falta `payload.{key}`")
             source_id = payload.get("source_id")
             if "source_id" in payload:
-                if not isinstance(source_id, str) or not source_id.strip():
-                    add(ERROR, "source_id_forma", "`payload.source_id` debe ser cadena no vacía")
+                if source_id is None:
+                    add(
+                        AVISO,
+                        "source_id_null",
+                        "`payload.source_id` es null: el evento no tiene una fuente demostrada",
+                    )
+                elif not isinstance(source_id, str) or not source_id.strip():
+                    add(ERROR, "source_id_forma", "`payload.source_id` debe ser cadena no vacía o null")
                 elif not SOURCE_ID_RE.match(source_id):
                     add(
                         AVISO,
@@ -365,6 +380,28 @@ def digest(events: Iterable[Any]) -> str:
 
     lines = sorted(canonical(event) for event in events)
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
+def event_stage(event: Any) -> str | None:
+    """Etapa que produjo un evento: por su `kind` (`inv_vigencia` → `vigencia`) o por `payload.stage`.
+
+    La línea publicó un `kind` por componente, así que el `kind` es la fuente principal. El genérico
+    (`inv_integra`) se resuelve por `payload.stage`: es lo que usan las semillas (`semilla`) y el
+    evento de cierre (`integracion`).
+    """
+
+    if not isinstance(event, dict):
+        return None
+    kind = event.get("kind")
+    if isinstance(kind, str) and kind.startswith("inv_") and kind[4:] in STAGES:
+        return kind[4:]
+    if kind == EVENT_KIND:
+        payload = event.get("payload")
+        stage = payload.get("stage") if isinstance(payload, dict) else None
+        if isinstance(stage, str) and stage:
+            return stage
+        return "integracion"
+    return None
 
 
 def event_key(event: dict) -> tuple[str, str, tuple[str, ...], str]:
@@ -657,8 +694,11 @@ def check_kind(root: Path, kind: str, scripts_dir: Path | None = None) -> KindCh
     check.warnings.extend(signature_warnings)
 
     declared = getattr(module, "EVENT_KIND", None) or getattr(module, "KIND", None)
-    if declared is not None and declared != EVENT_KIND:
-        check.errors.append(f"declara `{declared}` como `kind` y el contrato de la ronda es `{EVENT_KIND}`")
+    esperado = (f"inv_{kind}", EVENT_KIND)
+    if declared is not None and declared not in esperado:
+        check.errors.append(
+            f"declara `{declared}` como `kind` y el contrato de la línea es `inv_{kind}` o `{EVENT_KIND}`"
+        )
 
     entrada = [probe_seed()]
     before = copy.deepcopy(entrada)
@@ -690,14 +730,15 @@ def check_kind(root: Path, kind: str, scripts_dir: Path | None = None) -> KindCh
     check.errors.extend(limited([issue.render() for issue in errors]))
     check.warnings.extend(limited([issue.render() for issue in warnings]))
 
-    stage_declared = {
-        (event.get("payload") or {}).get("stage")
-        for event in añadidos
-        if isinstance(event, dict)
-    }
-    ajenas = sorted(stage for stage in stage_declared if stage and stage != kind)
+    ajenas = sorted(
+        {
+            etapa
+            for etapa in (event_stage(event) for event in añadidos)
+            if etapa and etapa != kind
+        }
+    )
     if ajenas:
-        check.warnings.append(f"eventos con `payload.stage` de otra etapa: {', '.join(ajenas)}")
+        check.warnings.append(f"eventos de otra etapa en la salida: {', '.join(ajenas)}")
 
     check.cli = "sí" if _cli_help_ok(loaded_path) else "no"
     if check.cli == "no":
@@ -938,7 +979,7 @@ def summarize(events: Sequence[dict], *, seeds: Sequence[dict] | None = None) ->
     }
     por_etapa: dict[str, int] = {}
     for event in events:
-        stage = str((event.get("payload") or {}).get("stage") or "sin_etapa")
+        stage = event_stage(event) or "sin_etapa"
         por_etapa[stage] = por_etapa.get(stage, 0) + 1
     revisión = sum(1 for event in events if event.get("review_required"))
     return {
@@ -960,16 +1001,15 @@ def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
     for event in events:
         payload = event.get("payload") or {}
         source_id = payload.get("source_id")
-        if not source_id or not event.get("article"):
-            continue
-        if str(payload.get("stage") or "") not in INVENTORY_STAGES:
+        stage = event_stage(event)
+        if not event.get("article") or stage not in INVENTORY_STAGES:
             continue
         unit = tuple(str(step) for step in payload.get("unit_path") or [])
-        key = (str(source_id), str(event.get("article")), unit)
+        key = (str(source_id or ""), str(event.get("article")), unit)
         row = rows.setdefault(
             key,
             {
-                "source_id": str(source_id),
+                "source_id": source_id,
                 "boe_id": event.get("boe_id"),
                 "article": str(event.get("article")),
                 "unit_path": list(unit),
@@ -981,7 +1021,6 @@ def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
                 "datos": {},
             },
         )
-        stage = str(payload.get("stage"))
         if stage not in row["etapas"]:
             row["etapas"].append(stage)
         for item in event.get("evidence") or []:
@@ -1007,7 +1046,7 @@ def planner_tasks(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     ordered = sorted(
         rows,
         key=lambda row: (
-            str(row.get("source_id")),
+            str(row.get("source_id") or ""),
             str(row.get("article")),
             tuple(str(step) for step in row.get("unit_path") or []),
         ),
@@ -1025,7 +1064,7 @@ def planner_tasks(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                 "unit_path": unit,
                 "tax_year": row.get("tax_year"),
                 "source_commit": row.get("source_commit"),
-                "titulo": f"{row.get('source_id')} {row.get('article')} {unit_label}",
+                "titulo": f"{row.get('source_id') or 'sin-fuente'} {row.get('article')} {unit_label}",
                 "etapas": list(row.get("etapas") or []),
                 "evidence": list(row.get("evidence") or []),
                 "review_required": bool(row.get("review_required")),
