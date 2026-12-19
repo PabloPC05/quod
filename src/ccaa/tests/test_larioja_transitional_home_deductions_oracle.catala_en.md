@@ -14,10 +14,12 @@ Texto fijado: `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md` (BOE-A-2017-13750
 disposición transitoria primera b) —líneas 1839-1849— y disposición transitoria segunda —líneas
 1873-1882—. La interfaz que se prueba es la `catala-metadata` congelada por el Planner en
 `docs/wave2_backlog/la_rioja.json`, con huella
-`1fca360c90504e0b3461ecb415de1673fac2ccd6c01054ccd29662fa8c6e523c`: dos *scope*
-(`LaRiojaTransitionalRehabilitationDeduction` y `LaRiojaTransitionalAcquisitionDeduction`), con
-`amounts_satisfied`, `taxpayer_birth_date`, `accrual_date`, `state_home_investment_deduction_base` e
-`income_limit_met` como entradas comunes, `filing_mode` solo en el de rehabilitación, y los outputs
+`0b3a744fd03f461d8e3b7983d40166cca232a0c1d0193e06d1c395fbf7917074`, la recongelada por ADR 009 §7:
+dos *scope* (`LaRiojaTransitionalRehabilitationDeduction` y
+`LaRiojaTransitionalAcquisitionDeduction`), con `amounts_satisfied`, `taxpayer_birth_date`,
+`accrual_date` e `income_limit_met` como entradas comunes, `state_home_investment_deduction_base` solo
+en el de adquisición (la letra a) no la recibe: la DT 2.ª 2 alcanza solo a «las letras b) y c)»),
+`filing_mode` solo en el de rehabilitación, y los outputs
 `transitional_rehabilitation_deduction`, `transitional_rehabilitation_deduction_base` y
 `transitional_acquisition_deduction`.
 
@@ -72,9 +74,13 @@ Siempre que se cumplan los requisitos para tener derecho a la deducción estatal
 ### 1.1 Las dos fórmulas
 
 ```
-# Común a los dos scopes (DT 2.ª 2, con el suelo de ADR 003 §4.1 en la resta):
-maximum_base   = max($0.00, 9.040,00 - state_home_investment_deduction_base)
-deduction_base = min(amounts_satisfied, maximum_base)
+# Letra a) (DT 2.ª 3 sin minoración, ADR 009 §7; con el suelo de ADR 003 §4.1 en la base):
+maximum_base   = 9.040,00
+deduction_base = max($0.00, min(amounts_satisfied, maximum_base))
+
+# Letra b) (DT 2.ª 2, con el suelo de ADR 003 §4.1 en la resta y en la base):
+maximum_base   = max($0.00, 9.040,00 - max($0.00, state_home_investment_deduction_base))
+deduction_base = max($0.00, min(amounts_satisfied, maximum_base))
 
 # DT 1.ª a) — rehabilitación (7 % / 5 % / 2 %):
 applicable_rate = 7% si young_taxpayer y income_limit_met
@@ -102,10 +108,11 @@ Tres consecuencias del texto que separan los dos *scope* y que ningún caso de e
   (W2-LR-03) entrega ya resuelto en `income_limit_met`. Ese límite es doble en el texto —base
   liquidable general de 18.030 euros en individual o 30.050 en conjunta **y** base liquidable del
   ahorro de 1.800 euros— y se consume aquí como un único booleano (§10).
-- La base máxima de la DT 2.ª 2 es la misma para las dos letras: la fija en 9.040 euros minorados en
-  la base estatal, y la DT 2.ª 3 fija la de rehabilitación en 9.040 euros de base conjunta con la
-  deducción por obras de adecuación. La spec congelada aplica la misma resta de la DT 2.ª 2 a los dos
-  *scope*, y este fichero lo prueba en §6 y §15 con los mismos tres puntos de frontera.
+- La base máxima **no** es la misma en las dos letras: la DT 2.ª 2 minora los 9.040 euros en la base
+  estatal de la DT 18.ª solo para «las letras b) y c) de la disposición transitoria primera», de modo
+  que la rehabilitación (letra a) se queda con los 9.040 euros íntegros de la DT 2.ª 3, que es la base
+  conjunta con la deducción por obras de adecuación (ADR 009 §7). Este fichero prueba la frontera de
+  la letra a) sobre la cantidad satisfecha (§6) y la de la letra b) sobre la base estatal (§15).
 
 ### 1.2 La cadena de excepciones de la letra a): 7 % sobre 5 %, y 5 % sobre 2 %
 
@@ -191,9 +198,10 @@ contribuyente tiene 35 años y es joven.
 - **No hay listas, ni divisores, ni reparto entre cotitulares** en ninguna de las dos interfaces: por
   eso la clase `empty_and_singleton_list` no es aplicable. La clase `zero_divisor` se cubre con el
   único campo de la interfaz cuyo nombre contiene una base, `state_home_investment_deduction_base`,
-  llevado a `$0.00` en §6 y §15 (y es además el punto que deja la base máxima íntegra: 9.040,00 −
-  0,00 = 9.040,00). El ticket declara como divisor propio `taxpayers_sharing_deduction`, que **no
-  existe en esta interfaz**; queda anotado en el cierre JSON.
+  que solo declara la letra b), llevado a `$0.00` en §15 (y es además el punto que deja la base máxima
+  íntegra de esa letra: 9.040,00 − 0,00 = 9.040,00); en la letra a) la frontera equivalente es la
+  cantidad satisfecha de §6. El ticket declara como divisor propio `taxpayers_sharing_deduction`, que
+  **no existe en esta interfaz**; queda anotado en el cierre JSON.
 
 ### 1.6 La base consumida de la letra a) y la DT 2.ª 3
 
@@ -201,8 +209,8 @@ contribuyente tiene 35 años y es joven.
 la necesita para descontarla de la base conjunta de 9.040 euros de la deducción por obras de
 adecuación para personas con discapacidad (W2-LR-15). Los casos de §7 fijan que es
 `min(amounts_satisfied, maximum_base)` —no el resultado de la deducción— y que no depende del tipo:
-en §7.4 un contribuyente no joven consume la misma base que un joven. Con la base estatal a `$0.00`
-la base consumida nunca supera 9.040,00 (§7.2), que es el techo que la DT 2.ª 3 presupone.
+en §7.4 un contribuyente no joven consume la misma base que un joven. La base consumida nunca supera
+9.040,00 (§6), que es el techo que la DT 2.ª 3 fija y que la letra a) no minora (ADR 009 §7).
 
 ## 2. El tipo del 7 % (joven con el límite de base liquidable cumplido)
 
@@ -230,7 +238,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_Zero_Amounts:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
   assertion result.transitional_rehabilitation_deduction_base = $0.00
@@ -246,7 +253,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_One_Cent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
   assertion result.transitional_rehabilitation_deduction_base = $0.01
@@ -262,7 +268,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_Half_Cent_Up:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.04
 ```
@@ -277,7 +282,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_One_Thousand:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
   assertion result.transitional_rehabilitation_deduction_base = $1,000.00
@@ -293,7 +297,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_Rounds_Up_1234_56:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $86.42
 ```
@@ -308,7 +311,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_Base_Max_Minus_One_Cent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $632.80
 ```
@@ -323,7 +325,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate7_Base_Max_Exact:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $632.80
   assertion result.transitional_rehabilitation_deduction_base = $9,040.00
@@ -354,7 +355,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_Nine_Cents_Below_Half_Cent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $0.00
 ```
@@ -369,7 +369,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_Ten_Cents_Half_Cent_Up:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $0.01
 ```
@@ -384,7 +383,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_Fifty_Cents_Half_Cent_Up:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $0.03
 ```
@@ -399,7 +397,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_One_Thousand:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $50.00
 ```
@@ -414,7 +411,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_Rounds_Down_1234_49:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $61.72
 ```
@@ -429,7 +425,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_Rounds_Up_1234_51:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $61.73
 ```
@@ -444,7 +439,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate5_Base_Max_Minus_One_Cent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $452.00
 ```
@@ -472,7 +466,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate2_One_Cent:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
 ```
@@ -487,7 +480,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate2_Quarter_Half_Cent_Up:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.01
 ```
@@ -503,7 +495,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate2_Not_Young_With_Income_Limit:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
@@ -518,7 +509,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate2_Beyond_Base_Max:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $180.80
   assertion result.transitional_rehabilitation_deduction_base = $9,040.00
@@ -526,8 +516,8 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Rate2_Beyond_Base_Max:
 
 ## 5. La cadena de excepciones: 7 % sobre 5 %, y 5 % sobre 2 %
 
-Los cuatro casos usan el mismo importe (`$1,000.00`) y la misma base estatal (`$0.00`) y solo cambian
-los dos hechos que deciden el tipo. Un módulo que sumara los porcentajes, que aplicara el 7 % sin ser
+Los cuatro casos usan el mismo importe (`$1,000.00`) y solo cambian los dos hechos que deciden el
+tipo. Un módulo que sumara los porcentajes, que aplicara el 7 % sin ser
 joven o que diera el 5 % a quien cumple el límite falla en al menos una fila.
 
 ```catala
@@ -540,7 +530,6 @@ scope Test_Oracle_LaRioja_W2LR14_Chain_Young_Income_Limit_Seven_Percent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -555,7 +544,6 @@ scope Test_Oracle_LaRioja_W2LR14_Chain_Young_No_Income_Limit_Five_Percent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $50.00
 ```
@@ -570,7 +558,6 @@ scope Test_Oracle_LaRioja_W2LR14_Chain_Not_Young_Income_Limit_Two_Percent:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
@@ -586,39 +573,37 @@ scope Test_Oracle_LaRioja_W2LR14_Chain_Not_Young_No_Income_Limit_Two_Percent:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
 
-## 6. Frontera de la base máxima de la DT 2.ª 2 en rehabilitación: u = $9,040.00
+## 6. Frontera de la base máxima en rehabilitación: la DT 2.ª 3 íntegra, u = $9,040.00
 
-La base máxima se mueve con la base estatal de la DT 18.ª LIRPF:
-`maximum_base = max($0.00, $9,040.00 - state_home_investment_deduction_base)`. Los tres puntos de la
-frontera se dan sobre la base estatal, con `$20,000.00` satisfechos (muy por encima de cualquier base
-máxima) y el 7 %.
+La letra a) no recibe la base estatal de la DT 18.ª LIRPF: la minoración de la DT 2.ª 2 alcanza solo a
+«las letras b) y c) de la disposición transitoria primera» y su base máxima son los 9.040 euros de la
+DT 2.ª 3 (ADR 009 §7). `maximum_base = $9,040.00` y `deduction_base = max($0.00,
+min(amounts_satisfied, $9,040.00))`, de modo que la frontera se da sobre la cantidad satisfecha, con el
+7 %.
 
-| Base estatal | Base máxima | Base consumida | 7 % | Esperado |
-| ---: | ---: | ---: | ---: | ---: |
-| 0,00 | 9.040,00 | 9.040,00 | 632,8000 | $632.80 |
-| 0,01 | 9.039,99 | 9.039,99 | 632,7993 | $632.80 |
-| 9.039,99 (u−0,01) | 0,01 | 0,01 | 0,0007 | $0.00 |
-| 9.040,00 (u) | 0,00 | 0,00 | 0,0000 | $0.00 |
-| 9.040,01 (u+0,01) | −0,01, suelo $0.00 | 0,00 | 0,0000 | $0.00 |
+| Cantidad satisfecha | Base consumida | 7 % | Esperado |
+| ---: | ---: | ---: | ---: |
+| 0,00 | 0,00 | 0,0000 | $0.00 |
+| 0,01 | 0,01 | 0,0007 | $0.00 |
+| 9.039,99 (u−0,01) | 9.039,99 | 632,7993 | $632.80 |
+| 9.040,00 (u) | 9.040,00 | 632,8000 | $632.80 |
+| 20.000,00 | 9.040,00 | 632,8000 | $632.80 |
 
 ```catala
 #[test]
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Max_With_Zero_State_Base:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Max_With_Zero_State_Base:
-  # Base estatal de la DT 18.ª LIRPF a $0.00 (cero sobre el campo de la interfaz cuyo nombre
-  # contiene una base, clase `zero_divisor`): la base máxima íntegra son 9.040,00 y
-  # 7 % × 9.040,00 = $632.80.
+  # La letra a) no recibe base estatal (ADR 009 §7): su base máxima son los 9.040,00 íntegros de la
+  # DT 2.ª 3 y 7 % × 9.040,00 = $632.80.
   definition result.amounts_satisfied equals $20,000.00
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $632.80
   assertion result.transitional_rehabilitation_deduction_base = $9,040.00
@@ -629,13 +614,13 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Max_With_Zero_State_Base:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_One_Cent:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_One_Cent:
-  # Un céntimo de base estatal deja la base máxima en 9.039,99: 7 % × 9.039,99 = 632,7993 →
-  # $632.80, y la base consumida es 9.039,99 y no 9.040,00 (la frontera se ve por dentro).
-  definition result.amounts_satisfied equals $20,000.00
+  # La letra a) no minora los 9.040 euros en ninguna base estatal (ADR 009 §7). La frontera se mide
+  # por dentro con la cantidad satisfecha: 9.039,99 y el 7 % dan 632,7993 → $632.80, y la base
+  # consumida es 9.039,99 y no 9.040,00.
+  definition result.amounts_satisfied equals $9,039.99
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.01
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $632.80
   assertion result.transitional_rehabilitation_deduction_base = $9,039.99
@@ -646,13 +631,12 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_One_Cent:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Max_Minus_One_Cent:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Max_Minus_One_Cent:
-  # u − 0,01 de la base estatal: 9.040,00 − 9.039,99 = 0,01 de base máxima y
+  # Frontera u − 0,01 del tope, ahora sobre la cantidad satisfecha: 0,01 de base y
   # 7 % × 0,01 = 0,0007 → $0.00.
-  definition result.amounts_satisfied equals $20,000.00
+  definition result.amounts_satisfied equals $0.01
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $9,039.99
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
   assertion result.transitional_rehabilitation_deduction_base = $0.01
@@ -663,14 +647,12 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Max_Minus_One_Cent:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Exact_No_Base_Left:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Exact_No_Base_Left:
-  # u: la base estatal consume íntegramente los 9.040,00 («minorar la cantidad de 9.040 euros en
-  # aquellas cantidades que constituyan ... la base de la deducción por inversión en vivienda
-  # habitual»): base máxima 0,00 y deducción $0.00.
-  definition result.amounts_satisfied equals $20,000.00
+  # Frontera en cero: sin cantidad satisfecha no hay base ni deducción, y la letra a) no tiene otra
+  # magnitud que pueda consumir el tope (ADR 009 §7).
+  definition result.amounts_satisfied equals $0.00
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $9,040.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
   assertion result.transitional_rehabilitation_deduction_base = $0.00
@@ -681,13 +663,12 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Exact_No_Base_Left:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Plus_One_Cent_Floor:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_State_Base_Plus_One_Cent_Floor:
-  # u + 0,01: la resta da −0,01 y el suelo de ADR 003 §4.1 la lleva a $0.00; una base negativa no
-  # genera deducción ni base consumida negativa.
-  definition result.amounts_satisfied equals $20,000.00
+  # Frontera u + 0,01 por el lado negativo: −0,01 satisfechos se acotan en $0.00 (ADR 003 §4.1) y ni
+  # la deducción ni la base consumida salen negativas.
+  definition result.amounts_satisfied equals -$0.01
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $9,040.01
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
   assertion result.transitional_rehabilitation_deduction_base = $0.00
@@ -715,7 +696,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Below_Maximum:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $350.00
   assertion result.transitional_rehabilitation_deduction_base = $5,000.00
@@ -726,13 +706,12 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Below_Maximum:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Capped_By_State_Base:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Capped_By_State_Base:
-  # Base estatal 4.000,00 → base máxima 5.040,00; con 20.000,00 satisfechos la base consumida es
-  # 5.040,00 y 7 % × 5.040,00 = 352,80 → $352.80.
-  definition result.amounts_satisfied equals $20,000.00
+  # La base consumida de la letra a) se acota en el tope íntegro de 9.040,00 (ADR 009 §7): con
+  # 5.040,00 satisfechos la base es 5.040,00 y 7 % × 5.040,00 = 352,80.
+  definition result.amounts_satisfied equals $5,040.00
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $4,000.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $352.80
   assertion result.transitional_rehabilitation_deduction_base = $5,040.00
@@ -743,16 +722,15 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Capped_By_State_Base:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Almost_Exhausted:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Almost_Exhausted:
-  # Base máxima 0,01: la base consumida es 0,01 (no 0,00) aunque la deducción sea $0.00, porque el
-  # min se calcula sobre la base y no sobre el resultado redondeado.
+  # La base consumida es el mínimo entre la cantidad satisfecha y el tope íntegro, y no depende del
+  # tipo aplicado (ADR 009 §7): 3.000,00 satisfechos dan base 3.000,00 y 7 % × 3.000,00 = $210.00.
   definition result.amounts_satisfied equals $3,000.00
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $9,039.99
   definition result.income_limit_met equals true
-  assertion result.transitional_rehabilitation_deduction = $0.00
-  assertion result.transitional_rehabilitation_deduction_base = $0.01
+  assertion result.transitional_rehabilitation_deduction = $210.00
+  assertion result.transitional_rehabilitation_deduction_base = $3,000.00
 ```
 
 ```catala
@@ -766,7 +744,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Base_Consumed_Independent_Of_Rate:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $20.00
   assertion result.transitional_rehabilitation_deduction_base = $1,000.00
@@ -783,7 +760,7 @@ devolvería la deducción en negativo. Solo se asevera la deducción: la spec co
 | ---: | ---: | :--- | ---: |
 | −0,01 | 7 % → −0,0007 | suelo | $0.00 |
 | −1.234,56 | 7 % → −86,4192 | suelo | $0.00 |
-| −20.000,00 | 7 % → −1.400,00 (base estatal 4.000,00) | suelo | $0.00 |
+| −20.000,00 | 7 % → −1.400,00 | suelo | $0.00 |
 | −1.234,56 | 2 % → −24,6912 | suelo | $0.00 |
 
 ```catala
@@ -796,7 +773,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Negative_One_Cent:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
 ```
@@ -811,7 +787,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Negative_Regular_Amount:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
 ```
@@ -821,13 +796,12 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Negative_Regular_Amount:
 declaration scope Test_Oracle_LaRioja_W2LR14_Rehab_Negative_With_Capped_Base:
   output result scope LaRioja_transitional_home_deductions.LaRiojaTransitionalRehabilitationDeduction
 scope Test_Oracle_LaRioja_W2LR14_Rehab_Negative_With_Capped_Base:
-  # La base máxima acotada (9.040,00 − 4.000,00 = 5.040,00) no levanta el suelo:
-  # 7 % × (−20.000,00) = −1.400,00 → $0.00.
+  # El suelo de la deducción no depende de la base máxima: −20.000,00 satisfechos dan
+  # 7 % × (−20.000,00) acotado en $0.00 (ADR 003 §4.1).
   definition result.amounts_satisfied equals -$20,000.00
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $4,000.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $0.00
 ```
@@ -842,16 +816,16 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Negative_Not_Young:
   definition result.taxpayer_birth_date equals |1985-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $0.00
 ```
 
 ## 9. Frontera de los 36 años y fechas límite (clase boundary_dates)
 
-Todos los casos de la sección usan `$1,000.00` satisfechos, base estatal `$0.00` e
-`income_limit_met` a `true`, de modo que el único hecho que cambia el resultado es la edad: joven →
-7 % → `$70.00`; no joven → 2 % → `$20.00`.
+Todos los casos de la sección usan `$1,000.00` satisfechos e `income_limit_met` a `true`, de modo que
+el único hecho que cambia el resultado es la edad: joven → 7 % → `$70.00`; no joven → 2 % → `$20.00`.
+La letra a) no recibe base estatal (ADR 009 §7), así que no hay otra magnitud que la cantidad
+satisfecha.
 
 | Nacimiento | Devengo | Edad | Tipo | Esperado |
 | :--- | :--- | ---: | ---: | ---: |
@@ -874,7 +848,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Thirty_Five_Is_Young:
   definition result.taxpayer_birth_date equals |1991-01-01|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -890,7 +863,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Thirty_Six_On_Accrual_Not_Young:
   definition result.taxpayer_birth_date equals |1990-12-31|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
@@ -905,7 +877,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Thirty_Six_In_January:
   definition result.taxpayer_birth_date equals |1990-01-01|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
@@ -921,7 +892,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Thirty_Six_On_Month_End_Accrual:
   definition result.taxpayer_birth_date equals |1990-06-30|
   definition result.accrual_date equals |2026-06-30|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
@@ -937,7 +907,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Thirty_Five_On_Month_End_Accrual:
   definition result.taxpayer_birth_date equals |1990-07-01|
   definition result.accrual_date equals |2026-06-30|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -953,7 +922,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Thirty_Six_Leap_Birth_And_Accrual:
   definition result.taxpayer_birth_date equals |1988-02-29|
   definition result.accrual_date equals |2024-02-29|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $20.00
 ```
@@ -970,7 +938,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Age_Between_Birthdays_Is_Young:
   definition result.taxpayer_birth_date equals |1988-03-01|
   definition result.accrual_date equals |2024-02-29|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -1000,7 +967,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Savings_Base_Below_Limit:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -1016,7 +982,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Savings_Base_Exact_Limit:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -1032,7 +997,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Savings_Base_One_Cent_Over_Limit:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $50.00
 ```
@@ -1055,7 +1019,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Filing_Mode_Individual:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Individual
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -1070,7 +1033,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Filing_Mode_Joint_Same_Result:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Joint
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals true
   assertion result.transitional_rehabilitation_deduction = $70.00
 ```
@@ -1086,7 +1048,6 @@ scope Test_Oracle_LaRioja_W2LR14_Rehab_Filing_Mode_Joint_Two_Thousand:
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.filing_mode equals Joint
-  definition result.state_home_investment_deduction_base equals $0.00
   definition result.income_limit_met equals false
   assertion result.transitional_rehabilitation_deduction = $100.00
 ```
@@ -1535,8 +1496,8 @@ scope Test_Oracle_LaRioja_W2LR14_Acq_Thirty_Five_On_Month_End_Accrual:
 
 | Umbral del BOE | Valor | u−0,01 | u | u+0,01 | Sección |
 | :--- | ---: | :--- | :--- | :--- | :--- |
-| Base máxima de la DT 2.ª 2, vista desde la base estatal | $9,040.00 | `..._Rehab_State_Base_Max_Minus_One_Cent` | `..._Rehab_State_Base_Exact_No_Base_Left` | `..._Rehab_State_Base_Plus_One_Cent_Floor` | §6 |
-| La misma frontera en adquisición | $9,040.00 | `..._Acq_State_Base_Max_Minus_One_Cent` | `..._Acq_State_Base_Exact_No_Base_Left` | `..._Acq_State_Base_Plus_One_Cent_Floor` | §15 |
+| Base máxima de la DT 2.ª 3 (letra a), sin minoración) | $9,040.00 | `..._Rehab_Rate7_Base_Max_Minus_One_Cent` | `..._Rehab_State_Base_Exact_No_Base_Left` | `..._Rehab_State_Base_Plus_One_Cent_Floor` | §6 |
+| Base máxima de la DT 2.ª 2, vista desde la base estatal (letra b) | $9,040.00 | `..._Acq_State_Base_Max_Minus_One_Cent` | `..._Acq_State_Base_Exact_No_Base_Left` | `..._Acq_State_Base_Plus_One_Cent_Floor` | §15 |
 | Base máxima, vista desde las cantidades satisfechas | $9,040.00 | `..._Rehab_Rate7_Base_Max_Minus_One_Cent` | `..._Rehab_Rate7_Base_Max_Exact` | `..._Acq_Rate5_Base_Max_Exact_ADR006_Section15` | §2, §12 |
 | Base liquidable del ahorro (delegada en W2-LR-03) | $1,800.00 | `..._Rehab_Savings_Base_Below_Limit` | `..._Rehab_Savings_Base_Exact_Limit` | `..._Rehab_Savings_Base_One_Cent_Over_Limit` | §10 |
 | Edad de «joven» (DT 2.ª 4) | 36 años | `..._Rehab_Age_Thirty_Five_Is_Young` | `..._Rehab_Age_Thirty_Six_On_Accrual_Not_Young` | `..._Rehab_Age_Thirty_Six_In_January` | §9 |
@@ -1548,9 +1509,10 @@ Clases de entrada declaradas por el ticket, con su evidencia:
 
 - `negative_money`: §8 (cuatro importes negativos literales en rehabilitación: `-$0.01`,
   `-$1,234.56`, `-$20,000.00` y `-$1,234.56`) y §16 (dos en adquisición).
-- `zero_divisor`: `state_home_investment_deduction_base` a `$0.00` en §6 y §15, el único campo de las
-  dos interfaces cuyo nombre contiene una base; ningún *scope* divide por él, pero es el término de la
-  resta de la DT 2.ª 2 y su cero es lo que deja la base máxima íntegra en 9.040,00.
+- `zero_divisor`: `state_home_investment_deduction_base` a `$0.00` en §15, el único campo de las dos
+  interfaces cuyo nombre contiene una base y que solo declara la letra b); ningún *scope* divide por
+  él, pero es el término de la resta de la DT 2.ª 2 y su cero es lo que deja la base máxima íntegra en
+  9.040,00. En la letra a) la frontera equivalente es la cantidad satisfecha (§6).
 - `boundary_dates`: §9 y §16 con `|2026-12-31|`, `|2026-06-30|`, `|2026-01-31|` y `|2024-02-29|`
   (29 de febrero bisiesto), y nacimientos también en fin de mes y en bisiesto.
 - `empty_and_singleton_list`: no aplicable — ninguna de las dos interfaces recibe listas (§1.5); el
