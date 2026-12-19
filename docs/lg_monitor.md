@@ -73,6 +73,7 @@ eventos = lg_monitor.run(pathlib.Path("."), [])   # offline: solo lee, no escrib
   "source_id": "LIRPF_35_2006",
   "source_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
   "article_label": "art. 24",
+  "cambio": "modificacion",
   "change": "modificacion",
   "clasificaciones": ["publicacion", "efectos"],
   "lineas_antes": 14,
@@ -90,7 +91,8 @@ eventos = lg_monitor.run(pathlib.Path("."), [])   # offline: solo lee, no escrib
 ```
 
 `scope` es `manifiesto` (frente al baseline) o `candidato` (frente a un texto descargado).
-`change` es `alta`, `baja` o `modificacion`. `clasificaciones` son las de
+`cambio` es `alta`, `baja` o `modificacion`; `change` es el nombre anterior y lleva el mismo
+valor (ver «Clase de cambio» más abajo). `clasificaciones` son las de
 `normative_impact.diff_snapshots` (`publicacion`, `efectos`, `vigencia`). `efectos_con_fecha` solo
 lleva fechas **escritas en la nota**; una nota que habla de efectos sin fecha aparece en
 `notas_sin_fecha` y no se fecha a ojo.
@@ -103,13 +105,13 @@ de su caso:
 
 | `code` | Claves extra del `payload` |
 | :--- | :--- |
-| `cambio_fichero` | `change` (`modificacion`); en candidatos, la ruta va en `compare.head.path` |
+| `cambio_fichero` | `cambio` (`modificacion`) y su alias `change`; en candidatos, la ruta va en `compare.head.path` |
 | `cambio_commit` | `commit_before`, `commit_after` |
 | `cambio_vigencia` | `fields`: filas de `vigencia` del diff (`campo`, `antes`, `despues`, `evidencia`) |
 | `cambio_publicacion` | `fields`: filas de `publicacion` del diff (sin `publicacion.commit` ni `source_updated_at`, que no son fechas de publicación) |
 | `nota_efectos` | `notes`: filas de `efectos` (`cambio`, `clase`, `fecha`, `nota`) |
 | `deriva_local` | `declared_sha256`, `local_sha256` |
-| `alta_fuente` / `baja_fuente` | `change`; en `baja_fuente`, la fuente ya no existe en el `MANIFEST` |
+| `alta_fuente` / `baja_fuente` | `cambio` (`alta`/`baja`) y su alias `change`; en `baja_fuente`, la fuente ya no existe en el `MANIFEST` |
 | `ambiguedad_fuente` | `reason` (`varias_fuentes_principales`, `sin_fuente_principal`, `instantanea_sin_principal`), `sources` |
 | `descubrimiento` | `catalog_path`, `prefix`, `blob_sha`, `size`, `raw_url`, `catalog_commit` |
 | `catalogo_commit` | `catalog_path`, `manifest_commit`, `catalog_commit`, `commit_date` |
@@ -120,6 +122,23 @@ El `blob_sha` del catálogo es un **SHA-1 de blob de git** (lo que devuelve la A
 no el SHA-256 del `MANIFEST`. Sirve para saber que el origen cambió sin descargarlo, y la evidencia
 lo dice con esas palabras. Las fuentes forales no tienen BOE ID: se informan con `boe_id: null` y,
 como no traen encabezados de precepto, sus cambios salen siempre como `cambio_fichero`.
+
+### Clase de cambio: `payload.cambio` (y su alias `change`)
+
+`cambio_articulo`, `cambio_fichero`, `alta_fuente` y `baja_fuente` declaran la clase de cambio en
+`payload.cambio`, que solo admite `alta`, `modificacion` o `baja`. `payload.change` es el **nombre
+anterior** de la misma clave:
+
+- se **lee** el que venga (`lg_monitor.cambio_de_payload()`), porque los eventos ya guardados en
+  `_target/lg_monitor/events.json` solo traen `change`;
+- se **emiten las dos con el mismo valor**, para que un consumidor antiguo no se rompa;
+- si las dos vienen y **no coinciden**, o una trae un valor fuera de esas tres clases, el evento se
+  rechaza con `MonitorError` (y `validate_event()` lo devuelve como incumplimiento): no se elige una
+  de las dos en silencio.
+
+`validate_event()` exige además que un `cambio_articulo` lleve el precepto como clave
+(`art-24`, no `art. 24`) en `article` y su fuente en `payload.source_id`; el `boe_id`, el
+`tax_year` y el `source_commit` son los del `MANIFEST`.
 
 ## Estado derivado
 
@@ -247,6 +266,10 @@ instantánea `pre2027` y una fuente foral sin encabezados) y fijan el contrato d
 detección de cambios (artículo, commit, vigencia, foral, deriva), el descubrimiento con filtros, la
 paginación, la caché, los reintentos, el modo offline, la verificación de descargas, la
 preservación de instantáneas y los códigos de salida de la CLI.
+
+El contrato de la clase de cambio (las dos claves, su lectura y el rechazo de una contradicción) y
+la cadena con el grafo se fijan en `tests/normative/test_lg_contrato_r2.py`, junto con la reforma
+del art. 24 del 10 al 12 por ciento (ver [`lg_contrato_r2.md`](lg_contrato_r2.md)).
 
 ## Límites conocidos
 

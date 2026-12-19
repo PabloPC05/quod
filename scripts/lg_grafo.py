@@ -55,8 +55,14 @@ Contrato de eventos (común a los `scripts/lg_<nombre>.py`)
 | `review_required` | `true` cuando el vínculo lo sostiene una inferencia (no una prueba) |
 | `payload` | objeto; `payload.tipo` dice qué es: `cita`, `remision`, `no_resuelto`, `ciclo` o `impacto` |
 
-`run` acepta además eventos de entrada con `article` y `payload.cambio` (`alta`, `modificacion`,
-`baja`): con ellos calcula el impacto transitivo y añade sus eventos.
+`run` acepta además eventos de entrada que declaran un cambio (`payload.cambio`: `alta`,
+`modificacion`, `baja`; se sigue leyendo el `payload.change` anterior y las dos claves que se
+contradicen rechazan el evento): con ellos calcula el impacto transitivo y añade sus eventos. La
+clave del precepto (`art-24`) se identifica con su norma —`payload.source_id`/`entry_id`, el `boe_id`
+del evento o el único precepto del corpus que la lleva— y el evento de impacto sale con el `boe_id`,
+el `tax_year` y el `source_commit` reales de esa fuente. Un cambio que no se puede identificar no se
+impacta ni se descarta: se emite como `no_resuelto` con el motivo (`precepto_no_indexado`,
+`precepto_ambiguo`, `boe_ambiguo`, `sin_precepto`).
 
 CLI (JSON por defecto)
 ----------------------
@@ -95,6 +101,26 @@ DEFAULT_MAX_DEPTH = 4
 #: Modos con los que este script resuelve una cita que el prototipo no atribuía, de más a menos
 #: fuerte. El orden decide qué modo se cita como responsable cuando dos coinciden.
 MODO_POR_FUERZA = ("apartado_en_el_texto", "precepto_transcrito", "norma_en_la_seccion")
+
+#: Clase de cambio de un precepto. `cambio` es la clave canónica de la línea; `change` es el nombre
+#: anterior, que se sigue leyendo para no romper un evento ya emitido. Las dos valen lo mismo o el
+#: evento se rechaza: una contradicción no se resuelve eligiendo una de las dos.
+CAMBIO_KEY = "cambio"
+CAMBIO_ANTERIOR_KEY = "change"
+CAMBIOS = ("alta", "modificacion", "baja")
+
+#: Por qué un cambio declarado no llega a impactar en nada. Se informa, no se descarta en silencio.
+MOTIVOS_DE_CAMBIO = {
+    "sin_clase_de_cambio": "el evento no declara alta, modificacion ni baja",
+    "sin_precepto": "el evento no trae la clave del precepto en `article`",
+    "precepto_no_indexado": "ninguna fuente del corpus indexa ese precepto",
+    "precepto_ambiguo": "varias fuentes indexan ese precepto y el evento no dice de cuál es",
+    "boe_ambiguo": "varias fuentes con ese BOE ID indexan el precepto",
+}
+
+
+class GrafoError(ValueError):
+    """Evento de entrada que no cumple el contrato de la línea y no se puede interpretar."""
 
 # ------------------------------------------------------------------ apartados
 
@@ -1494,6 +1520,9 @@ def _evento(
     """Evento con el contrato común: `null` en todo dato que falte, nunca una cadena vacía."""
     source = source or {}
     tax_year = source.get("tax_year")
+    if isinstance(tax_year, str) and tax_year.strip().isdigit():
+        # El `MANIFEST` puede declarar el ejercicio como texto; se lee como número, no se inventa.
+        tax_year = int(tax_year.strip())
     return {
         "kind": EVENT_KIND,
         "boe_id": source.get("boe_id"),
@@ -1614,6 +1643,189 @@ def eventos_de_ciclos(grafo: Grafo) -> list[dict[str, Any]]:
     return eventos
 
 
+def cambio_de_payload(payload: Any, *, origen: str = "payload") -> str | None:
+    """Clase de cambio del payload: `cambio` canónico, con lectura del `change` anterior.
+
+    Devuelve `alta`, `modificacion` o `baja`, o `None` si el payload no declara clase de cambio. Un
+    valor fuera de esas tres clases o dos claves que se contradicen levantan `GrafoError`: el
+    evento se rechaza y se dice por qué, en vez de impactar la mitad de lo que dice.
+    """
+    if not isinstance(payload, dict):
+        raise GrafoError(f"{origen}: el payload no es un objeto")
+    canonico = payload.get(CAMBIO_KEY)
+    anterior = payload.get(CAMBIO_ANTERIOR_KEY)
+    for clave, valor in ((CAMBIO_KEY, canonico), (CAMBIO_ANTERIOR_KEY, anterior)):
+        if valor is not None and valor not in CAMBIOS:
+            raise GrafoError(
+                f"{origen}: {clave}={valor!r} no es una clase de cambio ({'/'.join(CAMBIOS)})"
+            )
+    if canonico is not None and anterior is not None and canonico != anterior:
+        raise GrafoError(
+            f"{origen}: {CAMBIO_KEY}={canonico!r} y {CAMBIO_ANTERIOR_KEY}={anterior!r} se "
+            "contradicen; el evento se rechaza y no se elige una de las dos"
+        )
+    return canonico if canonico is not None else anterior
+
+
+@dataclass(frozen=True)
+class CambioIdentificado:
+    """Cambio de un precepto ya identificado en el corpus, con el rastro de cómo se supo."""
+
+    nodo: str
+    source_id: str
+    key: str
+    cambio: str
+    identidad: str
+
+
+def _payload_de(event: dict[str, Any]) -> dict[str, Any]:
+    """Payload del evento si es un objeto; si no, un objeto vacío (no declara nada)."""
+    payload = event.get("payload")
+    return payload if isinstance(payload, dict) else {}
+
+
+def _fuentes_con_precepto(corpus: Corpus, key: str) -> list[str]:
+    """Fuentes del corpus que indexan el precepto `key` (`art-24`), en orden estable."""
+    return sorted(
+        source_id for source_id in corpus.sources if corpus.precepto(source_id, key) is not None
+    )
+
+
+def _es_principal(corpus: Corpus, source_id: str) -> bool:
+    """La fuente es la principal de su BOE ID: no es una instantánea ni una versión histórica."""
+    source = corpus.source(source_id) or {}
+    return not source.get("snapshot_of") and not source.get("historical_of")
+
+
+def _principal_unica(corpus: Corpus, candidatas: Sequence[str]) -> str | None:
+    """La única principal entre las candidatas; una instantánea no desplaza a su ley."""
+    principales = [source_id for source_id in candidatas if _es_principal(corpus, source_id)]
+    return principales[0] if len(principales) == 1 else None
+
+
+def identificar_cambio(corpus: Corpus, event: Any) -> tuple[CambioIdentificado | None, str | None]:
+    """Precepto real de un evento de cambio, con su norma, o el motivo de no poder identificarlo.
+
+    El evento de otro módulo trae la clave del precepto (`art-24`) y, cuando la sabe, la fuente de
+    la que sale (`payload.source_id` o `payload.entry_id`), el BOE ID y el ejercicio. La norma se
+    resuelve, por este orden, con lo que el evento declara y con el único precepto del corpus que
+    lleva esa clave; una instantánea (`snapshot_of`, `historical_of`) nunca desplaza a su ley, así
+    que si solo una de las candidatas es la principal, es la que se usa. Lo que sigue ambiguo o
+    queda fuera del corpus no se adivina: se devuelve el motivo.
+    """
+    if not isinstance(event, dict):
+        return None, "sin_precepto"
+    payload = _payload_de(event)
+    cambio = cambio_de_payload(payload, origen="evento de cambio")
+    if cambio is None:
+        return None, "sin_clase_de_cambio"
+    article = event.get("article")
+    if not isinstance(article, str) or not article.strip():
+        return None, "sin_precepto"
+    article = article.strip()
+
+    if "#" in article:
+        source_id, key, _ = clave_de_articulo(article)
+        if corpus.source(source_id) is None or corpus.precepto(source_id, key) is None:
+            return None, "precepto_no_indexado"
+        identidad = "cualificado"
+    else:
+        key = article
+        source_id = ""
+        identidad = ""
+        for campo in ("source_id", "entry_id"):
+            declarada = payload.get(campo)
+            if (
+                isinstance(declarada, str)
+                and corpus.source(declarada) is not None
+                and corpus.precepto(declarada, key) is not None
+            ):
+                source_id, identidad = declarada, f"payload.{campo}"
+                break
+        if not source_id:
+            boe_id = event.get("boe_id")
+            mismas = (
+                [
+                    candidate
+                    for candidate in _fuentes_con_precepto(corpus, key)
+                    if (corpus.source(candidate) or {}).get("boe_id") == boe_id
+                ]
+                if isinstance(boe_id, str)
+                else []
+            )
+            if len(mismas) == 1:
+                source_id, identidad = mismas[0], "boe_id"
+            elif len(mismas) > 1:
+                principal = _principal_unica(corpus, mismas)
+                if principal is None:
+                    return None, "boe_ambiguo"
+                source_id, identidad = principal, "boe_id"
+        if not source_id:
+            unicas = _fuentes_con_precepto(corpus, key)
+            if len(unicas) == 1:
+                source_id, identidad = unicas[0], "precepto_unico"
+            elif len(unicas) > 1:
+                principal = _principal_unica(corpus, unicas)
+                if principal is None:
+                    return None, "precepto_ambiguo"
+                source_id, identidad = principal, "precepto_unico"
+            else:
+                return None, "precepto_no_indexado"
+        article = id_de_precepto(source_id, key)
+
+    nodo = article
+    fuente = corpus.source(source_id) or {}
+    boe_evento = event.get("boe_id")
+    if isinstance(boe_evento, str) and fuente.get("boe_id") and boe_evento != fuente["boe_id"]:
+        # El evento dice un BOE y la fuente que declara tiene otro: no se impacta media verdad.
+        raise GrafoError(
+            f"el evento declara BOE {boe_evento} y el precepto {nodo} es de "
+            f"{fuente['boe_id']}: se contradicen"
+        )
+    return (
+        CambioIdentificado(
+            nodo=nodo,
+            source_id=source_id,
+            key=key,
+            cambio=cambio,
+            identidad=identidad,
+        ),
+        None,
+    )
+
+
+def evento_de_cambio_sin_precepto(event: dict[str, Any], motivo: str) -> dict[str, Any]:
+    """Evento que deja constancia de un cambio cuya norma no se puede identificar en el corpus."""
+    cambio = cambio_de_payload(_payload_de(event), origen="evento de cambio") or "sin clase"
+    article = event.get("article")
+    detalle = (
+        f"el evento declara {cambio} de {article!r} (BOE {event.get('boe_id') or 'sin BOE'}, "
+        f"ejercicio {event.get('tax_year') or 'sin ejercicio'}) y no se impacta: "
+        f"{MOTIVOS_DE_CAMBIO.get(motivo, motivo)}"
+    )
+    return _evento(
+        {
+            "tipo": "no_resuelto",
+            "grafo": SCHEMA,
+            "origen": "events",
+            "linea": None,
+            "cita": article,
+            "motivo": motivo,
+            "detalle": detalle,
+            "clave": None,
+            "apartado": None,
+        },
+        source={
+            "boe_id": event.get("boe_id"),
+            "tax_year": event.get("tax_year"),
+            "commit": event.get("source_commit"),
+        },
+        article=None,
+        evidencia=[detalle],
+        review_required=True,
+    )
+
+
 def eventos_de_impacto(grafo: Grafo, cambios: Sequence[str], *, max_depth: int) -> list[dict[str, Any]]:
     """Eventos de impacto transitivo: precepto, scope, test y ADR alcanzados por cada cambio."""
     eventos: list[dict[str, Any]] = []
@@ -1642,11 +1854,27 @@ def eventos_de_impacto(grafo: Grafo, cambios: Sequence[str], *, max_depth: int) 
 
 
 def _es_cambio(event: Any) -> bool:
-    """Evento de entrada que pide impacto: lleva precepto y un `payload.cambio` conocido."""
-    if not isinstance(event, dict) or not event.get("article"):
+    """Evento de entrada que pide impacto: declara una clase de cambio conocida."""
+    if not isinstance(event, dict):
         return False
-    payload = event.get("payload") or {}
-    return isinstance(payload, dict) and payload.get("cambio") in ("alta", "modificacion", "baja")
+    return cambio_de_payload(_payload_de(event), origen="evento de cambio") is not None
+
+
+def _cambios_de_los_eventos(
+    corpus: Corpus, events: Iterable[Any]
+) -> tuple[list[CambioIdentificado], list[tuple[dict[str, Any], str]]]:
+    """Separa los cambios que se pueden impactar de los que no, sin perder los segundos."""
+    identificados: dict[str, CambioIdentificado] = {}
+    sin_identificar: list[tuple[dict[str, Any], str]] = []
+    for event in events:
+        if not _es_cambio(event):
+            continue
+        identificado, motivo = identificar_cambio(corpus, event)
+        if identificado is None:
+            sin_identificar.append((event, motivo or "sin_precepto"))
+        else:
+            identificados.setdefault(identificado.nodo, identificado)
+    return list(identificados.values()), sin_identificar
 
 
 def run(
@@ -1660,8 +1888,11 @@ def run(
     """Grafo de citas/remisiones del repo en `root`, más el impacto de los eventos de entrada.
 
     Offline y determinista: no hay red, no hay reloj y el orden de los eventos es estable. De los
-    `events` de entrada solo se usa `article` + `payload.cambio`, para que el módulo pueda
-    encadenarse con otros sin acoplarse a su payload.
+    `events` de entrada solo se usa el precepto (`article`, con o sin la norma delante) y la clase
+    de cambio (`payload.cambio`, con lectura del `payload.change` anterior), para que el módulo
+    pueda encadenarse con otros sin acoplarse a su payload. Un cambio cuya norma no se puede
+    identificar en el corpus no se impacta, pero tampoco desaparece: sale como `no_resuelto` con su
+    motivo.
     """
     corpus = load_corpus(Path(root), cache=cache, cache_dir=cache_dir)
     grafo = construir_grafo(corpus)
@@ -1671,9 +1902,12 @@ def run(
         + eventos_no_resueltos(grafo)
         + eventos_de_ciclos(grafo)
     )
-    cambios = [event["article"] for event in events if _es_cambio(event)]
-    if cambios:
-        salida += eventos_de_impacto(grafo, cambios, max_depth=max_depth)
+    identificados, sin_identificar = _cambios_de_los_eventos(corpus, events)
+    if identificados:
+        salida += eventos_de_impacto(
+            grafo, [item.nodo for item in identificados], max_depth=max_depth
+        )
+    salida += [evento_de_cambio_sin_precepto(event, motivo) for event, motivo in sin_identificar]
     return salida
 
 # ------------------------------------------------------------------ medición
@@ -1846,8 +2080,17 @@ def _cargar_cambios(args: argparse.Namespace) -> list[dict[str, Any]]:
 
 
 def cmd_impacto(args: argparse.Namespace) -> int:
-    grafo = construir_grafo(load_corpus(Path(args.root).resolve(), cache=not args.no_cache))
-    articulos = [event["article"] for event in _cargar_cambios(args) if _es_cambio(event)]
+    corpus = load_corpus(Path(args.root).resolve(), cache=not args.no_cache)
+    grafo = construir_grafo(corpus)
+    identificados, sin_identificar = _cambios_de_los_eventos(corpus, _cargar_cambios(args))
+    for event, motivo in sin_identificar:
+        print(
+            f"lg_grafo: no se impacta el cambio de {event.get('article')!r} "
+            f"(BOE {event.get('boe_id') or 'sin BOE'}, ejercicio {event.get('tax_year') or 'sin ejercicio'}): "
+            f"{MOTIVOS_DE_CAMBIO.get(motivo, motivo)}",
+            file=sys.stderr,
+        )
+    articulos = [item.nodo for item in identificados]
     if not articulos:
         print(
             "lg_grafo: sin cambios que impactar; usa --cambio NORMA#art-N o --events fichero.json",
@@ -1871,6 +2114,14 @@ def cmd_impacto(args: argparse.Namespace) -> int:
             {
                 "schema": SCHEMA,
                 "cambios": articulos,
+                "identificacion": [
+                    {"nodo": item.nodo, "por": item.identidad, "cambio": item.cambio}
+                    for item in identificados
+                ],
+                "sin_identificar": [
+                    {"article": event.get("article"), "motivo": motivo}
+                    for event, motivo in sin_identificar
+                ],
                 "resumen": {
                     "nodos_impactados": len(filas),
                     "por_tipo": _contar(filas, "tipo_nodo"),
@@ -1944,7 +2195,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except GrafoError as exc:
+        # Un evento que se contradice no se impacta a medias: se dice y se sale con error.
+        print(f"lg_grafo: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
