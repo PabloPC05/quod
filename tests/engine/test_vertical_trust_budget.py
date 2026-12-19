@@ -32,18 +32,23 @@ SCHEMA = json.loads(
         encoding="utf-8"
     )
 )
-MODULE = "src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md"
-OFFICIAL = ("AEAT Manual Práctico, cap. 15",)
+# Fixtures alineados con el registro real de `tests/golden_aeat/` (engine/aeat_evidence_registry.py):
+# un golden oficial solo acredita el módulo que cubre, y los nombres inventados («AEAT Manual Práctico,
+# cap. 15») ya no son evidencia. `aeat_minimo_personal_familiar` es un ejemplo oficial y ejecutable
+# del Manual que asierta `Minimo_personal.TaxpayerPersonalAllowance`.
+MODULE = "src/lirpf/2026/minimo_personal.catala_en.md"
+SCOPE = "TaxpayerPersonalAllowance"
+OFFICIAL = ("aeat_minimo_personal_familiar",)
 ALL_VALIDATED = {MODULE: "validado_aeat"}
 
 
 def evidence(state="validado_aeat", golden=OFFICIAL, module=MODULE) -> states.Evidence:
     return states.Evidence(
         kind="catala",
-        reference="Filing_obligation_and_modelo100.Modelo100StateReturn.total_net_tax_liability",
+        reference="Minimo_personal.TaxpayerPersonalAllowance.taxpayer_personal_allowance",
         module=module,
-        scope="Modelo100StateReturn",
-        output="total_net_tax_liability",
+        scope=SCOPE,
+        output="taxpayer_personal_allowance",
         coverage_state=state,
         backend="python",
         golden_cases=golden,
@@ -101,7 +106,7 @@ def test_un_modulo_que_no_esta_validado_bloquea(state):
     assert a.category is trust.Category.UNVALIDATED_AEAT
     assert a.blocks_validation is True
     assert (a.tax, a.actor, a.exercise, a.module, a.scope) == (
-        "irpf_estatal", "socio_a", 2026, MODULE, "Modelo100StateReturn",
+        "irpf_estatal", "socio_a", 2026, MODULE, SCOPE,
     )
     assert state in a.reason and "docs/COVERAGE.md" in a.source
     assert b.fully_validated_aeat is False

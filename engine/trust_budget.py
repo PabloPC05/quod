@@ -20,8 +20,10 @@ validado al céntimo contra la AEAT. Hay cinco categorías cerradas (:class:`Cat
   ``conditional``), o la ausencia de un impuesto descansa en los hechos declarados (término
   ``not_applicable``, que no bloquea porque no hay cifra que certificar).
 - ``synthetic_golden_only``: el módulo figura como ``validado_aeat`` pero la evidencia no cita ningún
-  caso de contraste oficial identificable, o solo cita casos sintéticos. Un nombre de módulo no es
-  un golden.
+  caso de contraste **verificable**: una referencia solo cuenta si existe en ``tests/golden_aeat/``,
+  es un ejemplo oficial de la AEAT (no sintético ni construido), ejecuta aserciones y cubre el módulo
+  evaluado (``engine/aeat_evidence_registry.py``). Un nombre de módulo, un texto libre o un caso de
+  otro módulo no son un golden.
 
 Cada supuesto dice si **bloquea la certificación** ``validado_aeat`` (``blocks_validation``). Todos
 bloquean salvo la ausencia afirmada por los hechos (``conditional_fact`` de un ``not_applicable``);
@@ -52,6 +54,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+
+import aeat_evidence_registry as registry
 
 SCHEMA_ID = "quod.trust_budget/1"
 
@@ -290,7 +294,11 @@ def weaker_state(*states: str | None) -> str | None:
 
 
 def is_synthetic_golden(case_id: str) -> bool:
-    """Un caso de contraste que se declara sintético no es evidencia de la AEAT."""
+    """Un caso de contraste que se declara sintético no es evidencia de la AEAT.
+
+    Solo descarta por nombre; **no acredita nada**. La acreditación es la verificación positiva
+    contra el registro (``assess_catala_module`` / ``aeat_evidence_registry``).
+    """
     lowered = case_id.lower()
     return "synthetic" in lowered or "sintetic" in lowered or "sintétic" in lowered
 
@@ -306,8 +314,15 @@ def assess_catala_module(
     actor: str = "",
     exercise: int | None = None,
     context: str = "",
+    golden_registry: registry.GoldenRegistry | None = None,
 ) -> TrustedAssumption | None:
     """Supuesto que introduce un cálculo `catala`, o `None` si está validado y con contraste real.
+
+    ``validado_aeat`` exige al menos una referencia de ``golden_cases`` **verificada contra el
+    registro** (``golden_registry``; por defecto el real de ``tests/golden_aeat/``): que exista, sea
+    un ejemplo oficial de la AEAT (no sintético), ejecute aserciones y cubra el módulo y el *scope*
+    evaluados. Una referencia inventada, sintética o de otro módulo no acredita nada, y el supuesto
+    bloqueante enumera por qué se rechazó cada una.
 
     Si se aporta ``coverage`` (``load_coverage_states``), se cruza el estado declarado por la
     evidencia con el de la matriz y manda **el más débil**: una evidencia que dice
@@ -337,15 +352,21 @@ def assess_catala_module(
             **common,
         )
     cases = [case.strip() for case in golden_cases if case.strip()]
-    official = [case for case in cases if not is_synthetic_golden(case)]
-    if official:
+    reg = golden_registry if golden_registry is not None else registry.default_registry()
+    verdicts = reg.verify(cases, module=module, scope=scope)
+    if any(v.ok for v in verdicts):
         return None
-    reason = (
-        f"`{where}` figura como `{VALIDATED_STATE}` pero solo cita casos sintéticos ({', '.join(cases)})"
-        if cases
-        else f"`{where}` figura como `{VALIDATED_STATE}` pero la evidencia no cita ningún caso de contraste "
-        "oficial identificable"
-    )
+    if cases:
+        rejected = "; ".join(v.reason for v in verdicts)
+        reason = (
+            f"`{where}` figura como `{VALIDATED_STATE}` pero ninguna referencia acredita validación AEAT "
+            f"({rejected})"
+        )
+    else:
+        reason = (
+            f"`{where}` figura como `{VALIDATED_STATE}` pero la evidencia no cita ningún caso de contraste "
+            "oficial identificable"
+        )
     return TrustedAssumption(
         category=Category.SYNTHETIC_GOLDEN_ONLY,
         reason=reason,

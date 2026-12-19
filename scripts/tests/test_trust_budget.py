@@ -12,12 +12,18 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import aeat_evidence_registry as registry  # noqa: E402
+import golden_fixtures  # noqa: E402
 import schema_lite  # noqa: E402
 import trust_budget as tb  # noqa: E402
 
 C = tb.Category
-OFFICIAL = ("AEAT Manual Práctico Renta 2025, cap. 15",)
 MODULE = "src/lirpf/2026/state_gross_tax.catala_en.md"
+# Registro inyectado (ver `golden_fixtures`): un caso oficial ficticio que cubre MODULE.S. Los nombres
+# libres como «AEAT Manual Práctico Renta 2025, cap. 15» ya no son evidencia: la verificación contra el
+# registro real de `tests/golden_aeat/` la cubre `RealGoldenEvidenceTest`.
+OFFICIAL = (golden_fixtures.OFFICIAL_FIXTURE,)
+FIXTURE = golden_fixtures.official_registry({MODULE: {"S"}})
 
 
 def assumption(tax="irpf_estatal", category=C.OUT_OF_SCOPE, **kw):
@@ -164,6 +170,7 @@ class JsonTest(unittest.TestCase):
 
 class AssessModuleTest(unittest.TestCase):
     def assess(self, state, golden=OFFICIAL, **kw):
+        kw.setdefault("golden_registry", FIXTURE)
         return tb.assess_catala_module(tax="irpf_estatal", module=MODULE, scope="S", declared_state=state, golden_cases=golden, **kw)
 
     def test_validado_con_contraste_oficial_no_introduce_supuesto(self):
@@ -176,14 +183,16 @@ class AssessModuleTest(unittest.TestCase):
             self.assertTrue(got.blocks_validation)
             self.assertEqual((got.module, got.scope), (MODULE, "S"))
 
-    def test_validado_sin_golden_o_con_golden_sintetico(self):
+    def test_validado_sin_golden_o_con_golden_no_verificable(self):
         sin = self.assess("validado_aeat", golden=())
         self.assertIs(sin.category, C.SYNTHETIC_GOLDEN_ONLY)
         self.assertIn("ningún caso de contraste oficial", sin.reason)
-        solo_sinteticos = self.assess("validado_aeat", golden=("caso synthetic 1", "golden sintético"))
-        self.assertIs(solo_sinteticos.category, C.SYNTHETIC_GOLDEN_ONLY)
-        self.assertIn("sintéticos", solo_sinteticos.reason)
-        self.assertIsNone(self.assess("validado_aeat", golden=("caso synthetic 1", "AEAT cap. 3")))
+        # Los nombres sintéticos o inventados no existen en el registro: no acreditan nada.
+        inventados = self.assess("validado_aeat", golden=("caso synthetic 1", "golden sintético"))
+        self.assertIs(inventados.category, C.SYNTHETIC_GOLDEN_ONLY)
+        self.assertIn("no existe en tests/golden_aeat/", inventados.reason)
+        # Basta una referencia verificada entre varias rechazadas.
+        self.assertIsNone(self.assess("validado_aeat", golden=("caso synthetic 1", golden_fixtures.OFFICIAL_FIXTURE)))
         self.assertIs(self.assess("validado_aeat", golden=("  ",)).category, C.SYNTHETIC_GOLDEN_ONLY)
 
     def test_la_matriz_real_rebaja_lo_que_declara_la_evidencia(self):
@@ -207,6 +216,94 @@ class AssessModuleTest(unittest.TestCase):
     def test_identifica_actor_y_ejercicio(self):
         got = self.assess("auditado", actor="socio_a", exercise=2026, context="baseline")
         self.assertEqual((got.actor, got.exercise, got.context), ("socio_a", 2026, "baseline"))
+
+
+class RealGoldenEvidenceTest(unittest.TestCase):
+    """Hallazgo #4 de la auditoría: la evidencia se verifica **contra `tests/golden_aeat/`**, no por lista negra.
+
+    Se simula una matriz con el módulo en `validado_aeat` (la real no tiene ninguno) y se prueba qué
+    referencias lo sostienen. Usa el registro real, sin inyectar nada.
+    """
+
+    MIN = "src/lirpf/2026/minimo_personal.catala_en.md"
+    SCOPE = "TaxpayerPersonalAllowance"
+
+    def assess(self, golden, *, module=None, scope=None, state="validado_aeat"):
+        module = module or self.MIN
+        return tb.assess_catala_module(
+            tax="irpf_estatal", module=module, scope=self.SCOPE if scope is None else scope,
+            declared_state=state, golden_cases=golden, coverage={module: "validado_aeat"},
+        )
+
+    def test_referencia_inexistente_no_acredita(self):
+        got = self.assess(("NO_EXISTE",))
+        self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY)
+        self.assertTrue(got.blocks_validation)
+        self.assertIn("`NO_EXISTE` no existe en tests/golden_aeat/", got.reason)
+        budget = tb.TrustBudget((got,), 1)
+        self.assertFalse(budget.fully_validated_aeat)
+
+    def test_caso_real_sintetico_no_acredita(self):
+        got = self.assess(("lirpf_2026_w1_17_deduccion_por_maternidad",),
+                          module="src/lirpf/2026/differential_deductions.catala_en.md", scope="MaternityDeduction")
+        self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY)
+        self.assertIn("es sintético (case_status: synthetic_hand_computed_from_boe)", got.reason)
+
+    def test_caso_construido_o_propio_no_es_oficial(self):
+        for ref in ("aeat_manual_galicia_cuota_liquida_autonomica", "art57_minimo_personal"):
+            got = self.assess((ref,))
+            self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY, ref)
+            self.assertIn("no es un ejemplo oficial de la AEAT", got.reason)
+
+    def test_caso_documental_no_acredita(self):
+        got = self.assess(("aeat_cuota_integra_estatal",),
+                          module="src/lirpf/2026/state_gross_tax.catala_en.md", scope="StateGrossTax")
+        self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY)
+        self.assertIn("solo documental", got.reason)
+
+    def test_caso_oficial_de_otro_modulo_no_acredita(self):
+        # `aeat_caso_practico_trabajo` es oficial y real, pero contrasta Employment_*, no Minimo_personal.
+        got = self.assess(("aeat_caso_practico_trabajo",))
+        self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY)
+        self.assertIn("no cubre el módulo", got.reason)
+        self.assertIn("Employment_net", got.reason)
+
+    def test_caso_oficial_del_modulo_pero_de_otro_scope_no_acredita(self):
+        got = self.assess(("aeat_caso_practico_trabajo",), module="src/lirpf/2026/employment_net.catala_en.md",
+                          scope="MaternityDeduction")
+        self.assertIn("no el scope `MaternityDeduction`", got.reason)
+
+    def test_caso_oficial_real_que_cubre_el_modulo_acredita(self):
+        for ref in ("aeat_minimo_personal_familiar", "aeat_minimo_personal_familiar.json",
+                    "tests/golden_aeat/aeat_minimo_personal_familiar.json", "aeat_2026_c14_minimo_personal_familiar_65_75"):
+            self.assertIsNone(self.assess((ref,)), ref)
+        # Por nombre de módulo en vez de ruta, y sin scope.
+        self.assertIsNone(self.assess(("aeat_minimo_personal_familiar",), module="Minimo_personal"))
+
+    def test_una_buena_entre_malas_basta_y_el_motivo_enumera_las_malas(self):
+        self.assertIsNone(self.assess(("NO_EXISTE", "aeat_minimo_personal_familiar")))
+        got = self.assess(("NO_EXISTE", "aeat_caso_practico_trabajo"))
+        self.assertIn("NO_EXISTE", got.reason)
+        self.assertIn("aeat_caso_practico_trabajo", got.reason)
+
+    def test_texto_libre_del_manual_ya_no_es_evidencia(self):
+        got = self.assess(("AEAT Manual Práctico Renta 2025, cap. 15",))
+        self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY)
+
+    def test_el_registro_inyectado_manda_sobre_el_real(self):
+        empty = registry.GoldenRegistry()
+        got = tb.assess_catala_module(
+            tax="irpf_estatal", module=self.MIN, scope=self.SCOPE, declared_state="validado_aeat",
+            golden_cases=("aeat_minimo_personal_familiar",), golden_registry=empty,
+        )
+        self.assertIs(got.category, C.SYNTHETIC_GOLDEN_ONLY)
+
+    def test_la_matriz_real_sigue_mandando_antes_que_la_evidencia(self):
+        got = tb.assess_catala_module(
+            tax="irpf_estatal", module=self.MIN, scope=self.SCOPE, declared_state="validado_aeat",
+            golden_cases=("aeat_minimo_personal_familiar",), coverage={self.MIN: "auditado"},
+        )
+        self.assertIs(got.category, C.UNVALIDATED_AEAT)
 
 
 class CoverageTest(unittest.TestCase):

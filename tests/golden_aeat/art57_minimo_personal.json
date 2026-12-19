@@ -4,6 +4,7 @@
   "source_exercise": 2026,
   "source": "LIRPF art. 57 (texto fijado en sources/); importes 5.550 + 1.150 + 1.400 del art. 57.2",
   "source_norm": "LIRPF_35_2006",
+  "case_status": "own_boundary_case_not_aeat_example",
   "inputs": {
     "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_birth_date": "1950-06-15",
     "Minimo_personal.TaxpayerPersonalAllowance.accrual_date": "2026-12-31"
