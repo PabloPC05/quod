@@ -763,9 +763,14 @@ def _tuple_of_dates(dates: tuple[tuple[int, int, int], ...]) -> str:
 
 # Se emite solo en un fichero de un fragmento estatal: `_bridge` no conoce esos paquetes.
 STATE_MODULE_HELPER = '''def _state_module(package, name):
-    """Módulo de un paquete de `clerk` distinto de `ccaa_2026` (`lis_2026`, `isd_2026`, …)."""
+    """Módulo de un paquete de `clerk` distinto de `ccaa_2026` (`lis_2026`, `isd_2026`, …).
+
+    `_bridge.ensure(package)` registra antes el runtime (`Stdlib_en`, …) como submódulos del
+    paquete: sin él, `from . import Stdlib_en` del módulo generado falla con `ImportError`.
+    """
     import importlib
 
+    _bridge.ensure(package)
     return importlib.import_module(f"{package}.{name}")
 
 

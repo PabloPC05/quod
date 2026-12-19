@@ -531,6 +531,37 @@ class FragmentoEstatalTest(unittest.TestCase):
         self.assertNotIn("_bridge.ccaa_module", self.source)
         compile(self.source, "<generado>", "exec")
 
+    def test_state_module_registra_el_runtime_antes_de_importar(self) -> None:
+        """Regresión: sin `_bridge.ensure(package)`, `from . import Stdlib_en` falla.
+
+        Los módulos generados de un paquete estatal (`ip_2026`, `lis_2026`, …) importan el
+        runtime con imports relativos; `_bridge.ensure` es quien lo registra en el paquete.
+        """
+        import types
+
+        calls: list[tuple[str, str]] = []
+        package = "quod_fake_state_pkg_2026"
+
+        def ensure(name: str) -> None:
+            calls.append(("ensure", name))
+            pkg = types.ModuleType(name)
+            pkg.__path__ = []  # type: ignore[attr-defined]
+            mod = types.ModuleType(f"{name}.Ip_fake")
+            sys.modules[name] = pkg
+            sys.modules[f"{name}.Ip_fake"] = mod
+
+        fake_bridge = types.SimpleNamespace(ensure=ensure)
+        namespace: dict = {"_bridge": fake_bridge}
+        exec(generate_ccaa_fuzzing.STATE_MODULE_HELPER, namespace)
+        try:
+            module = namespace["_state_module"](package, "Ip_fake")
+        finally:
+            sys.modules.pop(package, None)
+            sys.modules.pop(f"{package}.Ip_fake", None)
+        self.assertEqual(calls, [("ensure", package)])
+        self.assertEqual(module.__name__, f"{package}.Ip_fake")
+        self.assertIn("_bridge.ensure(package)", self.source)
+
     def test_las_fronteras_del_ticket_se_saltan_con_mensaje(self) -> None:
         self.assertIn("LIS_VALUE_CORRECTIONS_MONEY = ()", self.source)
         self.assertIn("LIS_VALUE_CORRECTIONS_RATES = ()", self.source)
