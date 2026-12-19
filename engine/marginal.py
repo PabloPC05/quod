@@ -265,8 +265,11 @@ class TaxCliff:
     ``kind="jump"``: discontinuidad localizada al céntimo. ``threshold_income_cents`` es el **último**
     céntimo de renta antes del salto y ``first_income_over_cents`` (= umbral + 1) el primero que ya
     paga ``jump_cents`` de más. ``kind="slope"``: el tramo es ≥ 100 % pero continuo (varias
-    retiradas solapadas); no hay un céntimo exacto y ``threshold_income_cents`` es el inicio del
-    tramo en el que cada euro adicional ya cuesta al menos otro euro.
+    retiradas solapadas); no hay un céntimo exacto, ``threshold_income_cents`` es el inicio del
+    tramo en el que cada euro adicional ya cuesta al menos otro euro, ``first_income_over_cents``
+    coincide con él y ``jump_cents`` es `0`: no hay salto que publicar (el coste por euro lo da
+    ``effective_rate``). Publicar ahí el Δcarga del tramo entero multiplicaría por el número de
+    céntimos del tramo lo que cuesta el primer céntimo.
 
     ``effective_rate`` es el tipo del tramo de la rejilla donde se detectó. ``direction`` es la posición
     del umbral respecto a la renta base y ``distance_from_base_cents`` su distancia absoluta: el margen
@@ -548,14 +551,17 @@ def _make_cliff(
     else:
         kind = "slope"
         threshold = segment.start_income_cents
-        jump = segment.delta_total_cents
+        # Pendiente continua: no hay salto que publicar. `jump_cents` es `0` y no el Δcarga del
+        # tramo —que se lee como si el primer céntimo costara miles de euros—; el tipo efectivo
+        # del tramo sigue en `effective_rate` y el desglose por impuesto, en el segmento.
+        jump = 0
         taxes = tuple(sorted(tax for tax, delta in segment.delta_by_tax_cents.items() if delta > 0))
     assert threshold is not None and jump is not None
     direction = "above" if threshold >= base else "below"
     distance = abs(threshold - base)
     return TaxCliff(
         threshold_income_cents=threshold,
-        first_income_over_cents=threshold + 1,
+        first_income_over_cents=threshold + 1 if kind == "jump" else threshold,
         jump_cents=jump,
         effective_rate=segment.effective_rate,
         triggering_taxes=taxes,

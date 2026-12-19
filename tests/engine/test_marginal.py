@@ -200,6 +200,38 @@ def test_pendiente_continua_superior_al_100_por_100_es_cliff_sin_umbral_exacto()
     assert "otro euro" in analysis.cliffs[0].recommendation
 
 
+def test_una_pendiente_continua_no_publica_el_salto_de_miles_de_euros_que_no_existe():
+    def evaluate(income: int):
+        return {EST: _round(Fraction(6, 5) * income)}
+
+    analysis = mg.scan_marginal_profile(evaluate, 2_150_000)
+    assert analysis.cliffs and all(cliff.kind == "slope" and not cliff.exact for cliff in analysis.cliffs)
+    base_cliff = next(c for c in analysis.cliffs if c.threshold_income_cents == 2_150_000)
+    # 120 % de 100 € son 12.000 céntimos de Δcarga en el tramo, pero el primer céntimo por encima
+    # del umbral no salta nada: publicarlo como `jump_cents` diría que el céntimo cuesta 120 €.
+    segment = next(s for s in analysis.segments if s.start_income_cents == 2_150_000)
+    assert segment.delta_total_cents == 12_000
+    assert base_cliff.jump_cents == 0
+    assert base_cliff.first_income_over_cents == base_cliff.threshold_income_cents
+    published = next(
+        cliff for cliff in json.loads(analysis.to_json())["cliffs"]
+        if cliff["threshold_income_cents"] == 2_150_000
+    )
+    assert (published["jump_cents"], published["kind"], published["first_income_over_cents"]) == (
+        0,
+        "slope",
+        2_150_000,
+    )
+
+
+def test_un_salto_localizado_sigue_publicando_el_umbral_y_el_primero_que_paga():
+    analysis = mg.scan_marginal_profile(cliff_at(U), 2_150_000)
+    (cliff,) = analysis.cliffs
+    assert cliff.kind == "jump" and cliff.exact
+    assert (cliff.threshold_income_cents, cliff.first_income_over_cents) == (U, U + 1)
+    assert cliff.jump_cents > 0
+
+
 def test_sin_biseccion_solo_clasifica_a_escala_de_la_rejilla():
     analysis = mg.scan_marginal_profile(cliff_at(2_203_457), 2_150_000, refine=False)
     (cliff,) = analysis.cliffs
