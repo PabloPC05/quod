@@ -917,17 +917,19 @@ def enum_of(cls, payloads=None):
     """Todas las variantes de una enumeración del runtime, como `(code, Unit())`.
 
     Un constructor con contenido (`-- Variante content Tipo`) recibe el sorteo que indique
-    `payloads`, indexado por el nombre de la variante.
+    `payloads`, indexado por el nombre de la variante. Cada variante es una estrategia
+    (`st.just` si no lleva contenido) y se combinan con `st.one_of`: `st.sampled_from` sobre
+    una lista que mezcla valores y estrategias devolvería la estrategia sin sortear.
     """
     payloads = payloads or {{}}
-    values = []
+    variants = []
     for code in cls.Code:
         strategy = payloads.get(str(code))
         if strategy is None:
-            values.append(cls(code, Unit()))
+            variants.append(st.just(cls(code, Unit())))
         else:
-            values.append(strategy.map(lambda payload, code=code: cls(code, payload)))
-    return st.sampled_from(values)
+            variants.append(strategy.map(lambda payload, code=code: cls(code, payload)))
+    return st.one_of(variants)
 '''
 
 
