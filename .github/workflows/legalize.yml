@@ -1,0 +1,126 @@
+name: Legalize LG19
+
+# CI aislada de la línea LG19 (reforma → impacto → tickets). No comparte nada con `ci.yml`: no
+# levanta Nix, no compila Catala, no corre el fuzzing y no toca `sources/` ni `src/`. Solo ejecuta
+# lo que la línea publica: `scripts/lg_*.py`, `scripts/lg_integracion.py`, sus tests y su
+# documentación.
+#
+# Sin permisos de escritura: `contents: read` es el techo del token del job, así que ningún paso
+# puede empujar, etiquetar, comentar ni publicar. Los informes se guardan como artefacto del job,
+# que no escribe en el repositorio.
+on:
+  push:
+    branches:
+      - main
+      - "feat/lg19-*"
+    paths:
+      - "scripts/lg_*.py"
+      - "tests/normative/test_lg_integracion.py"
+      - "docs/lg_integracion.md"
+      - ".github/workflows/legalize.yml"
+  pull_request:
+    paths:
+      - "scripts/lg_*.py"
+      - "tests/normative/test_lg_integracion.py"
+      - "docs/lg_integracion.md"
+      - ".github/workflows/legalize.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legalize-lg19-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lg19:
+    name: Contrato, flujo y evidencias de la línea LG19
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Sin dependencias: la línea es stdlib pura (el contrato es offline, sin red y sin Catala).
+      - name: Tests de contrato y de flujo
+        run: python3 -m unittest discover -s tests/normative -p "test_lg_integracion.py" -v
+
+      # `contract` devuelve 3 cuando falta un módulo: eso es un pendiente de la línea, no un fallo
+      # de este job, y se anuncia como warning para que nadie confunda "no ha llegado" con "está
+      # mal". Un módulo presente que incumple el contrato devuelve 1 y sí rompe el job.
+      - name: Contrato de los seis módulos
+        run: |
+          mkdir -p _target/lg19
+          set +e
+          python3 scripts/lg_integracion.py contract --json --out _target/lg19/contrato.json
+          code=$?
+          set -e
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("_target/lg19/contrato.json").read_text(encoding="utf-8"))
+          for entry in report["kinds"]:
+              estado = "ok" if entry["ok"] else ("ausente" if not entry["present"] else "incumple")
+              print(f"{entry['kind']:>9}  {estado}")
+              for line in entry["errors"]:
+                  print(f"           error: {line}")
+              for line in entry["warnings"]:
+                  print(f"           aviso: {line}")
+          print(f"pendientes: {', '.join(report['pendientes']) or '—'}")
+          PY
+          if [ "$code" -eq 1 ]; then
+            echo "::error::algún módulo LG19 incumple el contrato común"
+            exit 1
+          fi
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::faltan módulos LG19; la línea queda pendiente (no se declara completa)"
+          fi
+          exit 0
+
+      # El flujo entero con semillas sintéticas: Reforma → Impacto → Tickets, con la cola en un
+      # temporal del runner. Mismo criterio de códigos que el contrato.
+      - name: Simulación offline del flujo (reforma → impacto → tickets)
+        run: |
+          set +e
+          python3 scripts/lg_integracion.py simulate --json --out _target/lg19/simulacion.json
+          code=$?
+          set -e
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("_target/lg19/simulacion.json").read_text(encoding="utf-8"))
+          resumen = report["resumen"]
+          print(f"estado: {report['estado']}")
+          print(
+              f"reforma: {resumen['reforma']} · impacto: {resumen['impacto']} · "
+              f"tickets: {resumen['tickets']} · revisión: {resumen['revision']}"
+          )
+          print(f"cola: {report['queue_dir']} ({len(report['cola_ficheros'])} fichero(s))")
+          for stage in report["etapas"]:
+              print(f"  {stage['kind']:>9}  {stage['status']}  in={stage['entrada']} out={stage['salida']}")
+          PY
+          if [ "$code" -eq 1 ]; then
+            echo "::error::el flujo LG19 falló: una etapa reventó o devolvió eventos inválidos"
+            exit 1
+          fi
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::el flujo LG19 está incompleto: falta alguna etapa (ver pendientes)"
+          fi
+          exit 0
+
+      - name: Publicar los informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legalize-lg19-informes
+          path: _target/lg19/
+          if-no-files-found: warn
+          retention-days: 7
