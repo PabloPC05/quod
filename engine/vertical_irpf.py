@@ -256,6 +256,21 @@ def assess(case: Case) -> Assessment:
     if person.birth_date is None:
         raise ValueError("la cadena del IRPF necesita la fecha de nacimiento (art. 57 LIRPF)")
 
+    # Perímetro de la ruta: la cadena de abajo ejecuta SIEMPRE los módulos de Galicia y solo calcula
+    # la transmisión de participaciones no cotizadas. Para otra residencia, una sociedad cotizada o
+    # unas participaciones incoherentes no se aproxima ni se publica una cifra gallega: se niega.
+    if not person.residence.strip():
+        raise FactsIncomplete(
+            "art. 4.2 LIRPF: sin residencia no hay normativa autonómica aplicable y la cadena "
+            "ejecutable es la gallega: no se emite cuota"
+        )
+    out_of_scope = case.route_scope_gaps()
+    if out_of_scope:
+        raise FactsIncomplete(
+            "supuesto fuera del perímetro de la cadena ejecutable (no se emite cuota): "
+            + "; ".join(f"{gap.field}: {gap.why}" for gap in out_of_scope)
+        )
+
     notes: list[str] = []
     values: dict[str, vc.ScopeRun] = {}
 

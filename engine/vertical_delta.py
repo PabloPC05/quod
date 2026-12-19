@@ -108,11 +108,33 @@ def _rate_text(rate: Fraction | None) -> str | None:
 
 
 def with_general_increment(case: Case, cents: int) -> Case:
-    """Añade rendimiento del trabajo al mismo hecho (mismo contrato, misma exigibilidad)."""
+    """Añade renta general al mismo hecho (mismo contrato, misma exigibilidad).
+
+    Hay dos canales y la magnitud que entra al cálculo fiscal no es la misma:
+
+    - **Nómina / administrador** (`laboral`, `administrador`): el IRPF parte del bruto del trabajo
+      (`gross_cents`), así que basta incrementarlo.
+    - **Factura** (renta de actividad, arts. 27-32 LIRPF): el IRPF parte de la renta **neta**
+      declarada (`business_income_cents`) y no de los ingresos íntegros. Incrementar solo el bruto
+      deja la base intacta y daría un marginal artificial del 0 %. El ingreso adicional se factura
+      sin gasto deducible adicional, de modo que sube igual el bruto (los ingresos íntegros sobre
+      los que se calcula la retención del art. 95.1 RIRPF) y la renta neta.
+    """
     compensation = case.compensation
     if compensation is None or compensation.gross_cents is None:
         raise ValueError(
             "no hay hecho de trabajo: un incremento de renta general sin hecho no es un escenario"
+        )
+    if case.professional_activity_applicable:
+        if case.business_income_cents is None:
+            raise ValueError(
+                "canal factura sin renta neta declarada (arts. 27-32 LIRPF): no hay base sobre la "
+                "que incrementar la renta de actividad y no se asume cero"
+            )
+        return replace(
+            case,
+            compensation=replace(compensation, gross_cents=compensation.gross_cents + cents),
+            business_income_cents=case.business_income_cents + cents,
         )
     return replace(
         case,
