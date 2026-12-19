@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -76,7 +77,7 @@ class IntegrateTest(unittest.TestCase):
     def coverage(self) -> str:
         return (self.root / iw.COVERAGE).read_text(encoding="utf-8")
 
-    def test_registra_copia_literal_y_marca_auditado_idempotente(self) -> None:
+    def test_registra_copia_literal_y_marca_contrastado_idempotente(self) -> None:
         self.close("W2-GA-01")
         code, report = iw.integrate(self.root, ["W2-GA-01"], check=True)
         self.assertEqual((code, report.registered, report.coverage), (1, ["W2-GA-01"], ["W2-GA-01"]))
@@ -86,12 +87,126 @@ class IntegrateTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(self.aggregated(), [self.tickets[0]])
         self.assertIn("| W2-GA-01 | `Galicia_scale`", self.coverage())
-        self.assertIn("`auditado` |", self.coverage().splitlines()[-2])
+        # Coder + Oracle cruzados NO es auditoría: sin `__auditor.json` la fila es `contrastado`.
+        self.assertIn("`contrastado` |", self.coverage().splitlines()[-2])
+        self.assertNotIn("`auditado`", self.coverage())
         self.assertIn("`pendiente` |", self.coverage().splitlines()[-1])
 
         code, report = iw.integrate(self.root, ["W2-GA-01"])
         self.assertEqual((code, report.changes, report.already), (0, False, ["W2-GA-01"]))
         self.assertEqual(iw.integrate(self.root, ["W2-GA-01"], check=True)[0], 0)
+
+    # -- `contrastado` → `auditado` solo con el cierre aprobado del Blind Auditor ---------------
+
+    def auditor_report(self, ticket_id: str) -> dict:
+        return {
+            "ticket_id": ticket_id, "role": "auditor", "module": "Galicia_scale",
+            "thresholds_verified": [], "edge_classes_verified": [], "decisions": [],
+            "open_doubts": [], "checks_run": [{"command": "clerk test", "status": "ok"}],
+        }
+
+    def write_auditor(self, file_ticket: str, **overrides) -> None:
+        """Escribe `<file_ticket>__auditor.json`; `overrides` puede cambiar `ticket_id`/`role`."""
+        report = self.auditor_report(file_ticket)
+        report.update(overrides)
+        (self.reports / f"{file_ticket}__auditor.json").write_text(json.dumps(report), encoding="utf-8")
+
+    def contrast(self, ticket_id: str = "W2-GA-01") -> None:
+        self.close(ticket_id)
+        self.assertEqual(iw.integrate(self.root, [ticket_id])[0], 0)
+        self.assertIn("`contrastado` |", self.coverage())
+        # El esquema real de los cierres: `--audited` valida el JSON del auditor contra él.
+        schema = Path(iw.__file__).resolve().parents[1] / iw.REPORTS_DIR / "schema.json"
+        shutil.copy(schema, self.reports / "schema.json")
+
+    def test_auditado_exige_el_cierre_del_auditor(self) -> None:
+        self.contrast()
+        code, report = iw.integrate_audited(self.root, ["W2-GA-01"])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("auditor" in problem and "no existe" in problem for problem in report.problems))
+        self.assertIn("`contrastado` |", self.coverage())
+        self.assertNotIn("`auditado`", self.coverage())
+
+    def test_cierre_del_auditor_aprobado_promueve_a_auditado_idempotente(self) -> None:
+        self.contrast()
+        self.write_auditor("W2-GA-01")
+        code, report = iw.integrate_audited(self.root, ["W2-GA-01"], check=True)
+        self.assertEqual((code, report.audited), (1, ["W2-GA-01"]))
+        self.assertNotIn("`auditado`", self.coverage(), "--check no escribe")
+        code, report = iw.integrate_audited(self.root, ["W2-GA-01"])
+        self.assertEqual((code, report.audited), (0, ["W2-GA-01"]))
+        self.assertIn("`auditado` |", self.coverage().splitlines()[-2])
+        code, report = iw.integrate_audited(self.root, ["W2-GA-01"])
+        self.assertEqual((code, report.audited, report.already), (0, [], ["W2-GA-01"]))
+        # Registrar de nuevo el cruce no rebaja un `auditado`.
+        self.assertEqual(iw.integrate(self.root, ["W2-GA-01"])[0], 0)
+        self.assertIn("`auditado` |", self.coverage().splitlines()[-2])
+
+    def test_auditor_con_duda_bloqueante_o_check_en_rojo_no_promueve(self) -> None:
+        self.contrast()
+        casos = {
+            "needs_adr": {"open_doubts": [
+                {"article": "1", "summary": "falta ADR", "severity": "media", "needs_adr": True}
+            ]},
+            "alta": {"open_doubts": [
+                {"article": "1", "summary": "dudoso", "severity": "alta", "needs_adr": False}
+            ]},
+            "fail": {"checks_run": [{"command": "clerk test", "status": "fail"}]},
+            "esquema": {"checks_run": "no es una lista"},
+        }
+        motivos = {"needs_adr": "needs_adr", "alta": "severidad alta", "fail": "en rojo", "esquema": "no es válido"}
+        for nombre, extra in casos.items():
+            with self.subTest(nombre):
+                self.write_auditor("W2-GA-01", **extra)
+                code, report = iw.integrate_audited(self.root, ["W2-GA-01"])
+                self.assertEqual(code, 1, report.problems)
+                self.assertIn(motivos[nombre], report.problems[0])
+                self.assertNotIn("`auditado`", self.coverage())
+
+    def test_auditor_de_otro_ticket_o_rol_no_vale(self) -> None:
+        self.contrast()
+        self.write_auditor("W2-GA-01", role="coder")
+        self.assertEqual(iw.integrate_audited(self.root, ["W2-GA-01"])[0], 1)
+        self.write_auditor("W2-GA-01", ticket_id="W2-GA-02")
+        self.assertEqual(iw.integrate_audited(self.root, ["W2-GA-01"])[0], 1)
+        self.assertNotIn("`auditado`", self.coverage())
+
+    def test_solo_un_ticket_contrastado_pasa_a_auditado(self) -> None:
+        self.contrast()
+        self.write_auditor("W2-GA-02")  # GA-02 sigue `pendiente`: nadie cruzó su Coder y su Oracle
+        code, report = iw.integrate_audited(self.root, ["W2-GA-02"])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("contrastado" in problem for problem in report.problems))
+        self.assertIn("`pendiente` |", self.coverage().splitlines()[-1])
+
+    def test_auditado_no_toca_validado_aeat(self) -> None:
+        self.contrast()
+        self.write_auditor("W2-GA-01")
+        (self.root / iw.COVERAGE).write_text(
+            coverage_text([("W2-GA-01", "Galicia_scale", "validado_aeat")]), encoding="utf-8"
+        )
+        code, report = iw.integrate_audited(self.root, ["W2-GA-01"])
+        self.assertEqual((code, report.audited, report.already), (0, [], ["W2-GA-01"]))
+        self.assertIn("`validado_aeat`", self.coverage())
+
+    def test_sync_coverage_lista_y_recalcula_auditado_sin_auditor(self) -> None:
+        self.contrast("W2-GA-01")
+        self.contrast("W2-GA-02")
+        self.write_auditor("W2-GA-01")
+        iw.integrate_audited(self.root, ["W2-GA-01"])
+        # GA-02 queda `auditado` a mano (el desfase heredado): sin `__auditor.json`.
+        (self.root / iw.COVERAGE).write_text(
+            self.coverage().replace("| `contrastado` |", "| `auditado` |"), encoding="utf-8"
+        )
+        code, report = iw.sync_coverage(self.root)
+        self.assertEqual((code, report.unaudited), (1, ["W2-GA-02"]))
+        self.assertIn("`auditado` |", self.coverage().splitlines()[-1], "sin --write no escribe")
+        code, report = iw.sync_coverage(self.root, write=True)
+        self.assertEqual((code, report.unaudited), (0, ["W2-GA-02"]))
+        lines = self.coverage().splitlines()
+        self.assertIn("`auditado` |", lines[-2])
+        self.assertIn("`contrastado` |", lines[-1])
+        self.assertEqual(iw.sync_coverage(self.root)[0], 0)
 
     def test_sin_cierres_no_registra(self) -> None:
         code, report = iw.integrate(self.root, ["W2-GA-01"])

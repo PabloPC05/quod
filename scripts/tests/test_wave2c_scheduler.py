@@ -137,6 +137,8 @@ class SchedulerTestCase(unittest.TestCase):
             run=self.git, prompt=lambda root, task, worktree: f"prompt de {task.id}",
             clock=self.clock, sleep=self.clock.sleep, log=self.logs.append, pid=4242,
             planner_check=lambda task: [],
+            # Disco holgado y fijo: ningún test depende del espacio libre de la máquina.
+            disk_usage=lambda path: (100 * 1024**3, 40 * 1024**3, 60 * 1024**3),
         )
         defaults.update(kwargs)
         return ws.Scheduler(self.root, self.store, self.pool, **defaults)
@@ -403,8 +405,8 @@ class MergeTest(SchedulerTestCase):
         self.assertEqual(self.task("W2-NA-01:coder").state, "MERGED")
         self.assertEqual(self.task("W2-NA-01:oracle").state, "MERGED")
         auditor, fuzz = self.task("W2-NA-01:auditor"), self.task("W2-NA-01:fuzz")
-        self.assertEqual((auditor.phase, auditor.priority, auditor.state), ("F2", 3, "READY"))
-        self.assertEqual((fuzz.kind, fuzz.phase, fuzz.priority), ("mechanical", "F3", 3))
+        self.assertEqual((auditor.phase, auditor.priority, auditor.state), ("F2", 1, "READY"))
+        self.assertEqual((fuzz.kind, fuzz.phase, fuzz.priority), ("mechanical", "F3", 1))
         self.assertEqual(auditor.files_owned, ["docs/ticket_reports/W2-NA-01__auditor.json"])
         scheduler.cycle()
         self.assertEqual(self.task("W2-NA-01:fuzz").state, "VERIFYING")
@@ -804,7 +806,7 @@ class PlannerTest(SchedulerTestCase):
         self.assertEqual(len(created), 6)
         coder = created["W2-NA-01:coder"]
         # Sin dependencias dentro del fragmento, la tarea nace lista; la rama es la base.
-        self.assertEqual((coder.priority, coder.target_branch, coder.state), (1, "main", "READY"))
+        self.assertEqual((coder.priority, coder.target_branch, coder.state), (2, "main", "READY"))
         owned = [path for task in created.values() for path in task.files_owned]
         self.assertEqual(len(owned), len(set(owned)), "files_owned disjuntos")
         self.assertFalse(any(path.startswith(("clerk.toml", "docs/COVERAGE")) for path in owned))
@@ -916,7 +918,7 @@ class StatusTest(SchedulerTestCase):
         data = json.loads((self.root / ws.STATUS_FILE).read_text(encoding="utf-8"))
         self.assertEqual(
             set(data),
-            {"updated_at", "launch_enabled", "slots", "pool", "active", "ready", "blocked", "verifying",
+            {"updated_at", "launch_enabled", "disk", "slots", "pool", "active", "ready", "blocked", "verifying",
              "review_opus", "merged", "escalated", "post_merge_errors"},
         )
         self.assertEqual(data["slots"], {"max": 9, "busy": 1})
@@ -977,7 +979,7 @@ class SeedTest(SchedulerTestCase):
         first = tasks["W4-IS-01:coder"]
         self.assertEqual(
             (first.role, first.phase, first.priority, first.state, first.target_branch),
-            ("coder", "F1", 1, "READY", "main"),
+            ("coder", "F1", 2, "READY", "main"),
         )
         self.assertEqual(first.ticket, "W4-IS-01")
         self.assertEqual(first.ccaa, "sociedades")
@@ -1085,7 +1087,7 @@ class MultiOleadaTest(SchedulerTestCase):
         )
 
     def test_prioridad_f1_por_defecto_y_por_slug(self) -> None:
-        self.assertEqual(ws.DEFAULT_F1_PRIORITY, 1)
+        self.assertEqual(ws.DEFAULT_F1_PRIORITY, 2)
         self.assertEqual(ws.priorities_of([]), {})
         self.assertEqual(ws.priorities_of(["sociedades=2", "iva=3"]), {"sociedades": 2, "iva": 3})
         with self.assertRaises(ValueError):
@@ -1313,6 +1315,71 @@ class GitMergerTest(RealGitTestCase):
         self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_boundaries.py"))
         self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_contracts.py"))
 
+    def merge_con_integracion_que_escribe(self, fail_commit: bool):
+        """Fusión real en la que `integrate_wave2.py` deja un cambio sin commitear (COVERAGE)."""
+        self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
+        self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
+        inner = self.merger.run
+
+        def run(argv, cwd, stdin=None, env=None):
+            argv = list(argv)
+            if argv[1:2] == ["scripts/integrate_wave2.py"]:
+                (Path(cwd) / "docs").mkdir(exist_ok=True)
+                (Path(cwd) / "docs" / "COVERAGE.md").write_text("| W2-NA-01 | `contrastado` |\n", encoding="utf-8")
+                return CR(0, "ok")
+            if fail_commit and argv[:2] == ["git", "commit"]:
+                return CR(1, "fatal: Unable to create '.git/index.lock': File exists")
+            return inner(argv, cwd, stdin, env)
+
+        self.merger.run = run
+        before = git(self.root, "rev-parse", "main")
+        return before, self.merger.merge(self.unit(), self.slot())
+
+    def test_fallo_de_commit_no_avanza_el_target_y_se_reintenta(self) -> None:
+        before, result = self.merge_con_integracion_que_escribe(fail_commit=True)
+        self.assertEqual(result.status, "retry")
+        self.assertTrue(result.infra, "reintento acotado por MAX_INFRA_RETRIES, sin gastar intento al agente")
+        self.assertIn("commit de la integración", result.error)
+        self.assertEqual(result.merged_sha, "")
+        self.assertEqual(git(self.root, "rev-parse", "main"), before, "el target no se mueve")
+
+    def test_commit_correcto_guarda_la_integracion_y_avanza(self) -> None:
+        before, result = self.merge_con_integracion_que_escribe(fail_commit=False)
+        self.assertEqual(result.status, "merged", result.error)
+        self.assertNotEqual(git(self.root, "rev-parse", "main"), before)
+        self.assertIn("contrastado", git(self.root, "show", "main:docs/COVERAGE.md"))
+
+    def test_commit_all_distingue_nada_que_guardar_de_commit_fallido(self) -> None:
+        cwd = self.pool.path_of(self.slot())
+        self.assertFalse(self.merger.commit_all(cwd, "vacío"), "nada que guardar")
+        self.assertEqual(self.merger.dirty(cwd), "", "y el worktree está limpio: no es un fallo")
+        (cwd / "nuevo.txt").write_text("x", encoding="utf-8")
+        inner = self.merger.run
+        self.merger.run = lambda argv, c, stdin=None, env=None: (
+            CR(1, "boom") if list(argv)[:2] == ["git", "commit"] else inner(argv, c, stdin, env)
+        )
+        self.assertFalse(self.merger.commit_all(cwd, "falla"))
+        self.assertIn("nuevo.txt", self.merger.dirty(cwd), "commit fallido: el worktree sigue sucio")
+
+    def auditor_unit(self) -> ws.MergeUnit:
+        task = ws.Task(id="W2-NA-01:auditor", role="auditor", ticket="W2-NA-01", ccaa="navarra", phase="F2",
+                       branch="wave-2c/W2-NA-01/auditor", target_branch="main", state="MERGING")
+        return ws.MergeUnit("W2-NA-01:auditor", [task])
+
+    def test_fusionar_un_auditor_aprobado_pide_pasar_a_auditado(self) -> None:
+        self.branch("wave-2c/W2-NA-01/auditor", self.ticket["target_file"], "auditado\n")
+        result = self.merger.merge(self.auditor_unit(), self.slot())
+        self.assertEqual(result.status, "merged", result.error)
+        integrate = [argv[1:] for argv in self.scripts if argv[1:2] == ["scripts/integrate_wave2.py"]]
+        self.assertEqual(integrate, [["scripts/integrate_wave2.py", "--audited", "W2-NA-01"]])
+
+    def test_un_auditor_rechazado_no_promueve_nada(self) -> None:
+        self.branch("wave-2c/W2-NA-01/auditor", self.ticket["target_file"], "auditado\n")
+        self.merger.closure = lambda worktree, ticket: ["duda con `needs_adr` (auditor): x"]
+        result = self.merger.merge(self.auditor_unit(), self.slot())
+        self.assertEqual(result.status, "escalate")
+        self.assertFalse([argv for argv in self.scripts if argv[1:2] == ["scripts/integrate_wave2.py"]])
+
     def test_puerta_roja_tras_integrar_no_mueve_el_target(self) -> None:
         self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
         self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
@@ -1512,9 +1579,6 @@ class PuertaDeLanzamientoTest(SchedulerTestCase):
         self.assertEqual(scheduler.launch_gate(task), "")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class GeneralRoleTest(unittest.TestCase):
     """Rol `general`: tarea de mantenimiento P4 sin ticket, con `brief` y contrato por `files_owned`."""
@@ -1676,3 +1740,231 @@ class PlannerPromptTest(unittest.TestCase):
     def test_recongelado_no_expande(self) -> None:
         task = ws.Task(id="R-la_rioja:planner", role="planner", ccaa="la_rioja", phase=ws.REFREEZE_PHASE)
         self.assertEqual(ws.expand_planner(Path("/nonexistent"), task, [], "main"), [])
+
+
+class PrioridadesTest(SchedulerTestCase):
+    """P0 fix/rebase/planner → P1 auditor y fuzz → P2 Coder/Oracle nuevos (sin inanición de auditorías)."""
+
+    def auditor(self, ticket: str, **kwargs) -> ws.Task:
+        values = dict(id=f"{ticket}:auditor", role="auditor", ticket=ticket, ccaa="navarra", phase="F2",
+                      priority=ws.PRIORITY_AUDIT, state="READY", branch=f"wave-2c/{ticket}/auditor",
+                      target_branch="wave-2c/navarra")
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def test_constantes_del_orden(self) -> None:
+        self.assertLess(ws.PRIORITY_FIX, ws.PRIORITY_AUDIT)
+        self.assertLess(ws.PRIORITY_AUDIT, ws.DEFAULT_F1_PRIORITY)
+        self.assertLess(ws.DEFAULT_F1_PRIORITY, ws.PRIORITY_BACKFILL)
+        self.assertEqual((ws.PRIORITY_FIX, ws.PRIORITY_AUDIT, ws.DEFAULT_F1_PRIORITY), (0, 1, 2))
+
+    def test_el_auditor_se_despacha_antes_que_un_coder_nuevo_aunque_este_sea_mas_antiguo(self) -> None:
+        # Los Coder entran primero (seq menor): la cola continua de F1 no puede retrasar la auditoría.
+        self.add(*(self.coder(f"W2-NA-{n:02d}", priority=ws.DEFAULT_F1_PRIORITY) for n in range(1, 6)))
+        self.add(self.auditor("W2-NA-07"))
+        scheduler = self.make(max_workers=1)
+        order = [task.id for task in scheduler.launchable(self.store.load())]
+        self.assertEqual(order[0], "W2-NA-07:auditor")
+        self.assertEqual(order[1:], [f"W2-NA-{n:02d}:coder" for n in range(1, 6)])
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-07:auditor").state, "RUNNING")
+        self.assertEqual(sum(1 for t in self.store.load() if t.state == "RUNNING"), 1)
+
+    def test_fix_y_rebase_van_antes_que_auditor_y_coder(self) -> None:
+        self.add(
+            self.coder("W2-NA-01", priority=ws.DEFAULT_F1_PRIORITY),
+            self.auditor("W2-NA-02"),
+            self.coder("W2-NA-03", priority=ws.PRIORITY_FIX, id="W2-NA-03:fix1"),
+            self.coder("W2-NA-04", rebase_only=True, priority=ws.DEFAULT_F1_PRIORITY),
+            ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
+                    priority=ws.PRIORITY_FIX, state="READY", target_branch="wave-2c/navarra",
+                    branch="wave-2c/F0-navarra/planner"),
+        )
+        order = [task.id for task in self.make().launchable(self.store.load())]
+        # P0 por FIFO (`seq`): fix, rebase y planner; después el auditor (P1) y por fin el Coder (P2).
+        self.assertEqual(
+            order,
+            ["W2-NA-03:fix1", "W2-NA-04:coder", "F0-navarra:planner", "W2-NA-02:auditor", "W2-NA-01:coder"],
+        )
+
+    def test_priority_explicita_por_slug_se_respeta_en_f1(self) -> None:
+        self.add(self.coder("W2-NA-01", priority=0), self.auditor("W2-NA-02"))
+        order = [task.id for task in self.make().launchable(self.store.load())]
+        self.assertEqual(order, ["W2-NA-01:coder", "W2-NA-02:auditor"])
+
+    def test_followups_f2_f3_son_p1_y_el_f1_por_defecto_p2(self) -> None:
+        unit = ws.MergeUnit("W2-NA-01@main", [self.coder("W2-NA-01", target_branch="main")])
+        auditor, fuzz = ws.followups_for(unit, [])
+        self.assertEqual((auditor.priority, fuzz.priority), (ws.PRIORITY_AUDIT, ws.PRIORITY_AUDIT))
+        self.assertEqual(ws.PHASE_PRIORITY["F1"], ws.DEFAULT_F1_PRIORITY)
+
+    def test_correccion_del_auditor_nace_p0(self) -> None:
+        self.add(self.auditor("W2-NA-01", state="VERIFYING"))
+        merger = FakeMerger([ws.MergeResult("audit_fix", "rechazo", feedback={"W2-NA-01:auditor": "arregla X"})])
+        scheduler = self.make(merger=merger)
+        self.assertTrue(scheduler.merge_step())
+        fix = self.task("W2-NA-01:fix1")
+        self.assertEqual((fix.role, fix.priority), ("coder", ws.PRIORITY_FIX))
+
+
+class GuardaDeDiscoTest(SchedulerTestCase):
+    def usage(self, free_gb: float, total_gb: float = 100.0):
+        gib = 1024**3
+        self.reading = (int(total_gb * gib), 0, int(free_gb * gib))
+        return lambda path: self.reading
+
+    def auditor(self, ticket: str) -> ws.Task:
+        return ws.Task(id=f"{ticket}:auditor", role="auditor", ticket=ticket, ccaa="navarra", phase="F2",
+                       priority=ws.PRIORITY_AUDIT, state="READY", branch=f"wave-2c/{ticket}/auditor",
+                       target_branch="wave-2c/navarra")
+
+    def test_con_poco_disco_no_se_lanzan_f1_pero_si_auditor_y_fix(self) -> None:
+        self.add(self.coder("W2-NA-01"), self.coder("W2-NA-02", id="W2-NA-02:fix1", priority=0, phase="F2"),
+                 self.auditor("W2-NA-03"))
+        scheduler = self.make(disk_usage=self.usage(free_gb=5.0, total_gb=100.0))
+        self.cycles(scheduler, 6)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY", "F1 nuevo: frenado por el disco")
+        self.assertEqual(self.task("W2-NA-03:auditor").state, "RUNNING")
+        self.assertEqual(self.task("W2-NA-02:fix1").state, "RUNNING")
+        self.assertTrue(scheduler.disk_low)
+        avisos = [line for line in self.logs if "AVISO disco" in line]
+        self.assertEqual(len(avisos), 1, "un aviso claro al cruzar el umbral, no uno por ciclo")
+        self.assertIn("5.0 GB", avisos[0])
+        self.assertTrue(scheduler.status_payload(self.store.load())["disk"]["low"])
+
+    def test_al_recuperar_espacio_se_reanuda_f1(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(disk_usage=self.usage(free_gb=3.0))
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY")
+        self.usage(free_gb=60.0)  # el lambda anterior lee `self.reading`
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        self.assertFalse(scheduler.disk_low)
+        self.assertTrue(any("disco recuperado" in line for line in self.logs))
+
+    def test_umbral_por_porcentaje_o_por_gb_y_cero_lo_desactiva(self) -> None:
+        # 20 GB libres de 100 → 20 %: pasa el 10 % y pasa los 10 GB.
+        self.assertFalse(self.make(disk_usage=self.usage(20.0)).refresh_disk())
+        # 8 GB de 100 (8 %): salta por porcentaje y por GB.
+        self.assertTrue(self.make(disk_usage=self.usage(8.0)).refresh_disk())
+        # 200 GB libres de 4000 (5 %): salta solo por porcentaje.
+        self.assertTrue(self.make(disk_usage=self.usage(200.0, 4000.0)).refresh_disk())
+        self.assertFalse(self.make(disk_usage=self.usage(200.0, 4000.0), min_free_pct=0).refresh_disk())
+        # 9 GB libres de 20 (45 %): salta solo por GB.
+        self.assertTrue(self.make(disk_usage=self.usage(9.0, 20.0)).refresh_disk())
+        self.assertFalse(self.make(disk_usage=self.usage(9.0, 20.0), min_free_gb=0).refresh_disk())
+
+    def test_un_disco_que_no_se_puede_medir_no_frena_a_nadie(self) -> None:
+        def broken(path):
+            raise OSError("sin acceso")
+
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(disk_usage=broken)
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        self.assertFalse(scheduler.disk_low)
+
+
+class LimpiezaTest(RealGitTestCase):
+    """Limpieza segura de ramas de tareas fusionadas, con git de verdad."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=2, mode="project")
+        self.pool.init()
+        self.store = ws.TaskStore(self.root / ws.TASKS_FILE)
+        self.logs: list[str] = []
+        self.scheduler = ws.Scheduler(
+            self.root, self.store, self.pool, runner=ws.MockPoolRunner(), log=self.logs.append,
+            disk_usage=lambda path: (100 * 1024**3, 0, 60 * 1024**3),
+        )
+
+    def branch(self, name: str) -> None:
+        git(self.root, "branch", name, "main")
+        git(self.root, "switch", "-q", name)
+        (self.root / f"{name.replace('/', '_')}.txt").write_text(name, encoding="utf-8")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", name)
+        git(self.root, "switch", "-q", "main")
+
+    def merge_into_main(self, name: str) -> None:
+        git(self.root, "merge", "--no-ff", "--no-edit", "-q", name)
+
+    def exists(self, name: str) -> bool:
+        return rq.branch_exists(self.root, name)
+
+    def task(self, ticket: str, role: str, state: str, **kwargs) -> ws.Task:
+        values = dict(id=f"{ticket}:{role}", role=role, ticket=ticket, ccaa="navarra", phase="F1",
+                      state=state, branch=f"wave-2c/{ticket}/{role}", target_branch="main")
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def test_borra_solo_ramas_merged_ya_dentro_del_target(self) -> None:
+        for name in ("wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-02/coder", "wave-2c/W2-NA-03/coder",
+                     "wave-2c/W2-NA-04/coder", "auto/staging"):
+            self.branch(name)
+        for name in ("wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-04/coder", "auto/staging"):
+            self.merge_into_main(name)
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "MERGED"))  # fusionada → se borra
+            tasks.add(self.task("W2-NA-02", "coder", "MERGED"))  # MERGED pero sus commits NO están en main
+            tasks.add(self.task("W2-NA-03", "coder", "RUNNING"))  # viva
+            tasks.add(self.task("W2-NA-04", "coder", "RUNNING"))  # viva aunque ya esté dentro de main
+            tasks.add(self.task("W2-NA-05", "coder", "MERGED", branch="auto/staging"))  # protegida
+        done = self.scheduler.cleanup(force=True)
+        self.assertEqual(done, ["rama wave-2c/W2-NA-01/coder"])
+        self.assertFalse(self.exists("wave-2c/W2-NA-01/coder"))
+        for kept in ("wave-2c/W2-NA-02/coder", "wave-2c/W2-NA-03/coder", "wave-2c/W2-NA-04/coder",
+                     "auto/staging", "main"):
+            self.assertTrue(self.exists(kept), kept)
+
+    def test_no_borra_target_ni_rama_echada_en_un_worktree_ni_oracle_de_tarea_viva(self) -> None:
+        for name in ("wave-2c/navarra", "wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-02/coder"):
+            self.branch(name)
+            self.merge_into_main(name)
+        slot = self.pool.names()[0]
+        git(self.pool.path_of(slot), "switch", "-q", "wave-2c/W2-NA-02/coder")  # echada en el pool
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "MERGED", branch="wave-2c/navarra"))
+            tasks.add(self.task("W2-NA-02", "coder", "MERGED"))
+            tasks.add(self.task("W2-NA-09", "coder", "VERIFYING", target_branch="wave-2c/navarra",
+                                oracle_branch="wave-2c/W2-NA-01/coder"))
+        self.assertEqual(self.scheduler.cleanup(force=True), [])
+        for kept in ("wave-2c/navarra", "wave-2c/W2-NA-01/coder", "wave-2c/W2-NA-02/coder"):
+            self.assertTrue(self.exists(kept), kept)
+
+    def test_con_disco_bajo_borra_la_cache_de_compilacion_solo_de_los_worktrees_ociosos(self) -> None:
+        libre = [60]
+        self.scheduler.disk_usage = lambda path: (100 * 1024**3, 0, libre[0] * 1024**3)
+        names = self.pool.names()
+        for name in names:
+            (self.pool.path_of(name) / "_build").mkdir()
+            (self.pool.path_of(name) / "_build" / "obj").write_text("x", encoding="utf-8")
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "RUNNING", pool_slot=names[0]))
+        self.scheduler.refresh_disk()
+        self.scheduler.cleanup(force=True)  # disco holgado: no se toca ninguna caché
+        self.assertTrue(all((self.pool.path_of(n) / "_build").is_dir() for n in names))
+        libre[0] = 4
+        self.scheduler.refresh_disk()
+        done = self.scheduler.cleanup(force=True)
+        self.assertEqual(done, [f"caché {names[1]}/_build"])
+        self.assertTrue((self.pool.path_of(names[0]) / "_build").is_dir(), "el worktree con tarea no se toca")
+        self.assertFalse((self.pool.path_of(names[1]) / "_build").exists())
+
+    def test_la_limpieza_periodica_respeta_el_intervalo(self) -> None:
+        self.branch("wave-2c/W2-NA-01/coder")
+        self.merge_into_main("wave-2c/W2-NA-01/coder")
+        with self.store.edit() as tasks:
+            tasks.add(self.task("W2-NA-01", "coder", "MERGED"))
+        self.scheduler.cleanup_every = 3600.0
+        self.scheduler.last_cleanup = time.time()
+        self.assertEqual(self.scheduler.cleanup(), [], "aún no toca")
+        self.assertTrue(self.exists("wave-2c/W2-NA-01/coder"))
+        self.scheduler.last_cleanup = 0.0
+        self.assertEqual(self.scheduler.cleanup(), ["rama wave-2c/W2-NA-01/coder"])
+
+
+if __name__ == "__main__":
+    unittest.main()

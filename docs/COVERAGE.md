@@ -1,6 +1,10 @@
 # Matriz de cobertura normativa — LIRPF (Ley 35/2006, 2026)
 
-Estados: `pendiente` | `en_curso` | `auditado` | `validado_aeat` | `no_computacional`
+Estados: `pendiente` | `en_curso` | `contrastado` | `auditado` | `validado_aeat` | `no_computacional`
+
+- `contrastado`: Coder y Oracle ciegos cruzados y fusionados (`integrate_wave2.py`); **sin** cierre del Blind Auditor todavía.
+- `auditado`: además, existe `docs/ticket_reports/<ticket>__auditor.json` válido y aprobado (`integrate_wave2.py --audited`). `integrate_wave2.py --sync-coverage` lista las filas `auditado` heredadas que no lo cumplen.
+- `validado_aeat`: solo la Wave Gate (`AGENTS.md` §3); ningún paso automático lo escribe ni lo rebaja.
 
 | Norma | Artículo | Descripción | Módulo Catala | Estado | Golden AEAT | Notas |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |

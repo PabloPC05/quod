@@ -66,8 +66,9 @@ VALIDATED_STATE = "validado_aeat"
 
 # De más débil a más fuerte. `no_computacional` (y cualquier estado desconocido) no respalda una
 # cifra: se trata como más débil que `pendiente`.
-_STATE_RANK = {"pendiente": 0, "en_curso": 1, "auditado": 2, VALIDATED_STATE: 3}
-_STATES = ("pendiente", "en_curso", "auditado", VALIDATED_STATE, "no_computacional")
+# `contrastado` = Coder + Oracle ciegos cruzados, sin Blind Auditor todavía; `auditado` = con él.
+_STATE_RANK = {"pendiente": 0, "en_curso": 1, "contrastado": 2, "auditado": 3, VALIDATED_STATE: 4}
+_STATES = ("pendiente", "en_curso", "contrastado", "auditado", VALIDATED_STATE, "no_computacional")
 
 
 class Category(str, Enum):

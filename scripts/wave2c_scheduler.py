@@ -10,9 +10,11 @@ es la **tarea** (un rol de un ticket, un Planner, un auditor, un fuzz), y el sch
 exactamente `--max-workers` agentes vivos:
 
 - **Cola priorizada sin barreras.** En cuanto se libera un slot entra la siguiente tarea `READY`
-  de menor `priority` (desempate FIFO por `seq`). P0 = `F0` (Planner) y `rebase_only`; P1 = `F1`
-  (por defecto, o el `slug=N` que fije `--priority`); P3 = `F2`/`F3` (auditor y fuzz diferencial,
-  se crean solos al fusionarse su `F1`); P4 = backfill.
+  de menor `priority` (desempate FIFO por `seq`). P0 = `F0` (Planner), `rebase_only` y las
+  correcciones del auditor (`<ticket>:fixN`); P1 = `F2`/`F3` (auditor y fuzz diferencial, se crean
+  solos al fusionarse su `F1`): se drenan **antes** que cualquier Coder/Oracle nuevo para que una cola
+  continua de tickets nuevos no deje los módulos ya implementados sin cerrar; P2 = `F1` (por
+  defecto, o el `slug=N` que fije `--priority`); P4 = backfill.
 - **Fichero de tareas vivo** (`_target/wave_state_dev.json`): se relee en cada ciclo y toda
   escritura es leer-modificar-escribir bajo `flock` y `os.replace`, así que Opus puede
   `tasks add`/`tasks seed`/`tasks approve` en caliente sin pisar al scheduler. La cola de la 2C
@@ -47,12 +49,12 @@ exactamente `--max-workers` agentes vivos:
 - **`_target/wave_state_status.json`**: resumen compacto reescrito en cada ciclo; es lo único que
   lee el orquestador.
 - **`tasks seed <slug> [<slug> …]`**: siembra en caliente las tareas `F1` (Coder + Oracle) de cada
-  ticket del fragmento que no esté `auditado`/`validado_aeat` en `docs/COVERAGE.md`, con las
+  ticket del fragmento que no esté `contrastado`/`auditado`/`validado_aeat` en `docs/COVERAGE.md`, con las
   mismas dependencias que la expansión de un Planner aprobado y sin duplicar ninguna.
 
 Multi-oleada sin cambiar el motor: el target de integración de una tarea es la rama base (`main`)
 salvo que la tarea diga otra (`--target-for slug=rama` en la expansión y `--target` en `tasks add`),
-la prioridad `F1` es 1 salvo que `--priority slug=N` diga otra, y el slug de una tarea puede ser
+la prioridad `F1` es 2 salvo que `--priority slug=N` diga otra, y el slug de una tarea puede ser
 cualquier fragmento de `docs/backlog_fragments.py`, no solo los territorios de la 2C.
 
 Reglas de la Oleada 2 que este módulo hereda sin tocarlas: el Oracle nunca recibe nada del Coder
@@ -69,6 +71,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -116,6 +119,20 @@ MERGE_RETRY_SEC = 60.0
 # Tope de reintentos por caída de infraestructura del cruce ciego sin gastar intento al Coder.
 MAX_INFRA_RETRIES = 3
 
+# Guarda de disco: con menos de este espacio libre (porcentaje o GB, el que salte antes) no se
+# lanzan tareas `F1` nuevas (las de auditor, fuzz, corrección y rebase siguen: cierran lo ya hecho).
+# `0` desactiva el criterio. Se mide en el repo y en el directorio del pool de worktrees.
+DISK_MIN_FREE_PCT = 10.0
+DISK_MIN_FREE_GB = 10.0
+DISK_WARN_EVERY_SEC = 600.0
+# Limpieza segura de lo que el scheduler genera: ramas de tareas ya fusionadas y, solo con el disco
+# bajo, la caché de compilación de los worktrees del pool que nadie usa.
+CLEANUP_EVERY_SEC = 900.0
+CLEANUP_BRANCH_PREFIX = "wave-2c/"
+PROTECTED_BRANCHES = ("main", "master", "auto/staging")
+PROTECTED_BRANCH_PREFIXES = ("auto/",)
+RECLAIM_DIRS = ("_build",)
+
 POOL_SIZE = 14
 # Rondas de corrección automática que puede pedir un auditor antes de escalar a Opus.
 MAX_AUDIT_FIX_ROUNDS = 2
@@ -152,10 +169,28 @@ ACTIVE_STATES = ("RUNNING", "VERIFYING", "MERGING")
 # Bizkaia; Gipuzkoa y Álava son de `luffy` y aquí no entran nunca (salvo `--allow-slugs`).
 FOREIGN_CCAA = {"gipuzkoa": "luffy", "alava": "luffy"}
 FOREIGN_TICKET_PREFIXES = ("W2-SS-", "W2-VI-")
-# Prioridad de las tareas `F1`: 1 para todos los slugs y `--priority slug=N` (repetible) la cambia.
-DEFAULT_F1_PRIORITY = 1
-# Estados de `docs/COVERAGE.md` que dan un ticket por cerrado: `tasks seed` no los siembra.
-COVERAGE_DONE_STATES = ("auditado", "validado_aeat")
+# Prioridades de la cola (menor = antes; desempate FIFO por `seq`). El orden drena lo ya
+# implementado antes de abrir frentes nuevos: P0 (Planner, `rebase_only`, correcciones del auditor)
+# → P1 (auditor y fuzz diferencial) → P2 (Coder/Oracle nuevos) → P4 (backfill).
+PRIORITY_FIX = 0
+PRIORITY_AUDIT = 1
+# Prioridad de las tareas `F1`: 2 para todos los slugs y `--priority slug=N` (repetible) la cambia.
+DEFAULT_F1_PRIORITY = 2
+PRIORITY_BACKFILL = 4
+PHASE_PRIORITY = {
+    "F0": PRIORITY_FIX,
+    "F2": PRIORITY_AUDIT,
+    "F3": PRIORITY_AUDIT,
+    "F1": DEFAULT_F1_PRIORITY,
+    "P4": PRIORITY_BACKFILL,
+}
+# Fase sin entrada en `PHASE_PRIORITY`: detrás del trabajo nuevo, delante del backfill.
+FALLBACK_PRIORITY = 3
+
+# Estados de `docs/COVERAGE.md` con la fase F1 (Coder + Oracle cruzados) ya hecha: `tasks seed` no
+# los siembra. `contrastado` = F1 integrada, auditor pendiente; `auditado` = además cerrado por el
+# Blind Auditor (`integrate_wave2.py --audited`).
+COVERAGE_DONE_STATES = ("contrastado", "auditado", "validado_aeat")
 # Ficheros compartidos que un agente de F1 no puede tocar nunca: los regenera el merge_worker.
 F1_FORBIDDEN_FILES = (
     "clerk.toml",
@@ -276,6 +311,11 @@ class Task:
     @property
     def is_agent(self) -> bool:
         return self.kind == "agent"
+
+
+def queue_key(task: Task) -> tuple[int, int]:
+    """Orden de lanzamiento: `rebase_only` primero, luego `priority`, y FIFO por `seq`."""
+    return (PRIORITY_FIX if task.rebase_only else task.priority, task.seq)
 
 
 def foreign_reason(task: Task, allowed: Collection[str] = ()) -> str:
@@ -1148,11 +1188,24 @@ class GitMerger:
         return self.run(rq.python_script(list(argv)), cwd, None, env if env is not None else self.env())
 
     def commit_all(self, cwd: Path, message: str) -> bool:
+        """Commitea todo lo pendiente. `True` solo si hizo un commit; `False` si no había nada
+        que guardar **o** si el commit falló (quien lo llama distingue los dos con `dirty`)."""
         self.git(cwd, "add", "-A")
         if not (self.git(cwd, "status", "--porcelain").stdout or "").strip():
             return False
         result = self.git(cwd, "commit", "--quiet", "--no-verify", "-m", message)
         return result.returncode == 0
+
+    def dirty(self, cwd: Path) -> str:
+        """Lo que sigue sin commitear en el worktree (`""` si está limpio).
+
+        Si `git status` no se puede ejecutar tampoco se da por limpio: no hay forma de saber que el
+        commit anterior guardó todo.
+        """
+        status = self.git(cwd, "status", "--porcelain")
+        if status.returncode != 0:
+            return f"`git status` falló: {one_line(status.output)}"
+        return one_line(status.stdout or "", 200)
 
     def rebase(self, cwd: Path, branch: str, target: str) -> tuple[bool, str]:
         other = rq.branch_worktree(self.root, branch, self.run)
@@ -1336,6 +1389,9 @@ class GitMerger:
         post: list[tuple[str, ...]] = []
         if task.role == "planner":
             post = [("scripts/wire_wave2.py", task.ccaa)]
+        elif task.role == "auditor" and ticket is not None:
+            # Cierre del Blind Auditor aprobado (`closure` ya lo comprobó): `contrastado` → `auditado`.
+            post = [("scripts/integrate_wave2.py", "--audited", task.ticket)]
         return self._finish(
             unit, cwd, target, old, post=post,
             on_gate=lambda gate: MergeResult("verify_failed", gate, feedback={task.id: gate}),
@@ -1396,8 +1452,19 @@ class GitMerger:
         if gate:
             return on_gate(gate) if on_gate else MergeResult("escalate", gate)
         label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
-        self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+        committed = self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+        if not committed:
+            # `False` es legítimo solo si no había nada que guardar (integración sin cambios): si el
+            # worktree sigue sucio el commit falló y avanzar el target dejaría fuera la integración.
+            pending = self.dirty(cwd)
+            if pending:
+                return MergeResult(
+                    "retry", f"el commit de la integración de {label} falló y quedan cambios sin guardar: {pending}",
+                    infra=True,
+                )
         new = self.head(cwd)
+        if not new:
+            return MergeResult("retry", f"no se pudo leer el HEAD tras integrar {label}", infra=True)
         ok, error = self.advance_target(target, new, old)
         if not ok:
             return MergeResult("retry", error)
@@ -1470,7 +1537,7 @@ def expand_planner(
 
     Es la única fuente de tareas `F1`: la llama el `merge_worker` al fusionar un Planner aprobado y
     `tasks seed` para sembrar en caliente la cola de un fragmento ya congelado (ahí `skip_tickets`
-    deja fuera los tickets que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat`).
+    deja fuera los tickets que `docs/COVERAGE.md` ya da por `contrastado`/`auditado`/`validado_aeat`).
 
     Un ticket con `launch: false` o el contrato bloqueado **no genera tareas**: la expansión es una
     de las cuatro rutas que pueden arrancar un agente y las cuatro leen la misma puerta
@@ -1550,9 +1617,9 @@ def expand_planner(
 
 
 def covered_tickets(root: Path) -> set[str]:
-    """Tickets que `docs/COVERAGE.md` da por cerrados (`auditado` o `validado_aeat`).
+    """Tickets con la F1 cerrada en `docs/COVERAGE.md` (`contrastado`, `auditado` o `validado_aeat`).
 
-    `tasks seed` no siembra tareas para lo que ya está auditado: la cola trabaja lo que falta, no lo
+    `tasks seed` no siembra tareas F1 para lo que ya está cruzado o auditado: la cola trabaja lo que falta, no lo
     que el Integrador ya cerró.
     """
     path = root / "docs" / "COVERAGE.md"
@@ -1581,12 +1648,12 @@ def followups_for(unit: MergeUnit, existing: Sequence[Task]) -> list[Task]:
     created: list[Task] = []
     auditor = Task(
         id=f"{ticket}:auditor", kind="agent", role="auditor", ticket=ticket, ccaa=first.ccaa,
-        phase="F2", priority=3, files_owned=[orchestrate_wave2.report_path(ticket, "auditor")],
+        phase="F2", priority=PRIORITY_AUDIT, files_owned=[orchestrate_wave2.report_path(ticket, "auditor")],
         target_branch=first.target_branch, state="READY", branch=f"wave-2c/{ticket}/auditor",
     )
     fuzz = Task(
         id=f"{ticket}:fuzz", kind="mechanical", role="fuzz", ticket=ticket, ccaa=first.ccaa,
-        phase="F3", priority=3, target_branch=first.target_branch, state="READY",
+        phase="F3", priority=PRIORITY_AUDIT, target_branch=first.target_branch, state="READY",
     )
     for task in (auditor, fuzz):
         if task.id not in taken:
@@ -1670,6 +1737,10 @@ class Scheduler:
         priorities: Mapping[str, int] | None = None,
         targets: Mapping[str, str] | None = None,
         allow_slugs: Collection[str] = (),
+        min_free_pct: float = DISK_MIN_FREE_PCT,
+        min_free_gb: float = DISK_MIN_FREE_GB,
+        disk_usage: Callable[[Path], tuple[int, int, int]] | None = None,
+        cleanup_every: float = CLEANUP_EVERY_SEC,
     ):
         if max_workers < 1 or max_workers > rq.MAX_WORKERS_LIMIT:
             raise ValueError(f"--max-workers fuera de rango: {max_workers} (1 a {rq.MAX_WORKERS_LIMIT})")
@@ -1709,6 +1780,14 @@ class Scheduler:
         self.pid = pid if pid is not None else os.getpid()
         self.last_launch = -1e18
         self.last_poll = -1e18
+        self.min_free_pct = float(min_free_pct)
+        self.min_free_gb = float(min_free_gb)
+        self.disk_usage = disk_usage or shutil.disk_usage
+        self.cleanup_every = cleanup_every
+        self.last_cleanup = -1e18
+        self.last_disk_warn = -1e18
+        self.disk_low = False
+        self.disk: dict = {}
         # Motivo de la puerta de lanzamiento por ticket, refrescado en cada ciclo: levantar
         # `launch: false` en el fragmento surte efecto sin reiniciar el scheduler (ADR 038 §17.10).
         self._launch_gates: dict[str, str] = {}
@@ -1719,6 +1798,138 @@ class Scheduler:
         self._merge_lock = threading.Lock()
         self._stop = threading.Event()
         self._merge_thread: threading.Thread | None = None
+
+    # -- disco y limpieza ---------------------------------------------------------------------
+
+    def measure_disk(self) -> dict:
+        """Espacio libre del peor de los volúmenes del scheduler (repo y pool de worktrees).
+
+        Un volumen que no se puede medir no cuenta: sin datos no se frena a nadie. Devuelve `{}` si
+        no se midió ninguno.
+        """
+        worst: dict = {}
+        for path in dict.fromkeys((self.root, self.pool.pool_dir)):
+            probe = path
+            while not probe.exists() and probe != probe.parent:
+                probe = probe.parent
+            try:
+                total, _used, free = self.disk_usage(probe)
+            except (OSError, ValueError):
+                continue
+            if total <= 0:
+                continue
+            reading = {
+                "path": str(path), "free_gb": round(free / 1024**3, 1),
+                "free_pct": round(100.0 * free / total, 1),
+            }
+            if not worst or reading["free_pct"] < worst["free_pct"]:
+                worst = reading
+        return worst
+
+    def refresh_disk(self) -> bool:
+        """Actualiza la guarda de disco; `True` si no se deben lanzar tareas `F1` nuevas."""
+        reading = self.measure_disk()
+        low = bool(reading) and (
+            (self.min_free_pct > 0 and reading["free_pct"] < self.min_free_pct)
+            or (self.min_free_gb > 0 and reading["free_gb"] < self.min_free_gb)
+        )
+        now = self.clock()
+        if low and (not self.disk_low or now - self.last_disk_warn >= DISK_WARN_EVERY_SEC):
+            self.last_disk_warn = now
+            self.log(
+                f"AVISO disco: {reading['free_gb']} GB libres ({reading['free_pct']} %) en "
+                f"{reading['path']}, por debajo del mínimo ({self.min_free_pct:g} % / "
+                f"{self.min_free_gb:g} GB): no se lanzan tareas F1 nuevas hasta que se libere espacio"
+            )
+        elif not low and self.disk_low:
+            self.log(
+                f"disco recuperado ({reading.get('free_gb')} GB, {reading.get('free_pct')} % libres): "
+                "se reanuda el lanzamiento de tareas F1"
+            )
+        self.disk_low = low
+        self.disk = {**reading, "low": low}
+        return low
+
+    @staticmethod
+    def protected_branch(name: str, tasks: Sequence[Task], base: str) -> bool:
+        """Ramas que la limpieza no toca jamás: la base, `main`, `auto/*` y cualquier target."""
+        if name in PROTECTED_BRANCHES or name == base or name.startswith(PROTECTED_BRANCH_PREFIXES):
+            return True
+        return any(task.target_branch == name for task in tasks)
+
+    def prune_merged_branches(self, tasks: Sequence[Task]) -> list[str]:
+        """Borra las ramas locales de tareas `MERGED` cuyos commits ya están en su target.
+
+        Solo `wave-2c/…` y solo si: todas las tareas que la usan están `MERGED`, no está echada en
+        ningún worktree, no es el target de nadie ni una rama protegida, ninguna tarea viva la
+        referencia como `oracle_branch` y `git merge-base --is-ancestor` confirma que está dentro
+        de su target (así `branch -D` no pierde commits).
+        """
+        by_branch: dict[str, list[Task]] = {}
+        for task in tasks:
+            if task.branch:
+                by_branch.setdefault(task.branch, []).append(task)
+        live_refs = {
+            task.oracle_branch for task in tasks if task.oracle_branch and task.state != "MERGED"
+        }
+        deleted: list[str] = []
+        for branch, owners in by_branch.items():
+            if not branch.startswith(CLEANUP_BRANCH_PREFIX):
+                continue
+            if self.protected_branch(branch, tasks, self.base) or branch in live_refs:
+                continue
+            if any(owner.state != "MERGED" for owner in owners):
+                continue
+            if not rq.branch_exists(self.root, branch, self.run):
+                continue
+            if rq.branch_worktree(self.root, branch, self.run):
+                continue
+            target = owners[0].target_branch
+            if not rq.branch_exists(self.root, target, self.run):
+                continue
+            merged = self.run(["git", "merge-base", "--is-ancestor", branch, target], self.root, None)
+            if merged.returncode != 0:
+                continue
+            if self.run(["git", "branch", "-D", branch], self.root, None).returncode == 0:
+                deleted.append(branch)
+        return deleted
+
+    def reclaim_idle_pool(self, tasks: Sequence[Task]) -> list[str]:
+        """Con el disco bajo, borra la caché de compilación de los worktrees que nadie usa."""
+        if self.pool_mode != "project":
+            return []
+        busy = self.busy_slots(tasks) | set(self.pool.quarantined())
+        pool_dir = self.pool.pool_dir.resolve()
+        freed: list[str] = []
+        for name in self.pool.names():
+            if name in busy:
+                continue
+            for directory in RECLAIM_DIRS:
+                target = self.pool.path_of(name) / directory
+                try:
+                    inside = target.resolve().is_relative_to(pool_dir)
+                except OSError:
+                    continue
+                if target.is_symlink() or not target.is_dir() or not inside:
+                    continue
+                shutil.rmtree(target, ignore_errors=True)
+                freed.append(f"{name}/{directory}")
+        return freed
+
+    def cleanup(self, *, force: bool = False) -> list[str]:
+        """Limpieza periódica (`cleanup_every`) o forzada. Devuelve lo que borró, para el log."""
+        now = self.clock()
+        if not force and now - self.last_cleanup < self.cleanup_every:
+            return []
+        self.last_cleanup = now
+        tasks = self.store.load()
+        done = [f"rama {name}" for name in self.prune_merged_branches(tasks)]
+        if self.disk_low:
+            done += [f"caché {name}" for name in self.reclaim_idle_pool(tasks)]
+        self.run(["git", "worktree", "prune"], self.root, None)
+        if done:
+            self.log(f"limpieza: {len(done)} elemento(s): {', '.join(done[:10])}" + (" …" if len(done) > 10 else ""))
+        return done
 
     # -- utilidades ---------------------------------------------------------------------------
 
@@ -2182,7 +2393,11 @@ class Scheduler:
             and task.not_before <= now
             and not self.launch_gate(task)
         ]
-        return sorted(ready, key=lambda task: (0 if task.rebase_only else task.priority, task.seq))
+        if self.disk_low:
+            # Guarda de disco: lo nuevo (`F1`) espera; auditor, fuzz, correcciones y rebases cierran
+            # lo ya empezado y siguen saliendo.
+            ready = [task for task in ready if task.phase != "F1" or task.rebase_only]
+        return sorted(ready, key=queue_key)
 
     def launch_next(self, tasks: Sequence[Task]) -> Task | None:
         """Lanza **una** tarea si hay slot, worktree y ha pasado el `stagger`."""
@@ -2386,7 +2601,7 @@ class Scheduler:
                     for task in members:
                         self.escalate(
                             task,
-                            f"cruce ciego sin informe tras {count} intentos de infraestructura: {result.error}",
+                            f"fallo de infraestructura del merge_worker tras {count} intentos: {result.error}",
                             reason="merge",
                         )
                     return
@@ -2430,7 +2645,7 @@ class Scheduler:
                 n = rounds + 1
                 fix = Task(
                     id=f"{task.ticket}:fix{n}", kind="agent", role="coder", ticket=task.ticket,
-                    ccaa=task.ccaa, phase=task.phase, priority=task.priority,
+                    ccaa=task.ccaa, phase=task.phase, priority=PRIORITY_FIX,
                     files_owned=orchestrate_wave2.allowed_files(raw, backlog, "coder"),
                     target_branch=task.target_branch, state="READY",
                     branch=f"wave-2c/{task.ticket}/fix{n}",
@@ -2478,6 +2693,7 @@ class Scheduler:
         """
         now = self.clock()
         self._launch_gates.clear()
+        self.refresh_disk()
         due = now - self.last_poll >= self.poll_every
         late: dict[str, str] = {}
         with self.store.edit() as tasks:
@@ -2505,6 +2721,11 @@ class Scheduler:
                     self.recover_late_deliveries(tasks, late, statuses)
             self.launch_next(tasks)
             snapshot = [copy.deepcopy(task) for task in tasks]
+        try:
+            # Con el disco bajo se limpia en cuanto se puede (el intervalo ya acota la frecuencia).
+            self.cleanup()
+        except Exception as error:  # noqa: BLE001  (la limpieza nunca para el ciclo)
+            self.log(f"limpieza: error inesperado: {error}")
         self.write_status(snapshot)
         return snapshot
 
@@ -2559,6 +2780,7 @@ class Scheduler:
         return {
             "updated_at": now_iso(self.clock),
             "launch_enabled": self.launch_enabled,
+            "disk": dict(self.disk),
             "slots": {"max": self.max_workers, "busy": len(running)},
             "pool": {"free": free, "busy": len(busy) if self.pool_mode == "project" else len(running), "quarantined": len(quarantined)},
             "active": [
@@ -2567,7 +2789,7 @@ class Scheduler:
             ],
             "ready": [task.id for task in sorted(
                 (task for task in tasks if task.state == "READY"),
-                key=lambda task: (0 if task.rebase_only else task.priority, task.seq),
+                key=queue_key,
             )],
             "blocked": sum(1 for task in tasks if task.state == "BLOCKED"),
             "verifying": [task.id for task in tasks if task.state in ("VERIFYING", "MERGING")],
@@ -2728,7 +2950,8 @@ def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task
             created.append(
                 Task(
                     id=f"{args.ticket}:{role}", kind="agent", role=role, ticket=args.ticket,
-                    ccaa=ccaa, phase=phase, priority=4 if phase == "P4" else 3,
+                    ccaa=ccaa, phase=phase,
+                    priority=PHASE_PRIORITY.get(phase, FALLBACK_PRIORITY),
                     files_owned=owned,
                     target_branch=args.target or target_for(ccaa, phase, args.base, options["targets"]),
                     state="READY", branch=f"wave-2c/{args.ticket}/{role}",
@@ -2754,7 +2977,7 @@ def seed_slug(
     """(tareas nuevas, tickets ya cerrados fuera, tickets no lanzables fuera).
 
     Es la expansión de un Planner aprobado (`expand_planner`) sin Planner de por medio: los tickets
-    que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat` no se siembran, los que declaran
+    que `docs/COVERAGE.md` ya da por `contrastado`/`auditado`/`validado_aeat` no se siembran, los que declaran
     `launch: false` o el contrato bloqueado tampoco (ADR 038 §17.10), las dependencias del fragmento
     se respetan (`depends_on` → `BLOCKED` hasta que se fusione la dependencia) y lo que ya está en
     el fichero de tareas no se duplica.
@@ -2935,6 +3158,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             status_path=status_path_of(args), escalation_dir=args.root / ESCALATION_DIR,
             priorities=options["priorities"], targets=options["targets"],
             allow_slugs=options["allowed"],
+            min_free_pct=args.min_free_disk_pct, min_free_gb=args.min_free_disk_gb,
         )
         try:
             with scheduler_lock(args.root):
@@ -2997,6 +3221,14 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     p_run.add_argument(
         "--no-launch", dest="launch_enabled", action="store_false", default=True,
         help="recupera y fusiona entregas sin lanzar agentes (delegación externa)",
+    )
+    p_run.add_argument(
+        "--min-free-disk-pct", type=float, default=DISK_MIN_FREE_PCT,
+        help=f"%% de disco libre por debajo del cual no se lanzan F1 nuevos ({DISK_MIN_FREE_PCT:g}; 0 lo desactiva)",
+    )
+    p_run.add_argument(
+        "--min-free-disk-gb", type=float, default=DISK_MIN_FREE_GB,
+        help=f"GB libres por debajo de los cuales no se lanzan F1 nuevos ({DISK_MIN_FREE_GB:g}; 0 lo desactiva)",
     )
     p_run.add_argument("--auto-push", action="store_true", help="`git push origin <target>` tras cada fusión")
     p_run.add_argument("--runner", choices=("t3", "mock"), default="t3")
