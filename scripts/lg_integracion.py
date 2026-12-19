@@ -45,6 +45,12 @@ El contrato del evento
 Se admite cualquier campo extra (queda como `aviso`, no como error) para no romper a un módulo que
 añada contexto propio, pero los ocho campos del contrato son obligatorios y con ese tipo.
 
+**La clase de cambio es `payload.cambio`** (`alta`, `modificacion`, `baja`). `payload.change` es el
+alias legado que publica `lg_monitor.py`; el integrador lee las dos claves y escribe la canónica
+antes de entregar la historia a la etapa siguiente, dejando el alias donde estaba. Un evento que
+declara las dos con valores distintos no se arregla en silencio: manda la canónica y la discrepancia
+se informa.
+
 Gramática de `evidence`
 -----------------------
 | Forma | Significado | Comprobación en modo `fijada` |
@@ -75,6 +81,23 @@ Cada etapa recibe **la historia acumulada** (la semilla más lo que han devuelto
 salida se añade a la historia. `reforma` cuenta los eventos de `monitor` y `temporal`, `impacto` los
 de `grafo` y `tickets` los de `backlog` y `cola`; son las tres cifras del cierre del flujo.
 
+Solo cuenta lo que la reforma sostiene. Un evento de `monitor` o `temporal` sin clase de cambio
+(cobertura, integridad, catálogo, lagunas de vigencia), un evento de `grafo` de un precepto que no se
+ha reformado en esta ejecución o un ticket del inventario para otro precepto se cuentan aparte en
+`actividad_ajena` y **nunca** como reforma, impacto o ticket. `trazabilidad` sigue cada reforma hasta
+la tarea que la cola creó para ella: una reforma que no llega a una tarea no es un flujo completo.
+
+Dos instantáneas, un diff
+-------------------------
+`simulate` no se inventa los cambios. Parte de los pares de instantáneas del mismo corpus que declara
+`sources/MANIFEST.json` (`snapshot_of` / `historical_of`), elige el que menos preceptos cambia y
+publica **solo** lo que encuentra el diff, con la clase de cambio (`alta`, `modificacion`, `baja`) que
+sale de comparar los dos textos. El índice de preceptos y la comparación son los de
+`scripts/normative_impact.py`, el mismo módulo que usa `lg_monitor.py`: aquí no se reimplementa
+ninguno de los dos. Sin red, sin corpus nuevo y sin eventos intermedios inyectados. Si el repo no
+tiene ningún par de instantáneas, `simulate` no finge una reforma: el flujo queda `sin_reforma` y
+sale con 3.
+
 La cola es un directorio temporal
 ---------------------------------
 La ruta de la cola viaja en la variable de entorno `QUOD_LG19_QUEUE_DIR` y en `payload.queue_dir` de
@@ -89,7 +112,7 @@ CLI
 python3 scripts/lg_integracion.py contract
 python3 scripts/lg_integracion.py contract --json --no-cli
 
-# Simulación offline con semillas sintéticas: no hay red ni corpus nuevo.
+# Simulación offline: el diff de dos instantáneas del corpus fijado, sin red ni eventos a mano.
 python3 scripts/lg_integracion.py simulate --tax-year 2026
 python3 scripts/lg_integracion.py simulate --json      # el informe en JSON
 
@@ -104,14 +127,19 @@ python3 scripts/lg_integracion.py report --report _target/lg19/informe.json --js
 ```
 
 Códigos de salida: `0` todo ejecutado y sin errores; `1` contrato incumplido, etapa fallida o
-evidencia obligatoria en falta con `--strict`; `2` error de uso; `3` **pendiente** (falta algún
-módulo o alguna etapa no se ejecutó). El 3 es el que distingue «no hemos terminado» de «está bien».
+evidencia obligatoria en falta con `--strict`; `2` error de uso; `3` **pendiente**: falta algún
+módulo, alguna etapa no se ejecutó, no hay reforma que trazar (`sin_reforma`) o la reforma no llega a
+una tarea en la cola (`sin_trazabilidad`). El 3 es el que distingue «no hemos terminado» de «está
+bien»: el control negativo sin reforma y la reforma sin tarea salen con él, y en contexto estricto
+—la integración de la línea— un 3 es un fallo de la puerta.
 
 Dónde se guarda
 ---------------
 Nada, salvo la cola que se le pida. `--out <ruta>` escribe el informe; sin él, la salida estándar.
-Los tests viven en `tests/normative/test_lg_integracion.py` y la documentación de payloads y comandos
-en `docs/lg_integracion.md`. La CI aislada y de solo lectura está en `.github/workflows/legalize.yml`.
+Los tests viven en `tests/normative/test_lg_integracion.py` y `tests/normative/test_lg_flujo_r2.py`;
+la documentación de payloads y comandos, en `docs/lg_integracion.md`, y la de la segunda ronda del
+flujo (siembra por diff, trazabilidad y control negativo), en `docs/lg_flujo_r2.md`. La CI aislada y
+de solo lectura está en `.github/workflows/legalize.yml`.
 
 Límites conocidos
 -----------------
@@ -123,6 +151,15 @@ Límites conocidos
   estática y se informa como aviso.
 - El impacto es de **citas**: sale de lo que devuelve `lg_grafo.py`; el informe lo presenta con la
   evidencia de cada evento y sin contarlo como resuelto por sí mismo.
+- **Depende del contrato de la línea, no lo posee.** El diff por precepto es el de
+  `scripts/normative_impact.py` (compartido con `lg_monitor.py`) y `lg_grafo.py` solo impacta eventos
+  que declaran `payload.cambio`. Aquí se normaliza el alias legado `change` para que la cadena no se
+  rompa, pero no se cambia el contrato de ningún módulo: cuando la línea cierre la interfaz
+  monitor → grafo en su propia rama (`feat/lg19-r2-contrato`), esta normalización queda como red de
+  seguridad y así queda anotado en `docs/lg_flujo_r2.md`.
+- La trazabilidad se apoya en la identidad que los módulos ya publican —la fuente y el precepto—, en
+  el `payload.ticket` del backlog y en el `payload.tarea` de la cola. Si un módulo deja de publicar esa
+  identidad, la traza lo dice como reforma sin tarea; no se rellena a mano.
 """
 
 from __future__ import annotations
@@ -156,6 +193,26 @@ ALL_EVENT_KINDS: tuple[str, ...] = KINDS + (INTEGRATION_KIND,)
 REFORM_KINDS: tuple[str, ...] = ("monitor", "temporal")
 IMPACT_KINDS: tuple[str, ...] = ("grafo",)
 TICKET_KINDS: tuple[str, ...] = ("backlog", "cola")
+
+#: Clases de cambio que la línea entiende: el vocabulario que publica `lg_monitor` y que filtra
+#: `lg_grafo` al calcular el impacto.
+CHANGE_KINDS: tuple[str, ...] = ("alta", "modificacion", "baja")
+#: Clave canónica del contrato y su alias legado: `lg_monitor` publica `change`, `lg_grafo` lee
+#: `cambio`. El integrador lee las dos y solo escribe la canónica.
+CHANGE_KEY = "cambio"
+CHANGE_ALIAS = "change"
+
+#: Campos del diff por precepto que el informe conserva (lo demás es del módulo que lo calculó).
+CHANGE_FIELDS: tuple[str, ...] = (
+    "precepto",
+    "label",
+    "cambio",
+    "clasificaciones",
+    "lineas_antes",
+    "lineas_despues",
+    "efectos_con_fecha",
+    "notas_sin_fecha",
+)
 
 REQUIRED_KEYS: tuple[str, ...] = (
     "kind",
@@ -368,6 +425,188 @@ def split_issues(issues: Iterable[Issue]) -> tuple[list[Issue], list[Issue]]:
 
 
 # ---------------------------------------------------------------------------
+# La clase de cambio: `payload.cambio` canónico, `payload.change` legado
+# ---------------------------------------------------------------------------
+
+
+def change_kind(event: Any) -> str | None:
+    """La clase de cambio de un evento, por la clave canónica o por el alias legado.
+
+    `payload.cambio` es el contrato; `payload.change` es lo que publica hoy `lg_monitor.py`. Se
+    aceptan las dos y solo se devuelve una clase conocida: un evento sin clase de cambio no es una
+    reforma, y no se le inventa una.
+    """
+
+    if not isinstance(event, dict):
+        return None
+    payload = event.get("payload")
+    if not isinstance(payload, dict):
+        return None
+    for key in (CHANGE_KEY, CHANGE_ALIAS):
+        value = payload.get(key)
+        if value in CHANGE_KINDS:
+            return value
+    return None
+
+
+def canonicalise_changes(
+    events: Sequence[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int, list[str]]:
+    """Copia los eventos poniendo `payload.cambio` a partir del alias legado `payload.change`.
+
+    Devuelve `(eventos, alias_normalizados, discrepancias)`. El alias no se borra —es lo que el
+    módulo publicó— y se añade la clave canónica, que es la que leen las etapas siguientes. Si las
+    dos claves están y no coinciden manda la canónica y la discrepancia se informa: un evento que
+    dice dos cosas distintas no se arregla en silencio.
+    """
+
+    canonical: list[dict[str, Any]] = []
+    alias = 0
+    conflicts: list[str] = []
+    for event in events:
+        payload = event.get("payload") if isinstance(event, dict) else None
+        if not isinstance(payload, dict):
+            canonical.append(event)
+            continue
+        legacy = payload.get(CHANGE_ALIAS)
+        current = payload.get(CHANGE_KEY)
+        if legacy in CHANGE_KINDS and current in CHANGE_KINDS and legacy != current:
+            conflicts.append(
+                f"{event.get('boe_id')}#{event.get('article')}: `{CHANGE_KEY}` {current} y "
+                f"`{CHANGE_ALIAS}` {legacy} no coinciden; manda la canónica"
+            )
+        elif current not in CHANGE_KINDS and legacy in CHANGE_KINDS:
+            event = copy.deepcopy(event)
+            event["payload"][CHANGE_KEY] = legacy
+            alias += 1
+        canonical.append(event)
+    return canonical, alias, conflicts
+
+
+def event_source(event: Any) -> str | None:
+    """La fuente (`SOURCE_ID`) de la que habla un evento, mire donde mire cada módulo.
+
+    No hay un campo para esto en el contrato, así que se lee de donde cada etapa ya lo publica: la
+    `fuente` de la cola, la `norm` del ticket del backlog, el prefijo `NORMA#precepto` del grafo y de
+    las semillas, o un `payload.source_id` propio. Sin fuente no hay identidad y la traza lo dirá.
+    """
+
+    if not isinstance(event, dict):
+        return None
+    payload = event.get("payload")
+    if isinstance(payload, dict):
+        fuente = payload.get("fuente")
+        if isinstance(fuente, dict):
+            source = fuente.get("source_id")
+            if isinstance(source, str) and source:
+                return source
+        ticket = payload.get("ticket")
+        if isinstance(ticket, dict):
+            norm = ticket.get("norm")
+            if isinstance(norm, dict):
+                source = norm.get("id")
+                if isinstance(source, str) and source:
+                    return source
+        source = payload.get("source_id")
+        if isinstance(source, str) and source:
+            return source
+    article = event.get("article")
+    if isinstance(article, str) and "#" in article:
+        return article.split("#", 1)[0] or None
+    return None
+
+
+def precept_key(article: Any) -> str | None:
+    """La clave del precepto sin norma ni apartado: `LIRPF_35_2006#art-24.1` → `art-24`."""
+
+    if not isinstance(article, str) or not article.strip():
+        return None
+    text = article.strip()
+    if "#" in text:
+        text = text.split("#", 1)[1]
+    text = text.split(".", 1)[0].strip()
+    return text or None
+
+
+def event_identity(event: Any) -> tuple[str | None, str | None]:
+    """Identidad de una reforma dentro del flujo: la fuente y el precepto.
+
+    El `boe_id` no sirve para esto: la versión fijada y su instantánea lo comparten, y el grafo
+    publica en `article` la norma que cita, no la citada. La fuente sí distingue, y el precepto se
+    compara sin apartado porque un cambio en `art-24` alcanza a `art-24.1`.
+    """
+
+    if not isinstance(event, dict):
+        return (None, None)
+    return (event_source(event), precept_key(event.get("article")))
+
+
+def is_impact(event: Any) -> bool:
+    """¿Es un evento de impacto del grafo? El grafo publica también todo el grafo de citas."""
+
+    payload = event.get("payload") if isinstance(event, dict) else None
+    return isinstance(payload, dict) and payload.get("tipo") == "impacto"
+
+
+def reform_identities(events: Sequence[dict[str, Any]]) -> dict[tuple[Any, Any], dict[str, Any]]:
+    """Las reformas que el flujo declara: identidad → clase de cambio y número de eventos.
+
+    Solo cuentan las etapas de la reforma (`monitor`, `temporal`) y solo si el evento lleva clase de
+    cambio. Un aviso de cobertura o de integridad del monitor no es una reforma, por mucho que sea
+    actividad de la línea.
+    """
+
+    reforms: dict[tuple[Any, Any], dict[str, Any]] = {}
+    for event in events:
+        if not isinstance(event, dict) or event.get("kind") not in REFORM_KINDS:
+            continue
+        kind = change_kind(event)
+        if kind is None:
+            continue
+        key = event_identity(event)
+        row = reforms.setdefault(
+            key,
+            {
+                "fuente": key[0],
+                "precepto": key[1],
+                "article": event.get("article"),
+                "boe_id": event.get("boe_id"),
+                "cambio": kind,
+                "eventos": 0,
+            },
+        )
+        row["cambio"] = kind
+        row["eventos"] += 1
+    return reforms
+
+
+def is_impact_of(event: Any, reforms: dict[tuple[Any, Any], Any]) -> bool:
+    """¿Un impacto del grafo atribuible a una reforma de esta ejecución?
+
+    El grafo publica todo el grafo de citas en la misma lista; solo los eventos `tipo: impacto`
+    hablan del cambio que se le pasó, y solo si el precepto es el reformado.
+    """
+
+    return (
+        isinstance(event, dict)
+        and event.get("kind") in IMPACT_KINDS
+        and is_impact(event)
+        and event_identity(event) in reforms
+    )
+
+
+def is_ticket_of(event: Any, reforms: dict[tuple[Any, Any], Any]) -> bool:
+    """¿Un ticket del backlog o de la cola atribuible a una reforma de esta ejecución?"""
+
+    return (
+        isinstance(event, dict)
+        and event.get("kind") in TICKET_KINDS
+        and event_identity(event) in reforms
+    )
+
+
+
+# ---------------------------------------------------------------------------
 # Carga de módulos y comprobación de contrato
 # ---------------------------------------------------------------------------
 
@@ -506,13 +745,37 @@ def cli_invocations(kind: str) -> tuple[tuple[str, ...], ...]:
 def cli_seed(root: Path) -> list[dict[str, Any]]:
     """Un evento válido de la línea para que la CLI de una etapa tenga algo que procesar.
 
-    Una CLI que solo sabe calcular el impacto de un cambio real no puede demostrar nada con una
-    lista vacía: el grafo sale con «sin cambios que impactar» y el paso 2 se convierte en un falso
-    negativo. La sonda le da un evento de la semilla sintética (un cambio declarado del corpus
-    fijado) y así prueba el camino de verdad.
+    Si el repo tiene un par de instantáneas, es el primer cambio real del diff. Si no, un cambio
+    **declarado de sonda**, porque una CLI que solo sabe calcular el impacto de un cambio real no
+    demuestra nada con una lista vacía: el grafo sale con «sin cambios que impactar» y el paso 2 se
+    convierte en un falso negativo. La sonda va marcada (`payload.sonda`) para no confundirla con
+    una semilla de la simulación.
     """
 
-    return synthetic_events(root)[:1]
+    seeds = synthetic_events(root)
+    if seeds:
+        return seeds[:1]
+    manifest = load_manifest(root)
+    evidence: list[str] = []
+    if manifest is not None and manifest.local_paths:
+        evidence.append(f"{sorted(manifest.local_paths)[0]}#art-24")
+    commit = sorted(manifest.commits)[0] if manifest is not None and manifest.commits else None
+    return [
+        {
+            "kind": "monitor",
+            "boe_id": None,
+            "article": "art-24",
+            "tax_year": None,
+            "source_commit": commit,
+            "evidence": evidence,
+            "review_required": False,
+            "payload": {
+                "sonda": True,
+                "titulo": "Sonda de CLI: cambio declarado (sin instantáneas que comparar)",
+                CHANGE_KEY: "modificacion",
+            },
+        }
+    ]
 
 
 def probe_cli(
@@ -599,6 +862,7 @@ def check_kind(
     *,
     probe: bool = True,
     timeout: float = 60.0,
+    seed: Sequence[dict[str, Any]] | None = None,
 ) -> KindCheck:
     """Contrato completo de un módulo: import, firma, retorno, no mutación, eventos y CLI."""
 
@@ -633,13 +897,14 @@ def check_kind(
     if errors:
         return check
 
-    seed: list[dict[str, Any]] = []
-    untouched = copy.deepcopy(seed)
+    # La sonda de `run` va con una lista vacía (no con la semilla de la CLI: son dos cosas).
+    empty: list[dict[str, Any]] = []
+    untouched = copy.deepcopy(empty)
     with tempfile.TemporaryDirectory(prefix="lg19-run-") as tmp:
         previous = os.environ.get(QUEUE_ENV)
         os.environ[QUEUE_ENV] = str(Path(tmp) / "queue")
         try:
-            returned = run(root, seed)
+            returned = run(root, empty)
         except Exception as exc:  # noqa: BLE001 - un `run` que revienta es un hallazgo
             check.errors.append(
                 f"run: revienta con una lista vacía: {type(exc).__name__}: {exc}\n"
@@ -652,7 +917,7 @@ def check_kind(
             else:
                 os.environ[QUEUE_ENV] = previous
 
-    if seed != untouched:
+    if empty != untouched:
         check.warnings.append("run: muta la lista de eventos de entrada")
     if not isinstance(returned, list):
         check.errors.append(f"run: devuelve {type(returned).__name__}, el contrato pide `list[dict]`")
@@ -663,7 +928,7 @@ def check_kind(
 
     if probe:
         _ok, invocation, cli_errors, cli_warnings = probe_cli(
-            root, check.path, kind=kind, timeout=timeout
+            root, check.path, kind=kind, timeout=timeout, seed=seed
         )
         check.cli = invocation
         check.errors.extend(limited(cli_errors, 10))
@@ -682,7 +947,11 @@ def check_contract(
     """Contrato de todos los módulos de la línea, con la lista de los que faltan."""
 
     scripts = scripts_dir or (root / SCRIPTS_REL)
-    checks = [check_kind(root, scripts, kind, probe=probe, timeout=timeout) for kind in kinds]
+    # La semilla se calcula una vez: comparar instantáneas por cada módulo sería repetir el diff.
+    seed = cli_seed(root) if probe else None
+    checks = [
+        check_kind(root, scripts, kind, probe=probe, timeout=timeout, seed=seed) for kind in kinds
+    ]
     pendientes = [check.kind for check in checks if not check.present]
     incumplen = [check.kind for check in checks if check.present and not check.ok]
     return {
@@ -1080,7 +1349,10 @@ def _run_stages(
     queue: Path,
     synthetic: bool,
 ) -> dict[str, Any]:
-    history: list[dict[str, Any]] = [copy.deepcopy(event) for event in events]
+    seeds, alias_total, conflictos = canonicalise_changes(
+        [copy.deepcopy(event) for event in events]
+    )
+    history: list[dict[str, Any]] = seeds
     stages: list[Stage] = []
     pendientes: list[str] = []
     failed = False
@@ -1138,7 +1410,17 @@ def _run_stages(
             stage.status = "salida_invalida"
             failed = True
             pendientes.append(kind)
-        history.extend(copy.deepcopy(added))
+        fresh, alias, conflicts = canonicalise_changes(copy.deepcopy(added))
+        if alias:
+            stage.warnings.append(
+                f"contrato: {alias} evento(s) con el alias legado `{CHANGE_ALIAS}` "
+                f"normalizado(s) a `{CHANGE_KEY}`"
+            )
+        for conflict in conflicts:
+            stage.warnings.append(f"contrato: {conflict}")
+        alias_total += alias
+        conflictos.extend(conflicts)
+        history.extend(fresh)
         stages.append(stage)
 
     evidence_mode = "estructural" if synthetic else "fijada"
@@ -1154,15 +1436,21 @@ def _run_stages(
         kinds=kinds,
         failed=failed,
         semilla=len(events),
+        alias_normalizados=alias_total,
+        conflictos=conflictos,
     )
     return report
 
 
 def summarize(events: Sequence[dict[str, Any]], semilla: int = 0) -> dict[str, Any]:
-    """Las tres cifras del flujo (reforma, impacto, tickets) y el recuento por `kind`.
+    """Las tres cifras del flujo (reforma, impacto, tickets) y lo que no es de la reforma.
 
-    Las cifras son **eventos**, no preceptos distintos: la semilla de entrada cuenta dentro de
-    `reforma` (es la reforma que entra al flujo) y por eso se informa aparte en `semilla`.
+    Las cifras son **eventos atribuibles**, no actividad: `reforma` cuenta los eventos de `monitor` y
+    `temporal` que declaran clase de cambio (la semilla incluida, informada aparte en `semilla`),
+    `impacto` los de `grafo` de un precepto reformado en esta ejecución y `tickets` los de `backlog`
+    y `cola` de esos mismos preceptos. Todo lo demás —cobertura del monitor, lagunas del temporal,
+    revisión del auditor, el inventario entero del backlog para preceptos que no se han reformado—
+    cae en `actividad_ajena` y no suma en ninguna de las tres.
     """
 
     counts: dict[str, int] = {}
@@ -1171,18 +1459,183 @@ def summarize(events: Sequence[dict[str, Any]], semilla: int = 0) -> dict[str, A
         if isinstance(kind, str):
             counts[kind] = counts.get(kind, 0) + 1
 
-    def total(kinds: Sequence[str]) -> int:
-        return sum(counts.get(kind, 0) for kind in kinds)
-
-    review = sum(1 for event in events if event.get("review_required") is True)
+    reforms = reform_identities(events)
+    reforma = sum(
+        1
+        for event in events
+        if isinstance(event, dict)
+        and event.get("kind") in REFORM_KINDS
+        and change_kind(event) is not None
+    )
+    impacto = sum(1 for event in events if is_impact_of(event, reforms))
+    tickets = sum(1 for event in events if is_ticket_of(event, reforms))
+    revision = sum(1 for event in events if event.get("review_required") is True)
+    ajenos = sum(
+        1
+        for event in events
+        if isinstance(event, dict) and event.get("kind") != INTEGRATION_KIND
+    ) - (reforma + impacto + tickets)
     return {
-        "reforma": total(REFORM_KINDS),
-        "impacto": total(IMPACT_KINDS),
-        "tickets": total(TICKET_KINDS),
-        "revision": review,
+        "reforma": reforma,
+        "impacto": impacto,
+        "tickets": tickets,
+        "cambios": len(reforms),
+        "revision": revision,
+        "actividad_ajena": max(ajenos, 0),
         "semilla": semilla,
         "por_kind": dict(sorted(counts.items())),
         "eventos": len(events),
+    }
+
+
+def _ticket_ids(event: Any) -> list[str]:
+    """Los identificadores de ticket que publica un evento de `backlog` (`payload.ticket`)."""
+
+    payload = event.get("payload") if isinstance(event, dict) else None
+    if not isinstance(payload, dict):
+        return []
+    ticket = payload.get("ticket")
+    candidates: list[Any] = []
+    if isinstance(ticket, dict):
+        candidates.append(ticket.get("id"))
+    elif isinstance(ticket, str):
+        candidates.append(ticket)
+    return [item for item in candidates if isinstance(item, str) and item]
+
+
+def _task_of(event: Any) -> dict[str, Any] | None:
+    """La tarea que publica un evento de `cola` (`payload.tarea`), si es que creó una."""
+
+    payload = event.get("payload") if isinstance(event, dict) else None
+    if not isinstance(payload, dict):
+        return None
+    task = payload.get("tarea")
+    if not isinstance(task, dict):
+        return None
+    task_id = task.get("id")
+    ticket = task.get("ticket")
+    return {
+        "id": task_id if isinstance(task_id, str) and task_id else None,
+        "ticket": ticket if isinstance(ticket, str) and ticket else None,
+        "accion": payload.get("accion"),
+    }
+
+
+def queue_task_ids(root: Path | None, queue_dir: Path | None) -> dict[str, set[str]]:
+    """Tareas y tickets que están de verdad en disco: la cola del flujo y la propia de `cola`.
+
+    Se leen los ficheros JSON del directorio de la cola del flujo y los artefactos que la etapa
+    `cola` declara (`STAGE_ARTIFACTS`). Una tarea que el evento dice haber creado y no está aquí es
+    una tarea que no se encoló.
+    """
+
+    paths: list[Path] = []
+    if root is not None:
+        paths.extend(root / rel for rel in STAGE_ARTIFACTS.get("cola", ()))
+    if queue_dir is not None and queue_dir.is_dir():
+        paths.extend(sorted(path for path in queue_dir.rglob("*.json") if path.is_file()))
+
+    task_ids: set[str] = set()
+    ticket_ids: set[str] = set()
+
+    def absorb(payload: Any) -> None:
+        if isinstance(payload, dict) and isinstance(payload.get("tasks"), list):
+            for task in payload["tasks"]:
+                if not isinstance(task, dict):
+                    continue
+                for field_name, bucket in (("id", task_ids), ("ticket", ticket_ids)):
+                    value = task.get(field_name)
+                    if isinstance(value, str) and value:
+                        bucket.add(value)
+        task = _task_of(payload)
+        if task is not None:
+            if task["id"]:
+                task_ids.add(task["id"])
+            if task["ticket"]:
+                ticket_ids.add(task["ticket"])
+        if isinstance(payload, list):
+            for item in payload:
+                absorb(item)
+
+    for path in paths:
+        if not path.is_file():
+            continue
+        try:
+            absorb(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return {"tareas": task_ids, "tickets": ticket_ids}
+
+
+def trace_rows(
+    events: Sequence[dict[str, Any]],
+    *,
+    root: Path | None = None,
+    queue_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Una fila por reforma: de qué cambio sale, qué impacta y con qué tarea acaba.
+
+    La traza es de identidades, no de parecidos: la reforma es el evento que declara el cambio, el
+    impacto es un evento de `grafo` con el mismo precepto, el ticket es el del `backlog` para ese
+    precepto y la tarea es la de `cola` con ese mismo ticket. `en_cola` comprueba el disco. Una fila
+    con reforma pero sin tarea no está `ok`: es una reforma que no se ha convertido en trabajo.
+    """
+
+    reforms = reform_identities(events)
+    on_disk = queue_task_ids(root, queue_dir)
+    rows: list[dict[str, Any]] = []
+    for key in sorted(reforms, key=lambda item: (str(item[0]), str(item[1]))):
+        reform = reforms[key]
+        mine = {key: reform}
+        impacts = [event for event in events if is_impact_of(event, mine)]
+        backlog = [event for event in events if is_ticket_of(event, mine) and event.get("kind") == "backlog"]
+        cola = [event for event in events if is_ticket_of(event, mine) and event.get("kind") == "cola"]
+
+        nodes = sorted(
+            {
+                str((event.get("payload") or {}).get("nodo"))
+                for event in impacts
+                if isinstance(event.get("payload"), dict)
+                and isinstance(event["payload"].get("nodo"), str)
+            }
+        )
+        tickets = sorted({ticket for event in backlog for ticket in _ticket_ids(event)})
+        tasks = [task for event in cola for task in [_task_of(event)] if task is not None]
+        # La tarea es «correcta» por identidad: es la que la cola creó para el precepto reformado.
+        # Los ids del backlog (`LG19-RIRPF-art-85`) y los de la cola
+        # (`LG19-RIRPF_439_2007-art-85-2026:planner:v…`) siguen convenciones distintas y no se
+        # comparan entre sí; el precepto y la fuente sí son los mismos.
+        on_queue = [task for task in tasks if task["id"] and task["id"] in on_disk["tareas"]]
+        missing = [task["id"] for task in tasks if not (task["id"] and task["id"] in on_disk["tareas"])]
+
+        rows.append(
+            {
+                "boe_id": reform["boe_id"],
+                "fuente": reform["fuente"],
+                "precepto": reform["precepto"],
+                "article": reform["article"],
+                "cambio": reform["cambio"],
+                "eventos_reforma": reform["eventos"],
+                "impacto": len(impacts),
+                "nodos": nodes[:20],
+                "tickets": tickets,
+                "tareas": [task["id"] for task in tasks if task["id"]],
+                "en_cola": [task["id"] for task in on_queue if task["id"]],
+                "tareas_sin_fichero": missing,
+                "ok": bool(impacts) and bool(tickets) and bool(tasks) and not missing,
+            }
+        )
+    return rows
+
+
+def trace_summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Resumen de la traza: ¿cada reforma acaba en una tarea que está en la cola?"""
+
+    return {
+        "reformas": len(rows),
+        "trazadas": sum(1 for row in rows if row["ok"]),
+        "ok": bool(rows) and all(row["ok"] for row in rows),
+        "filas": list(rows),
     }
 
 
@@ -1281,14 +1734,27 @@ def build_report(
     failed: bool,
     semilla: int = 0,
     checks: Sequence[KindCheck] = (),
+    alias_normalizados: int = 0,
+    conflictos: Sequence[str] = (),
+    origen_cambios: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Informe del flujo: estado, etapas, cifras, impacto, cobertura, evidencia y pendientes."""
+    """Informe del flujo: estado, etapas, cifras, impacto, cobertura, traza, evidencia y pendientes.
+
+    El estado no es un adorno: `sin_reforma` dice que no hay reforma que trazar (control negativo o
+    repo sin instantáneas) y `sin_trazabilidad` que la hay pero no llega a una tarea en la cola. Los
+    dos impiden llamar éxito al flujo, igual que `incompleto` y `fallido`.
+    """
 
     broken = [stage for stage in stages if stage.status in ("fallo", "salida_invalida")]
+    trace = trace_summary(trace_rows(events, root=root, queue_dir=queue_dir))
     if failed or broken:
         estado = "fallido"
     elif pendientes:
         estado = "incompleto"
+    elif not trace["reformas"]:
+        estado = "sin_reforma"
+    elif not trace["ok"]:
+        estado = "sin_trazabilidad"
     else:
         estado = "completo"
 
@@ -1304,6 +1770,15 @@ def build_report(
         "resumen": summarize(events, semilla),
         "impacto": impact_rows(events, evidence_validation),
         "cobertura": coverage_rows(events, kinds, checks),
+        "trazabilidad": trace,
+        "contrato_cambio": {
+            "clave": CHANGE_KEY,
+            "alias_legado": CHANGE_ALIAS,
+            "clases": list(CHANGE_KINDS),
+            "alias_normalizados": alias_normalizados,
+            "discrepancias": list(conflictos),
+        },
+        "origen_cambios": origen_cambios,
         "evidencia": evidence_validation,
         "pendientes": list(pendientes),
         "eventos": list(events),
@@ -1314,61 +1789,273 @@ def build_report(
 
 
 # ---------------------------------------------------------------------------
-# Simulación offline
+# Simulación offline: el diff de dos instantáneas del mismo corpus
 # ---------------------------------------------------------------------------
 
 
-def synthetic_events(root: Path, tax_year: int = 2026) -> list[dict[str, Any]]:
-    """Semillas sintéticas de una reforma: deterministas y sin red.
+def manifest_entries(root: Path) -> list[dict[str, Any]]:
+    """Las entradas del `MANIFEST` tal cual. Lista vacía si no hay, o si no se puede leer."""
 
-    La evidencia apunta al corpus fijado si está; si no, a la forma de la ruta. Los eventos se
-    marcan con `payload.sintetico = true` para que nadie los confunda con una reforma real.
+    path = root / MANIFEST_REL
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    norms = data.get("norms") if isinstance(data, dict) else None
+    if not isinstance(norms, list):
+        return []
+    return [norm for norm in norms if isinstance(norm, dict) and isinstance(norm.get("id"), str)]
+
+
+def snapshot_pairs(root: Path) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Pares `(instantánea, versión fijada)` del mismo corpus, según el `MANIFEST`.
+
+    Una instantánea se declara con `snapshot_of` (redacción anterior de un precepto reformado) o con
+    `historical_of` (redacción histórica). Solo valen los pares cuyos dos ficheros están en disco:
+    una instantánea que falta no se sustituye por otra cosa.
     """
 
-    manifest = load_manifest(root)
-    boe_id = "BOE-A-2006-20764"
-    local_path = "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md"
-    commit: str | None = None
-    if manifest is not None and manifest.commits:
-        commit = sorted(manifest.commits)[0]
-    if manifest is not None and local_path not in manifest.local_paths:
-        local_path = sorted(manifest.local_paths)[0] if manifest.local_paths else local_path
+    entries = manifest_entries(root)
+    by_id = {entry["id"]: entry for entry in entries}
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for entry in entries:
+        target = entry.get("snapshot_of") or entry.get("historical_of")
+        head = by_id.get(target) if isinstance(target, str) else None
+        if head is None or head is entry:
+            continue
+        paths = [root / str(item.get("local_path") or "") for item in (entry, head)]
+        if not all(path.is_file() for path in paths):
+            continue
+        pairs.append((entry, head))
+    pairs.sort(key=lambda pair: (str(pair[1]["id"]), str(pair[0]["id"])))
+    return pairs
 
-    return [
-        {
-            "kind": "monitor",
-            "boe_id": boe_id,
-            "article": "art-24",
-            "tax_year": tax_year,
-            "source_commit": commit,
-            "evidence": [f"boe:{boe_id}", f"{local_path}#art-24"],
-            "review_required": False,
-            "payload": {
-                "sintetico": True,
-                "tipo": "reforma_publicada",
-                "titulo": "Semilla sintética LG19: reforma del art. 24",
-                # `grafo` solo impacta eventos que declaran la clase de cambio: una reforma es una
-                # modificación del texto del precepto.
-                "cambio": "modificacion",
-            },
+
+def _load_script(scripts_dir: Path, name: str) -> Any | None:
+    """Importa `scripts/<name>.py` por ruta y lo cachea (el diff se comparte, no se copia)."""
+
+    path = scripts_dir / f"{name}.py"
+    if not path.is_file():
+        return None
+    module_name = f"_lg19_{name}"
+    cached = sys.modules.get(module_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    if spec is None or spec.loader is None:  # pragma: no cover - defensivo
+        return None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:  # noqa: BLE001 - sin el módulo no hay diff, y se dice
+        sys.modules.pop(module_name, None)
+        return None
+    return module
+
+
+def _snapshot_ficha(
+    root: Path, normative_impact: Any, entry: dict[str, Any], source_id: str
+) -> dict[str, Any]:
+    """Ficha de una instantánea con el índice de preceptos de `normative_impact`."""
+
+    path = root / str(entry.get("local_path") or "")
+    extraction = normative_impact.extract_source(path)
+    digest = normative_impact.sha256_bytes(path.read_bytes())
+    return normative_impact.describe_source(
+        {**entry, "id": source_id}, extraction, normative_impact.rel(path, root), digest
+    )
+
+
+def _normative_impact(root: Path, scripts_dir: Path | None) -> Any | None:
+    """El módulo de impacto compartido: el del repo que se integra, o el de este script.
+
+    El diff por precepto no se copia en cada repo de prueba: se usa el `normative_impact.py` que
+    acompaña a este integrador cuando el repo integrado no trae el suyo.
+    """
+
+    candidates = [directory for directory in (scripts_dir,) if directory is not None]
+    candidates.extend([Path(__file__).resolve().parent, root / SCRIPTS_REL])
+    for directory in candidates:
+        module = _load_script(directory, "normative_impact")
+        if module is not None:
+            return module
+    return None
+
+
+def snapshot_changes(
+    root: Path,
+    base_entry: dict[str, Any],
+    head_entry: dict[str, Any],
+    *,
+    scripts_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Cambios por precepto entre dos instantáneas del mismo corpus.
+
+    El diff es `normative_impact.diff_snapshots`, el mismo que usa `lg_monitor.py`: aquí no se
+    reimplementa ni el índice de preceptos ni la comparación. Las dos fichas llevan el `id` de la
+    versión fijada para que el diff compare precepto con precepto; con ids distintos saldría un alta
+    y una baja de fichero entero, que no es lo que ha pasado.
+    """
+
+    normative_impact = _normative_impact(root, scripts_dir)
+    if normative_impact is None:
+        return []
+    base = _snapshot_ficha(root, normative_impact, base_entry, str(head_entry["id"]))
+    head = _snapshot_ficha(root, normative_impact, head_entry, str(head_entry["id"]))
+    diff = normative_impact.diff_snapshots(
+        {"sources": {head["id"]: base}, "graph": {}, "use_for": {}},
+        {"sources": {head["id"]: head}, "graph": {}, "use_for": {}},
+    )
+    rows: list[dict[str, Any]] = []
+    for row in diff.get("preceptos") or []:
+        if not isinstance(row, dict) or row.get("cambio") not in CHANGE_KINDS:
+            continue
+        rows.append({key: row.get(key) for key in CHANGE_FIELDS if key in row})
+    rows.sort(key=lambda row: (str(row.get("precepto") or ""), str(row.get("cambio") or "")))
+    return rows
+
+
+def snapshot_selection(
+    root: Path,
+    *,
+    scripts_dir: Path | None = None,
+    base_id: str | None = None,
+    head_id: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]] | None:
+    """El par de instantáneas a comparar: el que se pide, o el que aísla una reforma.
+
+    Por defecto se elige el par que **menos preceptos cambia**: un par histórico contra la versión
+    fijada cambia cientos de preceptos y eso no es una reforma, es una década. El empate se rompe
+    por el orden del `MANIFEST`, así que la elección es determinista. Con `base_id`/`head_id` se fija
+    el par a mano (para trazar un precepto concreto); si no está en el `MANIFEST`, no se inventa.
+    """
+
+    pairs = snapshot_pairs(root)
+    if base_id is not None or head_id is not None:
+        pairs = [
+            pair
+            for pair in pairs
+            if (base_id is None or pair[0]["id"] == base_id)
+            and (head_id is None or pair[1]["id"] == head_id)
+        ]
+        if not pairs:
+            return None
+    best: tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]] | None = None
+    for base_entry, head_entry in pairs:
+        rows = snapshot_changes(root, base_entry, head_entry, scripts_dir=scripts_dir)
+        if not rows:
+            continue
+        if best is None or len(rows) < len(best[2]):
+            best = (base_entry, head_entry, rows)
+    return best
+
+
+def reform_seeds(
+    root: Path,
+    tax_year: int | None = None,
+    *,
+    scripts_dir: Path | None = None,
+    base_id: str | None = None,
+    head_id: str | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """Semillas de la simulación: un evento `monitor` por cada cambio que encuentra el diff.
+
+    La clase de cambio, las líneas de antes y después y las fechas de efectos salen de comparar los
+    dos textos; aquí no se escribe ninguna. La evidencia son las dos rutas fijadas (con su precepto),
+    la huella y el commit de la versión fijada, que es lo que el `MANIFEST` sostiene. Devuelve
+    `(eventos, origen)` con el par usado, y `([], None)` si el repo no tiene pares que comparar.
+    """
+
+    selection = snapshot_selection(
+        root, scripts_dir=scripts_dir, base_id=base_id, head_id=head_id
+    )
+    if selection is None:
+        return [], None
+    base_entry, head_entry, rows = selection
+    boe_id = head_entry.get("boe_id")
+    year = head_entry.get("tax_year")
+    if not isinstance(year, int) or isinstance(year, bool):
+        year = tax_year
+    commit = head_entry.get("commit")
+    commit = commit if isinstance(commit, str) and COMMIT_RE.match(commit) else None
+    base_path = str(base_entry.get("local_path") or "")
+    head_path = str(head_entry.get("local_path") or "")
+    origin = {
+        "base": {
+            "id": base_entry["id"],
+            "path": base_path,
+            "commit": base_entry.get("commit"),
+            "sha256": base_entry.get("sha256"),
         },
-        {
-            "kind": "monitor",
-            "boe_id": boe_id,
-            "article": "da-61",
-            "tax_year": tax_year + 1,
-            "source_commit": commit,
-            "evidence": [f"{local_path}#da-61"],
-            "review_required": True,
-            "payload": {
-                "sintetico": True,
-                "tipo": "reforma_publicada",
-                "titulo": "Semilla sintética LG19: nota de efectos de la DA 61.ª",
-                "motivo": "la nota de efectos no está fechada en el texto simulado",
-                "cambio": "alta",
-            },
+        "head": {
+            "id": head_entry["id"],
+            "path": head_path,
+            "commit": commit,
+            "sha256": head_entry.get("sha256"),
         },
-    ]
+        "cambios": len(rows),
+    }
+
+    seeds: list[dict[str, Any]] = []
+    for row in rows:
+        article = str(row.get("precepto") or "")
+        label = str(row.get("label") or article)
+        # El `article` del evento va con la fuente delante (`LIRPF_35_2006#art-24`): es como
+        # `lg_grafo` direcciona un precepto. Con la clave pelada impactaría todos los `art-24` de
+        # todas las normas, que es justo la actividad ajena que este informe no cuenta.
+        qualified = f"{head_entry['id']}#{article}"
+        evidence = [f"{base_path}#{article}", f"{head_path}#{article}"]
+        head_sha = head_entry.get("sha256")
+        if isinstance(head_sha, str) and SHA256_RE.match(head_sha):
+            evidence.append(f"sha256:{head_sha}")
+        if commit is not None:
+            evidence.append(f"commit:{commit}")
+        efectos = [str(item) for item in row.get("efectos_con_fecha") or []]
+        notas = [str(item) for item in row.get("notas_sin_fecha") or []]
+        seeds.append(
+            {
+                "kind": "monitor",
+                "boe_id": boe_id if isinstance(boe_id, str) else None,
+                "article": qualified or None,
+                "tax_year": year,
+                "source_commit": commit,
+                "evidence": evidence,
+                "review_required": not efectos,
+                "payload": {
+                    "sintetico": True,
+                    "tipo": "reforma_publicada",
+                    "titulo": f"Diff de instantáneas {base_entry['id']} → {head_entry['id']}: {label}",
+                    "cambio_origen": "diff_instantaneas",
+                    CHANGE_KEY: row.get("cambio"),
+                    "source_id": head_entry["id"],
+                    "precepto": article,
+                    "lineas_antes": row.get("lineas_antes"),
+                    "lineas_despues": row.get("lineas_despues"),
+                    "clasificaciones": list(row.get("clasificaciones") or []),
+                    "efectos_con_fecha": efectos,
+                    "notas_sin_fecha": notas,
+                    "snapshots": dict(origin),
+                },
+            }
+        )
+    return seeds, origin
+
+
+def synthetic_events(root: Path, tax_year: int = 2026) -> list[dict[str, Any]]:
+    """Semillas de la simulación: los cambios reales de dos instantáneas del corpus fijado.
+
+    Deterministas (las elige el `MANIFEST` y ordena el diff) y sin red. Van marcadas con
+    `payload.sintetico = true` porque la ejecución es de prueba; la clase de cambio, no: esa la
+    calcula el diff. Sin pares de instantáneas devuelve la lista vacía, que es un flujo
+    `sin_reforma`, no una reforma inventada.
+    """
+
+    seeds, _origin = reform_seeds(root, tax_year=tax_year)
+    return seeds
+
 
 
 def load_events_file(path: Path | None) -> list[dict[str, Any]]:
@@ -1448,13 +2135,39 @@ def render_markdown(report: dict[str, Any]) -> str:
         )
         lines.append("")
     lines.append(f"- Estado: **{report['estado']}**")
+    if report["estado"] == "sin_reforma":
+        lines.append(
+            "- **Sin reforma que trazar.** Ningún evento declara una clase de cambio: no hay "
+            "impacto ni tickets que contar, y la actividad de las etapas (cobertura, inventario, "
+            "revisión) no se cuenta como reforma."
+        )
+    elif report["estado"] == "sin_trazabilidad":
+        lines.append(
+            "- **Reforma sin tarea.** Hay reforma, pero no llega a una tarea del backlog en la cola: "
+            "el flujo no está cerrado."
+        )
+    origen = report.get("origen_cambios")
+    if origen:
+        lines.append(
+            f"- Cambios de dos instantáneas: `{origen['base']['id']}` → `{origen['head']['id']}` "
+            f"({origen['cambios']} precepto(s); diff de `normative_impact`)"
+        )
     lines.append(f"- Cola temporal: `{report['queue_dir']}` ({len(report['cola_ficheros'])} fichero(s))")
     resumen = report["resumen"]
     lines.append(
         f"- Reforma: {resumen['reforma']} · Impacto: {resumen['impacto']} · "
         f"Tickets: {resumen['tickets']} · Revisión: {resumen['revision']} · "
+        f"Cambios: {resumen['cambios']} · Actividad ajena: {resumen['actividad_ajena']} · "
         f"Eventos: {resumen['eventos']} (semilla: {resumen['semilla']})"
     )
+    contrato = report.get("contrato_cambio") or {}
+    if contrato.get("alias_normalizados"):
+        lines.append(
+            f"- Contrato de cambio: {contrato['alias_normalizados']} evento(s) con el alias legado "
+            f"`{contrato['alias_legado']}` normalizados a `{contrato['clave']}`"
+        )
+    for discrepancia in contrato.get("discrepancias") or []:
+        lines.append(f"- Contrato de cambio (aviso): {discrepancia}")
     if report["pendientes"]:
         lines.append(f"- Pendientes: {', '.join(f'`{kind}`' for kind in report['pendientes'])}")
     lines.append("")
@@ -1595,8 +2308,61 @@ def render_markdown(report: dict[str, Any]) -> str:
             )
         lines.append("")
 
+    trace = report.get("trazabilidad") or {}
+    lines.append("## 6. Trazabilidad reforma → impacto → ticket → tarea")
+    lines.append("")
+    if not trace.get("filas"):
+        lines.append(
+            "Sin reformas que trazar: ningún evento declara una clase de cambio. Es el resultado "
+            "esperado de un control negativo sin reforma, no un éxito del flujo."
+        )
+        lines.append("")
+    else:
+        lines.append(
+            f"- Reformas: {trace['reformas']} · Trazadas hasta una tarea en cola: "
+            f"{trace['trazadas']} · Completa: {'sí' if trace['ok'] else 'no'}"
+        )
+        lines.append("")
+        lines.extend(
+            _table(
+                (
+                    "Norma",
+                    "Precepto",
+                    "Cambio",
+                    "Impacto",
+                    "Nodos",
+                    "Tickets",
+                    "Tareas",
+                    "En cola",
+                    "ok",
+                ),
+                [
+                    (
+                        row["boe_id"],
+                        row["article"],
+                        row["cambio"],
+                        row["impacto"],
+                        row["nodos"],
+                        row["tickets"],
+                        row["tareas"],
+                        row["en_cola"],
+                        row["ok"],
+                    )
+                    for row in trace["filas"]
+                ],
+            )
+        )
+        lines.append("")
+        for row in trace["filas"]:
+            if row["tareas_sin_fichero"]:
+                lines.append(
+                    f"- `{row['article']}`: tarea(s) declaradas y sin fichero en la cola: "
+                    + ", ".join(f"`{task}`" for task in row["tareas_sin_fichero"])
+                )
+        lines.append("")
+
     if report["pendientes"]:
-        number = 6 if tiene_cola else 5
+        number = 7 if tiene_cola else 6
         lines.append(f"## {number}. Pendientes")
         lines.append("")
         for kind in report["pendientes"]:
@@ -1664,6 +2430,12 @@ def run(root: Path, events: list[dict]) -> list[dict]:
                 {"kind": stage["kind"], "status": stage["status"], "salida": stage["salida"]}
                 for stage in report["etapas"]
             ],
+            "trazabilidad": {
+                "reformas": report["trazabilidad"]["reformas"],
+                "trazadas": report["trazabilidad"]["trazadas"],
+                "ok": report["trazabilidad"]["ok"],
+            },
+            "cambios": report["resumen"]["cambios"],
             "pendientes": report["pendientes"],
             "queue_dir": report["queue_dir"],
             "tickets_en_cola": sum(
@@ -1727,18 +2499,30 @@ def _flow_report(args: argparse.Namespace, events: list[dict], synthetic: bool) 
 
 
 def _flow_exit(report: dict[str, Any], strict: bool) -> int:
-    if report["estado"] == "fallido":
+    estado = report["estado"]
+    if estado == "fallido":
         return EXIT_FALLO
     if strict and report["evidencia"]["findings"]:
         return EXIT_FALLO
-    if report["pendientes"]:
+    if report["pendientes"] or estado in ("sin_trazabilidad", "sin_reforma"):
         return EXIT_PENDIENTE
     return EXIT_OK
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
-    events = synthetic_events(args.root, tax_year=args.tax_year)
-    report = _flow_report(args, events, synthetic=True)
+    seeds, origin = reform_seeds(
+        args.root,
+        tax_year=args.tax_year,
+        scripts_dir=args.scripts_dir,
+        base_id=args.snapshot_base,
+        head_id=args.snapshot_head,
+    )
+    if origin is None and (args.snapshot_base or args.snapshot_head):
+        raise UsageError(
+            "el par de instantáneas pedido no existe en `sources/MANIFEST.json` o no cambia nada"
+        )
+    report = _flow_report(args, seeds, synthetic=True)
+    report["origen_cambios"] = origin
     body = limit_events(report, args.max_events) if args.json else render_markdown(report)
     _emit(body, out=args.out, json_format=args.json)
     return _flow_exit(report, args.strict)
@@ -1875,6 +2659,16 @@ def build_parser() -> argparse.ArgumentParser:
         flow.add_argument("--out", type=Path, default=None, help="escribe el informe en esta ruta")
         if name == "simulate":
             flow.add_argument("--tax-year", type=int, default=2026, help="ejercicio de las semillas")
+            flow.add_argument(
+                "--snapshot-base",
+                default=None,
+                help="id de la instantánea base en el MANIFEST (por defecto, el par que menos cambia)",
+            )
+            flow.add_argument(
+                "--snapshot-head",
+                default=None,
+                help="id de la versión fijada que hace de cabeza del diff",
+            )
         else:
             flow.add_argument("--events", type=Path, default=None, help="lista JSON de eventos o `-` para stdin")
         flow.set_defaults(func=func)
