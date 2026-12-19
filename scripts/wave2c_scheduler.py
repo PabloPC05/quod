@@ -41,13 +41,24 @@ exactamente `--max-workers` agentes vivos:
   `--worktree <base> --branch <rama>` (como la cola por tickets) y el pool es lógico (14 plazas).
 - **`merge_worker` único y secuencial** (un hilo): unidad = ticket (Coder + Oracle en
   `VERIFYING`) o tarea suelta (auditor, Planner aprobado, fuzz). Rebase sobre `target_branch` →
-  `verify-scope --base <target>` → `cross_check_wave2.py` → `check_boundaries.py` → smoke
-  (`clerk typecheck` global) → fast-forward del target → `integrate_wave2.py` +
-  `generate_symbol_index.py` (y `wire_wave2.py` tras un Planner) con su commit.
+  `verify-scope --base <target>` → `cross_check_wave2.py` → `wire_wave2.py --register-existing`
+  → `integrate_wave2.py` → `generate_symbol_index.py` (y el cableado completo tras un Planner) →
+  **comprobación de que todo módulo con fichero está registrado en `clerk.toml`** →
+  `check_boundaries.py` → `check_contracts.py` → smoke (`clerk typecheck` global) → un único commit
+  → fast-forward del target. Ni el commit ni el registro pueden quedar sin hacer: si fallan, el
+  target no avanza y el reintento es de infraestructura (no gasta intento del Coder). Es lo que
+  perdía el registro de `ip_2026` y de las oleadas estatales cuando la rama nació antes de cablear
+  su fragmento.
 - **Estados**: `BLOCKED` → `READY` → `RUNNING` → `VERIFYING` → (`REVIEW_OPUS`, solo Planner) →
   `MERGING` → `MERGED`; `ESCALATED` (con `_target/wave_state_escalations/<tarea>.diff` y `.err`).
 - **`_target/wave_state_status.json`**: resumen compacto reescrito en cada ciclo; es lo único que
-  lee el orquestador.
+  lee el orquestador. Publica las dos medidas de arranque (`disk`, `memory`).
+- **Límites de arranque por disco y memoria**: con el disco por debajo de `--min-free-disk-pct` /
+  `--min-free-disk-gb` o la RAM disponible por debajo de `--min-free-mem-pct` /
+  `--min-free-mem-gb` no se lanzan tareas `F1` nuevas (auditor, fuzz, correcciones y rebases sí,
+  cierran lo ya empezado). Las tareas frenadas se quedan en `READY` con su estado en el fichero, así
+  que la cola se reanuda sola al recuperarse el recurso y un reinicio no pierde ninguna. La medida
+  es inyectable (tests) y una que no se puede tomar no frena a nadie.
 - **`tasks seed <slug> [<slug> …]`**: siembra en caliente las tareas `F1` (Coder + Oracle) de cada
   ticket del fragmento que no esté `contrastado`/`auditado`/`validado_aeat` en `docs/COVERAGE.md`, con las
   mismas dependencias que la expansión de un Planner aprobado y sin duplicar ninguna.
@@ -72,6 +83,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -125,6 +137,15 @@ MAX_INFRA_RETRIES = 3
 DISK_MIN_FREE_PCT = 10.0
 DISK_MIN_FREE_GB = 10.0
 DISK_WARN_EVERY_SEC = 600.0
+# Guarda de memoria: con menos de este porcentaje de RAM disponible (o por debajo del mínimo
+# absoluto) no se lanzan tareas `F1` nuevas; auditor, fuzz, correcciones y rebases siguen saliendo y
+# las tareas frenadas se quedan en `READY`, así que la cola se reanuda sola cuando la máquina
+# respira. `0` desactiva el criterio.
+MEM_MIN_FREE_PCT = 10.0
+MEM_MIN_FREE_GB = 4.0
+MEMORY_WARN_EVERY_SEC = 600.0
+# `vm_stat` es un proceso: en macOS la medida se cachea para no lanzarlo en cada ciclo.
+MEMORY_PROBE_CACHE_SEC = 30.0
 # Limpieza segura de lo que el scheduler genera: ramas de tareas ya fusionadas y, solo con el disco
 # bajo, la caché de compilación de los worktrees del pool que nadie usa.
 CLEANUP_EVERY_SEC = 900.0
@@ -1125,16 +1146,37 @@ def mergeable_units(tasks: Sequence[Task], now: float | None = None) -> list[Mer
 # --------------------------------------------------------------------------------------------
 
 
-def register_existing_step(task) -> list[tuple[str, ...]]:
+def fragment_slug(root: Path, task) -> str:
+    """Slug del fragmento del ticket de una tarea: su `ccaa` o el del backlog en el que vive.
+
+    El registro de los módulos al fusionar no puede depender de que la tarea traiga `ccaa`: una
+    tarea de una oleada estatal sembrada a mano (`tasks add --json`) no lo lleva, su slug es el
+    `identifier` del fragmento (`ip_itsgf`, `sociedades`) y sin resolverlo el módulo entraba en el
+    target sin registrar en `clerk.toml`.
+    """
+    if task.ccaa:
+        return task.ccaa
+    if not task.ticket:
+        return ""
+    try:
+        _ticket, backlog = find_ticket(root, task.ticket)
+    except RuntimeError:
+        return ""
+    return rq.backlog_slug(backlog)
+
+
+def register_existing_step(task, slug: str = "") -> list[tuple[str, ...]]:
     """Paso `post` del merge: registra en `clerk.toml` los módulos del fragmento cuyo fichero ya existe.
 
     Un ticket cuya rama nació **antes** de cablear su fragmento (p. ej. `ip_itsgf`) añade su módulo y
     sus tests desde cero: un esqueleto previo en el target chocaría (`add/add`) con la fusión y
     `clerk` falla si un módulo registrado no tiene fichero. Por eso esos módulos se registran al
     entrar su fichero (`wire_wave2.py --register-existing`, idempotente: en un fragmento ya cableado
-    no cambia nada).
+    no cambia nada). `slug` lo resuelve quien conoce el repo (`fragment_slug`); sin él se usa el
+    `ccaa` de la tarea.
     """
-    return [("scripts/wire_wave2.py", task.ccaa, "--register-existing")] if task.ccaa else []
+    ccaa = slug or task.ccaa
+    return [("scripts/wire_wave2.py", ccaa, "--register-existing")] if ccaa else []
 
 
 class GitMerger:
@@ -1198,6 +1240,40 @@ class GitMerger:
 
     def script(self, cwd: Path, *argv: str, env: dict[str, str] | None = None) -> rq.CommandResult:
         return self.run(rq.python_script(list(argv)), cwd, None, env if env is not None else self.env())
+
+    def register_step(self, task) -> list[tuple[str, ...]]:
+        """Paso `post` que registra en `clerk.toml` los módulos del fragmento del ticket.
+
+        El slug se resuelve aquí (no en la tarea): una tarea de una oleada estatal puede no traer
+        `ccaa` y sin él su módulo entraría en el target sin registrar.
+        """
+        return register_existing_step(task, fragment_slug(self.root, task))
+
+    def unregistered_after_integration(self, cwd: Path, old: str, unit) -> str:
+        """Módulos con fichero en el worktree integrado que `clerk.toml` no registra.
+
+        Se mira lo que trae la fusión (`--diff-filter=A` contra el target anterior) y el módulo del
+        ticket de cada tarea de la unidad aunque su fichero ya estuviera en el target: es el registro
+        que se perdía en `ip_2026` y en las oleadas estatales cuando la rama del Coder nació antes de
+        cablear su fragmento. `""` si todo lo que hay está registrado.
+        """
+        import wire_wave2
+
+        added = self.git(cwd, "diff", "--name-only", "--diff-filter=A", old, "--", "src")
+        if added.returncode != 0:
+            return f"no se pudo calcular el diff de módulos contra `{old}`: {one_line(added.output)}"
+        files = [line for line in (added.stdout or "").splitlines() if line.strip()]
+        for task in unit.tasks:
+            if not task.ticket:
+                continue
+            try:
+                ticket, _backlog = find_ticket(cwd, task.ticket)
+            except RuntimeError:
+                continue
+            target_file = str(ticket.get("target_file") or "").strip()
+            if target_file:
+                files.append(target_file)
+        return one_line("; ".join(wire_wave2.unregistered_modules(cwd, files)), 300)
 
     def commit_all(self, cwd: Path, message: str) -> bool:
         """Commitea todo lo pendiente. `True` solo si hizo un commit; `False` si no había nada
@@ -1342,7 +1418,7 @@ class GitMerger:
         if closure:
             return MergeResult("escalate", "el cierre pide ADR o deja una comprobación en rojo: " + closure[0])
         return self._finish(
-            unit, cwd, target, old, post=[*register_existing_step(unit.tasks[0]), ("scripts/integrate_wave2.py", unit.tasks[0].ticket)],
+            unit, cwd, target, old, post=[*self.register_step(unit.tasks[0]), ("scripts/integrate_wave2.py", unit.tasks[0].ticket)],
             on_gate=lambda gate: MergeResult(
                 "verify_failed", gate, feedback=self._feedback(ticket, unit, rq.Verdict(shared=[gate]))
             ),
@@ -1400,7 +1476,7 @@ class GitMerger:
                 return MergeResult("escalate", "el auditor rechaza: " + reasons[0])
         post: list[tuple[str, ...]] = []
         if task.role in ("coder", "oracle"):
-            post = register_existing_step(task)
+            post = self.register_step(task)
         if task.role == "planner":
             post = [("scripts/wire_wave2.py", task.ccaa)]
         elif task.role == "auditor" and ticket is not None:
@@ -1425,7 +1501,7 @@ class GitMerger:
                 self.git(cwd, "merge", "--abort")
                 return MergeResult("escalate", f"la fusión de `{branch}` falló: {one_line(merged.output)}")
         return self._finish(
-            unit, cwd, target, old, post=[*register_existing_step(task), ("scripts/integrate_wave2.py", task.ticket)],
+            unit, cwd, target, old, post=[*self.register_step(task), ("scripts/integrate_wave2.py", task.ticket)],
             on_gate=lambda gate: MergeResult("escalate", gate),
         )
 
@@ -1454,18 +1530,33 @@ class GitMerger:
     ) -> MergeResult:
         """Integra en el worktree, pasa las puertas sobre el resultado y solo entonces avanza el target.
 
-        Orden: `post` (integración / cableado) + índice de símbolos → puertas (`_gates`) → un único
-        commit → fast-forward del target → push. Si algo falla, el target no se mueve: nunca queda
-        en rojo por una integración posterior a las puertas.
+        Orden: registro de módulos y `post` (integración / cableado) + índice de símbolos →
+        comprobación de que los módulos que han entrado están en `clerk.toml` → puertas (`_gates`) →
+        un único commit → fast-forward del target → push. Si algo falla, el target no se mueve: nunca
+        queda en rojo por una integración posterior a las puertas, ni avanza con un módulo huérfano
+        (`ip_2026` y las oleadas estatales).
         """
+        label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
         for step in [*post, ("scripts/generate_symbol_index.py",)]:
             result = self.script(cwd, *step)
             if result.returncode != 0:
-                return MergeResult("escalate", f"integración `{' '.join(step)}` falló: {one_line(result.output)}")
+                message = f"integración `{' '.join(step)}` falló: {one_line(result.output)}"
+                if "--register-existing" in step:
+                    # El registro depende del repo (fragmento, target de `clerk.toml`), no del agente:
+                    # se reintenta como infraestructura sin gastar intento ni culpar al Coder.
+                    return MergeResult("retry", f"el registro de módulos de {label} {message}", infra=True)
+                return MergeResult("escalate", message)
+        # Un módulo con fichero y sin registrar rompe `clerk` y `check_repo.py`: el target no avanza.
+        pending = self.unregistered_after_integration(cwd, old, unit)
+        if pending:
+            return MergeResult(
+                "retry",
+                f"módulos sin registrar tras integrar {label} (el target no se mueve): {pending}",
+                infra=True,
+            )
         gate = self._gates(cwd)
         if gate:
             return on_gate(gate) if on_gate else MergeResult("escalate", gate)
-        label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
         committed = self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
         if not committed:
             # `False` es legítimo solo si no había nada que guardar (integración sin cambios): si el
@@ -1713,6 +1804,84 @@ def processes_in(path: Path) -> list[str]:
             continue
     return found
 
+
+def proc_memory() -> tuple[int, int, int] | None:
+    """(total, ocupada, disponible) en bytes de `/proc/meminfo` (Linux), o `None`.
+
+    `MemAvailable` es la RAM que el kernel presta de verdad, con la caché recuperable dentro: es la
+    que se compara con el mínimo.
+    """
+    try:
+        text = Path("/proc/meminfo").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    fields: dict[str, int] = {}
+    for line in text.splitlines():
+        key, _, value = line.partition(":")
+        parts = value.split()
+        if parts and parts[0].isdigit():
+            fields[key.strip()] = int(parts[0]) * 1024
+    total = fields.get("MemTotal", 0)
+    if total <= 0:
+        return None
+    available = fields.get("MemAvailable") or fields.get("MemFree", 0)
+    return (total, max(total - available, 0), available)
+
+
+MEMORY_PROBE_CACHE: dict = {"at": 0.0, "reading": None}
+
+
+def vm_stat_memory() -> tuple[int, int, int] | None:
+    """(total, ocupada, disponible) en bytes en macOS, o `None` si `vm_stat` no responde.
+
+    «Disponible» es libre + inactiva + especulativa + purgable: lo que el sistema puede reutilizar
+    sin comprimir ni paginar (contar solo las páginas libres frenaría la cola para siempre). Se
+    cachea `MEMORY_PROBE_CACHE_SEC` porque cada medida lanza dos procesos y el scheduler mide en
+    cada ciclo.
+    """
+    now = time.time()
+    cached = MEMORY_PROBE_CACHE.get("reading")
+    if cached is not None and now - float(MEMORY_PROBE_CACHE.get("at") or 0.0) < MEMORY_PROBE_CACHE_SEC:
+        return cached
+    try:
+        total = int(subprocess.run(
+            ["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=10,
+        ).stdout.strip())
+        stats = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    pages = dict(
+        (match.group(1), int(match.group(2)))
+        for match in re.finditer(r"^(Pages [a-z]+):\s+(\d+)\.", stats, re.MULTILINE)
+    )
+    page_size = re.search(r"page size of (\d+) bytes", stats)
+    if total <= 0 or page_size is None:
+        return None
+    unit = int(page_size.group(1))
+    free = sum(pages.get(key, 0) for key in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"))
+    available = min(free * unit, total)
+    MEMORY_PROBE_CACHE.update({"at": now, "reading": (total, max(total - available, 0), available)})
+    return (total, max(total - available, 0), available)
+
+
+def system_memory() -> tuple[int, int, int] | None:
+    """(total, ocupada, disponible) en bytes de la máquina, o `None` si no se puede medir.
+
+    Linux lee `/proc/meminfo`; macOS, `hw.memsize` + `vm_stat`; en cualquier otro sistema se usa
+    `psutil` si está instalado. Sin medida la guarda de memoria no frena nada: la ausencia del dato
+    no puede leerse como permiso pero tampoco paralizar la cola.
+    """
+    reading = proc_memory() or vm_stat_memory()
+    if reading is not None:
+        return reading
+    try:
+        import psutil  # noqa: PLC0415  (opcional: solo donde no hay `/proc/meminfo` ni `vm_stat`)
+    except ImportError:
+        return None
+    memory = psutil.virtual_memory()
+    return (int(memory.total), int(memory.used), int(memory.available))
+
+
 class Scheduler:
     """Bucle de slots por agente + `merge_worker` secuencial sobre el fichero de tareas."""
 
@@ -1754,6 +1923,9 @@ class Scheduler:
         min_free_pct: float = DISK_MIN_FREE_PCT,
         min_free_gb: float = DISK_MIN_FREE_GB,
         disk_usage: Callable[[Path], tuple[int, int, int]] | None = None,
+        min_free_mem_pct: float = MEM_MIN_FREE_PCT,
+        min_free_mem_gb: float = MEM_MIN_FREE_GB,
+        memory_usage: Callable[[], tuple[int, int, int] | None] | None = None,
         cleanup_every: float = CLEANUP_EVERY_SEC,
     ):
         if max_workers < 1 or max_workers > rq.MAX_WORKERS_LIMIT:
@@ -1797,11 +1969,17 @@ class Scheduler:
         self.min_free_pct = float(min_free_pct)
         self.min_free_gb = float(min_free_gb)
         self.disk_usage = disk_usage or shutil.disk_usage
+        self.min_free_mem_pct = float(min_free_mem_pct)
+        self.min_free_mem_gb = float(min_free_mem_gb)
+        self.memory_usage = memory_usage or system_memory
         self.cleanup_every = cleanup_every
         self.last_cleanup = -1e18
         self.last_disk_warn = -1e18
         self.disk_low = False
         self.disk: dict = {}
+        self.last_memory_warn = -1e18
+        self.memory_low = False
+        self.memory: dict = {}
         # Motivo de la puerta de lanzamiento por ticket, refrescado en cada ciclo: levantar
         # `launch: false` en el fragmento surte efecto sin reiniciar el scheduler (ADR 038 §17.10).
         self._launch_gates: dict[str, str] = {}
@@ -1862,6 +2040,57 @@ class Scheduler:
             )
         self.disk_low = low
         self.disk = {**reading, "low": low}
+        return low
+
+    def measure_memory(self) -> dict:
+        """RAM que el scheduler puede dar por disponible, o `{}` si no se puede medir.
+
+        Igual que el disco: una medida que falla no frena a nadie (sin datos no se bloquea la cola).
+        """
+        try:
+            total, _used, available = self.memory_usage()
+        except (OSError, ValueError, TypeError):
+            return {}
+        if not total or total <= 0:
+            return {}
+        available = max(0, min(int(available), int(total)))
+        return {
+            "total_gb": round(total / 1024**3, 1),
+            "free_gb": round(available / 1024**3, 1),
+            "free_pct": round(100.0 * available / total, 1),
+        }
+
+    def refresh_memory(self) -> bool:
+        """Actualiza la guarda de memoria; `True` si no se deben lanzar tareas `F1` nuevas."""
+        reading = self.measure_memory()
+        low = bool(reading) and (
+            (self.min_free_mem_pct > 0 and reading["free_pct"] < self.min_free_mem_pct)
+            or (self.min_free_mem_gb > 0 and reading["free_gb"] < self.min_free_mem_gb)
+        )
+        now = self.clock()
+        if not reading:
+            if (self.min_free_mem_pct > 0 or self.min_free_mem_gb > 0) and (
+                now - self.last_memory_warn >= MEMORY_WARN_EVERY_SEC
+            ):
+                self.last_memory_warn = now
+                self.log(
+                    "memoria: este sistema no expone una medida fiable (sin `/proc/meminfo` ni "
+                    "`psutil`); la guarda de memoria queda inactiva"
+                )
+        elif low and (not self.memory_low or now - self.last_memory_warn >= MEMORY_WARN_EVERY_SEC):
+            self.last_memory_warn = now
+            self.log(
+                f"AVISO memoria: {reading['free_gb']} GB disponibles ({reading['free_pct']} %) de "
+                f"{reading['total_gb']} GB, por debajo del mínimo ({self.min_free_mem_pct:g} % / "
+                f"{self.min_free_mem_gb:g} GB): no se lanzan tareas F1 nuevas hasta que se libere memoria"
+            )
+        elif not low and self.memory_low:
+            self.log(
+                f"memoria recuperada ({reading.get('free_gb')} GB, {reading.get('free_pct')} % "
+                "disponibles): se reanuda el lanzamiento de tareas F1"
+            )
+        self.memory_low = low
+        self.memory = {**reading, "low": low, "measured": bool(reading)}
         return low
 
     @staticmethod
@@ -2407,9 +2636,9 @@ class Scheduler:
             and task.not_before <= now
             and not self.launch_gate(task)
         ]
-        if self.disk_low:
-            # Guarda de disco: lo nuevo (`F1`) espera; auditor, fuzz, correcciones y rebases cierran
-            # lo ya empezado y siguen saliendo.
+        if self.disk_low or self.memory_low:
+            # Guarda de disco o de memoria: lo nuevo (`F1`) espera (la tarea sigue en `READY`, así que
+            # la cola se reanuda sola); auditor, fuzz, correcciones y rebases cierran lo ya empezado.
             ready = [task for task in ready if task.phase != "F1" or task.rebase_only]
         return sorted(ready, key=queue_key)
 
@@ -2708,6 +2937,7 @@ class Scheduler:
         now = self.clock()
         self._launch_gates.clear()
         self.refresh_disk()
+        self.refresh_memory()
         due = now - self.last_poll >= self.poll_every
         late: dict[str, str] = {}
         with self.store.edit() as tasks:
@@ -2795,6 +3025,7 @@ class Scheduler:
             "updated_at": now_iso(self.clock),
             "launch_enabled": self.launch_enabled,
             "disk": dict(self.disk),
+            "memory": dict(self.memory),
             "slots": {"max": self.max_workers, "busy": len(running)},
             "pool": {"free": free, "busy": len(busy) if self.pool_mode == "project" else len(running), "quarantined": len(quarantined)},
             "active": [
@@ -3173,6 +3404,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             priorities=options["priorities"], targets=options["targets"],
             allow_slugs=options["allowed"],
             min_free_pct=args.min_free_disk_pct, min_free_gb=args.min_free_disk_gb,
+            min_free_mem_pct=args.min_free_mem_pct, min_free_mem_gb=args.min_free_mem_gb,
         )
         try:
             with scheduler_lock(args.root):
@@ -3243,6 +3475,14 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     p_run.add_argument(
         "--min-free-disk-gb", type=float, default=DISK_MIN_FREE_GB,
         help=f"GB libres por debajo de los cuales no se lanzan F1 nuevos ({DISK_MIN_FREE_GB:g}; 0 lo desactiva)",
+    )
+    p_run.add_argument(
+        "--min-free-mem-pct", type=float, default=MEM_MIN_FREE_PCT,
+        help=f"%% de RAM disponible por debajo del cual no se lanzan F1 nuevos ({MEM_MIN_FREE_PCT:g}; 0 lo desactiva)",
+    )
+    p_run.add_argument(
+        "--min-free-mem-gb", type=float, default=MEM_MIN_FREE_GB,
+        help=f"GB de RAM disponibles por debajo de los cuales no se lanzan F1 nuevos ({MEM_MIN_FREE_GB:g}; 0 lo desactiva)",
     )
     p_run.add_argument("--auto-push", action="store_true", help="`git push origin <target>` tras cada fusión")
     p_run.add_argument("--runner", choices=("t3", "mock"), default="t3")

@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import run_wave2_queue as rq  # noqa: E402
 import wave2c_scheduler as ws  # noqa: E402
+import wire_wave2 as ww  # noqa: E402
 from test_run_wave2_queue import (  # noqa: E402
     build_repo,
     fragment_payload,
@@ -137,8 +138,9 @@ class SchedulerTestCase(unittest.TestCase):
             run=self.git, prompt=lambda root, task, worktree: f"prompt de {task.id}",
             clock=self.clock, sleep=self.clock.sleep, log=self.logs.append, pid=4242,
             planner_check=lambda task: [],
-            # Disco holgado y fijo: ningún test depende del espacio libre de la máquina.
+            # Disco y memoria holgados y fijos: ningún test depende de los recursos de la máquina.
             disk_usage=lambda path: (100 * 1024**3, 40 * 1024**3, 60 * 1024**3),
+            memory_usage=lambda: (64 * 1024**3, 24 * 1024**3, 40 * 1024**3),
         )
         defaults.update(kwargs)
         return ws.Scheduler(self.root, self.store, self.pool, **defaults)
@@ -918,9 +920,10 @@ class StatusTest(SchedulerTestCase):
         data = json.loads((self.root / ws.STATUS_FILE).read_text(encoding="utf-8"))
         self.assertEqual(
             set(data),
-            {"updated_at", "launch_enabled", "disk", "slots", "pool", "active", "ready", "blocked", "verifying",
-             "review_opus", "merged", "escalated", "post_merge_errors"},
+            {"updated_at", "launch_enabled", "disk", "memory", "slots", "pool", "active", "ready", "blocked",
+             "verifying", "review_opus", "merged", "escalated", "post_merge_errors"},
         )
+        self.assertEqual((data["memory"]["low"], data["memory"]["measured"]), (False, True))
         self.assertEqual(data["slots"], {"max": 9, "busy": 1})
         self.assertEqual(data["pool"], {"free": 13, "busy": 1, "quarantined": 0})
         self.assertEqual(data["active"][0]["task"], "W2-NA-01:coder")
@@ -1438,6 +1441,139 @@ class GitMergerTest(RealGitTestCase):
         self.assertEqual(result.feedback, {})
 
 
+class RegistroDeModulosTest(RealGitTestCase):
+    """El registro en `clerk.toml` no se pierde al avanzar el target (`ip_2026` y oleadas estatales).
+
+    Caso real: la rama del Coder nació **antes** de cablear su fragmento, así que el módulo entra con
+    la fusión y no con un esqueleto previo. Si el registro falla o no se hace, el target no puede
+    moverse (quedaría un módulo huérfano que rompe `clerk` y `check_repo.py`) y el fallo es de
+    infraestructura, no del Coder.
+    """
+
+    CLERK_TOML = """[project]
+name = "quod"
+include_dirs = ["src"]
+default_targets = ["ccaa_2026"]
+
+[[target]]
+name = "ccaa_2026"
+modules = []
+tests = ["src/ccaa/tests/"]
+backends = ["ocaml", "python", "c"]
+"""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.estate = state_ticket_payload("W5-IP-02", "Ip_taxable_base", "ip_itsgf", area="ip", wave="5")
+        build_repo(
+            self.root,
+            {"ip_itsgf": state_fragment_payload("ip_itsgf", [self.estate], wave="5")},
+            fragment_dir="docs/wave5_backlog",
+        )
+        (self.root / "clerk.toml").write_text(self.CLERK_TOML, encoding="utf-8")
+        # El módulo entra con la rama del Coder: no hay esqueleto previo ni target `ip_2026`.
+        (self.root / self.estate["target_file"]).unlink()
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "fragmento estatal y clerk sin ip_2026")
+        self.pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=2, mode="t3-worktree")
+        self.pool.init()
+        self.scripts: list[list[str]] = []
+
+    def slot(self) -> str:
+        return self.pool.names()[0]
+
+    def branch(self) -> str:
+        """La entrega del Coder: añade el módulo desde cero (no había esqueleto)."""
+        name = "wave-2c/W5-IP-02/coder"
+        git(self.root, "switch", "-q", "-c", name, "main")
+        module = self.root / self.estate["target_file"]
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.write_text("> Module Ip_taxable_base\n\nmódulo del Coder\n", encoding="utf-8")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "entrega del Coder")
+        git(self.root, "switch", "-q", "main")
+        return name
+
+    def unit(self) -> ws.MergeUnit:
+        task = ws.Task(
+            id="W5-IP-02:coder", role="coder", ticket="W5-IP-02", phase="P4",
+            branch="wave-2c/W5-IP-02/coder", target_branch="main", state="MERGING",
+        )
+        return ws.MergeUnit("W5-IP-02@main", [task])
+
+    def merger(self, *, register: bool = True, wire_code: int = 0) -> ws.GitMerger:
+        """`GitMerger` con el registro de verdad (en proceso) y el resto de scripts simulados."""
+
+        def run(argv, cwd, stdin=None, env=None):
+            argv = list(argv)
+            if argv[:1] == [sys.executable] or tuple(argv) == ws.SMOKE_COMMAND:
+                self.scripts.append(argv)
+                if argv[1:2] == ["scripts/wire_wave2.py"]:
+                    if wire_code:
+                        return CR(wire_code, "fatal: no se puede leer el fragmento")
+                    if register:
+                        _actions, problems = ww.register_existing(Path(cwd), argv[2])
+                        return CR(1 if problems else 0, "\n".join(problems))
+                    return CR(0, "sin nada que registrar.")
+                return CR(0, "ok")
+            return rq.run_command(argv, cwd, stdin, env)
+
+        return ws.GitMerger(
+            self.root, self.pool, run=run, log=lambda _m: None,
+            verify=lambda *a, **k: (True, ""),
+            cross=lambda *a, **k: {"ok": True},
+            closure=lambda worktree, ticket: [],
+        )
+
+    def test_el_registro_estatal_entra_aunque_la_tarea_no_traiga_ccaa(self) -> None:
+        """`ip_2026`: el slug del fragmento sale del backlog del ticket, no de la tarea."""
+        self.branch()
+        result = self.merger().merge(self.unit(), self.slot())
+        self.assertEqual(result.status, "merged", result.error)
+        wire = next(argv for argv in self.scripts if argv[1:2] == ["scripts/wire_wave2.py"])
+        self.assertEqual(wire[2:], ["ip_itsgf", "--register-existing"])
+        clerk = git(self.root, "show", "main:clerk.toml")
+        self.assertIn('name = "ip_2026"', clerk, "el target del área se crea al registrar")
+        self.assertIn('"Ip_taxable_base"', clerk)
+        self.assertTrue(clerk.count('"Ip_taxable_base"') == 1, "una sola vez")
+        self.assertIn("> Module Ip_taxable_base", git(self.root, "show", "main:" + self.estate["target_file"]))
+
+    def test_sin_registro_no_avanza_el_target_y_es_infra(self) -> None:
+        self.branch()
+        before = git(self.root, "rev-parse", "main")
+        result = self.merger(register=False).merge(self.unit(), self.slot())
+        self.assertEqual(result.status, "retry", result.error)
+        self.assertTrue(result.infra, "no gasta intento del Coder ni escala su rama")
+        self.assertEqual(result.feedback, {})
+        self.assertIn("sin registrar", result.error)
+        self.assertIn("Ip_taxable_base", result.error)
+        self.assertEqual(git(self.root, "rev-parse", "main"), before, "el target no se mueve")
+        self.assertNotIn('"Ip_taxable_base"', git(self.root, "show", "main:clerk.toml"))
+
+    def test_el_fallo_del_registro_aborta_sin_culpar_al_coder(self) -> None:
+        self.branch()
+        before = git(self.root, "rev-parse", "main")
+        result = self.merger(wire_code=1).merge(self.unit(), self.slot())
+        self.assertEqual(result.status, "retry", result.error)
+        self.assertTrue(result.infra)
+        self.assertEqual(result.feedback, {})
+        self.assertIn("registro de módulos", result.error)
+        self.assertEqual(git(self.root, "rev-parse", "main"), before)
+        # Las puertas caras ni se intentan: no se compila un árbol que no va a avanzar.
+        ran = [argv[1:2] for argv in self.scripts]
+        self.assertNotIn(["scripts/check_boundaries.py"], ran)
+        self.assertNotIn(["scripts/integrate_wave2.py"], ran)
+
+    def test_el_slug_sale_del_backlog_cuando_la_tarea_no_lo_trae(self) -> None:
+        task = self.unit().tasks[0]
+        self.assertEqual(ws.fragment_slug(self.root, task), "ip_itsgf")
+        self.assertEqual(
+            ws.register_existing_step(task, "ip_itsgf"),
+            [("scripts/wire_wave2.py", "ip_itsgf", "--register-existing")],
+        )
+        self.assertEqual(ws.register_existing_step(ws.Task(id="suelta", role="general")), [], "sin ticket ni slug")
+
+
 class PuertaDeLanzamientoTest(SchedulerTestCase):
     """`launch: false` y contrato bloqueado no generan tareas ni arrancan agentes (ADR 038 §17.10).
 
@@ -1869,6 +2005,85 @@ class GuardaDeDiscoTest(SchedulerTestCase):
         self.cycles(scheduler, 3)
         self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
         self.assertFalse(scheduler.disk_low)
+
+
+class GuardaDeMemoriaTest(SchedulerTestCase):
+    """Límite de arranque por memoria: frena `F1` sin perder trabajo y se reanuda solo."""
+
+    def probe(self, available_gb: float, total_gb: float = 64.0):
+        """Sonda inyectable: el test fija la RAM disponible, no la de la máquina."""
+        self.reading = (int(total_gb * 1024**3), 0, int(available_gb * 1024**3))
+        return lambda: self.reading
+
+    def auditor(self, ticket: str) -> ws.Task:
+        return ws.Task(id=f"{ticket}:auditor", role="auditor", ticket=ticket, ccaa="navarra", phase="F2",
+                       priority=ws.PRIORITY_AUDIT, state="READY", branch=f"wave-2c/{ticket}/auditor",
+                       target_branch="wave-2c/navarra")
+
+    def test_con_poca_ram_no_se_lanzan_f1_pero_si_auditor_y_fix(self) -> None:
+        self.add(self.coder("W2-NA-01"), self.coder("W2-NA-02", id="W2-NA-02:fix1", priority=0, phase="F2"),
+                 self.auditor("W2-NA-03"))
+        scheduler = self.make(memory_usage=self.probe(available_gb=1.0))
+        self.cycles(scheduler, 6)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY", "F1 nuevo: frenado por la memoria")
+        self.assertEqual(self.task("W2-NA-03:auditor").state, "RUNNING")
+        self.assertEqual(self.task("W2-NA-02:fix1").state, "RUNNING")
+        self.assertTrue(scheduler.memory_low)
+        avisos = [line for line in self.logs if "AVISO memoria" in line]
+        self.assertEqual(len(avisos), 1, "un aviso claro al cruzar el umbral, no uno por ciclo")
+        self.assertIn("1.0 GB", avisos[0])
+        self.assertTrue(scheduler.status_payload(self.store.load())["memory"]["low"])
+
+    def test_el_trabajo_frenado_se_conserva_y_se_reanuda(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(memory_usage=self.probe(available_gb=1.0))
+        self.cycles(scheduler, 3)
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual((task.state, task.attempts, task.feedback), ("READY", 0, ""))
+        self.assertEqual(self.runner.started, [], "no se arranca un agente con la máquina sin memoria")
+        # El estado vive en el fichero de tareas: otro scheduler (o este tras reiniciar) la conserva.
+        restarted = self.make(memory_usage=self.probe(available_gb=1.0))
+        self.cycles(restarted, 2)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "READY", "la tarea no se pierde al reanudar")
+        self.probe(available_gb=40.0)  # la máquina respira
+        self.cycles(restarted, 2)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        self.assertFalse(restarted.memory_low)
+        self.assertTrue(any("memoria recuperada" in line for line in self.logs))
+
+    def test_umbral_por_porcentaje_o_por_gb_y_cero_lo_desactiva(self) -> None:
+        # 40 GB de 64 (62 %) disponibles: pasa el 10 % y pasa los 4 GB.
+        self.assertFalse(self.make(memory_usage=self.probe(40.0)).refresh_memory())
+        # 5 GB de 64 (7,8 %): salta por porcentaje y por GB.
+        self.assertTrue(self.make(memory_usage=self.probe(5.0)).refresh_memory())
+        # 200 GB de 4000 (5 %): salta solo por porcentaje.
+        self.assertTrue(self.make(memory_usage=self.probe(200.0, 4000.0)).refresh_memory())
+        self.assertFalse(self.make(memory_usage=self.probe(200.0, 4000.0), min_free_mem_pct=0).refresh_memory())
+        # 3 GB de 8 (37 %): salta solo por GB.
+        self.assertTrue(self.make(memory_usage=self.probe(3.0, 8.0)).refresh_memory())
+        self.assertFalse(self.make(memory_usage=self.probe(3.0, 8.0), min_free_mem_gb=0).refresh_memory())
+
+    def test_una_medida_que_falla_no_frena_a_nadie(self) -> None:
+        def broken():
+            raise OSError("sin acceso")
+
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(memory_usage=broken)
+        self.cycles(scheduler, 3)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING", "sin medida no se bloquea la cola")
+        self.assertFalse(scheduler.memory_low)
+        self.assertFalse(scheduler.memory["measured"])
+        self.assertTrue(any("no expone una medida fiable" in line for line in self.logs))
+        self.assertFalse(self.make(memory_usage=lambda: None).refresh_memory())
+
+    def test_el_estado_publica_la_medida(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(memory_usage=self.probe(40.0, 64.0))
+        self.cycles(scheduler, 2)
+        memory = scheduler.status_payload(self.store.load())["memory"]
+        self.assertEqual((memory["total_gb"], memory["free_gb"], memory["free_pct"]), (64.0, 40.0, 62.5))
+        self.assertFalse(memory["low"])
+        self.assertTrue(memory["measured"])
 
 
 class LimpiezaTest(RealGitTestCase):
