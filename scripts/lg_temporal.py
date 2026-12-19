@@ -258,23 +258,14 @@ def _heading_precepto(label: str, rest: str) -> dict[str, Any] | None:
             if indice >= 0:
                 titulo = titulo[indice + len(palabra):]
         titulo = titulo.lstrip(". ").strip()
-        if ni.strip_accents(palabras[0]).startswith("unic"):
-            return {
-                "key": _clave_de_precepto(kind, None, None, None),
-                "kind": kind,
-                "number": None,
-                "suffix": None,
-                "qualifier": "",
-                "label": _etiqueta_de_precepto(kind, None, None, None, ""),
-                "title": titulo,
-            }
+        numero = None if ni.strip_accents(palabras[0]).startswith("unic") else valor
         return {
-            "key": _clave_de_precepto(kind, valor, None, None),
+            "key": _clave_de_precepto(kind, numero, None, None),
             "kind": kind,
-            "number": valor,
+            "number": numero,
             "suffix": None,
             "qualifier": "",
-            "label": _etiqueta_de_precepto(kind, valor, None, None, ""),
+            "label": _etiqueta_de_precepto(kind, numero, None, None, ""),
             "title": titulo,
         }
     return None
@@ -782,6 +773,37 @@ def _fases(redacciones: Sequence[Redaccion], precepto: dict[str, Any]) -> dict[s
             }
         )
 
+    def _sin_redaccion(desde: str | None, hasta: str | None, motivo: str, detalle: str) -> None:
+        """Fase sin redacción fijada y su laguna: siempre obliga a revisar y siempre van juntas."""
+        fases.append(
+            {
+                "desde": desde,
+                "hasta": hasta,
+                "source_id": None,
+                "rol": "sin_redaccion",
+                "motivo": motivo,
+                "detalle": detalle,
+                "review_required": True,
+            }
+        )
+        _laguna(desde, hasta, motivo, detalle)
+
+    def _vigente(
+        desde: str | None, hasta: str | None, source_id: str, motivo: str, detalle: str
+    ) -> None:
+        """Fase cubierta por una redacción fijada: no obliga a revisar."""
+        fases.append(
+            {
+                "desde": desde,
+                "hasta": hasta,
+                "source_id": source_id,
+                "rol": "vigente",
+                "motivo": motivo,
+                "detalle": detalle,
+                "review_required": False,
+            }
+        )
+
     if not datables:
         _laguna(
             None,
@@ -797,57 +819,37 @@ def _fases(redacciones: Sequence[Redaccion], precepto: dict[str, Any]) -> dict[s
             f"la primera redacción fijada del precepto es {datables[0].source_id} "
             f"({datables[0].efectiva}); antes de esa fecha no hay instantánea en el MANIFEST"
         )
-        fases.append(
-            {
-                "desde": entrada_vigor,
-                "hasta": datables[0].efectiva,
-                "source_id": None,
-                "rol": "sin_redaccion",
-                "motivo": "sin_instantanea_fijada_antes_de_la_primera",
-                "detalle": detalle,
-                "review_required": True,
-            }
-        )
-        _laguna(
+        _sin_redaccion(
             entrada_vigor,
             datables[0].efectiva,
             "sin_instantanea_fijada_antes_de_la_primera",
             detalle,
         )
-
     for posicion, redaccion in enumerate(datables):
         desde = redaccion.efectiva
         hasta = datables[posicion + 1].efectiva if posicion + 1 < len(datables) else None
         if hasta is None:
-            fases.append(
-                {
-                    "desde": desde,
-                    "hasta": None,
-                    "source_id": redaccion.source_id,
-                    "rol": "vigente",
-                    "motivo": "ultima_redaccion_fijada",
-                    "detalle": "no hay redacción fijada posterior; el tramo queda abierto",
-                    "review_required": False,
-                }
+            _vigente(
+                desde,
+                None,
+                redaccion.source_id,
+                "ultima_redaccion_fijada",
+                "no hay redacción fijada posterior; el tramo queda abierto",
             )
             continue
         siguiente = datables[posicion + 1]
         actual = _precepto_en(redaccion, precepto) or {}
         posterior = _precepto_en(siguiente, precepto) or {}
         if actual.get("sha256") == posterior.get("sha256"):
-            fases.append(
-                {
-                    "desde": desde,
-                    "hasta": hasta,
-                    "source_id": redaccion.source_id,
-                    "rol": "vigente",
-                    "motivo": "texto_identico_en_la_siguiente_redaccion",
-                    "detalle": (
-                        f"el cuerpo del precepto tiene la misma huella en {redaccion.source_id} y "
-                        f"en {siguiente.source_id}"
-                    ),
-                    "review_required": False,
-                }
+            _vigente(
+                desde,
+                hasta,
+                redaccion.source_id,
+                "texto_identico_en_la_siguiente_redaccion",
+                (
+                    f"el cuerpo del precepto tiene la misma huella en {redaccion.source_id} y "
+                    f"en {siguiente.source_id}"
+                ),
             )
             continue
         posteriores = [fecha for fecha in cambios if desde < fecha <= hasta]
@@ -857,33 +859,18 @@ def _fases(redacciones: Sequence[Redaccion], precepto: dict[str, Any]) -> dict[s
                 f"el texto de {precepto['label']} difiere entre {redaccion.source_id} ({desde}) y "
                 f"{siguiente.source_id} ({hasta}) y ninguna nota fechada sitúa el cambio"
             )
-            fases.append(
-                {
-                    "desde": desde,
-                    "hasta": hasta,
-                    "source_id": None,
-                    "rol": "sin_redaccion",
-                    "motivo": motivo,
-                    "detalle": detalle,
-                    "review_required": True,
-                }
-            )
-            _laguna(desde, hasta, motivo, detalle)
+            _sin_redaccion(desde, hasta, motivo, detalle)
             continue
         if posteriores[0] > desde:
-            fases.append(
-                {
-                    "desde": desde,
-                    "hasta": posteriores[0],
-                    "source_id": redaccion.source_id,
-                    "rol": "vigente",
-                    "motivo": "texto_anterior_al_cambio_fechado",
-                    "detalle": (
-                        f"{redaccion.source_id} es el texto anterior al cambio fechado "
-                        f"{posteriores[0]}"
-                    ),
-                    "review_required": False,
-                }
+            _vigente(
+                desde,
+                posteriores[0],
+                redaccion.source_id,
+                "texto_anterior_al_cambio_fechado",
+                (
+                    f"{redaccion.source_id} es el texto anterior al cambio fechado "
+                    f"{posteriores[0]}"
+                ),
             )
         for indice in range(len(posteriores) - 1):
             motivo = "cambio_de_redaccion_sin_redaccion_fijada"
@@ -891,36 +878,14 @@ def _fases(redacciones: Sequence[Redaccion], precepto: dict[str, Any]) -> dict[s
                 f"entre {posteriores[indice]} y {posteriores[indice + 1]} hay un cambio fechado "
                 f"del precepto y ninguna redacción fijada que lo acredite"
             )
-            fases.append(
-                {
-                    "desde": posteriores[indice],
-                    "hasta": posteriores[indice + 1],
-                    "source_id": None,
-                    "rol": "sin_redaccion",
-                    "motivo": motivo,
-                    "detalle": detalle,
-                    "review_required": True,
-                }
-            )
-            _laguna(posteriores[indice], posteriores[indice + 1], motivo, detalle)
+            _sin_redaccion(posteriores[indice], posteriores[indice + 1], motivo, detalle)
         if posteriores[-1] < hasta:
             motivo = "cambio_de_redaccion_sin_redaccion_fijada"
             detalle = (
                 f"desde el cambio fechado {posteriores[-1]} hasta {hasta} no hay redacción fijada "
                 f"que acredite el texto del precepto"
             )
-            fases.append(
-                {
-                    "desde": posteriores[-1],
-                    "hasta": hasta,
-                    "source_id": None,
-                    "rol": "sin_redaccion",
-                    "motivo": motivo,
-                    "detalle": detalle,
-                    "review_required": True,
-                }
-            )
-            _laguna(posteriores[-1], hasta, motivo, detalle)
+            _sin_redaccion(posteriores[-1], hasta, motivo, detalle)
     return {"fases": fases, "lagunas": lagunas}
 
 
@@ -944,6 +909,31 @@ def _unir_lagunas(lagunas: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     return [por_clave[clave] for clave in orden]
 
 
+def _anotar_laguna(
+    lagunas: list[dict[str, Any]],
+    motivos: list[str],
+    motivo: str,
+    detalle: str,
+    *,
+    desde: str | None = None,
+    hasta: str | None = None,
+    afecta_al_devengo: bool = False,
+    motivo_revision: str | None = None,
+) -> None:
+    """Registra una laguna que exige revisión con su motivo (el patrón se repite en toda la resolución)."""
+    lagunas.append(
+        {
+            "desde": desde,
+            "hasta": hasta,
+            "motivo": motivo,
+            "detalle": detalle,
+            "afecta_al_devengo": afecta_al_devengo,
+            "review_required": True,
+        }
+    )
+    motivos.append(motivo_revision or motivo)
+
+
 def _en_intervalo(desde: str | None, hasta: str | None, fecha: str | None) -> bool:
     """¿`fecha` cae en `[desde, hasta)`? Un extremo `None` es abierto por ese lado."""
     if not fecha:
@@ -964,6 +954,13 @@ def _fase_en(fases: Sequence[dict[str, Any]], fecha: str | None) -> dict[str, An
     return None
 
 
+def _devengo(tax_year: int | None, as_of: str | None) -> str | None:
+    """Fecha de la consulta: el `as_of` del payload o, si no lo hay, el cierre del ejercicio."""
+    if as_of:
+        return as_of
+    return f"{tax_year}-12-31" if tax_year is not None else None
+
+
 def _seleccionar(
     redacciones: Sequence[Redaccion],
     precepto: dict[str, Any],
@@ -971,7 +968,7 @@ def _seleccionar(
     as_of: str | None,
 ) -> dict[str, Any]:
     """Redacción aplicable, con su rol, su cobertura y el motivo declarado."""
-    referencia = as_of or (f"{tax_year}-12-31" if tax_year is not None else None)
+    referencia = _devengo(tax_year, as_of)
     datables = [
         redaccion
         for redaccion in redacciones
@@ -1056,7 +1053,7 @@ def _simular_reformas(
     as_of: str | None,
     knowledge_date: str | None,
 ) -> list[dict[str, Any]]:
-    fin_ejercicio = as_of or (f"{tax_year}-12-31" if tax_year is not None else None)
+    fin_ejercicio = _devengo(tax_year, as_of)
     redaccion = seleccion.get("redaccion")
     efectiva = getattr(redaccion, "efectiva", None)
     simulacion = []
@@ -1166,6 +1163,54 @@ def _as_enacted(seleccion: dict[str, Any]) -> dict[str, Any]:
 # ------------------------------------------------------------------ resolución
 
 
+def _evidencia_de_la_redaccion(
+    elegida: Redaccion,
+    precepto: dict[str, Any],
+    registro: dict[str, Any],
+    efectos: Sequence[dict[str, Any]],
+) -> list[str]:
+    """Hechos citables de la redacción elegida: vigencia, `use_for`, encabezado y notas fechadas."""
+    evidence: list[str] = []
+    manifest = MANIFEST_REL.as_posix()
+    if elegida.declared_effective:
+        evidence.append(
+            f"{manifest} › {elegida.source_id} › source_effective_date = "
+            f"{elegida.declared_effective}"
+        )
+    if elegida.publication_date:
+        evidence.append(
+            f"{elegida.local_path} › frontmatter.publication_date = "
+            f"{elegida.publication_date}"
+        )
+    if elegida.entry_into_force:
+        evidence.append(
+            f"{elegida.local_path} › frontmatter.entry_into_force = "
+            f"{elegida.entry_into_force}"
+        )
+    spec = _usefor_spec(elegida, precepto)
+    if spec is not None:
+        indice_spec = elegida.use_for.index(spec)
+        evidence.append(f"{manifest} › {elegida.source_id} › use_for[{indice_spec}] = «{spec}»")
+    else:
+        evidence.append(f"{manifest} › {elegida.source_id} › use_for: el precepto no figura")
+    if registro:
+        titulo = str(registro.get("title") or "").strip()
+        evidence.append(
+            f"{elegida.local_path}:{registro['line']} › encabezado «{precepto['label']}"
+            f"{(' ' + titulo) if titulo else ''}»"
+        )
+    if elegida.commit:
+        evidence.append(f"{manifest} › {elegida.source_id} › commit = {elegida.commit}")
+    if elegida.reason:
+        evidence.append(f"{manifest} › {elegida.source_id} › reason: «{elegida.reason}»")
+    for item in efectos:
+        if item["fecha"] is not None:
+            evidence.append(
+                f"{elegida.local_path}:{item['linea']} › nota con efectos {item['fecha']}"
+            )
+    return evidence
+
+
 def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
     """Resultado de una consulta: `payload`, `evidence`, `review_required` y `source_commit`."""
     root = Path(root)
@@ -1188,32 +1233,22 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
     if isinstance(tax_year, str) and tax_year.strip().isdigit():
         tax_year = int(tax_year.strip())
     if tax_year is not None and not isinstance(tax_year, int):
-        lagunas.append(
-            {
-                "desde": None,
-                "hasta": None,
-                "motivo": "tax_year_no_interpretable",
-                "detalle": f"tax_year {tax_year!r} no es un entero",
-                "afecta_al_devengo": False,
-                "review_required": True,
-            }
+        _anotar_laguna(
+            lagunas,
+            motivos_revision,
+            "tax_year_no_interpretable",
+            f"tax_year {tax_year!r} no es un entero",
         )
-        motivos_revision.append("tax_year_no_interpretable")
         tax_year = None
 
     precepto = _normalizar_precepto(article if isinstance(article, str) else None)
     if article is not None and precepto is None:
-        lagunas.append(
-            {
-                "desde": None,
-                "hasta": None,
-                "motivo": "precepto_no_interpretable",
-                "detalle": f"«{article}» no se puede leer como cita a un precepto",
-                "afecta_al_devengo": False,
-                "review_required": True,
-            }
+        _anotar_laguna(
+            lagunas,
+            motivos_revision,
+            "precepto_no_interpretable",
+            f"«{article}» no se puede leer como cita a un precepto",
         )
-        motivos_revision.append("precepto_no_interpretable")
 
     redacciones = _redacciones(root, boe_id if isinstance(boe_id, str) else None)
     if not redacciones:
@@ -1222,17 +1257,7 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
             if boe_id
             else "la consulta no indica boe_id"
         )
-        lagunas.append(
-            {
-                "desde": None,
-                "hasta": None,
-                "motivo": "norma_no_fijada",
-                "detalle": detalle,
-                "afecta_al_devengo": False,
-                "review_required": True,
-            }
-        )
-        motivos_revision.append("norma_no_fijada")
+        _anotar_laguna(lagunas, motivos_revision, "norma_no_fijada", detalle)
 
     for redaccion in redacciones:
         for aviso in _aviso_de_redaccion(redaccion):
@@ -1262,7 +1287,7 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
             lagunas.append({**laguna, "afecta_al_devengo": False})
         seleccion = _seleccionar(redacciones, precepto, tax_year, as_of)
         elegida = seleccion.get("redaccion")
-        devengo_consulta = as_of or (f"{tax_year}-12-31" if tax_year is not None else None)
+        devengo_consulta = _devengo(tax_year, as_of)
         fase_consulta = _fase_en(fases, devengo_consulta)
         if (
             elegida is not None
@@ -1325,34 +1350,28 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
 
         if precepto["key"] not in {k for r in redacciones for k in r.preceptos}:
             detalle = f"ninguna redacción fijada de {boe_id} contiene {precepto['label']}"
-            lagunas.append(
-                {
-                    "desde": None,
-                    "hasta": None,
-                    "motivo": "precepto_no_indexado_en_ninguna_redaccion",
-                    "detalle": detalle,
-                    "afecta_al_devengo": True,
-                    "review_required": True,
-                }
+            _anotar_laguna(
+                lagunas,
+                motivos_revision,
+                "precepto_no_indexado_en_ninguna_redaccion",
+                detalle,
+                afecta_al_devengo=True,
             )
-            motivos_revision.append("precepto_no_indexado_en_ninguna_redaccion")
 
         if elegida is not None:
             registro = _precepto_en(elegida, precepto) or {}
             if registro.get("derogado"):
-                motivos_revision.append("precepto_derogado_en_la_redaccion_seleccionada")
-                lagunas.append(
-                    {
-                        "desde": elegida.efectiva,
-                        "hasta": None,
-                        "motivo": "precepto_derogado",
-                        "detalle": (
-                            f"{precepto['label']} aparece «(Derogado)»/«(Suprimido)» en "
-                            f"{elegida.source_id}"
-                        ),
-                        "afecta_al_devengo": True,
-                        "review_required": True,
-                    }
+                _anotar_laguna(
+                    lagunas,
+                    motivos_revision,
+                    "precepto_derogado",
+                    (
+                        f"{precepto['label']} aparece «(Derogado)»/«(Suprimido)» en "
+                        f"{elegida.source_id}"
+                    ),
+                    desde=elegida.efectiva,
+                    afecta_al_devengo=True,
+                    motivo_revision="precepto_derogado_en_la_redaccion_seleccionada",
                 )
 
             efectos = _efectos_declarados(elegida, precepto)
@@ -1404,7 +1423,7 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
                         }
                     )
 
-            devengo = as_of or (f"{tax_year}-12-31" if tax_year is not None else None)
+            devengo = _devengo(tax_year, as_of)
             fase = _fase_en(fases, devengo)
             for laguna in lagunas:
                 laguna["afecta_al_devengo"] = _en_intervalo(
@@ -1417,17 +1436,15 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
                         f"la fecha de consulta {devengo} cae en un tramo sin redacción fijada del "
                         f"precepto"
                     )
-                    lagunas.append(
-                        {
-                            "desde": fase.get("desde") if fase else None,
-                            "hasta": fase.get("hasta") if fase else None,
-                            "motivo": motivo,
-                            "detalle": detalle,
-                            "afecta_al_devengo": True,
-                            "review_required": True,
-                        }
+                    _anotar_laguna(
+                        lagunas,
+                        motivos_revision,
+                        motivo,
+                        detalle,
+                        desde=fase.get("desde") if fase else None,
+                        hasta=fase.get("hasta") if fase else None,
+                        afecta_al_devengo=True,
                     )
-                    motivos_revision.append(motivo)
             elif fase is not None and fase.get("rol") == "sin_redaccion":
                 lagunas.append(
                     {
@@ -1444,63 +1461,17 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
                 )
 
             if seleccion["rol"] == "reforma_futura":
-                motivos_revision.append("solo_redaccion_posterior_a_la_fecha_de_consulta")
-                lagunas.append(
-                    {
-                        "desde": None,
-                        "hasta": elegida.efectiva,
-                        "motivo": "sin_redaccion_vigente_fijada",
-                        "detalle": seleccion["motivo"],
-                        "afecta_al_devengo": True,
-                        "review_required": True,
-                    }
+                _anotar_laguna(
+                    lagunas,
+                    motivos_revision,
+                    "sin_redaccion_vigente_fijada",
+                    seleccion["motivo"],
+                    hasta=elegida.efectiva,
+                    afecta_al_devengo=True,
+                    motivo_revision="solo_redaccion_posterior_a_la_fecha_de_consulta",
                 )
 
-            if elegida.declared_effective:
-                evidence.append(
-                    f"{MANIFEST_REL.as_posix()} › {elegida.source_id} › source_effective_date = "
-                    f"{elegida.declared_effective}"
-                )
-            if elegida.publication_date:
-                evidence.append(
-                    f"{elegida.local_path} › frontmatter.publication_date = "
-                    f"{elegida.publication_date}"
-                )
-            if elegida.entry_into_force:
-                evidence.append(
-                    f"{elegida.local_path} › frontmatter.entry_into_force = "
-                    f"{elegida.entry_into_force}"
-                )
-            spec = _usefor_spec(elegida, precepto)
-            if spec is not None:
-                indice_spec = elegida.use_for.index(spec)
-                evidence.append(
-                    f"{MANIFEST_REL.as_posix()} › {elegida.source_id} › use_for[{indice_spec}] = "
-                    f"«{spec}»"
-                )
-            else:
-                evidence.append(
-                    f"{MANIFEST_REL.as_posix()} › {elegida.source_id} › use_for: el precepto no figura"
-                )
-            if registro:
-                titulo = str(registro.get("title") or "").strip()
-                evidence.append(
-                    f"{elegida.local_path}:{registro['line']} › encabezado «{precepto['label']}"
-                    f"{(' ' + titulo) if titulo else ''}»"
-                )
-            if elegida.commit:
-                evidence.append(
-                    f"{MANIFEST_REL.as_posix()} › {elegida.source_id} › commit = {elegida.commit}"
-                )
-            if elegida.reason:
-                evidence.append(
-                    f"{MANIFEST_REL.as_posix()} › {elegida.source_id} › reason: «{elegida.reason}»"
-                )
-            for item in efectos:
-                if item["fecha"] is not None:
-                    evidence.append(
-                        f"{elegida.local_path}:{item['linea']} › nota con efectos {item['fecha']}"
-                    )
+            evidence.extend(_evidencia_de_la_redaccion(elegida, precepto, registro, efectos))
     elif precepto is None and redacciones:
         for redaccion in redacciones:
             evidence.append(
@@ -1613,10 +1584,7 @@ def resolve(root: Path, peticion: dict[str, Any]) -> dict[str, Any]:
         },
     }
 
-    validadas: list[str] = []
-    for item in evidence:
-        if item and item not in validadas:
-            validadas.append(item)
+    validadas = list(dict.fromkeys(item for item in evidence if item))
 
     return {
         "payload": payload,
