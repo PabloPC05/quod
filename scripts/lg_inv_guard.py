@@ -84,6 +84,9 @@ LIMITE_MB = 2048
 INTERVALO_S = 0.25
 #: Lo que se guarda de la salida de un hijo en el informe. El texto completo se reenvía al llamar.
 LIMITE_SALIDA = 4_000
+#: Tope de pared por paso, en segundos. Un paso que no termina ni se pasa del tope de memoria no
+#: puede quedarse corriendo sin cota: la guardia lo corta y lo dice.
+TIEMPO_MAX_S = 1800.0
 MIB = 1024 * 1024
 
 EXIT_OK = 0
@@ -330,15 +333,23 @@ def run_guarded(
     intervalo: float = INTERVALO_S,
     cwd: Path | None = None,
     cap_salida: int | None = LIMITE_SALIDA,
+    tiempo_max_s: float | None = None,
 ) -> dict[str, Any]:
     """Ejecuta `argv` bajo la guardia y devuelve el resultado con el pico medido del árbol.
 
     La salida del hijo va a ficheros temporales, no a una tubería: si se llenara el búfer del tubo
     mientras se mide, el hijo se quedaría parado esperando y el pico medido no sería el suyo.
+
+    `tiempo_max_s` acota además la pared: un paso pesado que no termina ni se pasa del tope de
+    memoria no puede quedarse corriendo indefinidamente. Corta la guardia igual, con
+    `motivo: "tiempo_excedido"`, porque es ella la que para la ejecución.
     """
 
     argv = list(argv)
     started = time.perf_counter()
+    if tiempo_max_s is not None and tiempo_max_s <= 0:
+        # `--tiempo-max 0` es «no acotes»: un cero no puede cortar el paso nada más arrancar.
+        tiempo_max_s = None
     pico = 0.0
     procesos = 0
     motivo = "ok"
@@ -367,6 +378,10 @@ def run_guarded(
                 pico, procesos = mb, count
             if mb > limite_mb:
                 motivo = "rss_excedido"
+                _kill_tree(proc.pid)
+                break
+            if tiempo_max_s is not None and (time.perf_counter() - started) > tiempo_max_s:
+                motivo = "tiempo_excedido"
                 _kill_tree(proc.pid)
                 break
             time.sleep(intervalo)
@@ -611,6 +626,7 @@ def validate(
     intervalo: float = INTERVALO_S,
     memory: dict[str, Any] | None = None,
     workdir: Path | None = None,
+    tiempo_max_s: float | None = TIEMPO_MAX_S,
 ) -> dict[str, Any]:
     """Las 44 normas, en secuencia, bajo la guardia externa. Devuelve el informe y su estado.
 
@@ -626,6 +642,7 @@ def validate(
         "guardia": {
             "limite_mb": limite_mb,
             "intervalo_s": intervalo,
+            "tiempo_max_s": tiempo_max_s,
             "externa": True,
             "arbol": "el hijo y todos sus descendientes por ppid",
             "corte": "SIGKILL al grupo de procesos",
@@ -703,7 +720,13 @@ def validate(
         for nombre, argv in pasos:
             # Cada paso es un hijo nuevo: que la guardia corte el piloto no invalida la medida del
             # recorte, que es otro proceso. Se sigue, y el corte queda dicho paso a paso.
-            run = run_guarded(argv, limite_mb=limite_mb, intervalo=intervalo, cwd=base)
+            run = run_guarded(
+                argv,
+                limite_mb=limite_mb,
+                intervalo=intervalo,
+                cwd=base,
+                tiempo_max_s=tiempo_max_s,
+            )
             codigos[nombre] = run["code"]
             report["pasos"].append(
                 {
@@ -881,6 +904,7 @@ def cmd_guard(args: argparse.Namespace) -> int:
         intervalo=args.intervalo,
         cwd=args.root,
         cap_salida=None,
+        tiempo_max_s=args.tiempo_max,
     )
     if run["stdout"]:
         sys.stdout.write(run["stdout"])
@@ -899,6 +923,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
             limite_mb=args.limite_mb,
             intervalo=args.intervalo,
             workdir=args.workdir,
+            tiempo_max_s=args.tiempo_max,
         )
     except GuardError as exc:
         report = _informe_bloqueado(args.root, str(exc), limite_mb=args.limite_mb)
@@ -957,6 +982,12 @@ def build_parser() -> argparse.ArgumentParser:
     guard = sub.add_parser("guard", help="ejecuta un comando bajo la guardia de RSS del árbol")
     guard.add_argument("--limite-mb", type=float, default=LIMITE_MB, help="tope del árbol en MiB")
     guard.add_argument("--intervalo", type=float, default=INTERVALO_S, help="cadencia de medida (s)")
+    guard.add_argument(
+        "--tiempo-max",
+        type=float,
+        default=TIEMPO_MAX_S,
+        help="tope de pared del comando en segundos (0 para no acotar)",
+    )
     guard.add_argument("--json", action="store_true")
     guard.add_argument("--out", type=Path, default=None)
     guard.add_argument("command", nargs=argparse.REMAINDER, help="comando (tras `--`)")
@@ -965,6 +996,12 @@ def build_parser() -> argparse.ArgumentParser:
     val = sub.add_parser("validate", help="valida las 44 normas en secuencia bajo la guardia")
     val.add_argument("--limite-mb", type=float, default=LIMITE_MB)
     val.add_argument("--intervalo", type=float, default=INTERVALO_S)
+    val.add_argument(
+        "--tiempo-max",
+        type=float,
+        default=TIEMPO_MAX_S,
+        help="tope de pared de cada paso en segundos",
+    )
     val.add_argument("--workdir", type=Path, default=None)
     val.add_argument("--json", action="store_true")
     val.add_argument("--out", type=Path, default=None)

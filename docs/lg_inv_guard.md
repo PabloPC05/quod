@@ -19,7 +19,8 @@ desde el padre.
 | Medida | suma del RSS de `ps -axo pid=,ppid=,rss=` en MiB, cada 0,25 s |
 | Sujeto que mide | el proceso de la guardia, que queda **fuera** del árbol medido |
 | Corte | `SIGKILL` al grupo de procesos que arrancó el hijo, un solo disparo |
-| Salida | `4` (`EXIT_GUARDIA`) cuando la guardia corta, sea por tope o por medida rota |
+| Corte por pared | `--tiempo-max` (30 min por paso): un paso que no termina no corre sin cota |
+| Salida | `4` (`EXIT_GUARDIA`) cuando la guardia corta, sea por tope, por pared o por medida rota |
 
 La suma es **somera a propósito**: cuenta dos veces las páginas compartidas, así que falla del lado
 seguro (corta antes de lo que lo haría el RSS real). La salida del hijo va a ficheros temporales y
@@ -29,7 +30,8 @@ pico medido no sería el suyo.
 **Una guardia que no mide no da verde.** Si `ps` no se puede leer, el motivo es `medicion_rota` y la
 ejecución sale `4` igual que si el árbol hubiera pasado del tope. Un árbol que pasa del tope tampoco
 se informa como defecto del código: se informa como `guardia: "rss_excedido"` con el pico medido,
-porque un recorte de memoria no es un fallo del flujo.
+porque un recorte de memoria no es un fallo del flujo. Lo mismo con `tiempo_excedido`: un paso que
+no termina se corta y se dice, en vez de quedarse corriendo.
 
 ## 2. Precondiciones
 
@@ -97,6 +99,9 @@ python3 scripts/lg_inv_guard.py guard --limite-mb 2048 --json -- \
 
 # Las 44 normas, en secuencia, con el tope de 2 GiB del árbol entero.
 python3 scripts/lg_inv_guard.py validate --limite-mb 2048 --json
+
+# Con tope de pared por paso (0 = sin tope).
+python3 scripts/lg_inv_guard.py validate --limite-mb 2048 --tiempo-max 600 --json
 ```
 
 El informe de la validación va a `_target/inv19/validacion.json`, con los informes de cada paso al
@@ -105,6 +110,8 @@ está ignorado por git: nada de esto se versiona.
 
 ## 6. Límites
 
+- **La pared se acota por paso, no la tanda.** `--tiempo-max` corta cada paso; la validación
+  entera puede sumar hasta tres topes seguidos porque los pasos son secuenciales a propósito.
 - **El tope se comprueba por muestreo.** Un hijo que asigne memoria entre dos medidas puede pasarse
   del tope hasta una medida (0,25 s por defecto) antes de morir; el pico queda en el informe. Para
   un tope duro sin sobrepaso haría falta instrumentación del kernel, que macOS no ofrece.

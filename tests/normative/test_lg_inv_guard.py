@@ -391,6 +391,27 @@ class GuardiaRealTest(unittest.TestCase):
         self.assertGreater(run["rss_pico_mb"], 32)
         self.assertLess(run["segundos"], 30)
 
+    def test_corta_por_tiempo(self) -> None:
+        run = guard.run_guarded(
+            [sys.executable, "-c", "import time; time.sleep(10)"],
+            limite_mb=2048,
+            intervalo=0.05,
+            tiempo_max_s=0.3,
+        )
+        self.assertEqual(run["guardia"], "tiempo_excedido")
+        self.assertEqual(run["code"], guard.EXIT_GUARDIA)
+        self.assertLess(run["segundos"], 8)
+
+    def test_tiempo_cero_no_acota(self) -> None:
+        run = guard.run_guarded(
+            [sys.executable, "-c", "import time; time.sleep(0.6); print('sigo')"],
+            limite_mb=2048,
+            intervalo=0.05,
+            tiempo_max_s=0,
+        )
+        self.assertEqual(run["guardia"], "ok")
+        self.assertEqual(run["code"], 0)
+
     def test_una_guardia_que_no_mide_no_da_verde(self) -> None:
         with mock.patch.object(guard, "tree_rss_mb", side_effect=guard.GuardError("ps roto")):
             run = guard.run_guarded(
@@ -535,7 +556,7 @@ class ValidateTest(unittest.TestCase):
         (self.scripts / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
         hitos = []
 
-        def fake(argv, *, limite_mb, intervalo, cwd, cap_salida=guard.LIMITE_SALIDA):
+        def fake(argv, *, limite_mb, intervalo, cwd, cap_salida=guard.LIMITE_SALIDA, tiempo_max_s=None):
             hitos.append(argv)
             if "pilot" in argv:
                 return {
