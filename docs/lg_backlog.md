@@ -218,6 +218,12 @@ python3 scripts/lg_backlog.py tickets --root . --include-uncited
 Códigos de salida: `0` correcto; `1` con `--fail-on-review` o `--fail-on-gaps` cuando procede;
 `2` error de uso, raíz inexistente o fichero de eventos ilegible.
 
+> **Cobertura medida.** La medición de cuánto del corpus está formalizado —por norma, artículo y
+> apartado, con denominadores, evidencia y límites— es la ronda 2 y vive en
+> [`docs/lg_cobertura.md`](lg_cobertura.md), con las decisiones y los hallazgos en
+> [`docs/lg_cobertura_r2.md`](lg_cobertura_r2.md). No cambia los estados, los tickets ni este
+> contrato de eventos: `python3 scripts/lg_backlog.py cobertura --root .` es una medición aparte.
+
 ## 9. Cómo se atribuye una cita a una norma
 
 | Paso | `confidence` | Evidencia |
