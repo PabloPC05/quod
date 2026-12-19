@@ -259,12 +259,19 @@ def flow_tasks(report: dict[str, object]) -> int:
 def flow_problems(report: object, *, strict: bool) -> tuple[list[str], list[str]]:
     """Errores y avisos del informe del flujo: (errores, avisos).
 
-    `strict` es el contexto de la integración final y de las PR: un flujo `incompleto` deja de ser
-    un aviso y pasa a ser un fallo. Un flujo `fallido`, un flujo `completo` sin tareas en la cola y
-    un informe sin validación de evidencias son fallo siempre: en esos casos el informe no acredita
-    que la línea funcione ni que haya traza que revisar. `estado` ya resume lo de las etapas —una
-    etapa `ausente`, `fallo`, `salida_invalida` o `no_ejecutada` deja el flujo en `incompleto` o
-    `fallido`—, así que la severidad se decide una sola vez y no dos.
+    `strict` es el contexto de la integración final y de las PR: un flujo que no cierra —`incompleto`,
+    `sin_reforma` o `sin_trazabilidad`— deja de ser un aviso y pasa a ser un fallo. Un flujo
+    `fallido`, un flujo `completo` sin tareas en la cola y un informe sin validación de evidencias son
+    fallo siempre: en esos casos el informe no acredita que la línea funcione ni que haya traza que
+    revisar. `estado` ya resume lo de las etapas —una etapa `ausente`, `fallo`, `salida_invalida` o
+    `no_ejecutada` deja el flujo en `incompleto` o `fallido`—, así que la severidad se decide una sola
+    vez y no dos.
+
+    `sin_reforma` y `sin_trazabilidad` los publica `lg_integracion.py` desde la segunda ronda: el
+    primero dice que el corpus no declara ningún cambio entre instantáneas y el segundo que hay
+    reforma pero la cadena no llega a una tarea en la cola. No son un estado sin clasificar —eso es lo
+    que este módulo castiga— sino un flujo que **no cierra**, y por eso se juzgan como `incompleto`:
+    aviso fuera del contexto estricto y fallo dentro.
     """
     errors: list[str] = []
     warnings: list[str] = []
@@ -282,6 +289,18 @@ def flow_problems(report: object, *, strict: bool) -> tuple[list[str], list[str]
     elif estado == "incompleto":
         pendientes = ", ".join(str(item) for item in report["pendientes"]) or "—"
         message = f"el flujo LG19 está incompleto: faltan {pendientes}"
+        (errors if strict else warnings).append(message)
+    elif estado in ("sin_reforma", "sin_trazabilidad"):
+        if estado == "sin_reforma":
+            message = (
+                "el flujo LG19 no tiene reforma que trazar: el corpus no declara ningún cambio"
+                " entre las dos instantáneas"
+            )
+        else:
+            message = (
+                "el flujo LG19 no cierra la traza: hay reforma, pero no llega a una tarea en la"
+                " cola (falta el ticket o la tarea que la corrige)"
+            )
         (errors if strict else warnings).append(message)
     elif estado != "completo":
         errors.append(f"el flujo LG19 declara un estado desconocido: {estado!r}")

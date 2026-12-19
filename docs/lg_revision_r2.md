@@ -65,19 +65,26 @@ distinta del test; lo que cambia es el código bajo prueba.
 
 | Ejecución | Resultado |
 | :--- | :--- |
-| Sobre `ef1140a1` (worktree desacoplado) | `Ran 28 tests`, **23 OK / 5 FAIL** |
-| Sobre `feat/lg19-r2-revision` (integrada) | `Ran 28 tests`, **28 OK** |
+| Sobre `ef1140a1` (worktree desacoplado) | `Ran 32 tests`, **22 OK / 5 FAIL / 5 ERROR** |
+| Sobre `feat/lg19-r2-revision` (integrada) | `Ran 32 tests`, **32 OK** |
 
-Los cinco que fallan en la base son exactamente lo que la ronda tenía que cerrar, y están agrupados
-en `ReformaAImpactoTestCase` a propósito:
+Los diez que no pasan en la base son exactamente lo que la ronda tenía que cerrar:
 
-1. `test_la_reforma_del_monitor_produce_impacto_en_el_grafo` (H1)
-2. `test_el_impacto_es_transitivo_y_no_solo_la_cita_directa` (H1, misma causa)
-3. `test_el_integrador_lee_las_dos_formas_de_retorno` (H3)
-4. `test_la_reforma_produce_la_tarea_correcta_en_la_cola` (H8)
-5. `test_con_destino_declarado_la_correccion_si_se_encola` (H8, control inverso)
+| Caso | Estado en la base | Causa |
+| :--- | :--- | :--- |
+| `test_la_reforma_del_monitor_produce_impacto_en_el_grafo` | FAIL | H1 |
+| `test_el_impacto_es_transitivo_y_no_solo_la_cita_directa` | FAIL | H1 |
+| `test_el_integrador_lee_las_dos_formas_de_retorno` | FAIL | H3 |
+| `test_la_reforma_produce_la_tarea_correcta_en_la_cola` | FAIL | H8 |
+| `test_con_destino_declarado_la_correccion_si_se_encola` | FAIL | H8 |
+| `test_el_flujo_encadena_las_seis_etapas_y_no_finge_una_traza` | ERROR | `trazabilidad` no existe en el informe de la base |
+| `PuertaCiTestCase` (4 casos) | ERROR | `scripts/lg_ci_r2.py` no existe en la base |
 
-Los 23 que pasan en la base son los invariantes que **no** pueden romperse al cerrar los cinco: el
+Los cinco `ERROR` no son un fallo del fichero: son casos que ejercitan piezas que la ronda crea
+(`lg_ci_r2`, la clave `trazabilidad` del informe). También cuentan como diferencial: en la base no hay
+nada que ejecutar.
+
+Los 22 que pasan en la base son los invariantes que **no** pueden romperse al cerrar los diez: el
 contrato de los seis módulos, la forma de los eventos, la firma `run(root, events)`, el
 determinismo, la deduplicación de la cola, el bloqueo por commit no fijado, la gramática de
 evidencias y el inventario sin falsos positivos.
@@ -191,6 +198,63 @@ Se fija con `test_la_reforma_produce_la_tarea_correcta_en_la_cola` y, para que e
 confunda con un muro, con `test_con_destino_declarado_la_correccion_si_se_encola`, que declara el
 módulo y el test citados y exige las cuatro tareas con sus `files_owned` exactos.
 
+### H9 — La puerta de la CI no conocía los estados del flujo (cruce de dos ramas)
+
+`feat/lg19-r2-flujo` añade `sin_reforma` y `sin_trazabilidad` al informe; `feat/lg19-r2-ci` juzgaba
+**cualquier** estado distinto de `completo` como «desconocido» y lo convertía en fallo duro. Cada rama
+es correcta por separado; juntas dejaban el job en rojo por un estado que sí está clasificado:
+
+```
+$ python3 scripts/lg_ci_r2.py gate --report _target/lg19/simulacion.json
+ERROR - el flujo LG19 declara un estado desconocido: 'sin_trazabilidad'
+EXIT=1
+```
+
+Se resuelve en `flow_problems`: los dos estados valen lo mismo que `incompleto` —aviso fuera del
+contexto estricto, fallo dentro—, que es exactamente lo que `flujo` dice con su salida 3 y lo que
+`ci` ya hacía con `incompleto`. Un estado que nadie publica sigue siendo error siempre, y un flujo
+`completo` sin una sola tarea sigue siendo error aunque no sea estricto. Se fija con
+`PuertaCiTestCase` (cuatro casos: aviso, fallo estricto, estado inventado y completo sin tareas).
+
+## 4bis. Las siete ramas
+
+Todas se han traído con `git fetch` y `git merge --no-ff` sobre esta rama, un commit real cada una, y
+se ha comprobado con `git merge-base --is-ancestor <sha> HEAD` que **cada SHA es ancestro** de la
+integración. Ninguna se ha sustituido, reescrito ni *cherry-picked*.
+
+| Rama | SHA integrado | Commits | Asunto |
+| :--- | :--- | :--- | :--- |
+| `contrato` | `70ca340e8ae6e92addadb5be0891ce92271e926d` | 1 | LG19-R2: el contrato de cambio une monitor y grafo (cambio/change, precepto, BOE y ejercicio) |
+| `flujo` | `c40859ea94c200e32e3257fb5cb53cf8f5949bfb` | 1 | LG19 segunda ronda: el flujo arranca del diff de dos instantáneas y exige traza hasta la tarea |
+| `cola` | `f7c58ef74efa86be2520c49dbca8353fe544ff33` | 1 | LG19 r2: la cola solo crea ejecución con destino y audita sus tareas |
+| `auditoria` | `b850fcaedddf8d7794cf16725e7c98f591d56f3b` | 1 | LG19 r2: el auditor no muta entradas, cita la línea exacta y no fabrica respaldos |
+| `cobertura` | `2cf08a04b7e709bd17010af584f2a186b72e00f7` | 1 | LG19 r2: cobertura medida por norma, artículo y apartado con denominadores y evidencia |
+| `ci` | `3bc290c391015b124eb66e42cf1447d38d762a5a` | 1 | LG19 r2: la CI engancha la puerta de check_repo, cierra el alcance y no deja verde un flujo sin traza |
+| `simplifica` | `57f35c4c19638b4b34fc44088e8bc1880367949a` | 1 | LG19 ronda 2: auditoria de duplicacion y complejidad, y simplificacion segura de lg_temporal |
+
+Comprobaciones de revisión sobre las siete, todas por igual:
+
+| Comprobación | Resultado |
+| :--- | :--- |
+| La base `ef1140a1` es ancestro de cada rama | sí, las siete |
+| Commits reales por rama (sin sustitutos) | 1 cada una, 7 en total |
+| Ficheros tocados fuera de la familia `lg_*` | ninguno; `scripts/check_repo.py` lo admite `ci` porque la puerta LG19 vive ahí |
+| `sources/` o `src/` tocados | no |
+| Aserciones borradas o relajadas en tests existentes | ninguna (`grep` de las líneas `-.*assert` en los tests de la línea: 0) |
+| `skipTest` / `expectedFailure` añadidos | ninguno |
+| Tests nuevos que traen | 62 (`ci`), 38 (`cobertura`), 21 (`flujo`), 19 (`cola`), los de `contrato`, `auditoria` y `simplifica` |
+
+Dos excepciones revisadas a mano, con su motivo:
+
+1. **`cola` cambia dos aserciones de `tests/normative/test_lg_cola.py`.** No las relaja: la cola deja
+   de crear tareas de ejecución sin destino, así que el recuento esperado baja de 3 a 2 y de 6 a 5, y
+   **añade** una aserción nueva por cada caso (`roles` y `filtros`). Es un cambio de comportamiento
+   documentado en `docs/lg_cola_r2.md` §6, no un valor retocado para cuadrar.
+2. **`contrato`, `simplifica` y `cobertura` cambian el patrón de alcance de la CI** a `[a-z0-9_]+`,
+   cada uno por separado y con el mismo cambio funcional; `ci` lo sustituye después por
+   `lg_ci_r2.py scope`. Resuelto una sola vez, en el merge de `contrato`, y sustituido al integrar
+   `ci`.
+
 ## 5. Correcciones aplicadas en esta integración
 
 Todas son de la línea LG19, ninguna toca `sources/` ni `src/`, y todas llegan con su prueba en
@@ -210,18 +274,121 @@ Lo que el integrador tuvo que añadir es solo lo que ninguna rama cubría:
 C2 es el único cambio de código propio de la integración. Se aplicó después de comprobar con
 `git diff --stat` de cada rama contra la base que ninguna tocaba `scripts/lg_integracion.py`.
 
+## 5bis. Medidas antes / después
+
+Todo medido en esta máquina, offline, sobre el corpus fijado. «Antes» es un worktree desacoplado en
+`ef1140a1`; «después», esta rama.
+
+### Las puertas
+
+| Puerta | Antes (`ef1140a1`) | Después (`feat/lg19-r2-revision`) |
+| :--- | :--- | :--- |
+| `unittest discover -s tests/normative -p 'test_*.py'` | 415 OK | **652 OK** |
+| `unittest discover -s tests/normative -p 'test_lg_*.py'` | 369 OK | **606 OK** |
+| `unittest discover -s scripts/tests` | 1102 OK (6 omitidos) | **1102 OK (6 omitidos)** |
+| `scripts/check_repo.py` | OK, 152 avisos | **OK, 153 avisos** (el aviso nuevo es el `urllib` de `lg_monitor`) |
+| `lg_integracion.py contract` | correcto, 0 | **correcto, 0** |
+| `tests/normative/test_lg_revision_r2.py` | 27 OK / 5 FAIL | **32 OK** |
+| Alcance de la CI sobre el diff | — | **36 ficheros, todos de la línea** (`lg_ci_r2.py scope`) |
+
+### El flujo y la traza
+
+| Cifra | Antes | Después |
+| :--- | :--- | :--- |
+| Semilla de la reforma | 2 semillas **escritas a mano** con `payload.cambio` | **diff real** de `CCAA_CATALUNA_PRE2027_A` → `CCAA_CATALUNA`, precepto `art-684` |
+| `estado` | `completo` | **`sin_trazabilidad`** (salida 3) |
+| `impacto` | `37 085` — todos los eventos de `grafo`, impacto real de la semilla: **0** (H1) | **`21`** — solo lo atribuible a la reforma |
+| Actividad que no es la reforma | mezclada en las cifras | **`actividad_ajena: 78 128`**, contada aparte |
+| Traza reforma → tarea | no existía | **1 fila**: impacto 21, tickets 0, tareas 0 → `sin_trazabilidad` |
+| Idempotencia (dos pasadas) | igual salvo `queue_dir` | **igual salvo `queue_dir`** (`resumen`, `cobertura`, `trazabilidad`, `origen_cambios`, `cola_artefactos`) |
+
+El cambio de `completo` a `sin_trazabilidad` **no es un retroceso**: el `completo` de antes era vacío
+—la semilla no producía ni un evento de impacto—, y el de ahora cuenta una reforma de verdad que no
+llega a ticket porque el inventario no abre tickets para preceptos de norma autonómica (§6).
+
+### La cola temporal
+
+Medido sobre `_target/lg_cola/queue.json`, con la cola **borrada** antes de la pasada de después (si no,
+quedan dentro las tareas que escribió el código anterior: el fichero es estado derivado que persiste).
+
+| Cifra | Antes | Después |
+| :--- | :--- | :--- |
+| Tareas | 1 971 | **1 499** |
+| Tickets | 555 | 554 |
+| Identificadores repetidos | 0 | **0** |
+| `depends_on` colgantes | 0 | **0** |
+| Agentes sin rama | 0 | **0** |
+| Tareas no-Planner sin `depends_on` | 0 | **0** |
+| **Tareas de ejecución sin un solo fichero** | **1 110** | **0** |
+| **Tareas sin encargo en `brief`** | **1 971** (mediana 0 caracteres) | **0** (mediana 761) |
+| Tareas por ticket | 3 roles: 249, 4 roles: 306 | 2: 251, 3: 215, 4: 88 |
+
+Las dos últimas filas son el cambio de fondo: la cola de antes creaba corrección y regresión sin
+decirle a nadie qué fichero tocar y dejaba el encargo en un campo que el motor no lee. Ahora cada
+tarea de ejecución lleva sus ficheros o no existe, y lleva su encargo donde se lee.
+
+### Cobertura
+
+`lg_backlog.py` publica la cobertura por norma, artículo y apartado con numerador, denominador y
+evidencia (`docs/lg_cobertura.md`). Lo que esta revisión comprueba de ella es que **no cambia la
+semántica del inventario**: el mismo repo da los mismos 379 tickets, y los preceptos que nadie cita
+siguen sin generar ticket (§3, `InventarioTestCase`).
+
 ## 6. Límites y pendientes
 
-Lo que **no** queda resuelto, con el motivo:
+Lo que **no** queda resuelto, con el motivo. Los tres primeros son decisiones de la línea, no del
+integrador; el cuarto es un bloqueo declarado.
 
-1. **H2, la cifra `impacto`.** Distinguir «impacto real» de «eventos de `grafo`» cambia el
-   significado de una clave publicada del informe (`quod.lg19.integracion/1`). Merece su propio
-   cambio con su versión de esquema, no un retoque del integrador en una ronda de revisión.
-2. **H5, los dos grafos.** Unificar `lg_grafo` y `normative_impact` es una decisión de la línea. La
-   recomendación es que el flujo pase el impacto de `lg_grafo` a `lg_cola` por el argumento que ya
-   existe (`impact_snapshot`), en vez de que la cola lea un registro distinto.
-3. **H6, la evidencia del monitor.** Unificar la forma (ruta primero, prosa detrás) es un cambio de
-   `lg_monitor`, que es de otro agente de la ronda.
-4. **La separación coder/oracle** de `AGENTS.md` §2 sigue sin ejecutarse en la línea: la cola crea
-   `planner`, `auditor`, `coder` y `fuzz` por ticket, no un par coder/oracle ciego. Es coherencia con
-   la política vigente, no un defecto de esta ronda.
+1. **BLOQUEO: el job LG19 de la CI queda en rojo en contexto estricto.** Con el flujo nuevo, la
+   reforma que el corpus sostiene (Cataluña, `art-684`) **no llega a ticket**: `lg_backlog` abre
+   tickets para preceptos de las normas `base`, y `CCAA_CATALUNA#art-684` no lo es, así que la traza
+   termina en `sin_trazabilidad` y la salida es `3`. `lg_ci_r2.py gate --strict` la convierte en fallo
+   (correcto), y el job la ejecuta con `STRICT` en PRs, `main` y `feat/lg19-integracion`. **No se ha
+   arreglado inventando el ticket**: hacerlo sería exactamente el falso positivo que la ronda
+   persigue. Se arregla cerrando el inventario de la capa autonómica (que abra tickets para preceptos
+   de norma autonómica citados) o eligiendo como semilla un par de norma `base`; ninguna de las dos
+   cosas es de esta integración. Mientras no se cierre, la línea **no puede declararse verde**.
+2. **H2, la cifra `impacto`.** `flujo` ya separa lo atribuible a la reforma (21 eventos) de
+   `actividad_ajena` (78 128), que es la corrección de fondo. Lo que no se toca es el significado de
+   la clave `resumen.impacto` del esquema publicado (`quod.lg19.integracion/1`): merece su propio
+   cambio con su versión de esquema.
+3. **H5, los dos grafos.** `lg_grafo` y `normative_impact.Registry` siguen siendo dos grafos sobre el
+   mismo corpus. La cola ya acepta el impacto declarado por el evento (`merge_impact`), que es el
+   camino para pasarle el del grafo, pero el flujo todavía no se lo pasa: el campo `impacto` de la
+   tarea sigue vacío sin instantánea del registro.
+4. **H6, la evidencia del monitor.** `lg_monitor` sigue escribiendo «fuente fijada: sources/…», que la
+   gramática del integrador clasifica `sin_esquema`. Es de otro agente de la ronda.
+5. **Correcciones que tocan `src/` sin revisión previa** porque el evento no la pedía: `cola` mide
+   190 sobre la pasada de la ronda 1 y lo deja documentado en `docs/lg_cola_r2.md`. Esta integración
+   no lo ha vuelto a medir (`lg_cola.py audit` es del módulo, no del flujo), así que se cita como
+   suyo y no como comprobado aquí. El pendiente es real: una corrección que toca `src/` sin auditor
+   no debería entrar `READY`.
+6. **`sin_reforma` y `sin_trazabilidad` no son un éxito con otro nombre.** La salida `3` los distingue
+   del `1` (fallo) y del `0` (correcto), y la puerta los trata como `incompleto`. Es la única lectura
+   compatible con «integrar no es validar».
+
+## 7. Qué se puede afirmar y qué no
+
+**Se puede afirmar, con la ejecución delante:**
+
+- Las siete ramas de la ronda están integradas en `feat/lg19-r2-revision` como commits reales, con su
+  SHA verificado como ancestro y sin sustitutos (§4bis).
+- La base era `ef1140a1`, punta de `origin/feat/lg19-integracion`, y sigue siendo ancestro de todo.
+- Las puertas verdes: 652 tests de `tests/normative`, 606 de la línea, 1102 de `scripts/tests`,
+  `check_repo.py` y `contract`.
+- La cadena reforma → impacto → tarea se puede recorrer **sin inyectar el evento**: el candidato lo
+  publica el test en el estado derivado del monitor y el evento lo emite `lg_monitor.run`. En el repo
+  de juguete produce impacto, tareas de planner y auditor y la revisión pedida; con el destino
+  declarado, las cuatro tareas con sus `files_owned` exactos.
+- Una reforma real del corpus (`CCAA_CATALUNA_PRE2027_A` → `CCAA_CATALUNA`) produce **21** eventos de
+  impacto y **no** produce ni un ticket inventado.
+- El inventario no genera tickets para preceptos que nadie cita, y su control inverso sí los genera.
+- El flujo es idempotente y la cola temporal no duplica tareas al reenviar el mismo evento.
+
+**No se puede afirmar:**
+
+- Que la línea esté validada. Integrar no es validar (`AGENTS.md`, política de verificación).
+- Que el job LG19 de la CI esté verde: está rojo en contexto estricto por el bloqueo de §6.1.
+- Que la traza reforma → tarea se cierre sobre el corpus real. Hoy se cierra sobre el repo de juguete
+  y no sobre el corpus, por el mismo motivo.
+- Que `src/` esté auditado: ninguna de las siete ramas escribe en `src/` y esta integración tampoco.

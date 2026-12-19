@@ -536,22 +536,43 @@ class ReformaAImpactoTestCase(RevisionTestCase):
         # antes/después sobre su propia copia.
         self.assertEqual(antes, [dict(event) for event in seed])
 
-    def test_el_flujo_completo_encadena_las_seis_etapas(self) -> None:
+    def test_el_flujo_encadena_las_seis_etapas_y_no_finge_una_traza(self) -> None:
+        """Las seis etapas corren, y el flujo **no** se llama completo si la traza no llega.
+
+        El repo de juguete traza reforma → impacto → tareas, pero su inventario no produce ticket
+        (la mención del módulo no se atribuye a la norma), así que la cadena no se cierra hasta la
+        tarea por su ticket. La ronda 2 lo dice con `sin_trazabilidad` en vez de `completo`: un
+        flujo que no puede enseñar la traza entera no es un éxito. El `completo` de verdad se
+        comprueba sobre el corpus real con `lg_integracion.py simulate` (ver `docs/lg_revision_r2.md`).
+        """
         self.repo.publish_reform()
         seed = reform_events(self.repo)
         report = lg_integracion.run_pipeline(
             self.root, seed, scripts_dir=SCRIPTS, synthetic=False
         )
-        self.assertEqual(report["estado"], "completo", report["pendientes"])
-        self.assertEqual(report["pendientes"], [])
+
         for etapa in report["etapas"]:
             with self.subTest(etapa=etapa["kind"]):
                 self.assertEqual(etapa["status"], "ejecutada", etapa["errors"])
                 self.assertEqual(etapa["errors"], [])
+        self.assertEqual(report["pendientes"], [])
+
+        traza = report["trazabilidad"]
+        self.assertEqual(traza["reformas"], 1)
+        fila = traza["filas"][0]
+        self.assertGreater(fila["impacto"], 0, "la reforma no llegó al impacto")
+        self.assertTrue(fila["en_cola"], "la reforma no llegó a una tarea en la cola")
+        self.assertEqual(fila["tickets"], [], "el inventario del juguete no debe producir ticket")
+
+        self.assertEqual(
+            report["estado"],
+            "sin_trazabilidad",
+            "el flujo se declara completo sin cerrar la traza hasta la tarea por su ticket",
+        )
+        self.assertNotEqual(report["estado"], "completo")
 
 
 # ------------------------------------------------------------------------ inventario
-
 
 class InventarioTestCase(RevisionTestCase):
     """El inventario no inventa trabajo: un precepto que nadie cita no es un ticket."""
@@ -655,6 +676,72 @@ class DeterminismoTestCase(RevisionTestCase):
             any("commit_no_fijado" in motivo for motivo in bloqueado["payload"]["motivos"])
         )
         self.assertTrue(tasks(cola), "el evento válido no dejó ninguna tarea")
+
+
+# ------------------------------------------------------------------- la puerta de la CI
+
+
+class PuertaCiTestCase(RevisionTestCase):
+    """La puerta de la CI tiene que conocer los estados que publica el flujo.
+
+    `feat/lg19-r2-flujo` añade `sin_reforma` y `sin_trazabilidad` al informe;
+    `feat/lg19-r2-ci` juzgaba cualquier estado distinto de `completo` como «desconocido» y lo
+    convertía en fallo. Las dos ramas son correctas por separado y juntas dejaban la puerta en rojo
+    por un estado que sí está clasificado. Este test fija el reparto: los dos estados nuevos valen
+    lo mismo que `incompleto` —aviso fuera del contexto estricto, fallo dentro— y un estado que
+    nadie publica sigue siendo un error siempre.
+    """
+
+    def _informe(self, estado: str) -> dict:
+        return {
+            "schema": "quod.lg19.integracion/1",
+            "estado": estado,
+            "etapas": [],
+            "resumen": {},
+            "cola_artefactos": [{"kind": "cola", "ruta": "queue.json", "existe": True, "tareas": 1}],
+            "pendientes": [],
+            "evidencia": {
+                "modo": "estructural",
+                "totales": {},
+                "findings": [],
+                "eventos_sin_evidencia": [],
+            },
+        }
+
+    def test_los_estados_del_flujo_no_cierra_son_aviso_sin_contexto_estricto(self) -> None:
+        import lg_ci_r2
+
+        for estado in ("sin_reforma", "sin_trazabilidad"):
+            with self.subTest(estado=estado):
+                errors, warnings = lg_ci_r2.flow_problems(self._informe(estado), strict=False)
+                self.assertEqual(errors, [], errors)
+                self.assertTrue(
+                    any("traza" in line or "reforma" in line for line in warnings), warnings
+                )
+
+    def test_los_estados_del_flujo_no_cierra_son_fallo_en_contexto_estricto(self) -> None:
+        import lg_ci_r2
+
+        for estado in ("sin_reforma", "sin_trazabilidad"):
+            with self.subTest(estado=estado):
+                errors, _warnings = lg_ci_r2.flow_problems(self._informe(estado), strict=True)
+                self.assertTrue(errors, f"{estado} pasó la puerta estricta")
+
+    def test_un_estado_que_nadie_publica_sigue_siendo_error(self) -> None:
+        import lg_ci_r2
+
+        for estado in ("casi", "completo_pero_no"):
+            with self.subTest(estado=estado):
+                errors, _warnings = lg_ci_r2.flow_problems(self._informe(estado), strict=False)
+                self.assertTrue(any("desconocido" in line for line in errors), errors)
+
+    def test_un_flujo_completo_sin_tareas_sigue_siendo_error(self) -> None:
+        import lg_ci_r2
+
+        informe = self._informe("completo")
+        informe["cola_artefactos"] = []
+        errors, _warnings = lg_ci_r2.flow_problems(informe, strict=False)
+        self.assertTrue(any("ni una tarea" in line for line in errors), errors)
 
 
 # ----------------------------------------------------------------------------- evidencias
