@@ -239,6 +239,23 @@ class InputValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             solve(lambda a: burden(), [custom()], 1, config=sv.SolverConfig(extra_breakpoints={"fantasma": (1,)}))
 
+    def test_la_configuracion_no_acepta_bool_ni_float_ni_rupturas_que_no_sean_enteros(self):
+        # `bool` es `int` y `9.0` se lee como 9: el llamador no puede colar una rejilla o un tope
+        # que no sea un entero de céntimos. Las rupturas se recorren en céntimos uno a uno.
+        for kw in (
+            {"grid_points": True},
+            {"polish_radius": False},
+            {"max_discrete_combinations": 1.0},
+            {"refine_top": 2.0},
+            {"extra_breakpoints": {"c": [1, 2]}},
+            {"extra_breakpoints": {"c": (1.5,)}},
+            {"extra_breakpoints": {"c": (True,)}},
+            {"extra_breakpoints": {"": (1,)}},
+        ):
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                sv.SolverConfig(**kw)
+        self.assertEqual(sv.SolverConfig(extra_breakpoints={"c": (0, 150_000)}).extra_breakpoints["c"], (0, 150_000))
+
     def test_sin_palancas_no_hay_recomendacion(self):
         result = solve(lambda a: burden(), [], 1_000_000)
         self.assertIsInstance(result, sv.NoRecommendation)
@@ -868,6 +885,18 @@ class BridgeAdapterTest(unittest.TestCase):
         pension = {a.name: a.value for a in result.actions}["pension_plan_contribution"]
         self.assertGreater(pension, 0)
         self.assertEqual(result.delta_by_tax_cents["cotizaciones_ss"], pension // 100)
+
+    def test_otros_impuestos_no_pueden_redefinir_las_cuotas_del_puente(self):
+        # Un `update` silencioso cambiaría la cuota del puente por la de `other_taxes` y el
+        # certificado se construiría sobre una cifra que el puente nunca devolvió.
+        evaluate = sv.bridge_evaluator(
+            self.case_for,
+            evaluate=self.fake_bridge_evaluate,
+            other_taxes=lambda a: {T.IRPF_ESTATAL: 1},
+        )
+        with self.assertRaises(sv.SolverError) as error:
+            evaluate({})
+        self.assertIn("irpf_estatal", str(error.exception))
 
     def test_una_cuota_ausente_es_un_error_y_no_un_cero(self):
         evaluate = sv.bridge_evaluator(self.case_for, evaluate=lambda case: FakeAssessment({"state_net_tax_liability": 1}))

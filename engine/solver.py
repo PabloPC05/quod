@@ -130,10 +130,34 @@ class SolverConfig:
     polish_radius: int = 64  # céntimos a cada lado del mejor punto que se recorren uno a uno (escalones del redondeo)
 
     def __post_init__(self) -> None:
+        # Los enteros son enteros: `bool` es `int` en Python y un `float` arrastra redondeo binario
+        # en una rejilla que se recorre en céntimos. Un `True` en `max_discrete_combinations` se
+        # leería como 1 y una rejilla `9.0` como 9 sin que el llamador se entere.
+        for name in (
+            "grid_points",
+            "refine_top",
+            "joint_limit",
+            "max_discrete_combinations",
+            "max_rounds",
+            "polish_radius",
+        ):
+            if type(getattr(self, name)) is not int:
+                raise ValueError(
+                    f"`{name}` debe ser un entero (céntimos o cuenta), no {type(getattr(self, name)).__name__}"
+                )
         if self.grid_points < 2 or self.refine_top < 1 or self.joint_limit < 1 or self.max_rounds < 1:
             raise ValueError("configuración del solver fuera de rango")
         if self.max_discrete_combinations < 1 or self.polish_radius < 0:
             raise ValueError("`max_discrete_combinations` debe ser positivo y `polish_radius` no negativo")
+        if not isinstance(self.extra_breakpoints, Mapping):
+            raise ValueError("`extra_breakpoints` debe ser un mapa palanca -> tupla de enteros")
+        for lever, values in self.extra_breakpoints.items():
+            if not isinstance(lever, str) or not lever.strip():
+                raise ValueError(f"`extra_breakpoints` lleva una palanca sin nombre: {lever!r}")
+            if not isinstance(values, tuple) or not all(type(value) is int for value in values):
+                raise ValueError(
+                    f"`extra_breakpoints[{lever!r}]` debe ser una tupla de enteros en céntimos: {values!r}"
+                )
 
 
 @dataclass(frozen=True)
@@ -707,7 +731,13 @@ def bridge_evaluator(
             raise SolverError(f"el puente no devolvió `{state_output}` o `{regional_output}` con {dict(assignment)!r}")
         out: dict[tb.Tax, int] = {tb.Tax.IRPF_ESTATAL: state, tb.Tax.IRPF_AUTONOMICO: regional}
         if other_taxes is not None:
-            out.update(other_taxes(assignment))
+            extra = other_taxes(assignment)
+            clash = sorted(tb.Tax(tax).value for tax in extra if tb.Tax(tax) in out)
+            if clash:  # un `update` silencioso cambiaría la cuota del puente sin avisar
+                raise SolverError(
+                    f"`other_taxes` no puede redefinir las cuotas que devuelve el puente: {', '.join(clash)}"
+                )
+            out.update({tb.Tax(tax): amount for tax, amount in extra.items()})
         return out
 
     return run
