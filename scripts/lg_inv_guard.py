@@ -701,13 +701,8 @@ def validate(
         codigos: dict[str, int] = {}
         rota = False
         for nombre, argv in pasos:
-            # Un paso que la guardia cortó deja de tener sentido el siguiente: el árbol ya no está
-            # entero y seguir daría cifras de un flujo a medias.
-            if rota:
-                report["pasos"].append(
-                    {"nombre": nombre, "guardia": "no_ejecutado", "code": None, "motivo": "guardia previa"}
-                )
-                continue
+            # Cada paso es un hijo nuevo: que la guardia corte el piloto no invalida la medida del
+            # recorte, que es otro proceso. Se sigue, y el corte queda dicho paso a paso.
             run = run_guarded(argv, limite_mb=limite_mb, intervalo=intervalo, cwd=base)
             codigos[nombre] = run["code"]
             report["pasos"].append(
@@ -749,7 +744,7 @@ def validate(
             report["bloqueos"] = list(
                 dict.fromkeys(
                     bloqueos
-                    + [f"`{paso['nombre']}`: {paso['guardia']}" for paso in report["pasos"] if paso["guardia"] not in ("ok", "no_ejecutado")]
+                    + [f"`{paso['nombre']}`: {paso['guardia']}" for paso in report["pasos"] if paso["guardia"] != "ok"]
                 )
             )
         report["cobertura"] = {

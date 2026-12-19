@@ -569,9 +569,10 @@ class ValidateTest(unittest.TestCase):
             )
         self.assertEqual(report["estado"], "guardia_excedida")
         self.assertEqual(guard.exit_code(report["estado"]), guard.EXIT_GUARDIA)
-        # El paso que va detrás de una guardia cortada no se ejecuta: medio flujo no es una cifra.
-        self.assertEqual(report["pasos"][2]["guardia"], "no_ejecutado")
-        self.assertEqual(len(hitos), 2)
+        # El recorte es otro hijo: se mide igual, porque su subconjunto también hay que declararlo.
+        self.assertEqual(report["pasos"][1]["guardia"], "rss_excedido")
+        self.assertEqual(report["pasos"][2]["guardia"], "ok")
+        self.assertEqual(len(hitos), 3)
 
     def test_un_lock_tomado_bloquea_sin_esperar(self) -> None:
         self._plan()
