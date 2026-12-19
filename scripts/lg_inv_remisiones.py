@@ -13,7 +13,10 @@ nada:
 1. **Unidad como nodo y `unit_path` como dato.** Cada evento lleva `article` (el identificador
    completo, `art-24.1.a`), `payload.source_id` y `payload.unit_path` (la lista de apartado/letra,
    vacía en el artículo). La arista de remisión se publica en ese grano, con el marcador que la
-   sostiene tal y como lo extrajo `lg_grafo`.
+   sostiene tal y como lo extrajo `lg_grafo`. Una referencia sin resolver es la excepción
+   declarada: si la cita vive en un fichero que no es una norma fijada (un módulo, un test, un
+   ADR), el evento no afirma unidad —`article` a `null` y `unit_path` vacía— y el precepto citado
+   queda en `payload.clave`/`payload.apartado`.
 
 2. **Dependencias transitivas por unidad.** Cierre de ida (lo que una unidad necesita para leerse)
    y de vuelta (qué unidades dependen de ella), con profundidad, camino y marcador de cada salto.
@@ -35,7 +38,10 @@ nada:
 5. **Referencias ambiguas y ausentes.** Los `no_resueltos` de `lg_grafo` se clasifican y se les
    añade lo que faltaba para decidir: las normas candidatas que **tienen** el precepto y, si la
    cita trae apartado, si ese apartado existe en cada candidata (`apartado_en_texto`). No se
-   resuelve nada aquí: se expone el dato que decidiría.
+   resuelve nada aquí: se expone el dato que decidiría. El evento se identifica por el fichero
+   que cita (`payload.origen`, `payload.linea`) y, si ese fichero es una fuente fijada, por su
+   norma; el precepto citado no puede ser su `article`, porque la norma que lo sostiene es justo
+   la que no se conoce.
 
 6. **Efecto de un cambio en reglas y pruebas.** Para cada evento de entrada que declara un cambio
    (`payload.cambio`: `alta`, `modificacion`, `baja`) se resuelve su unidad y se publica el
@@ -60,6 +66,10 @@ Contrato de eventos (común a los `scripts/lg_<nombre>.py`)
 | `evidence` | lista de cadenas `fichero:línea …` con el hecho que sostiene el vínculo |
 | `review_required` | `true` cuando el vínculo lo sostiene una inferencia (no una prueba) |
 | `payload` | objeto; `payload.source_id` y `payload.unit_path` siempre presentes |
+
+Un evento afirma una unidad (`article` + `payload.unit_path`) solo cuando esa unidad tiene norma:
+una referencia hallada en un fichero que no es una fuente fijada lleva `article: null` y
+`payload.unit_path: []`, y la cita queda en `payload.clave`/`payload.apartado`.
 
 `payload.tipo` dice qué es el evento: `remision`, `ley`, `ciclo`, `dependencia`,
 `referencia_ambigua`, `referencia_ausente`, `cambio`, `efecto`, `cambio_no_resuelto` o `truncado`.
@@ -755,7 +765,16 @@ def _candidatos(
 def eventos_de_referencias(
     grafo: lg_grafo.Grafo, *, max_referencias: int = MAX_REFERENCIAS
 ) -> list[dict[str, Any]]:
-    """Los no resueltos de `lg_grafo`, clasificados y con las normas candidatas que quedaban."""
+    """Los no resueltos de `lg_grafo`, clasificados y con las normas candidatas que quedaban.
+
+    El sujeto del evento es el fichero que hace la cita (`payload.origen` y `payload.linea`), no
+    una unidad de una norma: la cita está sin resolver justamente porque no se sabe de qué norma
+    es. Por eso `article` y `payload.unit_path` solo se publican cuando el fichero citante **es**
+    una norma fijada, que es cuando el precepto citado es una unidad suya y `payload.source_id` la
+    sostiene. En cualquier otro caso el precepto citado se queda donde el corpus lo deja, en
+    `payload.clave` y `payload.apartado`: afirmarlo como `article` le atribuía la norma del
+    identificador que nadie ha demostrado.
+    """
     eventos: list[dict[str, Any]] = []
     for entrada in grafo.no_resueltos[:max_referencias]:
         motivo = entrada.get("motivo") or "sin_fuente"
@@ -775,7 +794,17 @@ def eventos_de_referencias(
             )
         clave = entrada.get("key")
         apartado = entrada.get("apartado")
-        article = f"{clave}.{apartado}" if clave and apartado else clave
+        # La norma del evento es la del fichero que cita. Un módulo, un test o un ADR no son
+        # normas del `MANIFEST`: sin norma no hay unidad que afirmar, y el precepto citado se queda
+        # en `payload.clave`/`payload.apartado`. Publicar aquí `article` era lo que dejaba 4 492
+        # eventos afirmando una unidad sin `payload.source_id` y lo que colapsaba en la misma clave
+        # («», `art-73`, []) las citas de ficheros distintos.
+        norma = grafo.corpus.source(ley_origen) if ley_origen else None
+        article: str | None = None
+        unit_path: list[str] = []
+        if norma is not None:
+            article = f"{clave}.{apartado}" if clave and apartado else clave
+            unit_path = [apartado] if apartado else []
         eventos.append(
             _evento(
                 {
@@ -791,11 +820,11 @@ def eventos_de_referencias(
                     "apartado": apartado,
                     "candidatos": candidatos,
                 },
-                source=grafo.corpus.source(ley_origen) if ley_origen else None,
+                source=norma,
                 article=article,
                 evidencia=evidencia,
                 review_required=True,
-                unit_path=[apartado] if apartado else [],
+                unit_path=unit_path,
             )
         )
     if len(grafo.no_resueltos) > max_referencias:
