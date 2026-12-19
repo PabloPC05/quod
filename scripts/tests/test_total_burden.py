@@ -6,17 +6,38 @@ import dataclasses
 import json
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import aeat_evidence_registry as registry  # noqa: E402
+import golden_fixtures  # noqa: E402
 import schema_lite  # noqa: E402
 import total_burden as tb  # noqa: E402
 import trust_budget as trust  # noqa: E402
 
-GOLDEN = ("tests/golden_aeat cap. 15",)
+# `trust_budget` verifica cada referencia contra `tests/golden_aeat/`; estos tests ejercitan la matriz
+# y los contadores con módulos inventados, así que inyectan un registro con un caso oficial ficticio
+# que cubre esos módulos (ver `golden_fixtures`) en lugar de citar un nombre que ya no es evidencia.
+GOLDEN = (golden_fixtures.OFFICIAL_FIXTURE,)
+_FIXTURE_MODULES = ("Filing_obligation_and_modelo100", "Galicia_tax_liability", "Modulo_desconocido")
+_patch = None
+
+
+def setUpModule():
+    global _patch
+    fixture = golden_fixtures.official_registry({m: {"Modelo100StateReturn"} for m in _FIXTURE_MODULES})
+    _patch = unittest.mock.patch.object(registry, "default_registry", return_value=fixture)
+    _patch.start()
+
+
+def tearDownModule():
+    _patch.stop()
+
+
 IRPF = tb.CatalaSource("Filing_obligation_and_modelo100", "Modelo100StateReturn", "state_tax_liability", "validado_aeat", GOLDEN)
 IS_PARAM = tb.ParameterSource("tipo_efectivo", "0.25", "tipo", "MANIFEST:LIS_27_2014 art. 29.1")
 SS_PARAM = tb.ParameterSource("cuota_fija", "294.00", "euros/mes", "declarado por el usuario")
