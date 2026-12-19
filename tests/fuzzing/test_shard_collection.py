@@ -218,3 +218,20 @@ def test_shard_classification_flags_orphans_and_stale_names():
     table_now = set(conftest._shards_by_test())
     files = conftest._declared_tests_by_file()
     assert conftest._classify(table_now, set(), files, set()) == ([], [])
+
+
+def test_missing_artifacts_names_the_runtime_and_each_absent_package(monkeypatch):
+    """El generador de fuzz pide el artefacto de su paquete, y el mensaje dice cuál falta.
+
+    Regresión de la cabecera del fichero generado: antes se saltaba entero si faltaban
+    `lirpf_2026` o `ccaa_2026` —aunque su propio paquete estuviera construido— y un fichero
+    saltado no es un test fallido. Ahora la recogida falla y el mensaje nombra lo que falta.
+    """
+    monkeypatch.setattr(_bridge, "runtime_available", lambda: True)
+    monkeypatch.setattr(_bridge, "package_available", lambda package: package == "ccaa_2026")
+
+    assert _bridge.missing_artifacts(["ccaa_2026"]) == []
+    assert _bridge.missing_artifacts(["ccaa_2026", "ip_2026"]) == ["ip_2026"]
+
+    monkeypatch.setattr(_bridge, "runtime_available", lambda: False)
+    assert _bridge.missing_artifacts(["ccaa_2026"]) == ["libcatala"]

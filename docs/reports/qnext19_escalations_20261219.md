@@ -55,6 +55,11 @@ LD_LIBRARY_PATH= scripts/clerk_slot.sh clerk build >/dev/null &&
 QUOD_FUZZ_PROFILE=fast PYTHONPATH=tests/fuzzing python3 -m pytest <out> -q -n 2
 ```
 
+Las tres órdenes van dentro de `nix develop --command bash -c '…'` —fuera del devShell no hay
+`clerk`— y `clerk build` necesita el target del ticket (`ccaa_2026`, `ip_2026`). La receta
+verificada, con las cifras que tiene que dar cada ticket, está en
+`patches/qnext19-tests/README.md` y `docs/reports/qfast19_reintento_20261219.md`.
+
 | Tarea | Fragmento / módulo | Resultado |
 | :--- | :--- | :--- |
 | `W2-IB-01` | `illes_balears` / `BalearicIslands_scale` | **4 passed** |

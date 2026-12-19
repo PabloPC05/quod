@@ -234,6 +234,7 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_shard_collection_isd_shard_fails_without_the_isd_package",
         "test_shard_collection_isd_shard_collects_every_property_with_the_isd_package",
         "test_shard_classification_flags_orphans_and_stale_names",
+        "test_missing_artifacts_names_the_runtime_and_each_absent_package",
     ),
     "ccaa.galicia": (
         "test_galicia_minimum_allocation_never_exceeds_each_taxable_base",
@@ -335,6 +336,7 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_shard_collection_isd_shard_fails_without_the_isd_package",
         "test_shard_collection_isd_shard_collects_every_property_with_the_isd_package",
         "test_shard_classification_flags_orphans_and_stale_names",
+        "test_missing_artifacts_names_the_runtime_and_each_absent_package",
     ),
 }
 

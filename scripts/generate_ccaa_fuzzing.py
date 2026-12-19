@@ -926,6 +926,7 @@ class Generator:
         ]
         imports = "\n".join(self.import_line(name) for name in sorted(self.imported))
         header = HEADER.format(
+            package=self.package,
             imports=imports,
             state_helper=STATE_MODULE_HELPER if self.package != CCAA_PACKAGE else "",
             accrual_year=self.accrual_year,
@@ -1020,7 +1021,7 @@ cuantías del mínimo de los arts. 57 a 60 se sortean en el rango que publica el
 las calcula, porque un dato fuera de ese rango es un error de quien llama y el *scope* no
 lo corrige (ADR 003 §4.4). Cada test generado lista las precondiciones que aplica.
 
-Ejecución (con `clerk build` hecho):
+Ejecución (con el artefacto del paquete de este fichero construido: `clerk build <paquete>`):
 
     QUOD_FUZZ_PROFILE=fast python3 -m pytest <este fichero> -q -n auto
 """
@@ -1030,21 +1031,25 @@ from __future__ import annotations
 import os
 
 import hypothesis.strategies as st
-import pytest
 from hypothesis import HealthCheck, given, settings
 
 import _bridge
 
-if not _bridge.target_available():
-    pytest.skip(
-        f"Falta `_target/python`; ejecuta `{{_bridge.build_command()}}` antes del fuzzing.",
-        allow_module_level=True,
+# La cola lee el código de salida de `pytest`, y un fichero que se salta entero no es un test
+# fallido: se quedaría en verde sin haber fuzzeado nada. Si falta el artefacto del paquete del
+# que este fichero importa sus módulos, la recogida falla y dice qué construir. Se pide solo ese
+# paquete (más el runtime), no los de las demás oleadas.
+_missing = _bridge.missing_artifacts(("{package}",))
+if _missing:
+    raise RuntimeError(
+        "Falta en `_target/python`: " + ", ".join(_missing) +
+        f"; ejecuta `{{_bridge.build_command()}}` antes del fuzzing."
     )
 
-# `_bridge.bootstrap()` deja el runtime (`catala_runtime`) y los módulos compartidos en
-# `sys.path`; sin él el fichero generado solo funciona dentro de `tests/fuzzing/`, donde
-# ya lo hace el `pytest_configure` del conftest.
-_bridge.bootstrap()
+# `_bridge.ensure()` deja en `sys.path` el runtime (`libcatala`) y el paquete de este fichero
+# —y solo ese—, con los módulos compartidos ya registrados. Es lo que hace falta antes de
+# importar `catala_runtime`, y no acopla el fichero a los paquetes de las otras oleadas.
+_bridge.ensure("{package}")
 
 from catala_runtime import Array, Bool, Date, Decimal, Integer, Money, Option, Unit  # noqa: E402
 

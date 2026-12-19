@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from types import ModuleType
 
@@ -82,6 +83,19 @@ def missing_artifact(package: str) -> str:
         f"Falta `{TARGET_DIR / package}` o el runtime `{TARGET_DIR / 'libcatala'}`; "
         f"ejecuta `{build_command()}` antes del fuzzing."
     )
+
+
+def missing_artifacts(packages: Iterable[str]) -> list[str]:
+    """Artefactos que faltan en `_target/python` para los paquetes pedidos.
+
+    Devuelve `libcatala` si no está el runtime —sin él no importa ningún paquete— y el
+    nombre de cada paquete sin artefacto. La usa la cabecera del fichero de fuzzing
+    generado: la cola lee el código de salida de `pytest`, y un módulo que se salta no es
+    un test fallido, así que el artefacto ausente tiene que verse en vez de dejar el
+    fichero sin ejecutar.
+    """
+    missing = [] if runtime_available() else ["libcatala"]
+    return missing + [package for package in packages if not package_available(package)]
 
 
 def bootstrap() -> None:
