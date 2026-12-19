@@ -638,6 +638,81 @@ class FragmentoEstatalTest(unittest.TestCase):
         self.assertEqual(code, 1)
 
 
+class EnumOfTest(unittest.TestCase):
+    """Regresión: `enum_of` con una variante cuyo contenido es otra enumeración.
+
+    `st.sampled_from` sobre una lista que mezclaba valores y estrategias devolvía la estrategia
+    sin sortear (`'SampledFromStrategy' object has no attribute 'code'` en `W5-IP-02:fuzz`).
+    Se ejecuta el `enum_of` que emite el generador con una `st` mínima, sin `hypothesis`.
+    """
+
+    @staticmethod
+    def _enum_of():
+        import enum
+        import types
+
+        header = generate_ccaa_fuzzing.HEADER
+        start = header.index("def enum_of(")
+        end = header.find("\n\n\n", start)
+        source = header[start : end if end != -1 else len(header)].replace("{{}}", "{}")
+
+        class Strategy:
+            def __init__(self, sample):
+                self.sample = sample
+
+            def map(self, fn):
+                return Strategy(lambda: fn(self.sample()))
+
+        class OneOf(Strategy):
+            def __init__(self, variants):
+                self.variants = list(variants)
+                super().__init__(lambda: self.variants[-1].sample())
+
+        class SampledFrom(Strategy):
+            # Como `hypothesis`: devuelve los elementos tal cual, sin sortearlos.
+            def __init__(self, values):
+                self.variants = list(values)
+                super().__init__(lambda: self.variants[-1])
+
+        fake_st = types.SimpleNamespace(
+            just=lambda value: Strategy(lambda: value),
+            one_of=OneOf,
+            sampled_from=SampledFrom,
+        )
+
+        class Unit:
+            pass
+
+        def make_enum(name, labels):
+            code = enum.Enum("Code", labels)
+
+            class Generated:
+                Code = code
+
+                def __init__(self, c, payload):
+                    self.code, self.payload = c, payload
+
+            Generated.__name__ = name
+            return Generated
+
+        namespace = {"st": fake_st, "Unit": Unit}
+        exec(source, namespace)
+        return namespace["enum_of"], make_enum, Strategy
+
+    def test_variantes_con_contenido_enumerado_se_sortean(self) -> None:
+        enum_of, make_enum, Strategy = self._enum_of()
+        inner = make_enum("Inner", ["A", "B"])
+        outer = make_enum("Outer", ["Plain", "Nested"])
+        variants = enum_of(outer, {"Code.Nested": enum_of(inner)}).variants
+        self.assertEqual(len(variants), 2)
+        for variant in variants:
+            self.assertIsInstance(variant, Strategy)
+        nested = variants[1].sample()
+        self.assertIsInstance(nested, outer)
+        # El contenido es el valor sorteado de la enumeración interior, no una estrategia.
+        self.assertIsInstance(nested.payload, inner)
+
+
 class FragmentoEstatalMixtoTest(unittest.TestCase):
     """Un fragmento estatal con tickets autonómicos: cada módulo va a su paquete.
 
