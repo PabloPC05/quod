@@ -18,8 +18,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 COVERAGE_PATH = REPO_ROOT / "docs" / "COVERAGE.md"
 
-# Los cinco estados de la matriz (AGENTS.md §3 y cabecera de docs/COVERAGE.md).
-STATES = ("pendiente", "en_curso", "auditado", "validado_aeat", "no_computacional")
+# Los seis estados de la matriz (AGENTS.md §3 y cabecera de docs/COVERAGE.md).
+STATES = ("pendiente", "en_curso", "contrastado", "auditado", "validado_aeat", "no_computacional")
 
 MODULE_CELL = re.compile(r"`?(src/[^`|\s]+\.catala_en\.md)`?")
 TICKET_CELL = re.compile(r"^(W[0-9][A-Za-z0-9-]*|B0-[0-9]+)$")

@@ -673,11 +673,12 @@ CONTRACT_STATES = ("determinista_implementable", "bloqueado", "dependencia_pendi
 SCOPE_STATES = ("determinista", "bloqueado", "dependencia_pendiente")
 EXCLUSION_BEHAVIORS = ("unknown", "absent_output", "out_of_scope")
 COVERAGE_STATUSES = frozenset(
-    {"pendiente", "en_curso", "auditado", "validado_aeat", "no_computacional"}
+    {"pendiente", "en_curso", "contrastado", "auditado", "validado_aeat", "no_computacional"}
 )
 # Estados de COVERAGE que afirman una verificación del módulo. Una duda abierta de severidad `alta` o
-# con `needs_adr`, o un scope bloqueado, impide los dos: ni `auditado` ni `validado_aeat` (ADR 038 §16.4).
-COVERAGE_BLOCKING_STATES = frozenset({"auditado", "validado_aeat"})
+# con `needs_adr`, o un scope bloqueado, impide los tres: ni `contrastado` ni `auditado` ni
+# `validado_aeat` (ADR 038 §16.4).
+COVERAGE_BLOCKING_STATES = frozenset({"contrastado", "auditado", "validado_aeat"})
 CLOSED_QUESTION_STATUSES = frozenset({"cerrada", "resuelta", "closed", "resolved"})
 
 
@@ -1124,7 +1125,7 @@ def coverage_row_problems(fragment: dict, statuses: dict[str, str]) -> list[str]
 
 
 def coverage_blocker_problems(fragment: dict, statuses: dict[str, str]) -> list[str]:
-    """Un ticket bloqueado o con dudas bloqueantes no puede estar `auditado` ni `validado_aeat`.
+    """Un ticket bloqueado o con dudas bloqueantes no puede estar `contrastado`, `auditado` ni `validado_aeat`.
 
     Es la mitad que falta de la separación por estado de contrato: el núcleo determinista puede
     cerrar su spec, pero mientras una duda abierta bloquee la verificación, el módulo no se declara
@@ -1518,6 +1519,38 @@ def check_wave2_closures(root: Path, errors: list[str], warnings: list[str]) -> 
                 )
 
 
+def audited_without_auditor(root: Path) -> list[str]:
+    """Tickets que `docs/COVERAGE.md` da por `auditado` sin su `<ticket>__auditor.json` en el repo.
+
+    `auditado` afirma que el Blind Auditor ha cerrado el ticket; sin su cierre JSON la fila solo
+    puede ser `contrastado` (Coder + Oracle cruzados). Es el desfase heredado de cuando
+    `integrate_wave2.py` escribía `auditado` al fusionar el cruce.
+    """
+    reports_dir = root / collect_reports.REPORTS_DIR_NAME
+    return sorted(
+        ticket_id
+        for ticket_id, state in coverage_statuses(root).items()
+        if state == "auditado" and not (reports_dir / f"{ticket_id}__auditor.json").is_file()
+    )
+
+
+def check_audited_have_auditor(root: Path, warnings: list[str]) -> None:
+    """Aviso (no error) por cada ticket `auditado` sin cierre del Blind Auditor.
+
+    Es aviso y no error porque hay un histórico de filas `auditado` anteriores a la separación
+    `contrastado`/`auditado`: `python3 scripts/integrate_wave2.py --sync-coverage` las lista y,
+    con `--write`, las recalcula. Cuando ese histórico se sanee, este aviso pasa a error.
+    """
+    missing = audited_without_auditor(root)
+    if missing:
+        shown = ", ".join(missing[:8]) + (" …" if len(missing) > 8 else "")
+        warnings.append(
+            f"docs/COVERAGE.md: {len(missing)} ticket(s) `auditado` sin docs/ticket_reports/"
+            f"<ticket>__auditor.json ({shown}); sin el cierre del Blind Auditor solo valen "
+            "`contrastado` (`integrate_wave2.py --sync-coverage`)"
+        )
+
+
 def check_legal_and_boundaries(
     errors: list[str], warnings: list[str], *, literal_text: bool = True
 ) -> None:
@@ -1579,6 +1612,7 @@ def main(argv: list[str] | None = None) -> int:
     check_planner_fragments(ROOT, errors, warnings)
     if not args.skip_wave2_closures:
         check_wave2_closures(ROOT, errors, warnings)
+        check_audited_have_auditor(ROOT, warnings)
     if not args.skip_symbol_index:
         check_symbol_index(errors)
     if not args.skip_reports:

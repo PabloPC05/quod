@@ -47,7 +47,7 @@ exactamente `--max-workers` agentes vivos:
 - **`_target/wave_state_status.json`**: resumen compacto reescrito en cada ciclo; es lo único que
   lee el orquestador.
 - **`tasks seed <slug> [<slug> …]`**: siembra en caliente las tareas `F1` (Coder + Oracle) de cada
-  ticket del fragmento que no esté `auditado`/`validado_aeat` en `docs/COVERAGE.md`, con las
+  ticket del fragmento que no esté `contrastado`/`auditado`/`validado_aeat` en `docs/COVERAGE.md`, con las
   mismas dependencias que la expansión de un Planner aprobado y sin duplicar ninguna.
 
 Multi-oleada sin cambiar el motor: el target de integración de una tarea es la rama base (`main`)
@@ -154,8 +154,10 @@ FOREIGN_CCAA = {"gipuzkoa": "luffy", "alava": "luffy"}
 FOREIGN_TICKET_PREFIXES = ("W2-SS-", "W2-VI-")
 # Prioridad de las tareas `F1`: 1 para todos los slugs y `--priority slug=N` (repetible) la cambia.
 DEFAULT_F1_PRIORITY = 1
-# Estados de `docs/COVERAGE.md` que dan un ticket por cerrado: `tasks seed` no los siembra.
-COVERAGE_DONE_STATES = ("auditado", "validado_aeat")
+# Estados de `docs/COVERAGE.md` con la fase F1 (Coder + Oracle cruzados) ya hecha: `tasks seed` no
+# los siembra. `contrastado` = F1 integrada, auditor pendiente; `auditado` = además cerrado por el
+# Blind Auditor (`integrate_wave2.py --audited`).
+COVERAGE_DONE_STATES = ("contrastado", "auditado", "validado_aeat")
 # Ficheros compartidos que un agente de F1 no puede tocar nunca: los regenera el merge_worker.
 F1_FORBIDDEN_FILES = (
     "clerk.toml",
@@ -1336,6 +1338,9 @@ class GitMerger:
         post: list[tuple[str, ...]] = []
         if task.role == "planner":
             post = [("scripts/wire_wave2.py", task.ccaa)]
+        elif task.role == "auditor" and ticket is not None:
+            # Cierre del Blind Auditor aprobado (`closure` ya lo comprobó): `contrastado` → `auditado`.
+            post = [("scripts/integrate_wave2.py", "--audited", task.ticket)]
         return self._finish(
             unit, cwd, target, old, post=post,
             on_gate=lambda gate: MergeResult("verify_failed", gate, feedback={task.id: gate}),
@@ -1470,7 +1475,7 @@ def expand_planner(
 
     Es la única fuente de tareas `F1`: la llama el `merge_worker` al fusionar un Planner aprobado y
     `tasks seed` para sembrar en caliente la cola de un fragmento ya congelado (ahí `skip_tickets`
-    deja fuera los tickets que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat`).
+    deja fuera los tickets que `docs/COVERAGE.md` ya da por `contrastado`/`auditado`/`validado_aeat`).
 
     Un ticket con `launch: false` o el contrato bloqueado **no genera tareas**: la expansión es una
     de las cuatro rutas que pueden arrancar un agente y las cuatro leen la misma puerta
@@ -1550,9 +1555,9 @@ def expand_planner(
 
 
 def covered_tickets(root: Path) -> set[str]:
-    """Tickets que `docs/COVERAGE.md` da por cerrados (`auditado` o `validado_aeat`).
+    """Tickets con la F1 cerrada en `docs/COVERAGE.md` (`contrastado`, `auditado` o `validado_aeat`).
 
-    `tasks seed` no siembra tareas para lo que ya está auditado: la cola trabaja lo que falta, no lo
+    `tasks seed` no siembra tareas F1 para lo que ya está cruzado o auditado: la cola trabaja lo que falta, no lo
     que el Integrador ya cerró.
     """
     path = root / "docs" / "COVERAGE.md"
@@ -2754,7 +2759,7 @@ def seed_slug(
     """(tareas nuevas, tickets ya cerrados fuera, tickets no lanzables fuera).
 
     Es la expansión de un Planner aprobado (`expand_planner`) sin Planner de por medio: los tickets
-    que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat` no se siembran, los que declaran
+    que `docs/COVERAGE.md` ya da por `contrastado`/`auditado`/`validado_aeat` no se siembran, los que declaran
     `launch: false` o el contrato bloqueado tampoco (ADR 038 §17.10), las dependencias del fragmento
     se respetan (`depends_on` → `BLOCKED` hasta que se fusione la dependencia) y lo que ya está en
     el fichero de tareas no se duplica.
