@@ -558,9 +558,14 @@ def load_module(scripts_dir: Path, kind: str) -> tuple[Any | None, Path, str | N
     if spec is None or spec.loader is None:
         return None, path, f"no se puede importar `{path}`"
     module = importlib.util.module_from_spec(spec)
+    # El módulo se registra antes de ejecutarlo: `@dataclass` (y cualquier introspección que use
+    # `cls.__module__`) busca la clase en `sys.modules` y, si no está, revienta con un
+    # `AttributeError` que no tiene nada que ver con el componente.
+    sys.modules[spec.name] = module
     try:
         spec.loader.exec_module(module)
     except Exception as exc:  # noqa: BLE001 - el informe publica el error de importación
+        sys.modules.pop(spec.name, None)
         return None, path, f"error al importar: {exc.__class__.__name__}: {exc}"
     return module, path, None
 

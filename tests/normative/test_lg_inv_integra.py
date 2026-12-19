@@ -484,6 +484,42 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(check.ok, check.errors)
         self.assertTrue(any("red" in warning for warning in check.warnings))
 
+    def test_un_componente_con_dataclass_carga(self) -> None:
+        """Regresión: sin registrar el módulo en `sys.modules`, `@dataclass` revienta al importar."""
+
+        source = (
+            "from __future__ import annotations\n"
+            "from dataclasses import dataclass\n"
+            "from pathlib import Path\n"
+            "\n"
+            "@dataclass\n"
+            "class Unidad:\n"
+            "    article: str\n"
+            "\n"
+            "def run(root, events):\n"
+            "    unidad = Unidad('art-24')\n"
+            "    return [{'kind': 'inv_inventario', 'boe_id': None, 'article': unidad.article,\n"
+            "             'tax_year': 2026, 'source_commit': None, 'evidence': ['x'],\n"
+            "             'review_required': False,\n"
+            "             'payload': {'source_id': 'LIRPF_35_2006', 'unit_path': []}}]\n"
+        )
+        check = self.check(source)
+        self.assertTrue(check.ok, check.errors)
+        self.assertEqual(check.eventos, 1)
+
+    def test_dos_cargas_del_mismo_componente_no_chocan(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(root)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            (scripts / "inv_xml.py").write_text(stub("xml"), encoding="utf-8")
+            first, _, _ = inv.load_module(scripts, "xml")
+            second, _, _ = inv.load_module(scripts, "xml")
+        self.assertIsNotNone(first)
+        self.assertIsNotNone(second)
+        self.assertEqual(len(second.run(root, [])), 3)
+
     def test_sin_cli_es_aviso(self) -> None:
         check = self.check('if False:\n    pass\n\ndef run(root, events):\n    return []\n')
         self.assertTrue(check.ok, check.errors)
