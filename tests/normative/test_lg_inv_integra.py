@@ -26,6 +26,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
@@ -961,6 +962,101 @@ class IdempotenciaDelFlujo(unittest.TestCase):
         self.assertEqual([stage["status"] for stage in segunda["etapas"]], ["ok"] * len(inv.STAGES))
 
 
+class ConsumptionTests(unittest.TestCase):
+    """Límites de consumo: tope de memoria explícito y RSS medido, sin efectos raros."""
+
+    def test_sin_tope_no_toca_el_proceso(self) -> None:
+        self.assertIsNone(inv.apply_memory_limit(None))
+        self.assertIsNone(inv.apply_memory_limit(0))
+        self.assertIsNone(inv.apply_memory_limit(-5))
+
+    def test_el_rss_se_lee_del_proceso(self) -> None:
+        rss = inv.current_rss_mb()
+        self.assertIsNotNone(rss)
+        self.assertGreater(rss, 0)
+
+    def test_el_tope_por_defecto_es_tres_gib(self) -> None:
+        self.assertEqual(inv.MAX_RSS_MB, 3072)
+
+
+class _ResourceFalso:
+    """`resource` de mentira: dice qué recurso se aceptó y con qué valores se llamó."""
+
+    RLIMIT_AS = 9
+    RLIMIT_DATA = 1
+    RLIM_INFINITY = -1
+
+    def __init__(self, *, falla: tuple[int, ...] = (), duro: int = -1) -> None:
+        self.falla = falla
+        self.duro = duro
+        self.pedidos: list[tuple[int, int, int]] = []
+
+    def getrlimit(self, numero: int) -> tuple[int, int]:
+        return (self.duro, self.duro)
+
+    def setrlimit(self, numero: int, valores: tuple[int, int]) -> None:
+        if numero in self.falla:
+            raise ValueError("current limit exceeds maximum limit")
+        self.pedidos.append((numero, valores[0], valores[1]))
+
+
+class TopeDeMemoriaTests(unittest.TestCase):
+    """El tope duro se pide a la plataforma sin mentir: ni impide trabajar ni se da por puesto."""
+
+    def test_usa_rlimit_as_cuando_la_plataforma_lo_admite(self) -> None:
+        modulo = _ResourceFalso()
+        problema = inv.apply_memory_limit(1024, modulo=modulo)
+        self.assertIsNone(problema)
+        self.assertEqual(modulo.pedidos, [(modulo.RLIMIT_AS, 1024 * 1024 * 1024, -1)])
+
+    def test_cae_a_rlimit_data_si_as_no_vale(self) -> None:
+        """macOS rechaza `RLIMIT_AS`: se prueba el siguiente recurso antes de rendirse."""
+
+        modulo = _ResourceFalso(falla=(_ResourceFalso.RLIMIT_AS,))
+        problema = inv.apply_memory_limit(512, modulo=modulo)
+        self.assertIsNone(problema)
+        self.assertEqual([numero for numero, _, _ in modulo.pedidos], [modulo.RLIMIT_DATA])
+
+    def test_si_ningun_recurso_vale_devuelve_el_motivo(self) -> None:
+        modulo = _ResourceFalso(falla=(_ResourceFalso.RLIMIT_AS, _ResourceFalso.RLIMIT_DATA))
+        problema = inv.apply_memory_limit(3072, modulo=modulo)
+        self.assertIsNotNone(problema)
+        self.assertIn("3072 MB", problema)
+        self.assertIn("RLIMIT_AS", problema)
+        self.assertIn("RLIMIT_DATA", problema)
+        self.assertEqual(modulo.pedidos, [])
+
+    def test_nunca_pide_mas_que_el_maximo_duro(self) -> None:
+        """Pedir por encima del máximo duro es lo que hace fallar a `setrlimit`."""
+
+        modulo = _ResourceFalso(duro=1024 * 1024 * 1024)
+        problema = inv.apply_memory_limit(3072, modulo=modulo)
+        self.assertIsNone(problema)
+        self.assertEqual(modulo.pedidos, [(modulo.RLIMIT_AS, 1024 * 1024 * 1024, 1024 * 1024 * 1024)])
+
+    def test_sin_tope_no_se_pide_nada(self) -> None:
+        modulo = _ResourceFalso()
+        self.assertIsNone(inv.apply_memory_limit(None, modulo=modulo))
+        self.assertEqual(modulo.pedidos, [])
+
+    def test_el_informe_publica_si_el_tope_quedo_puesto(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            sin_tope = inv.run_pipeline(
+                root, [], scripts_dir=root / "scripts", stages=["xml"], max_rss_mb=None
+            )
+            with mock.patch.object(inv, "apply_memory_limit", return_value="sin `RLIMIT_AS`"):
+                sin_tope_duro = inv.run_pipeline(
+                    root, [], scripts_dir=root / "scripts", stages=["xml"], max_rss_mb=2048
+                )
+        self.assertTrue(sin_tope["tope_memoria"]["aplicado"])
+        self.assertIsNone(sin_tope["tope_memoria"]["aviso"])
+        self.assertFalse(sin_tope_duro["tope_memoria"]["aplicado"])
+        self.assertEqual(sin_tope_duro["tope_memoria"]["pedido_mb"], 2048)
+        self.assertEqual(sin_tope_duro["tope_memoria"]["aviso"], "sin `RLIMIT_AS`")
+        self.assertEqual(sin_tope_duro["estado"], "completo", "un aviso no es un fallo")
+
+
 class DeepCopyBoundaryTests(unittest.TestCase):
     """`run` copia en profundidad lo que le llega: el flujo interno no, y eso se nota aquí."""
 
@@ -1053,6 +1149,39 @@ class InventoryTests(unittest.TestCase):
         rows[0]["review_required"] = True
         task = inv.planner_tasks(rows)[0]
         self.assertEqual(task["estado"], "pendiente_revision")
+
+    def test_el_subconjunto_se_declara_y_no_se_presenta_como_el_corpus(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name))
+        report = inv.run_pipeline(root, [], scripts_dir=root / "scripts", limit_events=1)
+        self.assertEqual(report["alcance"], "subconjunto")
+        self.assertTrue(report["recortado"])
+        self.assertEqual(report["limite_eventos"], 1)
+        # El tope es por etapa: la historia acumulada puede crecer hasta una entrega por etapa.
+        self.assertLessEqual(len(report["eventos"]), len(report["etapas"]))
+        for stage in report["etapas"]:
+            self.assertLessEqual(stage["nuevos"], 1, stage["kind"])
+        self.assertTrue(any(stage["descartados"] for stage in report["etapas"]))
+        self.assertIsNotNone(report["rss_max_mb"])
+        self.assertGreater(report["rss_max_mb"], 0)
+
+    def test_el_piloto_recortado_no_sale_verde(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name))
+        report = inv.run_pilot(root, write=False, max_events=1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["alcance"], "subconjunto")
+        self.assertTrue(any("subconjunto" in item for item in report["bloqueos"]))
+
+    def test_el_flujo_completo_es_alcance_corpus(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name))
+        report = inv.run_pipeline(root, [], scripts_dir=root / "scripts")
+        self.assertEqual(report["alcance"], "corpus")
+        self.assertFalse(report["recortado"])
 
     def test_tareas_de_t3_son_simuladas_y_no_se_envian(self) -> None:
         rows = inv.inventory_rows(self.pipeline()["eventos"])
@@ -1468,6 +1597,25 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 3)
             self.assertEqual(json.loads(text)["estado"], "incompleto")
             code, _ = self.run_cli(base + ["--strict"])
+        self.assertEqual(code, 1)
+
+    def test_simulate_recortado_sale_3_y_lo_dice(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            code, text = self.run_cli(
+                ["--root", str(root), "simulate", "--json", "--max-events", "1"]
+            )
+        self.assertEqual(code, 3)
+        report = json.loads(text)
+        self.assertEqual(report["alcance"], "subconjunto")
+        self.assertTrue(report["recortado"])
+
+    def test_simulate_recortado_y_estricto_sale_1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            code, _ = self.run_cli(
+                ["--root", str(root), "simulate", "--json", "--max-events", "1", "--strict"]
+            )
         self.assertEqual(code, 1)
 
     def test_simulate_completo_sale_0(self) -> None:

@@ -189,10 +189,37 @@ y no se presenta como si se hubiera hecho.
 Un flujo `incompleto` o `fallido` **no se proyecta a tareas**: el informe deja `planner.tareas: 0` y
 `t3.tareas: 0` con su motivo. Un inventario a medias no se presenta como una cola de trabajo.
 
-**Coste medido en esta máquina.** Cada etapa barre el corpus entero por llamada: `extrae` 2,2 s y
-38 890 eventos; `inventario` 17 s y 15 792; `vigencia` 7,5 s y 15 792; `remisiones` 32 s y 24 207;
-`scopes` 41 s y 3 119; `spec` 17 s y 8 359. Con eso, una pasada del flujo ronda los 10 minutos y la
+**Coste medido en esta máquina.** Cada etapa barre el corpus entero por llamada y ese barrido es el
+suelo aunque se acote la entrada: `extrae` 2,2 s y 38 890 eventos; `inventario` 17 s y 15 792;
+`vigencia` 7,5 s y 15 792; `remisiones` 32 s y 24 207; `scopes` 41 s y 3 119; `spec` 17 s y 8 359. Con eso, una pasada del flujo ronda los 10 minutos y la
 memoria la manda la historia acumulada, no el código del integrador.
+
+**Límites de consumo.** Las pruebas caras llevan tope duro de memoria y se miden en secuencia, no en
+paralelo:
+
+```bash
+# Una pasada acotada: 20 eventos por etapa, tope duro de 3 GiB, RSS por etapa en el informe.
+ulimit -v 3145728
+python3 scripts/lg_inv_integra.py simulate --max-events 20 --max-rss-mb 3072 --json
+```
+
+`--max-rss-mb` fija `RLIMIT_AS` en el proceso (defecto 3072 MB): un flujo que se salga muere con
+`MemoryError` en la etapa y el informe la marca `fallido`, no se lleva la máquina por delante. Donde
+la plataforma no admite ese recurso (macOS rechaza `RLIMIT_AS`, y también `RLIMIT_DATA`, con
+«current limit exceeds maximum limit») se prueba el siguiente recurso de `LIMIT_RESOURCES` y **nunca
+se pide más que el máximo duro** del sistema. Si no hay ninguno, el informe lo dice en
+`tope_memoria` (`{"pedido_mb": 2048, "aplicado": false, "aviso": "…"}`) en vez de suponer que hay
+tope: la ejecución sigue, el RSS se sigue midiendo con `rss_max_mb` (`getrusage` fuera de Linux) y
+quien lance la prueba pone el tope externo que la plataforma sí admita. Un tope que la máquina no
+sabe poner no puede convertirse en error de uso: dejaba la línea inservible fuera de Linux.
+`--max-events N` acota cada etapa a N eventos de entrada y N de salida, cuenta lo descartado en
+`descartados`, publica `alcance: "subconjunto"` y **sale 3** (o 1 con `--strict`): un subconjunto
+mide consumo, no acredita el corpus. Cada etapa publica además su `rss_mb`, y el informe, el
+`rss_max_mb` del flujo.
+
+Medición secuencial de referencia (`--max-events 20`, una sola vez, con `ulimit -v 3145728`): 1:53 de
+pared, 543 MB de RSS máximo, las once etapas `ok`, 143 eventos y el recorte contado etapa a etapa
+(`extrae` descarta 38 809, `remisiones` 24 238, `inventario` 15 773).
 
 **Corrección de memoria.** `digest` sumaba el SHA-256 de cada evento y unía el corpus entero en una
 cadena; ahora suma los hashes en un entero de 256 bits, sin materializar la historia. La historia
