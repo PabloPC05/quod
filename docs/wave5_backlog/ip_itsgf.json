@@ -478,7 +478,7 @@
       "additional_articles": [
         "LIRPF 9"
       ],
-      "module_header": "> Module Ip_taxpayer",
+      "module_header": "> Module Ip_taxpayer\n> Using Fiscal_types",
       "source_lines": {
         "ambito_art_2_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:104-108",
         "sujeto_pasivo_art_5_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:246-262",
@@ -2521,7 +2521,7 @@
       "additional_articles": [
         "IP 28"
       ],
-      "module_header": "> Module Ip_gross_tax",
+      "module_header": "> Module Ip_gross_tax\n> Using Fiscal_math",
       "source_lines": {
         "devengo_art_29": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:530-530",
         "cuota_integra_art_30_1": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:538-538",
@@ -3095,7 +3095,7 @@
         "L38/2022 3.5",
         "IP 4"
       ],
-      "module_header": "> Module Itsgf_taxable_event",
+      "module_header": "> Module Itsgf_taxable_event\n> Using Ip_taxpayer",
       "source_lines": {
         "naturaleza_3_1": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:284-286",
         "ambito_3_2": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:288-292",
@@ -3324,7 +3324,7 @@
         "IP 28",
         "IP 30"
       ],
-      "module_header": "> Module Itsgf_gross_tax",
+      "module_header": "> Module Itsgf_gross_tax\n> Using Fiscal_math",
       "source_lines": {
         "base_liquidable_3_9": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:320-322",
         "devengo_3_10": "sources/ip_19_1991/2026/BOE-A-2022-22684.md:324-324",

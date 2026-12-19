@@ -66,6 +66,7 @@ Integrador y solo admite tickets auditados.
 Uso:
     python3 scripts/wire_wave2.py <slug>            # cablea (idempotente)
     python3 scripts/wire_wave2.py <slug> --check    # no escribe y falla si algo no está cableado
+    python3 scripts/wire_wave2.py <slug> --register-existing   # solo registra módulos que ya existen
 
 El `<slug>` es la `ccaa` en la Oleada 2 y el `identifier` en las estatales (`sociedades`,
 `isd_donaciones`, …): lo resuelve `scripts/backlog_fragments.py`, que es la única fuente de verdad
@@ -1042,6 +1043,39 @@ def registered_modules_from(clerk_text: str, target: str = TARGET_NAME) -> list[
     return []
 
 
+def register_existing(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
+    """(acciones, errores) de registrar en `clerk.toml` los módulos del fragmento que **ya existen**.
+
+    A diferencia de `wire()` no crea esqueletos ni filas de cobertura: lo usa el `merge_worker`
+    tras fusionar la pareja Coder + Oracle de un ticket cuya rama se creó **antes** de cablear el
+    fragmento. Un esqueleto en el target chocaría (`add/add`) con el módulo y los tests que esa
+    rama añade desde cero, y `clerk` falla si un módulo registrado no tiene fichero, así que estos
+    módulos se registran uno a uno, cuando su fichero entra en el target. Idempotente.
+    """
+    fragment = load_fragment(root, ccaa)
+    tickets = [
+        ticket
+        for ticket in tickets_of(fragment)
+        if ticket.get("module_name") and (root / ticket_target(ticket, ccaa, fragment)).is_file()
+    ]
+    clerk_path = root / CLERK_PATH
+    clerk_text = clerk_path.read_text(encoding="utf-8")
+    grouped = modules_by_target(tickets, ccaa, fragment)
+    updated = clerk_text
+    actions: list[str] = []
+    try:
+        for target, modules in grouped.items():
+            added = [module for module in modules if module not in registered_modules_from(updated, target)]
+            if added:
+                updated = register_modules(updated, target, added)
+                actions.append(f"registrado en el target {target} de {CLERK_PATH}: {', '.join(added)}")
+    except ValueError as error:
+        return [], [f"revisa {CLERK_PATH}: {error}"]
+    if updated != clerk_text:
+        clerk_path.write_text(updated, encoding="utf-8", newline="\n")
+    return actions, []
+
+
 def check(root: Path, ccaa: str) -> list[str]:
     """Lo que no está cableado en el repo, sin escribir nada."""
     fragment = load_fragment(root, ccaa)
@@ -1072,6 +1106,18 @@ def cmd_wire(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
+
+    if args.register_existing:
+        actions, problems = register_existing(args.root, ccaa)
+        if problems:
+            print(f"ERROR [{ccaa}]: no se pueden registrar los módulos existentes:", file=sys.stderr)
+            for problem in problems:
+                print(f"  - {problem}", file=sys.stderr)
+            return 1
+        for action in actions:
+            print(action)
+        print(f"wire_wave2.py --register-existing OK: '{ccaa}' " + ("registrado." if actions else "sin nada que registrar."))
+        return 0
 
     if args.check:
         problems = check(args.root, ccaa)
@@ -1195,6 +1241,14 @@ def main(argv: list[str] | None = None) -> int:
         "--check",
         action="store_true",
         help="no escribe nada y falla si algún ticket del fragmento no está cableado",
+    )
+    parser.add_argument(
+        "--register-existing",
+        action="store_true",
+        help=(
+            "solo registra en clerk.toml los módulos del fragmento cuyo fichero ya existe "
+            "(sin esqueletos ni filas de cobertura); lo lanza el merge_worker tras cada pareja"
+        ),
     )
     parser.add_argument(
         "--typecheck",

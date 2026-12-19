@@ -3,7 +3,7 @@ name = "quod"
 include_dirs = ["src"]
 exclude_dirs = ["docs", "sources", "engine", "scripts", "tests", "_build", "_target"]
 target_dir = "_target/"
-default_targets = ["lirpf_2026", "ccaa_2026", "lis_2026", "isd_2026", "iva_2026", "lgss_2026", "lsc_2026", "lgt_2026"]
+default_targets = ["lirpf_2026", "ccaa_2026", "lis_2026", "isd_2026", "iva_2026", "lgss_2026", "lsc_2026", "lgt_2026", "ip_2026"]
 
 [[target]]
 name = "lirpf_2026"
@@ -51,4 +51,10 @@ backends = ["ocaml", "python", "c"]
 name = "lgt_2026"
 modules = ["Lgt_late_payment_interest", "Lgt_late_filing_surcharge", "Lgt_enforcement_surcharges", "Lgt_voluntary_period_deadlines", "Lgt_prescription_periods", "Lgt_prescription_computation", "Lgt_prescription_interruption", "Lgt_qualification_abuse_and_simulation", "Lgt_penalty_common_rules", "Lgt_penalty_failure_to_pay", "Lgt_penalty_assessment_and_refunds", "Lgt_penalty_improper_requests_and_offsets", "Lgt_penalty_norm_conflict", "Lgt_penalty_gradation_and_reductions"]
 tests = ["src/lgt/tests/"]
+backends = ["ocaml", "python", "c"]
+
+[[target]]
+name = "ip_2026"
+modules = ["Ip_liquidable_base", "Ip_gross_tax", "Ip_foreign_tax_and_ceuta_bonus", "Ip_irpf_joint_limit", "Ip_filing_obligation", "Itsgf_taxable_base", "Itsgf_gross_tax", "Itsgf_joint_limit", "Itsgf_tax_due"]
+tests = ["src/ip/tests/"]
 backends = ["ocaml", "python", "c"]

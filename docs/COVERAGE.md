@@ -698,3 +698,33 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | W5-ISD-MD-03 | `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-MD-04 | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` | `pendiente` |
 | W5-ISD-MD-05 | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` | `pendiente` |
+
+## Oleada 5 — ip_itsgf (esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W5-IP-01 | `Ip_taxable_event` | `src/ip/2026/ip_taxable_event.catala_en.md` | `pendiente` |
+| W5-IP-02 | `Ip_taxpayer` | `src/ip/2026/ip_taxpayer.catala_en.md` | `pendiente` |
+| W5-IP-03 | `Ip_exempt_assets` | `src/ip/2026/ip_exempt_assets.catala_en.md` | `pendiente` |
+| W5-IP-04 | `Ip_business_and_shareholding_exemption` | `src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md` | `pendiente` |
+| W5-IP-05 | `Ip_primary_residence_exemption` | `src/ip/2026/ip_primary_residence_exemption.catala_en.md` | `pendiente` |
+| W5-IP-06 | `Ip_asset_attribution` | `src/ip/2026/ip_asset_attribution.catala_en.md` | `pendiente` |
+| W5-IP-07 | `Ip_taxable_base` | `src/ip/2026/ip_taxable_base.catala_en.md` | `pendiente` |
+| W5-IP-08 | `Ip_real_estate_and_business_valuation` | `src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md` | `pendiente` |
+| W5-IP-09 | `Ip_deposits_and_fixed_income` | `src/ip/2026/ip_deposits_and_fixed_income.catala_en.md` | `pendiente` |
+| W5-IP-10 | `Ip_shares_valuation` | `src/ip/2026/ip_shares_valuation.catala_en.md` | `pendiente` |
+| W5-IP-11 | `Ip_insurance_and_market_assets` | `src/ip/2026/ip_insurance_and_market_assets.catala_en.md` | `pendiente` |
+| W5-IP-12 | `Ip_art_and_residual_assets` | `src/ip/2026/ip_art_and_residual_assets.catala_en.md` | `pendiente` |
+| W5-IP-13 | `Ip_rights_and_options` | `src/ip/2026/ip_rights_and_options.catala_en.md` | `pendiente` |
+| W5-IP-14 | `Ip_concessions_and_intangible_rights` | `src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md` | `pendiente` |
+| W5-IP-15 | `Ip_assessment_regime` | `src/ip/2026/ip_assessment_regime.catala_en.md` | `pendiente` |
+| W5-IP-16 | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | `pendiente` |
+| W5-IP-17 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | `pendiente` |
+| W5-IP-18 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | `pendiente` |
+| W5-IP-19 | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | `pendiente` |
+| W5-IP-20 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | `pendiente` |
+| W5-IP-21 | `Itsgf_taxable_event` | `src/ip/2026/itsgf_taxable_event.catala_en.md` | `pendiente` |
+| W5-IP-22 | `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` | `pendiente` |
+| W5-IP-23 | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | `pendiente` |
+| W5-IP-24 | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | `pendiente` |
+| W5-IP-25 | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | `pendiente` |

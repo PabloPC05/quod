@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 353 |
-| Scopes | 779 |
+| Módulos | 362 |
+| Scopes | 798 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7487 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7595 |
 
 ## 1. Resumen por módulo
 
@@ -281,6 +281,15 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
+| `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
+| `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` | 1 | 0 | 0 | — |
+| `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` | 2 | 0 | 0 | — |
+| `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math` |
+| `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | 3 | 0 | 0 | — |
+| `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | 2 | 0 | 0 | — |
+| `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` | 1 | 0 | 0 | — |
 | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | 3 | 1 | 1 | — |
 | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | 3 | 0 | 0 | — |
 | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | 1 | 0 | 1 | — |
@@ -5925,6 +5934,193 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpFilingObligation`**
+
+- entradas: `assets_and_rights_value` (money), `deductions_and_bonuses_amount` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `filing_obligation` (boolean), `tax_due` (money)
+
+### `Ip_foreign_tax_and_ceuta_bonus` — `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpCeutaMelillaBonus`**
+
+- entradas: `ceuta_melilla_assets_value` (money), `gross_tax` (money), `shares_or_permanent_establishment_in_city` (boolean), `taxpayer_resides_in_city` (boolean), `total_computable_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `asset_share` (decimal), `bonus_amount` (money)
+
+**`IpForeignTaxDeduction`**
+
+- entradas: `foreign_tax_paid` (money), `foreign_taxed_liquidable_base` (money), `gross_tax` (money), `international_treaty_provides_otherwise` (boolean), `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deduction_amount` (money), `effective_average_rate` (decimal)
+
+### `Ip_gross_tax` — `src/ip/2026/ip_gross_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IpAccrual`**
+
+- entradas: `tax_year` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `accrual_date` (date)
+
+**`IpGrossTax`**
+
+- entradas: `liquidable_base` (money), `scale_brackets` (list of Fiscal_math.ScaleBracket)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money)
+
+**`IpStateScale`**
+
+- entradas: `regional_scale_approved` (boolean), `regional_scale_brackets` (list of Fiscal_math.ScaleBracket), `taxes_under_real_obligation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_scale_applied` (boolean), `scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+### `Ip_irpf_joint_limit` — `src/ip/2026/ip_irpf_joint_limit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpIrpfJointLimit`**
+
+- entradas: `assets_not_producing_irpf_income_value` (money), `family_unit_ip_gross_tax` (list of money), `ip_gross_tax` (money), `ip_gross_tax_on_assets_not_producing_irpf_income` (money), `irpf_general_taxable_base` (money), `irpf_gross_tax` (money), `irpf_gross_tax_on_long_term_gains` (money), `irpf_savings_taxable_base` (money), `joint_filing_in_family_unit` (boolean), `long_term_gains_in_savings_base` (money)
+- internos: `adjusted_bases_sum` (money), `adjusted_ip_gross_tax` (money), `adjusted_quotas` (money)
+- sub-scopes: —
+- salidas: `excess_amount` (money), `limit_amount` (money), `net_gross_tax` (money), `quotas_considered` (money), `reduction_amount` (money), `reduction_share` (decimal)
+
+### `Ip_liquidable_base` — `src/ip/2026/ip_liquidable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IpExemptMinimum`**
+
+- entradas: `regional_minimum_amount` (money), `regional_minimum_approved` (boolean), `taxes_under_real_obligation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `exempt_minimum` (money), `statutory_minimum_applied` (boolean)
+
+**`IpLiquidableBase`**
+
+- entradas: `exempt_minimum` (money), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `liquidable_base` (money)
+
+### `Itsgf_gross_tax` — `src/ip/2026/itsgf_gross_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`ItsgfAccrual`**
+
+- entradas: `tax_year` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `accrual_date` (date)
+
+**`ItsgfGrossTax`**
+
+- entradas: `liquidable_base` (money), `scale_brackets` (list of Fiscal_math.ScaleBracket)
+- internos: —
+- sub-scopes: —
+- salidas: `gross_tax` (money)
+
+**`ItsgfLiquidableBase`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `liquidable_base` (money)
+
+**`ItsgfStateScale`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `scale_brackets` (list of Fiscal_math.ScaleBracket)
+
+### `Itsgf_joint_limit` — `src/ip/2026/itsgf_joint_limit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ItsgfCeutaMelillaBonus`**
+
+- entradas: `ceuta_melilla_assets_value` (money), `gross_tax` (money), `total_computable_assets_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `asset_share` (decimal), `bonus_amount` (money)
+
+**`ItsgfForeignTaxDeduction`**
+
+- entradas: `foreign_tax_paid` (money), `foreign_taxed_liquidable_base` (money), `gross_tax` (money), `liquidable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deduction_amount` (money), `effective_average_rate` (decimal)
+
+**`ItsgfJointLimit`**
+
+- entradas: `family_unit_itsgf_gross_tax` (list of money), `ip_gross_tax` (money), `irpf_general_taxable_base` (money), `irpf_gross_tax` (money), `irpf_gross_tax_on_long_term_gains` (money), `irpf_savings_taxable_base` (money), `itsgf_gross_tax` (money), `itsgf_gross_tax_on_assets_not_producing_irpf_income` (money), `joint_filing_in_family_unit` (boolean), `long_term_gains_in_savings_base` (money)
+- internos: `adjusted_bases_sum` (money), `adjusted_itsgf_gross_tax` (money)
+- sub-scopes: —
+- salidas: `excess_amount` (money), `limit_amount` (money), `net_gross_tax` (money), `reduction_amount` (money)
+
+### `Itsgf_tax_due` — `src/ip/2026/itsgf_tax_due.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ItsgfFilingObligation`**
+
+- entradas: `ip_revenue_ceded_to_community` (boolean), `tax_due` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `exempt_from_filing` (boolean), `filing_obligation` (boolean)
+
+**`ItsgfTaxDue`**
+
+- entradas: `ceuta_melilla_bonus` (money), `foreign_tax_deduction` (money), `ip_tax_actually_paid` (money), `net_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `ip_quota_deductible` (money), `quota_after_deductions` (money), `tax_due` (money)
+
+### `Itsgf_taxable_base` — `src/ip/2026/itsgf_taxable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ItsgfNetTaxableBase`**
+
+- entradas: `assets_and_rights_value` (money), `attributed_share` (decimal), `deductible_debts_value` (money), `real_charges_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `net_wealth` (money), `taxable_base` (money)
+
 ### `Isd_donation_reductions` — `src/isd/2026/isd_donation_reductions.catala_en.md`
 
 Dependencias: —
@@ -9360,6 +9556,15 @@ Dependencias: `Fiscal_types`
 | `InKindValuation` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `IncomeAttributionRegime` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
 | `InternationalDoubleTaxation` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `IpAccrual` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
+| `IpCeutaMelillaBonus` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
+| `IpExemptMinimum` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
+| `IpFilingObligation` | scope | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` |
+| `IpForeignTaxDeduction` | scope | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` |
+| `IpGrossTax` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
+| `IpIrpfJointLimit` | scope | `Ip_irpf_joint_limit` | `src/ip/2026/ip_irpf_joint_limit.catala_en.md` |
+| `IpLiquidableBase` | scope | `Ip_liquidable_base` | `src/ip/2026/ip_liquidable_base.catala_en.md` |
+| `IpStateScale` | scope | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
 | `IsdDonationDeductibleAmounts` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
@@ -9387,6 +9592,16 @@ Dependencias: `Fiscal_types`
 | `IsdStateTariff` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
 | `IsdTransferClassification` | scope | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
 | `IsdTransferNature` | enumeration | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
+| `ItsgfAccrual` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
+| `ItsgfCeutaMelillaBonus` | scope | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` |
+| `ItsgfFilingObligation` | scope | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` |
+| `ItsgfForeignTaxDeduction` | scope | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` |
+| `ItsgfGrossTax` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
+| `ItsgfJointLimit` | scope | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` |
+| `ItsgfLiquidableBase` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
+| `ItsgfNetTaxableBase` | scope | `Itsgf_taxable_base` | `src/ip/2026/itsgf_taxable_base.catala_en.md` |
+| `ItsgfStateScale` | scope | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` |
+| `ItsgfTaxDue` | scope | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` |
 | `IvaActivityAllocationDeduction` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
 | `IvaAffectationDeduction` | scope | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
 | `IvaAgricultureApplicability` | scope | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` |

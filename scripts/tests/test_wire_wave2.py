@@ -344,6 +344,31 @@ class ClerkTest(TemporaryRepoTest):
         self.assertFalse((self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md").exists())
 
 
+class RegisterExistingTest(TemporaryRepoTest):
+    """`--register-existing`: registra solo lo que ya tiene fichero, sin esqueletos (ramas en vuelo)."""
+
+    def test_sin_fichero_no_registra_ni_crea_nada(self) -> None:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        before = (self.root / "clerk.toml").read_text(encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
+        self.assertEqual((self.root / "clerk.toml").read_text(encoding="utf-8"), before)
+        self.assertFalse((self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md").exists())
+
+    def test_con_fichero_lo_registra_sin_tocar_cobertura_y_es_idempotente(self) -> None:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        module = self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md"
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.write_text("> Module Galicia_scale\n\nmódulo del Coder\n", encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
+        self.assertEqual(ww.registered_modules(self.root), ["Galicia_minimum", "Galicia_scale"])
+        self.assertEqual(module.read_text(encoding="utf-8"), "> Module Galicia_scale\n\nmódulo del Coder\n")
+        coverage = self.root / "docs/COVERAGE.md"
+        self.assertTrue(not coverage.exists() or "Galicia_scale" not in coverage.read_text(encoding="utf-8"))
+        before = (self.root / "clerk.toml").read_text(encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
+        self.assertEqual((self.root / "clerk.toml").read_text(encoding="utf-8"), before)
+
+
 class CoberturaTest(TemporaryRepoTest):
     def test_anade_la_fila_pendiente(self) -> None:
         write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()})

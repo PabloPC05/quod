@@ -1125,6 +1125,18 @@ def mergeable_units(tasks: Sequence[Task], now: float | None = None) -> list[Mer
 # --------------------------------------------------------------------------------------------
 
 
+def register_existing_step(task) -> list[tuple[str, ...]]:
+    """Paso `post` del merge: registra en `clerk.toml` los módulos del fragmento cuyo fichero ya existe.
+
+    Un ticket cuya rama nació **antes** de cablear su fragmento (p. ej. `ip_itsgf`) añade su módulo y
+    sus tests desde cero: un esqueleto previo en el target chocaría (`add/add`) con la fusión y
+    `clerk` falla si un módulo registrado no tiene fichero. Por eso esos módulos se registran al
+    entrar su fichero (`wire_wave2.py --register-existing`, idempotente: en un fragmento ya cableado
+    no cambia nada).
+    """
+    return [("scripts/wire_wave2.py", task.ccaa, "--register-existing")] if task.ccaa else []
+
+
 class GitMerger:
     """Los pasos de fusión de una unidad en un worktree del pool. Todo inyectable en tests."""
 
@@ -1330,7 +1342,7 @@ class GitMerger:
         if closure:
             return MergeResult("escalate", "el cierre pide ADR o deja una comprobación en rojo: " + closure[0])
         return self._finish(
-            unit, cwd, target, old, post=[("scripts/integrate_wave2.py", unit.tasks[0].ticket)],
+            unit, cwd, target, old, post=[*register_existing_step(unit.tasks[0]), ("scripts/integrate_wave2.py", unit.tasks[0].ticket)],
             on_gate=lambda gate: MergeResult(
                 "verify_failed", gate, feedback=self._feedback(ticket, unit, rq.Verdict(shared=[gate]))
             ),
@@ -1387,6 +1399,8 @@ class GitMerger:
                     )
                 return MergeResult("escalate", "el auditor rechaza: " + reasons[0])
         post: list[tuple[str, ...]] = []
+        if task.role in ("coder", "oracle"):
+            post = register_existing_step(task)
         if task.role == "planner":
             post = [("scripts/wire_wave2.py", task.ccaa)]
         elif task.role == "auditor" and ticket is not None:
@@ -1411,7 +1425,7 @@ class GitMerger:
                 self.git(cwd, "merge", "--abort")
                 return MergeResult("escalate", f"la fusión de `{branch}` falló: {one_line(merged.output)}")
         return self._finish(
-            unit, cwd, target, old, post=[("scripts/integrate_wave2.py", task.ticket)],
+            unit, cwd, target, old, post=[*register_existing_step(task), ("scripts/integrate_wave2.py", task.ticket)],
             on_gate=lambda gate: MergeResult("escalate", gate),
         )
 

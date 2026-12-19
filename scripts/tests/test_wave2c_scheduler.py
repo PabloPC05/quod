@@ -1310,6 +1310,11 @@ class GitMergerTest(RealGitTestCase):
         ran = [" ".join(argv[1:2]) for argv in self.scripts if argv[0] == sys.executable]
         self.assertIn("scripts/check_boundaries.py", ran)
         self.assertIn("scripts/integrate_wave2.py", ran)
+        # Registra en clerk.toml el módulo que acaba de entrar, antes de integrar y de las puertas.
+        self.assertIn("scripts/wire_wave2.py", ran)
+        self.assertLess(ran.index("scripts/wire_wave2.py"), ran.index("scripts/integrate_wave2.py"))
+        wire = next(argv for argv in self.scripts if argv[1:2] == ["scripts/wire_wave2.py"])
+        self.assertEqual(wire[2:], ["navarra", "--register-existing"])
         self.assertIn("scripts/generate_symbol_index.py", ran)
         self.assertIn("scripts/check_contracts.py", ran)
         self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_boundaries.py"))
