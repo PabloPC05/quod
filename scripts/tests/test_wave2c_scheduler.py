@@ -1313,6 +1313,52 @@ class GitMergerTest(RealGitTestCase):
         self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_boundaries.py"))
         self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_contracts.py"))
 
+    def merge_con_integracion_que_escribe(self, fail_commit: bool):
+        """Fusión real en la que `integrate_wave2.py` deja un cambio sin commitear (COVERAGE)."""
+        self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
+        self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
+        inner = self.merger.run
+
+        def run(argv, cwd, stdin=None, env=None):
+            argv = list(argv)
+            if argv[1:2] == ["scripts/integrate_wave2.py"]:
+                (Path(cwd) / "docs").mkdir(exist_ok=True)
+                (Path(cwd) / "docs" / "COVERAGE.md").write_text("| W2-NA-01 | `contrastado` |\n", encoding="utf-8")
+                return CR(0, "ok")
+            if fail_commit and argv[:2] == ["git", "commit"]:
+                return CR(1, "fatal: Unable to create '.git/index.lock': File exists")
+            return inner(argv, cwd, stdin, env)
+
+        self.merger.run = run
+        before = git(self.root, "rev-parse", "main")
+        return before, self.merger.merge(self.unit(), self.slot())
+
+    def test_fallo_de_commit_no_avanza_el_target_y_se_reintenta(self) -> None:
+        before, result = self.merge_con_integracion_que_escribe(fail_commit=True)
+        self.assertEqual(result.status, "retry")
+        self.assertTrue(result.infra, "reintento acotado por MAX_INFRA_RETRIES, sin gastar intento al agente")
+        self.assertIn("commit de la integración", result.error)
+        self.assertEqual(result.merged_sha, "")
+        self.assertEqual(git(self.root, "rev-parse", "main"), before, "el target no se mueve")
+
+    def test_commit_correcto_guarda_la_integracion_y_avanza(self) -> None:
+        before, result = self.merge_con_integracion_que_escribe(fail_commit=False)
+        self.assertEqual(result.status, "merged", result.error)
+        self.assertNotEqual(git(self.root, "rev-parse", "main"), before)
+        self.assertIn("contrastado", git(self.root, "show", "main:docs/COVERAGE.md"))
+
+    def test_commit_all_distingue_nada_que_guardar_de_commit_fallido(self) -> None:
+        cwd = self.pool.path_of(self.slot())
+        self.assertFalse(self.merger.commit_all(cwd, "vacío"), "nada que guardar")
+        self.assertEqual(self.merger.dirty(cwd), "", "y el worktree está limpio: no es un fallo")
+        (cwd / "nuevo.txt").write_text("x", encoding="utf-8")
+        inner = self.merger.run
+        self.merger.run = lambda argv, c, stdin=None, env=None: (
+            CR(1, "boom") if list(argv)[:2] == ["git", "commit"] else inner(argv, c, stdin, env)
+        )
+        self.assertFalse(self.merger.commit_all(cwd, "falla"))
+        self.assertIn("nuevo.txt", self.merger.dirty(cwd), "commit fallido: el worktree sigue sucio")
+
     def test_puerta_roja_tras_integrar_no_mueve_el_target(self) -> None:
         self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
         self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")

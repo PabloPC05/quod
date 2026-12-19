@@ -1173,11 +1173,24 @@ class GitMerger:
         return self.run(rq.python_script(list(argv)), cwd, None, env if env is not None else self.env())
 
     def commit_all(self, cwd: Path, message: str) -> bool:
+        """Commitea todo lo pendiente. `True` solo si hizo un commit; `False` si no había nada
+        que guardar **o** si el commit falló (quien lo llama distingue los dos con `dirty`)."""
         self.git(cwd, "add", "-A")
         if not (self.git(cwd, "status", "--porcelain").stdout or "").strip():
             return False
         result = self.git(cwd, "commit", "--quiet", "--no-verify", "-m", message)
         return result.returncode == 0
+
+    def dirty(self, cwd: Path) -> str:
+        """Lo que sigue sin commitear en el worktree (`""` si está limpio).
+
+        Si `git status` no se puede ejecutar tampoco se da por limpio: no hay forma de saber que el
+        commit anterior guardó todo.
+        """
+        status = self.git(cwd, "status", "--porcelain")
+        if status.returncode != 0:
+            return f"`git status` falló: {one_line(status.output)}"
+        return one_line(status.stdout or "", 200)
 
     def rebase(self, cwd: Path, branch: str, target: str) -> tuple[bool, str]:
         other = rq.branch_worktree(self.root, branch, self.run)
@@ -1424,8 +1437,19 @@ class GitMerger:
         if gate:
             return on_gate(gate) if on_gate else MergeResult("escalate", gate)
         label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
-        self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+        committed = self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+        if not committed:
+            # `False` es legítimo solo si no había nada que guardar (integración sin cambios): si el
+            # worktree sigue sucio el commit falló y avanzar el target dejaría fuera la integración.
+            pending = self.dirty(cwd)
+            if pending:
+                return MergeResult(
+                    "retry", f"el commit de la integración de {label} falló y quedan cambios sin guardar: {pending}",
+                    infra=True,
+                )
         new = self.head(cwd)
+        if not new:
+            return MergeResult("retry", f"no se pudo leer el HEAD tras integrar {label}", infra=True)
         ok, error = self.advance_target(target, new, old)
         if not ok:
             return MergeResult("retry", error)
@@ -2414,7 +2438,7 @@ class Scheduler:
                     for task in members:
                         self.escalate(
                             task,
-                            f"cruce ciego sin informe tras {count} intentos de infraestructura: {result.error}",
+                            f"fallo de infraestructura del merge_worker tras {count} intentos: {result.error}",
                             reason="merge",
                         )
                     return
