@@ -384,6 +384,56 @@ class RegisterExistingTest(TemporaryRepoTest):
         self.assertEqual((self.root / "clerk.toml").read_text(encoding="utf-8"), before)
 
 
+class ModulosHuerfanosTest(TemporaryRepoTest):
+    """`unregistered_modules`: el registro que el `merge_worker` comprueba antes de mover el target."""
+
+    def prepara(self) -> Path:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        module = self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md"
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.write_text("> Module Galicia_scale\n\nmódulo del Coder\n", encoding="utf-8")
+        tests = self.root / "src/ccaa/tests/test_galicia_scale.catala_en.md"
+        tests.parent.mkdir(parents=True, exist_ok=True)
+        tests.write_text("> Using Galicia_scale\n", encoding="utf-8")
+        return module
+
+    def test_un_modulo_con_fichero_y_sin_registrar_es_un_problema(self) -> None:
+        module = self.prepara()
+        problems = ww.unregistered_modules(self.root, [module.relative_to(self.root).as_posix()])
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("`Galicia_scale`", problems[0])
+        self.assertIn("clerk.toml", problems[0])
+
+    def test_con_el_modulo_registrado_no_hay_problema(self) -> None:
+        module = self.prepara()
+        self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
+        self.assertEqual(ww.unregistered_modules(self.root, [module]), [])
+
+    def test_los_ficheros_de_tests_y_los_ausentes_no_cuentan(self) -> None:
+        self.prepara()
+        tests = "src/ccaa/tests/test_galicia_scale.catala_en.md"
+        self.assertEqual(ww.unregistered_modules(self.root, [tests]), [], "un test no es un módulo")
+        self.assertEqual(ww.unregistered_modules(self.root, ["src/ccaa/2026/galicia/no_existe.catala_en.md"]), [])
+
+    def test_un_fichero_sin_cabecera_de_modulo_no_se_juzga_aqui(self) -> None:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        loose = self.root / "src/ccaa/2026/galicia/sin_cabecera.catala_en.md"
+        loose.parent.mkdir(parents=True, exist_ok=True)
+        loose.write_text("# sin `> Module`\n", encoding="utf-8")
+        self.assertEqual(ww.unregistered_modules(self.root, [loose]), [])
+
+    def test_el_repetido_sale_una_sola_vez(self) -> None:
+        module = self.prepara()
+        problems = ww.unregistered_modules(self.root, [module, module, module.relative_to(self.root).as_posix()])
+        self.assertEqual(len(problems), 1, problems)
+
+    def test_la_medida_por_defecto_del_repositorio_sale_limpia(self) -> None:
+        """En un repo sano la comprobación no bloquea ninguna fusión (ni un módulo de más)."""
+        self.assertEqual(ww.unregistered_modules(Path(ww.__file__).resolve().parents[1], sorted(
+            path.as_posix() for path in (Path(ww.__file__).resolve().parents[1] / "src").rglob("*.catala_en.md")
+        )), [])
+
+
 class CoberturaTest(TemporaryRepoTest):
     def test_anade_la_fila_pendiente(self) -> None:
         write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()})

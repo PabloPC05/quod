@@ -90,6 +90,7 @@ import sys
 import tempfile
 import tomllib
 from pathlib import Path
+from typing import Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -1041,6 +1042,53 @@ def registered_modules_from(clerk_text: str, target: str = TARGET_NAME) -> list[
         if entry.get("name") == target:
             return [str(module) for module in entry.get("modules", [])]
     return []
+
+
+def all_registered_modules(root: Path) -> set[str]:
+    """Todos los módulos registrados en `clerk.toml`, en cualquier target."""
+    modules: set[str] = set()
+    for entry in load_clerk(root).get("target", []):
+        modules.update(str(module) for module in entry.get("modules", []))
+    return modules
+
+
+def unregistered_modules(root: Path, files: Iterable[str | Path]) -> list[str]:
+    """Problemas de registro de los ficheros de módulo indicados, para no perderlo en silencio.
+
+    La fuente de verdad del nombre es la cabecera `> Module` del propio fichero —la que lee
+    `check_repo.py`—, no el `module_name` que declare el ticket. No se juzgan los ficheros que
+    viven en el directorio de tests de algún target (no son módulos), ni los que ya no existen, ni
+    los que no declaran módulo: aquí solo se mira el registro en `clerk.toml`.
+    """
+    registered = all_registered_modules(root)
+    test_dirs = [
+        (root / tests).resolve()
+        for entry in load_clerk(root).get("target", [])
+        for tests in entry.get("tests", [])
+    ]
+    problems: list[str] = []
+    seen: set[str] = set()
+    for item in files:
+        path = Path(item)
+        path = path if path.is_absolute() else root / path
+        if not path.is_file():
+            continue
+        try:
+            rel = path.resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            rel = path.as_posix()
+        if rel in seen:
+            continue
+        seen.add(rel)
+        if any(directory == path.resolve() or directory in path.resolve().parents for directory in test_dirs):
+            continue
+        found = MODULE_RE.search(path.read_text(encoding="utf-8"))
+        if found is None:
+            continue
+        module = found.group(1)
+        if module not in registered:
+            problems.append(f"módulo huérfano `{module}` ({rel}): no está registrado en {CLERK_PATH}")
+    return problems
 
 
 def register_existing(root: Path, ccaa: str, *, check_only: bool = False) -> tuple[list[str], list[str]]:
