@@ -61,11 +61,26 @@ cinco líneas con «Pendiente» ya no cierra un ticket. La comprobación lee tan
 (`docs/WAVE2_BACKLOG.json`) como los fragmentos del Planner (`docs/wave2_backlog/*.json`) y
 deduplica por `id`, para que la fusión parcial no deje tickets sin puerta ni produzca el mismo
 error dos veces; el backlog puede seguir por delante del código y las demás oleadas no se tocan.
+
+Desde la ronda 2 de LG19 hay además una puerta de la **línea LG19**, la de Legalize (reforma →
+impacto → tickets), con controles rápidos: el contrato **estático** de cada `scripts/lg_<etapa>.py`
+(compila y declara `run(root, events)`), la **trazabilidad** de cada módulo (`docs/lg_<etapa>.md` y
+`tests/normative/test_lg_<etapa>.py`, y el doc citando a los dos), la de la línea entera
+(`tests/normative/test_normative_impact.py` y `.github/workflows/legalize.yml`) y el registro de
+etapas (`KINDS` de `lg_integracion.py`). No ejecuta ningún módulo ni recorre `sources/`: el
+contrato *de verdad*, con `run` y la CLI corriendo, lo pasa `lg_integracion.py contract` en la CI de
+la línea, que tarda minutos. Una etapa ausente —y lo que llega con la integración, la suite
+normativa y el workflow— es **aviso** mientras la línea se escribe y **error** con `--strict-lg19`,
+el modo de la integración final y de las PR; un módulo presente que incumple el contrato o que no
+tiene doc ni test es error en cualquier contexto. `--only-lg19` reduce la ejecución a
+esta puerta, que es lo que hace `.github/workflows/legalize.yml` para no arrastrar las comprobaciones
+del repositorio entero.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -114,6 +129,21 @@ TESTS_DIR_NAME = "tests"
 # Una línea que parece la marca de test pero no lo es: `##[test]`, `#[Test]`, `# [test]`. El
 # atributo válido es `#[test]`, solo, y dentro de un bloque ```` ```catala ````.
 TEST_MARKER_LIKE_RE = re.compile(r"^#*\s*\[\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\]$")
+
+# Línea LG19 (Legalize: reforma → impacto → tickets). Sus módulos son `scripts/lg_<etapa>.py`, uno
+# por etapa del flujo, más `lg_integracion.py`, que da el contrato y encadena las seis etapas.
+LG19_KINDS: tuple[str, ...] = ("monitor", "temporal", "grafo", "auditoria", "backlog", "cola")
+LG19_INTEGRATOR = "integracion"
+LG19_SCRIPTS_GLOB = "lg_*.py"
+#: Prefijo de los scripts de la línea INV19 (inventario por precepto): comparten el prefijo `lg_`
+#: pero no son etapas de esta línea ni se les pide registro en su `KINDS`. Su contrato lo comprueba
+#: `scripts/lg_inv_integra.py contract` y su alcance, `lg_ci_r2.py scope --line inv19`.
+LG19_OTHER_LINE_PREFIX = "lg_inv_"
+LG19_TESTS_DIR = Path("tests") / "normative"
+#: La suite normativa que la CI de la línea ejecuta además de los tests de cada módulo.
+LG19_NORMATIVE_TEST = LG19_TESTS_DIR / "test_normative_impact.py"
+#: La CI aislada, de solo lectura y sin Nix de la línea.
+LG19_WORKFLOW = Path(".github") / "workflows" / "legalize.yml"
 
 WAVE2_ROLES = {"coder": "Coder", "oracle": "Oracle"}
 WAVE2_CLOSURE_HINT = (
@@ -1551,6 +1581,205 @@ def check_audited_have_auditor(root: Path, warnings: list[str]) -> None:
         )
 
 
+def lg19_kinds() -> tuple[str, ...]:
+    """Los `kind` de la línea LG19, leídos de `KINDS` de su integrador cuando está.
+
+    `lg_integracion.py` es la fuente de verdad del orden y de los nombres de las etapas; aquí solo
+    hay una copia de emergencia para cuando el integrador todavía no existe (la línea sin empezar).
+    """
+    try:
+        import lg_integracion
+    except ImportError:  # pragma: no cover - solo si falta el fichero del integrador
+        return LG19_KINDS
+    return tuple(getattr(lg_integracion, "KINDS", LG19_KINDS))
+
+
+def lg19_run_problem(source: str) -> str | None:
+    """Contrato **estático** de una etapa LG19: `run(root, events)` en el nivel de arriba.
+
+    No se importa ni se ejecuta el módulo. El contrato de verdad —`run` y la CLI ejecutados,
+    eventos validados campo a campo— lo pasa `python3 scripts/lg_integracion.py contract` en
+    `.github/workflows/legalize.yml`, y ese paso tarda minutos porque el grafo recorre el corpus.
+    `check_repo.py` corre en cada rama y en cada worktree, así que aquí solo cabe lo que un `ast`
+    decide en milisegundos: que el módulo compile y que declare la firma del contrato. Un
+    `scripts/lg_*.py` que no compila dejaría la línea entera sin contrato, y eso sí se ve aquí.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        return f"no compila: {exc.msg} (línea {exc.lineno})"
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or node.name != "run":
+            continue
+        positional = [arg.arg for arg in node.args.posonlyargs + node.args.args]
+        if len(positional) < 2:
+            return f"`run` no recibe `(root, events)`: tiene ({', '.join(positional)})"
+        if positional[:2] != ["root", "events"]:
+            return f"`run` recibe ({', '.join(positional[:2])}), el contrato pide `(root, events)`"
+        return None
+    return "no define `run(root, events)`: el contrato de etapa no se cumple"
+
+
+def lg19_network_imports(source: str) -> list[str]:
+    """Imports de red en el fuente de un módulo, con el patrón del integrador si está."""
+    try:
+        import lg_integracion
+    except ImportError:  # pragma: no cover - solo si falta el fichero del integrador
+        return []
+    return lg_integracion.network_imports(source)
+
+
+def lg19_traceability_problems(root: Path, name: str) -> list[str]:
+    """Un módulo de la línea se acredita con su documentación y su test, y el doc cita a los dos.
+
+    `name` es el `kind` de la etapa o `integracion`. Sin el doc o sin el test, el módulo es un
+    fichero suelto: nadie puede saber qué promete ni con qué se comprueba, que es justo lo que la
+    línea no admite (`AGENTS.md` §1.5 y §3). Y un doc que no nombra ni al módulo ni a su test deja
+    la traza a medias, que es el caso que se escapa cuando los tres ficheros existen.
+    """
+    module = f"scripts/lg_{name}.py"
+    test = f"tests/normative/test_lg_{name}.py"
+    doc = f"docs/lg_{name}.md"
+    problems: list[str] = []
+    doc_path = root / doc
+    if not doc_path.is_file():
+        problems.append(f"línea LG19: `{module}` sin documentación (`{doc}`)")
+    if not (root / test).is_file():
+        problems.append(f"línea LG19: `{module}` sin test (`{test}`)")
+    if doc_path.is_file():
+        try:
+            text = doc_path.read_text(encoding="utf-8")
+        except OSError as exc:  # pragma: no cover - defensivo
+            problems.append(f"línea LG19: `{doc}` no se puede leer ({exc})")
+            return problems
+        for needle in (module, test):
+            if needle not in text:
+                problems.append(f"línea LG19: `{doc}` no cita `{needle}` (traza del módulo rota)")
+    return problems
+
+
+def check_lg19_line(
+    root: Path, errors: list[str], warnings: list[str], *, strict: bool = False
+) -> None:
+    """Puerta rápida de la línea LG19: contrato estático, trazabilidad y ficheros de la ronda.
+
+    Qué comprueba, y por qué así:
+
+    1. **Contrato estático** de cada `scripts/lg_<etapa>.py`: compila y declara `run(root, events)`.
+       Un módulo presente que incumple es un error en cualquier rama: no hay contexto en el que un
+       contrato roto sea aceptable.
+    2. **Trazabilidad**: cada módulo tiene su `docs/lg_<etapa>.md`, su
+       `tests/normative/test_lg_<etapa>.py` y su doc cita a los dos. Un test o un doc que
+       desaparece deja el módulo sin trazabilidad aunque siga ahí. La línea entera se acredita
+       además con `tests/normative/test_normative_impact.py` (la suite normativa que ejecuta su CI)
+       y con `.github/workflows/legalize.yml`; como los módulos, esos dos faltan legítimamente
+       mientras la línea se escribe y son error con `--strict-lg19`.
+    3. **Ficheros de la línea**: un `scripts/lg_*.py` que define el contrato de etapa y no está en
+       `KINDS` del integrador es un error: es una séptima etapa que el flujo no ejecuta, y el
+       informe diría «completo» sin haberla llamado nunca.
+    4. **Faltantes**: una etapa ausente es **aviso** mientras la línea se escribe (rama de módulo,
+       línea sin empezar) y **error** con `--strict-lg19`, que es el modo de la integración final y
+       de las PR de `.github/workflows/legalize.yml`. El 3 de `lg_integracion.py contract` y el 3
+       del flujo ya funcionan así; esta puerta repite la misma regla con el mismo sentido.
+
+    Nada de esto levanta el corpus, ejecuta un módulo ni toca la red: por eso puede correr en cada
+    `check_repo.py` sin coste apreciable.
+    """
+    scripts = root / "scripts"
+    modules = (
+        [
+            path
+            for path in sorted(scripts.glob(LG19_SCRIPTS_GLOB))
+            if not path.name.startswith(LG19_OTHER_LINE_PREFIX)
+        ]
+        if scripts.is_dir()
+        else []
+    )
+    kinds = lg19_kinds()
+    # La línea «empieza» con una etapa o con su integrador, no con una herramienta suelta.
+    started = (scripts / f"lg_{LG19_INTEGRATOR}.py").is_file() or any(
+        (scripts / f"lg_{kind}.py").is_file() for kind in kinds
+    )
+    if not started:
+        message = (
+            "línea LG19 sin empezar: no hay etapas (`scripts/lg_<etapa>.py`) ni integrador, así que "
+            "no hay contrato ni trazabilidad que comprobar (las demás puertas no cambian)"
+        )
+        (errors if strict else warnings).append(message)
+        return
+
+    for kind in kinds:
+        path = scripts / f"lg_{kind}.py"
+        if not path.is_file():
+            message = f"línea LG19: falta `scripts/lg_{kind}.py` (etapa `{kind}`)"
+            (errors if strict else warnings).append(message)
+            continue
+        try:
+            source = path.read_text(encoding="utf-8")
+        except OSError as exc:  # pragma: no cover - defensivo
+            errors.append(f"línea LG19: `scripts/lg_{kind}.py` no se puede leer ({exc})")
+            continue
+        problem = lg19_run_problem(source)
+        if problem is not None:
+            errors.append(f"línea LG19: `scripts/lg_{kind}.py`: {problem}")
+        imports = lg19_network_imports(source)
+        if imports:
+            warnings.append(
+                f"línea LG19: `scripts/lg_{kind}.py` importa {', '.join(imports)}; "
+                "el contrato de la línea es offline"
+            )
+        errors.extend(lg19_traceability_problems(root, kind))
+
+    integrator = scripts / f"lg_{LG19_INTEGRATOR}.py"
+    if not integrator.is_file():
+        # El integrador llega con la integración, igual que las etapas que no son de esta rama: en la
+        # rama de un módulo todavía no está y eso es «pendiente», no «roto».
+        message = (
+            f"línea LG19: falta `scripts/lg_{LG19_INTEGRATOR}.py`, el integrador que da contrato "
+            "y flujo a la línea"
+        )
+        (errors if strict else warnings).append(message)
+    else:
+        try:
+            source = integrator.read_text(encoding="utf-8")
+        except OSError as exc:  # pragma: no cover - defensivo
+            source = ""
+            errors.append(f"línea LG19: `scripts/lg_{LG19_INTEGRATOR}.py` no se puede leer ({exc})")
+        problem = lg19_run_problem(source) if source else None
+        if problem is not None:
+            errors.append(f"línea LG19: `scripts/lg_{LG19_INTEGRATOR}.py`: {problem}")
+        errors.extend(lg19_traceability_problems(root, LG19_INTEGRATOR))
+
+    known = {f"lg_{kind}.py" for kind in kinds} | {f"lg_{LG19_INTEGRATOR}.py"}
+    for path in modules:
+        if path.name in known:
+            continue
+        try:
+            source = path.read_text(encoding="utf-8")
+        except OSError as exc:  # pragma: no cover - defensivo
+            errors.append(f"línea LG19: `scripts/{path.name}` no se puede leer ({exc})")
+            continue
+        problem = lg19_run_problem(source)
+        if problem is None:
+            errors.append(
+                f"línea LG19: `scripts/{path.name}` declara el contrato de etapa pero no está en "
+                "`KINDS` de `scripts/lg_integracion.py`: el flujo no la ejecutaría nunca"
+            )
+        elif "no compila" in problem:
+            errors.append(f"línea LG19: `scripts/{path.name}`: {problem}")
+
+    # Lo de la línea entera sigue la misma severidad que una etapa ausente: en una rama de módulo
+    # la suite normativa y el workflow de la línea llegan con la integración, no con el módulo.
+    for rel, what in (
+        (LG19_NORMATIVE_TEST, "la suite normativa que ejecuta su CI (`test_normative_impact`)"),
+        (LG19_WORKFLOW, "la CI aislada y de solo lectura de la línea"),
+    ):
+        if (root / rel).is_file():
+            continue
+        message = f"línea LG19: falta `{rel.as_posix()}`, {what}"
+        (errors if strict else warnings).append(message)
+
+
 def check_legal_and_boundaries(
     errors: list[str], warnings: list[str], *, literal_text: bool = True
 ) -> None:
@@ -1600,10 +1829,26 @@ def main(argv: list[str] | None = None) -> int:
         help="omite la puerta de cierres de la Oleada 2 (Coder, Oracle y `#[test]`): es la que "
         "corre en un worktree de Coder antes de que exista el Oracle paralelo",
     )
+    parser.add_argument(
+        "--strict-lg19",
+        action="store_true",
+        help="exige las seis etapas de la línea LG19: una etapa ausente pasa de aviso a error (es "
+        "el modo de la integración final y de las PR en .github/workflows/legalize.yml)",
+    )
+    parser.add_argument(
+        "--only-lg19",
+        action="store_true",
+        help="ejecuta solo la puerta de la línea LG19 (ni fuentes, ni backlogs, ni cierres, ni "
+        "índice de símbolos): es lo que corre la CI aislada de la línea",
+    )
     args = parser.parse_args(argv)
 
     errors: list[str] = []
     warnings: list[str] = []
+    if args.only_lg19:
+        check_lg19_line(ROOT, errors, warnings, strict=args.strict_lg19)
+        return _report(errors, warnings, "línea LG19 (contrato estático y trazabilidad)")
+
     check_required_files(errors)
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
@@ -1613,12 +1858,29 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_wave2_closures:
         check_wave2_closures(ROOT, errors, warnings)
         check_audited_have_auditor(ROOT, warnings)
+    check_lg19_line(ROOT, errors, warnings, strict=args.strict_lg19)
     if not args.skip_symbol_index:
         check_symbol_index(errors)
     if not args.skip_reports:
         check_ticket_reports(errors, warnings)
     check_legal_and_boundaries(errors, warnings, literal_text=not args.skip_legal_text)
 
+    closures = (
+        ""
+        if args.skip_wave2_closures
+        else "cierres de la Oleada 2 (Coder, Oracle y `#[test]`), "
+    )
+    return _report(
+        errors,
+        warnings,
+        "estructura, módulos y declaraciones sin duplicados ni huérfanos; marcadores de test; "
+        f"backlogs, fragmentos del Planner, {closures}línea LG19 (contrato estático y "
+        "trazabilidad), índice de símbolos y cierres de ticket en regla; texto legal y fronteras",
+    )
+
+
+def _report(errors: list[str], warnings: list[str], summary: str) -> int:
+    """Imprime avisos y errores y devuelve el código de salida: 1 si hay algún error."""
     for warning in warnings:
         print(f"WARNING - {warning}")
     if errors:
@@ -1626,17 +1888,7 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    closures = (
-        ""
-        if args.skip_wave2_closures
-        else "cierres de la Oleada 2 (Coder, Oracle y `#[test]`), "
-    )
-    print(
-        "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
-        "marcadores de test; "
-        f"backlogs, fragmentos del Planner, {closures}índice de símbolos y "
-        f"cierres de ticket en regla; texto legal y fronteras en regla ({len(warnings)} avisos)."
-    )
+    print(f"check_repo.py OK: {summary} en regla ({len(warnings)} avisos).")
     return 0
 
 

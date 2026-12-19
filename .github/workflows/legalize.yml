@@ -1,0 +1,215 @@
+name: Legalize LG19
+
+# CI aislada de la línea LG19 (reforma → impacto → tickets). No comparte nada con `ci.yml`: no
+# levanta Nix, no compila Catala, no corre el fuzzing y no toca `sources/` ni `src/`. Solo ejecuta lo
+# que la línea publica: `scripts/lg_*.py`, `tests/normative/test_lg_*.py`, la suite normativa que la
+# línea usa (`tests/normative/test_normative_impact.py`), `docs/lg_*.md` y este workflow.
+#
+# Sin permisos de escritura: `contents: read` es el techo del token del job, así que ningún paso
+# puede empujar, etiquetar, comentar ni publicar. Los informes se guardan como artefacto del job,
+# que no escribe en el repositorio.
+#
+# Cuándo faltar un módulo es un fallo y cuándo un aviso (`STRICT`):
+#   - integración final (`feat/lg19-integracion`), `main`, **cualquier PR** y `workflow_dispatch`
+#     → **falla** si falta un módulo, si un módulo incumple el contrato, si el flujo no termina
+#     `completo` o si deja evidencias sin verificar. Un flujo parcial nunca queda verde en esos
+#     contextos: una PR pide revisión de la línea entera, no de la parte que esa rama ya tiene.
+#   - push a una rama de módulo (`feat/lg19-r2-<módulo>`, `feat/lg19-<módulo>`) → aviso: mientras la
+#     línea se está escribiendo, es normal que esa rama traiga solo su módulo. El verde de esa rama
+#     no acredita la línea; el de la integración sí.
+on:
+  push:
+    branches:
+      - main
+      - "feat/lg19-*"
+    paths:
+      - "scripts/lg_*.py"
+      - "scripts/check_repo.py"
+      - "tests/normative/test_lg_*.py"
+      - "tests/normative/test_normative_impact.py"
+      - "docs/lg_*.md"
+      - "docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones.md"
+      - ".github/workflows/legalize.yml"
+  pull_request:
+    paths:
+      - "scripts/lg_*.py"
+      - "scripts/check_repo.py"
+      - "tests/normative/test_lg_*.py"
+      - "tests/normative/test_normative_impact.py"
+      - "docs/lg_*.md"
+      - "docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones.md"
+      - ".github/workflows/legalize.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legalize-lg19-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Un solo sitio decide la severidad: integración final, main, cualquier PR y ejecución manual.
+  STRICT: ${{ (github.event_name == 'workflow_dispatch')
+    || (github.event_name == 'pull_request')
+    || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/lg19-integracion')) }}
+
+jobs:
+  lg19:
+    name: Contrato, flujo y evidencias de la línea LG19
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historia completa: el paso de alcance necesita el `origin/main` de verdad, no un diff
+          # contra un clon superficial.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Contexto de la ejecución
+        run: |
+          echo "contexto estricto: $STRICT"
+          echo "evento: ${{ github.event_name }} · ref: ${{ github.ref }} · base: ${{ github.base_ref }}"
+
+      # Sin dependencias: la línea es stdlib pura (el contrato es offline, sin red y sin Catala).
+      # Se corre la suite normativa **entera**, no solo `test_lg_*.py`: `test_normative_impact.py`
+      # es la suite que la línea usa para el grafo de citas y `test_lg_ci_r2.py` prueba el alcance y
+      # este mismo workflow. Con `-p "test_*.py"` una familia nueva entra sola y ningún test que
+      # toca la línea se puede quedar sin correr por el filtro.
+      - name: Suite normativa completa (LG19 + test_normative_impact)
+        run: python3 -m unittest discover -s tests/normative -p "test_*.py" -v
+
+      # La misma puerta que se ejecuta en local (`scripts/check_repo.py`), sin las comprobaciones
+      # del repositorio entero: contrato estático de las seis etapas, trazabilidad módulo → doc →
+      # test y registro de etapas en `KINDS`. Es la que caza una etapa ausente (con `--strict-lg19`
+      # en contexto estricto), un módulo presente que no compila o una traza rota, en menos de un
+      # segundo y sin recorrer `sources/`.
+      - name: Puerta LG19 de scripts/check_repo.py
+        run: |
+          if [ "$STRICT" = "true" ]; then
+            python3 scripts/check_repo.py --only-lg19 --strict-lg19
+          else
+            python3 scripts/check_repo.py --only-lg19
+          fi
+
+      # «Código inesperado»: la lista de ficheros que la línea puede tocar la da
+      # `scripts/lg_ci_r2.py`, no un `grep` escrito aquí. Este paso solo aporta el diff contra la
+      # base; un cambio en `sources/`, `src/`, `clerk.toml`, otro workflow o el `ci.yml` compartido
+      # no es de esta línea y se para aquí, en cualquier rama y en cualquier PR.
+      - name: Alcance del cambio (solo ficheros de la línea)
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.base_ref }}"
+          else
+            base="main"
+          fi
+          git fetch --no-tags --quiet origin "refs/heads/$base:refs/remotes/origin/$base" || true
+          if ! git rev-parse --verify --quiet "origin/$base" >/dev/null; then
+            echo "no hay \`origin/$base\`: se omite la comprobación de alcance (clon sin esa referencia)"
+            exit 0
+          fi
+          if ! git merge-base --quiet "origin/$base" HEAD >/dev/null 2>&1; then
+            echo "no hay ancestro común con \`origin/$base\`: se omite la comprobación de alcance"
+            exit 0
+          fi
+          git diff --name-only "origin/$base...HEAD" | tee /tmp/lg19-alcance.txt
+          # La lista de ficheros que la línea puede tocar la decide `scripts/lg_ci_r2.py scope`
+          # (familias `lg_*` con nombres `[a-z0-9_]+`, que es lo que las rondas `_r2` necesitan);
+          # aquí solo se comprueba que el decisor está y se le pasa el diff.
+          if [ ! -f scripts/lg_ci_r2.py ]; then
+            echo "::error::falta scripts/lg_ci_r2.py, la lista de alcance de la línea: sin ella este paso no puede decidir"
+            exit 1
+          fi
+          python3 scripts/lg_ci_r2.py scope --from-file /tmp/lg19-alcance.txt
+
+      # `contract` devuelve 3 cuando falta un módulo y 1 cuando uno incumple. El 1 siempre rompe el
+      # job (un módulo presente que no cumple el contrato es un fallo en cualquier rama); el 3 solo
+      # en contexto estricto, donde «falta» significa «la línea no está terminada».
+      - name: Contrato de los seis módulos
+        run: |
+          mkdir -p _target/lg19
+          set +e
+          python3 scripts/lg_integracion.py contract --json --out _target/lg19/contrato.json
+          code=$?
+          set -e
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("_target/lg19/contrato.json").read_text(encoding="utf-8"))
+          for entry in report["kinds"]:
+              estado = "ok" if entry["ok"] else ("ausente" if not entry["present"] else "incumple")
+              print(f"{entry['kind']:>9}  {estado}  cli={entry['cli']}")
+              for line in entry["errors"]:
+                  print(f"           error: {line}")
+              for line in entry["warnings"]:
+                  print(f"           aviso: {line}")
+          print(f"pendientes: {', '.join(report['pendientes']) or '—'}")
+          print(f"incumplen:  {', '.join(report['incumplen']) or '—'}")
+          PY
+          if [ "$code" -eq 1 ]; then
+            echo "::error::algún módulo LG19 incumple el contrato común"
+            exit 1
+          fi
+          if [ "$code" -eq 3 ]; then
+            if [ "$STRICT" = "true" ]; then
+              echo "::error::faltan módulos LG19 y esta ejecución exige la línea completa (contexto estricto)"
+              exit 1
+            fi
+            echo "::warning::faltan módulos LG19; en una rama de módulo es un aviso, la línea queda pendiente"
+          fi
+          exit 0
+
+      # Flujo entero con semillas sintéticas: Reforma → Impacto → Tickets y la cola en un temporal
+      # del runner. El veredicto no se escribe aquí: lo da `scripts/lg_ci_r2.py gate`, que es
+      # determinista y tiene tests. En contexto estricto, un flujo `incompleto` es un fallo; y en
+      # cualquier contexto lo son un flujo `fallido`, un flujo `completo` sin tareas en la cola y un
+      # informe que no traiga su validación de evidencias (un flujo sin traza no se declara verde).
+      #
+      # No se usa `simulate --strict`: en modo `estructural` ninguna evidencia puede verificar
+      # contra `sources/MANIFEST.json`, así que ese `--strict` saldría rojo siempre y no
+      # distinguiría «no hay traza» de «la traza es una nota en prosa».
+      - name: Simulación offline del flujo (reforma → impacto → tickets)
+        run: |
+          set -euo pipefail
+          mkdir -p _target/lg19
+          set +e
+          python3 scripts/lg_integracion.py simulate --json --out _target/lg19/simulacion.json
+          code=$?
+          set -e
+          if [ ! -f _target/lg19/simulacion.json ]; then
+            echo "::error::la simulación del flujo no dejó informe (código $code): no hay nada que acreditar"
+            exit 1
+          fi
+          if [ "$STRICT" = "true" ]; then
+            python3 scripts/lg_ci_r2.py gate --report _target/lg19/simulacion.json --strict
+          else
+            python3 scripts/lg_ci_r2.py gate --report _target/lg19/simulacion.json
+          fi
+
+      # La línea escribe solo en `_target/` (derivado y ya ignorado por git) y nunca en la cola viva:
+      # si el flujo ha tocado un fichero versionado, esto lo caza.
+      - name: El flujo no ha tocado el repositorio
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::la línea ha modificado ficheros versionados:"
+            git status --porcelain
+            exit 1
+          fi
+          echo "el árbol versionado sigue limpio"
+
+      - name: Publicar los informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legalize-lg19-informes
+          path: _target/lg19/
+          if-no-files-found: warn
+          retention-days: 7

@@ -310,7 +310,16 @@ PRECEPT_HEADING_RE = re.compile(
     r"^(?P<hashes>#{3,6})\s+(?P<label>Art[ií]culo|Disposici[oó]n)\s+(?P<rest>.+?)\s*$",
     re.IGNORECASE,
 )
-NUMBERED_RE = re.compile(r"^(?P<number>\d{1,3})(?:\s*(?P<qualifier>bis|ter|quater|quinquies))?\b")
+#: Número de precepto con el sufijo del artículo compuesto (`684-2`, `611-1`) y el calificativo
+#: (`54 bis`, `177 sexies`). Los dos son parte del identificador: sin ellos, `Artículo 684-1`,
+#: `Artículo 684-2` y `Artículo 177 sexies` comparten clave con su vecino y un precepto se come al
+#: otro en el índice. En un encabezado el calificativo es siempre esa palabra suelta delante del
+#: punto del título, así que se reconoce por su forma; en una cita se exige además que esté en
+#: `QUALIFIER_WORDS`, porque detrás de `art. 24` va cualquier verbo del español.
+NUMBERED_RE = re.compile(
+    r"^(?P<number>\d{1,4})(?!\d)(?:-(?P<suffix>\d{1,2})(?!\d))?"
+    r"(?:\s+(?P<qualifier>[a-z]{2,20})(?=\s*(?:$|\.)))?"
+)
 NOTE_OPEN = "> <small>"
 NOTE_CLOSE = "</small>"
 
@@ -320,13 +329,15 @@ def normalise_label(text: str) -> str:
 
 
 def parse_precept_heading(label: str, rest: str) -> dict[str, Any] | None:
-    """Convierte el encabezado de un precepto del BOE en `{kind, number, key, title}`.
+    """Convierte el encabezado de un precepto del BOE en `{kind, number, suffix, key, title}`.
 
     `Artículo 24. Rendimiento en caso de parentesco.` → `{kind: "art", number: 24, key:
-    "art-24", title: "Rendimiento en caso de parentesco."}`. `Disposición adicional
-    sexagésima primera. Deducción…` → `{kind: "da", number: 61, key: "da-61"}`. Si el ordinal
-    no está en la tabla, `number` es `None` y la clave se compone del texto normalizado, de
-    modo que el precepto sigue existiendo en el índice aunque una cita no pueda resolverlo.
+    "art-24", title: "Rendimiento en caso de parentesco."}`. `Artículo 684-2. …` → `{number: 684,
+    suffix: "2", key: "art-684-2"}`: el sufijo del artículo compuesto se conserva porque es lo que
+    distingue ese precepto de su vecino `art-684-1`. `Disposición adicional sexagésima primera.
+    Deducción…` → `{kind: "da", number: 61, key: "da-61"}`. Si el ordinal no está en la tabla,
+    `number` es `None` y la clave se compone del texto normalizado, de modo que el precepto sigue
+    existiendo en el índice aunque una cita no pueda resolverlo.
     """
     heading = normalise_label(f"{label} {rest}")
     kind: str | None = None
@@ -342,13 +353,16 @@ def parse_precept_heading(label: str, rest: str) -> dict[str, Any] | None:
     title = rest.split(".", 1)[1].strip() if "." in rest else ""
 
     number: int | None = None
+    suffix = ""
     qualifier = ""
     key = ""
     numbered = NUMBERED_RE.match(body)
     if numbered:
         number = int(numbered.group("number"))
+        suffix = numbered.group("suffix") or ""
         qualifier = (numbered.group("qualifier") or "").lower()
-        key = f"{kind}-{number}" + (f"-{qualifier}" if qualifier else "")
+        key = f"{kind}-{number}" + (f"-{suffix}" if suffix else "")
+        key += f"-{qualifier}" if qualifier else ""
     else:
         words: list[str] = []
         for token in body.split():
@@ -365,6 +379,7 @@ def parse_precept_heading(label: str, rest: str) -> dict[str, Any] | None:
     return {
         "kind": kind,
         "number": number,
+        "suffix": suffix,
         "qualifier": qualifier,
         "key": key,
         "title": title,
@@ -376,14 +391,15 @@ UNIQUE_LABEL = {"art": "art. único", "da": "DA única", "dt": "DT única", "dd"
 
 
 def precept_citation_label(precept: dict[str, Any]) -> str:
-    """Etiqueta corta del precepto: `art. 24`, `DA 61`, `DF única`."""
+    """Etiqueta corta del precepto: `art. 24`, `art. 684-2`, `art. 54-bis`, `DA 61`, `DF única`."""
     acronym = ACRONYM_BY_KIND[precept["kind"]]
     if precept.get("number") is None:
         return f"{acronym} {precept['key'].split('-', 1)[1]}"
     if precept["key"].endswith("-unico"):
         return UNIQUE_LABEL[precept["kind"]]
-    suffix = f"-{precept['qualifier']}" if precept.get("qualifier") else ""
-    return f"{acronym} {precept['number']}{suffix}"
+    compound = f"-{precept['suffix']}" if precept.get("suffix") else ""
+    qualifier = f"-{precept['qualifier']}" if precept.get("qualifier") else ""
+    return f"{acronym} {precept['number']}{compound}{qualifier}"
 
 
 # -------------------------------------------------------------- frontmatter
@@ -591,7 +607,7 @@ ALIAS_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"Planes y Fondos de Pensiones|Real Decreto Legislativo 1/2002"), "RDL_1_2002_PLANES_PENSIONES"),
     (re.compile(r"Ley 22/2009"), "LEY_22_2009_FINANCIACION_CCAA"),
     (re.compile(r"Real Decreto Legislativo 13/2022|RDL 13/2022"), "RDL_13_2022_COTIZACION_AUTONOMOS"),
-    (re.compile(r"C[oó]digo tributario de Catalu|Decreto Legislativo 1/2024"), "CCAA_CATALUNA"),
+    (re.compile(r"C[oó]digo tributario de Catalu|Decreto Legislativo 1/2024|\bCDCAT\b"), "CCAA_CATALUNA"),
 ]
 
 _ORDINALS = ordinal_token_regex()
@@ -605,10 +621,40 @@ ANCHOR_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
-NUMBER_CITE_RE = re.compile(
-    r"(?P<number>\d{1,3})(?:\s*(?P<qualifier>bis|ter|quater))?"
-    r"(?P<pin>(?:\.(?:\d{1,2}|[A-Za-z]|[ivex]{1,4}|[ºª]\d?|bis|ter|quater))*)",
+_CITE_NUMBER = r"(?P<number>\d{1,4})(?!\d)"
+_CITE_COMPOUND = r"(?:-(?P<suffix>\d{1,2})(?!\d))?"
+
+#: Cualificativos que el BOE pone detrás del número del artículo, con la forma en que aparecen en
+#: las fuentes fijadas (incluida la grafía llana de `quáter` y las variantes `cuarter`, `quinque`).
+#: Son los que el índice puede producir en un encabezado; en una cita se exige esta tabla porque
+#: detrás de `art. 24` va cualquier palabra del español (271 distintas en el corpus: «exige»,
+#: «suma», «sobre»…) y aceptarlas inventaría artículos que no existen.
+QUALIFIER_WORDS: tuple[str, ...] = (
+    "bis", "cuarter", "decies", "duodecies", "duotricies", "duovicies", "nonies", "noniesdecies",
+    "novodecies", "novovicies", "octies", "octiesdecies", "octodecies", "octovicies", "quater",
+    "quaterdecies", "quatervicies", "quinque", "quinques", "quinquies", "quinquiesdecies",
+    "quinvicies", "quindecies", "septdecies", "septendecies", "septies", "septiesdecies",
+    "septvicies", "sexdecies", "sexies", "sexiesdecies", "sexties", "sexvicies", "ter",
+    "terdecies", "tervicies", "tricies", "undecies", "untricies", "unvicies", "vicies",
 )
+
+
+def _cualificativo(palabra: str) -> str:
+    """La palabra con las vocales abiertas a su forma acentuada: `quater` → `qu[aá]ter`."""
+    mapa = {"a": "[aá]", "e": "[eé]", "i": "[ií]", "o": "[oó]", "u": "[uúü]"}
+    return "".join(mapa.get(letra, letra) for letra in palabra)
+
+
+_CITE_QUALIFIER = (
+    r"(?:\s*(?P<qualifier>"
+    + "|".join(_cualificativo(palabra) for palabra in sorted(QUALIFIER_WORDS, key=len, reverse=True))
+    + r")\b)?"
+)
+_CITE_PIN = r"(?P<pin>(?:\.(?:\d{1,2}|[A-Za-z]|[ivex]{1,4}|[ºª]\d?|bis|ter|quater))*)"
+#: Cita con el sufijo del artículo compuesto delante del `pin`: `684-2.1` → (`art-684-2`, `.1`).
+NUMBER_CITE_RE = re.compile(_CITE_NUMBER + _CITE_COMPOUND + _CITE_QUALIFIER + _CITE_PIN)
+#: La misma cita sin el sufijo, para releer un `1-2` que no es compuesto sino un rango.
+NUMBER_CITE_BARE_RE = re.compile(_CITE_NUMBER + _CITE_QUALIFIER + _CITE_PIN)
 SEPARATOR_RE = re.compile(r"\s*(?:,|;|\by\b|\be\b)\s*", re.IGNORECASE)
 RANGE_RE = re.compile(r"(?P<a>\d{1,3})(?:\s*(?:bis|ter))?\s+a\s+(?P<b>\d{1,3})\b")
 
@@ -641,16 +687,25 @@ def _kind_from_anchor(anchor: str) -> str:
 
 
 def _citation_key(kind: str, body: str) -> tuple[str | None, int | None, str, int]:
-    """`24.1.a` → (`art-24`, 24, `.1.a`, 6). `sexagesima primera` → (`da-61`, 61, ``, 20)."""
+    """`24.1.a` → (`art-24`, 24, `.1.a`, 6). `684-2` → (`art-684-2`, 684, ``, 5).
+
+    `sexagesima primera` → (`da-61`, 61, ``, 20). El sufijo compuesto solo se toma cuando la parte
+    de detrás es menor que la base, que es la forma del BOE (`611-1`, `684-2`); con la parte mayor
+    (`arts. 41-42`) el guion separa un rango y la cita se queda en el primer artículo, como antes.
+    """
     numbered = NUMBER_CITE_RE.match(body)
+    if numbered and int(numbered.group("suffix") or 0) >= int(numbered.group("number")):
+        numbered = NUMBER_CITE_BARE_RE.match(body) or numbered
     if numbered:
         number = int(numbered.group("number"))
         # «150,00 €» no es el precepto 150: un número seguido de coma y dos dígitos es un importe.
         tail = body[numbered.end(): numbered.end() + 4]
         if re.match(r"^[.,]\d{2}\b", tail):
             return None, None, "", 0
-        qualifier = (numbered.group("qualifier") or "").lower()
-        key = f"{kind}-{number}" + (f"-{qualifier}" if qualifier else "")
+        suffix = numbered.groupdict().get("suffix") or ""
+        qualifier = strip_accents(numbered.group("qualifier") or "").lower()
+        key = f"{kind}-{number}" + (f"-{suffix}" if suffix else "")
+        key += f"-{qualifier}" if qualifier else ""
         return key, number, numbered.group("pin") or "", len(numbered.group(0))
     words: list[str] = []
     consumed = 0
@@ -1488,10 +1543,12 @@ def build_alias_index(
     return re.compile("|".join(alternatives), re.IGNORECASE), group_to_id
 
 
-# Raíces que puede llevar cualquier alias: pre-filtro barato antes del regex grande.
+# Raíces que puede llevar cualquier alias: pre-filtro barato antes del regex grande. `cdcat` es la
+# sigla con la que el `MANIFEST` nombra el Código tributario de Catalunya en el `use_for` de su
+# instantánea; sin ella el pre-filtro descartaba la entrada antes de mirar el alias.
 ALIAS_STEMS = (
     "lirpf", "rirpf", "liva", "riva", "lis", "lgt", "rgr", "rgat", "lgss", "lsc", "isd", "leta",
-    "iprem", "ley", "real decreto", "decreto", "norma foral", "orden", "código", "codigo",
+    "iprem", "ley", "real decreto", "decreto", "norma foral", "orden", "código", "codigo", "cdcat",
 )
 
 

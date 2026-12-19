@@ -1,0 +1,261 @@
+name: Inventario INV19
+
+# CI aislada de la línea INV19 (inventario por precepto y apartado → tareas del Planner → T3
+# simulado). No comparte nada con `ci.yml`: no levanta Nix, no compila Catala, no corre el fuzzing y
+# no toca `sources/` ni `src/`. Solo ejecuta lo que la línea publica: `scripts/lg_inv_*.py`,
+# `scripts/inv_*.py`, sus tests `tests/normative/test_lg_inv_*.py` / `test_inv_*.py`, su
+# documentación `docs/lg_inv_*.md` / `docs/inv19_*.md` y este workflow.
+#
+# Sin permisos de escritura: `contents: read` es el techo del token del job, así que ningún paso
+# puede empujar, etiquetar, comentar ni publicar. Los informes se guardan como artefacto del job,
+# que no escribe en el repositorio.
+#
+# La ronda se mide contra `feat/lg19-r2-revision`, la punta de la revisión LG19 que integra antes de
+# empezar: así la herencia de LG19 no aparece como cambio ajeno y el paso de alcance juzga solo lo
+# que esta línea escribe. Si esa referencia no existe (clon sin ella), se cae a `main`.
+#
+# Cuándo faltar un componente es un fallo y cuándo un aviso (`STRICT`):
+#   - `main`, cualquier PR, `workflow_dispatch` y la integración (`feat/inv19-integra`)
+#     → **falla** si falta un componente, si uno incumple el contrato, si el flujo no termina
+#     `completo`, si el piloto no cierra (doble pasada, determinismo, caso negativo) o si se envía
+#     una sola tarea de T3. Un flujo parcial nunca queda verde en esos contextos.
+#   - push a una rama de componente (`feat/inv19-<componente>`) → aviso: mientras la línea se está
+#     escribiendo, es normal que esa rama traiga solo su componente. Ese verde no acredita la línea.
+on:
+  push:
+    branches:
+      - main
+      - "feat/inv19-*"
+    paths:
+      - "scripts/lg_inv_*.py"
+      - "scripts/inv_*.py"
+      - "tests/normative/test_lg_inv_*.py"
+      - "tests/normative/test_inv_*.py"
+      - "docs/lg_inv_*.md"
+      - "docs/inv19_*.md"
+      - "scripts/lg_ci_r2.py"
+      - ".github/workflows/inv19.yml"
+  pull_request:
+    paths:
+      - "scripts/lg_inv_*.py"
+      - "scripts/inv_*.py"
+      - "tests/normative/test_lg_inv_*.py"
+      - "tests/normative/test_inv_*.py"
+      - "docs/lg_inv_*.md"
+      - "docs/inv19_*.md"
+      - "scripts/lg_ci_r2.py"
+      - ".github/workflows/inv19.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inventario-inv19-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Un solo sitio decide la severidad: integración, main, cualquier PR y ejecución manual.
+  STRICT: ${{ (github.event_name == 'workflow_dispatch')
+    || (github.event_name == 'pull_request')
+    || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/inv19-integra')) }}
+  #: Base de la ronda: la punta de la revisión LG19 que la línea integra antes de empezar.
+  BASE_REF: feat/lg19-r2-revision
+
+jobs:
+  inv19:
+    name: Contrato, inventario y piloto de la línea INV19
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historia completa: el paso de alcance necesita la base de la ronda de verdad, no un
+          # diff contra un clon superficial.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Contexto de la ejecución
+        run: |
+          echo "contexto estricto: $STRICT"
+          echo "evento: ${{ github.event_name }} · ref: ${{ github.ref }} · base: ${{ github.base_ref }}"
+          echo "base de la ronda: $BASE_REF"
+
+      # Sin dependencias: la línea es stdlib pura (el contrato es offline, sin red y sin Catala). Se
+      # corren las dos familias de tests de la línea: el integrador (`test_lg_inv_*.py`) y, si un
+      # componente publica los suyos, `test_inv_*.py`. Un `discover` sin coincidencias no inventa
+      # tests, así que el patrón no puede dar un verde falso.
+      - name: Suite de la línea INV19
+        run: |
+          python3 -m unittest discover -s tests/normative -p "test_lg_inv_*.py" -v
+          python3 -m unittest discover -s tests/normative -p "test_inv_*.py" -v
+
+      # «Código inesperado»: la lista de ficheros que la línea puede tocar la decide
+      # `scripts/lg_ci_r2.py scope --line inv19`, no un `grep` escrito aquí. Este paso solo aporta el
+      # diff contra la base de la ronda; un cambio en `sources/`, `src/`, `clerk.toml`, otro workflow
+      # o el `ci.yml` compartido no es de esta línea y se para aquí, en cualquier rama y en cualquier
+      # PR. `_target/` se rechaza con su motivo: es salida derivada.
+      - name: Alcance del cambio (solo ficheros de la línea)
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.base_ref }}"
+          else
+            base="$BASE_REF"
+          fi
+          git fetch --no-tags --quiet origin "refs/heads/$base:refs/remotes/origin/$base" || true
+          if ! git rev-parse --verify --quiet "origin/$base" >/dev/null; then
+            echo "no hay \`origin/$base\`: se vuelve a \`main\`"
+            base="main"
+            git fetch --no-tags --quiet origin "refs/heads/$base:refs/remotes/origin/$base" || true
+          fi
+          if ! git rev-parse --verify --quiet "origin/$base" >/dev/null; then
+            echo "no hay \`origin/$base\`: se omite la comprobación de alcance (clon sin esa referencia)"
+            exit 0
+          fi
+          if ! git merge-base --quiet "origin/$base" HEAD >/dev/null 2>&1; then
+            echo "no hay ancestro común con \`origin/$base\`: se omite la comprobación de alcance"
+            exit 0
+          fi
+          git diff --name-only "origin/$base...HEAD" | tee /tmp/inv19-alcance.txt
+          if [ ! -f scripts/lg_ci_r2.py ]; then
+            echo "::error::falta scripts/lg_ci_r2.py, la lista de alcance de la línea: sin ella este paso no puede decidir"
+            exit 1
+          fi
+          python3 scripts/lg_ci_r2.py scope --line inv19 --from-file /tmp/inv19-alcance.txt
+
+      # `contract` devuelve 3 cuando falta un componente y 1 cuando uno incumple. El 1 siempre rompe
+      # el job (un componente presente que no cumple el contrato es un fallo en cualquier rama); el 3
+      # solo en contexto estricto, donde «falta» significa «la línea no está terminada».
+      - name: Contrato de los once componentes
+        run: |
+          set -euo pipefail
+          mkdir -p _target/inv19
+          set +e
+          python3 scripts/lg_inv_integra.py contract --json --out _target/inv19/contrato.json
+          code=$?
+          set -e
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("_target/inv19/contrato.json").read_text(encoding="utf-8"))
+          for entry in report["kinds"]:
+              estado = "ok" if entry["ok"] else ("ausente" if not entry["present"] else "incumple")
+              print(f"{entry['kind']:>12}  {estado}  cli={entry['cli']}  eventos={entry['eventos']}")
+              for line in entry["errors"]:
+                  print(f"              error: {line}")
+              for line in entry["warnings"]:
+                  print(f"              aviso: {line}")
+          print(f"pendientes: {', '.join(report['pendientes']) or '—'}")
+          print(f"incumplen:  {', '.join(report['incumplen']) or '—'}")
+          PY
+          if [ "$code" -eq 1 ]; then
+            echo "::error::algún componente INV19 incumple el contrato común"
+            exit 1
+          fi
+          if [ "$code" -eq 3 ]; then
+            if [ "$STRICT" = "true" ]; then
+              echo "::error::faltan componentes INV19 y esta ejecución exige la línea completa (contexto estricto)"
+              exit 1
+            fi
+            echo "::warning::faltan componentes INV19; en una rama de componente es un aviso, la línea queda pendiente"
+          fi
+          exit 0
+
+      # El piloto es el criterio de verdad de la línea: inventario IRPF real → tareas del Planner →
+      # tareas de T3 **simuladas**, con caso negativo y doble pasada. No se acepta un `ok` a secas:
+      # el veredicto lo dan las invariantes del informe, y un piloto que dice haber enviado una sola
+      # tarea de T3 rompe el job en cualquier contexto (aquí no se activa nada).
+      - name: Piloto reproducible (inventario → Planner → T3 simulado)
+        run: |
+          set -euo pipefail
+          mkdir -p _target/inv19
+          set +e
+          python3 scripts/lg_inv_integra.py pilot --json --out _target/inv19/piloto.json
+          code=$?
+          set -e
+          if [ ! -f _target/inv19/piloto.json ]; then
+            echo "::error::el piloto no dejó informe (código $code): no hay nada que acreditar"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path("_target/inv19/piloto.json").read_text(encoding="utf-8"))
+          resumen = report["resumen"]
+          print(f"estado: {report['estado']} · ok: {report['ok']}")
+          print(
+              f"normas: {resumen['normas']} · preceptos: {resumen['preceptos']} · "
+              f"apartados: {resumen['apartados']} · eventos: {resumen['eventos']}"
+          )
+          print(
+              f"inventario: {report['inventario']['filas']} fila(s) · "
+              f"planner: {report['planner']['tareas']} · "
+              f"t3: {report['t3']['tareas']} (enviadas: {report['t3']['enviadas']})"
+          )
+          for stage in report["etapas"]:
+              print(f"  {stage['kind']:>12}  {stage['status']}  in={stage['entrada']} out={stage['nuevos']}")
+          print(f"pendientes: {', '.join(report['pendientes']) or '—'}")
+          doble = report["doble_pasada"]
+          print(
+              f"doble pasada: estable={doble['estable']} determinista={doble['determinista']} "
+              f"{doble['eventos_pasada_1']} → {doble['eventos_pasada_2']} eventos"
+          )
+          print(f"caso negativo detectado: {report['negativo']['detectado']}")
+
+          errors = []
+          if report["t3"]["enviadas"] != 0:
+              errors.append("el piloto dice haber enviado tareas de T3: esta línea no activa nada")
+          if not doble["estable"]:
+              errors.append("la doble pasada no es idempotente: la segunda pasada cambia el inventario")
+          if not doble["determinista"]:
+              errors.append("la doble pasada no es determinista: dos ejecuciones no coinciden")
+          if not report["negativo"]["detectado"]:
+              errors.append("el caso negativo no se detecta: la puerta no caza un componente roto")
+          if report["estado"] == "completo":
+              if not report["inventario"]["filas"] or not report["planner"]["tareas"] or not report["t3"]["tareas"]:
+                  errors.append("el piloto cierra completo pero no deja inventario ni tareas: no acredita nada")
+          for line in errors:
+              print(f"::error::{line}")
+          sys.exit(1 if errors else 0)
+          PY
+          if [ "$code" -eq 1 ]; then
+            echo "::error::el piloto INV19 falló: una etapa reventó o devolvió eventos inválidos"
+            exit 1
+          fi
+          if [ "$code" -eq 3 ]; then
+            if [ "$STRICT" = "true" ]; then
+              echo "::error::el piloto INV19 está incompleto y esta ejecución exige los once componentes"
+              exit 1
+            fi
+            echo "::warning::el piloto INV19 está incompleto: falta algún componente (ver pendientes)"
+          fi
+          exit 0
+
+      # La línea escribe solo en `_target/` (derivado y ya ignorado por git) y nunca en una cola
+      # viva ni en `sources/`: si el piloto ha tocado un fichero versionado, esto lo caza.
+      - name: El piloto no ha tocado el repositorio
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::la línea ha modificado ficheros versionados:"
+            git status --porcelain
+            exit 1
+          fi
+          echo "el árbol versionado sigue limpio"
+
+      - name: Publicar los informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventario-inv19-informes
+          path: _target/inv19/
+          if-no-files-found: warn
+          retention-days: 7
