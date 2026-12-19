@@ -405,6 +405,32 @@ class SeedTests(unittest.TestCase):
         self.assertIsNone(seeds[0]["source_commit"])
         self.assertEqual(len(problems), 2)
 
+    def test_el_filtro_de_fuentes_del_piloto(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(
+                root,
+                norms=[
+                    {"id": "LIRPF_35_2006", "boe_id": BOE_ID, "local_path": SOURCE_REL,
+                     "sha256": SHA256, "commit": COMMIT, "tax_year": 2026},
+                    {"id": "RIRPF_439_2007", "boe_id": "BOE-A-2007-6820", "local_path": SOURCE_REL,
+                     "sha256": SHA256, "commit": OTRO_COMMIT, "tax_year": 2026},
+                ],
+            )
+            seeds, problems = inv.manifest_seeds(root, inv.IRPF_SOURCES)
+            todas, _ = inv.manifest_seeds(root)
+        self.assertEqual([seed["payload"]["source_id"] for seed in seeds], ["LIRPF_35_2006"])
+        self.assertEqual(len(todas), 2)
+        self.assertEqual(problems, [])
+
+    def test_un_filtro_que_no_casa_recorre_todas_las_fuentes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(root)
+            seeds, problems = inv.manifest_seeds(root, ("NO_EXISTE",))
+        self.assertEqual(len(seeds), 1)
+        self.assertTrue(any("filtro" in problem for problem in problems))
+
     def test_manifiesto_ausente(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             seeds, problems = inv.manifest_seeds(Path(tmp))

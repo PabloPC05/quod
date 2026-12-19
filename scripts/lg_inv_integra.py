@@ -149,6 +149,10 @@ PAYLOAD_KEYS: tuple[str, ...] = ("source_id", "unit_path")
 INVENTORY_STAGES: tuple[str, ...] = ("inventario", "faltantes")
 
 MANIFEST_REL = Path("sources") / "MANIFEST.json"
+
+#: Fuentes del piloto: la LIRPF de 2026 y su instantánea `pre2027`. Es el corpus que la ronda usa
+#: como referencia («piloto reproducible IRPF»); el resto de normas se recorren con `--all-sources`.
+IRPF_SOURCES: tuple[str, ...] = ("LIRPF_35_2006", "LIRPF_35_2006_PRE2027_A")
 SCRIPTS_REL = Path("scripts")
 TARGET_REL = Path("_target") / "inv19"
 
@@ -464,12 +468,18 @@ def load_manifest(root: Path) -> tuple[dict[str, Any] | None, list[str]]:
     return document, []
 
 
-def manifest_seeds(root: Path) -> tuple[list[dict], list[str]]:
+def manifest_seeds(
+    root: Path, only: Sequence[str] | None = None
+) -> tuple[list[dict], list[str]]:
     """Un evento semilla por norma fijada, con su commit, su SHA-256 y su ruta real.
 
     La semilla no inventa preceptos: dice qué fuente hay y si está fijada. Un `local_path` que no
     existe deja `review_required` a `true` y la evidencia con el motivo, para que la etapa
     `inventario` no confunda «no hay fichero» con «no hay preceptos».
+
+    `only` limita las semillas a esas normas (el piloto usa `IRPF_SOURCES`). Si el filtro no casa
+    con ninguna norma del `MANIFEST` —un corpus mínimo de test, una línea futura— se devuelven todas
+    y el problema se anota: quedarse sin semillas por un filtro sería peor que recorrer de más.
     """
 
     document, errors = load_manifest(root)
@@ -478,7 +488,12 @@ def manifest_seeds(root: Path) -> tuple[list[dict], list[str]]:
 
     seeds: list[dict] = []
     problems: list[str] = []
+    wanted = {str(name) for name in only} if only else None
+    matched = 0
     for entry in document["norms"]:
+        if wanted is not None and entry.get("id") not in wanted:
+            continue
+        matched += 1
         if not isinstance(entry, dict):
             problems.append("entrada de `norms` que no es objeto")
             continue
@@ -543,6 +558,12 @@ def manifest_seeds(root: Path) -> tuple[list[dict], list[str]]:
                 },
             }
         )
+    if wanted is not None and not matched:
+        todas, problemas_todas = manifest_seeds(root)
+        return todas, [
+            f"ninguna semilla del filtro ({', '.join(sorted(wanted))}) está en el MANIFEST: "
+            "se recorren todas"
+        ] + problemas_todas
     return seeds, problems
 
 
@@ -1215,7 +1236,13 @@ def negative_case(root: Path, workdir: Path) -> dict[str, Any]:
     }
 
 
-def run_pilot(root: Path, *, workdir: Path | None = None, write: bool = True) -> dict[str, Any]:
+def run_pilot(
+    root: Path,
+    *,
+    workdir: Path | None = None,
+    write: bool = True,
+    all_sources: bool = False,
+) -> dict[str, Any]:
     """Piloto reproducible: inventario IRPF → tareas del Planner → T3 simulado, con negativos.
 
     - **Doble pasada**: dos pasadas del flujo (la segunda alimentada por la primera) deben dar la
@@ -1227,7 +1254,7 @@ def run_pilot(root: Path, *, workdir: Path | None = None, write: bool = True) ->
 
     base = Path(root)
     started = time.perf_counter()
-    seeds, seed_problems = manifest_seeds(base)
+    seeds, seed_problems = manifest_seeds(base, None if all_sources else IRPF_SOURCES)
     first = run_pipeline(base, seeds, corpus_seeds=True)
     second = run_pipeline(base, first["eventos"])
     repeat = run_pipeline(base, seeds, corpus_seeds=True)
@@ -1580,7 +1607,7 @@ def _flow_exit(report: dict[str, Any], *, strict: bool) -> int:
 
 
 def cmd_simulate(args: argparse.Namespace) -> int:
-    seeds, problems = manifest_seeds(args.root)
+    seeds, problems = manifest_seeds(args.root, None if args.all_sources else IRPF_SOURCES)
     if problems and not seeds:
         raise UsageError("no hay semillas: " + "; ".join(problems))
     report = _flow_report(args, seeds)
@@ -1593,7 +1620,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
 
 
 def cmd_inventory(args: argparse.Namespace) -> int:
-    seeds, problems = manifest_seeds(args.root)
+    seeds, problems = manifest_seeds(args.root, None if args.all_sources else IRPF_SOURCES)
     report = _flow_report(args, seeds)
     rows = inventory_rows(report["eventos"])
     payload = {
@@ -1625,7 +1652,9 @@ def cmd_inventory(args: argparse.Namespace) -> int:
 
 
 def cmd_pilot(args: argparse.Namespace) -> int:
-    report = run_pilot(args.root, workdir=args.workdir, write=not args.no_write)
+    report = run_pilot(
+        args.root, workdir=args.workdir, write=not args.no_write, all_sources=args.all_sources
+    )
     if args.json:
         _emit(report, out=args.out, json_format=True)
     else:
@@ -1670,12 +1699,18 @@ def build_parser() -> argparse.ArgumentParser:
     simulate.add_argument("--json", action="store_true")
     simulate.add_argument("--out", type=Path, default=None)
     simulate.add_argument("--strict", action="store_true", help="un flujo incompleto es un fallo")
+    simulate.add_argument(
+        "--all-sources",
+        action="store_true",
+        help="recorre las 44 normas del MANIFEST (lento: cada componente barre el corpus)",
+    )
     simulate.set_defaults(func=cmd_simulate)
 
     inventory = sub.add_parser("inventory", help="filas del inventario y resumen del flujo")
     inventory.add_argument("--json", action="store_true")
     inventory.add_argument("--out", type=Path, default=None)
     inventory.add_argument("--strict", action="store_true")
+    inventory.add_argument("--all-sources", action="store_true")
     inventory.set_defaults(func=cmd_inventory)
 
     pilot = sub.add_parser("pilot", help="piloto IRPF: inventario → Planner → T3 simulado")
@@ -1683,6 +1718,11 @@ def build_parser() -> argparse.ArgumentParser:
     pilot.add_argument("--out", type=Path, default=None)
     pilot.add_argument("--workdir", type=Path, default=None, help="dónde deja los informes del piloto")
     pilot.add_argument("--no-write", action="store_true", help="no escribe los informes del piloto")
+    pilot.add_argument(
+        "--all-sources",
+        action="store_true",
+        help="piloto sobre las 44 normas en vez del corpus IRPF fijado",
+    )
     pilot.set_defaults(func=cmd_pilot)
 
     report = sub.add_parser("report", help="vuelve a renderizar un informe JSON")
