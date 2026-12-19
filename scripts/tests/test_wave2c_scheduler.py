@@ -403,8 +403,8 @@ class MergeTest(SchedulerTestCase):
         self.assertEqual(self.task("W2-NA-01:coder").state, "MERGED")
         self.assertEqual(self.task("W2-NA-01:oracle").state, "MERGED")
         auditor, fuzz = self.task("W2-NA-01:auditor"), self.task("W2-NA-01:fuzz")
-        self.assertEqual((auditor.phase, auditor.priority, auditor.state), ("F2", 3, "READY"))
-        self.assertEqual((fuzz.kind, fuzz.phase, fuzz.priority), ("mechanical", "F3", 3))
+        self.assertEqual((auditor.phase, auditor.priority, auditor.state), ("F2", 1, "READY"))
+        self.assertEqual((fuzz.kind, fuzz.phase, fuzz.priority), ("mechanical", "F3", 1))
         self.assertEqual(auditor.files_owned, ["docs/ticket_reports/W2-NA-01__auditor.json"])
         scheduler.cycle()
         self.assertEqual(self.task("W2-NA-01:fuzz").state, "VERIFYING")
@@ -804,7 +804,7 @@ class PlannerTest(SchedulerTestCase):
         self.assertEqual(len(created), 6)
         coder = created["W2-NA-01:coder"]
         # Sin dependencias dentro del fragmento, la tarea nace lista; la rama es la base.
-        self.assertEqual((coder.priority, coder.target_branch, coder.state), (1, "main", "READY"))
+        self.assertEqual((coder.priority, coder.target_branch, coder.state), (2, "main", "READY"))
         owned = [path for task in created.values() for path in task.files_owned]
         self.assertEqual(len(owned), len(set(owned)), "files_owned disjuntos")
         self.assertFalse(any(path.startswith(("clerk.toml", "docs/COVERAGE")) for path in owned))
@@ -977,7 +977,7 @@ class SeedTest(SchedulerTestCase):
         first = tasks["W4-IS-01:coder"]
         self.assertEqual(
             (first.role, first.phase, first.priority, first.state, first.target_branch),
-            ("coder", "F1", 1, "READY", "main"),
+            ("coder", "F1", 2, "READY", "main"),
         )
         self.assertEqual(first.ticket, "W4-IS-01")
         self.assertEqual(first.ccaa, "sociedades")
@@ -1085,7 +1085,7 @@ class MultiOleadaTest(SchedulerTestCase):
         )
 
     def test_prioridad_f1_por_defecto_y_por_slug(self) -> None:
-        self.assertEqual(ws.DEFAULT_F1_PRIORITY, 1)
+        self.assertEqual(ws.DEFAULT_F1_PRIORITY, 2)
         self.assertEqual(ws.priorities_of([]), {})
         self.assertEqual(ws.priorities_of(["sociedades=2", "iva=3"]), {"sociedades": 2, "iva": 3})
         with self.assertRaises(ValueError):
@@ -1512,9 +1512,6 @@ class PuertaDeLanzamientoTest(SchedulerTestCase):
         self.assertEqual(scheduler.launch_gate(task), "")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class GeneralRoleTest(unittest.TestCase):
     """Rol `general`: tarea de mantenimiento P4 sin ticket, con `brief` y contrato por `files_owned`."""
@@ -1676,3 +1673,72 @@ class PlannerPromptTest(unittest.TestCase):
     def test_recongelado_no_expande(self) -> None:
         task = ws.Task(id="R-la_rioja:planner", role="planner", ccaa="la_rioja", phase=ws.REFREEZE_PHASE)
         self.assertEqual(ws.expand_planner(Path("/nonexistent"), task, [], "main"), [])
+
+
+class PrioridadesTest(SchedulerTestCase):
+    """P0 fix/rebase/planner → P1 auditor y fuzz → P2 Coder/Oracle nuevos (sin inanición de auditorías)."""
+
+    def auditor(self, ticket: str, **kwargs) -> ws.Task:
+        values = dict(id=f"{ticket}:auditor", role="auditor", ticket=ticket, ccaa="navarra", phase="F2",
+                      priority=ws.PRIORITY_AUDIT, state="READY", branch=f"wave-2c/{ticket}/auditor",
+                      target_branch="wave-2c/navarra")
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def test_constantes_del_orden(self) -> None:
+        self.assertLess(ws.PRIORITY_FIX, ws.PRIORITY_AUDIT)
+        self.assertLess(ws.PRIORITY_AUDIT, ws.DEFAULT_F1_PRIORITY)
+        self.assertLess(ws.DEFAULT_F1_PRIORITY, ws.PRIORITY_BACKFILL)
+        self.assertEqual((ws.PRIORITY_FIX, ws.PRIORITY_AUDIT, ws.DEFAULT_F1_PRIORITY), (0, 1, 2))
+
+    def test_el_auditor_se_despacha_antes_que_un_coder_nuevo_aunque_este_sea_mas_antiguo(self) -> None:
+        # Los Coder entran primero (seq menor): la cola continua de F1 no puede retrasar la auditoría.
+        self.add(*(self.coder(f"W2-NA-{n:02d}", priority=ws.DEFAULT_F1_PRIORITY) for n in range(1, 6)))
+        self.add(self.auditor("W2-NA-07"))
+        scheduler = self.make(max_workers=1)
+        order = [task.id for task in scheduler.launchable(self.store.load())]
+        self.assertEqual(order[0], "W2-NA-07:auditor")
+        self.assertEqual(order[1:], [f"W2-NA-{n:02d}:coder" for n in range(1, 6)])
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-07:auditor").state, "RUNNING")
+        self.assertEqual(sum(1 for t in self.store.load() if t.state == "RUNNING"), 1)
+
+    def test_fix_y_rebase_van_antes_que_auditor_y_coder(self) -> None:
+        self.add(
+            self.coder("W2-NA-01", priority=ws.DEFAULT_F1_PRIORITY),
+            self.auditor("W2-NA-02"),
+            self.coder("W2-NA-03", priority=ws.PRIORITY_FIX, id="W2-NA-03:fix1"),
+            self.coder("W2-NA-04", rebase_only=True, priority=ws.DEFAULT_F1_PRIORITY),
+            ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
+                    priority=ws.PRIORITY_FIX, state="READY", target_branch="wave-2c/navarra",
+                    branch="wave-2c/F0-navarra/planner"),
+        )
+        order = [task.id for task in self.make().launchable(self.store.load())]
+        # P0 por FIFO (`seq`): fix, rebase y planner; después el auditor (P1) y por fin el Coder (P2).
+        self.assertEqual(
+            order,
+            ["W2-NA-03:fix1", "W2-NA-04:coder", "F0-navarra:planner", "W2-NA-02:auditor", "W2-NA-01:coder"],
+        )
+
+    def test_priority_explicita_por_slug_se_respeta_en_f1(self) -> None:
+        self.add(self.coder("W2-NA-01", priority=0), self.auditor("W2-NA-02"))
+        order = [task.id for task in self.make().launchable(self.store.load())]
+        self.assertEqual(order, ["W2-NA-01:coder", "W2-NA-02:auditor"])
+
+    def test_followups_f2_f3_son_p1_y_el_f1_por_defecto_p2(self) -> None:
+        unit = ws.MergeUnit("W2-NA-01@main", [self.coder("W2-NA-01", target_branch="main")])
+        auditor, fuzz = ws.followups_for(unit, [])
+        self.assertEqual((auditor.priority, fuzz.priority), (ws.PRIORITY_AUDIT, ws.PRIORITY_AUDIT))
+        self.assertEqual(ws.PHASE_PRIORITY["F1"], ws.DEFAULT_F1_PRIORITY)
+
+    def test_correccion_del_auditor_nace_p0(self) -> None:
+        self.add(self.auditor("W2-NA-01", state="VERIFYING"))
+        merger = FakeMerger([ws.MergeResult("audit_fix", "rechazo", feedback={"W2-NA-01:auditor": "arregla X"})])
+        scheduler = self.make(merger=merger)
+        self.assertTrue(scheduler.merge_step())
+        fix = self.task("W2-NA-01:fix1")
+        self.assertEqual((fix.role, fix.priority), ("coder", ws.PRIORITY_FIX))
+
+
+if __name__ == "__main__":
+    unittest.main()

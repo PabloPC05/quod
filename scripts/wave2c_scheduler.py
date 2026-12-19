@@ -10,9 +10,11 @@ es la **tarea** (un rol de un ticket, un Planner, un auditor, un fuzz), y el sch
 exactamente `--max-workers` agentes vivos:
 
 - **Cola priorizada sin barreras.** En cuanto se libera un slot entra la siguiente tarea `READY`
-  de menor `priority` (desempate FIFO por `seq`). P0 = `F0` (Planner) y `rebase_only`; P1 = `F1`
-  (por defecto, o el `slug=N` que fije `--priority`); P3 = `F2`/`F3` (auditor y fuzz diferencial,
-  se crean solos al fusionarse su `F1`); P4 = backfill.
+  de menor `priority` (desempate FIFO por `seq`). P0 = `F0` (Planner), `rebase_only` y las
+  correcciones del auditor (`<ticket>:fixN`); P1 = `F2`/`F3` (auditor y fuzz diferencial, se crean
+  solos al fusionarse su `F1`): se drenan **antes** que cualquier Coder/Oracle nuevo para que una cola
+  continua de tickets nuevos no deje los módulos ya implementados sin cerrar; P2 = `F1` (por
+  defecto, o el `slug=N` que fije `--priority`); P4 = backfill.
 - **Fichero de tareas vivo** (`_target/wave_state_dev.json`): se relee en cada ciclo y toda
   escritura es leer-modificar-escribir bajo `flock` y `os.replace`, así que Opus puede
   `tasks add`/`tasks seed`/`tasks approve` en caliente sin pisar al scheduler. La cola de la 2C
@@ -52,7 +54,7 @@ exactamente `--max-workers` agentes vivos:
 
 Multi-oleada sin cambiar el motor: el target de integración de una tarea es la rama base (`main`)
 salvo que la tarea diga otra (`--target-for slug=rama` en la expansión y `--target` en `tasks add`),
-la prioridad `F1` es 1 salvo que `--priority slug=N` diga otra, y el slug de una tarea puede ser
+la prioridad `F1` es 2 salvo que `--priority slug=N` diga otra, y el slug de una tarea puede ser
 cualquier fragmento de `docs/backlog_fragments.py`, no solo los territorios de la 2C.
 
 Reglas de la Oleada 2 que este módulo hereda sin tocarlas: el Oracle nunca recibe nada del Coder
@@ -152,8 +154,24 @@ ACTIVE_STATES = ("RUNNING", "VERIFYING", "MERGING")
 # Bizkaia; Gipuzkoa y Álava son de `luffy` y aquí no entran nunca (salvo `--allow-slugs`).
 FOREIGN_CCAA = {"gipuzkoa": "luffy", "alava": "luffy"}
 FOREIGN_TICKET_PREFIXES = ("W2-SS-", "W2-VI-")
-# Prioridad de las tareas `F1`: 1 para todos los slugs y `--priority slug=N` (repetible) la cambia.
-DEFAULT_F1_PRIORITY = 1
+# Prioridades de la cola (menor = antes; desempate FIFO por `seq`). El orden drena lo ya
+# implementado antes de abrir frentes nuevos: P0 (Planner, `rebase_only`, correcciones del auditor)
+# → P1 (auditor y fuzz diferencial) → P2 (Coder/Oracle nuevos) → P4 (backfill).
+PRIORITY_FIX = 0
+PRIORITY_AUDIT = 1
+# Prioridad de las tareas `F1`: 2 para todos los slugs y `--priority slug=N` (repetible) la cambia.
+DEFAULT_F1_PRIORITY = 2
+PRIORITY_BACKFILL = 4
+PHASE_PRIORITY = {
+    "F0": PRIORITY_FIX,
+    "F2": PRIORITY_AUDIT,
+    "F3": PRIORITY_AUDIT,
+    "F1": DEFAULT_F1_PRIORITY,
+    "P4": PRIORITY_BACKFILL,
+}
+# Fase sin entrada en `PHASE_PRIORITY`: detrás del trabajo nuevo, delante del backfill.
+FALLBACK_PRIORITY = 3
+
 # Estados de `docs/COVERAGE.md` con la fase F1 (Coder + Oracle cruzados) ya hecha: `tasks seed` no
 # los siembra. `contrastado` = F1 integrada, auditor pendiente; `auditado` = además cerrado por el
 # Blind Auditor (`integrate_wave2.py --audited`).
@@ -278,6 +296,11 @@ class Task:
     @property
     def is_agent(self) -> bool:
         return self.kind == "agent"
+
+
+def queue_key(task: Task) -> tuple[int, int]:
+    """Orden de lanzamiento: `rebase_only` primero, luego `priority`, y FIFO por `seq`."""
+    return (PRIORITY_FIX if task.rebase_only else task.priority, task.seq)
 
 
 def foreign_reason(task: Task, allowed: Collection[str] = ()) -> str:
@@ -1586,12 +1609,12 @@ def followups_for(unit: MergeUnit, existing: Sequence[Task]) -> list[Task]:
     created: list[Task] = []
     auditor = Task(
         id=f"{ticket}:auditor", kind="agent", role="auditor", ticket=ticket, ccaa=first.ccaa,
-        phase="F2", priority=3, files_owned=[orchestrate_wave2.report_path(ticket, "auditor")],
+        phase="F2", priority=PRIORITY_AUDIT, files_owned=[orchestrate_wave2.report_path(ticket, "auditor")],
         target_branch=first.target_branch, state="READY", branch=f"wave-2c/{ticket}/auditor",
     )
     fuzz = Task(
         id=f"{ticket}:fuzz", kind="mechanical", role="fuzz", ticket=ticket, ccaa=first.ccaa,
-        phase="F3", priority=3, target_branch=first.target_branch, state="READY",
+        phase="F3", priority=PRIORITY_AUDIT, target_branch=first.target_branch, state="READY",
     )
     for task in (auditor, fuzz):
         if task.id not in taken:
@@ -2187,7 +2210,7 @@ class Scheduler:
             and task.not_before <= now
             and not self.launch_gate(task)
         ]
-        return sorted(ready, key=lambda task: (0 if task.rebase_only else task.priority, task.seq))
+        return sorted(ready, key=queue_key)
 
     def launch_next(self, tasks: Sequence[Task]) -> Task | None:
         """Lanza **una** tarea si hay slot, worktree y ha pasado el `stagger`."""
@@ -2435,7 +2458,7 @@ class Scheduler:
                 n = rounds + 1
                 fix = Task(
                     id=f"{task.ticket}:fix{n}", kind="agent", role="coder", ticket=task.ticket,
-                    ccaa=task.ccaa, phase=task.phase, priority=task.priority,
+                    ccaa=task.ccaa, phase=task.phase, priority=PRIORITY_FIX,
                     files_owned=orchestrate_wave2.allowed_files(raw, backlog, "coder"),
                     target_branch=task.target_branch, state="READY",
                     branch=f"wave-2c/{task.ticket}/fix{n}",
@@ -2572,7 +2595,7 @@ class Scheduler:
             ],
             "ready": [task.id for task in sorted(
                 (task for task in tasks if task.state == "READY"),
-                key=lambda task: (0 if task.rebase_only else task.priority, task.seq),
+                key=queue_key,
             )],
             "blocked": sum(1 for task in tasks if task.state == "BLOCKED"),
             "verifying": [task.id for task in tasks if task.state in ("VERIFYING", "MERGING")],
@@ -2733,7 +2756,8 @@ def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task
             created.append(
                 Task(
                     id=f"{args.ticket}:{role}", kind="agent", role=role, ticket=args.ticket,
-                    ccaa=ccaa, phase=phase, priority=4 if phase == "P4" else 3,
+                    ccaa=ccaa, phase=phase,
+                    priority=PHASE_PRIORITY.get(phase, FALLBACK_PRIORITY),
                     files_owned=owned,
                     target_branch=args.target or target_for(ccaa, phase, args.base, options["targets"]),
                     state="READY", branch=f"wave-2c/{args.ticket}/{role}",
