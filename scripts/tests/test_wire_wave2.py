@@ -347,6 +347,21 @@ class ClerkTest(TemporaryRepoTest):
 class RegisterExistingTest(TemporaryRepoTest):
     """`--register-existing`: registra solo lo que ya tiene fichero, sin esqueletos (ramas en vuelo)."""
 
+    def test_check_registro_es_solo_lectura(self) -> None:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
+        module = self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md"
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.write_text("> Module Galicia_scale\n", encoding="utf-8")
+        clerk = self.root / "clerk.toml"
+        before = clerk.read_bytes()
+        self.assertEqual(self.quiet(["galicia", "--register-existing", "--check"]), 1)
+        self.assertEqual(clerk.read_bytes(), before)
+        self.assertEqual(self.quiet(["galicia", "--register-existing"]), 0)
+        after = clerk.read_bytes()
+        self.assertNotEqual(before, after)
+        self.assertEqual(self.quiet(["galicia", "--check", "--register-existing"]), 0)
+        self.assertEqual(clerk.read_bytes(), after)
+
     def test_sin_fichero_no_registra_ni_crea_nada(self) -> None:
         write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()}, modules='"Galicia_minimum"')
         before = (self.root / "clerk.toml").read_text(encoding="utf-8")

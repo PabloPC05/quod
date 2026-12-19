@@ -1043,7 +1043,7 @@ def registered_modules_from(clerk_text: str, target: str = TARGET_NAME) -> list[
     return []
 
 
-def register_existing(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
+def register_existing(root: Path, ccaa: str, *, check_only: bool = False) -> tuple[list[str], list[str]]:
     """(acciones, errores) de registrar en `clerk.toml` los módulos del fragmento que **ya existen**.
 
     A diferencia de `wire()` no crea esqueletos ni filas de cobertura: lo usa el `merge_worker`
@@ -1072,6 +1072,8 @@ def register_existing(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
     except ValueError as error:
         return [], [f"revisa {CLERK_PATH}: {error}"]
     if updated != clerk_text:
+        if check_only:
+            return [], ["registro pendiente: " + action for action in actions]
         clerk_path.write_text(updated, encoding="utf-8", newline="\n")
     return actions, []
 
@@ -1108,7 +1110,7 @@ def cmd_wire(args: argparse.Namespace) -> int:
         return 1
 
     if args.register_existing:
-        actions, problems = register_existing(args.root, ccaa)
+        actions, problems = register_existing(args.root, ccaa, check_only=args.check)
         if problems:
             print(f"ERROR [{ccaa}]: no se pueden registrar los módulos existentes:", file=sys.stderr)
             for problem in problems:
