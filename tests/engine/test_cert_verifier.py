@@ -59,8 +59,17 @@ def cert(**over):
 
 
 def honest(scenario_, levers):
-    """Evaluador fiel: reevalúa desde los términos (en producción, el scope Catala compilado)."""
-    return scenario_.total_cents()
+    """Evaluador fiel: reevalúa por impuesto desde los términos (en producción, el scope Catala compilado)."""
+    return {t.tax: t.amount_cents for t in scenario_.terms if t.provenance is not tb.Provenance.FUERA_DE_ALCANCE}
+
+
+def with_override(**by_tax):
+    """Evaluador fiel salvo en los impuestos indicados (por nombre del `Tax`) de cualquier escenario."""
+    def evaluator(scenario_, levers):
+        out = dict(honest(scenario_, levers))
+        out.update({tb.Tax[k]: v for k, v in by_tax.items()})
+        return out
+    return evaluator
 
 
 class ValidCertificateTest(unittest.TestCase):
@@ -106,6 +115,13 @@ class ValidCertificateTest(unittest.TestCase):
                  declared_saving_cents=100_005, affected_out_of_scope=(tb.Tax.IVA,), provenance_breakdown_shown=True)
         r = cv.verify_certificate(c, honest)
         self.assertTrue(r.ok, r.messages)
+
+    def test_provenance_breakdown_shown_false_como_cadena_no_es_true(self):
+        wire = json.loads(json.dumps(cv.certificate_to_json(cert())))
+        for bad in ("false", "true", 0, 1, None):
+            wire["report"]["provenance_breakdown_shown"] = bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                cv.certificate_from_json(wire)
 
     def test_roundtrip_json(self):
         original = cert(levers=(PLAN, AUTONOMICA))
@@ -192,7 +208,8 @@ class AdversarialSolverTest(unittest.TestCase):
         # términos y totales coherentes entre sí, pero el evaluador Catala dice otra cosa
         barato = scenario("cand", estatal=500_000)
         c = cert(candidate=barato, declared_candidate_total_cents=1_250_000, declared_saving_cents=500_000)
-        self.rejected(c, cv.TOTAL_MISMATCH, evaluator=lambda s, lv: 1_650_000 if s.name == "cand" else s.total_cents())
+        r = self.rejected(c, cv.TOTAL_MISMATCH, evaluator=lambda s, lv: honest(s, lv) | ({tb.Tax.IRPF_ESTATAL: 900_000} if s.name == "cand" else {}))
+        self.assertIn(cv.TAX_MISMATCH, r.codes)
 
     def test_empeora_la_carga_total(self):
         caro = scenario("cand", estatal=1_100_000)
@@ -205,11 +222,11 @@ class AdversarialSolverTest(unittest.TestCase):
 
     def test_mejora_solo_en_el_papel(self):
         # el solver declara una mejora y deja el evaluador a un céntimo de empatar
-        self.rejected(cert(), cv.NOT_IMPROVING, evaluator=lambda s, lv: 1_750_000 if s.name == "cand" else 1_750_000)
+        self.rejected(cert(), cv.NOT_IMPROVING, evaluator=lambda s, lv: honest(s, lv) | {tb.Tax.IRPF_ESTATAL: 1_000_000})
 
     def test_el_evaluador_recibe_el_baseline_sin_palancas_y_el_candidato_con_ellas(self):
         calls = []
-        cv.verify_certificate(cert(), lambda s, lv: calls.append((s.name, lv)) or s.total_cents())
+        cv.verify_certificate(cert(), lambda s, lv: calls.append((s.name, lv)) or honest(s, lv))
         self.assertEqual(calls, [("base", ()), ("cand", (PLAN,))])
 
     def test_evaluador_que_falla_o_devuelve_basura_rechaza(self):
@@ -217,8 +234,16 @@ class AdversarialSolverTest(unittest.TestCase):
             raise RuntimeError("sin backend")
 
         self.rejected(cert(), cv.EVALUATOR_ERROR, evaluator=explota)
-        for basura in (None, 1_650_000.0, "1650000", True):
+        for basura in (None, 1_650_000, 1_650_000.0, "1650000", True, [1], {"irpf_estatal": 900_000}):
             self.rejected(cert(), cv.EVALUATOR_ERROR, evaluator=lambda s, lv, b=basura: b)
+        for mal in (1_000_000.0, True, "1000000", None):  # importe que no es `int`
+            self.rejected(cert(), cv.EVALUATOR_ERROR, evaluator=with_override(IRPF_ESTATAL=mal))
+
+    def test_evaluador_que_omite_o_anade_impuestos(self):
+        omite = lambda s, lv: {k: v for k, v in honest(s, lv).items() if k is not tb.Tax.COTIZACIONES_SS}  # noqa: E731
+        self.rejected(cert(), cv.EVALUATOR_BREAKDOWN, evaluator=omite)
+        anade = lambda s, lv: honest(s, lv) | {tb.Tax.IVA: 0}  # noqa: E731  # IVA es fuera_de_alcance: no se cuantifica
+        self.rejected(cert(), cv.EVALUATOR_BREAKDOWN, evaluator=anade)
 
     # -- 4. reglas de publicación de total_burden
     def test_total_incompleto(self):
@@ -278,21 +303,115 @@ class AdversarialSolverTest(unittest.TestCase):
         self.assertEqual({cv.LEVER_INCOMPATIBLE, cv.LIQUIDITY, cv.SAVING_MISMATCH}, set(r.codes))
 
 
+class PerTaxReevaluationTest(unittest.TestCase):
+    """Hallazgo #2: la reevaluación es por impuesto y el desglose verificado sale solo del evaluador."""
+
+    def falseado(self):
+        """Mismo ahorro total (1.000 €) que el certificado honesto, pero el candidato reparte el ahorro de otro modo:
+        IRPF estatal +1.000 € y autonómico -2.000 € en vez de -1.000 € y 0 €."""
+        cand = scenario("cand", estatal=1_100_000, autonomico=200_000)
+        self.assertEqual(cand.total_cents(), CAND.total_cents())
+        return cert(candidate=cand)
+
+    def test_desglose_falseado_con_el_mismo_ahorro_total_se_rechaza(self):
+        # el evaluador fiel del escenario real dice estatal 900.000 / autonómico 400.000
+        verdadero = lambda s, lv: honest(CAND if s.name == "cand" else s, lv)  # noqa: E731
+        r = cv.verify_certificate(self.falseado(), verdadero)
+        self.assertFalse(r.ok)
+        self.assertIn(cv.TAX_MISMATCH, r.codes)
+        self.assertNotIn(cv.TOTAL_MISMATCH, r.codes)  # el total cuadra: solo lo caza la reevaluación por impuesto
+        self.assertNotIn(cv.SAVING_MISMATCH, r.codes)
+        self.assertIsNone(r.verified)
+        self.assertEqual(sum("irpf_" in m for m in r.messages), 2)  # estatal y autonómico
+
+    def test_el_total_correcto_no_basta_si_un_impuesto_no_coincide(self):
+        r = cv.verify_certificate(cert(), with_override(IRPF_ESTATAL=800_000, IRPF_AUTONOMICO=500_000))
+        self.assertIn(cv.TAX_MISMATCH, r.codes)
+
+    def test_un_centimo_en_un_solo_impuesto_del_baseline(self):
+        solo_base = lambda s, lv: honest(s, lv) | ({tb.Tax.COTIZACIONES_SS: 350_001} if s.name == "base" else {})  # noqa: E731
+        r = cv.verify_certificate(cert(), solo_base)
+        self.assertIn(cv.TAX_MISMATCH, r.codes)
+
+    def test_delta_verificado_sale_del_evaluador(self):
+        calls = []
+
+        def evaluador(s, lv):
+            calls.append(s.name)
+            return honest(s, lv)
+
+        r = cv.verify_certificate(cert(), evaluador)
+        self.assertTrue(r.ok, r.messages)
+        self.assertEqual(calls, ["base", "cand"])
+        self.assertEqual(r.verified.delta_by_tax_cents, {"irpf_estatal": -100_000, "irpf_autonomico": 0,
+                                                         "impuesto_sociedades": 0, "cotizaciones_ss": 0})
+        self.assertEqual(sum(r.verified.delta_by_tax_cents.values()), -r.verified.saving_cents)
+
+
+class CoverageMatrixTest(unittest.TestCase):
+    """Hallazgo #2 (cierre): el certificado no puede declarar `validado_aeat` sobre lo que la matriz tiene en otro estado."""
+
+    REAL = Path(__file__).resolve().parents[2] / "docs" / "COVERAGE.md"
+
+    def test_modulo_auditado_en_la_matriz_no_puede_declararse_validado(self):
+        # sintético: el certificado declara `validado_aeat` y la matriz lo tiene en `auditado`
+        r = cv.verify_certificate(cert(), honest, coverage={"Filing_obligation_and_modelo100": "auditado",
+                                                            "Galicia_tax_liability": "validado_aeat"})
+        self.assertFalse(r.ok)
+        self.assertIn(cv.COVERAGE_NOT_VALIDATED, r.codes)
+        self.assertIn("auditado", " ".join(r.messages))
+        self.assertIsNone(r.verified)
+
+    def test_contra_la_matriz_real_de_coverage_md(self):
+        import trust_budget as trust
+
+        coverage = trust.load_coverage_states(self.REAL)
+        self.assertEqual(coverage.get("Filing_obligation_and_modelo100"), "auditado")  # estado real hoy
+        r = cv.verify_certificate(cert(), honest, coverage=coverage)
+        self.assertIn(cv.COVERAGE_NOT_VALIDATED, r.codes)
+        self.assertFalse(r.ok)
+
+    def test_modulo_ausente_o_matriz_vacia_falla_cerrado(self):
+        for coverage in ({}, {"Otro_modulo": "validado_aeat"}):
+            r = cv.verify_certificate(cert(), honest, coverage=coverage)
+            self.assertIn(cv.COVERAGE_NOT_VALIDATED, r.codes)
+
+    def test_matriz_con_los_modulos_validados_pasa(self):
+        ok = {"Filing_obligation_and_modelo100": "validado_aeat", "Galicia_tax_liability": "validado_aeat"}
+        r = cv.verify_certificate(cert(), honest, coverage=ok)
+        self.assertTrue(r.ok, r.messages)
+
+    def test_sin_coverage_no_se_comprueba(self):
+        self.assertTrue(cv.verify_certificate(cert(), honest).ok)
+
+    def test_el_optimizador_propaga_la_matriz(self):
+        build = lambda b, best: cert()  # noqa: E731
+        with self.assertRaises(optimizer.CertificateRejected) as ctx:
+            optimizer.optimize_discrete_verified(
+                {"cand": CAND}.values(), lambda s: 1_650_000, BASE, build, honest, coverage={})
+        self.assertIn(cv.COVERAGE_NOT_VALIDATED, ctx.exception.verification.codes)
+
+
 class VerifiedOptimizerTest(unittest.TestCase):
     """Un solver adversarial no puede sacar un óptimo por `optimize_discrete_verified`."""
 
     SCENARIOS = {"a": 1_800_000, "b": 1_650_000, "c": 1_700_000}
 
-    def build(self, baseline, best, **over):
+    def build(self, _baseline, best, **over):
         """Constructor de certificados del solver (no es de confianza): aquí, el honesto."""
         fields = dict(candidate=scenario(best, estatal=self.SCENARIOS[best] - 750_000),
                       declared_candidate_total_cents=self.SCENARIOS[best],
                       declared_saving_cents=1_750_000 - self.SCENARIOS[best])
         return cert(**{**fields, **over})
 
-    def run_optimizer(self, build, evaluator=honest, scenarios=None):
+    def certified(self, x):
+        """Traduce lo que optimiza el solver (nombres, o el baseline ya `Scenario`) a la forma que se certifica."""
+        return x if isinstance(x, tb.Scenario) else scenario(x, estatal=self.SCENARIOS[x] - 750_000)
+
+    def run_optimizer(self, build, evaluator=honest, scenarios=None, **kw):
         return optimizer.optimize_discrete_verified(
-            self.SCENARIOS if scenarios is None else scenarios, lambda name: self.SCENARIOS[name], BASE, build, evaluator, legal_levers=CATALOG)
+            self.SCENARIOS if scenarios is None else scenarios, lambda name: self.SCENARIOS[name], BASE, build, evaluator,
+            legal_levers=CATALOG, certified_scenario=self.certified, **kw)
 
     def test_emite_el_optimo_con_su_certificado(self):
         out = self.run_optimizer(self.build)
@@ -318,8 +437,65 @@ class VerifiedOptimizerTest(unittest.TestCase):
             optimizer.optimize_discrete_verified(
                 peor, lambda n: peor[n], BASE,
                 lambda b, best: dataclasses.replace(self.build(b, "a"), candidate=scenario("a", estatal=1_050_000)),
-                honest, legal_levers=CATALOG)
+                honest, legal_levers=CATALOG, certified_scenario=self.certified)
         self.assertIn(cv.NOT_IMPROVING, ctx.exception.verification.codes)
+
+    # -- vínculo certificado <-> óptimo (hallazgo #1 de la auditoría)
+    def test_certificado_de_otro_escenario_no_pasa(self):
+        """El óptimo es «b» (16.500 € en la escala sintética del test); el solver certifica «c», que es válido pero otro."""
+        def otro_escenario(baseline, best):
+            return self.build(baseline, "c")  # certificado coherente y verificable, pero de «c» (1.700.000)
+
+        with self.assertRaises(optimizer.CertificateRejected) as ctx:
+            self.run_optimizer(otro_escenario)
+        self.assertIn(cv.CANDIDATE_NOT_WINNER, ctx.exception.verification.codes)
+        self.assertIn(cv.TOTAL_NOT_OPTIMUM, ctx.exception.verification.codes)
+
+    def test_certificado_de_otro_total_con_el_mismo_nombre_no_pasa(self):
+        """Candidato llamado igual que el ganador pero con términos de otra cifra (16.500 € frente a 16.000 €)."""
+        def mismo_nombre(baseline, best):
+            caro = scenario(best, estatal=self.SCENARIOS[best] - 750_000 + 50_000)
+            return self.build(baseline, best, candidate=caro, declared_candidate_total_cents=self.SCENARIOS[best] + 50_000,
+                              declared_saving_cents=1_750_000 - self.SCENARIOS[best] - 50_000)
+
+        with self.assertRaises(optimizer.CertificateRejected) as ctx:
+            self.run_optimizer(mismo_nombre)
+        codes = ctx.exception.verification.codes
+        self.assertIn(cv.CANDIDATE_NOT_WINNER, codes)
+        self.assertIn(cv.TOTAL_NOT_OPTIMUM, codes)
+
+    def test_certificado_de_otro_baseline_no_pasa(self):
+        inflado = scenario("base", estatal=1_200_000)  # un baseline mayor infla el ahorro del óptimo
+        def otro_baseline(baseline, best):
+            return self.build(baseline, best, **{"baseline": inflado, "declared_baseline_total_cents": 1_950_000,
+                                                 "declared_saving_cents": 1_950_000 - self.SCENARIOS[best]})
+
+        with self.assertRaises(optimizer.CertificateRejected) as ctx:
+            self.run_optimizer(otro_baseline)
+        self.assertEqual(ctx.exception.verification.codes, (cv.BASELINE_NOT_BOUND,))
+
+    def test_total_verificado_distinto_del_minimo_del_optimizador(self):
+        """El solver optimizó con una cifra (`min_tax_cents`) que el evaluador independiente no confirma."""
+        otra_cifra = {"a": 1_800_000, "b": 1_640_000, "c": 1_700_000}  # el solver cree que «b» cuesta 16.400 €
+        with self.assertRaises(optimizer.CertificateRejected) as ctx:
+            optimizer.optimize_discrete_verified(
+                otra_cifra, lambda n: otra_cifra[n], BASE, self.build, honest, legal_levers=CATALOG, certified_scenario=self.certified)
+        self.assertEqual(ctx.exception.verification.codes, (cv.TOTAL_NOT_OPTIMUM,))
+
+    def test_escenarios_sin_traduccion_fallan_cerrados(self):
+        with self.assertRaises(TypeError):
+            optimizer.optimize_discrete_verified(
+                self.SCENARIOS, lambda n: self.SCENARIOS[n], BASE, self.build, honest, legal_levers=CATALOG)
+
+    def test_optimo_con_escenarios_ya_certificables(self):
+        escenarios = {s.name: s for s in (scenario("x", estatal=950_000), scenario("y", estatal=900_000))}
+        out = optimizer.optimize_discrete_verified(
+            escenarios.values(), lambda s: s.total_cents(), BASE,
+            lambda b, best: cert(candidate=best, declared_candidate_total_cents=best.total_cents(),
+                                 declared_saving_cents=1_750_000 - best.total_cents()),
+            honest, legal_levers=CATALOG)
+        self.assertEqual(out.result.best_scenario.name, "y")
+        self.assertEqual(out.verification.verified.candidate_total_cents, out.result.min_tax_cents)
 
     def test_sin_escenarios_sigue_siendo_error_de_valor(self):
         with self.assertRaises(ValueError):

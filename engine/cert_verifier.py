@@ -6,9 +6,13 @@ módulo, pequeño, de funciones puras y solo stdlib, comprueba por su cuenta:
 
 1. cada palanca está en su dominio legal y no choca con otra aplicada;
 2. ``cash_cost_cents <= available_liquidity_cents``;
-3. la carga total de baseline y candidato, **reevaluada** con el evaluador Catala que se pasa por
-   callback, coincide al céntimo con lo declarado, y el candidato la reduce estrictamente;
-4. se cumplen las reglas de publicación de ``engine/total_burden.py`` (totales completos, términos
+3. la carga de baseline y candidato, **reevaluada impuesto a impuesto** con el evaluador Catala que
+   se pasa por callback (devuelve ``Mapping[Tax, int]``), coincide al céntimo con lo declarado en
+   cada término cuantificado y en el total, y el candidato la reduce estrictamente; el desglose
+   ``delta_by_tax_cents`` sale solo de los importes reevaluados, nunca del certificado;
+4. (opcional, ``coverage=``) los módulos Catala citados figuran como ``validado_aeat`` en la matriz
+   real de ``docs/COVERAGE.md``, no solo en lo que declara el certificado;
+5. se cumplen las reglas de publicación de ``engine/total_burden.py`` (totales completos, términos
    ``fuera_de_alcance`` declarados, procedencias mezcladas con desglose).
 
 No importa nada del solver. Solo confía en ``total_burden`` (contrato de la carga total) y en el
@@ -22,6 +26,7 @@ from dataclasses import dataclass
 from typing import Callable, Mapping
 
 import total_burden as tb
+import trust_budget as trust
 
 # Códigos de rechazo. Un resultado puede llevar varios; ``ok`` solo si no lleva ninguno.
 MALFORMED = "certificado_malformado"
@@ -33,6 +38,12 @@ LEVER_OUT_OF_DOMAIN = "palanca_fuera_de_dominio"
 LEVER_INCOMPATIBLE = "palancas_incompatibles"
 LIQUIDITY = "liquidez_insuficiente"
 EVALUATOR_ERROR = "evaluador_fallido"
+EVALUATOR_BREAKDOWN = "evaluador_desglose_incompleto"
+TAX_MISMATCH = "impuesto_declarado_no_coincide"
+COVERAGE_NOT_VALIDATED = "cobertura_no_validada"
+CANDIDATE_NOT_WINNER = "certificado_de_otro_escenario"
+BASELINE_NOT_BOUND = "certificado_de_otro_baseline"
+TOTAL_NOT_OPTIMUM = "total_distinto_del_optimo"
 TERMS_SUM_MISMATCH = "terminos_no_suman_el_total"
 TOTAL_MISMATCH = "total_declarado_no_coincide"
 SAVING_MISMATCH = "ahorro_declarado_no_coincide"
@@ -101,8 +112,10 @@ class VerificationResult:
     verified: VerifiedBreakdown | None = None
 
 
-# Evaluador de la carga total: (escenario, palancas aplicadas) -> céntimos. El baseline se evalúa con ().
-Evaluator = Callable[[tb.Scenario, tuple[AppliedLever, ...]], int]
+# Evaluador independiente: (escenario, palancas aplicadas) -> céntimos **por impuesto**. El baseline se
+# evalúa con (). Debe devolver exactamente los impuestos cuantificados del escenario (todos los que no
+# son ``fuera_de_alcance``), con claves ``tb.Tax`` y valores enteros; cualquier otra forma rechaza.
+Evaluator = Callable[[tb.Scenario, tuple[AppliedLever, ...]], Mapping[tb.Tax, int]]
 
 
 def _is_int(x: object) -> bool:
@@ -153,16 +166,55 @@ def _check_levers(levers: tuple[AppliedLever, ...], catalog: Mapping[str, LeverD
                 add(LEVER_INCOMPATIBLE, f"`{lv.name}` es incompatible con `{other.name}`")
 
 
-def _evaluate(evaluate: Evaluator, scenario: tb.Scenario, levers: tuple[AppliedLever, ...], add) -> int | None:
+def _quantified_taxes(scenario: tb.Scenario) -> set[tb.Tax]:
+    return {t.tax for t in scenario.terms if t.provenance is not tb.Provenance.FUERA_DE_ALCANCE}
+
+
+def _evaluate(evaluate: Evaluator, scenario: tb.Scenario, levers: tuple[AppliedLever, ...], add) -> dict[tb.Tax, int] | None:
+    """Reevalúa por impuesto; ``None`` (con su código) si el evaluador falla o devuelve algo que no es el desglose exacto."""
     try:
-        total = evaluate(scenario, levers)
+        raw = evaluate(scenario, levers)
     except Exception as exc:  # noqa: BLE001 - el evaluador no es de confianza: cualquier fallo rechaza
         add(EVALUATOR_ERROR, f"el evaluador falló en `{scenario.name}`: {exc!r}")
         return None
-    if not _is_int(total):
-        add(EVALUATOR_ERROR, f"el evaluador devolvió un valor no entero en `{scenario.name}`: {total!r}")
+    if not isinstance(raw, Mapping):
+        add(EVALUATOR_ERROR, f"el evaluador no devolvió un desglose por impuesto en `{scenario.name}`: {raw!r}")
         return None
-    return total
+    bad_keys = [k for k in raw if not isinstance(k, tb.Tax)]
+    if bad_keys:
+        add(EVALUATOR_ERROR, f"el evaluador devolvió claves que no son `Tax` en `{scenario.name}`: {bad_keys!r}")
+        return None
+    bad_values = [k.value for k, v in raw.items() if not _is_int(v)]
+    if bad_values:
+        add(EVALUATOR_ERROR, f"el evaluador devolvió importes no enteros en `{scenario.name}`: {', '.join(sorted(bad_values))}")
+        return None
+    expected = _quantified_taxes(scenario)
+    missing, extra = expected - set(raw), set(raw) - expected
+    if missing or extra:
+        detail = [f"omite {', '.join(sorted(t.value for t in missing))}"] if missing else []
+        detail += [f"añade {', '.join(sorted(t.value for t in extra))} (no cuantificado)"] if extra else []
+        add(EVALUATOR_BREAKDOWN, f"el desglose del evaluador en `{scenario.name}` no es el de sus términos cuantificados: {'; '.join(detail)}")
+        return None
+    return dict(raw)
+
+
+def _check_coverage(cert: OptimizationCertificate, coverage: Mapping[str, str], add) -> None:
+    """Cruza el estado que declara cada término Catala con la matriz real: manda lo que dice la matriz."""
+    seen: set[tuple[str, str]] = set()
+    for scenario in (cert.baseline, cert.candidate):
+        for term in scenario.terms:
+            if term.provenance is not tb.Provenance.CATALA or term.catala is None:
+                continue
+            module, declared = term.catala.module, term.catala.coverage_state
+            if (module, declared) in seen:
+                continue
+            seen.add((module, declared))
+            live = coverage.get(module)
+            if live is None:
+                add(COVERAGE_NOT_VALIDATED, f"`{module}` no figura en docs/COVERAGE.md: sin estado declarado no hay validación")
+            elif live != trust.VALIDATED_STATE:
+                add(COVERAGE_NOT_VALIDATED,
+                    f"`{module}` figura como `{live}` en docs/COVERAGE.md y el certificado lo declara `{declared}`")
 
 
 def verify_certificate(
@@ -170,9 +222,13 @@ def verify_certificate(
     evaluate_total_burden_cents: Evaluator,
     *,
     legal_levers: Mapping[str, LeverDomain] | None = None,
+    coverage: Mapping[str, str] | None = None,
 ) -> VerificationResult:
     """Comprueba el certificado por su cuenta. ``legal_levers`` (opcional) es el catálogo de confianza
-    de dominios: si se pasa, el dominio que declara el solver debe coincidir con él."""
+    de dominios: si se pasa, el dominio que declara el solver debe coincidir con él. ``coverage``
+    (opcional, p. ej. ``trust_budget.load_coverage_states()``) es la matriz real de
+    ``docs/COVERAGE.md``: si se pasa, todo módulo Catala citado debe figurar en ella como
+    ``validado_aeat`` (un mapa vacío, p. ej. matriz ausente, rechaza todo término Catala)."""
     found: dict[str, list[str]] = {}
 
     def add(code: str, message: str) -> None:
@@ -189,6 +245,8 @@ def verify_certificate(
                 add(MALFORMED, m)
             return result()
         _check_levers(cert.levers, legal_levers, add)
+        if coverage is not None:
+            _check_coverage(cert, coverage, add)
         if cert.cash_cost_cents > cert.available_liquidity_cents:
             add(LIQUIDITY, f"coste de caja {cert.cash_cost_cents} > liquidez disponible {cert.available_liquidity_cents}")
         rec = tb.Recommendation(cert.baseline, cert.candidate, tuple(lv.name for lv in cert.levers),
@@ -196,16 +254,22 @@ def verify_certificate(
         for error in tb.validate_recommendation(rec).errors:
             add(next((c for frag, c in _PUBLICATION_CODES if frag in error), PUBLICATION_RULE), error)
         sides = ((cert.baseline, (), cert.declared_baseline_total_cents), (cert.candidate, cert.levers, cert.declared_candidate_total_cents))
-        evaluated = []
+        evaluated: list[dict[tb.Tax, int] | None] = []
         for scenario, levers, declared in sides:
             if scenario.total_cents() != declared:
                 add(TERMS_SUM_MISMATCH, f"`{scenario.name}`: los términos suman {scenario.total_cents()} y se declara {declared}")
-            total = _evaluate(evaluate_total_burden_cents, scenario, levers, add)
-            if total is not None and total != declared:
-                add(TOTAL_MISMATCH, f"`{scenario.name}`: declarado {declared}, reevaluado {total}")
-            evaluated.append(total)
-        base, cand = evaluated
-        if base is not None and cand is not None:
+            by_tax = _evaluate(evaluate_total_burden_cents, scenario, levers, add)
+            if by_tax is not None:
+                for term in scenario.terms:  # cada impuesto cuantificado, al céntimo
+                    if term.provenance is not tb.Provenance.FUERA_DE_ALCANCE and term.amount_cents != by_tax[term.tax]:
+                        add(TAX_MISMATCH, f"`{scenario.name}`/{term.tax.value}: declarado {term.amount_cents}, reevaluado {by_tax[term.tax]}")
+                total = sum(by_tax.values())
+                if total != declared:
+                    add(TOTAL_MISMATCH, f"`{scenario.name}`: declarado {declared}, reevaluado {total}")
+            evaluated.append(by_tax)
+        base_by_tax, cand_by_tax = evaluated
+        if base_by_tax is not None and cand_by_tax is not None:
+            base, cand = sum(base_by_tax.values()), sum(cand_by_tax.values())
             if cert.declared_saving_cents != base - cand:
                 add(SAVING_MISMATCH, f"ahorro declarado {cert.declared_saving_cents}, reevaluado {base - cand}")
             if not cand < base:
@@ -215,11 +279,12 @@ def verify_certificate(
         return result()
     if found:
         return result()
-    delta = {t.value: (cert.candidate.by_tax()[t].amount_cents or 0) - (cert.baseline.by_tax()[t].amount_cents or 0)
-             for t in tb.Tax if cert.candidate.by_tax()[t].provenance is not tb.Provenance.FUERA_DE_ALCANCE
-             and cert.baseline.by_tax()[t].provenance is not tb.Provenance.FUERA_DE_ALCANCE}
+    # Sin códigos: ambos desgloses reevaluados existen. El delta sale solo de ellos, nunca del certificado.
+    base_by_tax, cand_by_tax = evaluated
+    delta = {t.value: cand_by_tax[t] - base_by_tax[t] for t in tb.Tax if t in base_by_tax and t in cand_by_tax}
+    base, cand = sum(base_by_tax.values()), sum(cand_by_tax.values())
     return VerificationResult(True, (), (), VerifiedBreakdown(
-        base, cand, base - cand, delta,  # type: ignore[arg-type]  # no son None si no hay códigos
+        base, cand, base - cand, delta,
         tb.provenance_breakdown(cert.baseline), tb.provenance_breakdown(cert.candidate)))
 
 

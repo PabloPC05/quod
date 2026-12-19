@@ -340,6 +340,13 @@ def _term_from_json(raw: dict) -> ObjectiveTerm:
     )
 
 
+def _strict_bool(value: object, name: str) -> bool:
+    """Booleano JSON estricto: `"false"`, `0` o `1` no son booleanos (``bool("false")`` sería `True`)."""
+    if type(value) is not bool:
+        raise ValueError(f"`{name}` debe ser un booleano JSON (true/false), no {value!r}")
+    return value
+
+
 def recommendation_from_json(raw: dict) -> Recommendation:
     """Carga un informe con la forma de `engine/schema/total_burden_report.schema.json`."""
 
@@ -350,7 +357,7 @@ def recommendation_from_json(raw: dict) -> Recommendation:
         baseline=scenario(raw["baseline"]),
         candidate=scenario(raw["candidate"]),
         levers=tuple(raw["levers"]),
-        provenance_breakdown_shown=bool(raw["provenance_breakdown_shown"]),
+        provenance_breakdown_shown=_strict_bool(raw["provenance_breakdown_shown"], "provenance_breakdown_shown"),
         affected_out_of_scope=tuple(Tax(t) for t in raw["affected_out_of_scope"]),
     )
 
