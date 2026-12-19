@@ -820,13 +820,26 @@ def run_pipeline(
     *,
     scripts_dir: Path | None = None,
     stages: Sequence[str] = STAGES,
+    corpus_seeds: bool = False,
 ) -> dict[str, Any]:
-    """Encadena los componentes presentes sobre la historia acumulada. No lanza por uno ausente."""
+    """Encadena los componentes presentes sobre la historia acumulada. No lanza por uno ausente.
+
+    `corpus_seeds` distingue las dos entradas posibles:
+
+    - `False` (contrato público de `run`): lo que llega es **historia ya acumulada** y cada etapa la
+      recibe con lo suyo añadido.
+    - `True` (`simulate`, `inventory`, `pilot`): lo que llega son las **semillas del corpus**
+      —declaraciones de fuente del `MANIFEST`, no eventos de inventario—. Se entregan a la primera
+      etapa presente y no entran en la historia, así que una etapa posterior no vuelve a contar la
+      fuente como si fuera un precepto. El informe las conserva en `semillas`.
+    """
 
     base = Path(root)
     directory = Path(scripts_dir) if scripts_dir is not None else base / SCRIPTS_REL
-    history: list[dict] = [copy.deepcopy(event) for event in (seed_events or [])]
-    seeds_original = copy.deepcopy(history)
+    given = [copy.deepcopy(event) for event in (seed_events or [])]
+    history: list[dict] = [] if corpus_seeds else copy.deepcopy(given)
+    seeds_original = copy.deepcopy(given) if corpus_seeds else []
+    entry: list[dict] = copy.deepcopy(given) if corpus_seeds else []
     results: list[Stage] = []
     pendientes: list[str] = []
     estado = "completo"
@@ -859,6 +872,8 @@ def run_pipeline(
             continue
 
         entrada = copy.deepcopy(history)
+        if entry:
+            entrada = copy.deepcopy(entry) + entrada
         before = copy.deepcopy(entrada)
         started = time.perf_counter()
         try:
@@ -880,6 +895,7 @@ def run_pipeline(
             continue
         elapsed = time.perf_counter() - started
 
+        entry = []
         avisos: list[str] = []
         if entrada != before:
             avisos.append("muta la lista que recibe: el integrador trabaja sobre su copia")
@@ -903,7 +919,7 @@ def run_pipeline(
 
         issues = validate_events(añadidos)
         errors, warnings = split_issues(issues)
-        avisos.extend(issue.render() for issue in limited([issue.render() for issue in warnings]))
+        avisos.extend(limited([issue.render() for issue in warnings]))
         if errors:
             results.append(
                 Stage(
@@ -1194,9 +1210,9 @@ def run_pilot(root: Path, *, workdir: Path | None = None, write: bool = True) ->
     base = Path(root)
     started = time.perf_counter()
     seeds, seed_problems = manifest_seeds(base)
-    first = run_pipeline(base, seeds)
+    first = run_pipeline(base, seeds, corpus_seeds=True)
     second = run_pipeline(base, first["eventos"])
-    repeat = run_pipeline(base, seeds)
+    repeat = run_pipeline(base, seeds, corpus_seeds=True)
 
     # Un inventario incompleto o fallido no se proyecta a tareas: la línea no simula éxito.
     flujo_ok = first["estado"] == "completo" and not first["pendientes"]
@@ -1528,7 +1544,9 @@ def cmd_contract(args: argparse.Namespace) -> int:
 
 def _flow_report(args: argparse.Namespace, seeds: list[dict]) -> dict[str, Any]:
     started = time.perf_counter()
-    report = run_pipeline(args.root, seeds, scripts_dir=args.scripts_dir)
+    report = run_pipeline(
+        args.root, seeds, scripts_dir=args.scripts_dir, corpus_seeds=True
+    )
     report["segundos_totales"] = round(time.perf_counter() - started, 3)
     return report
 

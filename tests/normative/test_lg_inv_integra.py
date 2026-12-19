@@ -608,10 +608,36 @@ class PipelineTests(unittest.TestCase):
             root = make_root(Path(tmp), stages=["xml"])
             (root / "scripts" / "inv_xml.py").write_text(source, encoding="utf-8")
             seeds, _ = inv.manifest_seeds(root)
-            report = inv.run_pipeline(root, seeds, scripts_dir=root / "scripts", stages=["xml"])
+            report = inv.run_pipeline(
+                root, seeds, scripts_dir=root / "scripts", stages=["xml"], corpus_seeds=True
+            )
         self.assertEqual(len(report["semillas"]), 1)
         self.assertTrue(any("muta" in aviso for aviso in report["etapas"][0]["avisos"]))
         self.assertEqual(report["estado"], "fallido")
+
+    def test_las_semillas_no_entran_en_la_historia(self) -> None:
+        """Una semilla es la entrada de la primera etapa, no un evento de inventario."""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp), stages=["xml", "extrae"])
+            seeds, _ = inv.manifest_seeds(root)
+            report = inv.run_pipeline(
+                root, seeds, scripts_dir=root / "scripts", stages=["xml", "extrae"], corpus_seeds=True
+            )
+        self.assertEqual(len(report["semillas"]), 1)
+        self.assertEqual(report["resumen"]["eventos"], 6)
+        self.assertNotIn("semilla", report["resumen"]["por_etapa"])
+        self.assertEqual([stage["entrada"] for stage in report["etapas"]], [1, 3])
+
+    def test_una_etapa_que_repite_la_entrada_no_mete_las_semillas_en_la_historia(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp), stages=["xml"], style="acumulada")
+            seeds, _ = inv.manifest_seeds(root)
+            report = inv.run_pipeline(
+                root, seeds, scripts_dir=root / "scripts", stages=["xml"], corpus_seeds=True
+            )
+        self.assertEqual(report["resumen"]["eventos"], 3)
+        self.assertNotIn("semilla", report["resumen"]["por_etapa"])
 
     def test_orden_de_ejecucion_es_el_de_la_linea(self) -> None:
         orden: list[str] = []
@@ -629,6 +655,25 @@ class PipelineTests(unittest.TestCase):
             run_fixture(root, ["xml", "extrae"])
             orden = (root / "sources" / "orden.txt").read_text(encoding="utf-8").split()
         self.assertEqual(orden[:2], ["xml", "extrae"])
+
+    def test_un_aviso_de_evento_no_tumba_la_etapa(self) -> None:
+        """Regresión: un `unit_path` con forma rara avisa y la etapa sigue en `ok`."""
+
+        source = (
+            "def run(root, events):\n"
+            "    return [{'kind': 'inv_inventario', 'boe_id': None, 'article': 'art-24',\n"
+            "             'tax_year': 2026, 'source_commit': None, 'evidence': ['x'],\n"
+            "             'review_required': False,\n"
+            "             'payload': {'source_id': 'LIRPF_35_2006', 'unit_path': ['letra rara']}}]\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp), stages=["xml", "inventario"])
+            (root / "scripts" / "inv_inventario.py").write_text(source, encoding="utf-8")
+            report = run_fixture(root, ["xml", "inventario"])
+        inventario = next(stage for stage in report["etapas"] if stage["kind"] == "inventario")
+        self.assertEqual(report["estado"], "completo")
+        self.assertEqual(inventario["status"], "ok")
+        self.assertTrue(any("unit_path_item" in aviso for aviso in inventario["avisos"]), inventario["avisos"])
 
     def test_etapa_muda_es_aviso_y_sigue(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
