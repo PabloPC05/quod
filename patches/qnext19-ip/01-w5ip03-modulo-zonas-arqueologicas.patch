@@ -1,0 +1,78 @@
+--- a/src/ip/2026/ip_exempt_assets.catala_en.md
++++ b/src/ip/2026/ip_exempt_assets.catala_en.md
+@@ -48,11 +48,20 @@
+   juntos en el booleano `historical_heritage_registered`, que el llamador acredita.
+ - **Modelado de los párrafos segundo a cuarto.** Fuera del perímetro de una Zona Arqueológica o
+   de un Sitio o Conjunto Histórico la exención no exige nada más. Dentro del perímetro, la
+-  exención alcanza solo a los bienes «que reúnan las siguientes condiciones»: la protección como
+-  objeto de especial protección en el planeamiento o de protección integral en el Catálogo
+-  (`protected_by_urban_planning_or_catalogue`) y la antigüedad «igual o superior a cincuenta
+-  años» del párrafo cuarto (`site_asset_age_years`). El umbral se compara con `>=` porque el texto
+-  dice «igual o superior»: cincuenta años cumplidos siguen exentos.
++  exención alcanza solo a los bienes «que reúnan las siguientes condiciones», y las condiciones
++  no son las mismas en los dos supuestos:
++  - **Zona Arqueológica** (párrafo tercero): basta con estar «incluidos como objeto de especial
++    protección en el instrumento de planeamiento urbanístico a que se refiere el artículo 20 de
++    la Ley 16/1985» (`protected_as_special_object_in_urban_planning`). El párrafo **no** exige
++    antigüedad: un bien de diez años con esa protección está exento.
++  - **Sitio o Conjunto Histórico** (párrafo cuarto): se exigen las dos condiciones a la vez, la
++    antigüedad «igual o superior a cincuenta años» (`site_asset_age_years`) y la inclusión en el
++    Catálogo del artículo 86 del Reglamento de Planeamiento Urbanístico «como objeto de
++    protección integral» (`protected_integral_in_historic_site_catalogue`). El umbral se compara
++    con `>=` porque el texto dice «igual o superior»: cincuenta años cumplidos siguen exentos.
++  La separación es la del texto y no una preferencia de modelado: el contrato anterior fundía los
++  dos supuestos en un único booleano y compartía con ellos la protección y la antigüedad, de modo
++  que la antigüedad acababa exigiéndose también en la Zona Arqueológica, donde el BOE no la pide.
+ - **Modelado del apartado Dos.** La calificación e inscripción autonómica es un hecho que acredita
+   el llamador (`regional_historical_heritage_registered`); el art. 4.2 no impone ninguna otra
+   condición ni remite a la antigüedad del apartado Uno.
+@@ -149,11 +158,18 @@
+   input historical_heritage_asset_value content money
+   input historical_heritage_registered content boolean
+   # Art. 4.1, párr. 2 LIP: en Zonas Arqueológicas y Sitios o Conjuntos Históricos la exención no
+-  # alcanza a cualquier inmueble del perímetro.
+-  input within_archaeological_zone_or_historic_site content boolean
+-  # Art. 4.1, párrs. 3 y 4 LIP: protección integral en el planeamiento y «una antigüedad igual o
+-  # superior a cincuenta años».
+-  input protected_by_urban_planning_or_catalogue content boolean
++  # alcanza a cualquier inmueble del perímetro. Los dos supuestos son distintos y no se funden:
++  # la Zona Arqueológica es un hecho propio y el Sitio o Conjunto Histórico, otro.
++  input within_archaeological_zone content boolean
++  input within_historic_site content boolean
++  # Art. 4.1, párr. 3 LIP: en Zonas Arqueológicas, los «incluidos como objeto de especial
++  # protección en el instrumento de planeamiento urbanístico a que se refiere el artículo 20 de la
++  # Ley 16/1985». La antigüedad no se exige en este supuesto.
++  input protected_as_special_object_in_urban_planning content boolean
++  # Art. 4.1, párr. 4 LIP: en Sitios o Conjuntos Históricos, «una antigüedad igual o superior a
++  # cincuenta años» y estar «incluidos en el Catálogo previsto en el artículo 86 del Reglamento de
++  # Planeamiento Urbanístico como objeto de protección integral».
++  input protected_integral_in_historic_site_catalogue content boolean
+   input site_asset_age_years content integer
+   # Art. 4.2 LIP: bienes del Patrimonio Histórico de las Comunidades Autónomas, «calificados e
+   # inscritos de acuerdo con lo establecido en sus normas reguladoras».
+@@ -205,14 +221,19 @@
+   # segunda de la Ley 16/1985, la calificación e inscripción por el Ministerio de Cultura);
+   # los dos hechos llegan juntos en `historical_heritage_registered`. Párrafos segundo a
+   # cuarto: dentro del perímetro de una Zona Arqueológica o de un Sitio o Conjunto Histórico
+-  # la exención alcanza solo a los bienes protegidos por el planeamiento o el Catálogo y, en
+-  # los Sitios o Conjuntos, a los que cuenten con «una antigüedad igual o superior a
+-  # cincuenta años»; fuera del perímetro no se exige nada más. Art. 4.2: la calificación e
+-  # inscripción autonómica es el único hecho que el apartado Dos exige.
++  # la exención alcanza solo a los bienes «que reúnan las siguientes condiciones», que no son
++  # las mismas: en la Zona Arqueológica, la protección como objeto de especial protección en
++  # el planeamiento urbanístico del art. 20 de la Ley 16/1985, sin antigüedad; en el Sitio o
++  # Conjunto Histórico, esa misma protección integral en el Catálogo del art. 86 del
++  # Reglamento de Planeamiento Urbanístico «y» «una antigüedad igual o superior a cincuenta
++  # años». Fuera del perímetro no se exige nada más. Art. 4.2: la calificación e inscripción
++  # autonómica es el único hecho que el apartado Dos exige.
+   definition historical_heritage_exempt_value equals
+     (if historical_heritage_registered and
+-        ((not (within_archaeological_zone_or_historic_site)) or
+-         (protected_by_urban_planning_or_catalogue and site_asset_age_years >= 50))
++        ((within_archaeological_zone and protected_as_special_object_in_urban_planning) or
++         (within_historic_site and protected_integral_in_historic_site_catalogue and
++          site_asset_age_years >= 50) or
++         (not (within_archaeological_zone or within_historic_site)))
+      then historical_heritage_asset_value
+      else $0) +
+     (if regional_historical_heritage_registered
