@@ -31,6 +31,18 @@ exactamente `--max-workers` agentes vivos:
   que el merge_worker ya rechazó (`rejected_head`), ni el mismo sha dos veces, ni un cierre con
   `needs_adr` o con un `check` en `fail`. El worktree en cuarentena no se libera mientras su hilo
   siga vivo.
+- **Parejas en el limbo** (`tasks feeder`): el `merge_worker` solo fusiona la pareja cuando los dos
+  roles están en `VERIFYING`, así que una pareja con un rol `VERIFYING` y el otro `ESCALATED` se
+  quedaba quieta para siempre —no forma unidad, no se relanza y `idle()` la da por terminada—. El
+  feeder la clasifica con la misma evidencia que miraría el `merge_worker` (el cierre del ticket
+  antes que el cruce) y **no fusiona nunca media pareja**: si el hermano dejó una entrega nueva y
+  su cierre no bloquea, la recoge la entrega tardía de arriba; si el `timeout`/`idle` se quedó sin
+  entrega, lo relanza **una vez** (`MAX_PAIR_RECOVERIES`, sin gastar intento); y si no hay salida
+  automática —cierre con `needs_adr`, duda de severidad `alta`, comprobación en `fail`, fallos
+  gastados o entrega ya rechazada— cierra la mitad entregada con la evidencia y el motivo
+  (`needs_adr` se distingue de `severity` y de `verify`), que es lo que Opus necesita para
+  desbloquearla con `tasks retry`. El cierre no gasta reintentos y es idempotente por
+  `hermano@sha`. `tasks feeder` sin `--apply` solo imprime el plan y no escribe nada.
 - **Backoff por tarea** ante 429 / rate limit (`RATE_LIMIT_RE`): la tarea vuelve a `READY` con
   `not_before`, nunca hay pausa global.
 - **Pool de 14 worktrees persistentes** (`wt-st-01`..`wt-st-14` en `<repo>/../quod-pool/`;
@@ -75,7 +87,7 @@ import shutil
 import sys
 import threading
 import time
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from typing import Callable, Collection, Iterable, Mapping, Sequence
 
@@ -111,6 +123,16 @@ MAX_RETRIES = 2
 MAX_LATE_RECOVERIES = 2
 # Escaladas que no son un fallo del agente: su rama puede recibir la entrega después.
 RECOVERABLE_ESCALATIONS = ("timeout", "idle")
+# Relanzamientos de una **pareja** por su hermano transitorio (timeout/idle sin entrega). Es un tope
+# aparte del de `MAX_RETRIES` porque no gasta intento del agente: acota el caso en que el hilo se
+# muere siempre antes de escribir y la pareja no puede cerrarse sola ni quedarse en el limbo.
+MAX_PAIR_RECOVERIES = 1
+# Prioridad de la evidencia al cerrar una pareja: es la misma que aplica `merge_worker` (el cierre
+# del ticket se mira antes que el cruce) y la primera que salga es la que se le enseña a Opus.
+PAIR_EVIDENCE_ORDER = ("needs_adr", "severity", "verify")
+# El `kind` del cierre se traduce al motivo que usa la cola: una comprobación en rojo (o un cierre
+# ilegible) es `verify`, que es lo que el `merge_worker` devuelve como `verify_failed`.
+PAIR_EVIDENCE_KIND = {"check": "verify", "malformed": "verify"}
 TICK_SEC = 1.0
 POLL_SEC = 10.0
 RATE_LIMIT_BACKOFF_BASE = 30.0
@@ -286,6 +308,14 @@ class Task:
     recoveries: int = 0
     # sha cuya entrega tardía no se aceptó (cierre con `needs_adr`/`fail`): se avisa una sola vez.
     recovery_blocked: str = ""
+    # Pareja Coder+Oracle que no puede cerrarse: `pair_blocker` es el hermano escalado, `pair_reason`
+    # la evidencia que la para (`needs_adr`, `severity`, `verify`, `timeout`, `fail`, `merge`, …),
+    # `pair_settled` la clave ya cerrada (idempotencia: no se cierra dos veces lo mismo) y
+    # `pair_recoveries` los relanzamientos del hermano transitorio (tope `MAX_PAIR_RECOVERIES`).
+    pair_blocker: str = ""
+    pair_reason: str = ""
+    pair_settled: str = ""
+    pair_recoveries: int = 0
     history: list[str] = field(default_factory=list)
 
     def note(self, message: str, clock: Callable[[], float] = time.time) -> None:
@@ -363,12 +393,126 @@ def escalation_kind(task: Task) -> str:
     """Motivo por el que la tarea está `ESCALATED` (`timeout`, `idle`, `fail`, `merge`, …).
 
     El estado escrito antes de existir el campo `escalation` solo guarda el motivo en el prefijo de
-    `last_error` (`timeout: …`, `idle: …`), así que se lee de ahí sin perder esas tareas.
+    `last_error` (`timeout: …`, `idle: …`, `3 fallo(s): …`), así que se lee de ahí sin perder esas
+    tareas ni clasificarlas como un motivo desconocido.
     """
     if task.escalation:
         return task.escalation
     match = re.match(r"(timeout|idle)\b", task.last_error or "")
-    return match.group(1) if match else ""
+    if match:
+        return match.group(1)
+    return "fail" if re.match(r"\d+ fallo\(s\)", task.last_error or "") else ""
+
+
+@dataclass(frozen=True)
+class PairLimbo:
+    """Una pareja Coder+Oracle que no puede cerrarse: un rol `VERIFYING` espera a un hermano `ESCALATED`.
+
+    El `merge_worker` solo fusiona la pareja cuando los dos roles están en `VERIFYING`, así que sin
+    esto la mitad entregada se queda esperando para siempre: no forma unidad, no se relanza y
+    `idle()` da la cola por terminada con la pareja dentro. `action` dice qué se hace con ella y
+    `reason` con qué evidencia (la que el `merge_worker` miraría primero).
+    """
+
+    ticket: str
+    target: str
+    waiting_id: str
+    blocker_id: str
+    action: str  # late | relaunch | settle
+    reason: str
+    detail: str = ""
+    head: str = ""  # sha del hermano que sostiene la decisión
+    thread_id: str = ""
+
+    def to_dict(self) -> dict:
+        return {
+            "ticket": self.ticket,
+            "target": self.target,
+            "waiting": self.waiting_id,
+            "blocker": self.blocker_id,
+            "action": self.action,
+            "reason": self.reason,
+            "detail": self.detail,
+            "head": self.head,
+        }
+
+
+def pair_limbos(tasks: Sequence[Task]) -> list[PairLimbo]:
+    """Parejas con un rol `VERIFYING` y el otro `ESCALATED`, por ticket y target.
+
+    Solo mira el estado de la cola (barato y determinista): la evidencia del cierre la añade
+    `Scheduler.pair_triage`. Una pareja con los dos roles escalados, los dos verificando o con uno
+    fusionado no es un limbo: se cerró o le queda camino por su cuenta. `action` de partida es
+    `late` cuando el hermano se escaló por `timeout`/`idle` (la entrega tardía puede llegar y la
+    recoge el camino que ya existe) y `settle` en el resto.
+    """
+    pairs: dict[tuple[str, str], list[Task]] = {}
+    for task in tasks:
+        if task.kind != "agent" or task.role not in ("coder", "oracle") or not task.ticket:
+            continue
+        pairs.setdefault((task.ticket, task.target_branch), []).append(task)
+    limbos: list[PairLimbo] = []
+    for (ticket, target), members in pairs.items():
+        waiting = [task for task in members if task.state == "VERIFYING"]
+        blocked = [task for task in members if task.state == "ESCALATED"]
+        if len(waiting) != 1 or len(blocked) != 1:
+            continue
+        blocker, waiting_task = blocked[0], waiting[0]
+        kind = escalation_kind(blocker)
+        limbos.append(
+            PairLimbo(
+                ticket=ticket,
+                target=target,
+                waiting_id=waiting_task.id,
+                blocker_id=blocker.id,
+                action="late" if kind in RECOVERABLE_ESCALATIONS else "settle",
+                reason=kind,
+                detail=one_line(blocker.last_error, 200),
+                thread_id=blocker.thread_id,
+            )
+        )
+    return sorted(limbos, key=lambda limbo: (limbo.target, limbo.ticket))
+
+
+@dataclass(frozen=True)
+class ReportBlocker:
+    """Un motivo tipado por el que un cierre no se acepta solo (`kind` es la evidencia)."""
+
+    kind: str  # needs_adr | severity | check | malformed
+    message: str
+
+
+def report_blocker_details(report: object) -> list[ReportBlocker]:
+    """Bloqueos del cierre con su tipo, en el orden en que los lee el `merge_worker`.
+
+    El tipo es lo que permite distinguir `needs_adr` (hace falta un ADR) de `severity` (duda alta
+    sin ADR) y de `check` (una comprobación en rojo): las tres paran la fusión, pero solo la primera
+    la puede desbloquear un ADR.
+    """
+    if not isinstance(report, dict):
+        return [ReportBlocker("malformed", "el cierre no es un objeto JSON")]
+    blockers: list[ReportBlocker] = []
+    doubts = report.get("open_doubts")
+    for doubt in doubts if isinstance(doubts, list) else []:
+        if isinstance(doubt, dict) and (doubt.get("needs_adr") or doubt.get("severity") == "alta"):
+            summary = one_line(str(doubt.get("summary") or ""), 120)
+            kind = "`needs_adr`" if doubt.get("needs_adr") else "severidad alta"
+            blockers.append(
+                ReportBlocker(
+                    "needs_adr" if doubt.get("needs_adr") else "severity",
+                    f"duda con {kind} en el art. {doubt.get('article') or '—'}: {summary}",
+                )
+            )
+    checks = report.get("checks_run")
+    for check in checks if isinstance(checks, list) else []:
+        if isinstance(check, dict) and str(check.get("status") or "") == "fail":
+            blockers.append(
+                ReportBlocker(
+                    "check",
+                    f"comprobación en `fail`: {one_line(str(check.get('command') or ''), 120)}",
+                )
+            )
+    return blockers
 
 
 def report_blockers(report: object) -> list[str]:
@@ -377,20 +521,7 @@ def report_blockers(report: object) -> list[str]:
     Son los dos casos que `collect_reports.py --strict` y `escalation_reasons` paran en el cierre
     (AGENTS.md §5.6): exigen una decisión de Opus, no una fusión automática.
     """
-    if not isinstance(report, dict):
-        return ["el cierre no es un objeto JSON"]
-    blockers: list[str] = []
-    doubts = report.get("open_doubts")
-    for doubt in doubts if isinstance(doubts, list) else []:
-        if isinstance(doubt, dict) and (doubt.get("needs_adr") or doubt.get("severity") == "alta"):
-            summary = one_line(str(doubt.get("summary") or ""), 120)
-            kind = "`needs_adr`" if doubt.get("needs_adr") else "severidad alta"
-            blockers.append(f"duda con {kind} en el art. {doubt.get('article') or '—'}: {summary}")
-    checks = report.get("checks_run")
-    for check in checks if isinstance(checks, list) else []:
-        if isinstance(check, dict) and str(check.get("status") or "") == "fail":
-            blockers.append(f"comprobación en `fail`: {one_line(str(check.get('command') or ''), 120)}")
-    return blockers
+    return [blocker.message for blocker in report_blocker_details(report)]
 
 
 class TaskStore:
@@ -603,6 +734,24 @@ class T3PoolRunner(rq.T3Runner):
             return classify_thread(json.loads(result.stdout or "{}"))
         except json.JSONDecodeError:
             return ThreadStatus(state="unknown", error="`t3 thread show` no devolvió JSON")
+
+
+class FixedStatuses:
+    """Runner de solo lectura que contesta lo mismo por todos los hilos (`tasks feeder --threads`).
+
+    Sirve para simular la vivacidad de los hilos de otra máquina: `idle` los da por terminados y
+    `live` los da por vivos. No arranca nada y no escribe: el plan se calcula con el mismo código
+    que el scheduler.
+    """
+
+    def __init__(self, state: str = "done"):
+        self.state = state
+
+    def status(self, thread_id: str) -> ThreadStatus:
+        return ThreadStatus(state=self.state)
+
+    def start(self, *_args, **_kwargs):
+        raise RuntimeError("el feeder no lanza agentes")
 
 
 class MockPoolRunner(rq.MockRunner):
@@ -1733,6 +1882,7 @@ class Scheduler:
         processes: Callable[[Path], list[str]] | None = None,
         max_retries: int = MAX_RETRIES,
         max_late_recoveries: int = MAX_LATE_RECOVERIES,
+        max_pair_recoveries: int = MAX_PAIR_RECOVERIES,
         tick: float = TICK_SEC,
         poll: float = POLL_SEC,
         backoff_base: float = RATE_LIMIT_BACKOFF_BASE,
@@ -1775,6 +1925,7 @@ class Scheduler:
         self.processes = processes or processes_in
         self.max_retries = max_retries
         self.max_late_recoveries = max_late_recoveries
+        self.max_pair_recoveries = max_pair_recoveries
         self.tick = tick
         self.poll_every = poll
         self.backoff_base = backoff_base
@@ -2119,12 +2270,11 @@ class Scheduler:
             return orchestrate_wave2.report_path(task.ticket, task.role)
         return ""
 
-    def delivery_blockers(self, task: Task, head: str) -> list[str]:
-        """Lo que impide aceptar la entrega de `head`: un cierre con `needs_adr` o un `check` en rojo.
+    def report_blockers_at(self, task: Task, head: str) -> list[ReportBlocker]:
+        """Bloqueos tipados del cierre de `task` en `head` (vacío si ese sha no tiene cierre).
 
-        Se lee de la rama (donde quedó escrito el cierre), no del árbol de trabajo: la entrega es
-        un sha. Sin cierre en la rama no hay bloqueo aquí: `verify-scope` y el `closure` del
-        merge_worker siguen siendo la puerta.
+        Se lee de la rama, donde quedó escrito el cierre, no del árbol de trabajo: la entrega es un
+        sha y el mismo sha tiene que dar siempre el mismo veredicto.
         """
         path = self.closing_report(task)
         if not path or not head:
@@ -2135,8 +2285,17 @@ class Scheduler:
         try:
             report = json.loads(shown.stdout or "")
         except json.JSONDecodeError:
-            return [f"`{path}` no es JSON válido en `{head[:10]}`"]
-        return report_blockers(report)
+            return [ReportBlocker("malformed", f"`{path}` no es JSON válido en `{head[:10]}`")]
+        return report_blocker_details(report)
+
+    def delivery_blockers(self, task: Task, head: str) -> list[str]:
+        """Lo que impide aceptar la entrega de `head`: un cierre con `needs_adr` o un `check` en rojo.
+
+        Se lee de la rama (donde quedó escrito el cierre), no del árbol de trabajo: la entrega es
+        un sha. Sin cierre en la rama no hay bloqueo aquí: `verify-scope` y el `closure` del
+        merge_worker siguen siendo la puerta.
+        """
+        return [blocker.message for blocker in self.report_blockers_at(task, head)]
 
     def block_recovery(self, task: Task, head: str, reason: str) -> None:
         """Deja constancia (una vez por sha) de por qué la entrega tardía no se acepta sola."""
@@ -2232,6 +2391,182 @@ class Scheduler:
             )
             recovered.append(task.id)
         return recovered
+
+    # -- parejas en el limbo (Coder + Oracle con un hermano escalado) ---------------------------
+
+    def pair_evidence(self, task: Task, *others: Task) -> tuple[str, str, str]:
+        """Evidencia del cierre que para la pareja: `(motivo, detalle, sha)` del primero que salga.
+
+        Mira el sha que el camino de entregas tardías ya rechazó (`recovery_blocked`), luego el que
+        rechazó el `merge_worker` (`rejected_head`) y, si no hay ninguno, la punta de la rama. El
+        orden de motivos es el del `merge_worker` (`PAIR_EVIDENCE_ORDER`): `needs_adr` antes que
+        severidad alta y ambas antes que una comprobación en rojo; dentro de un cierre se respeta el
+        orden en que el cierre las escribió.
+        """
+        heads = [
+            task.recovery_blocked,
+            task.rejected_head,
+            self.branch_head(task.branch) if task.branch else "",
+        ]
+        found: dict[str, tuple[str, str, str]] = {}
+        for head in heads:
+            if not head:
+                continue
+            for report_task in (task, *others):
+                for blocker in self.report_blockers_at(report_task, head):
+                    reason = PAIR_EVIDENCE_KIND.get(blocker.kind, blocker.kind)
+                    found.setdefault(reason, (reason, blocker.message, head))
+            if found:
+                break
+        for reason in PAIR_EVIDENCE_ORDER:
+            if reason in found:
+                return found[reason]
+        return ("", "", "")
+
+    def pair_triage(self, tasks: Sequence[Task]) -> list[PairLimbo]:
+        """Qué se hace con cada pareja en el limbo, ya con la evidencia de las ramas.
+
+        - `late`: el hermano se escaló por `timeout`/`idle` **y** su rama tiene una entrega nueva que
+          ningún cierre bloquea; la recoge `recover_late_deliveries` con su propio tope.
+        - `relaunch`: transitorio sin entrega aceptable y con tope de relanzamientos disponible.
+        - `settle`: todo lo demás (cierre con `needs_adr`/severidad/`check` en rojo, fallo gastado,
+          entrega ya rechazada o tope de relanzamientos agotado): la pareja no puede cerrarse sola.
+        """
+        by_id = {task.id: task for task in tasks}
+        triaged: list[PairLimbo] = []
+        for limbo in pair_limbos(tasks):
+            waiting = by_id.get(limbo.waiting_id)
+            blocker = by_id.get(limbo.blocker_id)
+            if waiting is None or blocker is None:
+                continue
+            reason, detail, head = self.pair_evidence(blocker, waiting)
+            kind = escalation_kind(blocker)
+            if reason:
+                action = "settle"
+            elif kind in RECOVERABLE_ESCALATIONS:
+                fresh = bool(head) and head not in (
+                    blocker.rejected_head, blocker.recovered_head, blocker.recovery_blocked
+                )
+                if fresh and self.delivered(blocker):
+                    action = "late"
+                    detail = "entrega nueva en su rama: la recoge la entrega tardía"
+                elif blocker.pair_recoveries < self.max_pair_recoveries:
+                    action = "relaunch"
+                    detail = detail or f"{kind} sin entrega: un relanzamiento de la pareja"
+                else:
+                    action = "settle"
+                    detail = detail or f"{kind} sin entrega y sin relanzamientos de pareja"
+                reason = kind
+            else:
+                action = "settle"
+                reason = kind or "unknown"
+            triaged.append(
+                replace(
+                    limbo,
+                    action=action,
+                    reason=reason,
+                    detail=detail or limbo.detail,
+                    head=head
+                    or (self.branch_head(blocker.branch) if blocker.branch else ""),
+                )
+            )
+        return triaged
+
+    def apply_pair_limbos(
+        self,
+        tasks: Sequence[Task],
+        limbos: Sequence[PairLimbo],
+        statuses: Mapping[str, ThreadStatus] | None = None,
+        *,
+        limit: int | None = None,
+    ) -> list[str]:
+        """Cierra o relanza las parejas del limbo. Devuelve lo aplicado (`acción:tarea`).
+
+        Nunca fusiona: la mitad entregada **no** entra sola al `merge_worker` (la validación doble
+        sigue siendo la del ticket) y nada de esto gasta intento del agente. Un hermano con el hilo
+        vivo no se toca: su rama todavía puede moverse y `recover_late_deliveries` tiene la última
+        palabra. La clave `hermano@sha` hace la operación idempotente: el mismo limbo no se cierra
+        dos veces.
+        """
+        statuses = statuses or {}
+        by_id = {task.id: task for task in tasks}
+        applied: list[str] = []
+        for limbo in limbos:
+            if limit is not None and len(applied) >= limit:
+                break
+            waiting = by_id.get(limbo.waiting_id)
+            blocker = by_id.get(limbo.blocker_id)
+            if waiting is None or blocker is None:
+                continue
+            if waiting.state != "VERIFYING" or blocker.state != "ESCALATED":
+                continue
+            if limbo.action == "late":
+                continue  # camino propio, con su tope y su idempotencia
+            if self.thread_live(blocker.thread_id, statuses.get(blocker.id)):
+                continue
+            head = limbo.head or blocker.recovery_blocked or blocker.rejected_head
+            key = f"{blocker.id}@{head or 'sin-sha'}"
+            if waiting.pair_settled == key:
+                continue
+            action, reason, detail = limbo.action, limbo.reason, limbo.detail
+            if action == "relaunch":
+                if not self.launch_enabled:
+                    continue  # la política de esta máquina es no lanzar: se queda como está
+                missing = [
+                    dep
+                    for dep in blocker.depends_on
+                    if dep not in by_id or by_id[dep].state != "MERGED"
+                ]
+                closed = self.launch_gate(blocker)
+                if missing or closed:
+                    # Relanzarlo no serviría: la puerta lo deja en READY para siempre. Se cierra.
+                    action, reason = "settle", "blocked"
+                    detail = (
+                        "dependencias sin fusionar: " + ", ".join(missing) if missing else closed
+                    )
+                else:
+                    blocker.pair_recoveries += 1
+                    blocker.state = "READY"
+                    blocker.pid = 0
+                    blocker.thread_id = ""
+                    blocker.not_before = 0.0
+                    blocker.last_error = ""
+                    blocker.pair_blocker = waiting.id
+                    blocker.pair_reason = reason
+                    blocker.pair_settled = key
+                    self.note(
+                        blocker,
+                        f"relanzado por la pareja {limbo.ticket} ({reason}, "
+                        f"{blocker.pair_recoveries}/{self.max_pair_recoveries})",
+                    )
+                    self.note(
+                        waiting,
+                        f"su hermano `{blocker.id}` vuelve a READY: sigue en VERIFYING, no se "
+                        "fusiona media pareja",
+                    )
+                    applied.append(f"relaunch:{blocker.id}")
+                    continue
+            # Cerrar la pareja: el hermano conserva su escalada (es el hecho) y la mitad entregada
+            # deja de fingir que está en vuelo, con la evidencia que para la fusión.
+            settled_reason = "needs_adr" if reason == "needs_adr" else "pair"
+            message = (
+                f"pareja {limbo.ticket} bloqueada por `{blocker.id}` ({reason or 'sin motivo'})"
+                + (f": {detail}" if detail else "")
+            )
+            blocker.pair_blocker = waiting.id
+            blocker.pair_reason = reason
+            blocker.pair_settled = key
+            waiting.pair_blocker = blocker.id
+            waiting.pair_reason = reason
+            waiting.pair_settled = key
+            self.escalate(waiting, message, reason=settled_reason)
+            self.note(
+                blocker,
+                f"pareja {limbo.ticket} cerrada con `{waiting.id}` ({reason or 'sin motivo'}); "
+                "su diff sigue aquí",
+            )
+            applied.append(f"settle:{waiting.id}")
+        return applied
 
     # -- agentes ------------------------------------------------------------------------------
 
@@ -2710,6 +3045,7 @@ class Scheduler:
         self.refresh_disk()
         due = now - self.last_poll >= self.poll_every
         late: dict[str, str] = {}
+        limbos: list[PairLimbo] = []
         with self.store.edit() as tasks:
             self.validate(tasks)
             if recover and due:
@@ -2723,6 +3059,12 @@ class Scheduler:
                     task = tasks.get(task_id)
                     if task is not None and task.thread_id:
                         threads[task_id] = task.thread_id
+                # Parejas con un hermano escalado: se decide con la evidencia de las ramas y se
+                # consulta el hilo del hermano fuera del cerrojo (su rama puede moverse todavía).
+                limbos = self.pair_triage(tasks)
+                for limbo in limbos:
+                    if limbo.thread_id:
+                        threads[limbo.blocker_id] = limbo.thread_id
         statuses: dict[str, ThreadStatus] = {}
         if due:
             self.last_poll = now
@@ -2733,6 +3075,8 @@ class Scheduler:
                 self.poll(tasks, statuses)
                 if recover:
                     self.recover_late_deliveries(tasks, late, statuses)
+                    # Después de la entrega tardía: lo que ella acepta ya no es un limbo.
+                    self.apply_pair_limbos(tasks, limbos, statuses)
             self.launch_next(tasks)
             snapshot = [copy.deepcopy(task) for task in tasks]
         try:
@@ -2817,6 +3161,30 @@ class Scheduler:
                 for task in tasks
                 if task.state == "ESCALATED"
             ],
+            # Parejas que no pueden cerrarse: la mitad entregada espera a un hermano escalado. Es
+            # lo que el coordinador tiene que mirar de una vez, con el motivo ya separado
+            # (`needs_adr` pide ADR; `severity`, `verify`, `fail`, `merge` no).
+            "pairs": {
+                "limbos": [limbo.to_dict() for limbo in pair_limbos(tasks)],
+                "needs_adr": sorted(
+                    {
+                        task.ticket
+                        for task in tasks
+                        if task.pair_reason == "needs_adr" and task.ticket
+                    }
+                ),
+                "settled": [
+                    {
+                        "ticket": task.ticket,
+                        "task": task.id,
+                        "reason": task.pair_reason,
+                        "blocker": task.pair_blocker,
+                        "head": task.pair_settled,
+                    }
+                    for task in sorted(tasks, key=lambda item: item.id)
+                    if task.pair_settled and task.state == "ESCALATED"
+                ],
+            },
         }
 
     def write_status(self, tasks: Sequence[Task]) -> dict:
@@ -3104,8 +3472,75 @@ def cmd_tasks(args: argparse.Namespace) -> int:
                 task.escalation = ""
                 task.recovery_blocked = ""
                 task.recoveries = 0
+                task.pair_blocker = ""
+                task.pair_reason = ""
+                task.pair_settled = ""
+                task.pair_recoveries = 0
                 task.note("reintento pedido a mano")
         print(f"{args.task_id}: {'aprobada' if action == 'approve' else 'en READY'}")
+        return 0
+    if action == "feeder":
+        tasks = store.load()
+        applied: list[str] = []
+        # La vivacidad sale de `t3` salvo que se esté simulando (`--threads idle|live`): el plan se
+        # calcula con el mismo código que el scheduler, no con una copia de su lógica.
+        runner: object = (
+            T3PoolRunner(
+                args.root, provider=args.provider, model=args.model, effort_option=args.effort_option
+            )
+            if args.threads == "check"
+            else FixedStatuses(state="done" if args.threads == "idle" else "running")
+        )
+        scheduler = Scheduler(
+            args.root, store, make_pool(args), runner=runner, max_workers=args.max_workers,
+            status_path=status_path_of(args), log=lambda _m: None,
+            max_pair_recoveries=args.task_max_pair_recoveries,
+        )
+        limbos = scheduler.pair_triage(tasks)
+        statuses = (
+            scheduler.fetch_statuses(
+                {limbo.blocker_id: limbo.thread_id for limbo in limbos if limbo.thread_id}
+            )
+            if args.threads == "check"
+            else {}
+        )
+        if args.apply:
+            # Bajo el mismo cerrojo que el scheduler: nadie escribe sobre una lectura vieja.
+            with store.edit() as current:
+                applied = scheduler.apply_pair_limbos(
+                    current, limbos, statuses, limit=args.limit
+                )
+            tasks = store.load()
+        summary: dict[str, int] = {}
+        for limbo in limbos:
+            summary[limbo.reason or "sin_motivo"] = summary.get(limbo.reason or "sin_motivo", 0) + 1
+        if args.json:
+            print(json.dumps({
+                "root": str(args.root),
+                "tasks_file": str(tasks_path(args)),
+                "applied": args.apply,
+                "threads": args.threads,
+                "limbos": [limbo.to_dict() for limbo in limbos],
+                "summary": summary,
+                "done": applied,
+            }, ensure_ascii=False, indent=1))
+            return 0
+        verb = "aplicado" if args.apply else "simulación (sin tocar nada)"
+        print(f"feeder: {len(limbos)} pareja(s) en el limbo, {verb}")
+        for limbo in limbos:
+            print(
+                f"  {limbo.ticket:14} {limbo.action:8} {limbo.reason or '—':10} "
+                f"{limbo.waiting_id} ← {limbo.blocker_id}"
+                + (f" [{limbo.target}]" if limbo.target else "")
+            )
+            if limbo.detail:
+                print(f"      {one_line(limbo.detail, 200)}")
+        if summary:
+            print("resumen: " + ", ".join(f"{key}={value}" for key, value in sorted(summary.items())))
+        if args.apply:
+            print("aplicado: " + (", ".join(applied) if applied else "nada"))
+        else:
+            print("para aplicarlo: `tasks feeder --apply` (o `tasks run --watch`, que lo hace solo)")
         return 0
     if action == "import-legacy":
         overrides: dict[tuple[str, str], str] = {}
@@ -3167,6 +3602,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             base=args.base, stagger=args.stagger, task_timeout=args.task_timeout,
             idle_timeout=args.idle_timeout, max_retries=args.task_max_retries,
             max_late_recoveries=args.task_max_late_recoveries,
+            max_pair_recoveries=args.task_max_pair_recoveries,
             launch_enabled=args.launch_enabled,
             thinking_policy=args.thinking_policy, pool_mode=args.pool_mode,
             status_path=status_path_of(args), escalation_dir=args.root / ESCALATION_DIR,
@@ -3190,7 +3626,7 @@ def cmd_tasks(args: argparse.Namespace) -> int:
         print(json.dumps(scheduler.status_payload(snapshot), ensure_ascii=False))
         return 1 if escalated else 0
     print(
-        "ERROR: falta la acción: tasks run|status|add|seed|approve|retry|import-legacy|pool init",
+        "ERROR: falta la acción: tasks run|status|feeder|add|seed|approve|retry|import-legacy|pool init",
         file=sys.stderr,
     )
     return 2
@@ -3257,6 +3693,10 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
         "--task-max-late-recoveries", type=int, default=MAX_LATE_RECOVERIES,
         help=f"entregas tardías tras timeout/idle recuperadas por tarea ({MAX_LATE_RECOVERIES})",
     )
+    p_run.add_argument(
+        "--task-max-pair-recoveries", type=int, default=MAX_PAIR_RECOVERIES,
+        help=f"relanzamientos del hermano transitorio de una pareja ({MAX_PAIR_RECOVERIES})",
+    )
 
     p_status = actions.add_parser("status", help="resumen compacto (el mismo de wave2c_status.json)")
     common(p_status)
@@ -3280,6 +3720,28 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
         parser = actions.add_parser(name, help=text)
         parser.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         parser.add_argument("task_id")
+
+    p_feeder = actions.add_parser(
+        "feeder", help="parejas con un rol VERIFYING y el hermano escalado: plan y cierre"
+    )
+    common(p_feeder)
+    p_feeder.add_argument(
+        "--apply", action="store_true",
+        help="aplica el plan (por defecto solo simula: no escribe nada)",
+    )
+    p_feeder.add_argument(
+        "--threads", choices=("check", "idle", "live"), default="check",
+        help="cómo se lee la vivacidad del hilo del hermano: `check` (t3 real), `idle` o `live`",
+    )
+    p_feeder.add_argument("--json", action="store_true", help="plan en JSON")
+    p_feeder.add_argument("--limit", type=int, default=None, help="tope de acciones por ejecución")
+    p_feeder.add_argument(
+        "--task-max-pair-recoveries", type=int, default=MAX_PAIR_RECOVERIES,
+        help=f"relanzamientos del hermano transitorio ({MAX_PAIR_RECOVERIES})",
+    )
+    p_feeder.add_argument("--provider", default=rq.T3_PROVIDER, help=argparse.SUPPRESS)
+    p_feeder.add_argument("--model", default=rq.T3_MODEL, help=argparse.SUPPRESS)
+    p_feeder.add_argument("--effort-option", default=rq.T3_EFFORT_OPTION, help=argparse.SUPPRESS)
 
     p_import = actions.add_parser("import-legacy", help="rescata tickets atascados de una cola antigua")
     p_import.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)

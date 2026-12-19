@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import unittest
+from dataclasses import replace
 from unittest import mock
 from pathlib import Path
 
@@ -768,6 +769,273 @@ class LateDeliveryTest(SchedulerTestCase):
         self.assertNotIn(slot, self.pool.quarantined())
 
 
+class PairLimboTest(SchedulerTestCase):
+    """Parejas con un rol `VERIFYING` y el hermano `ESCALATED`: el limbo que nadie cerraba.
+
+    Reproduce el estado real de `dev-machine` del 19-12-2026 (17 parejas): el `merge_worker` solo
+    fusiona la pareja con los dos roles en `VERIFYING`, así que la mitad entregada se quedaba
+    esperando para siempre, no formaba unidad, no se relanzaba y `idle()` daba la cola por
+    terminada con ella dentro.
+    """
+
+    CODER = "wave-2c/W2-NA-01/coder"
+    ORACLE = "wave-2c/W2-NA-01/oracle"
+    REPORT = "docs/ticket_reports/W2-NA-01__oracle.json"
+
+    def pair(self, **kwargs) -> None:
+        """Coder entregado (`VERIFYING`) + Oracle escalado, con el hilo del Oracle ya terminado."""
+        values = dict(
+            id="W2-NA-01:oracle", role="oracle", ticket="W2-NA-01", ccaa="navarra", phase="F1",
+            priority=2, state="ESCALATED", branch=self.ORACLE, target_branch="wave-2c/navarra",
+            thread_id="h-oracle", attempts=1, escalation="timeout",
+            last_error="timeout: 1800s sin terminar (hilo h-oracle; worktree wt-st-03 en cuarentena)",
+        )
+        values.update(kwargs)
+        self.add(
+            self.coder("W2-NA-01", state="VERIFYING", thread_id="h-coder"),
+            ws.Task(**values),
+        )
+        self.git.delivered.add(self.CODER)  # la mitad entregada tiene su commit
+        self.runner.script["h-oracle"] = [ws.ThreadStatus(state="done")]
+
+    def oracle(self) -> ws.Task:
+        return self.task("W2-NA-01:oracle")
+
+    def cierre(self, sha: str, *, needs_adr: bool = False, severity: str = "media", check: str = "ok") -> None:
+        """Cierre del Oracle en `sha`, como el que deja el agente en su rama."""
+        self.git.existing.add(self.ORACLE)
+        self.git.heads[self.ORACLE] = sha
+        self.git.blobs[f"{sha}:{self.REPORT}"] = json.dumps({
+            "open_doubts": [
+                {"article": "4", "summary": "el mínimo no fija el redondeo",
+                 "severity": severity, "needs_adr": needs_adr},
+            ],
+            "checks_run": [{"command": "python3 scripts/check_repo.py", "status": check}],
+        })
+
+    def test_un_fallo_gastado_cierra_la_pareja_sin_fusionar_media_pareja(self) -> None:
+        self.pair(escalation="fail", attempts=3,
+                  last_error="3 fallo(s): backend c: 31 fallidos de 34 (8 %); backend ocaml: 31 fallidos de 34")
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        waiting, blocker = self.task("W2-NA-01:coder"), self.oracle()
+        self.assertEqual(waiting.state, "ESCALATED")
+        self.assertEqual((waiting.pair_blocker, waiting.pair_reason), ("W2-NA-01:oracle", "fail"))
+        self.assertIn("W2-NA-01:oracle", waiting.last_error)
+        self.assertEqual(blocker.state, "ESCALATED")
+        self.assertEqual(blocker.escalation, "fail", "el hermano conserva el motivo de su escalada")
+        self.assertEqual(ws.mergeable_units(self.store.load(), self.clock()), [],
+                         "la mitad entregada no entra sola al merge_worker")
+        self.assertEqual(self.runner.started, [], "ni se lanza ni se fusiona nada")
+
+    def test_el_cierre_con_needs_adr_se_distingue_de_una_comprobacion_en_rojo(self) -> None:
+        self.pair(recovery_blocked="o-sha1",
+                  last_error="entrega tardía o-sha1 sin aceptar: duda con `needs_adr` en el art. 4")
+        self.cierre("o-sha1", needs_adr=True, severity="alta")
+        scheduler = self.make()
+        snapshot = scheduler.cycle(recover=True)
+        waiting = self.task("W2-NA-01:coder")
+        self.assertEqual((waiting.state, waiting.escalation), ("ESCALATED", "needs_adr"))
+        self.assertEqual(waiting.pair_reason, "needs_adr")
+        self.assertIn("art. 4", waiting.last_error)
+        payload = scheduler.status_payload(snapshot)
+        self.assertEqual(payload["pairs"]["needs_adr"], ["W2-NA-01"])
+        self.assertEqual(payload["pairs"]["settled"][0]["reason"], "needs_adr")
+        self.assertEqual(payload["verifying"], [])
+
+    def test_una_comprobacion_en_rojo_se_clasifica_como_verify_y_no_como_adr(self) -> None:
+        self.pair(recovery_blocked="o-sha1",
+                  last_error="entrega tardía o-sha1 sin aceptar: comprobación en `fail`")
+        self.cierre("o-sha1", needs_adr=False, check="fail")
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        waiting = self.task("W2-NA-01:coder")
+        self.assertEqual((waiting.state, waiting.pair_reason), ("ESCALATED", "verify"))
+        self.assertEqual(waiting.escalation, "pair", "una comprobación en rojo no es un ADR")
+        self.assertIn("check_repo.py", waiting.last_error)
+
+    def test_una_duda_de_severidad_alta_sin_adr_no_se_confunde_con_needs_adr(self) -> None:
+        self.pair(recovery_blocked="o-sha1",
+                  last_error="entrega tardía o-sha1 sin aceptar: duda de severidad alta")
+        self.cierre("o-sha1", needs_adr=False, severity="alta")
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        waiting = self.task("W2-NA-01:coder")
+        self.assertEqual((waiting.pair_reason, waiting.escalation), ("severity", "pair"))
+
+    def test_no_cierra_la_pareja_mientras_el_hilo_del_hermano_sigue_vivo(self) -> None:
+        self.pair(escalation="fail", attempts=3, last_error="3 fallo(s): tests en rojo")
+        self.runner.script["h-oracle"] = [running("s2")]  # su rama todavía puede moverse
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+        self.assertEqual(self.oracle().state, "ESCALATED")
+        self.runner.script["h-oracle"] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+
+    def test_una_entrega_tardia_limpia_recupera_al_hermano_y_forma_la_unidad(self) -> None:
+        self.pair()
+        self.git.delivered.add(self.ORACLE)
+        self.git.heads[self.ORACLE] = "o-sha2"
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        blocker, waiting = self.oracle(), self.task("W2-NA-01:coder")
+        self.assertEqual((blocker.state, blocker.recovered_head), ("VERIFYING", "o-sha2"))
+        self.assertEqual(waiting.state, "VERIFYING", "no se cierra una pareja que puede cerrarse")
+        self.assertEqual(
+            [unit.key for unit in ws.mergeable_units(self.store.load(), self.clock())],
+            ["W2-NA-01@wave-2c/navarra"],
+        )
+        self.assertEqual(self.runner.started, [], "la entrega tardía no relanza al agente")
+
+    def test_relanza_una_sola_vez_al_hermano_transitorio_sin_entrega(self) -> None:
+        self.pair(attempts=0)
+        self.git.existing.add(self.ORACLE)  # la rama existe, pero no tiene commits nuevos
+        scheduler = self.make(max_workers=1)
+        scheduler.cycle(recover=True)
+        blocker = self.oracle()
+        self.assertEqual(blocker.pair_recoveries, 1)
+        self.assertIn(blocker.state, ("READY", "RUNNING"), "vuelve a la cola")
+        self.assertEqual(blocker.attempts, 0, "un timeout no gasta intento")
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+        # Se vuelve a escalar por el mismo motivo: ya no hay relanzamiento, se cierra la pareja.
+        with self.store.edit() as tasks:
+            again = tasks.get("W2-NA-01:oracle")
+            again.state = "ESCALATED"
+            again.escalation = "timeout"
+            again.thread_id = ""
+            again.last_error = "timeout: 1800s sin terminar"
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.oracle().state, "ESCALATED")
+        self.assertEqual(self.task("W2-NA-01:coder").pair_reason, "timeout")
+        self.assertEqual(len(self.runner.started), 1, "solo el relanzamiento, ningún reintento más")
+
+    def test_con_la_puerta_de_lanzamiento_cerrada_no_relanza_sino_que_cierra(self) -> None:
+        # Un ticket que no está en ningún fragmento no puede volver a la cola: se cierra con el motivo.
+        self.add(
+            ws.Task(
+                id="W2-XX-99:coder", role="coder", ticket="W2-XX-99", ccaa="navarra", phase="F1",
+                state="VERIFYING", branch="wave-2c/W2-XX-99/coder", target_branch="wave-2c/navarra",
+            ),
+            ws.Task(
+                id="W2-XX-99:oracle", role="oracle", ticket="W2-XX-99", ccaa="navarra", phase="F1",
+                state="ESCALATED", branch="wave-2c/W2-XX-99/oracle", target_branch="wave-2c/navarra",
+                thread_id="h-x", escalation="timeout", last_error="timeout: 1800s sin terminar",
+            ),
+        )
+        self.git.delivered.add("wave-2c/W2-XX-99/coder")
+        self.git.existing.add("wave-2c/W2-XX-99/oracle")
+        self.runner.script["h-x"] = [ws.ThreadStatus(state="done")]
+        scheduler = self.make(max_workers=1)
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-XX-99:oracle").state, "ESCALATED")
+        waiting = self.task("W2-XX-99:coder")
+        self.assertEqual((waiting.state, waiting.pair_reason), ("ESCALATED", "blocked"))
+        self.assertIn("puerta", waiting.last_error)
+
+    def test_sin_lanzador_no_relanza_pero_si_cierra_lo_que_no_tiene_salida(self) -> None:
+        self.pair(attempts=0)
+        self.git.existing.add(self.ORACLE)
+        scheduler = self.make(launch_enabled=False)
+        scheduler.cycle(recover=True)
+        blocker = self.oracle()
+        self.assertEqual((blocker.state, blocker.pair_recoveries), ("ESCALATED", 0))
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+        self.assertEqual(self.runner.started, [])
+
+    def test_el_cierre_es_idempotente_por_hermano_y_sha(self) -> None:
+        self.pair(escalation="fail", attempts=3, last_error="3 fallo(s): tests en rojo")
+        scheduler = self.make()
+        scheduler.cycle(recover=True)
+        waiting = self.task("W2-NA-01:coder")
+        key = waiting.pair_settled
+        self.assertTrue(key.startswith("W2-NA-01:oracle@"), key)
+        notas = len(waiting.history)
+        # El mismo limbo, con un reintento parcial de la mitad entregada, no se cierra dos veces.
+        with self.store.edit() as tasks:
+            tasks.get("W2-NA-01:coder").state = "VERIFYING"
+        scheduler.cycle(recover=True)
+        waiting = self.task("W2-NA-01:coder")
+        self.assertEqual((waiting.state, waiting.pair_settled), ("VERIFYING", key))
+        self.assertEqual(len(waiting.history), notas, "el mismo sha no se cierra dos veces")
+        # `tasks retry` limpia la clave: entonces sí se vuelve a cerrar con la misma evidencia.
+        with self.store.edit() as tasks:
+            tasks.get("W2-NA-01:coder").pair_settled = ""
+        scheduler.cycle(recover=True)
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+
+    def test_el_limbo_exige_un_verifying_y_un_escalado(self) -> None:
+        coder = self.coder("W2-NA-01", state="VERIFYING")
+        oracle = ws.Task(id="W2-NA-01:oracle", role="oracle", ticket="W2-NA-01", ccaa="navarra",
+                         phase="F1", target_branch="wave-2c/navarra", state="ESCALATED",
+                         escalation="fail", branch=self.ORACLE)
+        self.assertEqual([limbo.ticket for limbo in ws.pair_limbos([coder, oracle])], ["W2-NA-01"])
+        self.assertEqual(ws.pair_limbos([coder, replace(oracle, state="MERGED")]), [])
+        self.assertEqual(ws.pair_limbos([coder, replace(oracle, state="VERIFYING")]), [])
+        self.assertEqual(ws.pair_limbos([replace(coder, state="MERGED"), oracle]), [])
+        self.assertEqual(ws.pair_limbos([coder]), [])
+
+    def test_el_plan_no_escribe_nada_sin_apply(self) -> None:
+        self.pair(escalation="fail", attempts=3, last_error="3 fallo(s): tests en rojo")
+        before = (self.root / ws.TASKS_FILE).read_bytes()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = rq.main(["--root", str(self.root), "tasks", "feeder", "--threads", "idle", "--json"])
+        self.assertEqual(code, 0)
+        plan = json.loads(out.getvalue())
+        self.assertEqual((plan["applied"], plan["threads"]), (False, "idle"))
+        self.assertEqual([item["ticket"] for item in plan["limbos"]], ["W2-NA-01"])
+        self.assertEqual((plan["limbos"][0]["action"], plan["limbos"][0]["reason"]), ("settle", "fail"))
+        self.assertEqual((self.root / ws.TASKS_FILE).read_bytes(), before, "la simulación no escribe")
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+
+    def test_el_plan_con_apply_cierra_la_pareja(self) -> None:
+        self.pair(escalation="fail", attempts=3, last_error="3 fallo(s): tests en rojo")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = rq.main([
+                "--root", str(self.root), "tasks", "feeder", "--threads", "idle", "--json", "--apply",
+            ])
+        self.assertEqual(code, 0)
+        plan = json.loads(out.getvalue())
+        self.assertEqual(plan["done"], ["settle:W2-NA-01:coder"])
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
+        self.assertEqual(self.oracle().state, "ESCALATED")
+        # El plan se puede repetir sin efecto: no hay dos acciones sobre el mismo limbo.
+        with contextlib.redirect_stdout(io.StringIO()):
+            rq.main(["--root", str(self.root), "tasks", "feeder", "--threads", "idle", "--json", "--apply"])
+        self.assertTrue(self.task("W2-NA-01:coder").pair_settled)
+
+    def test_la_vivacidad_del_hilo_se_puede_simular(self) -> None:
+        self.pair(escalation="fail", attempts=3, last_error="3 fallo(s): tests en rojo")
+        args = rq.build_parser().parse_args(["tasks", "feeder", "--threads", "live", "--json"])
+        self.assertEqual(args.threads, "live")
+        self.assertFalse(args.apply)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rq.main(["--root", str(self.root), "tasks", "feeder", "--threads", "live", "--apply"])
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING",
+                         "con el hilo vivo no se toca la pareja")
+
+    def test_el_prefijo_de_un_fallo_viejo_no_es_un_motivo_desconocido(self) -> None:
+        # Las tareas escaladas antes de existir `escalation` llevan el motivo en `last_error`.
+        self.assertEqual(
+            ws.escalation_kind(ws.Task(id="x", last_error="3 fallo(s): backend c: 53 fallidos de 53")),
+            "fail",
+        )
+        self.assertEqual(ws.escalation_kind(ws.Task(id="x", last_error="idle: 300s sin actividad")), "idle")
+        self.assertEqual(ws.escalation_kind(ws.Task(id="x", last_error="otra cosa")), "")
+
+    def test_el_tope_de_relanzamientos_de_pareja_es_una_opcion_de_tasks_run(self) -> None:
+        args = rq.build_parser().parse_args(["tasks", "run", "--confirm"])
+        self.assertEqual(args.task_max_pair_recoveries, ws.MAX_PAIR_RECOVERIES)
+        args = rq.build_parser().parse_args(
+            ["tasks", "run", "--confirm", "--task-max-pair-recoveries", "0"]
+        )
+        self.assertEqual(args.task_max_pair_recoveries, 0)
+
+
 class PlannerTest(SchedulerTestCase):
     def write_fragment(self, directory: Path, tickets: list[dict], closing: str = "") -> None:
         path = directory / "docs" / "wave2_backlog" / "navarra.json"
@@ -919,8 +1187,9 @@ class StatusTest(SchedulerTestCase):
         self.assertEqual(
             set(data),
             {"updated_at", "launch_enabled", "disk", "slots", "pool", "active", "ready", "blocked", "verifying",
-             "review_opus", "merged", "escalated", "post_merge_errors"},
+             "review_opus", "merged", "escalated", "post_merge_errors", "pairs"},
         )
+        self.assertEqual(data["pairs"], {"limbos": [], "needs_adr": [], "settled": []})
         self.assertEqual(data["slots"], {"max": 9, "busy": 1})
         self.assertEqual(data["pool"], {"free": 13, "busy": 1, "quarantined": 0})
         self.assertEqual(data["active"][0]["task"], "W2-NA-01:coder")
