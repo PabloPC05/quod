@@ -825,7 +825,7 @@ class Stage:
         }
 
 
-def default_queue_dir(root: Path) -> Path:
+def default_queue_dir() -> Path:
     """Cola temporal de una ejecución: `mkdtemp`, nunca una ruta compartida."""
 
     configured = os.environ.get(QUEUE_ENV)
@@ -855,18 +855,38 @@ def run_pipeline(
     kinds: Sequence[str] = KINDS,
     queue_dir: Path | None = None,
     synthetic: bool = False,
-    timeout: float = 60.0,
 ) -> dict[str, Any]:
     """Encadena las seis etapas sobre la historia acumulada y devuelve el informe del flujo."""
 
     scripts = scripts_dir or (root / SCRIPTS_REL)
-    queue = queue_dir or default_queue_dir(root)
+    queue = queue_dir or default_queue_dir()
     queue_error = check_queue_dir(queue, root)
     if queue_error:
         raise ValueError(queue_error)
     queue.mkdir(parents=True, exist_ok=True)
+    previous_queue = os.environ.get(QUEUE_ENV)
     os.environ[QUEUE_ENV] = str(queue)
+    try:
+        return _run_stages(
+            root, events, scripts=scripts, kinds=kinds, queue=queue, synthetic=synthetic
+        )
+    finally:
+        # La cola de una ejecución no se hereda: cada flujo tiene la suya.
+        if previous_queue is None:
+            os.environ.pop(QUEUE_ENV, None)
+        else:
+            os.environ[QUEUE_ENV] = previous_queue
 
+
+def _run_stages(
+    root: Path,
+    events: Sequence[dict[str, Any]],
+    *,
+    scripts: Path,
+    kinds: Sequence[str],
+    queue: Path,
+    synthetic: bool,
+) -> dict[str, Any]:
     history: list[dict[str, Any]] = [copy.deepcopy(event) for event in events]
     stages: list[Stage] = []
     pendientes: list[str] = []
@@ -1155,14 +1175,14 @@ def load_events_file(path: Path | None) -> list[dict[str, Any]]:
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise SystemExit(f"ERROR: {origin}: JSON inválido ({exc})") from exc
+        raise UsageError(f"{origin}: JSON inválido ({exc})") from exc
     if isinstance(payload, dict):
         for key in ("events", "eventos"):
             if isinstance(payload.get(key), list):
                 return payload[key]
     if isinstance(payload, list):
         return payload
-    raise SystemExit(f"ERROR: {origin}: se esperaba una lista de eventos o `{{events: [...]}}`")
+    raise UsageError(f"{origin}: se esperaba una lista de eventos o `{{events: [...]}}`")
 
 
 # ---------------------------------------------------------------------------
@@ -1214,7 +1234,11 @@ def render_markdown(report: dict[str, Any]) -> str:
 
     lines.append("## 1. Etapas")
     lines.append("")
-    lines.extend(
+    if not report["etapas"]:
+        lines.append("Sin etapas: el informe se ha construido sobre una lista de eventos suelta.")
+        lines.append("")
+    else:
+        lines.extend(
         _table(
             ("Etapa", "Estado", "Entrada", "Salida", "s", "Errores", "Avisos"),
             [
@@ -1399,6 +1423,10 @@ def run(root: Path, events: list[dict]) -> list[dict]:
     return list(report["eventos"]) + [closure]
 
 
+class UsageError(Exception):
+    """Error de uso de la CLI: se informa por stderr y sale con 2, no con 1."""
+
+
 def _emit(payload: Any, *, out: Path | None, json_format: bool) -> None:
     text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False) if json_format else str(payload)
     if not text.endswith("\n"):
@@ -1436,10 +1464,9 @@ def _flow_report(args: argparse.Namespace, events: list[dict], synthetic: bool) 
             scripts_dir=args.scripts_dir,
             queue_dir=queue_dir,
             synthetic=synthetic,
-            timeout=args.timeout,
         )
     except ValueError as exc:
-        raise SystemExit(f"ERROR: {exc}") from exc
+        raise UsageError(str(exc)) from exc
 
 
 def _flow_exit(report: dict[str, Any], strict: bool) -> int:
@@ -1462,7 +1489,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
 
 def cmd_pipeline(args: argparse.Namespace) -> int:
     if args.events is None:
-        raise SystemExit("ERROR: `pipeline` necesita `--events <fichero>` (o `--synthetic`)")
+        raise UsageError("`pipeline` necesita `--events <fichero>`")
     events = load_events_file(args.events)
     issues = validate_events(events, allowed=ALL_EVENT_KINDS)
     errors, warnings = split_issues(issues)
@@ -1512,15 +1539,26 @@ def cmd_report(args: argparse.Namespace) -> int:
         try:
             payload = json.loads(args.report.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            raise SystemExit(f"ERROR: {args.report}: {exc}") from exc
+            raise UsageError(f"{args.report}: {exc}") from exc
         if not isinstance(payload, dict) or "etapas" not in payload:
-            raise SystemExit(f"ERROR: {args.report}: no parece un informe de `lg_integracion.py`")
+            raise UsageError(f"{args.report}: no parece un informe de `lg_integracion.py`")
         report = payload
         report.setdefault("evidencia", validate_evidence(args.root, report.get("eventos", [])))
         report.setdefault("pendientes", [])
         report.setdefault("cola_ficheros", [])
+        report.setdefault("sintetico", False)
+        report.setdefault("impacto", impact_rows(report.get("eventos", [])))
+        report.setdefault("cobertura", coverage_rows(report.get("eventos", []), KINDS))
+        report.setdefault("resumen", summarize(report.get("eventos", [])))
     else:
         events = load_events_file(args.events)
+        errors, warnings = split_issues(validate_events(events, allowed=ALL_EVENT_KINDS))
+        for issue in warnings:
+            print(f"AVISO: {issue.render()}", file=sys.stderr)
+        if errors:
+            for issue in errors:
+                print(f"ERROR: {issue.render()}", file=sys.stderr)
+            return EXIT_FALLO
         validation = validate_evidence(
             args.root, events, mode="estructural" if args.synthetic else "fijada"
         )
@@ -1565,7 +1603,6 @@ def build_parser() -> argparse.ArgumentParser:
         flow = subparsers.add_parser(name, help=help_text)
         flow.add_argument("--scripts-dir", type=Path, default=None, help="directorio de módulos (por defecto `scripts/`)")
         flow.add_argument("--queue-dir", type=Path, default=None, help="cola temporal (por defecto, un `mkdtemp`)")
-        flow.add_argument("--timeout", type=float, default=60.0, help="segundos por etapa")
         flow.add_argument("--strict", action="store_true", help="sale 1 si hay hallazgos de evidencia")
         flow.add_argument("--json", action="store_true", help="salida JSON")
         flow.add_argument("--out", type=Path, default=None, help="escribe el informe en esta ruta")
@@ -1603,7 +1640,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command in ("evidence", "report"):
         if getattr(args, "events", None) is None and getattr(args, "report", None) is None:
             args.events = Path("-")
-    return args.func(args)
+    try:
+        return args.func(args)
+    except UsageError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return EXIT_USO
 
 
 if __name__ == "__main__":

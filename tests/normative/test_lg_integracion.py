@@ -505,7 +505,7 @@ class PipelineTests(RepoCase):
     def test_la_cola_por_defecto_es_un_temporal(self) -> None:
         previous = os.environ.pop(lg.QUEUE_ENV, None)
         self.addCleanup(lambda: os.environ.__setitem__(lg.QUEUE_ENV, previous) if previous else None)
-        queue = lg.default_queue_dir(self.root)
+        queue = lg.default_queue_dir()
         self.assertTrue(queue.is_dir())
         self.assertFalse(str(queue).startswith(str(self.root)))
 
@@ -514,7 +514,7 @@ class PipelineTests(RepoCase):
         previous = os.environ.get(lg.QUEUE_ENV)
         os.environ[lg.QUEUE_ENV] = str(target)
         try:
-            self.assertEqual(lg.default_queue_dir(self.root), target)
+            self.assertEqual(lg.default_queue_dir(), target)
         finally:
             if previous is None:
                 os.environ.pop(lg.QUEUE_ENV, None)
@@ -560,9 +560,10 @@ class PipelineTests(RepoCase):
         self.assertEqual(code, lg.EXIT_FALLO)
         self.assertIn("campo_ausente", err)
 
-    def test_pipeline_exige_events(self) -> None:
-        with self.assertRaises(SystemExit):
-            lg.main(["--root", str(self.root), "pipeline"])
+    def test_pipeline_exige_events_y_sale_dos(self) -> None:
+        code, _out, err = self.run_main(["pipeline"])
+        self.assertEqual(code, lg.EXIT_USO)
+        self.assertIn("--events", err)
 
     def test_strict_sale_uno_si_la_evidencia_no_verifica(self) -> None:
         self.repo.write_all()
@@ -786,14 +787,16 @@ class ReportTests(RepoCase):
     def test_el_reporte_no_acepta_cualquier_json(self) -> None:
         path = self.root / "otra-cosa.json"
         path.write_text(json.dumps({"hola": 1}), encoding="utf-8")
-        with self.assertRaises(SystemExit):
-            lg.main(["--root", str(self.root), "report", "--report", str(path)])
+        code, _out, err = self.run_main(["report", "--report", str(path)])
+        self.assertEqual(code, lg.EXIT_USO)
+        self.assertIn("no parece un informe", err)
 
     def test_un_fichero_de_eventos_invalido_no_se_traga(self) -> None:
         path = self.root / "roto.json"
         path.write_text("{no es json", encoding="utf-8")
-        with self.assertRaises(SystemExit):
-            lg.main(["--root", str(self.root), "evidence", "--events", str(path)])
+        code, _out, err = self.run_main(["evidence", "--events", str(path)])
+        self.assertEqual(code, lg.EXIT_USO)
+        self.assertIn("JSON inválido", err)
 
 
 # ---------------------------------------------------------------------------
