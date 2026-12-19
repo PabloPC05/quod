@@ -35,7 +35,14 @@ run(root: pathlib.Path, events: list[dict]) -> list[dict]
 
 Añade sus eventos a `events` y devuelve **la misma lista**. Es offline: no hay red, no se ejecuta
 `clerk`, no se escribe nada en el repo. La auditoría completa de `src/` (360 módulos) tarda unos
-8 s y es determinista: dos ejecuciones producen el mismo JSON.
+9 s y es determinista: dos ejecuciones producen el mismo JSON, también con otra `PYTHONHASHSEED`.
+
+Los eventos que entrega son **copias profundas** del hallazgo interno: mutar `payload.valores` o
+`payload.apartados` de un evento no toca otro evento, ni una auditoría posterior, ni la estructura
+de la que salió. `run()` solo añade a la lista que recibe y no toca los eventos que ya había en
+ella, incluidos los anidados; `auditar()` no muta la lista de rutas que se le pasa. La segunda
+ronda de la línea (`docs/lg_auditoria_r2.md`) fija esas garantías con
+`tests/normative/test_lg_auditoria_r2.py`.
 
 Cada evento tiene exactamente estas ocho claves:
 
@@ -46,7 +53,7 @@ Cada evento tiene exactamente estas ocho claves:
 | `article` | `str \| None` | `"58"`, `"110-1"`, `"DA 61.ª"`; `null` en los eventos de módulo. |
 | `tax_year` | `int \| None` | Ejercicio de la fuente (`2026`) o `null`. |
 | `source_commit` | `str \| None` | Commit de `legalize-es` fijado en el `MANIFEST`, o `null`. |
-| `evidence` | `list[str]` | `ruta:línea: «fragmento»` de las dos partes del hallazgo (o de la única que hay). |
+| `evidence` | `list[str]` | `ruta:línea: «fragmento»` de las dos partes del hallazgo (o de la única que hay). La línea es la del hecho, no la primera del apartado, y el fragmento está escrito en ella. |
 | `review_required` | `bool` | `true` en `error` e `indicio`; `false` en `info`. |
 | `payload` | `object` | Ver §3. |
 
@@ -129,9 +136,12 @@ Uno por módulo (`article: null`, `review_required: false`):
 ```
 
 `estado` de un apartado: `conciliado` (todos sus hechos aparecen en el código del artículo),
-`parcial`, `sin_respaldo` (ninguno) o `sin_hechos` (el apartado no fija cifras). `hechos` cuenta
-importes, porcentajes, edades, fechas y plazos; un plazo se concilia si su número aparece en el
-código. `cobertura` es el cociente global del módulo, o `null` si no hay hechos.
+`parcial`, `sin_respaldo` (ninguno) o `sin_hechos` (el apartado no fija cifras). Un hecho se
+concilia **con un hecho de su misma naturaleza** —un importe con un importe o un umbral, un tipo
+con un tipo, una fecha con una fecha— y un plazo con un umbral, un importe, una edad o un
+identificador que lo nombre con su unidad (`five_years`, `period_5`): un `5 por ciento` del código
+no concilia un «5 euros» del precepto. `hechos` cuenta importes, porcentajes, edades, fechas y
+plazos. `cobertura` es el cociente global del módulo, o `null` si no hay hechos.
 
 ### 3.3. `tipo: "resumen"`
 
@@ -167,10 +177,10 @@ tabla del artículo y la escala no tienen el mismo número de tramos, no compara
 | `edad_no_modelada` | Edad del precepto que no aparece en el código del artículo. |
 | `edad_lectura_estricta` | «Superior a N años» con `> N`: el `ADR 002` (y el `ADR 003` §1.3) manda `completed_age >= N`. |
 | `umbral_edad_contradicho` | «Igual o superior a N» con `> N`, o cualquier frontera de edad incompatible con el cuantificador. Si otro apartado precisa el cómputo («hasta el mes anterior a aquel en que cumpla los N años»), la lectura del módulo puede ser la correcta. |
-| `fecha_divergente` / `fecha_sin_respaldo` | Fecha del código que no está en el artículo (las notas de consolidación no cuentan como hechos). |
+| `fecha_divergente` / `fecha_sin_respaldo` | Fecha del código que no está en el artículo (las notas de consolidación no cuentan como hechos). Se compara fecha a fecha: una fecha sin respaldo no queda tapada porque otra del mismo módulo sí esté, y la evidencia cita la que falta. |
 | `limite_sin_modelar` | El módulo compara con otros límites del precepto y no con este, y el importe no aparece en el código. |
-| `plazo_no_modelado` | El apartado está modelado salvo el plazo: o se recibe como dato del llamador o falta. |
-| `excepcion_no_modelada` | Un apartado con «salvo / excepto / no obstante / sin perjuicio», cuantificado y modelado, sin ningún `label`/`exception` en el código del artículo. |
+| `plazo_no_modelado` | El apartado está modelado salvo el plazo: o se recibe como dato del llamador o falta. Un hecho de otra naturaleza con el mismo número (un `5%`) no lo respalda; sí lo hace un importe, un umbral, una edad o un identificador que nombre el número **con su unidad** (`five_years`, `period_5`). |
+| `excepcion_no_modelada` | Un apartado con «salvo / excepto / no obstante / sin perjuicio», cuantificado y modelado, sin ningún `label`/`exception` en el código del artículo. Cuenta la `exception` que está en la región del precepto o en el scope en el que empieza su código, aunque esté declarada antes del primer hecho: el scope de otro bloque del mismo módulo no la respalda. |
 | `redondeo_encadenado` | Dos o más productos o divisiones de **nivel superior** con un importe literal en la misma definición: `ADR 003` §3.d.1 (defectos D-7 y D-3a). `$1.00 * ((decimal of a) * 15%)` no lo es. |
 
 ### 4.3. Información (contexto, sin revisión)
@@ -202,19 +212,26 @@ tabla del artículo y la escala no tienen el mismo número de tramos, no compara
 
 ## 6. Estado actual y límites
 
-Medido en la rama `feat/lg19-auditoria` (2026-12-19) sobre 305 módulos con fuente resuelta:
+Medido en la rama `feat/lg19-r2-auditoria` (segunda ronda, base `ef1140a1`) sobre 305 módulos
+con fuente resuelta:
 
 ```
-eventos 885 · hallazgos 579 · cobertura 305 · 8 s
-indicio 405 · info 174 · error 0
-apartados 5256 → parcial 2736, sin_respaldo 1519, sin_hechos 796, conciliado 205
+eventos 880 · hallazgos 574 · cobertura 305 · 9 s
+indicio 400 · info 174 · error 0
+apartados 5256 → parcial 2644, sin_respaldo 1617, sin_hechos 796, conciliado 199
 
 articulo_sin_codigo 173 · importe_sin_respaldo 104 · tasa_no_modelada 66 · importe_no_modelado 61
-plazo_no_modelado 56 · limite_sin_modelar 41 · redondeo_encadenado 18 · excepcion_no_modelada 15
+plazo_no_modelado 53 · limite_sin_modelar 41 · redondeo_encadenado 18 · excepcion_no_modelada 13
 tasa_sin_respaldo 14 · edad_no_modelada 13 · porcentaje_divergente 6 · importe_divergente 4
 escala_tramos_distintos 3 · fecha_sin_respaldo 2 · edad_divergente 1 · umbral_edad_contradicho 1
 cita_sin_fuente 1
 ```
+
+La primera ronda midió 885 eventos y 405 indicios: la diferencia son tres plazos que un
+identificador con unidad (`leased_to_non_relatives_for_five_years`) sí modela, dos excepciones que
+estaban declaradas antes del primer hecho de su scope y 93 apartados que la cobertura daba por
+conciliados emparejando un importe con un porcentaje. El detalle está en
+`docs/lg_auditoria_r2.md`.
 
 **Cero errores no significa «verificado».** Significa que, con las reglas de §4.1, no hay ninguna
 contradicción de frontera demostrable en `main`: los módulos escriben los dos lados de cada frontera
@@ -223,7 +240,7 @@ las mutaciones de `tests/normative/test_lg_auditoria.py`, no este recuento.
 
 Límites conocidos, que hay que leer antes de usar el informe:
 
-- **Los 405 indicios no son 405 defectos.** «Parcial» y «sin respaldo» en la cobertura significan
+- **Los 400 indicios no son 400 defectos.** «Parcial» y «sin respaldo» en la cobertura significan
   «el código no repite esa cifra», que es lo normal en un importe calculado o en un mínimo que
   llega resuelto de otro módulo. El informe sirve para mirar, no para contar.
 - **El vínculo es por valor, no por concepto.** «El artículo fija 2.400 y el módulo escribe 2.500»
@@ -244,7 +261,8 @@ Límites conocidos, que hay que leer antes de usar el informe:
 
 ```bash
 python3 tests/normative/test_lg_auditoria.py       # 45 tests, sin red y sin Catala
-pytest tests/normative/test_lg_auditoria.py -q
+python3 tests/normative/test_lg_auditoria_r2.py    # 19 tests de la segunda ronda
+pytest tests/normative/test_lg_auditoria*.py -q
 ```
 
 Cada caso construye un repo mínimo de mentira (`sources/MANIFEST.json`, una fuente fijada y un
@@ -255,3 +273,11 @@ pegado al número, «durante al menos tres años» es plazo, notas `<small>` fue
 CLI (JSON, filtros y códigos de salida). La clase `TestMutaciones` aplica, sobre un repo limpio que
 primero se comprueba sin hallazgos, los operadores `comparador`, `umbral` y `tasa` de
 `scripts/mutation_test.py` y exige que el auditor vea cada uno.
+
+La segunda ronda (`tests/normative/test_lg_auditoria_r2.py`) fija además la inmutabilidad de las
+entradas —también anidadas—, el determinismo con otra `PYTHONHASHSEED`, que toda evidencia de un
+hallazgo sea `ruta:línea: «fragmento»` con el fragmento escrito en esa línea, y los tres falsos
+respaldos que la primera ronda dejaba pasar: el plazo respaldado por un porcentaje del mismo
+número, la fecha sin respaldo tapada por otra fecha del módulo y el importe conciliado con un
+porcentaje. Los casos que siguen siendo dudas se publican como `indicio` con
+`review_required: true`, nunca como `error`.

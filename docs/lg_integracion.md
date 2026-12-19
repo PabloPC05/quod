@@ -111,7 +111,7 @@ está reservado y documentado:
 
 | Etapa | Claves | Contenido |
 | :--- | :--- | :--- |
-| `monitor` | `code`, `key`, `detail`, `sintetico`, `tipo`, `titulo`, `cambio` | la detección (`integridad`, `baseline`, `catalogo`, `candidato`, `cobertura`…); `sintetico: true` y `cambio: modificacion\|alta` en las semillas de prueba |
+| `monitor` | `code`, `key`, `detail`, `sintetico`, `tipo`, `titulo`, `cambio`, `precepto`, `source_id` | la detección (`integridad`, `baseline`, `catalogo`, `candidato`, `cobertura`…); en las semillas: `sintetico: true`, la clase de cambio que da el diff, el precepto y su fuente |
 | `temporal` | `lagunas`, `vigencia`, `ejercicio`, `fecha_de_conocimiento`, `version` | la vigencia que el texto sostiene; `null`/laguna cuando no la sostiene |
 | `grafo` | `modules`, `tests`, `adrs`, `modo`, `confianza`, `evidencia` | el impacto con su evidencia y cómo se atribuyó cada vínculo |
 | `auditoria` | `tipo`, `clase`, `severidad`, `detalle`, `valores`, `modulo` | `resumen`, `cobertura` y cada hallazgo con su clase y severidad |
@@ -119,13 +119,18 @@ está reservado y documentado:
 | `cola` | `accion`, `simulado`, `origen`, `fuente`, `impacto`, `version`, `tarea`, `motivos` | `tarea`, `sin_cambios`, `invalidacion` o `bloqueo`, con la tarea serializada |
 | `integracion` | `schema`, `estado`, `resumen`, `etapas`, `pendientes`, `queue_dir`, `tickets_en_cola` | el informe del flujo (ver §4) |
 
-**`grafo` solo impacta lo que declara la clase de cambio.** `lg_grafo.run` filtra por
+**La clase de cambio es `payload.cambio`.** `lg_grafo.run` filtra por
 `payload.cambio in {alta, modificacion, baja}`; un evento de reforma sin esa clave no genera impacto,
-por mucho que traiga `boe_id` y `article`. El `monitor` publica su detección con `payload.code`
-(`cambio_articulo`, `cambio_commit`…), no con `cambio`, así que **la interfaz monitor → grafo no está
-cerrada en la línea**: las semillas de este integrador sí declaran `cambio` (una reforma es una
-modificación), y un `pipeline --events` funciona si los eventos de entrada lo declaran. Esto se
-reporta como límite, no se rellena a mano.
+por mucho que traiga `boe_id` y `article`. `payload.change` es el alias legado que publica
+`lg_monitor.py`: el integrador lee las dos claves y **normaliza la canónica** en la historia que pasa a
+la etapa siguiente, sin borrar el alias y contándolo en `contrato_cambio.alias_normalizados`; si las
+dos traen valores distintos, manda la canónica y la discrepancia se informa. Así la interfaz
+monitor → grafo queda cerrada en el integrador sin editar ningún módulo (ver
+[la segunda ronda](lg_flujo_r2.md) §2).
+
+**El `article` de una semilla lleva la fuente delante** (`LIRPF_35_2006#art-24`) porque es como
+`lg_grafo` direcciona un precepto. Con la clave pelada, el impacto es el de todos los `art-24` de todas
+las normas: ≈37 000 eventos que no son de esta reforma.
 
 Ninguna de esas claves es obligatoria para el flujo: cada módulo pone lo suyo. Lo que el flujo sí
 exige es que lo que se declara encolado **se pueda ver en disco**: el integrador inspecciona las
@@ -148,9 +153,24 @@ Estados posibles del flujo:
 
 | `estado` | Cuándo | Salida de la CLI |
 | :--- | :--- | :--- |
-| `completo` | las seis etapas se ejecutaron y ninguna devolvió errores | `0` |
+| `completo` | las seis etapas se ejecutaron, ninguna devolvió errores y **todas** las reformas llegan a una tarea en la cola | `0` |
 | `incompleto` | falta un módulo, pero lo que hay se ejecutó | `3` |
+| `sin_reforma` | no hay reforma que trazar (sin pares de instantáneas o instantáneas idénticas) | `3` |
+| `sin_trazabilidad` | hay reforma, pero no llega a una tarea del backlog en la cola | `3` |
 | `fallido` | una etapa revienta o devuelve eventos que no cumplen el contrato | `1` |
+
+`sin_reforma` y `sin_trazabilidad` salen con 3 a propósito: un flujo que no traza nada, o que traza a
+medias, no es un éxito. En contexto estricto (la integración de la línea) el 3 es un fallo de la
+puerta.
+
+### La traza
+
+Cada reforma —una por (fuente, precepto)— tiene que llegar a un evento de impacto del grafo, a un
+ticket del backlog y a una tarea de la cola **que exista en disco**. `trazabilidad.filas` lo detalla y
+`solo los eventos que de verdad son de la reforma cuentan`: la cobertura del monitor, las lagunas del
+temporal, la revisión del auditor, el resto del grafo de citas y el inventario del backlog para otros
+preceptos se cuentan en `resumen.actividad_ajena`. Detalles y evidencia ejecutada en
+[la segunda ronda](lg_flujo_r2.md) §4, §5 y §8.
 
 Y las etapas, vistas por separado: `ejecutada`, `ausente` (no hay fichero o no expone `run`),
 `fallo` (`run` lanzó), `salida_invalida` (devolvió algo que no es `list[dict]` válida) y
@@ -208,10 +228,13 @@ python3 scripts/lg_integracion.py contract
 python3 scripts/lg_integracion.py contract --json --out _target/lg19/contrato.json
 python3 scripts/lg_integracion.py contract --no-cli        # sin lanzar la CLI de cada módulo
 
-# 2. Simulación offline con semillas sintéticas (sin red, sin corpus nuevo, marcada como sintética).
+# 2. Simulación offline: el diff de dos instantáneas del corpus fijado (sin red ni eventos a mano).
 python3 scripts/lg_integracion.py simulate --tax-year 2026
 python3 scripts/lg_integracion.py simulate --json --out _target/lg19/simulacion.json
 python3 scripts/lg_integracion.py simulate --json --max-events 0     # el JSON con todos los eventos
+#    con un par concreto de instantáneas del MANIFEST:
+python3 scripts/lg_integracion.py simulate --snapshot-base LIRPF_35_2006_PRE2027_A \
+    --snapshot-head LIRPF_35_2006 --json
 
 # 3. Flujo de extremo a extremo con eventos reales.
 python3 scripts/lg_integracion.py pipeline --events eventos.json --queue-dir /tmp/cola-lg19
@@ -230,14 +253,15 @@ python3 scripts/lg_integracion.py report --events eventos.json --json
 fichero de eventos puede ser la lista o un objeto `{"events": [...]}`.
 
 Códigos de salida: `0` correcto; `1` contrato incumplido, etapa fallida o hallazgo de evidencia con
-`--strict`; `2` error de uso (JSON inválido, `--events` ausente, cola dentro de `sources/` o `src/`);
-`3` pendiente (falta un módulo o una etapa no se ejecutó).
+`--strict`; `2` error de uso (JSON inválido, `--events` ausente, par de instantáneas inexistente, cola
+dentro de `sources/` o `src/`); `3` pendiente (falta un módulo, una etapa no se ejecutó, no hay
+reforma que trazar o la reforma no llega a una tarea en la cola).
 
 ### Informe
 
 `--json` da el informe completo (`schema: quod.lg19.integracion/1`) con `estado`, `etapas`,
-`resumen`, `impacto`, `cobertura`, `evidencia`, `cola_ficheros`, `cola_artefactos`, `pendientes` y
-`eventos`. La lista de `eventos` se recorta a `--max-events` (2000 por defecto) y el recorte se
+`resumen`, `impacto`, `cobertura`, `trazabilidad`, `contrato_cambio`, `origen_cambios`, `evidencia`,
+`cola_ficheros`, `cola_artefactos`, `pendientes` y `eventos`. La lista de `eventos` se recorta a `--max-events` (2000 por defecto) y el recorte se
 declara en `eventos_truncados` / `eventos_incluidos` / `eventos_totales`: **las cifras se calculan
 sobre la historia completa antes del recorte**, así que truncar el JSON no cambia ningún número y
 solo evita publicar cien megas. Sin `--json` sale un Markdown con las secciones:
@@ -249,7 +273,9 @@ solo evita publicar cien megas. Sin `--json` sale un Markdown con las secciones:
 3. **Cobertura por etapa** — módulo presente, contrato, eventos, normas, preceptos y revisiones.
 4. **Evidencias** — modo, estados y cada hallazgo con su motivo.
 5. **Cola temporal** — los ficheros del directorio del flujo y los artefactos declarados, con tareas.
-6. **Pendientes** — lo que no se ejecutó y por qué.
+6. **Trazabilidad reforma → impacto → ticket → tarea** — una fila por reforma, con sus nodos de
+   impacto, su ticket, su tarea y si la tarea está en la cola.
+7. **Pendientes** — lo que no se ejecutó y por qué.
 
 ## 8. Cómo se integraron las seis ramas
 
@@ -303,9 +329,9 @@ Pasos:
    inesperado» y el job falla.
 3. **Contrato**: `lg_integracion.py contract`. El 1 (módulo que incumple) falla siempre; el 3
    (módulo ausente) falla en contexto estricto y solo avisa en una rama de módulo.
-4. **Flujo**: `lg_integracion.py simulate`. En contexto estricto, `incompleto` es un fallo; y si
-   termina `completo`, exige tareas de verdad en la cola temporal («completo y sin tickets» tampoco
-   es verde).
+4. **Flujo**: `lg_integracion.py simulate`. En contexto estricto, un 3 (`incompleto`, `sin_reforma` o
+   `sin_trazabilidad`) es un fallo; y si termina `completo`, exige tareas de verdad en la cola
+   temporal («completo y sin tickets» tampoco es verde).
 5. **El flujo no ha tocado el repositorio**: `git status --porcelain` tiene que quedar vacío. La
    línea escribe solo en `_target/` (derivado, ignorado por git) y nunca en la cola viva.
 
@@ -329,20 +355,31 @@ toca la cola viva: `lg_cola.py` se niega a escribir fuera de `_target/lg_cola/`.
   importa `urllib` para su modo de descarga, que el flujo no usa).
 - **La cola no es una cola de producción.** Es un directorio temporal para probar el flujo; no hay
   tareas programadas y no se activa nada.
-- **`simulate` no demuestra que exista una reforma.** Las semillas son sintéticas y el informe lo
-  dice en la primera línea.
+- **`simulate` no inventa la reforma, pero es de prueba.** Las semillas salen del diff de dos
+  instantáneas del corpus fijado (`snapshot_of`/`historical_of` en el `MANIFEST`) y el informe se
+  marca `sintetico: true`; la evidencia se comprueba en modo `estructural`. La evidencia verificada
+  (`fijada`) es la de `pipeline --events`.
 - **El flujo con los módulos reales es pesado**: el grafo expande el corpus entero (≈37 000 eventos de
   impacto), el auditor añade ≈900 y la cola traduce cada uno a varias tareas; una pasada completa son
   ≈79 000 eventos, ≈75 s y ≈400 MB de RSS en esta máquina, con ≈2 000 tareas en la cola. Es una
   pasada de auditoría, no un test unitario.
-- **La interfaz monitor → grafo no está cerrada** (ver §3): sin `payload.cambio` en los eventos de
-  entrada, el impacto es 0 aunque la reforma exista. El informe lo dice con el recuento, no lo tapa.
+- **La interfaz monitor → grafo se cierra aquí, no en los módulos** (ver §3): el integrador normaliza
+  el alias `change` a `cambio`; si la línea la cierra en sus ramas, esta normalización queda como red
+  de seguridad.
+- **Una reforma sin ticket no es verde.** Con el corpus de hoy la simulación termina
+  `sin_trazabilidad` porque el inventario del Planner no cubre los preceptos reformados (`art-684` de
+  Cataluña, `art-109`/`art-85`/`art-110`/DT 22.ª del RIRPF). La evidencia está en
+  [la segunda ronda](lg_flujo_r2.md) §8.
+- **La traza depende de que la cola cree la tarea en esa pasada**: si la tarea ya estaba en
+  `_target/lg_cola/queue.json`, `lg_cola` responde `sin_cambios` y no restata la tarea, así que la
+  traza no puede verla. Los tests y la evidencia usan una cola temporal limpia.
 
 ## Tests
 
 ```bash
 python3 tests/normative/test_lg_integracion.py       # 84 tests: contrato, flujo, evidencia y cola, sin red ni Catala
-python3 -m unittest discover -s tests/normative -p "test_lg_*.py"   # la línea entera: 415 tests
+python3 tests/normative/test_lg_flujo_r2.py         # 21 tests: instantáneas, traza, control negativo y alias
+python3 -m unittest discover -s tests/normative -p "test_lg_*.py"   # la línea entera: 390 tests
 ```
 
 Los tests de este script construyen un repo mínimo (`sources/MANIFEST.json`, una fuente fijada, un

@@ -43,15 +43,23 @@ Una salida por resultado, con `payload.accion` como discriminante:
 
 | `accion` | Cuándo | Claves de `payload` |
 | :--- | :--- | :--- |
-| `tarea` | Tarea nueva para el scheduler | `tarea` (dict con los campos de `Task`, el mismo JSON que `tasks add --json`), `depende_de`, más `origen`, `fuente`, `impacto`, `version`. |
+| `tarea` | Tarea nueva para el scheduler | `tarea` (dict con los campos de `Task`, el mismo JSON que `tasks add --json`), `depende_de`, `dependencias_sin_tarea`, más `origen`, `fuente`, `impacto`, `version`. |
 | `sin_cambios` | La tarea ya estaba en la cola (deduplicada) | `motivo`, `tarea_id`. |
 | `invalidacion` | Una versión de evidencia deja de valer | `clave`, `version` (la invalidada), `motivo` (`sustituida` \| `dependencia_invalidada`), `por`, y `depende_de`/`via` cuando aplica. |
 | `bloqueo` | No se ha creado nada | `motivos` (lista, todos los del evento). |
 
 Todas llevan además `simulado` (bool), `origen` (el `kind` de entrada), `fuente`
-(`source_id`, `boe_id`, `source_commit`, `local_path`) e `impacto` (`disponible`, `instantanea`,
-`motivo`, `modules`, `tests`, `adrs`). El `evidence` de salida es el del evento **más** la evidencia
-del grafo (`modulo:… cita art-24 (fichero:línea)`, `test:…`, `adr:…`).
+(`source_id`, `boe_id`, `source_commit`, `local_path`), `impacto` (`disponible`, `instantanea`,
+`motivo`, `modules`, `tests`, `adrs`), `filtros` (qué no se ha creado y por qué) y
+`motivo_revision`. El `evidence` de salida es el del evento **más** la evidencia del grafo
+(`modulo:… cita art-24 (fichero:línea)`, `test:…`, `adr:…`) y la que declara el propio evento
+(`modulo:… cita … (evento)`) cuando no hay instantánea del registro.
+
+El impacto tiene dos fuentes, en este orden: la instantánea de `_target/normative_registry/` y lo
+que **declara el evento** (`payload.destino` como `module:<nombre>`, `payload.modules/tests/adrs` y
+las rutas `src/**`/`tests/**` de su `evidence`). Sin instantánea el impacto pasa a
+`disponible: true` con `motivo: impacto_declarado_en_evento`; sin una cosa ni la otra sigue siendo
+`false` con su motivo.
 
 ## Qué crea, con deduplicación
 
@@ -62,19 +70,30 @@ tarea con el id `…:<rol>:<version>`:
 | :--- | :--- | :--- | :--- | :--- |
 | Planner | `planner` / `F0` | `P0` | `READY` | vacío (congela spec; no toca `clerk.toml` ni índices) |
 | Revisión jurídica | `auditor` / `F2` | `P1` | `BLOCKED` tras el Planner | su cierre `docs/ticket_reports/<ticket>__auditor.json` |
-| Corrección | `coder` / `P4` | `P0` | `BLOCKED` tras Planner (+ revisión) | módulos que citan el precepto + `payload.targets` |
+| Corrección | `coder` / `P4` | `P0` si toca un módulo (`src/`), `P4` si solo documentación | `BLOCKED` tras Planner (+ revisión) | módulos que citan el precepto + `payload.targets` |
 | Regresión | `fuzz` / `F3` (`kind: mechanical`) | `P1` | `BLOCKED` tras la corrección | tests que citan el precepto |
 
-La revisión jurídica solo se crea con `review_required: true`, y entonces la corrección y la
-regresión nacen `BLOCKED` esperándola.
+La revisión jurídica se crea con `review_required: true` y también cuando el evento **no tiene
+destino ejecutable**: sin ficheros que tocar no se inventa una corrección, se escala a revisión
+(`payload.filtros` dice por qué, `payload.motivo_revision` da el motivo). La corrección exige
+destino y la regresión exige tests citados; lo que se filtra queda contado en `payload.filtros`
+(`correccion_sin_destino`, `regresion_sin_destino`, `revision_por_defecto`,
+`dependencia_ciclica`). El detalle y la medición están en `docs/lg_cola_r2.md`.
 
 Cada tarea se valida con las puertas reales del scheduler (`scheduler.task_problems`) antes de
 escribirse; si una no pasa, el evento se bloquea con `tarea_invalida`. La **deduplicación** es por
-id: la versión de una evidencia es `sha256(source_commit, article, tax_year)` (12 caracteres), así
-que el mismo evento dos veces no duplica tareas —la evidencia de los dos se acumula en la misma
-versión— y un commit nuevo **sí** genera trabajo nuevo, que es lo que distingue «repetido» de
-«refrescado». Los ids no colisionan con los de las oleadas: las ramas van a
-`lg19/<ticket>/<rol>/<version>`.
+id: la versión de una evidencia es `sha256(norma, source_commit, article, tax_year)` (12
+caracteres), así que el mismo evento dos veces no duplica tareas —la evidencia de los dos se acumula
+en la misma versión— y un commit nuevo **sí** genera trabajo nuevo, que es lo que distingue
+«repetido» de «refrescado». La norma entra en la huella desde la segunda ronda: el commit fijado es
+el del fichero y no identifica la norma, y sin ella dos normas con el mismo commit y el mismo
+número de artículo compartían versión. Los ids no colisionan con los de las oleadas: las ramas van
+a `lg19/<ticket>/<rol>/<version>`.
+
+El encargo de cada tarea va en `brief` (el campo que `wave2c_scheduler.build_prompt` inyecta como
+`## Encargo`), no en `feedback` (que es el texto de «reintento» y se vacía al relanzar): fuente
+fijada, precepto, evidencia recortada con el total dicho y, en la corrección, los ficheros que
+puede tocar.
 
 ## Registro de evidencias (separado, por versión y dependencias)
 
@@ -148,10 +167,16 @@ python3 scripts/lg_cola.py run --events eventos.json --apply
 # Estado de la cola y del registro (JSON o texto):
 python3 scripts/lg_cola.py status
 python3 scripts/lg_cola.py status --format text
+
+# Auditoría de calidad de la cola (causas, duplicados, evidencia, muestreo; solo lee):
+python3 scripts/lg_cola.py audit --sample 3
+python3 scripts/lg_cola.py audit --format text
 ```
 
 `run` acepta además `--root`, `--queue`, `--registry`, `--impact-snapshot <etiqueta>` y
-`--impact-registry <directorio>`. `--events -` (por defecto) lee la entrada estándar.
+`--impact-registry <directorio>`. `--events -` (por defecto) lee la entrada estándar. `audit`
+acepta `--root`, `--queue`, `--registry`, `--sample` (tareas por estrato; `0` no muestrea) y
+`--format`; su método y sus cifras están en `docs/lg_cola_r2.md`.
 
 | Código | Significado |
 | :---: | :--- |
@@ -224,8 +249,9 @@ implemente, y por eso la corrección lleva su `files_owned` con la evidencia `fi
 ## Tests
 
 ```bash
-python3 tests/normative/test_lg_cola.py     # 32 tests, sin red, sin Catala y sin agentes
-pytest tests/normative/                     # también con pytest
+python3 tests/normative/test_lg_cola.py        # 32 tests, sin red, sin Catala y sin agentes
+python3 tests/normative/test_lg_cola_r2.py     # 19 tests de la segunda ronda (filtros, auditoría)
+pytest tests/normative/                        # también con pytest
 ```
 
 Construyen un repo mínimo en un directorio temporal (`sources/MANIFEST.json` con una norma estatal
@@ -235,3 +261,10 @@ dependencias, la idempotencia y la deduplicación, la traducción `use_for` de l
 invalidación por sustitución y en cascada, los
 motivos de bloqueo de la tabla, la fuente foral por su huella original, el rechazo de la cola viva y
 los códigos de salida de la CLI.
+
+Los de la segunda ronda usan un repo con **dos normas fijadas al mismo commit** (el caso que
+colisionaba en la versión) y fijan: la versión por norma, los filtros de destino, el impacto
+declarado por el evento, el encargo en `brief`, las dependencias entre evidencias, el guardián de
+ciclos, la prioridad por impacto y el muestreo estratificado reproducible de `audit`. Dos
+aserciones de la primera ronda cambiaron de valor con la segunda (un evento sin destino ya no crea
+corrección ni regresión); el motivo y la medición están en `docs/lg_cola_r2.md`.

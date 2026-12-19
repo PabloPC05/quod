@@ -61,13 +61,39 @@ CLI que emite JSON. Cada evento:
 | :--- | :--- | :--- |
 | `cita` | `origen` (precepto), `destino` (`rule:`/`module:`/`test:`/`adr:`), `kind_arista` (`cita`/`documenta`/`usa`), `modo`, `confianza`, `ocurrencias`, `clave`, `apartado`, `apartado_estado` | un vínculo artículo → regla, test o ADR |
 | `remision` | `origen`, `destino`, `tipo_remision` (`articulo`/`apartado`/`relativa`/`apartados_anteriores`), `confianza` (`marcador_explicito`/`ley_propia`), `clave`, `apartado` | una remisión de un precepto a otro |
-| `no_resuelto` | `origen` (fichero), `linea`, `cita`, `motivo`, `detalle`, `clave`, `apartado` | lo que no se puede atribuir; `article`, `boe_id`, `tax_year` y `source_commit` van a `null` |
+| `no_resuelto` | `origen` (fichero o `events`), `linea`, `cita`, `motivo`, `detalle`, `clave`, `apartado` | lo que no se puede atribuir; `article` va a `null` y, en un cambio sin precepto identificable, `boe_id` y `tax_year` conservan los que declaró el evento |
 | `ciclo` | `camino`, `longitud` | un ciclo de remisiones entre preceptos |
 | `impacto` | `nodo`, `tipo_nodo` (`regla`/`scope`/`modulo`/`test`/`adr`), `kind_arista`, `via`, `profundidad`, `procedencia`, `marcadores` | solo si la entrada trae cambios |
 
-Los eventos de entrada que disparan el impacto llevan `article` y `payload.cambio`
-(`alta`, `modificacion`, `baja`); el resto de su payload se ignora, para poder encadenar módulos sin
-acoplarse a su formato.
+### Los cambios de la entrada
+
+Los eventos de entrada que disparan el impacto declaran la clase de cambio en `payload.cambio`
+(`alta`, `modificacion`, `baja`). `payload.change` es el nombre anterior: se sigue leyendo para no
+romper un evento ya emitido, y si las dos claves vienen y no coinciden el evento se **rechaza** con
+`GrafoError` (la CLI sale `2`): no se impacta la mitad de lo que dice. El resto del payload se
+ignora, para poder encadenar módulos sin acoplarse a su formato.
+
+El precepto puede venir cualificado (`LEY_A#art-24`) o con su sola clave (`art-24`, que es lo que
+emite `lg_monitor.py`). La norma se resuelve, por este orden, y solo con evidencia del corpus:
+
+| Orden | Evidencia | `identificacion.por` |
+| :--- | :--- | :--- |
+| 1 | el precepto ya trae su norma y la fuente indexa ese precepto | `cualificado` |
+| 2 | `payload.source_id` / `payload.entry_id` nombra una fuente del corpus que lo indexa | `payload.source_id` |
+| 3 | el `boe_id` del evento casa con una sola fuente que lo indexa | `boe_id` |
+| 4 | una sola fuente del corpus indexa ese precepto | `precepto_unico` |
+
+Si las candidatas de los dos últimos casos son varias, decide la **principal** (sin `snapshot_of`
+ni `historical_of`): una instantánea no desplaza a su ley. Con más de una principal el cambio queda
+ambiguo (`boe_ambiguo` / `precepto_ambiguo`) y se informa.
+
+El evento de impacto sale con el `boe_id`, el `tax_year` y el `source_commit` **reales de esa
+fuente** (el ejercicio se lee como número aunque el `MANIFEST` lo declare como texto). Si el evento
+declara un `boe_id` y la fuente del precepto tiene otro, se rechaza con `GrafoError`: no se impacta
+media verdad. Y lo que no se puede identificar no se impacta **ni se descarta en silencio**: sale
+como `no_resuelto` con `origen: "events"` y el `motivo` (`precepto_no_indexado`, `precepto_ambiguo`,
+`boe_ambiguo`, `sin_precepto`, `sin_clase_de_cambio`), que la CLI escribe también en `stderr` y en
+`sin_identificar` del JSON.
 
 ## Comandos
 
@@ -82,7 +108,10 @@ python3 scripts/lg_grafo.py medir --summary
 ```
 
 `--root` apunta a otro repositorio (los tests lo usan) y `--no-cache` evita leer y escribir
-`_target/lg_grafo/`. La CLI sale `0` si el trabajo termina y `2` si falta un cambio que impactar.
+`_target/lg_grafo/`. La CLI sale `0` si el trabajo termina y `2` si falta un cambio que impactar o si
+un evento de entrada se contradice (dos clases de cambio distintas, o un BOE que no es el de la
+fuente). Un cambio que no se puede identificar no rompe la ejecución: se informa por `stderr` y en
+`sin_identificar`, y no produce impacto.
 
 ## Cómo se resuelve una cita
 
@@ -234,6 +263,7 @@ Remisiones, que antes no se medían: 10 895 aristas (13 406 cláusulas del texto
 
 ```bash
 python3 tests/normative/test_lg_grafo.py     # 45 tests, sin red y sin Catala
+python3 tests/normative/test_lg_contrato_r2.py   # contrato de cambio con el monitor
 pytest tests/normative/                      # junto con los del prototipo
 ```
 

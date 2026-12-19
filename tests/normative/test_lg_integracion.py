@@ -36,9 +36,52 @@ import lg_integracion as lg  # noqa: E402
 COMMIT = "a" * 40
 OTRO_COMMIT = "b" * 40
 SHA256 = "c" * 64
+SHA256_PRE = "d" * 64
+#: Huella y commit que **no** están en el `MANIFEST`: una evidencia que no verifica.
+SUELTA_SHA256 = "f" * 64
+SUELTO_COMMIT = "e" * 40
 BOE_ID = "BOE-A-2006-20764"
 SOURCE_REL = "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md"
+BASE_REL = "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027.md"
 ADR_REL = "docs/ADR/011-ejemplo.md"
+
+#: Las dos instantáneas de prueba del mismo corpus. El diff es real: art. 24 cambia de texto, el
+#: art. 25 desaparece y el art. 26 aparece, que son las tres clases de cambio de la línea.
+BASE_SNAPSHOT = """\
+---
+title: "Norma de prueba"
+publication_date: "2006-11-29"
+entry_into_force: "2007-01-01"
+last_updated: "2012-01-01"
+---
+
+###### Artículo 24. Precepto que la reforma cambia.
+
+Texto anterior del precepto veinticuatro.
+
+###### Artículo 25. Precepto que la versión fijada ya no tiene.
+
+Texto que sale de la norma.
+"""
+
+HEAD_SNAPSHOT = """\
+---
+title: "Norma de prueba"
+publication_date: "2006-11-29"
+entry_into_force: "2007-01-01"
+last_updated: "2026-01-01"
+---
+
+###### Artículo 24. Precepto que la reforma cambia.
+
+Texto nuevo del precepto veinticuatro, ya reformado.
+
+###### Artículo 26. Precepto que añade la reforma.
+
+Texto que entra con la reforma.
+"""
+
+CHANGE_BY_ARTICLE = {"art-24": "modificacion", "art-25": "baja", "art-26": "alta"}
 
 STUB_TEMPLATE = '''\
 """Módulo de prueba `lg_@KIND@.py`: contrato mínimo, offline y determinista."""
@@ -56,7 +99,35 @@ SOURCE = "@SOURCE@"
 DE = "@DE@"
 
 
+def change_of(event: dict) -> str:
+    for key in ("cambio", "change"):
+        value = (event.get("payload") or {}).get(key)
+        if value in ("alta", "modificacion", "baja"):
+            return value
+    return ""
+
+
+def precepto_of(event: dict) -> str:
+    """El precepto sin la norma: el `article` del contrato va como `NORMA#art-24`."""
+    article = event.get("article") or ""
+    return article.split("#")[-1]
+
+
 def derive(event: dict) -> dict:
+    cambio = change_of(event)
+    precepto = precepto_of(event)
+    payload = {"de": KIND, "modulo": KIND, "cambio": cambio} if cambio else {"de": KIND, "modulo": KIND}
+    if KIND == "grafo":
+        payload["tipo"] = "impacto"
+        payload["nodo"] = "module:%s" % precepto
+    if KIND == "backlog":
+        payload["ticket"] = {"id": "T-%s" % precepto}
+    if KIND == "cola":
+        payload["accion"] = "tarea"
+        payload["tarea"] = {
+            "id": "T-%s:coder" % precepto,
+            "ticket": "T-%s" % precepto,
+        }
     return {
         "kind": KIND,
         "boe_id": event.get("boe_id"),
@@ -65,7 +136,7 @@ def derive(event: dict) -> dict:
         "source_commit": event.get("source_commit"),
         "evidence": list(event.get("evidence") or []),
         "review_required": False,
-        "payload": {"de": KIND, "modulo": KIND},
+        "payload": payload,
     }
 
 
@@ -123,35 +194,55 @@ def canonical_event(**overrides) -> dict:
         "source_commit": COMMIT,
         "evidence": [f"{SOURCE_REL}#art-24", f"commit:{COMMIT}"],
         "review_required": False,
-        "payload": {"tipo": "reforma_publicada"},
+        "payload": {"tipo": "reforma_publicada", "cambio": "modificacion"},
     }
     event.update(overrides)
     return event
 
 
 class Repo:
-    """Repo mínimo de juguete: fuentes fijadas, un ADR y `scripts/` para los módulos."""
+    """Repo mínimo de juguete: fuentes fijadas, un ADR y `scripts/` para los módulos.
+
+    Trae **dos instantáneas** del mismo corpus (la fijada y su `pre2027`), que es de donde la
+    simulación saca los cambios: sin par de instantáneas no hay reforma que simular.
+    """
 
     def __init__(self, root: Path) -> None:
         self.root = root
         (root / "scripts").mkdir(parents=True, exist_ok=True)
-        (root / "sources" / "lirpf_35_2006" / "2026").mkdir(parents=True, exist_ok=True)
+        (root / "sources" / "lirpf_35_2006" / "2026" / "pre2027").mkdir(parents=True, exist_ok=True)
         (root / "docs" / "ADR").mkdir(parents=True, exist_ok=True)
-        (root / SOURCE_REL).write_text("# Fuente fijada de prueba\n", encoding="utf-8")
+        (root / BASE_REL).write_text(BASE_SNAPSHOT, encoding="utf-8")
+        (root / SOURCE_REL).write_text(HEAD_SNAPSHOT, encoding="utf-8")
         (root / ADR_REL).write_text("# ADR 011\n", encoding="utf-8")
-        manifest = {
-            "source_repo": "https://github.com/legalize-dev/legalize-es",
-            "norms": [
+        self.write_manifest()
+
+    def write_manifest(self, norms=None) -> None:
+        if norms is None:
+            norms = [
                 {
                     "id": "LIRPF_35_2006",
                     "boe_id": BOE_ID,
                     "local_path": SOURCE_REL,
                     "sha256": SHA256,
                     "commit": COMMIT,
-                }
-            ],
+                    "tax_year": 2026,
+                },
+                {
+                    "id": "LIRPF_35_2006_PRE",
+                    "boe_id": BOE_ID,
+                    "local_path": BASE_REL,
+                    "sha256": SHA256_PRE,
+                    "commit": OTRO_COMMIT,
+                    "tax_year": 2026,
+                    "snapshot_of": "LIRPF_35_2006",
+                },
+            ]
+        manifest = {
+            "source_repo": "https://github.com/legalize-dev/legalize-es",
+            "norms": norms,
         }
-        (root / "sources" / "MANIFEST.json").write_text(
+        (self.root / "sources" / "MANIFEST.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
@@ -442,20 +533,38 @@ class PipelineTests(RepoCase):
         self.assertEqual(report["estado"], "completo", report["etapas"])
         self.assertEqual(report["pendientes"], [])
         self.assertEqual([stage["status"] for stage in report["etapas"]], ["ejecutada"] * 6)
-        # Dos semillas recorren la cadena entera: monitor+temporal, grafo, backlog+cola.
-        # `reforma` cuenta eventos (semilla incluida): 2 semillas + 2 de monitor + 2 de temporal.
-        self.assertEqual(report["resumen"]["semilla"], 2)
-        self.assertEqual(report["resumen"]["reforma"], 6)
-        self.assertEqual(report["resumen"]["impacto"], 2)
-        self.assertEqual(report["resumen"]["tickets"], 4)
-        self.assertEqual(report["resumen"]["por_kind"]["cola"], 2)
+        # Las tres semillas son los tres cambios reales del diff: modificación, baja y alta.
+        self.assertEqual(report["resumen"]["semilla"], 3)
+        self.assertEqual(report["resumen"]["cambios"], 3)
+        # `reforma` cuenta eventos: 3 semillas + 3 de monitor + 3 de temporal.
+        self.assertEqual(report["resumen"]["reforma"], 9)
+        self.assertEqual(report["resumen"]["impacto"], 3)
+        self.assertEqual(report["resumen"]["tickets"], 6)
+        self.assertEqual(report["resumen"]["por_kind"]["cola"], 3)
+        # Los eventos del auditor no son reforma, impacto ni ticket: actividad ajena.
+        self.assertEqual(report["resumen"]["actividad_ajena"], 3)
 
-        self.assertEqual(len(report["cola_ficheros"]), 2)
+        self.assertEqual(len(report["cola_ficheros"]), 3)
         self.assertTrue(all(name.startswith("ticket-") for name in report["cola_ficheros"]))
         for name in report["cola_ficheros"]:
             payload = json.loads((queue / name).read_text(encoding="utf-8"))
             self.assertEqual(payload["kind"], "cola")
             self.assertEqual(payload["payload"]["modulo"], "cola")
+
+        # Cada reforma llega a su ticket y a su tarea, y la tarea está en la cola.
+        trace = report["trazabilidad"]
+        self.assertTrue(trace["ok"], trace)
+        self.assertEqual(trace["reformas"], 3)
+        self.assertEqual(
+            sorted(row["precepto"] for row in trace["filas"]), ["art-24", "art-25", "art-26"]
+        )
+        for row in trace["filas"]:
+            self.assertEqual(row["fuente"], "LIRPF_35_2006")
+            self.assertEqual(row["cambio"], CHANGE_BY_ARTICLE[row["precepto"]])
+            self.assertEqual(row["article"], f"LIRPF_35_2006#{row['precepto']}")
+            self.assertTrue(row["impacto"])
+            self.assertEqual(row["tickets"], [f"T-{row['precepto']}"])
+            self.assertEqual(row["en_cola"], row["tareas"])
 
 
     def test_el_flujo_pasa_la_historia_acumulada(self) -> None:
@@ -617,7 +726,9 @@ class PipelineTests(RepoCase):
         self.assertEqual(closure["kind"], lg.INTEGRATION_KIND)
         self.assertFalse(closure["review_required"])
         self.assertEqual(closure["payload"]["estado"], "completo")
-        self.assertEqual(closure["payload"]["resumen"]["impacto"], 2)
+        self.assertEqual(closure["payload"]["resumen"]["impacto"], 3)
+        self.assertEqual(closure["payload"]["trazabilidad"]["reformas"], 3)
+        self.assertTrue(closure["payload"]["trazabilidad"]["ok"])
         self.assertTrue(Path(closure["payload"]["queue_dir"]).is_dir())
 
     def test_run_marca_revision_si_falta_una_etapa(self) -> None:
@@ -719,9 +830,11 @@ class CompatibilityTests(RepoCase):
         report = lg.run_pipeline(self.root, lg.synthetic_events(self.root))
         # Este módulo añade un único evento y devuelve la historia: no se duplica nada.
         self.assertEqual(report["resumen"]["por_kind"]["auditoria"], 1)
-        # 2 semillas + 2 de monitor + 2 de temporal + 2 del grafo + 1 del auditor = 9, y ni uno
-        # de más: el auditor devuelve la historia entera y aun así no se duplica.
-        self.assertEqual(report["resumen"]["eventos"], 9)
+        # 3 semillas + 3 de monitor + 3 de temporal + 3 del grafo + 1 del auditor = 13, y ni uno
+        # de más: el auditor devuelve la historia entera y aun así no se duplica. El backlog y la
+        # cola de este módulo de prueba no reconocen su evento (`payload.de` es suyo), así que no
+        # añaden nada; lo que se mide aquí es la no duplicación, no la cadena completa.
+        self.assertEqual(report["resumen"]["eventos"], 13)
         auditoria = [stage for stage in report["etapas"] if stage["kind"] == "auditoria"][0]
         self.assertTrue(
             any("se incorpora solo lo nuevo" in warning for warning in auditoria["warnings"]),
@@ -741,9 +854,11 @@ class CompatibilityTests(RepoCase):
         )
         report = lg.run_pipeline(self.root, lg.synthetic_events(self.root))
         # La etapa ha vaciado su copia, no la historia del flujo.
-        self.assertEqual(report["resumen"]["semilla"], 2)
-        self.assertEqual(report["resumen"]["por_kind"]["monitor"], 4)
-        self.assertEqual(report["estado"], "completo")
+        self.assertEqual(report["resumen"]["semilla"], 3)
+        self.assertEqual(report["resumen"]["por_kind"]["monitor"], 6)
+        # La etapa se ha llevado por delante su cadena: la reforma ya no llega a una tarea y el
+        # flujo no se declara completo aunque las seis etapas hayan corrido.
+        self.assertEqual(report["estado"], "sin_trazabilidad")
 
     def test_sin_apply_declarado_no_se_pasa_nada_de_mas(self) -> None:
         def run(root, events):  # firma del contrato, sin extras
@@ -810,14 +925,14 @@ class EvidenceTests(RepoCase):
 
     def test_el_commit_se_comprueba_contra_el_manifest(self) -> None:
         self.assertEqual(self.classify(f"commit:{COMMIT}"), "ok")
-        self.assertEqual(self.classify(f"commit:{OTRO_COMMIT}"), "commit_no_fijado")
+        self.assertEqual(self.classify(f"commit:{SUELTO_COMMIT}"), "commit_no_fijado")
         self.assertEqual(self.classify("commit:no-es-un-sha"), "commit_invalido")
 
     def test_boe_y_huella(self) -> None:
         self.assertEqual(self.classify(f"boe:{BOE_ID}"), "ok")
         self.assertEqual(self.classify("boe:BOE-A-1999-00001"), "boe_no_fijado")
         self.assertEqual(self.classify(f"sha256:{SHA256}"), "ok")
-        self.assertEqual(self.classify(f"sha256:{'d' * 64}"), "sha256_no_fijado")
+        self.assertEqual(self.classify(f"sha256:{SUELTA_SHA256}"), "sha256_no_fijado")
 
     def test_la_prosa_detras_de_la_ruta_no_rompe_la_evidencia(self) -> None:
         self.assertEqual(self.classify(f"{ADR_REL}:3 sección «Tests (Coder)»"), "ok")
