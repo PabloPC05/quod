@@ -466,3 +466,16 @@ vascos, desde el PDF consolidado oficial de su Diputación (fuente 4, ADR 008).
 
 La vigencia 2026 de cada precepto de Navarra (reformas con efectos posteriores al 31-12-2026) la
 comprueba el Planner al congelar, como en la 2B (§ «Vigencia»).
+
+**Gipuzkoa y Álava siguen sin fijar (comprobado el 2026-12-18).** Sus normas matrices —Norma Foral
+3/2014, del IRPF de Gipuzkoa (BOG), y Norma Foral 33/2013, del IRPF de Álava (BOTHA)— no están en
+`sources/` ni en `legalize-es`: el árbol de `legalize-dev/legalize-es` (`main`, 26.185 ficheros) no
+tiene ningún documento de los boletines forales vascos (`BOG`, `BOTHA`, `NF-`), y su `es-pv/` solo
+recoge normas del Parlamento Vasco y del Estado aplicables allí, no las Normas Forales de las Juntas
+Generales (lo mismo que ya decía el ADR 008). Tampoco hay rastro de ellas en el historial del repo:
+`sources/ccaa/2026/gipuzkoa/` y `sources/ccaa/2026/alava/` no han existido nunca. Se fijan con el
+procedimiento de la fuente 4 del `AGENTS.md` §4 —PDF consolidado oficial de la Diputación Foral,
+`.md` derivado con `scripts/normalize_foral_pdf.py`, las dos huellas en `sources/MANIFEST.json` con
+`source_kind: "foral_official_pdf"`—, que es trabajo del territorio de `luffy`
+(`docs/WAVE2C_DUAL_OPUS.md` §1 y §3). Mientras falten, los fragmentos `gipuzkoa.json` y `alava.json`
+no se pueden congelar y la Oleada 2C solo avanza con Navarra y Bizkaia.
