@@ -3224,7 +3224,7 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     )
     p_run.add_argument(
         "--min-free-disk-pct", type=float, default=DISK_MIN_FREE_PCT,
-        help=f"% de disco libre por debajo del cual no se lanzan F1 nuevos ({DISK_MIN_FREE_PCT:g}; 0 lo desactiva)",
+        help=f"%% de disco libre por debajo del cual no se lanzan F1 nuevos ({DISK_MIN_FREE_PCT:g}; 0 lo desactiva)",
     )
     p_run.add_argument(
         "--min-free-disk-gb", type=float, default=DISK_MIN_FREE_GB,
