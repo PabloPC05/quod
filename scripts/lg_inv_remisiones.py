@@ -10,10 +10,12 @@ grano. `lg_grafo` habla de preceptos (`NORMA#art-24.1`); aquí la unidad es el *
 letra**, y el grafo se recompone sobre las mismas aristas, sin volver a leer el BOE para decidir
 nada:
 
-1. **Unidad como nodo y `unit_path` como dato.** Cada evento lleva `article` (el identificador
-   completo, `art-24.1.a`), `payload.source_id` y `payload.unit_path` (la lista de apartado/letra,
-   vacía en el artículo). La arista de remisión se publica en ese grano, con el marcador que la
-   sostiene tal y como lo extrajo `lg_grafo`.
+1. **Unidad como nodo y `unit_path` como dato.** Cada evento lleva `article` (la clave del
+   registro, `art-24`) y `payload.unit_path` (la lista de apartado/letra, vacía en el artículo);
+   con `payload.source_id` forman la unidad. El identificador completo con la unidad dentro
+   (`art-24.1.a`) no se publica en `article`: viaja en `payload.origen`/`payload.destino` y, en las
+   remisiones, en `payload.origen_article`/`payload.destino_article`. La arista de remisión se
+   publica en ese grano, con el marcador que la sostiene tal y como lo extrajo `lg_grafo`.
 
 2. **Dependencias transitivas por unidad.** Cierre de ida (lo que una unidad necesita para leerse)
    y de vuelta (qué unidades dependen de ella), con profundidad, camino y marcador de cada salto.
@@ -86,6 +88,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -97,6 +100,16 @@ import lg_grafo
 KIND = "inv_remisiones"
 SCHEMA = "quod.inv.remisiones/1"
 ROOT = Path(__file__).resolve().parents[1]
+
+#: Evidencia que un consumidor puede seguir: `fichero:línea` (con columna opcional) o un ancla de
+#: precepto `fichero#art-24`. Ni una miga legible (`lg_grafo: motivo …`, `candidatas: …`) ni un
+#: identificador de nodo (`remisión en NORMA#art-1`) sirven para saltar a la línea que sostiene el
+#: dato, así que no se publican como evidencia: el motivo y las candidatas van en `payload`.
+LOCUTOR_RE = re.compile(r"^(?P<locutor>[^\s:]+:\d+(?::\d+)?)(?:\s+(?P<nota>.*))?$")
+ANCLA_RE = re.compile(r"^[^\s#]+#(?:art|da|dt|dd|df)-[a-z0-9]+(?:-[a-z]+)?$")
+
+#: Marcas de ordinal que el BOE escribe pegadas al número del precepto (`art-7.º`, `DT 13.ª`).
+MARCAS_DE_ORDINAL = frozenset({"º", "ª"})
 
 #: Profundidad por defecto del cierre de dependencias y del impacto.
 DEFAULT_MAX_DEPTH = 4
@@ -154,10 +167,79 @@ class RemisionError(ValueError):
 # ------------------------------------------------------------------ unidades
 
 
+def _tramos_de(apartado: str) -> list[str]:
+    """`3.ª.a` → `["3.ª", "a"]`; una marca de ordinal suelta no abre tramo.
+
+    El ordinal del BOE lleva un punto dentro (`3.ª`), así que partir por el punto sin más publica
+    `["3", "ª"]` — que no es apartado ni letra. La marca se pega al número que la precede. Y una
+    marca **sin número delante** (`art-7.º`, `dt-13.ª`) no es una unidad: es el ordinal del propio
+    precepto, que ya viaja en la clave, así que no abre tramo.
+    """
+    tramos: list[str] = []
+    for segmento in apartado.split("."):
+        if not segmento:
+            continue
+        if segmento in MARCAS_DE_ORDINAL:
+            if tramos:
+                tramos[-1] = f"{tramos[-1]}.{segmento}"
+            continue
+        tramos.append(segmento)
+    return tramos
+
+
 def unit_path_de(nodo: str) -> list[str]:
     """`NORMA#art-24.1.a` → `["1", "a"]`; el artículo entero devuelve `[]`."""
     _, _, apartado = lg_grafo.clave_de_articulo(nodo)
-    return [segment for segment in apartado.split(".") if segment]
+    return _tramos_de(apartado) if apartado else []
+
+
+def _unidad(clave: str | None, apartado: str | None = None) -> tuple[str | None, list[str]]:
+    """Clave del registro y camino de la unidad, dichos una sola vez para todo el módulo."""
+    if not clave:
+        return None, []
+    return clave, _tramos_de(apartado) if apartado else []
+
+
+def _procedencia(item: str) -> tuple[str, str] | None:
+    """`{locutor, nota}` de una evidencia, o `None` si no dice dónde mirar.
+
+    `sources/ley/2026/BOE.md:44 cita «artículo 12»` → `("sources/…/BOE.md:44", "cita «artículo 12»")`.
+    La nota no forma parte del localizador: se separa para que el localizador quede en la forma
+    exacta que un consumidor sabe seguir, y quien la necesite la encuentra en `payload`.
+    """
+    if not isinstance(item, str):
+        return None
+    texto = item.strip()
+    if ANCLA_RE.fullmatch(texto):
+        return texto, ""
+    encontrado = LOCUTOR_RE.match(texto)
+    if not encontrado:
+        return None
+    return encontrado.group("locutor"), (encontrado.group("nota") or "").strip()
+
+
+def _locutores(items: Sequence[str]) -> list[str]:
+    """Solo lo que se puede seguir hasta la línea: `fichero:línea` o ancla `fichero#art-N`."""
+    locutores: list[str] = []
+    for item in items:
+        procedencia = _procedencia(item)
+        if procedencia and procedencia[0] not in locutores:
+            locutores.append(procedencia[0])
+    return locutores
+
+
+def _notas(items: Sequence[str]) -> list[str]:
+    """El texto literal que acompañaba a cada localizador: se conserva, no se descarta.
+
+    Es lo que dice la línea citada (`cita «artículo 12» → NORMA#art-12`). Sin él, el evento diría
+    dónde mirar pero no qué vio ahí, así que viaja en `payload.marcadores`.
+    """
+    notas: list[str] = []
+    for item in items:
+        procedencia = _procedencia(item)
+        if procedencia and procedencia[1] and procedencia[1] not in notas:
+            notas.append(procedencia[1])
+    return notas
 
 
 def nodo_de(source_id: str, article: str, unit_path: Sequence[str] = ()) -> str:
@@ -183,6 +265,8 @@ class RemisionDeUnidad:
     destino_ley: str
     origen_article: str
     destino_article: str
+    origen_clave: str
+    destino_clave: str
     origen_unidad: tuple[str, ...]
     destino_unidad: tuple[str, ...]
     tipo: str
@@ -251,6 +335,8 @@ def construir_unidades(grafo: lg_grafo.Grafo) -> GrafoDeUnidades:
             destino_ley=destino_ley,
             origen_article=origen_key + "".join(f".{s}" for s in origen_unidad),
             destino_article=destino_key + "".join(f".{s}" for s in destino_unidad),
+            origen_clave=origen_key,
+            destino_clave=destino_key,
             origen_unidad=tuple(origen_unidad),
             destino_unidad=tuple(destino_unidad),
             tipo=edge["modo"],
@@ -316,7 +402,11 @@ def _evento(
 
 
 def _evento_de_truncado(que: str, publicado: int, tope: int, detalle: str) -> dict[str, Any]:
-    """Lo que no se publica se dice: un tope alcanzado no es un resultado vacío."""
+    """Lo que no se publica se dice: un tope alcanzado no es un resultado vacío.
+
+    Un tope no tiene línea en el BOE, así que no lleva evidencia: la cifra y su motivo van en el
+    `payload`, que es donde un consumidor los lee.
+    """
     return _evento(
         {
             "tipo": "truncado",
@@ -327,7 +417,7 @@ def _evento_de_truncado(que: str, publicado: int, tope: int, detalle: str) -> di
         },
         source=None,
         article=None,
-        evidencia=[f"{que}: {publicado} de un tope de {tope} ({detalle})"],
+        evidencia=[],
         review_required=True,
     )
 
@@ -356,10 +446,12 @@ def eventos_de_remisiones(unidades: GrafoDeUnidades) -> list[dict[str, Any]]:
                     "tipo_remision": remision.tipo,
                     "confianza": remision.confianza,
                     "ocurrencias": remision.cuenta,
+                    # Lo que la línea citada dice, para no perderlo al publicar el localizador seco.
+                    "marcadores": _notas(remision.evidencia),
                 },
                 source=source,
-                article=remision.origen_article,
-                evidencia=list(remision.evidencia),
+                article=remision.origen_clave,
+                evidencia=_locutores(remision.evidencia),
                 # `ley_propia` es una convención declarada de LG19, no una prueba: se marca.
                 review_required=remision.confianza != "marcador_explicito",
                 unit_path=remision.origen_unidad,
@@ -406,7 +498,7 @@ def eventos_de_leyes(unidades: GrafoDeUnidades) -> list[dict[str, Any]]:
                 },
                 source=source,
                 article=None,
-                evidencia=list(grupo["evidencia"])[:10],
+                evidencia=_locutores(grupo["evidencia"])[:10],
                 review_required=any(clave != "marcador_explicito" for clave in grupo["confianza"]),
             )
         )
@@ -571,15 +663,14 @@ def eventos_de_dependencias(
                     ],
                 },
                 source=source,
-                article=origen_key + "".join(f".{s}" for s in origen_unidad),
-                evidencia=[
-                    *[
+                article=origen_key,
+                evidencia=_locutores(
+                    [
                         item
                         for indice in salientes[:3]
                         for item in unidades.remisiones[indice].evidencia[:1]
-                    ],
-                    f"{nodo}: {len(filas)} unidad(es) a las que llega por remisión",
-                ],
+                    ]
+                ),
                 review_required=truncado
                 or any(fila["confianza"] != "marcador_explicito" for fila in filas),
                 unit_path=origen_unidad,
@@ -688,6 +779,26 @@ def ciclos_de_unidad(unidades: GrafoDeUnidades) -> list[dict[str, Any]]:
     return ordenados
 
 
+def _evidencia_de_camino(unidades: GrafoDeUnidades, camino: Sequence[str]) -> list[str]:
+    """Locutores de las aristas que cierran el ciclo, en el orden en que se recorren.
+
+    El camino es lo que el ciclo afirma y cada salto ya está sostenido por el marcador que
+    `lg_grafo` extrajo de su fuente: se citan esas líneas en vez de describir el bucle. Un salto
+    sin arista localizada no inventa evidencia; sencillamente no aporta ninguna.
+    """
+    locutores: list[str] = []
+    for origen, destino in zip(camino, camino[1:]):
+        for indice in unidades.salientes(origen):
+            remision = unidades.remisiones[indice]
+            if remision.destino != destino:
+                continue
+            for item in _locutores(remision.evidencia):
+                if item not in locutores:
+                    locutores.append(item)
+            break
+    return locutores
+
+
 def eventos_de_ciclos(
     unidades: GrafoDeUnidades, *, max_ciclos: int = MAX_CICLOS
 ) -> list[dict[str, Any]]:
@@ -707,8 +818,8 @@ def eventos_de_ciclos(
                     "solo_en_la_unidad": ciclo["solo_en_la_unidad"],
                 },
                 source=unidades.corpus.source(ley),
-                article=key + "".join(f".{s}" for s in unidad),
-                evidencia=[f"ciclo de remisiones entre unidades: {' → '.join(ciclo['camino'])}"],
+                article=key,
+                evidencia=_evidencia_de_camino(unidades, ciclo["camino"]),
                 review_required=False,
                 unit_path=unidad,
             )
@@ -767,15 +878,15 @@ def eventos_de_referencias(
             if source.get("local_path") == entrada.get("origen"):
                 ley_origen = source_id
                 break
-        evidencia = list(entrada.get("evidencia") or [])
-        evidencia.append(f"lg_grafo: motivo {motivo}")
-        if candidatos:
-            evidencia.append(
-                "candidatas: " + ", ".join(candidato["source_id"] for candidato in candidatos)
-            )
+        evidencia = _locutores(entrada.get("evidencia") or [])
+        # `fichero:línea` seco: la cita literal que sostiene el dato va en `payload.cita`, así que
+        # no hace falta repetirla en la evidencia para que se pueda seguir hasta la línea.
+        cita_locutor = f"{entrada.get('origen')}:{entrada.get('linea')}"
+        if entrada.get("linea") and cita_locutor not in evidencia:
+            evidencia.insert(0, cita_locutor)
         clave = entrada.get("key")
         apartado = entrada.get("apartado")
-        article = f"{clave}.{apartado}" if clave and apartado else clave
+        article, unidad = _unidad(clave, apartado)
         eventos.append(
             _evento(
                 {
@@ -795,7 +906,7 @@ def eventos_de_referencias(
                 article=article,
                 evidencia=evidencia,
                 review_required=True,
-                unit_path=[apartado] if apartado else [],
+                unit_path=unidad,
             )
         )
     if len(grafo.no_resueltos) > max_referencias:
@@ -897,7 +1008,7 @@ def resolver_cambio(corpus: lg_grafo.Corpus, event: dict[str, Any]) -> tuple[Cam
         Cambio(
             nodo=nodo_de(source_id, key, unit_path),
             source_id=source_id,
-            article=key + "".join(f".{segment}" for segment in unit_path),
+            article=key,
             unit_path=tuple(unit_path),
             clase=clase_de_cambio(payload) or "",
             identidad=identidad,
@@ -934,7 +1045,7 @@ def eventos_de_cambios(
                         },
                         source=None,
                         article=None,
-                        evidencia=[f"evento con cambio no reconocido: {payload.get(CAMBIO_KEY)!r}"],
+                        evidencia=[],
                         review_required=True,
                     )
                 )
@@ -952,9 +1063,7 @@ def eventos_de_cambios(
                     },
                     source=None,
                     article=None,
-                    evidencia=[
-                        f"cambio {clase} de {event.get('article')!r} sin unidad identificable: {motivo}"
-                    ],
+                    evidencia=[],
                     review_required=True,
                 )
             )
@@ -983,11 +1092,13 @@ def eventos_de_cambios(
                 },
                 source=source,
                 article=cambio.article,
-                evidencia=[
-                    f"{cambio.clase} en {cambio.nodo}",
-                    f"unidad identificada por {cambio.identidad}",
-                    *[fila["evidencia"][0] for fila in dependientes_filas[:5] if fila["evidencia"]],
-                ],
+                evidencia=_locutores(
+                    [
+                        item
+                        for fila in dependientes_filas[:5]
+                        for item in fila["evidencia"][:1]
+                    ]
+                ),
                 review_required=cambio.identidad != "source_id"
                 or cambio.apartado_estado == lg_grafo.APARTADO_NO_EXISTE,
                 unit_path=cambio.unit_path,
@@ -1011,7 +1122,7 @@ def eventos_de_cambios(
                     },
                     source=source,
                     article=cambio.article,
-                    evidencia=fila["evidencia"],
+                    evidencia=_locutores(fila["evidencia"]),
                     review_required=bool(fila["review_required"]),
                     unit_path=cambio.unit_path,
                 )

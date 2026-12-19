@@ -6,8 +6,10 @@ su cuenta: consume [`scripts/lg_grafo.py`](lg_grafo.md) (`load_corpus`, `constru
 (`NORMA#art-24.1`); aquí la unidad es el **apartado y la letra**, y el grafo se recompone sobre las
 mismas aristas:
 
-1. **Unidad como nodo.** Cada evento lleva `article` (identificador completo, `art-24.1.a`),
-   `payload.source_id` y `payload.unit_path` (lista de apartado/letra, vacía en el artículo).
+1. **Unidad como nodo.** Cada evento lleva `article` (la clave del registro, `art-24`),
+   `payload.source_id` y `payload.unit_path` (lista de apartado/letra, vacía en el artículo). El
+   identificador completo con la unidad dentro (`art-24.1.a`) no se publica en `article`: se
+   recompone con los dos, y los eventos lo llevan en `payload.origen`/`payload.destino`.
 2. **Dependencias transitivas por unidad**, de ida y de vuelta, con profundidad y el salto anterior.
 3. **Ciclos** entre unidades, marcando los que solo se pueden nombrar con la unidad.
 4. **Remisiones entre leyes**, separadas de las internas y agregadas por par ordenado de leyes.
@@ -56,10 +58,10 @@ CLI que emite JSON. Cada evento:
 | :--- | :--- |
 | `kind` | `"inv_remisiones"` |
 | `boe_id` | BOE de la norma del sujeto del evento, o `null` |
-| `article` | identificador completo de la unidad del sujeto (`art-24.1.a`), o `null` |
+| `article` | clave del registro del sujeto (`art-24`); la unidad va en `payload.unit_path`. `null` si el evento no habla de un precepto |
 | `tax_year` | ejercicio de la fuente (`int`) o `null` |
 | `source_commit` | commit fijado de la fuente en `sources/MANIFEST.json`, o `null` |
-| `evidence` | lista de cadenas `fichero:línea …` con el hecho que sostiene el vínculo |
+| `evidence` | lista de localizadores `fichero:línea` (o anclas `fichero#art-N`) que sostienen el vínculo; el texto literal que se leyó en esa línea va en `payload` |
 | `review_required` | `true` si el vínculo lo sostiene una inferencia, no una prueba |
 | `payload` | objeto; `payload.tipo` dice qué es, y siempre lleva `source_id` y `unit_path` |
 
@@ -80,7 +82,9 @@ CLI que emite JSON. Cada evento:
 
 Los nombres de nodo de `payload` (`origen`, `destino`, `nodo`, `procedencia`, `via`, `desde`) están
 en la forma de `lg_grafo` (`NORMA#art-24.1`) para que encadenen con su impacto; `article` +
-`payload.unit_path` dan esa misma unidad descompuesta.
+`payload.unit_path` dan esa misma unidad descompuesta. Las remisiones conservan además el
+identificador completo en `payload.origen_article`/`payload.destino_article` y el texto literal del
+marcador en `payload.marcadores`.
 
 ## Comandos
 
@@ -103,8 +107,10 @@ dice en vez de disimularlo:
 - el apartado vive en el destino y en el camino que lo alcanza, no en el origen;
 - una remisión al artículo entero cubre a sus apartados (`se_solapan` de LG19), así que el cierre de
   `art-24` expande lo escrito en `art-24.1` y el de `art-24.1` no arrastra lo de `art-24.2`;
-- `unit_path` es la descomposición del `article` del evento: `art-24.1.a` → `["1", "a"]`, `art-24` →
-  `[]`. Un test comprueba que las dos formas no se contradicen en ningún evento.
+- `unit_path` es la descomposición del nodo del evento: `art-24.1.a` → `["1", "a"]`, `art-24` →
+  `[]`. El ordinal del precepto **no** es una unidad (`art-7.º` → `[]`), y el del apartado no se
+  parte (`3.ª` → `["3.ª"]`, no `["3", "ª"]`). Un test comprueba que la clave y el camino no se
+  contradicen con el nodo en ningún evento.
 
 ## Remisiones entre leyes
 

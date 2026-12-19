@@ -8,8 +8,8 @@ marcadores de apartado `1\\.`, alias de norma en el texto— para poder mover el
 Lo que estos tests fijan:
 
 1. **El grano es la unidad**: cada evento trae `payload.source_id`, `payload.unit_path` (lista de
-   apartado/letra, vacía en el artículo) y `article` como identificador completo (`art-24.1`); la
-   descomposición no se contradice con el nodo.
+   apartado/letra, vacía en el artículo) y `article` como clave del registro (`art-24`), no como
+   identificador completo: el nodo con la unidad dentro (`art-24.1`) viaja en el `payload`.
 2. **Las remisiones entre leyes se separan**: el cruce exige marcador explícito (`ley_propia` no
    puede cruzar de norma) y se agrega por par ordenado de leyes, con las internas fuera del par.
 3. **El cierre de dependencias es transitivo y termina**: profundidad, camino y marcador por salto,
@@ -302,15 +302,25 @@ class ContratoTests(FixtureTestCase):
             self.assertIn("source_id", evento["payload"])
             self.assertIsInstance(evento["payload"]["unit_path"], list)
 
-    def test_el_article_descompone_la_unidad_del_payload(self) -> None:
-        """`article` y `payload.unit_path` son la misma unidad dicha de dos formas."""
+    def test_el_article_es_la_clave_y_la_unidad_va_en_el_camino(self) -> None:
+        """`article` es la clave del registro y la unidad va en `payload.unit_path`.
+
+        La clave no se come la unidad (`art-24.1`) ni la unidad se cuela en la clave: el nodo del
+        `payload` es el que dice las dos cosas juntas, y `unit_path_de` tiene que descomponerlo
+        igual que el evento lo publica.
+        """
         for evento in self.eventos():
-            unit_path = evento["payload"]["unit_path"]
             article = evento["article"]
+            unit_path = evento["payload"]["unit_path"]
             if article is None:
                 self.assertEqual(unit_path, [])
                 continue
-            self.assertEqual(unit_path, article.split(".")[1:])
+            self.assertNotIn(".", article, f"la unidad no puede ir dentro de la clave: {article!r}")
+            payload = evento["payload"]
+            if payload["tipo"] != "remision":
+                continue
+            self.assertEqual(article, payload["origen"].split("#", 1)[1].split(".")[0])
+            self.assertEqual(unit_path, lg_inv_remisiones.unit_path_de(payload["origen"]))
 
     def test_el_nodo_lleva_la_norma_y_el_grano_de_la_unidad(self) -> None:
         nodo = lg_inv_remisiones.nodo_de("LEY_A", "art-24", ["1", "a"])
@@ -578,7 +588,7 @@ class CambioTests(FixtureTestCase):
         cambio = cambios[0]
         self.assertEqual(cambio["payload"]["nodo"], "LEY_A#art-30.1")
         self.assertEqual(cambio["payload"]["identidad"], "boe_id")
-        self.assertEqual(cambio["article"], "art-30.1")
+        self.assertEqual(cambio["article"], "art-30")
         self.assertEqual(cambio["payload"]["unit_path"], ["1"])
         self.assertEqual(cambio["payload"]["clase"], "modificacion")
         dependientes = {item["nodo"] for item in cambio["payload"]["dependientes"]}
