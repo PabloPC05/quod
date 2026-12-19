@@ -140,6 +140,10 @@ ALLOWED_INV19: tuple[tuple[str, str], ...] = (
     (rf"docs/inv19_{NAME}\.md", "documentación de la línea INV19"),
     (r"docs/ADR/\d{3}-linea-inv19-[a-z0-9-]+\.md", "ADR de la línea INV19"),
     (r"scripts/lg_ci_r2\.py", "alcance compartido de la CI de la línea"),
+    (
+        r"scripts/normative_impact\.py",
+        "núcleo normativo compartido: identificador de artículos compuestos (art-684-2) y calificativos",
+    ),
     (r"\.github/workflows/inv19\.yml", "este workflow"),
 )
 
