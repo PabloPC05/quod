@@ -741,6 +741,90 @@ class SeleccionTests(FixtureTestCase):
         faltan = [evento for evento in eventos if evento["payload"]["tipo"] == "no_extraido"]
         self.assertEqual([evento["payload"]["motivo"] for evento in faltan], ["precepto_no_indexado"])
 
+    def _run_contando_extract_source(self, entrada: list[dict]) -> tuple[list[dict], list[str]]:
+        """Ejecuta `lg_inv_extrae.run` contando cada llamada real a `ni.extract_source`."""
+        visitadas: list[str] = []
+        original = lg_inv_extrae.ni.extract_source
+
+        def wrapper(path: Path):
+            visitadas.append(Path(path).relative_to(self.root).as_posix())
+            return original(path)
+
+        lg_inv_extrae.ni.extract_source = wrapper
+        try:
+            eventos = lg_inv_extrae.run(self.root, entrada)
+        finally:
+            lg_inv_extrae.ni.extract_source = original
+        return eventos, visitadas
+
+    def test_seleccion_una_norma_con_article_none_visita_solo_esa(self) -> None:
+        entrada = [{"kind": "inv_integra", "article": None, "payload": {"source_id": "LEY_LARGA", "unit_path": []}}]
+        eventos, visitadas = self._run_contando_extract_source(entrada)
+        self.assertEqual(visitadas, ["sources/larga.md"])
+        fuentes = {e["payload"]["source_id"] for e in eventos if e["payload"]["tipo"] == "fuente"}
+        self.assertEqual(fuentes, {"LEY_LARGA"})
+
+    def test_seleccion_dos_normas_con_article_none_visita_solo_esas_dos(self) -> None:
+        entrada = [
+            {"kind": "inv_integra", "article": None, "payload": {"source_id": "LEY_LARGA", "unit_path": []}},
+            {"kind": "inv_integra", "article": None, "payload": {"source_id": "CCAA_CATALUNA", "unit_path": []}},
+        ]
+        eventos, visitadas = self._run_contando_extract_source(entrada)
+        self.assertEqual(visitadas, ["sources/catalana.md", "sources/larga.md"])
+        fuentes = {e["payload"]["source_id"] for e in eventos if e["payload"]["tipo"] == "fuente"}
+        self.assertEqual(fuentes, {"LEY_LARGA", "CCAA_CATALUNA"})
+
+    def test_seleccion_norma_desconocida_no_visita_ninguna_y_reporta_error(self) -> None:
+        entrada = [{"kind": "inv_integra", "article": None, "payload": {"source_id": "NO_EXISTE", "unit_path": []}}]
+        eventos, visitadas = self._run_contando_extract_source(entrada)
+        self.assertEqual(visitadas, [])
+        faltan = [e for e in eventos if e["payload"]["tipo"] == "no_extraido"]
+        self.assertEqual(len(faltan), 1)
+        self.assertEqual(faltan[0]["payload"]["solicitado"], "NO_EXISTE")
+        self.assertEqual(faltan[0]["payload"]["motivo"], "fuente_no_fijada")
+        self.assertTrue(faltan[0]["review_required"])
+
+    def test_seleccion_mixta_visita_solo_solicitadas_y_reporta_desconocida(self) -> None:
+        entrada = [
+            {"kind": "inv_integra", "article": None, "payload": {"source_id": "LEY_LARGA", "unit_path": []}},
+            {"kind": "grafo", "article": "CCAA_CATALUNA#art-684-2", "payload": {"source_id": "CCAA_CATALUNA"}},
+            {"kind": "inv_integra", "article": None, "payload": {"source_id": "NO_EXISTE", "unit_path": []}},
+        ]
+        eventos, visitadas = self._run_contando_extract_source(entrada)
+        self.assertEqual(visitadas, ["sources/catalana.md", "sources/larga.md"])
+        preceptos_cat = [
+            e["article"]
+            for e in eventos
+            if e["payload"]["tipo"] == "precepto" and e["payload"]["source_id"] == "CCAA_CATALUNA"
+        ]
+        self.assertEqual(preceptos_cat, ["CCAA_CATALUNA#art-684-2"])
+        preceptos_larga = [
+            e["article"]
+            for e in eventos
+            if e["payload"]["tipo"] == "precepto" and e["payload"]["source_id"] == "LEY_LARGA"
+        ]
+        self.assertGreater(len(preceptos_larga), 1)
+        faltan = [e for e in eventos if e["payload"]["tipo"] == "no_extraido"]
+        self.assertEqual([(f["payload"]["solicitado"], f["payload"]["motivo"]) for f in faltan], [("NO_EXISTE", "fuente_no_fijada")])
+
+    def test_corpus_completo_explicito_visita_todas_las_normas(self) -> None:
+        eventos_vacio, visitadas_vacio = self._run_contando_extract_source([])
+        self.assertEqual(
+            visitadas_vacio,
+            ["sources/catalana.md", "sources/duplicada.md", "sources/foral.md", "sources/larga.md"],
+        )
+        self.assertEqual(
+            {e["payload"]["source_id"] for e in eventos_vacio if e["payload"]["tipo"] == "fuente"},
+            {"CCAA_CATALUNA", "LEY_DUPLICADA", "LEY_FORAL", "LEY_LARGA"},
+        )
+        # También con todas las semillas explícitas de las 4 fuentes.
+        semillas = [
+            {"kind": "inv_integra", "article": None, "payload": {"source_id": sid, "unit_path": []}}
+            for sid in ("CCAA_CATALUNA", "LEY_DUPLICADA", "LEY_FORAL", "LEY_LARGA")
+        ]
+        _, visitadas_todas = self._run_contando_extract_source(semillas)
+        self.assertEqual(visitadas_todas, visitadas_vacio)
+
 
 class CliTests(FixtureTestCase):
     def ejecutar(self, *argumentos: str) -> tuple[int, str]:

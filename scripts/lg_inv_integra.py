@@ -623,10 +623,10 @@ def manifest_seeds(
     `inventario` no confunda «no hay fichero» con «no hay preceptos».
 
     `only` limita las semillas a esas normas (el piloto usa `IRPF_SOURCES`) y `limit` recorta el
-    número de semillas en el orden del `MANIFEST`, para que el piloto acotado tenga un tope declarado
-    y no dependa de la memoria disponible. Si el filtro no casa
-    con ninguna norma del `MANIFEST` —un corpus mínimo de test, una línea futura— se devuelven todas
-    y el problema se anota: quedarse sin semillas por un filtro sería peor que recorrer de más.
+    número de semillas en el orden del `MANIFEST` tras aplicar `only`, para que el piloto acotado
+    tenga un tope declarado y no dependa de la memoria disponible. Un filtro que no casa con ninguna
+    norma del `MANIFEST` **no** recurre al corpus completo: devuelve lista vacía y el error
+    explícito en `problems`. Para recorrer el corpus completo se pasa `only=None`.
     """
 
     document, errors = load_manifest(root)
@@ -635,13 +635,22 @@ def manifest_seeds(
 
     seeds: list[dict] = []
     problems: list[str] = []
-    if limit is not None and limit >= 0:
-        document["norms"] = document["norms"][:limit]
-    wanted = {str(name) for name in only} if only else None
+    wanted: set[str] | None = None
+    if only is not None:
+        wanted = {str(name).strip() for name in only if str(name).strip()}
+        if not wanted:
+            return [], ["el filtro de normas está vacío: no se recurre al corpus completo"]
+
+    manifest_ids = {
+        str(entry.get("id")) for entry in document["norms"] if isinstance(entry, dict) and entry.get("id")
+    }
+    entries = list(document["norms"])
+    if wanted is not None:
+        entries = [entry for entry in entries if isinstance(entry, dict) and entry.get("id") in wanted]
+    if limit is not None and limit > 0:
+        entries = entries[:limit]
     matched = 0
-    for entry in document["norms"]:
-        if wanted is not None and entry.get("id") not in wanted:
-            continue
+    for entry in entries:
         matched += 1
         if not isinstance(entry, dict):
             problems.append("entrada de `norms` que no es objeto")
@@ -725,12 +734,16 @@ def manifest_seeds(
                 },
             }
         )
-    if wanted is not None and not matched:
-        todas, problemas_todas = manifest_seeds(root)
-        return todas, [
-            f"ninguna semilla del filtro ({', '.join(sorted(wanted))}) está en el MANIFEST: "
-            "se recorren todas"
-        ] + problemas_todas
+    if wanted is not None:
+        missing = sorted(wanted - manifest_ids)
+        if not matched:
+            return [], [
+                f"ninguna semilla del filtro ({', '.join(sorted(wanted))}) está en el MANIFEST"
+            ]
+        if missing:
+            problems.append(
+                f"semilla(s) del filtro ausentes del MANIFEST: {', '.join(missing)}"
+            )
     return seeds, problems
 
 
@@ -2281,6 +2294,8 @@ def cmd_inventory(args: argparse.Namespace) -> int:
         None if args.all_sources else IRPF_SOURCES,
         limit=None if args.all_sources else args.max_seeds,
     )
+    if problems and not seeds:
+        raise UsageError("no hay semillas: " + "; ".join(problems))
     report = _flow_report(args, seeds)
     rows = inventory_rows(report["eventos"])
     payload = {

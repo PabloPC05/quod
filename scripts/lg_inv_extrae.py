@@ -719,24 +719,37 @@ def _parte_de_articulo(article: str) -> tuple[str, str]:
     return source_id, clave
 
 
-def _pedidos(events: Iterable[dict[str, Any]]) -> dict[str, set[str]] | None:
-    """Preceptos que piden los eventos de entrada, por fuente (`None` si no piden ninguno)."""
-    pedidos: dict[str, set[str]] = {}
+def _pedidos(events: Iterable[dict[str, Any]]) -> dict[str, set[str] | None] | None:
+    """Preceptos o fuentes enteras que piden los eventos de entrada (`None` = corpus completo).
+
+    Un evento con `payload.source_id` y `article` ausente/nulo selecciona la fuente entera
+    (`pedidos[source_id] = None`) sin perder el filtro ni visitar el resto del `MANIFEST`.
+    Si la misma fuente se pide entera y también por precepto concreto, prevalece la fuente entera.
+    """
+    pedidos: dict[str, set[str] | None] = {}
     for event in events:
         if not isinstance(event, dict):
             continue
+        payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+        declarada = payload.get("source_id")
+        declarada_id = declarada.strip() if isinstance(declarada, str) and declarada.strip() else ""
         article = event.get("article")
         if not isinstance(article, str) or not article.strip():
+            if declarada_id:
+                pedidos[declarada_id] = None
             continue
         source_id, clave = _parte_de_articulo(article)
         if not clave:
+            if declarada_id:
+                pedidos[declarada_id] = None
             continue
         if not source_id:
-            payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
-            declarada = payload.get("source_id")
-            if isinstance(declarada, str):
-                source_id = declarada
-        pedidos.setdefault(source_id, set()).add(clave)
+            source_id = declarada_id
+        if source_id in pedidos and pedidos[source_id] is None:
+            continue
+        existentes = pedidos.setdefault(source_id, set())
+        assert existentes is not None
+        existentes.add(clave)
     return pedidos or None
 
 
@@ -772,12 +785,17 @@ def run(
         for article in articulos:
             source_id, clave = _parte_de_articulo(str(article))
             if clave:
-                pedidos.setdefault(source_id, set()).add(clave)
+                if source_id in pedidos and pedidos[source_id] is None:
+                    continue
+                existentes = pedidos.setdefault(source_id, set())
+                assert existentes is not None
+                existentes.add(clave)
         pedidos = pedidos or None
 
     entradas = fuentes_del_manifest(root)
     por_id = {entry["id"] for entry, _ in entradas}
-    sin_fuente = set(pedidos.get("", set())) if pedidos is not None else set()
+    sin_fuente_raw = pedidos.get("") if pedidos is not None else None
+    sin_fuente = set(sin_fuente_raw) if sin_fuente_raw else set()
     salida: list[dict[str, Any]] = []
     vistos: set[str] = set()
     existen: dict[str, bool] = {}
@@ -786,8 +804,12 @@ def run(
         source_id = entry["id"]
         propios: set[str] | None = None
         if pedidos is not None:
-            propios = set(pedidos.get(source_id, set())) | sin_fuente
-            if not propios:
+            if source_id in pedidos:
+                pedido_fuente = pedidos[source_id]
+                propios = None if pedido_fuente is None else (set(pedido_fuente) | sin_fuente)
+            elif sin_fuente:
+                propios = set(sin_fuente)
+            else:
                 continue
         path = root / local
         existen[source_id] = path.exists()
@@ -820,16 +842,34 @@ def run(
 
 
 def _ausentes(
-    pedidos: dict[str, set[str]] | None,
+    pedidos: dict[str, set[str] | None] | None,
     vistos: set[str],
     por_id: set[str],
     existen: dict[str, bool],
 ) -> list[dict[str, Any]]:
-    """Preceptos pedidos que no se han extraído, cada uno con el motivo que lo explica."""
+    """Preceptos o fuentes pedidas que no se han extraído, con el motivo que lo explica."""
     if pedidos is None:
         return []
     salida: list[dict[str, Any]] = []
     for source_id, claves in sorted(pedidos.items()):
+        if claves is None:
+            if source_id not in por_id:
+                salida.append(
+                    {
+                        "solicitado": source_id,
+                        "motivo": "fuente_no_fijada",
+                        "detalle": f"`{source_id}` no está en `{MANIFEST_REL.as_posix()}`",
+                    }
+                )
+            elif not existen.get(source_id, False):
+                salida.append(
+                    {
+                        "solicitado": source_id,
+                        "motivo": "fichero_ausente",
+                        "detalle": f"el `MANIFEST` declara `{source_id}` y su fichero no está",
+                    }
+                )
+            continue
         for clave in sorted(claves):
             if source_id and f"{source_id}#{clave}" in vistos:
                 continue

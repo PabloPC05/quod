@@ -483,13 +483,67 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(len(todas), 2)
         self.assertEqual(problems, [])
 
-    def test_un_filtro_que_no_casa_recorre_todas_las_fuentes(self) -> None:
+    def test_un_filtro_que_no_casa_no_recorre_el_corpus_y_devuelve_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_manifest(root)
             seeds, problems = inv.manifest_seeds(root, ("NO_EXISTE",))
-        self.assertEqual(len(seeds), 1)
-        self.assertTrue(any("filtro" in problem for problem in problems))
+        self.assertEqual(seeds, [])
+        self.assertTrue(any("filtro" in problem and "NO_EXISTE" in problem for problem in problems))
+
+    def test_filtro_mixto_devuelve_solo_validas_y_reporta_ausentes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_manifest(
+                root,
+                norms=[
+                    {"id": "LIRPF_35_2006", "boe_id": BOE_ID, "local_path": SOURCE_REL,
+                     "sha256": SHA256, "commit": COMMIT, "tax_year": 2026},
+                    {"id": "RIRPF_439_2007", "boe_id": "BOE-A-2007-6820", "local_path": SOURCE_REL,
+                     "sha256": SHA256, "commit": OTRO_COMMIT, "tax_year": 2026},
+                ],
+            )
+            seeds, problems = inv.manifest_seeds(root, ("LIRPF_35_2006", "NO_EXISTE"))
+            todas, prob_todas = inv.manifest_seeds(root, None)
+        self.assertEqual([seed["payload"]["source_id"] for seed in seeds], ["LIRPF_35_2006"])
+        self.assertTrue(any("NO_EXISTE" in problem for problem in problems))
+        self.assertEqual(len(todas), 2)
+        self.assertEqual(prob_todas, [])
+
+    def test_semilla_de_manifest_seeds_en_extrae_solo_visita_las_pedidas(self) -> None:
+        import lg_inv_extrae
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sources").mkdir(parents=True, exist_ok=True)
+            txt_a = "# Ley A\n\n###### Artículo 1. Uno.\nTexto A.\n"
+            txt_b = "# Ley B\n\n###### Artículo 2. Dos.\nTexto B.\n"
+            (root / "sources" / "ley_a.md").write_text(txt_a, encoding="utf-8")
+            (root / "sources" / "ley_b.md").write_text(txt_b, encoding="utf-8")
+            write_manifest(
+                root,
+                norms=[
+                    {"id": "LEY_A", "boe_id": BOE_ID, "local_path": "sources/ley_a.md",
+                     "sha256": hashlib.sha256(txt_a.encode("utf-8")).hexdigest(), "commit": COMMIT, "tax_year": 2026},
+                    {"id": "LEY_B", "boe_id": "BOE-A-2007-6820", "local_path": "sources/ley_b.md",
+                     "sha256": hashlib.sha256(txt_b.encode("utf-8")).hexdigest(), "commit": OTRO_COMMIT, "tax_year": 2026},
+                ],
+            )
+            seeds_una, prob_una = inv.manifest_seeds(root, ("LEY_A",))
+            self.assertEqual(prob_una, [])
+            visitadas: list[str] = []
+            orig = lg_inv_extrae.ni.extract_source
+
+            def wrapper(path: Path):
+                visitadas.append(Path(path).relative_to(root).as_posix())
+                return orig(path)
+
+            lg_inv_extrae.ni.extract_source = wrapper
+            try:
+                lg_inv_extrae.run(root, seeds_una)
+            finally:
+                lg_inv_extrae.ni.extract_source = orig
+            self.assertEqual(visitadas, ["sources/ley_a.md"])
 
     def test_manifiesto_ausente(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
