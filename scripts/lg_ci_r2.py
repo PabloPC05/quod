@@ -144,6 +144,10 @@ ALLOWED_INV19: tuple[tuple[str, str], ...] = (
         r"scripts/normative_impact\.py",
         "núcleo normativo compartido: identificador de artículos compuestos (art-684-2) y calificativos",
     ),
+    (
+        r"scripts/check_repo\.py",
+        "puerta estática compartida: excluye los `lg_inv_*` de las etapas de LG19; el resto sigue igual",
+    ),
     (r"\.github/workflows/inv19\.yml", "este workflow"),
 )
 

@@ -145,7 +145,14 @@ con `review_required`: el hueco también es un ticket.
 
 `python3 scripts/lg_inv_integra.py pilot` hace tres pasadas del flujo sobre el corpus fijado y
 publica el informe en `_target/inv19/piloto.json` (más `inventario.json`, `planner.json` y
-`t3_simulado.json` en el mismo directorio):
+`t3_simulado.json` en el mismo directorio).
+
+**El piloto va acotado, y lo dice.** `extrae` recorre el corpus entero en cada llamada y emite unos
+38 890 eventos por semilla; con dos semillas el flujo duplicaba historia y el intento completo se
+quedó en 5,7 GB y 67 minutos antes de abortar. Por eso el piloto usa una sola versión
+(`IRPF_SOURCES = ("LIRPF_35_2006",)`) y `--max-seeds` (defecto 1) como tope declarado. Recorrer las
+44 normas sigue disponible con `--all-sources`, pero no cabe en esta máquina: el informe lo advierte
+y no se presenta como si se hubiera hecho.
 
 1. **Pasada 1**: semillas del `MANIFEST` → eventos.
 2. **Pasada 2**: semillas = los eventos de la pasada 1. Mide **idempotencia**: la huella no cambia y
@@ -162,6 +169,13 @@ publica el informe en `_target/inv19/piloto.json` (más `inventario.json`, `plan
 
 Un flujo `incompleto` o `fallido` **no se proyecta a tareas**: el informe deja `planner.tareas: 0` y
 `t3.tareas: 0` con su motivo. Un inventario a medias no se presenta como una cola de trabajo.
+
+**Evidencia y resolución.** El informe no se queda en el recuento de eventos: publica
+`resumen.evidencia` con las cuatro cestas de migas (`fijada`, `manifest`, `estructurada`, `prosa`),
+`resumen.identificadores_irresolubles`, `resumen.sin_atribucion`, y `resolucion` con las filas
+resolubles, irresolubles, con y sin ancla, versiones legítimas, colisiones no explicadas y tareas
+listas frente a pendientes. `bloqueos` enumera, con su cifra, lo que impide que una fila llegue al
+Planner. Nada de eso se descarta: se publica para que el rol 3 lo juzgue.
 
 **Caso negativo.** El piloto construye un directorio temporal con dos componentes de mentira —uno que
 muta la entrada y devuelve eventos sin contrato, otro correcto— y comprueba que la puerta **no** los
@@ -188,7 +202,11 @@ no compila Catala, no corre el fuzzing y no toca `sources/` ni `src/`.
 **El alcance lo decide una sola lista.** `scripts/lg_ci_r2.py` (de la revisión LG19) acepta `--line
 lg19|inv19`: la misma puerta, dos familias. La lista de INV19 acepta `scripts/lg_inv_*.py`,
 `scripts/inv_*.py`, `tests/normative/test_lg_inv_*.py`, `tests/normative/test_inv_*.py`,
-`docs/lg_inv_*.md`, `docs/inv19_*.md`, su ADR y este workflow. Las familias de una línea se rechazan
+`docs/lg_inv_*.md`, `docs/inv19_*.md`, su ADR y este workflow, más tres ficheros compartidos con su
+motivo escrito al lado: `scripts/lg_ci_r2.py` (la puerta), `scripts/normative_impact.py` (artículos
+compuestos como `art-684-2`, que `extrae` necesita) y `scripts/check_repo.py` (excluir los
+`lg_inv_*` de las etapas de LG19 sin tocar la puerta de LG19). La excepción es de ruta, no de
+contenido: el resto de esos ficheros sigue siendo compartido y lo revisa la CI de `ci.yml`. Las familias de una línea se rechazan
 en la otra **antes** de mirar la lista blanca: `docs/lg_*.md` no ampara `docs/lg_inv_*.md`, y
 `scripts/lg_inv_integra.py` no entra en un cambio de LG19.
 
@@ -228,6 +246,39 @@ colas vivas no se tocan; el workflow lo comprueba con `git status --porcelain`.
   mismas cifras dos veces y eso no lo hace correcto.
 - **El piloto depende del corpus fijado.** Si el `MANIFEST` no tiene sus ficheros, las semillas piden
   revisión y el informe lo publica; el piloto no rellena el hueco con datos sintéticos.
+- **El piloto real va con una semilla y no con las 44 normas.** Medido en esta máquina: dos semillas
+  no terminaron (67 min, 5,7 GB, SIGTERM) porque cada componente barre el corpus por llamada y
+  `extrae` emite ~38 890 eventos por semilla. El barrido completo queda pendiente de una máquina con
+  más memoria o de componentes que acepten un subconjunto.
+- **Los eventos sin `payload.source_id` quedan bloqueados, no adivinados.** `remisiones` publica
+  4 485 con `source_id` nulo (hallazgo 7 del adversario): el integrador los marca `resoluble: False`,
+  los deja en `pendiente_revision` y los cuenta en `sin_atribucion`. Corregirlos es de su rama.
+- **La evidencia en prosa no se convierte en ancla.** Se clasifica y se cuenta (`prosa`), y se añade
+  el ancla del `MANIFEST` cuando la fuente está fijada; una miga ilegible sigue siendo ilegible y el
+  informe lo dice en vez de inventar una línea.
+
+## 11. Los siete hallazgos de `docs/lg_inv_adversarial.md`
+
+El informe adversario cierra con siete defectos. El integrador no los tapa: cada uno se resuelve,
+se declara legítimo con su motivo, o queda bloqueado y contado. Las ramas evaluadas son las que
+entraron en la integración (`xml e80080a6`, `extrae 2437e01c`, `inventario 9cea415d`,
+`vigencia e9cafd82`, `remisiones 322d6c71`, `clasifica 63b7e7e7`, `scopes 7ea26778`, `spec d90a6247`,
+`faltantes 8380ca2a`, `scheduler e51c79e5`, `adversarial 6d4baa54`).
+
+| # | Hallazgo | Qué hace el integrador | Estado |
+| -: | :--- | :--- | :--- |
+| 1 | `inventario` `colision_commit` (16) | `version_conflicts` agrupa por precepto y apartado: dos `source_id` con commits distintos y ancla cada uno es **versión legítima** (main `688dc206…` y foto `pre2027` `dd330ae0614f…`); un mismo `source_id` con dos commits, o una versión sin ancla, es error y tumba el piloto | legítimo, con la colisión real distinguida |
+| 2 | `remisiones` `article` `dd-?` (6 084) y `unit_path ["3","ª"]` (58) | `dd-?` no se reduce a una clave: la fila queda `resoluble: False` y `pendiente_revision`. `["3","ª"]` se une a `3.ª` con `normalize_unit_path` y se declara en `payload.derivado.unit_path = "ordinal"` | bloqueado el irresoluble, corregido el ordinal |
+| 3 | `scopes`/`spec` sin `boe_id` (13/129) | `normalize_event` lo completa desde `sources/MANIFEST.json` y deja `payload.derivado.boe_id = "MANIFEST"`; no se inventa un boletín | corregido por derivación declarada |
+| 4 | `extrae`/`scopes` `unit_path` inválido | `extrae` publica eventos estructurales sin `article` ni `unit_path`: aviso `unit_path_ausente` y no entran al inventario. `scopes` usa el ordinal partido, que se une | corregido donde se puede, avisado donde no |
+| 5 | `vigencia` (92) y `xml` (26) sin `fichero:línea` | `classify_evidence` las cuenta como `estructurada` (`boe:`, `commit:`) o `prosa`; se añade el ancla `sources/MANIFEST.json:<línea>` de la fuente fijada | publicado y anclado, no borrado |
+| 6 | Evidencia mayoritaria sin `fichero:línea` en seis componentes | mismo tratamiento, con las cifras por cesta en `resumen.evidencia` y una línea en `bloqueos` | publicado; corregirlo es de cada componente |
+| 7 | Discrepancias de contrato (`payload_sin_source_id` 4 485 en `remisiones`) | `source_id` nulo → fila `resoluble: False`, contada en `sin_atribucion`. La clave `payload.source_id` **ausente** sigue siendo error de contrato que invalida la etapa: no se ha debilitado la puerta | bloqueado, puerta intacta |
+
+Lo que el integrador **no** hace con estos hallazgos: no cambia la severidad para que el piloto salga
+verde, no rellena identificadores que nadie puede resolver, no borra evidencia en prosa y no convierte
+una versión en otra. Un defecto de un componente sigue siendo suyo; aquí solo se hace visible, se
+ancla si el `MANIFEST` lo demuestra y se impide que llegue al Planner como si estuviera listo.
 
 ## Tests
 

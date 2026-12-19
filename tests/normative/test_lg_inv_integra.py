@@ -984,6 +984,49 @@ class NormalizationTests(unittest.TestCase):
         task = inv.planner_tasks([_row(anclas=[])])[0]
         self.assertEqual(task["estado"], "pendiente_revision")
 
+    def test_normalize_unit_path_une_el_ordinal_partido(self) -> None:
+        unido, cambio = inv.normalize_unit_path(["3", "ª"])
+        self.assertTrue(cambio)
+        self.assertEqual(unido, ["3.ª"])
+        self.assertEqual(inv.normalize_unit_path(["1", "a"]), (["1", "a"], False))
+        self.assertEqual(inv.normalize_unit_path([]), ([], False))
+
+    def test_normalize_event_declara_el_ordinal_unido(self) -> None:
+        root = self.root()
+        event = {
+            "kind": "inv_remisiones",
+            "boe_id": BOE_ID,
+            "article": "art-24",
+            "tax_year": 2026,
+            "source_commit": COMMIT,
+            "evidence": ["sources/MANIFEST.json:1"],
+            "review_required": False,
+            "payload": {"source_id": SOURCE_ID, "unit_path": ["3", "ª"]},
+        }
+        normalizado, campos = inv.normalize_event(event, root, inv.manifest_anchors(root))
+        self.assertEqual(campos, ["unit_path"])
+        self.assertEqual(normalizado["payload"]["unit_path"], ["3.ª"])
+        self.assertEqual(normalizado["payload"]["derivado"], {"unit_path": "ordinal"})
+
+    def test_un_evento_sin_fuente_demostrada_no_llega_al_planner(self) -> None:
+        rows = inv.inventory_rows(
+            [
+                {
+                    "kind": inv.EVENT_KIND,
+                    "boe_id": None,
+                    "article": "art-24",
+                    "tax_year": 2026,
+                    "source_commit": None,
+                    "evidence": ["sources/MANIFEST.json:1"],
+                    "review_required": False,
+                    "payload": {"source_id": None, "unit_path": ["1"], "stage": "inventario"},
+                }
+            ]
+        )
+        self.assertFalse(rows[0]["resoluble"])
+        task = inv.planner_tasks(rows)[0]
+        self.assertEqual(task["estado"], "pendiente_revision")
+
     def test_unit_re_acepta_los_apartados_reales_del_corpus(self) -> None:
         for unit in ("1", "20", "3.ª", "3.º", "ª", "a", "bis", "sexies", "septies"):
             self.assertTrue(inv.UNIT_RE.match(unit), unit)
@@ -1254,6 +1297,8 @@ class ScopeLaneTests(unittest.TestCase):
             "docs/inv19_notas.md",
             "docs/ADR/057-linea-inv19-inventario.md",
             "scripts/lg_ci_r2.py",
+            "scripts/check_repo.py",
+            "scripts/normative_impact.py",
             ".github/workflows/inv19.yml",
         ):
             with self.subTest(rel=rel):
@@ -1274,6 +1319,14 @@ class ScopeLaneTests(unittest.TestCase):
             with self.subTest(rel=rel):
                 self.assertFalse(lg_ci_r2.allowed(rel, "inv19"), rel)
                 self.assertIn(needle, lg_ci_r2.motif(rel, "inv19"))
+
+    def test_el_alcance_inv19_admite_la_puerta_estatica_con_su_motivo(self) -> None:
+        """`check_repo.py` entra solo por lo que la línea le pidió: no ser etapa de LG19."""
+
+        self.assertTrue(lg_ci_r2.allowed("scripts/check_repo.py", "inv19"))
+        motivos = dict(lg_ci_r2.ALLOWED_INV19)
+        patron = next(pattern for pattern in motivos if "check_repo" in pattern)
+        self.assertIn("lg_inv_*", motivos[patron])
 
     def test_lg19_sigue_siendo_estricta_con_las_familias_de_inv19(self) -> None:
         """Las dos líneas no se mezclan: `lg_inv_*` no entra en un cambio de LG19."""

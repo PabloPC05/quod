@@ -743,6 +743,25 @@ def classify_evidence(
     return buckets
 
 
+def normalize_unit_path(unit_path: Sequence[Any]) -> tuple[list[str], bool]:
+    """Une el ordinal partido que publica el corpus: `["3", "ª"]` → `["3.ª"]`.
+
+    `ª` suelto no es apartado ni letra: es la segunda mitad de `3.ª`, que el extractor separó. Se
+    une con el número que lo precede y se declara; no se descarta ni se convierte en otra cosa.
+    """
+
+    tokens = [str(step) for step in unit_path]
+    salida: list[str] = []
+    unido = False
+    for token in tokens:
+        if token in {"ª", "º"} and salida and salida[-1].isdigit():
+            salida[-1] = f"{salida[-1]}.{token}"
+            unido = True
+            continue
+        salida.append(token)
+    return salida, unido
+
+
 def normalize_event(
     event: dict[str, Any], root: Path, anchors: dict[str, str]
 ) -> tuple[dict[str, Any], list[str]]:
@@ -783,6 +802,17 @@ def normalize_event(
         if isinstance(evidence, list) and anchor not in evidence:
             evidence.append(anchor)
             derivados.append("ancla")
+        unit_path = payload.get("unit_path")
+        if isinstance(unit_path, list):
+            unido, cambio = normalize_unit_path(unit_path)
+            if cambio:
+                payload["unit_path"] = unido
+                derivado = payload.get("derivado")
+                if not isinstance(derivado, dict):
+                    derivado = {}
+                derivado["unit_path"] = "ordinal"
+                payload["derivado"] = derivado
+                derivados.append("unit_path")
     return normalizado, derivados
 
 
@@ -1173,7 +1203,10 @@ def summarize(
     revisión = sum(1 for event in events if event.get("review_required"))
     evidencia: dict[str, int] = {"fijada": 0, "manifest": 0, "estructurada": 0, "prosa": 0}
     irresolubles = 0
+    sin_atribucion = 0
     for event in events:
+        if not (event.get("payload") or {}).get("source_id"):
+            sin_atribucion += 1
         buckets = classify_evidence(event.get("evidence") or [], root)
         for name, items in buckets.items():
             evidencia[name] += len(items)
@@ -1189,6 +1222,7 @@ def summarize(
         "revision": revisión,
         "evidencia": evidencia,
         "identificadores_irresolubles": irresolubles,
+        "sin_atribucion": sin_atribucion,
         "por_etapa": dict(sorted(por_etapa.items())),
         "huella": digest(events),
     }
@@ -1230,6 +1264,9 @@ def inventory_rows(events: Sequence[dict]) -> list[dict[str, Any]]:
                 row["evidence"].append(item)
         row["review_required"] = bool(row["review_required"] or event.get("review_required"))
         if UNRESOLVED_ARTICLE_RE.search(str(event.get("article"))):
+            row["resoluble"] = False
+        if not source_id:
+            # `payload.source_id` nulo: el evento dice de qué habla pero no de qué norma fijada.
             row["resoluble"] = False
         if isinstance(payload.get("data"), dict):
             row["datos"].update(payload["data"])
@@ -1500,6 +1537,29 @@ def run_pilot(
         and bool(t3)
     )
     versiones = version_conflicts(rows_first)
+    # Lo que impide que una fila llegue al Planner se dice con su cifra, no se deja en el detalle.
+    bloqueos: list[str] = []
+    resumen_1 = first["resumen"]
+    if resumen_1.get("sin_atribucion"):
+        bloqueos.append(
+            f"{resumen_1['sin_atribucion']} evento(s) sin `payload.source_id`: no se pueden "
+            f"atribuir a una norma fijada"
+        )
+    if resumen_1.get("identificadores_irresolubles"):
+        bloqueos.append(
+            f"{resumen_1['identificadores_irresolubles']} evento(s) con un identificador que el "
+            f"corpus no resuelve (`dd-?`)"
+        )
+    if versiones["errores"]:
+        bloqueos.append(
+            f"{len(versiones['errores'])} unidad(es) con dos commits del mismo `source_id` o con "
+            f"una versión sin ancla"
+        )
+    if resumen_1.get("evidencia", {}).get("prosa"):
+        bloqueos.append(
+            f"{resumen_1['evidencia']['prosa']} miga(s) de evidencia sin `fichero:línea`: se "
+            f"publican, no se borran, y quedan pendientes del componente"
+        )
     ok = completo and stable and deterministic and negative["detectado"] and not versiones["errores"]
     report = {
         "schema": PILOT_SCHEMA,
@@ -1555,6 +1615,7 @@ def run_pilot(
             "errores": limited(versiones["errores"], 20),
         },
         "negativo": negative,
+        "bloqueos": bloqueos,
         "pendientes": first["pendientes"],
         "etapas": first["etapas"],
         "avisos_semillas": limited(seed_problems, 20),
@@ -1662,6 +1723,10 @@ def render_markdown(report: dict[str, Any]) -> str:
                 f"{resolucion['colisiones_error']} · Planner: {resolucion['listas_para_planner']} "
                 f"lista(s), {resolucion['pendientes_de_revision']} pendiente(s)"
             )
+        bloqueos = report.get("bloqueos") or []
+        if bloqueos:
+            lines.extend(["", "## Bloqueos", ""])
+            lines.extend(f"- {item}" for item in bloqueos)
         if report.get("ficheros"):
             lines.append(f"- Ficheros: {', '.join(report['ficheros'])}")
         lines.append("")
