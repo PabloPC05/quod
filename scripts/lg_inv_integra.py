@@ -150,6 +150,10 @@ INVENTORY_STAGES: tuple[str, ...] = ("inventario", "faltantes")
 
 MANIFEST_REL = Path("sources") / "MANIFEST.json"
 
+#: Tope duro de memoria por prueba costosa. La CI y las mediciones lo pasan a `setrlimit`: un flujo
+#: que se salga muere con `MemoryError` en la etapa, no se lleva por delante la máquina.
+MAX_RSS_MB = 3072
+
 #: Fuentes del piloto: la LIRPF de 2026 y su instantánea `pre2027`. Es el corpus que la ronda usa
 #: como referencia («piloto reproducible IRPF»); el resto de normas se recorren con `--all-sources`.
 # El piloto va acotado a propósito: `extrae` recorre el corpus entero por llamada y emite ~38 890
@@ -404,6 +408,33 @@ def canonical(event: Any) -> str:
     """Huella canónica de un evento: dos iguales tienen la misma huella, el orden no importa."""
 
     return json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def apply_memory_limit(megabytes: int | None) -> str | None:
+    """Fija el tope duro de memoria del proceso (`RLIMIT_AS`). Devuelve el problema o `None`."""
+
+    if megabytes is None or megabytes <= 0:
+        return None
+    try:
+        import resource
+
+        limit = int(megabytes) * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+    except (ImportError, ValueError, OSError) as exc:  # pragma: no cover - depende del sistema
+        return f"no se pudo fijar el límite de memoria de {megabytes} MB: {exc}"
+    return None
+
+
+def current_rss_mb() -> float | None:
+    """RSS del propio proceso en MB, leído de `/proc`; `None` si no está disponible."""
+
+    try:
+        for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+            if line.startswith("VmRSS:"):
+                return round(int(line.split()[1]) / 1024, 1)
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
 
 
 def digest(events: Iterable[Any]) -> str:
@@ -975,6 +1006,8 @@ class Stage:
     ruta: str = ""
     cli: str = "no"
     segundos: float = 0.0
+    rss_mb: float | None = None
+    descartados: int = 0
     errores: list[str] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
 
@@ -990,6 +1023,8 @@ class Stage:
             "ruta": self.ruta,
             "cli": self.cli,
             "segundos": round(self.segundos, 3),
+            "rss_mb": self.rss_mb,
+            "descartados": self.descartados,
             "errores": self.errores,
             "avisos": self.avisos,
         }
@@ -1002,8 +1037,15 @@ def run_pipeline(
     scripts_dir: Path | None = None,
     stages: Sequence[str] = STAGES,
     corpus_seeds: bool = False,
+    limit_events: int | None = None,
+    max_rss_mb: int | None = None,
 ) -> dict[str, Any]:
     """Encadena los componentes presentes sobre la historia acumulada. No lanza por uno ausente.
+
+    `limit_events` acota la prueba a un subconjunto declarado: cada etapa recibe y deja como mucho
+    esa cifra de eventos, en el orden en que llegaron, y lo descartado se cuenta en `descartados` y
+    en `alcance: "subconjunto"`. Un informe recortado nunca se presenta como el corpus entero.
+    `max_rss_mb` es el tope duro del proceso; si el sistema lo permite, se aplica aquí mismo.
 
     `corpus_seeds` distingue las dos entradas posibles:
 
@@ -1028,6 +1070,9 @@ def run_pipeline(
     results: list[Stage] = []
     pendientes: list[str] = []
     estado = "completo"
+    limite = int(limit_events) if limit_events is not None and limit_events > 0 else None
+    if max_rss_mb:
+        apply_memory_limit(max_rss_mb)
     # Huellas ya vistas, incrementales: recalcularlas por etapa era O(etapas × historia) de JSON.
     seen: set[str] = {canonical(event) for event in history}
     anchors = manifest_anchors(base)
@@ -1064,7 +1109,8 @@ def run_pipeline(
         # pasa una lista nueva (así un `append` del componente no toca la historia) y se compara
         # antes/después: la mutación de la lista se detecta y se informa.
         esperado = list(entry) + history
-        entrada = list(esperado)
+        entrada = list(esperado[:limite] if limite else esperado)
+        descartados_entrada = (len(esperado) - len(entrada)) if limite else 0
         started = time.perf_counter()
         try:
             salida = func(base, entrada)
@@ -1087,13 +1133,20 @@ def run_pipeline(
 
         entry = []
         avisos: list[str] = []
-        if entrada != esperado:
+        if entrada != esperado[:len(entrada)]:
             avisos.append(
                 "muta la lista que recibe: el integrador le da una lista nueva y la comparación lo caza"
             )
         # La comparación se hace contra la instantánea previa a la llamada: un componente que muta
         # su argumento no puede usar esa mutación para que su propia cola parezca la entrada.
         añadidos, lectura = new_events(esperado, salida)
+        descartados_salida = 0
+        if limite and len(añadidos) > limite:
+            descartados_salida = len(añadidos) - limite
+            añadidos = añadidos[:limite]
+            avisos.append(
+                f"{descartados_salida} evento(s) descartados por el tope de {limite} de la prueba"
+            )
         if lectura == "no_lista":
             results.append(
                 Stage(
@@ -1168,6 +1221,8 @@ def run_pipeline(
                 ruta=str(path),
                 cli="no_probado",
                 segundos=elapsed,
+                rss_mb=current_rss_mb(),
+                descartados=descartados_entrada + descartados_salida,
                 avisos=avisos,
             )
         )
@@ -1178,6 +1233,10 @@ def run_pipeline(
         "schema": SCHEMA,
         "root": str(base),
         "estado": estado,
+        "alcance": "subconjunto" if limite else "corpus",
+        "recortado": bool(limite),
+        "limite_eventos": limite,
+        "rss_max_mb": max((stage.rss_mb or 0.0) for stage in results) if results else None,
         "etapas": [stage.as_dict() for stage in results],
         "pendientes": pendientes,
         "eventos": history,
@@ -1497,6 +1556,8 @@ def run_pilot(
     write: bool = True,
     all_sources: bool = False,
     max_seeds: int | None = 1,
+    max_events: int | None = None,
+    max_rss_mb: int | None = None,
 ) -> dict[str, Any]:
     """Piloto reproducible: inventario IRPF → tareas del Planner → T3 simulado, con negativos.
 
@@ -1509,10 +1570,14 @@ def run_pilot(
 
     base = Path(root)
     started = time.perf_counter()
+    # Un subconjunto se declara desde el principio: el informe no puede confundirlo con el corpus.
+    recortado = bool(max_events)
     seeds, seed_problems = manifest_seeds(
         base, None if all_sources else IRPF_SOURCES, limit=None if all_sources else max_seeds
     )
-    first = run_pipeline(base, seeds, corpus_seeds=True)
+    first = run_pipeline(
+        base, seeds, corpus_seeds=True, limit_events=max_events, max_rss_mb=max_rss_mb
+    )
 
     # Un inventario incompleto o fallido no se proyecta a tareas: la línea no simula éxito.
     flujo_ok = first["estado"] == "completo" and not first["pendientes"]
@@ -1525,7 +1590,9 @@ def run_pilot(
 
     # Doble pasada: el flujo se alimenta de su propia salida. La segunda historia se libera antes
     # de la repetición para no tener tres historias del corpus vivas a la vez.
-    second = run_pipeline(base, first["eventos"])
+    second = run_pipeline(
+        base, first["eventos"], limit_events=max_events, max_rss_mb=max_rss_mb
+    )
     second_keys = {event_key_of(row) for row in inventory_rows(second["eventos"])}
     huella_2 = second["resumen"]["huella"]
     eventos_2 = len(second["eventos"])
@@ -1535,7 +1602,9 @@ def run_pilot(
     # Lo que queda del informe son cifras: la historia de la primera pasada ya no hace falta.
     first.pop("eventos", None)
 
-    repeat = run_pipeline(base, seeds, corpus_seeds=True)
+    repeat = run_pipeline(
+        base, seeds, corpus_seeds=True, limit_events=max_events, max_rss_mb=max_rss_mb
+    )
     deterministic = repeat["resumen"]["huella"] == huella_1
     huella_repeticion = repeat["resumen"]["huella"]
     del repeat
@@ -1569,18 +1638,34 @@ def run_pilot(
             f"{len(versiones['errores'])} unidad(es) con dos commits del mismo `source_id` o con "
             f"una versión sin ancla"
         )
+    if recortado:
+        bloqueos.append(
+            f"prueba sobre un subconjunto de {int(max_events)} evento(s): mide consumo, no acredita "
+            f"el corpus entero"
+        )
     if resumen_1.get("evidencia", {}).get("prosa"):
         bloqueos.append(
             f"{resumen_1['evidencia']['prosa']} miga(s) de evidencia sin `fichero:línea`: se "
             f"publican, no se borran, y quedan pendientes del componente"
         )
-    ok = completo and stable and deterministic and negative["detectado"] and not versiones["errores"]
+    ok = (
+        completo
+        and stable
+        and deterministic
+        and negative["detectado"]
+        and not versiones["errores"]
+        # Un subconjunto no acredita el corpus: se mide, no se declara verde.
+        and not recortado
+    )
     report = {
         "schema": PILOT_SCHEMA,
         "root": str(base),
         "estado": "completo" if completo else ("fallido" if first["estado"] == "fallido" else "incompleto"),
         "ok": ok,
         "resumen": first["resumen"],
+        "alcance": "subconjunto" if recortado else "corpus",
+        "limite_eventos": int(max_events) if recortado else None,
+        "rss_max_mb": first.get("rss_max_mb"),
         "inventario": {
             "filas": len(rows_first),
             "claves": len(first_keys),
@@ -1700,6 +1785,16 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append("# Piloto INV19 — inventario IRPF → Planner → T3 simulado")
         lines.append("")
         lines.append(f"- Estado: **{report['estado']}** · ok: {_cell(report['ok'])}")
+        if report.get("alcance"):
+            lines.append(
+                f"- Alcance: **{report['alcance']}**"
+                + (
+                    f" (tope {report['limite_eventos']} eventos por etapa)"
+                    if report.get("limite_eventos")
+                    else " (todas las semillas del `MANIFEST`)"
+                )
+                + (f" · RSS máximo {report['rss_max_mb']} MB" if report.get("rss_max_mb") else "")
+            )
         lines.append(
             f"- Normas: {resumen['normas']} · preceptos: {resumen['preceptos']} · "
             f"apartados: {resumen['apartados']} · eventos: {resumen['eventos']} · "
@@ -1787,6 +1882,16 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("# Flujo INV19 — inventario por precepto y apartado")
     lines.append("")
     lines.append(f"- Estado: **{report.get('estado')}** · pendientes: {', '.join(report.get('pendientes') or []) or '—'}")
+    if report.get("alcance"):
+        lines.append(
+            f"- Alcance: **{report['alcance']}**"
+            + (
+                f" (tope {report['limite_eventos']} eventos por etapa)"
+                if report.get("limite_eventos")
+                else ""
+            )
+            + (f" · RSS máximo {report['rss_max_mb']} MB" if report.get("rss_max_mb") else "")
+        )
     lines.append(
         f"- Normas: {resumen.get('normas')} · preceptos: {resumen.get('preceptos')} · "
         f"apartados: {resumen.get('apartados')} · eventos: {resumen.get('eventos')}"
@@ -1925,7 +2030,12 @@ def cmd_contract(args: argparse.Namespace) -> int:
 def _flow_report(args: argparse.Namespace, seeds: list[dict]) -> dict[str, Any]:
     started = time.perf_counter()
     report = run_pipeline(
-        args.root, seeds, scripts_dir=args.scripts_dir, corpus_seeds=True
+        args.root,
+        seeds,
+        scripts_dir=args.scripts_dir,
+        corpus_seeds=True,
+        limit_events=getattr(args, "max_events", None),
+        max_rss_mb=getattr(args, "max_rss_mb", MAX_RSS_MB),
     )
     report["segundos_totales"] = round(time.perf_counter() - started, 3)
     return report
@@ -1934,6 +2044,9 @@ def _flow_report(args: argparse.Namespace, seeds: list[dict]) -> dict[str, Any]:
 def _flow_exit(report: dict[str, Any], *, strict: bool) -> int:
     if report["estado"] == "fallido":
         return EXIT_FALLO
+    # Un subconjunto no ha recorrido el corpus: se mide, no se cierra como el corpus entero.
+    if report.get("recortado"):
+        return EXIT_FALLO if strict else EXIT_PENDIENTE
     if report["estado"] != "completo":
         return EXIT_FALLO if strict else EXIT_PENDIENTE
     if not report["resumen"]["eventos"] and strict:
@@ -1941,7 +2054,14 @@ def _flow_exit(report: dict[str, Any], *, strict: bool) -> int:
     return EXIT_OK
 
 
+def _check_memory_flag(args: argparse.Namespace) -> None:
+    problema = apply_memory_limit(getattr(args, "max_rss_mb", None))
+    if problema:
+        raise UsageError(problema)
+
+
 def cmd_simulate(args: argparse.Namespace) -> int:
+    _check_memory_flag(args)
     seeds, problems = manifest_seeds(
         args.root,
         None if args.all_sources else IRPF_SOURCES,
@@ -1959,6 +2079,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
 
 
 def cmd_inventory(args: argparse.Namespace) -> int:
+    _check_memory_flag(args)
     seeds, problems = manifest_seeds(
         args.root,
         None if args.all_sources else IRPF_SOURCES,
@@ -1995,12 +2116,15 @@ def cmd_inventory(args: argparse.Namespace) -> int:
 
 
 def cmd_pilot(args: argparse.Namespace) -> int:
+    _check_memory_flag(args)
     report = run_pilot(
         args.root,
         workdir=args.workdir,
         write=not args.no_write,
         all_sources=args.all_sources,
         max_seeds=args.max_seeds,
+        max_events=args.max_events,
+        max_rss_mb=args.max_rss_mb,
     )
     if args.json:
         _emit(report, out=args.out, json_format=True)
@@ -2047,6 +2171,12 @@ def build_parser() -> argparse.ArgumentParser:
     simulate.add_argument("--out", type=Path, default=None)
     simulate.add_argument("--strict", action="store_true", help="un flujo incompleto es un fallo")
     simulate.add_argument(
+        "--max-events", type=int, default=None, help="acota la prueba a N eventos por etapa"
+    )
+    simulate.add_argument(
+        "--max-rss-mb", type=int, default=MAX_RSS_MB, help="tope duro de memoria del proceso"
+    )
+    simulate.add_argument(
         "--all-sources",
         action="store_true",
         help="recorre las 44 normas del MANIFEST (lento: cada componente barre el corpus)",
@@ -2065,6 +2195,8 @@ def build_parser() -> argparse.ArgumentParser:
     inventory.add_argument("--strict", action="store_true")
     inventory.add_argument("--all-sources", action="store_true")
     inventory.add_argument("--max-seeds", type=int, default=1, help="tope de semillas")
+    inventory.add_argument("--max-events", type=int, default=None, help="acota la prueba a N eventos")
+    inventory.add_argument("--max-rss-mb", type=int, default=MAX_RSS_MB, help="tope duro de memoria")
     inventory.set_defaults(func=cmd_inventory)
 
     pilot = sub.add_parser("pilot", help="piloto IRPF: inventario → Planner → T3 simulado")
@@ -2078,6 +2210,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="piloto sobre las 44 normas en vez del corpus IRPF fijado",
     )
     pilot.add_argument("--max-seeds", type=int, default=1, help="tope de semillas del piloto")
+    pilot.add_argument("--max-events", type=int, default=None, help="acota el piloto a N eventos")
+    pilot.add_argument("--max-rss-mb", type=int, default=MAX_RSS_MB, help="tope duro de memoria")
     pilot.set_defaults(func=cmd_pilot)
 
     report = sub.add_parser("report", help="vuelve a renderizar un informe JSON")

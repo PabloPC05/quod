@@ -805,6 +805,23 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(any("no añadió" in aviso for aviso in extrae["avisos"]))
 
 
+class ConsumptionTests(unittest.TestCase):
+    """Límites de consumo: tope de memoria explícito y RSS medido, sin efectos raros."""
+
+    def test_sin_tope_no_toca_el_proceso(self) -> None:
+        self.assertIsNone(inv.apply_memory_limit(None))
+        self.assertIsNone(inv.apply_memory_limit(0))
+        self.assertIsNone(inv.apply_memory_limit(-5))
+
+    def test_el_rss_se_lee_del_proceso(self) -> None:
+        rss = inv.current_rss_mb()
+        self.assertIsNotNone(rss)
+        self.assertGreater(rss, 0)
+
+    def test_el_tope_por_defecto_es_tres_gib(self) -> None:
+        self.assertEqual(inv.MAX_RSS_MB, 3072)
+
+
 class DeepCopyBoundaryTests(unittest.TestCase):
     """`run` copia en profundidad lo que le llega: el flujo interno no, y eso se nota aquí."""
 
@@ -897,6 +914,39 @@ class InventoryTests(unittest.TestCase):
         rows[0]["review_required"] = True
         task = inv.planner_tasks(rows)[0]
         self.assertEqual(task["estado"], "pendiente_revision")
+
+    def test_el_subconjunto_se_declara_y_no_se_presenta_como_el_corpus(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name))
+        report = inv.run_pipeline(root, [], scripts_dir=root / "scripts", limit_events=1)
+        self.assertEqual(report["alcance"], "subconjunto")
+        self.assertTrue(report["recortado"])
+        self.assertEqual(report["limite_eventos"], 1)
+        # El tope es por etapa: la historia acumulada puede crecer hasta una entrega por etapa.
+        self.assertLessEqual(len(report["eventos"]), len(report["etapas"]))
+        for stage in report["etapas"]:
+            self.assertLessEqual(stage["nuevos"], 1, stage["kind"])
+        self.assertTrue(any(stage["descartados"] for stage in report["etapas"]))
+        self.assertIsNotNone(report["rss_max_mb"])
+        self.assertGreater(report["rss_max_mb"], 0)
+
+    def test_el_piloto_recortado_no_sale_verde(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name))
+        report = inv.run_pilot(root, write=False, max_events=1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["alcance"], "subconjunto")
+        self.assertTrue(any("subconjunto" in item for item in report["bloqueos"]))
+
+    def test_el_flujo_completo_es_alcance_corpus(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = make_root(Path(tmp.name))
+        report = inv.run_pipeline(root, [], scripts_dir=root / "scripts")
+        self.assertEqual(report["alcance"], "corpus")
+        self.assertFalse(report["recortado"])
 
     def test_tareas_de_t3_son_simuladas_y_no_se_envian(self) -> None:
         rows = inv.inventory_rows(self.pipeline()["eventos"])
@@ -1276,6 +1326,25 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 3)
             self.assertEqual(json.loads(text)["estado"], "incompleto")
             code, _ = self.run_cli(base + ["--strict"])
+        self.assertEqual(code, 1)
+
+    def test_simulate_recortado_sale_3_y_lo_dice(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            code, text = self.run_cli(
+                ["--root", str(root), "simulate", "--json", "--max-events", "1"]
+            )
+        self.assertEqual(code, 3)
+        report = json.loads(text)
+        self.assertEqual(report["alcance"], "subconjunto")
+        self.assertTrue(report["recortado"])
+
+    def test_simulate_recortado_y_estricto_sale_1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            code, _ = self.run_cli(
+                ["--root", str(root), "simulate", "--json", "--max-events", "1", "--strict"]
+            )
         self.assertEqual(code, 1)
 
     def test_simulate_completo_sale_0(self) -> None:
