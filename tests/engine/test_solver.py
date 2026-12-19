@@ -835,6 +835,100 @@ class VerificationTest(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------- #
+# Vía de producción: cobertura exigida y simulación incompleta explícita
+# --------------------------------------------------------------------------- #
+
+
+def all_parametric_model() -> sv.ObjectiveModel:
+    """Modelo sin ningún término `catala`: no hay cobertura que cruzar."""
+    return sv.ObjectiveModel(tuple(tb.ObjectiveTerm(t, tb.Provenance.PARAMETRICO, 0, parameter=SS) for t in T))
+
+
+class ProductionCoverageTest(unittest.TestCase):
+    SPECS = [lv.pension_plan_contribution(), lv.flexible_compensation(), *lv.discrete_specs()]
+
+    def production(self, model=MODEL, evaluate=None, **kw):
+        return sv.solve_in_production(model, evaluate or linear_evaluator(), self.SPECS,
+                                      available_liquidity_cents=250_000, **kw)
+
+    def test_la_matriz_real_declara_la_simulacion_incompleta_sin_cifras_y_sin_barrer(self):
+        counting = CountingEvaluator(linear_evaluator())
+        result = self.production(evaluate=counting)
+        self.assertIsInstance(result, sv.NoRecommendation)
+        self.assertEqual(result.codes, (sv.SIMULATION_INCOMPLETE,))
+        for attribute in ("saving_cents", "candidate_total_cents", "certificate", "actions", "roi", "report"):
+            self.assertFalse(hasattr(result, attribute), attribute)
+        # nada de barrido: se evalúa el baseline (una llamada) y se para
+        self.assertEqual(result.stats.evaluations, 1)
+        self.assertEqual(result.stats.continuous_sets, 0)
+        self.assertEqual([dict(c) for c in counting.calls], [{}])
+        # el mensaje nombra los módulos del modelo con el estado real de la matriz, no un «no validado» genérico
+        (message,) = result.messages
+        self.assertIn("simulación incompleta", message)
+        for module in (IRPF_E.module, IRPF_A.module):
+            self.assertIn(f"`{module}`", message)
+        self.assertIn(trust.VALIDATED_STATE, message)
+        # el trust budget viaja con el rechazo y no da nada por validado
+        self.assertFalse(result.trust_budget.fully_validated_aeat)
+        self.assertGreater(result.trust_budget.terms_examined, 0)
+
+    def test_sin_matriz_no_hay_recomendacion_de_produccion(self):
+        result = self.production(coverage={})
+        self.assertIsInstance(result, sv.NoRecommendation)
+        self.assertEqual(result.codes, (sv.COVERAGE_REQUIRED,))
+        self.assertIn("docs/COVERAGE.md", result.messages[0])
+
+    def test_un_modulo_no_validado_se_nombra_con_su_estado_y_el_otro_no(self):
+        result = self.production(coverage={IRPF_E.module: trust.VALIDATED_STATE, IRPF_A.module: "pendiente"})
+        self.assertEqual(result.codes, (sv.SIMULATION_INCOMPLETE,))
+        self.assertIn(f"`{IRPF_A.module}`: `pendiente`", result.messages[0])
+        self.assertNotIn(IRPF_E.module, result.messages[0])
+
+    def test_con_la_matriz_completa_certifica_las_mismas_cifras_que_el_laboratorio(self):
+        production = self.production(coverage=REAL_COVERAGE, golden_registry=registry.default_registry())
+        self.assertIsInstance(production, sv.VerifiedRecommendation)
+        laboratory = solve(linear_evaluator(), self.SPECS, 250_000, coverage=REAL_COVERAGE,
+                           golden_registry=registry.default_registry())
+        self.assertEqual((production.actions, production.saving_cents, production.delta_by_tax_cents),
+                         (laboratory.actions, laboratory.saving_cents, laboratory.delta_by_tax_cents))
+        # el registro de contraste no se puede olvidar: con la matriz completa se acredita contra el real
+        self.assertEqual(production.verification, laboratory.verification)
+
+    def test_la_matriz_completa_no_admite_evidencia_aeat_inventada(self):
+        fake = tuple(tb.ObjectiveTerm(t.tax, t.provenance, t.amount_cents, catala=replace(t.catala, golden_cases=("NO_EXISTE",)))
+                     if t.tax is T.IRPF_ESTATAL else t for t in MODEL.terms)
+        result = self.production(model=sv.ObjectiveModel(fake), coverage=REAL_COVERAGE)
+        self.assertIsInstance(result, sv.NoRecommendation)
+        self.assertIn(cv.GOLDEN_EVIDENCE_UNVERIFIED, result.codes)
+        self.assertFalse(hasattr(result, "saving_cents"))
+
+    def test_un_modelo_sin_terminos_catala_no_tiene_huecos_de_cobertura(self):
+        model = all_parametric_model()
+        self.assertEqual(sv.coverage_gaps(model, {}), {})
+        self.assertEqual(sv.coverage_gaps(MODEL, REAL_COVERAGE), {})
+        evaluate = lambda a: {t: 1_000_000 - 300 * a.get("pension_plan_contribution", 0) // 100 for t in T}  # noqa: E731
+        result = self.production(model=model, evaluate=evaluate, coverage=REAL_COVERAGE)
+        self.assertIsInstance(result, sv.VerifiedRecommendation)
+        # la matriz se exige aunque no haya término `catala`: es un invariante de despliegue, no una cortesía
+        self.assertEqual(self.production(model=model, evaluate=evaluate, coverage={}).codes, (sv.COVERAGE_REQUIRED,))
+
+    def test_el_defecto_de_produccion_es_la_matriz_real_y_no_el_silencio(self):
+        with mock.patch.object(sv.trust, "load_coverage_states", return_value=dict(REAL_COVERAGE)):
+            result = self.production()  # sin pasar cobertura: se lee del repositorio, no se omite el cruce
+        self.assertIsInstance(result, sv.VerifiedRecommendation)
+        # y con la matriz real del repositorio (hoy, sin ninguna fila `validado_aeat`) no certifica
+        self.assertIsInstance(self.production(), sv.NoRecommendation)
+
+    def test_el_contrato_de_laboratorio_no_cambia(self):
+        # `solve` sigue sin exigir matriz: el defecto es el de siempre y ninguna fila de COVERAGE.md lo altera
+        result = solve(linear_evaluator(), self.SPECS, 250_000)
+        self.assertIsInstance(result, sv.VerifiedRecommendation)
+        self.assertEqual(sv.coverage_gaps(MODEL, {}), {IRPF_E.module: "ausente", IRPF_A.module: "ausente"})
+        # y la puerta de producción es la única que cambia el resultado, no el verificador
+        self.assertIsInstance(self.production(coverage=REAL_COVERAGE), sv.VerifiedRecommendation)
+
+
+# --------------------------------------------------------------------------- #
 # Adaptador de engine/bridge.py
 # --------------------------------------------------------------------------- #
 

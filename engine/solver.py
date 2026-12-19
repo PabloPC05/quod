@@ -7,6 +7,16 @@ catálogo legal de ``levers.build_legal_catalog``. Si el certificado falla, o ni
 estrictamente la carga total, el resultado es un ``NoRecommendation`` con los códigos de rechazo y
 **ninguna cifra**: la salida es ``VerifiedRecommendation`` o ``NoRecommendation``, nunca un óptimo sin verificar.
 
+**Producción frente a laboratorio.** ``solve`` es el contrato de laboratorio: ``coverage=None`` (su
+valor por defecto) **no** cruza la matriz de ``docs/COVERAGE.md``. La vía de producción es
+``solve_in_production``: la matriz es obligatoria —no existe el «sin cobertura»—, un módulo Catala que
+la matriz no acredite como ``validado_aeat`` devuelve ``NoRecommendation`` con el código
+``simulacion_incompleta`` y el inventario módulo -> estado, sin cifras y sin recorrer el espacio de
+búsqueda, y una matriz ausente o vacía devuelve ``NoRecommendation`` con
+``cobertura_obligatoria_en_produccion``. Lo que el certificado **no** atestigua es la optimalidad global:
+acredita al céntimo las cifras del ganador, no que no exista otra combinación mejor fuera de los puntos
+evaluados.
+
 **Función objetivo.** ``LeverEvaluator``: asignación de palancas (``{nombre: valor}``, solo las no
 neutras) -> ``Mapping[tb.Tax, int]`` con los céntimos de **cada impuesto cuantificado**. El solver
 minimiza su suma (la carga total del ADR 010 §6), nunca un impuesto aislado: una palanca que baja el
@@ -61,6 +71,10 @@ import trust_budget as trust
 
 NO_IMPROVEMENT = "sin_mejora_de_la_carga_total"
 SOLVER_INCONSISTENT = "solver_inconsistente"
+# Códigos de la vía de producción: sin matriz no hay nada que certificar, y con la matriz incompleta
+# el resultado declara la simulación incompleta en vez de publicar cifras sin Wave Gate.
+COVERAGE_REQUIRED = "cobertura_obligatoria_en_produccion"
+SIMULATION_INCOMPLETE = "simulacion_incompleta"
 
 # Asignación de palancas -> céntimos por impuesto cuantificado. Solo las palancas no neutras figuran en la asignación.
 LeverEvaluator = Callable[[Mapping[str, int]], Mapping[tb.Tax, int]]
@@ -595,6 +609,31 @@ def verification_context_from_repo() -> tuple[Mapping[str, str], registry.Golden
     return trust.load_coverage_states(), registry.default_registry()
 
 
+def coverage_gaps(model: ObjectiveModel, coverage: Mapping[str, str]) -> dict[str, str]:
+    """Módulos Catala del modelo que la matriz **no** acredita como ``validado_aeat``: módulo -> estado.
+
+    Un módulo ausente de la matriz entra como ``"ausente"``: no declarar el estado no es un estado. Un
+    modelo sin términos Catala no tiene huecos: no hay cobertura que cruzar.
+    """
+    gaps: dict[str, str] = {}
+    for term in model.terms:
+        if term.provenance is not tb.Provenance.CATALA or term.catala is None:
+            continue
+        state = coverage.get(term.catala.module)
+        if state != trust.VALIDATED_STATE:
+            gaps[term.catala.module] = state or "ausente"
+    return gaps
+
+
+def _coverage_message(gaps: Mapping[str, str]) -> str:
+    shown = ", ".join(f"`{module}`: `{gaps[module]}`" for module in sorted(gaps))
+    return (
+        f"simulación incompleta: `docs/COVERAGE.md` no acredita como `{trust.VALIDATED_STATE}` los "
+        f"módulos Catala del modelo ({shown}); sin Wave Gate (AGENTS.md §3) no hay cifra de producción "
+        "que certificar"
+    )
+
+
 def _no_recommendation(search: _Search, baseline: tb.Scenario, coverage: Mapping[str, str] | None,
                        codes: Iterable[str], messages: Iterable[str]) -> NoRecommendation:
     return NoRecommendation(
@@ -612,6 +651,7 @@ def solve(
     golden_registry: registry.GoldenRegistry | None = None,
     verifier_evaluate: LeverEvaluator | None = None,
     config: SolverConfig | None = None,
+    require_coverage: bool = False,
 ) -> SolverOutcome:
     """Minimiza la carga total y devuelve una recomendación **verificada** o «sin recomendación verificada».
 
@@ -619,6 +659,13 @@ def solve(
     defecto ``evaluate`` sin la caché del solver (cada reevaluación llama de nuevo). Lo ideal en
     producción es una instancia independiente del backend Catala. ``coverage`` y ``golden_registry`` se
     pasan tal cual a ``verify_certificate`` (véase ``verification_context_from_repo``).
+
+    ``coverage=None`` es el contrato de **laboratorio**: no cruza la matriz y una recomendación puede
+    salir sin contraste de cobertura. ``require_coverage=True`` (que pone ``solve_in_production``, no se
+    pasa a mano) cierra ese hueco: carga la matriz real si no se le da una, y si no hay matriz o algún
+    módulo Catala del modelo no está ``validado_aeat`` devuelve ``NoRecommendation`` con
+    ``COVERAGE_REQUIRED`` o ``SIMULATION_INCOMPLETE`` —sin cifras y sin recorrer el espacio de búsqueda—
+    en lugar de certificar sobre una simulación incompleta.
     """
     if type(available_liquidity_cents) is not int or available_liquidity_cents < 0:
         raise ValueError("`available_liquidity_cents` debe ser un entero no negativo (céntimos)")
@@ -630,10 +677,25 @@ def solve(
     unknown = sorted(set(config.extra_breakpoints) - set(by_name))
     if unknown:
         raise ValueError(f"`extra_breakpoints` cita palancas fuera del catálogo: {', '.join(unknown)}")
+    if require_coverage:
+        coverage = trust.load_coverage_states() if coverage is None else coverage
+        if golden_registry is None:
+            golden_registry = registry.default_registry()
 
     search = _Search(by_name, model, evaluate, available_liquidity_cents, config)
     baseline_by_tax = search.by_tax({})
     baseline = model.scenario("baseline", baseline_by_tax)
+    if require_coverage:
+        if not coverage:  # `{}`: la matriz existe vacía o no existe; producción no la inventa
+            return _no_recommendation(
+                search, baseline, coverage, (COVERAGE_REQUIRED,),
+                ("producción exige la matriz de `docs/COVERAGE.md`: sin estados de cobertura no hay "
+                 "recomendación que certificar",),
+            )
+        gaps = coverage_gaps(model, coverage)
+        if gaps:
+            return _no_recommendation(search, baseline, coverage, (SIMULATION_INCOMPLETE,),
+                                      (_coverage_message(gaps),))
     winner = search.best()
     if not winner or search.total(winner) >= sum(baseline_by_tax.values()):
         return _no_recommendation(
@@ -692,6 +754,46 @@ def solve(
         trust_budget=tb.recommendation_trust_budget(recommendation, coverage=coverage),
         report=tb.recommendation_to_json(recommendation, coverage=coverage),
         stats=search.stats(),
+    )
+
+
+def solve_in_production(
+    model: ObjectiveModel,
+    evaluate: LeverEvaluator,
+    specs: Iterable[lv.LeverSpec],
+    *,
+    available_liquidity_cents: int,
+    coverage: Mapping[str, str] | None = None,
+    golden_registry: registry.GoldenRegistry | None = None,
+    verifier_evaluate: LeverEvaluator | None = None,
+    config: SolverConfig | None = None,
+) -> SolverOutcome:
+    """Vía de producción: la cobertura es obligatoria y la simulación incompleta se declara.
+
+    ``coverage=None`` **no** desactiva el cruce: significa «la matriz real de ``docs/COVERAGE.md``»
+    (``verification_context_from_repo``), de modo que un llamador no puede obtener una recomendación de
+    producción olvidándose del argumento —el hueco que dejaba el defecto ``None`` de ``solve``—. Los tres
+    únicos resultados posibles son:
+
+    - ``VerifiedRecommendation``: todos los módulos Catala del modelo están ``validado_aeat`` en la matriz,
+      los ``golden_cases`` se acreditan contra ``tests/golden_aeat/`` y el certificado pasa por
+      ``verify_certificate``;
+    - ``NoRecommendation`` con ``COVERAGE_REQUIRED``: la matriz no existe o está vacía (despliegue sin
+      cobertura: no se certifica nada);
+    - ``NoRecommendation`` con ``SIMULATION_INCOMPLETE``: algún módulo Catala del modelo no está
+      ``validado_aeat``. El mensaje enumera módulo -> estado real y no se publica ninguna cifra ni se
+      recorre el espacio de búsqueda: se evalúa el baseline (para el trust budget) y nada más.
+    """
+    return solve(
+        model,
+        evaluate,
+        specs,
+        available_liquidity_cents=available_liquidity_cents,
+        coverage=coverage,
+        golden_registry=golden_registry,
+        verifier_evaluate=verifier_evaluate,
+        config=config,
+        require_coverage=True,
     )
 
 
