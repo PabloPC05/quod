@@ -645,9 +645,21 @@ class KindCheck:
         }
 
 
-def probe_seed() -> dict[str, Any]:
-    """Semilla mínima y válida para llamar a un componente en la comprobación de contrato."""
+def probe_seed(root: Path | None = None) -> dict[str, Any]:
+    """Semilla válida para llamar a un componente en la comprobación de contrato.
 
+    Si el `MANIFEST` fijado trae la LIRPF, se usa su semilla real (con `local_path`, `sha256` y
+    `commit`): un componente que lee la fuente por la semilla no se queda sin ella por la prueba.
+    """
+
+    if root is not None:
+        seeds, _ = manifest_seeds(Path(root))
+        for seed in seeds:
+            if (seed.get("payload") or {}).get("source_id") == "LIRPF_35_2006":
+                probe = copy.deepcopy(seed)
+                probe["article"] = "art-24"
+                probe["payload"]["unit_path"] = []
+                return probe
     return {
         "kind": EVENT_KIND,
         "boe_id": "BOE-A-2006-20764",
@@ -700,7 +712,7 @@ def check_kind(root: Path, kind: str, scripts_dir: Path | None = None) -> KindCh
             f"declara `{declared}` como `kind` y el contrato de la línea es `inv_{kind}` o `{EVENT_KIND}`"
         )
 
-    entrada = [probe_seed()]
+    entrada = [probe_seed(base)]
     before = copy.deepcopy(entrada)
     started = time.perf_counter()
     try:
