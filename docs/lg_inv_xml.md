@@ -390,9 +390,12 @@ Códigos de salida: `0` correcto, `1` con `--check` cuando algún evento lleva `
   el adaptador lee los dos si el documento los trae (como la instantánea de prueba) y no los pide.
 - **`payload.xml` solo admite rutas de `sources/`.** Es deliberado: un evento no puede hacer que el
   adaptador abra `/etc/passwd` ni un fichero de fuera del corpus.
-- **El nombre no casa con el guardián de alcance de la CI LG19.** `.github/workflows/legalize.yml:96`
-  acepta `scripts/lg_[a-z]+\.py`; `lg_inv_xml.py` lleva dos guiones bajos y ese filtro lo rechazaría.
-  No se toca el workflow en esta ficha (no es de la línea INV19); queda anotado para el integrador.
+- **El nombre no casa con el guardián de alcance de la CI LG19 en la base de esta ficha.**
+  `.github/workflows/legalize.yml:96` acepta `scripts/lg_[a-z]+\.py`; `lg_inv_xml.py` lleva dos
+  guiones bajos y ese filtro lo rechazaría. Comprobado contra las ramas de la ronda 2: el guardián
+  nuevo (`scripts/lg_ci_r2.py` en `feat/lg19-r2-ci`, aún en revisión) ya usa `[a-z0-9_]+` y lo
+  acepta, y su `unittest discover -p "test_*.py"` corre este test sin tocar nada. No se modifica el
+  workflow en esta ficha (no es de la línea INV19); queda anotado para el integrador.
 - **No se ejecutó el pipeline auditado.** Ni su suite, ni `clerk`, ni `nix`. La auditoría es lectura.
 
 ---
