@@ -1361,6 +1361,25 @@ class GitMergerTest(RealGitTestCase):
         self.assertFalse(self.merger.commit_all(cwd, "falla"))
         self.assertIn("nuevo.txt", self.merger.dirty(cwd), "commit fallido: el worktree sigue sucio")
 
+    def auditor_unit(self) -> ws.MergeUnit:
+        task = ws.Task(id="W2-NA-01:auditor", role="auditor", ticket="W2-NA-01", ccaa="navarra", phase="F2",
+                       branch="wave-2c/W2-NA-01/auditor", target_branch="main", state="MERGING")
+        return ws.MergeUnit("W2-NA-01:auditor", [task])
+
+    def test_fusionar_un_auditor_aprobado_pide_pasar_a_auditado(self) -> None:
+        self.branch("wave-2c/W2-NA-01/auditor", self.ticket["target_file"], "auditado\n")
+        result = self.merger.merge(self.auditor_unit(), self.slot())
+        self.assertEqual(result.status, "merged", result.error)
+        integrate = [argv[1:] for argv in self.scripts if argv[1:2] == ["scripts/integrate_wave2.py"]]
+        self.assertEqual(integrate, [["scripts/integrate_wave2.py", "--audited", "W2-NA-01"]])
+
+    def test_un_auditor_rechazado_no_promueve_nada(self) -> None:
+        self.branch("wave-2c/W2-NA-01/auditor", self.ticket["target_file"], "auditado\n")
+        self.merger.closure = lambda worktree, ticket: ["duda con `needs_adr` (auditor): x"]
+        result = self.merger.merge(self.auditor_unit(), self.slot())
+        self.assertEqual(result.status, "escalate")
+        self.assertFalse([argv for argv in self.scripts if argv[1:2] == ["scripts/integrate_wave2.py"]])
+
     def test_puerta_roja_tras_integrar_no_mueve_el_target(self) -> None:
         self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
         self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
