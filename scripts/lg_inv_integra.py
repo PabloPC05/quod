@@ -882,6 +882,8 @@ def run_pipeline(
     results: list[Stage] = []
     pendientes: list[str] = []
     estado = "completo"
+    # Huellas ya vistas, incrementales: recalcularlas por etapa era O(etapas × historia) de JSON.
+    seen: set[str] = {canonical(event) for event in history}
 
     for kind in stages:
         path = module_path(directory, kind)
@@ -910,10 +912,11 @@ def run_pipeline(
             estado = "fallido"
             continue
 
-        entrada = copy.deepcopy(history)
-        if entry:
-            entrada = copy.deepcopy(entry) + entrada
-        before = copy.deepcopy(entrada)
+        # Una sola copia profunda por etapa: `esperado` son las referencias intactas (entrada de
+        # corpus + historia) y se comparan con lo que el componente haya hecho de su copia. Con dos
+        # copias profundas, el flujo sobre el corpus real pasaba de 2,5 GB de RSS.
+        esperado = list(entry) + history
+        entrada = copy.deepcopy(esperado)
         started = time.perf_counter()
         try:
             salida = func(base, entrada)
@@ -936,11 +939,11 @@ def run_pipeline(
 
         entry = []
         avisos: list[str] = []
-        if entrada != before:
+        if entrada != esperado:
             avisos.append("muta la lista que recibe: el integrador trabaja sobre su copia")
         # La comparación se hace contra la instantánea previa a la llamada: un componente que muta
         # su argumento no puede usar esa mutación para que su propia cola parezca la entrada.
-        añadidos, lectura = new_events(before, salida)
+        añadidos, lectura = new_events(esperado, salida)
         if lectura == "no_lista":
             results.append(
                 Stage(
@@ -976,7 +979,6 @@ def run_pipeline(
             estado = "fallido"
             continue
 
-        seen = {canonical(event) for event in history}
         fresh: list[dict] = []
         duplicados = 0
         for event in añadidos:
