@@ -435,6 +435,147 @@ class GenerationTest(unittest.TestCase):
         self.assertIn("birth_date: date", lineas)
 
 
+GALICIA_SCALE_TEST = """> Module Galicia_scale
+
+# Módulo de prueba de la cuota íntegra autonómica
+
+```catala-metadata
+declaration scope GaliciaMinimumAllocation:
+  input general_taxable_base content money
+  input savings_taxable_base content money
+  input regional_personal_and_family_allowance content money
+  output regional_minimum_in_general_base content money
+  output regional_minimum_in_savings_base content money
+
+declaration scope GaliciaGeneralScale:
+  input general_taxable_base content money
+  input regional_personal_and_family_allowance content money
+  input regional_minimum_in_general_base content money
+  input food_annuities_to_children content money
+  output regional_general_gross_tax content money
+```
+
+## Implementación
+
+```catala
+scope GaliciaMinimumAllocation:
+  definition regional_minimum_in_general_base equals
+    Money.min of regional_personal_and_family_allowance,
+      (Money.max of $0, general_taxable_base)
+  definition regional_minimum_in_savings_base equals
+    Money.max of $0,
+      (Money.min of
+        (regional_personal_and_family_allowance - regional_minimum_in_general_base),
+        savings_taxable_base)
+
+scope GaliciaGeneralScale:
+  definition regional_general_gross_tax equals
+    $0
+```
+"""
+
+GALICIA_MINIMUM_TEST = """> Module Galicia_minimum
+
+# Módulo de prueba del mínimo personal y familiar autonómico
+
+```catala-metadata
+declaration scope GaliciaPersonalAndFamilyAllowance:
+  input regional_ascendants_allowance content money
+  input regional_descendants_allowance content money
+  output regional_personal_and_family_allowance content money
+```
+
+## Implementación
+
+```catala
+scope GaliciaPersonalAndFamilyAllowance:
+  definition regional_personal_and_family_allowance equals
+    regional_ascendants_allowance + regional_descendants_allowance
+```
+"""
+
+
+def build_quota_repo(root: Path) -> None:
+    """Repo mínimo con un módulo de escala y otro de mínimo, como los de la Oleada 2."""
+    build_repo(root)
+    directory = root / "src" / "ccaa" / "2026" / "galicia"
+    (directory / "galicia_scale.catala_en.md").write_text(GALICIA_SCALE_TEST, encoding="utf-8")
+    (directory / "galicia_minimum.catala_en.md").write_text(
+        GALICIA_MINIMUM_TEST, encoding="utf-8"
+    )
+
+
+class InputContractTest(unittest.TestCase):
+    """El sorteo respeta las precondiciones del llamador de la cuota íntegra autonómica.
+
+    ADR 003 §4.4: la parte del mínimo del art. 56.2 y las cuantías del mínimo de los arts. 57 a
+    60 las publica otro *scope* del modelo. Sortearlas como datos libres produce combinaciones
+    que ningún llamador puede construir y la invariante de no negatividad las acusa como fallo
+    del módulo. Lo que se acota es la entrada: las aserciones siguen todas.
+    """
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_quota_repo(self.root)
+        self.source, self.summary = generate_ccaa_fuzzing.generate(self.root, ccaa=["galicia"])
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_las_cuotas_y_los_minimos_se_sortean_en_su_dominio(self) -> None:
+        self.assertIn("regional_personal_and_family_allowance = draw(money(extra))", self.source)
+        self.assertIn("regional_descendants_allowance_in=money(extra)", self.source)
+        self.assertNotIn("regional_descendants_allowance_in=signed_money(extra)", self.source)
+
+    def test_la_parte_del_minimo_va_en_el_rango_que_publica_el_reparto(self) -> None:
+        self.assertIn(
+            "regional_minimum_in_general_base = draw(money_up_to(general_taxable_base, extra))",
+            self.source,
+        )
+        self.assertLess(
+            self.source.index("general_taxable_base = draw("),
+            self.source.index("regional_minimum_in_general_base = draw("),
+            "la base se sortea antes que el importe que acota",
+        )
+
+    def test_las_asercciones_de_no_negatividad_siguen_en_su_sitio(self) -> None:
+        # La aserción no se retira ni se relaja: el contrato acota la entrada, no el resultado.
+        self.assertIn("assert int(result.regional_general_gross_tax) >= 0", self.source)
+        self.assertIn("assert int(result.regional_personal_and_family_allowance) >= 0", self.source)
+
+    def test_el_reparto_del_minimo_conserva_el_sorteo_con_signo(self) -> None:
+        # `*MinimumAllocation` acota el mínimo a la parte positiva de cada base (ADR 003 §4.1):
+        # la entrada negativa sigue siendo legítima y ese recorte se sigue fuzzeando.
+        allocation = self.source[self.source.index("def _galicia_scale_galicia_minimum_allocation_in") :]
+        self.assertIn("regional_personal_and_family_allowance_in=signed_money(extra)", allocation)
+        self.assertIn("general_taxable_base_in=signed_money(extra)", allocation)
+
+    def test_el_contrato_se_documenta_en_el_test_y_en_el_resumen(self) -> None:
+        self.assertIn("Precondiciones del llamador que respeta el sorteo (ADR 003 §4.4)", self.source)
+        self.assertIn("entrada, nunca el resultado.", self.source)
+        self.assertIn(
+            "Galicia_scale.GaliciaGeneralScale: regional_minimum_in_general_base "
+            "([0, max(0, general_taxable_base)])",
+            self.summary["contratos"],
+        )
+
+    def test_un_importe_sin_regla_sale_en_la_auditoria(self) -> None:
+        module = self.root / "src" / "ccaa" / "2026" / "galicia" / "galicia_scale.catala_en.md"
+        module.write_text(
+            GALICIA_SCALE_TEST.replace(
+                "  input food_annuities_to_children content money",
+                "  input food_annuities_to_children content money\n"
+                "  input unexplained_amount content money",
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            generate_ccaa_fuzzing.unclassified_money_inputs(self.root),
+            ["Galicia_scale.GaliciaGeneralScale: unexplained_amount"],
+        )
+
+
 class CliTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -479,6 +620,26 @@ class RepositorioActualTest(unittest.TestCase):
         self.assertGreaterEqual(summary["tests"], 40, "un test por scope implementado")
         self.assertEqual(summary["tests"], len(summary["scopes"]))
         compile(source, "<generado>", "exec")
+
+    def test_ningun_importe_de_cuota_queda_sin_clasificar(self) -> None:
+        # Puerta contra el agujero silencioso: un importe monetario nuevo en un *scope* de cuota
+        # que no sea cuota, mínimo, parte del mínimo ni esté declarado con signo deja de sortearse
+        # con signo sin que nadie lo decida. Falla aquí y no en el fuzzing de una comunidad.
+        self.assertEqual(generate_ccaa_fuzzing.unclassified_money_inputs(REPO_ROOT), [])
+
+    def test_el_dominio_del_contrato_llega_a_las_comunidades_del_triaje(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(
+            REPO_ROOT, ccaa=["illes_balears", "la_rioja"]
+        )
+        self.assertIn("money_up_to(general_taxable_base, extra)", source)
+        self.assertIn("money_up_to(savings_taxable_base, extra)", source)
+        contratos = {line.split(": ")[0] for line in summary["contratos"]}
+        self.assertIn(
+            "BalearicIslands_scale.BalearicIslandsGeneralScale",
+            contratos,
+            "el mínimo del art. 56.2 se sortea acotado por la base a la que se aplica",
+        )
+        self.assertIn("LaRioja_scale.LaRiojaSavingsScale", contratos)
 
     def test_los_esqueletos_de_la_oleada_2b_no_se_fuzzean(self) -> None:
         _source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
