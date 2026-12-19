@@ -307,16 +307,25 @@ class LgColaTestCase(unittest.TestCase):
 
     def test_evento_valido_crea_planner_correccion_y_regresion(self) -> None:
         outputs = lg_cola.run(self.root, [self.repo.event()])
-        self.assertEqual(actions(outputs), ["tarea", "tarea", "tarea"])
+        # El evento no pide revisión, pero sus destinos son código fiscal (`src/…`): la cola escala a
+        # revisión (`codigo_fiscal_sin_revision`) y añade el auditor. Sin él la corrección se
+        # ejecutaría sobre `src/` sin revisión efectiva.
+        self.assertEqual(actions(outputs), ["tarea"] * 4)
         roles = [task["role"] for task in tasks_of(outputs)]
-        self.assertEqual(roles, ["planner", "coder", "fuzz"])
-        planner, coder, fuzz = tasks_of(outputs)
+        self.assertEqual(roles, ["planner", "auditor", "coder", "fuzz"])
+        planner, auditor, coder, fuzz = tasks_of(outputs)
         self.assertEqual((planner["phase"], planner["state"]), ("F0", "READY"))
+        self.assertEqual((auditor["phase"], auditor["state"]), ("F2", "BLOCKED"))
         self.assertEqual((coder["phase"], coder["state"]), ("P4", "BLOCKED"))
         self.assertEqual((fuzz["phase"], fuzz["state"]), ("F3", "BLOCKED"))
         self.assertEqual(fuzz["kind"], "mechanical")
-        self.assertEqual(coder["depends_on"], [planner["id"]])
+        self.assertEqual(coder["depends_on"], [planner["id"], auditor["id"]])
         self.assertEqual(fuzz["depends_on"], [coder["id"]])
+        # La escalera es explícita en el sobre, y el evento sigue diciendo lo que dijo.
+        payload = outputs[0]["payload"]
+        self.assertIn(lg_cola.FILTRO_CODIGO_SIN_REVISION, payload["filtros"])
+        self.assertEqual(payload["motivo_revision"], lg_cola.FILTRO_CODIGO_SIN_REVISION)
+        self.assertIs(outputs[0]["review_required"], False)
         self.assertEqual(fuzz["priority"], scheduler.PRIORITY_AUDIT)
         # El grafo de `normative_impact` da el módulo y el test que citan el art. 24.
         self.assertEqual(
@@ -340,10 +349,10 @@ class LgColaTestCase(unittest.TestCase):
             [self.repo.event(kind="monitor", evidence=["otra prueba del art. 24"])],
             apply=True,
         )
-        self.assertEqual(actions(second), ["tarea"] * 3)
-        self.assertEqual(actions(third), ["sin_cambios"] * 3)
+        self.assertEqual(actions(second), ["tarea"] * 4)
+        self.assertEqual(actions(third), ["sin_cambios"] * 4)
         self.assertEqual([task["id"] for task in tasks_of(first)], [task["id"] for task in tasks_of(second)])
-        self.assertEqual(len(scheduler.TaskStore(self.queue).load()), 3)
+        self.assertEqual(len(scheduler.TaskStore(self.queue).load()), 4)
 
     def test_revision_juridica_bloquea_correccion_y_regresion(self) -> None:
         outputs = lg_cola.run(self.root, [self.repo.event(review_required=True)])
@@ -378,11 +387,11 @@ class LgColaTestCase(unittest.TestCase):
 
     def test_apply_escribe_en_la_cola_propia_con_la_interfaz_del_scheduler(self) -> None:
         outputs = lg_cola.run(self.root, [self.repo.event()], apply=True)
-        self.assertEqual(actions(outputs), ["tarea", "tarea", "tarea"])
+        self.assertEqual(actions(outputs), ["tarea"] * 4)
         self.assertTrue(self.queue.is_file())
         self.assertTrue(self.registry.is_file())
         stored = scheduler.TaskStore(self.queue).load()
-        self.assertEqual(len(stored), 3)
+        self.assertEqual(len(stored), 4)
         self.assertEqual(stored[0].id, tasks_of(outputs)[0]["id"])
         self.assertEqual(stored[0].target_branch, scheduler.rq.BASE_BRANCH)
         registry = json.loads(self.registry.read_text(encoding="utf-8"))
@@ -390,16 +399,16 @@ class LgColaTestCase(unittest.TestCase):
         versions = registry["evidencias"][f"{SOURCE}#art-24"]["versions"]
         self.assertEqual(len(versions), 1)
         self.assertEqual(versions[0]["estado"], "vigente")
-        self.assertEqual(len(versions[0]["tareas"]), 3)
+        self.assertEqual(len(versions[0]["tareas"]), 4)
         self.assertEqual(versions[0]["source_commit"], COMMIT_A)
 
     def test_apply_es_idempotente(self) -> None:
         lg_cola.run(self.root, [self.repo.event()], apply=True)
         before = self.queue.read_text(encoding="utf-8")
         outputs = lg_cola.run(self.root, [self.repo.event()], apply=True)
-        self.assertEqual(actions(outputs), ["sin_cambios"] * 3)
+        self.assertEqual(actions(outputs), ["sin_cambios"] * 4)
         self.assertEqual(self.queue.read_text(encoding="utf-8"), before)
-        self.assertEqual(len(scheduler.TaskStore(self.queue).load()), 3)
+        self.assertEqual(len(scheduler.TaskStore(self.queue).load()), 4)
 
     # -- registro de evidencias --------------------------------------------------------------
 
@@ -424,7 +433,7 @@ class LgColaTestCase(unittest.TestCase):
         self.assertEqual(versions[0]["motivo_invalidacion"], "sustituida")
         self.assertEqual(versions[0]["invalidada_por"]["source_commit"], COMMIT_B)
         self.assertEqual(versions[1]["evidencia"], ["sources/lirpf/BOE-A-2006-20764.md:12 art. 24"])
-        self.assertEqual(len(scheduler.TaskStore(self.queue).load()), 6)
+        self.assertEqual(len(scheduler.TaskStore(self.queue).load()), 8)
 
     def test_dependencia_invalidada_en_cascada(self) -> None:
         lg_cola.run(self.root, [self.repo.event()], apply=True)
@@ -599,7 +608,7 @@ class LgColaTestCase(unittest.TestCase):
         result = self.cli("run", "--root", str(self.root), "--events", str(events))
         self.assertEqual(result.returncode, 0, result.stderr)
         outputs = json.loads(result.stdout)
-        self.assertEqual(actions(outputs), ["tarea", "tarea", "tarea"])
+        self.assertEqual(actions(outputs), ["tarea"] * 4)
         self.assertFalse(self.queue.exists())
 
     def test_cli_apply_y_status(self) -> None:
@@ -611,12 +620,12 @@ class LgColaTestCase(unittest.TestCase):
         status = self.cli("status", "--root", str(self.root))
         self.assertEqual(status.returncode, 0, status.stderr)
         payload = json.loads(status.stdout)
-        self.assertEqual(payload["cola"]["tareas"], 3)
-        self.assertEqual(payload["cola"]["estados"], {"BLOCKED": 2, "READY": 1})
+        self.assertEqual(payload["cola"]["tareas"], 4)
+        self.assertEqual(payload["cola"]["estados"], {"BLOCKED": 3, "READY": 1})
         self.assertEqual(payload["registro"]["evidencias"], 1)
         text = self.cli("status", "--root", str(self.root), "--format", "text")
         self.assertEqual(text.returncode, 0, text.stderr)
-        self.assertIn("cola LG19: 3 tarea(s)", text.stdout)
+        self.assertIn("cola LG19: 4 tarea(s)", text.stdout)
 
     def test_cli_sale_1_si_hay_bloqueo(self) -> None:
         events = self.root / "eventos.json"
@@ -643,9 +652,10 @@ class LgColaTestCase(unittest.TestCase):
         )
         result = self.cli("run", "--root", str(self.root), "--events", str(events))
         self.assertEqual(result.returncode, 0, result.stderr)
-        # art. 24 tiene módulo y test que lo citan (3 tareas); el art. 29 no tiene destino
-        # ejecutable y se queda en Planner + revisión (2), la separación de la segunda ronda.
-        self.assertEqual(len(json.loads(result.stdout)), 5)
+        # art. 24 tiene módulo y test que lo citan (4 tareas: el código fiscal `src/` obliga a
+        # auditor); el art. 29 no tiene destino ejecutable y se queda en Planner + revisión (2), la
+        # separación de la segunda ronda.
+        self.assertEqual(len(json.loads(result.stdout)), 6)
 
 
 class NormalisationTestCase(unittest.TestCase):
