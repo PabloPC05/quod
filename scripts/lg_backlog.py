@@ -92,18 +92,49 @@ python3 scripts/lg_backlog.py run --root . --events otros_eventos.json --fail-on
 
 Códigos de salida: `0` correcto; `1` con `--fail-on-review` si algún evento pide revisión, o
 con `--fail-on-gaps` si hay tickets; `2` error de uso o fichero de eventos ilegible.
+
+Cobertura medida (ronda 2)
+--------------------------
+`cobertura` no devuelve eventos: mide el inventario y publica, por norma, artículo y apartado,
+**seis ejes separados** —cita, implementación parcial, completa, exclusión, ambigüedad y
+validación— con **denominador explícito**, evidencia `fichero:línea` y límites. Los cuatro
+primeros forman el eje de formalización, que es excluyente y exhaustivo sobre las unidades
+indexadas (`planificado` y `sin_evidencia` completan la suma); ambigüedad y validación son ejes
+propios que nunca se suman al de formalización.
+
+- **Denominador.** Solo las fuentes base con índice suman unidades: una instantánea (`snapshot_of`)
+  o una histórica (`historical_of`) no duplica preceptos; su redacción se atribuye a la fuente base
+  (`source_entry`) y `instantaneas[]` publica los duplicados evitados.
+- **Cita ancha.** `completa` incluye la evidencia de artículo entero; `completa estricta` exige
+  evidencia de apartado en todos los apartados computables y es la tasa que no se puede inflar
+  citando `art. N`.
+- **Validación.** Se lee de `docs/COVERAGE.md` (con apartados y Golden AEAT) y no se deduce de la
+  formalización; una fila que no resuelve a un precepto no acredita nada y se publica con su motivo.
+- **Invariantes.** Los ejes deben sumar el denominador y ninguna unidad `completa`/`parcial` puede
+  quedarse sin evidencia; si un invariante falla, la CLI sale con `1`.
+
+```bash
+python3 scripts/lg_backlog.py cobertura --root . --pretty
+python3 scripts/lg_backlog.py cobertura --root . --nivel articulo --norma LIRPF_35_2006
+python3 scripts/lg_backlog.py cobertura --root . --nivel todo --limite 500
+python3 scripts/lg_backlog.py cobertura --root . --fail-under-completa 0.05
+```
+
+La documentación de la medición está en `docs/lg_cobertura.md` y las decisiones de la ronda 2 en
+`docs/lg_cobertura_r2.md`.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Sequence
+from typing import Any, Callable, Iterable, Iterator, Sequence
 
 SCHEMA = "quod.lg.backlog/1"
 TICKET_SCHEMA = "quod.lg.backlog.ticket/1"
@@ -344,6 +375,8 @@ class CoverageRow:
     module: str | None
     status: str
     notes: str
+    article_label: str = ""
+    golden: int | None = None
 
 
 @dataclass
@@ -1183,6 +1216,7 @@ def parse_coverage(root: Path, aliases: dict[str, str]) -> list[CoverageRow]:
         status_index = columns.index("estado")
         module_index = columns.index("modulo catala") if "modulo catala" in columns else None
         notes_index = columns.index("notas") if "notas" in columns else None
+        golden_index = columns.index("golden aeat") if "golden aeat" in columns else None
         if article_index >= len(cells) or status_index >= len(cells):
             continue
         norm_label = cells[0]
@@ -1200,6 +1234,9 @@ def parse_coverage(root: Path, aliases: dict[str, str]) -> list[CoverageRow]:
         status_match = _COVERAGE_STATUS_RE.search(cells[status_index].strip("`"))
         status = status_match.group("status") if status_match else ""
         notes = cells[notes_index] if notes_index is not None and notes_index < len(cells) else ""
+        golden: int | None = None
+        if golden_index is not None and golden_index < len(cells):
+            golden = _golden_count(cells[golden_index])
         rows.append(
             CoverageRow(
                 line=position + 1,
@@ -1209,9 +1246,17 @@ def parse_coverage(root: Path, aliases: dict[str, str]) -> list[CoverageRow]:
                 module=module,
                 status=status,
                 notes=notes,
+                article_label=cells[article_index],
+                golden=golden,
             )
         )
     return rows
+
+
+def _golden_count(cell: str) -> int | None:
+    """Casos Golden AEAT de una celda: `2` → 2; una celda vacía o no numérica → `None`."""
+    match = re.search(r"\d+", strip_accents(cell).strip("`"))
+    return int(match.group(0)) if match else None
 
 
 def _backlog_paths(root: Path) -> list[Path]:
@@ -2234,6 +2279,972 @@ def _ticket_event(ticket: dict[str, Any]) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------------------
+# Cobertura: métricas con denominador, evidencia y límites
+# --------------------------------------------------------------------------------------
+
+COBERTURA_SCHEMA = "quod.lg.cobertura/1"
+
+# Eje de formalización: excluyente y exhaustivo sobre las unidades indexadas. `cita` agrupa el
+# estado `declarado_sin_formalizar` del inventario (una declaración es una cita declarativa) y el
+# desglose por estado se publica aparte para no perder información.
+COB_COMPLETA = "completa"
+COB_PARCIAL = "parcial"
+COB_CITA = "cita"
+COB_EXCLUSION = "exclusion"
+COB_PLANIFICADO = "planificado"
+COB_SIN_EVIDENCIA = "sin_evidencia"
+
+COBERTURA_EJES = (
+    COB_COMPLETA,
+    COB_PARCIAL,
+    COB_CITA,
+    COB_EXCLUSION,
+    COB_PLANIFICADO,
+    COB_SIN_EVIDENCIA,
+)
+
+_EJE_POR_ESTADO = {
+    STATUS_FORMALIZED: COB_COMPLETA,
+    STATUS_PARTIAL: COB_PARCIAL,
+    STATUS_CITED: COB_CITA,
+    STATUS_DECLARED: COB_CITA,
+    STATUS_EXCLUDED: COB_EXCLUSION,
+    STATUS_PLANNED: COB_PLANIFICADO,
+    STATUS_UNCITED: COB_SIN_EVIDENCIA,
+}
+
+# Estado de un apartado en el inventario → eje de cobertura del apartado.
+_EJE_APARTADO = {
+    "formalizado": COB_COMPLETA,
+    "cita_sin_formalizar": COB_CITA,
+    "declarado_sin_formalizar": COB_CITA,
+    "exclusion_justificada": COB_EXCLUSION,
+    "sin_evidencia": COB_SIN_EVIDENCIA,
+}
+
+COBERTURA_NIVELES = ("norma", "articulo", "apartado", "todo")
+
+# De más conservador a más fuerte: cuando dos filas de `COVERAGE.md` tocan la misma unidad, gana la
+# más débil. Una métrica de cobertura nunca sube el estado que el repo declara.
+_VALIDACION_ORDEN = ("pendiente", "en_curso", "contrastado", "auditado", "validado_aeat")
+
+_EVIDENCIA_MUESTRA = 5
+_EJEMPLOS_INCONSISTENCIA = 20
+_RANGO_RE = re.compile(r"(?P<ini>\d{1,3})\s*[–—−-]\s*(?P<fin>\d{1,3})")
+_RANGO_MAX = 60
+
+
+def _tasa(numerador: int, denominador: int, denominador_id: str) -> dict[str, Any]:
+    """Tasa con su numerador y su denominador a la vista; sin denominador no hay valor."""
+    return {
+        "valor": round(numerador / denominador, 4) if denominador else None,
+        "numerador": numerador,
+        "denominador": denominador,
+        "denominador_id": denominador_id,
+    }
+
+
+def _referencias_de_fila(row: CoverageRow) -> tuple[list[Ref], list[str], list[str]]:
+    """Referencias de una fila de `COVERAGE.md` con los rangos expandidos.
+
+    Devuelve `(referencias, notas, motivos_de_no_expansion)`. Solo se expande el rango numérico
+    (`Arts. 22–24` → `art-22`, `art-23`, `art-24`) y **solo** cuando la fila nombra una única
+    norma: en una fila de dos normas (`Arts. 99–101 LIRPF; 74–112 RIRPF`) no se adivina a cuál
+    pertenece cada tramo y se deja fuera, con su motivo.
+    """
+
+    referencias: list[Ref] = [
+        Ref(ref.kind, ref.number, tuple(ref.apartados), ref.position) for ref in row.refs
+    ]
+    notas: list[str] = []
+    motivos: list[str] = []
+    etiqueta = row.article_label or ""
+    if "/" in row.norm_label:
+        if _RANGO_RE.search(etiqueta):
+            motivos.append(f"etiqueta_multinorma_no_expandida:{etiqueta}")
+        return referencias, notas, motivos
+    for match in _RANGO_RE.finditer(etiqueta):
+        inicio = int(match.group("ini"))
+        fin = int(match.group("fin"))
+        if fin < inicio or fin - inicio > _RANGO_MAX:
+            motivos.append(f"rango_no_expandido:{match.group(0).strip()}")
+            continue
+        for numero in range(inicio, fin + 1):
+            candidato = Ref("art", str(numero))
+            if not any(
+                existente.id == candidato.id and not existente.apartados
+                for existente in referencias
+            ):
+                referencias.append(candidato)
+        notas.append(f"rango_expandido:art-{inicio}..art-{fin}")
+    return referencias, notas, motivos
+
+
+def _rango_validacion(estado: str) -> int:
+    """Fuerza relativa de un estado de validación; lo desconocido pesa como lo más débil."""
+    return (
+        _VALIDACION_ORDEN.index(estado)
+        if estado in _VALIDACION_ORDEN
+        else len(_VALIDACION_ORDEN)
+    )
+
+
+def _indice_validacion(
+    rows: Sequence[CoverageRow],
+) -> tuple[
+    dict[tuple[str, str], dict[str, Any]],
+    dict[tuple[str, str, str], dict[str, Any]],
+    dict[str, Any],
+]:
+    """Validación declarada en `docs/COVERAGE.md`, por precepto y por apartado.
+
+    La validación se lee de la fila: una fila con apartados (`Art. 4.2`) valida esos apartados y
+    una fila sin apartados (`Art. 12`) valida el precepto entero. Una fila que no resuelve a
+    ninguna referencia no valida nada y se publica con su motivo en el resumen.
+    """
+
+    por_unidad: dict[tuple[str, str], dict[str, Any]] = {}
+    por_apartado: dict[tuple[str, str, str], dict[str, Any]] = {}
+    resumen: dict[str, Any] = {
+        "filas": len(rows),
+        "filas_sin_unidades": [],
+        "etiquetas_multinorma": [],
+        "rangos_expandidos": 0,
+        "filas_sin_norma": 0,
+        "golden_casos": 0,
+    }
+
+    def _registrar(
+        almacen: dict[Any, dict[str, Any]],
+        clave: Any,
+        row: CoverageRow,
+        preciso: bool,
+    ) -> None:
+        entrada = almacen.setdefault(
+            clave, {"estado": row.status or "desconocido", "lineas": [], "golden": None}
+        )
+        if _rango_validacion(row.status) < _rango_validacion(entrada["estado"]):
+            entrada["estado"] = row.status
+        if row.line not in entrada["lineas"]:
+            entrada["lineas"].append(row.line)
+        if row.golden is not None:
+            entrada["golden"] = max(entrada["golden"] or 0, row.golden)
+        entrada["por_apartado"] = bool(entrada.get("por_apartado")) or preciso
+
+    for row in rows:
+        if row.norm_id is None:
+            resumen["filas_sin_norma"] += 1
+            continue
+        resumen["golden_casos"] += row.golden or 0
+        referencias, notas, motivos = _referencias_de_fila(row)
+        resumen["rangos_expandidos"] += len(notas)
+        resumen["etiquetas_multinorma"].extend(motivos)
+        if not referencias:
+            resumen["filas_sin_unidades"].append(
+                {
+                    "linea": row.line,
+                    "norma": row.norm_label,
+                    "etiqueta": row.article_label,
+                    "estado": row.status,
+                    "motivo": motivos[0] if motivos else "etiqueta_sin_preceptos_interpretables",
+                }
+            )
+            continue
+        for ref in referencias:
+            _registrar(por_unidad, (row.norm_id, ref.id), row, bool(ref.apartados))
+            for apartado in ref.apartados:
+                _registrar(por_apartado, (row.norm_id, ref.id, apartado), row, True)
+    return por_unidad, por_apartado, resumen
+
+
+def _precision_de_formalizacion(entry: dict[str, Any]) -> str | None:
+    """`apartado` si toda la evidencia formaliza por apartado, `articulo` si toda es ancha."""
+    precisiones = {
+        apartado["evidence_precision"]
+        for apartado in entry.get("apartados") or []
+        if apartado.get("evidence_precision")
+    }
+    if not precisiones:
+        return None
+    if precisiones == {"apartado"}:
+        return "apartado"
+    if precisiones == {"articulo"}:
+        return "articulo"
+    return "mixto"
+
+
+def _evidencia_muestra(items: Iterable[str]) -> list[str]:
+    """Primeras `_EVIDENCIA_MUESTRA` evidencias de una unidad, ordenadas y sin repetir."""
+    return sorted({item for item in items if item})[:_EVIDENCIA_MUESTRA]
+
+
+def _acumulador() -> dict[str, Any]:
+    """Contadores de una norma o del total."""
+    return {
+        "preceptos": 0,
+        "preceptos_computables": 0,
+        "apartados": 0,
+        "apartados_computables": 0,
+        "por_eje": {eje: 0 for eje in COBERTURA_EJES},
+        "por_estado_inventario": {},
+        "apartados_por_eje": {eje: 0 for eje in COBERTURA_EJES},
+        "precision": {
+            "completa": {"apartado": 0, "articulo": 0, "mixto": 0},
+            "parcial": {"apartado": 0, "articulo": 0, "mixto": 0},
+        },
+        "ambiguedad": 0,
+        "planificado": 0,
+        "validacion": {},
+        "golden": 0,
+        "evidencia_muestra": {},
+    }
+
+
+def _sumar_ambito(ambito: dict[str, Any], unidad: dict[str, Any]) -> None:
+    """Suma una unidad al acumulador de una norma o del total."""
+    ambito["preceptos"] += 1
+    ambito["por_eje"][unidad["eje"]] += 1
+    estado = unidad["estado_inventario"]
+    ambito["por_estado_inventario"][estado] = ambito["por_estado_inventario"].get(estado, 0) + 1
+    if unidad["eje"] != COB_EXCLUSION:
+        ambito["preceptos_computables"] += 1
+    if unidad["eje"] == COB_PLANIFICADO:
+        ambito["planificado"] += 1
+    if unidad["eje"] in (COB_COMPLETA, COB_PARCIAL) and unidad["precision"]:
+        ambito["precision"][unidad["eje"]][unidad["precision"]] += 1
+    if unidad["ambiguedad"]:
+        ambito["ambiguedad"] += 1
+    for apartado in unidad["apartados"]:
+        ambito["apartados"] += 1
+        ambito["apartados_por_eje"][apartado["eje"]] += 1
+        if apartado["eje"] != COB_EXCLUSION:
+            ambito["apartados_computables"] += 1
+    if unidad["validacion"]:
+        estado_validacion = unidad["validacion"]["estado"]
+        ambito["validacion"][estado_validacion] = (
+            ambito["validacion"].get(estado_validacion, 0) + 1
+        )
+        ambito["golden"] += unidad["validacion"].get("golden") or 0
+    else:
+        ambito["validacion"]["sin_declaracion"] = (
+            ambito["validacion"].get("sin_declaracion", 0) + 1
+        )
+    muestras = ambito["evidencia_muestra"].setdefault(unidad["eje"], set())
+    for item in unidad["evidencia"].get(unidad["eje"]) or []:
+        muestras.add(item)
+
+
+def _serializar_ambito(ambito: dict[str, Any]) -> dict[str, Any]:
+    """Acumulador listo para JSON: conjuntos a listas ordenadas y tasas con denominador."""
+    completo = ambito["por_eje"][COB_COMPLETA]
+    return {
+        "preceptos": ambito["preceptos"],
+        "preceptos_computables": ambito["preceptos_computables"],
+        "apartados": ambito["apartados"],
+        "apartados_computables": ambito["apartados_computables"],
+        "por_eje": dict(ambito["por_eje"]),
+        "por_estado_inventario": dict(sorted(ambito["por_estado_inventario"].items())),
+        "apartados_por_eje": dict(ambito["apartados_por_eje"]),
+        "precision": {clave: dict(valor) for clave, valor in ambito["precision"].items()},
+        "ambiguedad": ambito["ambiguedad"],
+        "validacion": dict(sorted(ambito["validacion"].items())),
+        "golden": ambito["golden"],
+        "tasas": {
+            "completa_preceptos": _tasa(
+                completo, ambito["preceptos_computables"], "preceptos_computables"
+            ),
+            "completa_apartados": _tasa(
+                ambito["apartados_por_eje"][COB_COMPLETA],
+                ambito["apartados_computables"],
+                "apartados_computables",
+            ),
+            "cita_preceptos": _tasa(
+                ambito["por_eje"][COB_CITA],
+                ambito["preceptos_computables"],
+                "preceptos_computables",
+            ),
+        },
+        "evidencia_muestra": {
+            eje: sorted(items) for eje, items in sorted(ambito["evidencia_muestra"].items())
+        },
+    }
+
+
+def _unidad_de_cobertura(
+    entry: dict[str, Any],
+    validacion: dict[str, Any] | None,
+    validacion_apartados: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Una unidad del inventario vista por los seis ejes, con su evidencia."""
+    apartados = []
+    for apartado in entry.get("apartados") or []:
+        declarado = validacion_apartados.get(apartado["id"])
+        apartados.append(
+            {
+                "id": apartado["id"],
+                "estado": apartado["status"],
+                "eje": _EJE_APARTADO.get(apartado["status"], COB_SIN_EVIDENCIA),
+                "precision": apartado.get("evidence_precision"),
+                "evidencia": _evidencia_muestra(apartado.get("formalized_in") or []),
+                "validacion": declarado["estado"] if declarado else None,
+            }
+        )
+    eje = _EJE_POR_ESTADO.get(entry["status"], COB_SIN_EVIDENCIA)
+    evidencia: dict[str, list[str]] = {}
+    if eje == COB_COMPLETA:
+        evidencia[COB_COMPLETA] = sorted(
+            {
+                item
+                for apartado in entry.get("apartados") or []
+                if apartado["status"] == "formalizado"
+                for item in apartado.get("formalized_in") or []
+            }
+        )
+    elif eje == COB_PARCIAL:
+        evidencia[COB_PARCIAL] = sorted(
+            {
+                item
+                for apartado in entry.get("apartados") or []
+                if apartado["status"] == "formalizado"
+                for item in apartado.get("formalized_in") or []
+            }
+        )
+    elif eje == COB_EXCLUSION:
+        evidencia[COB_EXCLUSION] = sorted(
+            {
+                item
+                for apartado in entry.get("apartados") or []
+                if apartado["status"] == "exclusion_justificada"
+                for item in apartado.get("excluded_by") or []
+            }
+        )
+        if not evidencia[COB_EXCLUSION]:
+            evidencia[COB_EXCLUSION] = list(entry.get("evidence") or [])[:1]
+    else:
+        evidencia[eje] = list(entry.get("evidence") or [])
+    return {
+        "norm_id": entry["norm_id"],
+        "id": entry["id"],
+        "titulo": entry.get("title") or "",
+        "eje": eje,
+        "estado_inventario": entry["status"],
+        "precision": (
+            _precision_de_formalizacion(entry)
+            if eje in (COB_COMPLETA, COB_PARCIAL)
+            else None
+        ),
+        "apartados": apartados,
+        "ambiguedad": GAP_AMBIGUITY in (entry.get("gaps") or []),
+        "validacion": validacion,
+        "evidencia": evidencia,
+        "source_entry": entry.get("source_entry"),
+    }
+
+
+def _medicion_huella(payload: dict[str, Any]) -> str:
+    """Huella determinista de una sección publicada: dos ejecuciones iguales, misma huella."""
+    canonico = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonico.encode("utf-8")).hexdigest()
+
+
+def _fuentes_huella(fuentes: Sequence[dict[str, Any]]) -> str:
+    """Huella de las fuentes fijadas que entran en el denominador."""
+    lineas = [
+        "|".join(
+            [
+                str(fuente["id"]),
+                str(fuente["rol"]),
+                str(fuente["sha256"] or ""),
+                str(fuente["commit"] or ""),
+                str(fuente["preceptos_indexados"]),
+            ]
+        )
+        for fuente in fuentes
+    ]
+    return hashlib.sha256("\n".join(sorted(lineas)).encode("utf-8")).hexdigest()
+
+
+def build_cobertura(
+    root: Path,
+    events: Sequence[dict] | None = None,
+    *,
+    include_uncited: bool = False,
+    nivel: str = "norma",
+    norma: str | None = None,
+    limite: int = 0,
+) -> dict[str, Any]:
+    """Métricas de cobertura por norma, artículo y apartado, con denominador y evidencia.
+
+    Se apoya en `build_inventory` (una sola lectura del corpus) y en las filas de
+    `docs/COVERAGE.md` para el eje de validación. No escribe, no descarga y no ejecuta Catala.
+    """
+    if nivel not in COBERTURA_NIVELES:
+        raise ValueError(f"nivel desconocido: {nivel}")
+    root = Path(root)
+    inventario = build_inventory(root, list(events or []), include_uncited=include_uncited)
+    normas = load_manifest(root)
+    alias = alias_index(normas, _fragment_aliases(root))
+    validacion_unidades, validacion_apartados, validacion_resumen = _indice_validacion(
+        parse_coverage(root, alias)
+    )
+
+    total = _acumulador()
+    por_norma: list[dict[str, Any]] = []
+    acumuladores: dict[str, dict[str, Any]] = {}
+    unidades: list[dict[str, Any]] = []
+    for entry in inventario["preceptos"]:
+        norm_id = entry["norm_id"]
+        clave = (norm_id, entry["id"])
+        declarada = validacion_unidades.get(clave)
+        apartados_validados = {
+            apartado: validacion_apartados[(norm_id, entry["id"], apartado)]
+            for apartado in (item["id"] for item in entry.get("apartados") or [])
+            if (norm_id, entry["id"], apartado) in validacion_apartados
+        }
+        unidad = _unidad_de_cobertura(entry, declarada, apartados_validados)
+        unidades.append(unidad)
+        acumulador = acumuladores.setdefault(norm_id, _acumulador())
+        _sumar_ambito(acumulador, unidad)
+        _sumar_ambito(total, unidad)
+
+    for norm in normas:
+        if norm.id not in acumuladores:
+            continue
+        por_norma.append(
+            {
+                "norm_id": norm.id,
+                "alias": norm.alias,
+                "boe_id": norm.boe_id,
+                "tax_year": norm.tax_year,
+                "rol": norm.role,
+                **_serializar_ambito(acumuladores[norm.id]),
+            }
+        )
+
+    preceptos = total["preceptos"]
+    apartados = total["apartados"]
+    indexados = {
+        item["id"]: item["preceptos_indexados"] for item in inventario["norms"]
+    }
+    excluidos = total["por_eje"][COB_EXCLUSION]
+    apartados_excluidos = total["apartados_por_eje"][COB_EXCLUSION]
+    completas = total["por_eje"][COB_COMPLETA]
+    completas_estrictas = total["precision"][COB_COMPLETA]["apartado"]
+
+    fuentes = [
+        {
+            "id": norm.id,
+            "alias": norm.alias,
+            "rol": norm.role,
+            "snapshot_of": norm.snapshot_of,
+            "historical_of": norm.historical_of,
+            "sha256": norm.sha256,
+            "commit": norm.commit,
+            "preceptos_indexados": indexados.get(norm.id, 0),
+            "suma_al_denominador": norm.role == "base" and indexados.get(norm.id, 0) > 0,
+            "motivo": (
+                "fuente_base_con_indice"
+                if norm.role == "base" and indexados.get(norm.id, 0) > 0
+                else "fuente_base_sin_indice"
+                if norm.role == "base"
+                else f"{norm.role}_no_suma"
+            ),
+        }
+        for norm in normas
+    ]
+
+    instantaneas = []
+    duplicados_evitados = 0
+    for norm in normas:
+        if norm.role == "base":
+            continue
+        atribuidos = sorted(
+            {
+                f"{entry['norm_id']}#{entry['id']}"
+                for entry in inventario["preceptos"]
+                if entry.get("source_entry") == norm.id
+            }
+        )
+        duplicados_evitados += len(atribuidos)
+        instantaneas.append(
+            {
+                "id": norm.id,
+                "rol": norm.role,
+                "snapshot_of": norm.snapshot_of,
+                "historical_of": norm.historical_of,
+                "use_for": list(norm.use_for),
+                "preceptos_atribuidos": atribuidos,
+                "suma_al_denominador": False,
+                "motivo": (
+                    "su redacción se atribuye a la fuente base sin sumar una segunda unidad"
+                ),
+            }
+        )
+
+    inconsistencias = _inconsistencias_cobertura(unidades, validacion_resumen)
+
+    denominadores = {
+        "normas_fijadas": len(normas),
+        "normas_en_el_denominador": sum(1 for fuente in fuentes if fuente["suma_al_denominador"]),
+        "preceptos": preceptos,
+        "preceptos_computables": preceptos - excluidos,
+        "preceptos_excluidos": excluidos,
+        "apartados": apartados,
+        "apartados_computables": apartados - apartados_excluidos,
+        "apartados_excluidos": apartados_excluidos,
+        "unidades_por_nivel": {
+            "norma": len(por_norma),
+            "articulo": preceptos,
+            "apartado": apartados,
+        },
+        "instantaneas_no_contadas": len(instantaneas),
+        "duplicados_evitados": duplicados_evitados,
+    }
+
+    tasas = {
+        "completa_preceptos": _tasa(completas, preceptos, "preceptos_indexados"),
+        "completa_preceptos_computables": _tasa(
+            completas, preceptos - excluidos, "preceptos_computables"
+        ),
+        "completa_estricta_preceptos": _tasa(
+            completas_estrictas, preceptos - excluidos, "preceptos_computables"
+        ),
+        "parcial_preceptos": _tasa(
+            total["por_eje"][COB_PARCIAL], preceptos - excluidos, "preceptos_computables"
+        ),
+        "cita_preceptos": _tasa(
+            total["por_eje"][COB_CITA], preceptos - excluidos, "preceptos_computables"
+        ),
+        "exclusion_preceptos": _tasa(excluidos, preceptos, "preceptos_indexados"),
+        "planificado_preceptos": _tasa(
+            total["por_eje"][COB_PLANIFICADO], preceptos - excluidos, "preceptos_computables"
+        ),
+        "sin_evidencia_preceptos": _tasa(
+            total["por_eje"][COB_SIN_EVIDENCIA], preceptos, "preceptos_indexados"
+        ),
+        "completa_apartados": _tasa(
+            total["apartados_por_eje"][COB_COMPLETA],
+            apartados - apartados_excluidos,
+            "apartados_computables",
+        ),
+        "completa_apartados_indexados": _tasa(
+            total["apartados_por_eje"][COB_COMPLETA], apartados, "apartados_indexados"
+        ),
+        "ambiguedad_preceptos": _tasa(
+            total["ambiguedad"], preceptos - excluidos, "preceptos_computables"
+        ),
+        "validado_aeat_preceptos": _tasa(
+            total["validacion"].get("validado_aeat", 0), preceptos, "preceptos_indexados"
+        ),
+    }
+
+    ambiguedad = {
+        "preceptos": total["ambiguedad"],
+        "apartados_en_preceptos_ambiguos": sum(
+            len(unidad["apartados"]) for unidad in unidades if unidad["ambiguedad"]
+        ),
+        "por_eje": _contar(unidades, lambda unidad: unidad["ambiguedad"], "eje"),
+        "tasa": tasas["ambiguedad_preceptos"],
+        "regla": (
+            "una ambigüedad no formaliza ni excluye por sí sola: sube review_required del ticket "
+            "y se mide aparte del eje de formalización"
+        ),
+    }
+
+    validacion = {
+        "por_estado": total["validacion"],
+        "apartados_declarados": len(validacion_apartados),
+        "filas": validacion_resumen["filas"],
+        "filas_sin_unidades": validacion_resumen["filas_sin_unidades"],
+        "filas_sin_norma": validacion_resumen["filas_sin_norma"],
+        "etiquetas_multinorma": sorted(set(validacion_resumen["etiquetas_multinorma"])),
+        "rangos_expandidos": validacion_resumen["rangos_expandidos"],
+        "golden_aeat": {
+            "casos_declarados": validacion_resumen["golden_casos"],
+            "unidades_con_golden": sum(
+                1 for unidad in unidades if (unidad["validacion"] or {}).get("golden")
+            ),
+        },
+        "tasa_validado_aeat": tasas["validado_aeat_preceptos"],
+        "regla": (
+            "la validación se declara en docs/COVERAGE.md y no se deduce de la formalización: "
+            "`auditado` o `validado_aeat` sin fila no existen, y una unidad formalizada sin fila "
+            "sigue `sin_declaracion`"
+        ),
+    }
+
+    formalizacion = {
+        "por_eje": dict(total["por_eje"]),
+        "por_estado_inventario": dict(sorted(total["por_estado_inventario"].items())),
+        "precision": {clave: dict(valor) for clave, valor in total["precision"].items()},
+        "tickets": inventario["counts"]["tickets"],
+        "review_required": inventario["counts"].get("review_required", 0),
+    }
+
+    invariantes = _invariantes_cobertura(
+        total=total,
+        preceptos=preceptos,
+        apartados=apartados,
+        unidades=unidades,
+    )
+
+    limite = max(0, int(limite))
+    detalle: dict[str, Any] = {
+        "nivel": nivel,
+        "filtro_norma": norma,
+        "limite": limite,
+        "truncado": False,
+        "nota_filtro": (
+            "el filtro de norma recorta las listas de detalle; los totales y las tasas siguen "
+            "siendo del corpus entero"
+        ),
+    }
+    seleccion = [
+        unidad
+        for unidad in unidades
+        if norma is None or unidad["norm_id"] == norma
+    ]
+    if nivel in ("articulo", "todo"):
+        filas = [_fila_articulo(unidad) for unidad in seleccion]
+        if limite:
+            detalle["truncado"] = len(filas) > limite
+            filas = filas[:limite]
+        detalle["por_articulo"] = filas
+    if nivel in ("apartado", "todo"):
+        filas_apartado = [
+            {
+                "norm_id": unidad["norm_id"],
+                "precepto": unidad["id"],
+                "apartado": apartado["id"],
+                "estado": apartado["estado"],
+                "eje": apartado["eje"],
+                "precision": apartado["precision"],
+                "validacion": apartado["validacion"],
+                "evidencia": apartado["evidencia"],
+            }
+            for unidad in seleccion
+            for apartado in unidad["apartados"]
+        ]
+        if limite:
+            detalle["truncado"] = detalle["truncado"] or len(filas_apartado) > limite
+            filas_apartado = filas_apartado[:limite]
+        detalle["por_apartado"] = filas_apartado
+
+    if norma is not None:
+        por_norma = [fila for fila in por_norma if fila["norm_id"] == norma]
+
+    limites = list(inventario["limits"])
+    limites.extend(
+        [
+            "El denominador son las unidades indexadas de las fuentes base fijadas: una "
+            "instantánea (snapshot_of) o una histórica (historical_of) no suma una segunda "
+            "unidad; su redacción se atribuye a la fuente base y queda listada en `instantaneas`.",
+            f"`completa` es el `formalizado` del inventario: {completas} preceptos, de los que "
+            f"{completas_estrictas} se sostienen con evidencia de apartado y "
+            f"{completas - completas_estrictas} (o mixta) incluyen al menos una cita ancha de "
+            "artículo entero. La tasa conservadora es `completa_estricta_preceptos`.",
+            "La validación (`auditado`, `validado_aeat`) no se deduce de la formalización ni la "
+            "formalización de la validación: se leen de filas distintas y se publican en ejes "
+            "distintos.",
+            "Una fila de `docs/COVERAGE.md` que no resuelve a ningún precepto no acredita nada: se "
+            "publica en `validacion.filas_sin_unidades` con su motivo (rango multinorma o "
+            "etiqueta no interpretable) en lugar de atribuirse a la norma más probable.",
+            "La ambigüedad se detecta por fórmulas del texto legal (`podrá`, `en su caso`, "
+            "`reglamentariamente`…): mide revisión pendiente, no imposibilidad de modelar.",
+            "El eje de formalización de un apartado es el del inventario; `completa` de un "
+            "precepto exige que todos sus apartados computables tengan evidencia de "
+            "formalización, no que la evidencia sea bonita.",
+        ]
+    )
+
+    return {
+        "schema": COBERTURA_SCHEMA,
+        "generated_by": "scripts/lg_backlog.py",
+        "denominadores": denominadores,
+        "formalizacion": formalizacion,
+        "ambiguedad": ambiguedad,
+        "validacion": validacion,
+        "tasas": tasas,
+        "por_norma": por_norma,
+        "fuentes": fuentes,
+        "instantaneas": instantaneas,
+        "inconsistencias": inconsistencias,
+        "invariantes": invariantes,
+        "huella": {
+            "fuentes": _fuentes_huella(fuentes),
+            "medicion": _medicion_huella(
+                {
+                    "denominadores": denominadores,
+                    "formalizacion": formalizacion["por_eje"],
+                    "apartados": total["apartados_por_eje"],
+                    "validacion": total["validacion"],
+                    "ambiguedad": ambiguedad["preceptos"],
+                    "precision": formalizacion["precision"],
+                }
+            ),
+        },
+        "limites": limites,
+        "detalle": detalle,
+    }
+
+
+def _contar(
+    unidades: Sequence[dict[str, Any]],
+    condicion: Any,
+    campo: str,
+) -> dict[str, int]:
+    """Cuenta unidades que cumplen `condicion`, agrupadas por `campo`."""
+    conteo: dict[str, int] = {}
+    for unidad in unidades:
+        if not condicion(unidad):
+            continue
+        clave = str(unidad[campo])
+        conteo[clave] = conteo.get(clave, 0) + 1
+    return dict(sorted(conteo.items()))
+
+
+def _fila_articulo(unidad: dict[str, Any]) -> dict[str, Any]:
+    """Fila de detalle por artículo: el estado, su precisión y la evidencia que lo sostiene."""
+    return {
+        "norm_id": unidad["norm_id"],
+        "id": unidad["id"],
+        "titulo": unidad["titulo"],
+        "eje": unidad["eje"],
+        "estado_inventario": unidad["estado_inventario"],
+        "precision": unidad["precision"],
+        "ambiguedad": unidad["ambiguedad"],
+        "validacion": unidad["validacion"],
+        "apartados_total": len(unidad["apartados"]),
+        "apartados_formalizados": sum(
+            1 for apartado in unidad["apartados"] if apartado["eje"] == COB_COMPLETA
+        ),
+        "apartados_excluidos": sum(
+            1 for apartado in unidad["apartados"] if apartado["eje"] == COB_EXCLUSION
+        ),
+        "apartados_faltantes": [
+            apartado["id"]
+            for apartado in unidad["apartados"]
+            if apartado["eje"] not in (COB_COMPLETA, COB_EXCLUSION)
+        ],
+        "evidencia": _evidencia_muestra(unidad["evidencia"].get(unidad["eje"]) or []),
+        "source_entry": unidad["source_entry"],
+    }
+
+
+def _area_de_evidencia(item: str) -> str:
+    """Área de `src/` a la que pertenece una evidencia `fichero:línea`."""
+    return "ccaa" if item.startswith("src/ccaa/") else "estatal"
+
+
+def _area_de_la_norma(norm_id: str) -> str:
+    """Área esperable de la evidencia de una norma: autonómica o estatal."""
+    return "ccaa" if norm_id.startswith("CCAA_") else "estatal"
+
+
+def _inconsistencias_cobertura(
+    unidades: Sequence[dict[str, Any]],
+    validacion_resumen: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Contradicciones entre lo declarado y lo medido, con su evidencia (no son puertas)."""
+    inconsistencia: list[dict[str, Any]] = []
+
+    sin_formalizar = [
+        unidad
+        for unidad in unidades
+        if unidad["validacion"]
+        and unidad["validacion"]["estado"] in ("auditado", "validado_aeat")
+        and unidad["eje"] != COB_COMPLETA
+    ]
+    inconsistencia.append(
+        {
+            "id": "validacion_sin_formalizacion",
+            "total": len(sin_formalizar),
+            "detalle": (
+                "unidades que `docs/COVERAGE.md` declara `auditado` o `validado_aeat` y que el "
+                "inventario no mide como `completa`"
+            ),
+            "ejemplos": [
+                {
+                    "norm_id": unidad["norm_id"],
+                    "id": unidad["id"],
+                    "eje": unidad["eje"],
+                    "validacion": unidad["validacion"]["estado"],
+                    "evidencia": [
+                        f"docs/COVERAGE.md:{linea}"
+                        for linea in unidad["validacion"]["lineas"]
+                    ],
+                }
+                for unidad in sin_formalizar[:_EJEMPLOS_INCONSISTENCIA]
+            ],
+        }
+    )
+
+    validadas_sin_unidad = [
+        fila
+        for fila in validacion_resumen["filas_sin_unidades"]
+        if fila["estado"] == "validado_aeat"
+    ]
+    inconsistencia.append(
+        {
+            "id": "fila_validada_sin_unidades",
+            "total": len(validadas_sin_unidad),
+            "detalle": (
+                "filas `validado_aeat` que no resuelven a ningún precepto indexado: la validación "
+                "no se puede acreditar sobre una unidad inexistente"
+            ),
+            "ejemplos": validadas_sin_unidad[:_EJEMPLOS_INCONSISTENCIA],
+        }
+    )
+
+    ancha = [
+        unidad
+        for unidad in unidades
+        if unidad["eje"] == COB_COMPLETA and unidad["precision"] in ("articulo", "mixto")
+    ]
+    inconsistencia.append(
+        {
+            "id": "formalizacion_por_cita_ancha",
+            "total": len(ancha),
+            "detalle": (
+                "preceptos `completa` con al menos una cita ancha de artículo entero: la "
+                "formalización se apoya en una mención que no distingue apartados"
+            ),
+            "ejemplos": [
+                {
+                    "norm_id": unidad["norm_id"],
+                    "id": unidad["id"],
+                    "precision": unidad["precision"],
+                    "evidencia": _evidencia_muestra(
+                        unidad["evidencia"].get(COB_COMPLETA) or []
+                    ),
+                }
+                for unidad in ancha[:_EJEMPLOS_INCONSISTENCIA]
+            ],
+        }
+    )
+
+    ambiguo_formalizado = [
+        unidad
+        for unidad in unidades
+        if unidad["eje"] == COB_COMPLETA and unidad["ambiguedad"]
+    ]
+    inconsistencia.append(
+        {
+            "id": "ambiguedad_en_formalizado",
+            "total": len(ambiguo_formalizado),
+            "detalle": (
+                "preceptos `completa` cuyo texto contiene fórmulas ambiguas: formalizar no cierra "
+                "la revisión (`review_required`)"
+            ),
+            "ejemplos": [
+                {"norm_id": unidad["norm_id"], "id": unidad["id"]}
+                for unidad in ambiguo_formalizado[:_EJEMPLOS_INCONSISTENCIA]
+            ],
+        }
+    )
+
+    otra_area = []
+    for unidad in unidades:
+        if unidad["eje"] not in (COB_COMPLETA, COB_PARCIAL):
+            continue
+        # Se mira la evidencia completa del eje, no la muestra recortada de `por_articulo`:
+        # decidir el área con cinco líneas de veinte atribuiría a otra área unidades que sí
+        # tienen evidencia en la suya.
+        evidencias = list(unidad["evidencia"].get(unidad["eje"]) or [])
+        if not evidencias:
+            continue
+        areas = {_area_de_evidencia(item) for item in evidencias}
+        if _area_de_la_norma(unidad["norm_id"]) not in areas:
+            otra_area.append((unidad, evidencias[:_EVIDENCIA_MUESTRA]))
+    inconsistencia.append(
+        {
+            "id": "evidencia_de_otra_area",
+            "total": len(otra_area),
+            "detalle": (
+                "unidades `completa`/`parcial` cuya única evidencia de formalización está en "
+                "módulos de la otra área (una norma estatal sostenida solo por `src/ccaa/`, o al "
+                "revés): la atribución por alias de la misma frase puede estar llevando el "
+                "artículo a la norma equivocada. Se publica con su evidencia y se revisa a mano; "
+                "la medición no la reasigna"
+            ),
+            "ejemplos": [
+                {
+                    "norm_id": unidad["norm_id"],
+                    "id": unidad["id"],
+                    "eje": unidad["eje"],
+                    "evidencia": evidencias,
+                }
+                for unidad, evidencias in otra_area[:_EJEMPLOS_INCONSISTENCIA]
+            ],
+        }
+    )
+
+    return inconsistencia
+
+
+def _invariantes_cobertura(
+    *,
+    total: dict[str, Any],
+    preceptos: int,
+    apartados: int,
+    unidades: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Invariantes aritméticos de la medición: si uno falla, la cobertura no es publicable."""
+    suma_ejes = sum(total["por_eje"].values())
+    suma_apartados = sum(total["apartados_por_eje"].values())
+    formalizadas = [
+        unidad for unidad in unidades if unidad["eje"] in (COB_COMPLETA, COB_PARCIAL)
+    ]
+    sin_evidencia = [
+        unidad
+        for unidad in formalizadas
+        if not any(apartado["evidencia"] for apartado in unidad["apartados"])
+    ]
+    citadas_con_formalizacion = [
+        unidad
+        for unidad in unidades
+        if unidad["eje"] in (COB_CITA, COB_PLANIFICADO, COB_SIN_EVIDENCIA)
+        and any(
+            apartado["estado"] == "formalizado" for apartado in unidad["apartados"]
+        )
+    ]
+    return [
+        {
+            "id": "ejes_suman_denominador",
+            "ok": suma_ejes == preceptos,
+            "detalle": f"{suma_ejes} unidades clasificadas frente a {preceptos} indexadas",
+        },
+        {
+            "id": "apartados_suman_denominador",
+            "ok": suma_apartados == apartados,
+            "detalle": f"{suma_apartados} apartados clasificados frente a {apartados} indexados",
+        },
+        {
+            "id": "formalizacion_tiene_evidencia",
+            "ok": not sin_evidencia,
+            "detalle": (
+                f"{len(sin_evidencia)} unidades `completa`/`parcial` sin evidencia de "
+                "formalización: la mera mención no formaliza"
+            ),
+        },
+        {
+            "id": "cita_no_es_formalizacion",
+            "ok": not citadas_con_formalizacion,
+            "detalle": (
+                f"{len(citadas_con_formalizacion)} unidades citadas o planificadas con algún "
+                "apartado formalizado (deberían ser `parcial`)"
+            ),
+        },
+        {
+            "id": "exclusion_no_suma_al_computable",
+            "ok": total["preceptos"] - total["por_eje"][COB_EXCLUSION]
+            == total["preceptos_computables"],
+            "detalle": "las exclusiones justificadas quedan fuera del denominador computable",
+        },
+    ]
+
+
+# --------------------------------------------------------------------------------------
 # API pública
 # --------------------------------------------------------------------------------------
 
@@ -2257,6 +3268,30 @@ def inventory(
 ) -> dict[str, Any]:
     """Inventario completo (preceptos, tickets, eventos y contadores)."""
     return build_inventory(Path(root), events or [], include_uncited=include_uncited)
+
+
+def cobertura(
+    root: Path,
+    events: list[dict] | None = None,
+    *,
+    include_uncited: bool = False,
+    nivel: str = "norma",
+    norma: str | None = None,
+    limite: int = 0,
+) -> dict[str, Any]:
+    """Métricas de cobertura por norma, artículo y apartado, con denominadores y evidencia.
+
+    Es medición, no backlog: no devuelve eventos. El contrato de eventos de la línea sigue
+    siendo `run(root, events)`.
+    """
+    return build_cobertura(
+        Path(root),
+        events or [],
+        include_uncited=include_uncited,
+        nivel=nivel,
+        norma=norma,
+        limite=limite,
+    )
 
 
 # --------------------------------------------------------------------------------------
@@ -2309,8 +3344,11 @@ def build_parser() -> argparse.ArgumentParser:
         "command",
         nargs="?",
         default="run",
-        choices=("run", "inventory", "tickets"),
-        help="run: eventos (por defecto); inventory: inventario completo; tickets: solo tickets",
+        choices=("run", "inventory", "tickets", "cobertura"),
+        help=(
+            "run: eventos (por defecto); inventory: inventario completo; tickets: solo tickets; "
+            "cobertura: métricas de cobertura con denominadores y evidencia"
+        ),
     )
     parser.add_argument(
         "--root", default=".", help="raíz del repo (por defecto, el directorio actual)"
@@ -2323,6 +3361,34 @@ def build_parser() -> argparse.ArgumentParser:
         "--include-uncited",
         action="store_true",
         help="genera tickets también para preceptos que ningún fichero del repo menciona",
+    )
+    parser.add_argument(
+        "--nivel",
+        default="norma",
+        choices=COBERTURA_NIVELES,
+        help=(
+            "detalle de `cobertura`: norma (por defecto), articulo, apartado o todo; los totales "
+            "se publican siempre"
+        ),
+    )
+    parser.add_argument(
+        "--norma", default=None, help="`cobertura`: limita las listas de detalle a una norma"
+    )
+    parser.add_argument(
+        "--limite",
+        type=int,
+        default=0,
+        help="`cobertura`: máximo de filas de detalle por nivel (0 = sin límite)",
+    )
+    parser.add_argument(
+        "--fail-under-completa",
+        type=float,
+        default=None,
+        metavar="TASA",
+        help=(
+            "`cobertura`: sale con 1 si la tasa de cobertura completa sobre preceptos "
+            "computables baja de TASA (0-1)"
+        ),
     )
     parser.add_argument(
         "--fail-on-review",
@@ -2347,6 +3413,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         events = _load_events(args.events)
     except SystemExit as error:
         return int(error.code) if isinstance(error.code, int) else 2
+    if args.command == "cobertura":
+        try:
+            metricas = build_cobertura(
+                root,
+                events,
+                include_uncited=args.include_uncited,
+                nivel=args.nivel,
+                norma=args.norma,
+                limite=args.limite,
+            )
+        except ValueError as error:
+            return _usage_error(str(error))
+        _dump(metricas, args.pretty)
+        fallidos = [item for item in metricas["invariantes"] if not item["ok"]]
+        if fallidos:
+            print(
+                "invariantes de cobertura incumplidos: "
+                + "; ".join(f"{item['id']}: {item['detalle']}" for item in fallidos),
+                file=sys.stderr,
+            )
+            return 1
+        if args.fail_under_completa is not None:
+            tasa = metricas["tasas"]["completa_preceptos_computables"]
+            if tasa["valor"] is None or tasa["valor"] < args.fail_under_completa:
+                print(
+                    "cobertura completa por debajo del umbral: "
+                    f"{tasa['numerador']}/{tasa['denominador']} "
+                    f"(tasa {tasa['valor']}, mínimo {args.fail_under_completa})",
+                    file=sys.stderr,
+                )
+                return 1
+        return 0
     data = build_inventory(root, events, include_uncited=args.include_uncited)
     if args.command == "inventory":
         output: Any = data
