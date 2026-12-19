@@ -262,7 +262,10 @@ módulo, el contrato y la simulación sobre el resultado.
 
 Estado de la rama de integración: las seis ramas están fusionadas con `--no-ff` y, sobre el
 resultado, el contrato sale `correcto`, `simulate` sale `completo` y el flujo deja las tareas en la
-cola temporal. Incompatibilidades encontradas y cómo se resolvieron, todas en el integrador y sin
+cola temporal. La incorporación se verifica SHA a SHA con
+`git merge-base --is-ancestor origin/feat/lg19-<módulo> HEAD` y comparando el segundo padre de cada
+`merge` con el tip remoto: si una rama se mueve después, el padre ya no coincide y se ve. Ningún
+módulo se sustituye por otro: lo que falta se lista como pendiente. Incompatibilidades encontradas y cómo se resolvieron, todas en el integrador y sin
 tocar el comportamiento que cada módulo declara en sus tests:
 
 | Incompatibilidad | Resolución |
@@ -285,16 +288,34 @@ evento sin evidencia para que el flujo salga verde.
 ## 9. CI aislada
 
 `.github/workflows/legalize.yml` corre solo esta línea, con `permissions: contents: read` (sin
-permisos de escritura en el repositorio), sin Nix, sin Catala, sin secretos y sin programación:
+permisos de escritura en el repositorio), sin Nix, sin Catala, sin secretos y sin programación. Se
+dispara con cambios en `scripts/lg_*.py`, `tests/normative/test_lg_*.py`, `docs/lg_*.md`, el ADR de
+la línea y el propio workflow, en `push` (a `main` y a `feat/lg19-*`), en `pull_request` y a mano.
 
-1. `python3 -m unittest discover -s tests/normative -p "test_lg_integracion.py"` — contrato y flujo.
-2. `python3 scripts/lg_integracion.py contract` — falla si un módulo incumple; un módulo ausente se
-   anuncia como `warning` y **no** se convierte en verde silencioso.
-3. `python3 scripts/lg_integracion.py simulate` — el flujo entero con semillas sintéticas; mismo
-   criterio: incumplimiento falla, ausencia se anuncia. Si el flujo termina `completo`, el job exige
-   que la cola temporal tenga al menos una tarea: «completo y sin tickets» es un fallo, no un verde.
+Pasos:
 
-Los informes se publican como artefacto del job. Nada de eso escribe en el repositorio.
+1. **Suite completa de la línea**: `python3 -m unittest discover -s tests/normative -p
+   "test_lg_*.py"` — los seis módulos y el integrador (369 tests). Un test de un módulo no se puede
+   quedar sin correr por el filtro.
+2. **Alcance del cambio**: `git diff origin/<base>...HEAD` solo puede tocar ficheros de la línea
+   (`scripts/lg_*.py`, `tests/normative/test_lg_*.py`, `docs/lg_*.md`, el ADR 056 y este workflow).
+   Cualquier otro fichero —`sources/`, `src/`, `clerk.toml`, el `ci.yml` compartido— es «código
+   inesperado» y el job falla.
+3. **Contrato**: `lg_integracion.py contract`. El 1 (módulo que incumple) falla siempre; el 3
+   (módulo ausente) falla en contexto estricto y solo avisa en una rama de módulo.
+4. **Flujo**: `lg_integracion.py simulate`. En contexto estricto, `incompleto` es un fallo; y si
+   termina `completo`, exige tareas de verdad en la cola temporal («completo y sin tickets» tampoco
+   es verde).
+5. **El flujo no ha tocado el repositorio**: `git status --porcelain` tiene que quedar vacío. La
+   línea escribe solo en `_target/` (derivado, ignorado por git) y nunca en la cola viva.
+
+**Contexto estricto** (`STRICT`): integración final (`push` a `feat/lg19-integracion`), `push` a
+`main`, `pull_request` contra `main` y `workflow_dispatch`. Ahí faltar un módulo **no** deja verde
+un flujo parcial: el job falla. En una rama de módulo (`feat/lg19-<módulo>`) faltar los otros cinco
+es lo esperable y se anuncia como aviso; ese verde no acredita la línea, el de la integración sí.
+
+Los informes se publican como artefacto del job. Nada de eso escribe en el repositorio, y el job no
+toca la cola viva: `lg_cola.py` se niega a escribir fuera de `_target/lg_cola/`.
 
 ## 10. Límites conocidos
 

@@ -1,13 +1,21 @@
 name: Legalize LG19
 
 # CI aislada de la línea LG19 (reforma → impacto → tickets). No comparte nada con `ci.yml`: no
-# levanta Nix, no compila Catala, no corre el fuzzing y no toca `sources/` ni `src/`. Solo ejecuta
-# lo que la línea publica: `scripts/lg_*.py`, `scripts/lg_integracion.py`, sus tests y su
-# documentación.
+# levanta Nix, no compila Catala, no corre el fuzzing y no toca `sources/` ni `src/`. Solo ejecuta lo
+# que la línea publica: `scripts/lg_*.py`, `tests/normative/test_lg_*.py`, `docs/lg_*.md` y este
+# workflow.
 #
 # Sin permisos de escritura: `contents: read` es el techo del token del job, así que ningún paso
 # puede empujar, etiquetar, comentar ni publicar. Los informes se guardan como artefacto del job,
 # que no escribe en el repositorio.
+#
+# Cuándo faltar un módulo es un fallo y cuándo un aviso (`STRICT`):
+#   - integración final (`feat/lg19-integracion`), `main`, PR contra `main` y `workflow_dispatch`
+#     → **falla** si falta un módulo, si un módulo incumple el contrato o si el flujo no termina
+#     `completo`. Un flujo parcial nunca queda verde en esos contextos.
+#   - push a una rama de módulo (`feat/lg19-<módulo>`) → aviso: mientras la línea se está
+#     escribiendo, es normal que esa rama traiga solo su módulo. El verde de esa rama no acredita la
+#     línea; el de la integración sí.
 on:
   push:
     branches:
@@ -15,14 +23,16 @@ on:
       - "feat/lg19-*"
     paths:
       - "scripts/lg_*.py"
-      - "tests/normative/test_lg_integracion.py"
-      - "docs/lg_integracion.md"
+      - "tests/normative/test_lg_*.py"
+      - "docs/lg_*.md"
+      - "docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones.md"
       - ".github/workflows/legalize.yml"
   pull_request:
     paths:
       - "scripts/lg_*.py"
-      - "tests/normative/test_lg_integracion.py"
-      - "docs/lg_integracion.md"
+      - "tests/normative/test_lg_*.py"
+      - "docs/lg_*.md"
+      - "docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones.md"
       - ".github/workflows/legalize.yml"
   workflow_dispatch:
 
@@ -33,27 +43,71 @@ concurrency:
   group: legalize-lg19-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Un solo sitio decide la severidad: integración final, main, PR contra main y ejecución manual.
+  STRICT: ${{ (github.event_name == 'workflow_dispatch')
+    || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/lg19-integracion')) }}
+
 jobs:
   lg19:
     name: Contrato, flujo y evidencias de la línea LG19
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          # Historia completa: el paso de alcance necesita el `origin/main` de verdad, no un diff
+          # contra un clon superficial.
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # Sin dependencias: la línea es stdlib pura (el contrato es offline, sin red y sin Catala).
-      - name: Tests de contrato y de flujo
-        run: python3 -m unittest discover -s tests/normative -p "test_lg_integracion.py" -v
+      - name: Contexto de la ejecución
+        run: |
+          echo "contexto estricto: $STRICT"
+          echo "evento: ${{ github.event_name }} · ref: ${{ github.ref }} · base: ${{ github.base_ref }}"
 
-      # `contract` devuelve 3 cuando falta un módulo: eso es un pendiente de la línea, no un fallo
-      # de este job, y se anuncia como warning para que nadie confunda "no ha llegado" con "está
-      # mal". Un módulo presente que incumple el contrato devuelve 1 y sí rompe el job.
+      # Sin dependencias: la línea es stdlib pura (el contrato es offline, sin red y sin Catala).
+      # El patrón cubre los seis módulos y el integrador: un test que falla en una rama de módulo
+      # no se puede quedar sin correr por el filtro.
+      - name: Suite LG19 completa (seis módulos + integración)
+        run: python3 -m unittest discover -s tests/normative -p "test_lg_*.py" -v
+
+      # «Código inesperado»: la línea solo puede tocar sus ficheros. Un cambio en `sources/`, `src/`,
+      # `clerk.toml`, otro workflow o el `ci.yml` compartido no es de esta línea y se para aquí.
+      - name: Alcance del cambio (solo ficheros de la línea)
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.base_ref }}"
+          else
+            base="main"
+          fi
+          git fetch --no-tags --quiet origin "refs/heads/$base:refs/remotes/origin/$base" || true
+          if ! git rev-parse --verify --quiet "origin/$base" >/dev/null; then
+            echo "no hay \`origin/$base\`: se omite la comprobación de alcance (clon sin esa referencia)"
+            exit 0
+          fi
+          git diff --name-only "origin/$base...HEAD" | tee /tmp/lg19-alcance.txt
+          inesperados=$(grep -vE '^(scripts/lg_[a-z]+\.py|tests/normative/test_lg_[a-z]+\.py|docs/lg_[a-z]+\.md|docs/ADR/056-linea-lg19-grafo-de-citas-y-remisiones\.md|\.github/workflows/legalize\.yml)$' /tmp/lg19-alcance.txt || true)
+          if [ -n "$inesperados" ]; then
+            echo "::error::la línea LG19 no puede tocar estos ficheros:"
+            printf '%s\n' "$inesperados"
+            exit 1
+          fi
+          if grep -qE '^(sources/|src/)' /tmp/lg19-alcance.txt; then
+            echo "::error::la línea LG19 no escribe en sources/ ni en src/"
+            exit 1
+          fi
+          echo "alcance correcto: $(wc -l < /tmp/lg19-alcance.txt) fichero(s), todos de la línea"
+
+      # `contract` devuelve 3 cuando falta un módulo y 1 cuando uno incumple. El 1 siempre rompe el
+      # job (un módulo presente que no cumple el contrato es un fallo en cualquier rama); el 3 solo
+      # en contexto estricto, donde «falta» significa «la línea no está terminada».
       - name: Contrato de los seis módulos
         run: |
           mkdir -p _target/lg19
@@ -68,24 +122,30 @@ jobs:
           report = json.loads(Path("_target/lg19/contrato.json").read_text(encoding="utf-8"))
           for entry in report["kinds"]:
               estado = "ok" if entry["ok"] else ("ausente" if not entry["present"] else "incumple")
-              print(f"{entry['kind']:>9}  {estado}")
+              print(f"{entry['kind']:>9}  {estado}  cli={entry['cli']}")
               for line in entry["errors"]:
                   print(f"           error: {line}")
               for line in entry["warnings"]:
                   print(f"           aviso: {line}")
           print(f"pendientes: {', '.join(report['pendientes']) or '—'}")
+          print(f"incumplen:  {', '.join(report['incumplen']) or '—'}")
           PY
           if [ "$code" -eq 1 ]; then
             echo "::error::algún módulo LG19 incumple el contrato común"
             exit 1
           fi
           if [ "$code" -eq 3 ]; then
-            echo "::warning::faltan módulos LG19; la línea queda pendiente (no se declara completa)"
+            if [ "$STRICT" = "true" ]; then
+              echo "::error::faltan módulos LG19 y esta ejecución exige la línea completa (contexto estricto)"
+              exit 1
+            fi
+            echo "::warning::faltan módulos LG19; en una rama de módulo es un aviso, la línea queda pendiente"
           fi
           exit 0
 
-      # El flujo entero con semillas sintéticas: Reforma → Impacto → Tickets, con la cola en un
-      # temporal del runner. Mismo criterio de códigos que el contrato.
+      # Flujo entero con semillas sintéticas: Reforma → Impacto → Tickets y la cola en un temporal
+      # del runner. En contexto estricto, `incompleto` es un fallo y `completo` exige tareas de
+      # verdad en la cola: «completo y sin tickets» tampoco es verde.
       - name: Simulación offline del flujo (reforma → impacto → tickets)
         run: |
           set +e
@@ -101,9 +161,10 @@ jobs:
           print(f"estado: {report['estado']}")
           print(
               f"reforma: {resumen['reforma']} · impacto: {resumen['impacto']} · "
-              f"tickets: {resumen['tickets']} · revisión: {resumen['revision']}"
+              f"tickets: {resumen['tickets']} · revisión: {resumen['revision']} · "
+              f"eventos: {resumen['eventos']}"
           )
-          print(f"cola: {report['queue_dir']} ({len(report['cola_ficheros'])} fichero(s))")
+          print(f"cola del flujo: {report['queue_dir']} ({len(report['cola_ficheros'])} fichero(s))")
           for row in report.get("cola_artefactos", []):
               print(f"artefacto: {row['ruta']} existe={row['existe']} tareas={row['tareas']}")
           for stage in report["etapas"]:
@@ -114,11 +175,13 @@ jobs:
             exit 1
           fi
           if [ "$code" -eq 3 ]; then
+            if [ "$STRICT" = "true" ]; then
+              echo "::error::el flujo LG19 está incompleto y esta ejecución exige las seis etapas"
+              exit 1
+            fi
             echo "::warning::el flujo LG19 está incompleto: falta alguna etapa (ver pendientes)"
             exit 0
           fi
-          # Flujo completo: los tickets tienen que estar de verdad en la cola. Si la etapa dice
-          # haber encolado y el fichero está vacío, no se declara verde.
           tareas=$(python3 -c "import json; print(sum(row['tareas'] or 0 for row in json.load(open('_target/lg19/simulacion.json'))['cola_artefactos']))")
           echo "tareas encoladas: $tareas"
           if [ "$tareas" -eq 0 ]; then
@@ -126,6 +189,18 @@ jobs:
             exit 1
           fi
           exit 0
+
+      # La línea escribe solo en `_target/` (derivado y ya ignorado por git) y nunca en la cola viva:
+      # si el flujo ha tocado un fichero versionado, esto lo caza.
+      - name: El flujo no ha tocado el repositorio
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::la línea ha modificado ficheros versionados:"
+            git status --porcelain
+            exit 1
+          fi
+          echo "el árbol versionado sigue limpio"
 
       - name: Publicar los informes
         if: always()
