@@ -80,6 +80,19 @@ Decisiones de modelado que la letra no cierra y que se aplican aquí:
     Civil en el periodo y exclusión del hijo del cónyuge o de la pareja de hecho— son del llamador o
     del cierre `W2-IB-15`.
 
+12. **El prorrateo de la adopción solo opera en la declaración individual.** El art. 6 quater.3 lo
+    manda «cuando concurran dos contribuyentes con derecho a la deducción **y no opten por la
+    tributación conjunta**», así que el reparto no depende solo de `taxpayers_sharing_deduction`: con
+    `filing_mode = Joint` no hay prorrateo y el importe es el íntegro. Es la lectura que cierra,
+    además, el art. 6 quater.4, párrafo segundo —la deducción conjunta «será la suma de la que
+    correspondería a cada uno si la declaración fuera individual»—: con el mismo orden de hijo, dos
+    contribuyentes en conjunta suman 2 × 450,00 = 900,00, que es la cuantía del apartado 1.
+    **Lo que la interfaz no expresa** es el supuesto del art. 6 quater.4 y del art. 6 ter.5, párrafo
+    segundo, cuando el número de hijos de cada progenitor da importes distintos: la suma de las dos
+    mitades exige dos órdenes de hijo —o el importe ya resuelto por el llamador— y la
+    `catala-metadata` congelada solo admite uno. No se modela con una aproximación: queda declarado
+    como hueco de contrato, y por eso el ticket sigue `pendiente` (informe de la tanda, §4).
+
 ## Texto literal
 
 ###### Artículo 6 ter. Deducción por nacimiento.
@@ -323,11 +336,14 @@ scope BalearicIslandsAdoptionDeduction:
 
   # Art. 6 quater.1: la cuantía de la letra que corresponda al orden del hijo adoptado, 900, 1.200,
   # 1.500 o 1.800 euros. Art. 6 quater.3: «Cuando concurran dos contribuyentes con derecho a la
-  # deducción y no opten por la tributación conjunta, el importe se prorrateará entre estos a partes
-  # iguales». La fracción de reparto se compone en `decimal` con el divisor blindado por
-  # `Integer.max of (n, 1)` (ADR 003 §4.4) y queda en `(0, 1]`; la conversión a `money` es única, al
-  # final (ADR 003 §3.d.1), y el suelo en `$0` es la regla de las deducciones en cuota (ADR 003
-  # §4.1).
+  # deducción **y no opten por la tributación conjunta**, el importe se prorrateará entre estos a
+  # partes iguales»: el reparto es de la declaración individual y no del número de contribuyentes, de
+  # modo que en conjunta el importe no se divide (art. 6 quater.4, párrafo segundo: la deducción
+  # conjunta es «la suma de la que correspondería a cada uno si la declaración fuera individual», y
+  # con el mismo orden de hijo esa suma es el importe íntegro). La fracción de reparto se compone en
+  # `decimal` con el divisor blindado por `Integer.max of (n, 1)` (ADR 003 §4.4) y queda en `(0, 1]`;
+  # la conversión a `money` es única, al final (ADR 003 §3.d.1), y el suelo en `$0` es la regla de las
+  # deducciones en cuota (ADR 003 §4.1).
   label adoption_deduction_art_6_quater_1_and_3
   exception no_right_to_adoption_deduction_art_6_quater_5
   definition adoption_deduction
@@ -336,7 +352,9 @@ scope BalearicIslandsAdoptionDeduction:
     Money.max of ($0,
       ($1.00
        * (full_deduction
-          * (1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))))))
+          * (if filing_mode = Individual
+             then 1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))
+             else 1.0))))
 
   # Art. 6 quater.8: «esta deducción es incompatible con la percepción de ayudas y prestaciones
   # públicas concedidas u otorgadas por la comunidad autónoma de las Illes Balears por causa de
