@@ -6,12 +6,14 @@
 Las dos deducciones del régimen transitorio de vivienda que La Rioja mantiene para quienes las
 hubieran consolidado: el 5, el 7 o el 2 por 100 de las cantidades satisfechas en el ejercicio por la
 rehabilitación de la vivienda habitual (letra a de la disposición transitoria primera) y el 3 o el 5
-por 100 de las satisfechas por su adquisición o construcción (letra b). Las dos se aplican sobre una
-base máxima que sale de minorar 9.040 euros en la base estatal de la deducción por inversión en
+por 100 de las satisfechas por su adquisición o construcción (letra b). La letra a) tiene por base
+máxima los 9.040 euros íntegros de la disposición transitoria segunda 3 —la minoración de la
+disposición transitoria segunda 2 no la alcanza (ADR 009 §7)— y publica además la base que consume,
+porque esa misma disposición transitoria segunda 3 la descuenta de la base conjunta de la deducción
+por obras de adecuación para personas con discapacidad (`LaRiojaDisabilityHomeWorksDeduction`,
+W2-LR-15). La letra b) sí minora los 9.040 euros en la base estatal de la deducción por inversión en
 vivienda habitual de la disposición transitoria decimoctava de la Ley 35/2006 (disposición transitoria
-segunda 2), y la letra a) publica además la base que consume, porque la disposición transitoria
-segunda 3 la descuenta de la base conjunta de la deducción por obras de adecuación para personas con
-discapacidad (`LaRiojaDisabilityHomeWorksDeduction`, W2-LR-15). El *scope* de rehabilitación recibe la
+segunda 2). El *scope* de rehabilitación recibe la
 modalidad de tributación y el de adquisición no, y los dos reciben el límite de base liquidable ya
 resuelto por la letra común de la comunidad (`LaRiojaDeductionsIncomeLimits`, W2-LR-03).
 
@@ -63,17 +65,21 @@ llamador y este módulo no añade ninguna exclusión que el texto no declare.
    `accrual_date` como fecha de referencia, que es la fecha de devengo del art. 12.2 LIRPF y coincide
    con el último día del periodo: quien cumple los 36 ese mismo día ya no es joven y quien los cumple
    al día siguiente sí.
-4. **La base máxima es 9.040 euros menos la base estatal de la disposición transitoria decimoctava,
-   acotada en `$0`, y recae sobre la base, no sobre la deducción.** La disposición transitoria segunda
-   2 manda «minorar la cantidad de 9.040 euros en aquellas cantidades que constituyan para el
-   contribuyente la base de la deducción por inversión en vivienda habitual contemplada en la
-   disposición transitoria decimoctava de la Ley 35/2006»; una diferencia negativa no genera base, así
-   que el resultado se acota en `$0`. El tope se aplica antes del porcentaje —ADR 006 §15, con el
-   precedente de Andalucía del ADR 004 §4 y las `rounding_notes` del ticket— y la base de la deducción
-   es el mínimo entre la cantidad satisfecha y ese tope.
-5. **La base estatal que se resta nunca puede ser negativa, para que el tope no crezca por encima de
-   los 9.040 euros.** La base de la disposición transitoria decimoctava es una base de deducción y no
-   admite signo; un dato negativo del llamador se acota en `$0` antes de la resta (ADR 003 §4.1). Sin
+4. **La base máxima es la de cada letra —9.040 euros íntegros en la a) y 9.040 euros menos la base
+   estatal de la disposición transitoria decimoctava en la b)— y recae sobre la base, no sobre la
+   deducción.** La disposición transitoria segunda 2 manda minorar «la cantidad de 9.040 euros en
+   aquellas cantidades que constituyan para el contribuyente la base de la deducción por inversión en
+   vivienda habitual contemplada en la disposición transitoria decimoctava de la Ley 35/2006», pero lo
+   ciñe a las deducciones de «las letras b) y c) de la disposición transitoria primera»: la
+   rehabilitación es la letra a) y su tope es el de la disposición transitoria segunda 3, sin
+   minoración (ADR 009 §7). En la letra b) una diferencia negativa no genera base, así que el
+   resultado se acota en `$0`. El tope se aplica antes del porcentaje —ADR 006 §15, con el precedente
+   de Andalucía del ADR 004 §4 y las `rounding_notes` del ticket— y la base de la deducción es el
+   mínimo entre la cantidad satisfecha y ese tope.
+5. **En la letra b), la base estatal que se resta nunca puede ser negativa, para que el tope no crezca
+   por encima de los 9.040 euros.** La base de la disposición transitoria decimoctava es una base de
+   deducción y no admite signo; un dato negativo del llamador se acota en `$0` antes de la resta
+   (ADR 003 §4.1). Sin
    esa acotación, una base negativa elevaría el máximo legal por encima de los 9.040 euros que el
    precepto fija.
 6. **La letra a) publica la base que consume, para el tope conjunto de la disposición transitoria
@@ -128,7 +134,7 @@ llamador y este módulo no añade ninguna exclusión que el texto no declare.
 
 La `catala-metadata` congelada por el Planner para `docs/wave2_backlog/la_rioja.json` (ticket
 `W2-LR-14`, artículos La Rioja DT 1.ª a), La Rioja DT 1.ª b) y La Rioja DT 2.ª; huella
-`1fca360c90504e0b3461ecb415de1673fac2ccd6c01054ccd29662fa8c6e523c`) se reproduce completa y sin
+`0b3a744fd03f461d8e3b7983d40166cca232a0c1d0193e06d1c395fbf7917074`) se reproduce completa y sin
 cambios. No lleva sub-scopes: los dos `scope` del ticket se implementan directamente en este módulo.
 
 ```catala-metadata
@@ -145,11 +151,14 @@ declaration scope LaRiojaTransitionalRehabilitationDeduction:
   input taxpayer_birth_date content date
   input accrual_date content date
   input filing_mode content Fiscal_types.FilingMode
-  # Disposición transitoria segunda 2: «La base máxima anual ... vendrá constituida por el importe
-  # resultante de minorar la cantidad de 9.040 euros en aquellas cantidades que constituyan para
-  # el contribuyente la base de la deducción por inversión en vivienda habitual contemplada en la
-  # disposición transitoria decimoctava de la Ley 35/2006 ...».
-  input state_home_investment_deduction_base content money
+  # Disposición transitoria segunda 3: «La base máxima anual conjunta de las deducciones por
+  # rehabilitación de vivienda habitual y por obras de adecuación de vivienda habitual para
+  # personas con discapacidad, reguladas en las letras a) y d) de la disposición transitoria
+  # primera, se establece en 9.040 euros».
+  # La minoración de la disposición transitoria segunda 2 no alcanza a esta letra a): el precepto
+  # la ciñe a las deducciones de «las letras b) y c) de la disposición transitoria primera», de
+  # modo que el scope no recibe la base estatal y su base máxima son los 9.040 euros íntegros
+  # (ADR 009 §7).
   # El 7 % exige el límite de base liquidable de la letra común (W2-LR-03).
   input income_limit_met content boolean
   internal young_taxpayer content boolean
@@ -229,12 +238,10 @@ scope LaRiojaTransitionalRehabilitationDeduction:
   #    contribuyente (arts. 83 y 84 LIRPF). El umbral de 18.030 euros en tributación individual y de
   #    30.050 en conjunta lo elige `LaRiojaDeductionsIncomeLimits` (W2-LR-03) antes de entregar
   #    `income_limit_met`, de modo que el *scope* no la usa para decidir ningún tipo (decisión 10).
-  # -- state_home_investment_deduction_base: money. Disposición transitoria segunda 2: «el importe
-  #    resultante de minorar la cantidad de 9.040 euros en aquellas cantidades que constituyan para el
-  #    contribuyente la base de la deducción por inversión en vivienda habitual contemplada en la
-  #    disposición transitoria decimoctava de la Ley 35/2006», excluidas las cantidades destinadas a
-  #    obras de adecuación por razón de discapacidad. La publica ya calculada el *scope* estatal
-  #    `PrimaryResidenceTransitionalDeduction` (W1-16); no admite signo (decisión 5).
+  # -- La base estatal de la deducción por inversión en vivienda habitual **no** es entrada de este
+  #    *scope*: la minoración de la disposición transitoria segunda 2 solo alcanza a las deducciones de
+  #    «las letras b) y c) de la disposición transitoria primera» y la rehabilitación es la letra a)
+  #    (ADR 009 §7 y decisión 4).
   # -- income_limit_met: boolean. Disposición transitoria primera a), apartado 2.º: «cuya base
   #    liquidable general ... no exceda de 18.030 euros en tributación individual o de 30.050 euros en
   #    tributación conjunta, siempre que la base liquidable del ahorro ... no supere los 1.800 euros».
@@ -252,19 +259,17 @@ scope LaRiojaTransitionalRehabilitationDeduction:
       -- reference_date: accrual_date
     }).completed_age < 36
 
-  # Disposición transitoria segunda 2: «minorar la cantidad de 9.040 euros en aquellas cantidades que
-  # constituyan para el contribuyente la base de la deducción por inversión en vivienda habitual
-  # contemplada en la disposición transitoria decimoctava de la Ley 35/2006». El tope se aplica a la
-  # base y no al resultado (ADR 006 §15 y decisión 4). La base que se resta se acota en `$0` para que
-  # un dato negativo del llamador no eleve el máximo legal por encima de los 9.040 euros (decisión 5)
-  # y el resultado de la resta se acota en `$0` porque una diferencia negativa no genera base
-  # (ADR 003 §4.1 y decisión 8).
-  definition maximum_base equals
-    Money.max of $0,
-      ($9,040.00 - (Money.max of $0, state_home_investment_deduction_base))
+  # Disposición transitoria segunda 3: «La base máxima anual conjunta de las deducciones por
+  # rehabilitación de vivienda habitual y por obras de adecuación de vivienda habitual para personas
+  # con discapacidad, reguladas en las letras a) y d) de la disposición transitoria primera, se
+  # establece en 9.040 euros». La base máxima de esta letra es esa cantidad íntegra: la minoración de
+  # la disposición transitoria segunda 2 alcanza solo a «las letras b) y c) de la disposición
+  # transitoria primera» (ADR 009 §7 y decisión 4), así que el *scope* no recibe la base estatal y el
+  # tope se aplica a la base y no al resultado (ADR 006 §15).
+  definition maximum_base equals $9,040.00
 
   # Disposición transitoria primera a): la base de la deducción son «las cantidades satisfechas en el
-  # ejercicio» sin superar la base máxima de la disposición transitoria segunda 2. `Money.min` es una
+  # ejercicio» sin superar la base máxima de la disposición transitoria segunda 3. `Money.min` es una
   # comparación exacta entre importes (ADR 003 §3.b) y el suelo en `$0` cubre una cantidad satisfecha
   # negativa (ADR 003 §4.1 y decisión 8).
   definition deduction_base equals

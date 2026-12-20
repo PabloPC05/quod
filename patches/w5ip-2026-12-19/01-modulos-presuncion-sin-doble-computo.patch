@@ -1,0 +1,110 @@
+--- a/src/ip/2026/ip_taxable_event.catala_en.md
++++ b/src/ip/2026/ip_taxable_event.catala_en.md
+@@ -76,11 +76,15 @@
+   `Conflict` (`AGENTS.md` §1.2, ADR 003 §4.2).
+ - **Modelado.** La presunción se publica con dos salidas —`presumption_of_continuity` y
+   `presumed_assets_value`— porque el texto la formula como regla probatoria de la Administración y
+-  no como regla de cómputo del autoliquidado (duda A-7 de `docs/wave5_backlog/ip_itsgf.json`, que
+-  sigue abierta). `taxable_net_wealth` aplica la lectura literal del precepto —los bienes no
+-  probados forman parte del patrimonio— sumando el importe presumido al neto recibido, sin producto
+-  ni división: son dos `money` ya redondeados y la regla de redondeo único (ADR 003 §3.d) solo
+-  exige no reintroducir decimales.
++  no como regla de cómputo del autoliquidado (duda A-7 de `docs/wave5_backlog/ip_itsgf.json`).
++  `taxable_net_wealth` **no suma** el importe presumido al neto recibido: el párrafo segundo no
++  contiene ninguna regla de adición —dice que los bienes «forman parte del patrimonio», que es una
++  afirmación sobre su pertenencia y no un mandato de computar dos veces su importe— y los bienes que
++  forman parte del patrimonio ya están dentro del patrimonio neto cuya cifra es `net_wealth`; sumar
++  además su importe duplica el mismo bien. La duda A-7 sigue abierta y este *scope* no la resuelve:
++  entrega el hecho (`presumption_of_continuity`) y el importe del devengo anterior
++  (`presumed_assets_value`) al Integrador, que es quien puede decidir si la presunción entra en la
++  base y por qué vía. Ver `docs/ADR/063-cierre-a7-a9-y-divisor-art-4-8-2-c.md` §2.
+ - **Fuera de dominio.** Un `prior_accrual_assets_value` negativo no es una base deducible sino un
+   dato fuera de dominio del llamador (ADR 003 §4.4): el importe se conserva con su signo en lugar
+   de recortarse a cero, y la prueba de esa clase de entrada deja fijado el comportamiento.
+@@ -119,12 +123,15 @@
+   # composición sea visible al Integrador.
+   definition presumed_assets_value equals assets_to_presume
+ 
+-  # Art. 3, párr. 1 y 2 LIP: el hecho imponible es la titularidad del «patrimonio neto», y la
+-  # presunción del párrafo segundo declara que los bienes no probados forman parte del patrimonio.
+-  # Son dos `money` ya redondeados y se suman una sola vez, sin producto ni división (ADR 003 §3.d);
+-  # el resultado es una base y conserva su signo (ADR 003 §4.1), también cuando es cero o negativo,
+-  # porque el art. 3 no fija umbral.
+-  definition taxable_net_wealth equals net_wealth + presumed_assets_value
++  # Art. 3, párr. 1 y 2 LIP: el hecho imponible es la titularidad del «patrimonio neto». El párrafo
++  # segundo no añade un cómputo —declara que los bienes y derechos del devengo anterior «forman parte
++  # del patrimonio», no que su importe se sume a un patrimonio ya cuantificado—, y esos bienes ya
++  # están dentro del patrimonio neto que trae `net_wealth`; sumarles `presumed_assets_value` los
++  # computaría dos veces. La base es el neto recibido, sin producto ni división (ADR 003 §3.d), con
++  # su signo (ADR 003 §4.1) también cuando es cero o negativo, porque el art. 3 no fija umbral. La
++  # duda A-7 sigue abierta y la resuelve el Integrador con `presumption_of_continuity` y
++  # `presumed_assets_value`, que se siguen publicando por separado.
++  definition taxable_net_wealth equals net_wealth
+ 
+   # Art. 1.1 LIP: «grava el patrimonio neto de las personas físicas en los términos previstos en
+   # esta Ley», y art. 3, párr. 1: el hecho imponible es la titularidad de ese patrimonio neto por el
+--- a/src/ip/2026/itsgf_taxable_event.catala_en.md
++++ b/src/ip/2026/itsgf_taxable_event.catala_en.md
+@@ -136,10 +136,16 @@
+   compara con `>` contra `$3,000,000.00`. Por eso la salida se publica separada de
+   `subject_to_itsgf`: el Integrador ve el umbral cumplido y la sujeción por separado, que es como el
+   ticket deja fijado el punto.
+-- **Modelado.** El patrimonio neto que se compara con el umbral es el del párrafo primero **ya con
+-  los bienes presumidos del párrafo segundo**: si la presunción declara que esos bienes «forman parte
+-  del patrimonio», entran en la cuantía que el propio apartado Tres somete. `taxable_net_wealth` es
+-  la base sobre la que se lee el umbral y `meets_wealth_threshold` la lee de ahí.
++- **Modelado.** El patrimonio neto que se compara con el umbral es el del párrafo primero, sin
++  añadirle el importe presumido. El párrafo segundo declara que los bienes y derechos del devengo
++  anterior «forman parte del patrimonio»; esa afirmación de pertenencia no manda computar dos veces
++  su importe, y los bienes que forman parte del patrimonio ya están dentro del saldo del párrafo
++  primero, de modo que sumarles `presumed_assets_value` duplicaría el mismo bien y desplazaría el
++  umbral de 3.000.000 de euros sin texto que lo autorice. `taxable_net_wealth` sigue siendo la base
++  sobre la que se lee el umbral y `meets_wealth_threshold` la lee de ahí; la duda A-7 del fragmento
++  del Planner (misma presunción, misma redacción que el art. 3 LIP) queda abierta y se entrega al
++  Integrador con `presumption_of_continuity` y `presumed_assets_value`. Ver
++  `docs/ADR/063-cierre-a7-a9-y-divisor-art-4-8-2-c.md` §2.
+ - **Modelado.** El párrafo segundo es una presunción legal rebatible: «Se presumirá que forman parte
+   del patrimonio los bienes y derechos que hubieran pertenecido al sujeto pasivo en el momento del
+   anterior devengo, salvo prueba de transmisión o pérdida patrimonial». La excepción probatoria se
+@@ -147,9 +153,10 @@
+   general con `label` y `exception`; no es una negación artificial puesta para silenciar un
+   `Conflict` (`AGENTS.md` §1.2, ADR 003 §4.2).
+ - **Modelado.** `taxable_net_wealth` es una base y conserva su signo: el art. 3.Tres no la acota a
+-  cero y un importe presumido negativo es un dato fuera de dominio del llamador (ADR 003 §4.1 y
+-  §4.4). Es una sola suma de dos `money` ya redondeados, sin producto ni división, así que no
+-  reintroduce decimales (ADR 003 §3.d).
++  cero y un patrimonio neto negativo es un resultado posible del saldo del art. 3.Uno (ADR 003 §4.1).
++  Es el importe recibido sin operación aritmética —sin producto, sin división y sin suma—, así que no
++  reintroduce decimales (ADR 003 §3.d). Un importe presumido negativo es un dato fuera de dominio del
++  llamador (ADR 003 §4.4): se publica con su signo en `presumed_assets_value` y no entra en la base.
+ - **Modelado.** `subject_to_itsgf` junta las tres condiciones del apartado: titular persona física
+   (art. 3.Uno), umbral superado (art. 3.Tres) y sujeto pasivo del Impuesto sobre el Patrimonio
+   (art. 3.Cinco, §5). Ninguna de las tres se presume.
+@@ -216,16 +223,20 @@
+   definition presumed_assets_value equals assets_to_presume
+ 
+   # Art. 3.Uno, párr. 2 y art. 3.Tres, párr. 2 L38/2022: el patrimonio neto es el saldo del art. 3.Uno
+-  # —bienes y derechos menos cargas, gravámenes y deudas— y la presunción del párrafo segundo declara
+-  # que los bienes no probados forman parte de él. Son dos `money` ya redondeados y se suman una sola
+-  # vez, sin producto ni división (ADR 003 §3.d); el resultado es una base y conserva su signo
+-  # (ADR 003 §4.1), también cuando es cero o negativo, porque el art. 3.Tres no acota la base.
+-  definition taxable_net_wealth equals net_wealth + presumed_assets_value
++  # —bienes y derechos menos cargas, gravámenes y deudas—. El párrafo segundo no añade un cómputo:
++  # declara que los bienes y derechos del devengo anterior «forman parte del patrimonio», y esos
++  # bienes ya están dentro del saldo que trae `net_wealth`; sumarles `presumed_assets_value` los
++  # computaría dos veces y movería el umbral de 3.000.000 de euros sin texto que lo autorice. La base
++  # es el neto recibido, sin producto ni división (ADR 003 §3.d), con su signo (ADR 003 §4.1)
++  # también cuando es cero o negativo, porque el art. 3.Tres no acota la base. La duda A-7 sigue
++  # abierta: la presunción se entrega al Integrador en `presumption_of_continuity` y
++  # `presumed_assets_value`.
++  definition taxable_net_wealth equals net_wealth
+ 
+   # Art. 3.Tres, párr. 1 L38/2022: el hecho imponible exige «un patrimonio neto superior a 3.000.000
+   # de euros». El umbral es estricto —el texto dice «superior a»—, así que con 3.000.000 de euros
+-  # exactos no se cumple, y se lee sobre la cuantía del patrimonio ya con los bienes presumidos,
+-  # porque el párrafo segundo los declara parte del patrimonio.
++  # exactos no se cumple, y se lee sobre el patrimonio neto sin añadirle el importe presumido, porque
++  # el párrafo segundo declara la pertenencia de esos bienes y no su doble cómputo.
+   definition meets_wealth_threshold equals taxable_net_wealth > $3,000,000.00
+ 
+   # Art. 3.Uno: el impuesto «grava el patrimonio neto de las personas físicas»; art. 3.Tres: la
