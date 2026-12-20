@@ -913,3 +913,42 @@ scope Test_LR_Cuota_Integra_Cero:
   definition result.savings_base_regional_gross_tax equals $0.00
   assertion result.regional_gross_tax = $0.00
 ```
+
+## Contrato del llamador — fuera de dominio el signo se conserva
+
+El art. 74.1.2.º resta dos aplicaciones de la misma escala y la ley no le añade la cláusula de no
+negatividad que sí lleva el art. 75: la cuota no puede ser negativa porque la parte del mínimo nunca
+supera la base a la que se aplica. `regional_minimum_in_general_base` y
+`regional_minimum_in_savings_base` no son datos libres del contribuyente: las publica
+`LaRiojaMinimumAllocation` acotadas a `Money.max of $0, base` y a la base misma (art. 56.2 LIRPF). Un
+mínimo mayor que la base es un error de quien llama (ADR 003 §4.4), no un supuesto regulado: el
+*scope* no lo corrige ni inventa un recorte, y publica el signo para que se vea. Los dos casos
+siguientes fijan ese contrato; si alguien añade un `Money.max of $0` arbitrario en la rama general
+—donde el texto no lo manda— fallan, y el cambio hay que justificarlo con el BOE.
+
+```catala
+#[test]
+declaration scope Test_LR_Contrato_Minimo_Por_Encima_De_La_Base:
+  output result scope LaRioja_scale.LaRiojaGeneralScale
+
+scope Test_LR_Contrato_Minimo_Por_Encima_De_La_Base:
+  # Entrada fuera de contrato: base 0,00 y parte del mínimo 0,99, que ningún llamador puede
+  # producir. escala(0,99) = 0,99 × 8 % = 0,0792 → 0,08, y la cuota es 0,00 − 0,08 = −0,08.
+  definition result.general_taxable_base equals $0.00
+  definition result.regional_personal_and_family_allowance equals $0.00
+  definition result.regional_minimum_in_general_base equals $0.99
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = -$0.08
+
+#[test]
+declaration scope Test_LR_Contrato_Minimo_De_Ahorro_Por_Encima_De_La_Base:
+  output result scope LaRioja_scale.LaRiojaSavingsScale
+
+scope Test_LR_Contrato_Minimo_De_Ahorro_Por_Encima_De_La_Base:
+  # El mismo contrato en la escala del ahorro: escala(0,06) = 0,06 × 9,5 % = 0,0057 → 0,01, y la
+  # cuota es 0,00 − 0,01 = −0,01.
+  definition result.savings_taxable_base equals $0.00
+  definition result.regional_minimum_in_savings_base equals $0.06
+  assertion result.regional_savings_gross_tax = -$0.01
+```

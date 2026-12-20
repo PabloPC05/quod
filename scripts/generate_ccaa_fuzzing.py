@@ -38,6 +38,16 @@ Invariantes que se comprueban en todas las salidas monetarias:
    los ajustes con signo explícito (`*_adjustment`, p. ej. `regional_allowance_adjustment`),
    que existen para minorar o incrementar el mínimo y pueden ser negativos por diseño.
 
+La invariante 2 se cumple dentro del contrato del *scope*, y el generador sortea ese
+contrato: los importes que el modelo publica como cuota, mínimo o parte del mínimo —la
+salida de `*MinimumAllocation`, las cuantías de los arts. 57 a 60, las cuotas de cada base
+que recibe la cuota líquida— no se sortean con signo ni sin relación con la base a la que se
+aplican, porque ninguna de esas combinaciones es un dato que un llamador del modelo pueda
+construir. ADR 003 §4.4: un dato fuera de dominio es un error de quien llama y el *scope* no
+lo corrige, así que exigirle un recorte sería pedirle que inventara un resultado. Lo que se
+acota es la **entrada**, nunca la aserción: cada test generado lista las precondiciones que
+respeta y conserva las mismas aserciones que los demás. `--list-contracts` las enumera.
+
 Solo se generan los *scope* **implementados**: un módulo que únicamente tiene la
 `catala-metadata` congelada (el esqueleto que crea `scripts/wire_wave2.py`) no se fuzzea,
 porque su backend solo lanza `NoValue` —no hay ley que comprobar— y se informa como omitido.
@@ -83,6 +93,7 @@ import argparse
 import json
 import re
 import sys
+import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -110,6 +121,75 @@ IMPLEMENTATION_LINE_RE = re.compile(r"^\s*(?:definition|rule|exception|label)\b"
 # Salidas monetarias que nunca pueden ser negativas y los ajustes que sí llevan signo.
 NON_NEGATIVE_SUFFIXES = ("_deduction", "_gross_tax", "_net_tax_liability", "_allowance")
 SIGNED_OUTPUT_MARKERS = ("_adjustment",)
+
+# --------------------------------------------------------------------------- #
+# Precondiciones del llamador que el sorteo respeta (ADR 003 §4.4)
+# --------------------------------------------------------------------------- #
+# Los *scope* de la cuota íntegra autonómica reciben importes que publica otro *scope* del
+# mismo paquete: la parte del mínimo que reparte el art. 56.2 LIRPF, las cuantías del mínimo
+# de los arts. 57 a 60 y las cuotas de cada base. No son datos libres del contribuyente, así
+# que un sorteo independiente produce combinaciones que ningún llamador del modelo puede
+# construir —un mínimo que no cabe en la base a la que se aplica, una cuantía del mínimo
+# negativa, una cuota íntegra negativa— y la invariante «ninguna cuota ni mínimo negativo»
+# las lee como fallo del módulo cuando el fallo es del arnés. ADR 003 §4.4: un dato fuera de
+# dominio es un error de quien llama y el *scope* no lo corrige, así que el fuzzing solo
+# sortea el dominio del contrato y lo declara aquí, uno por uno, sin retirar ninguna
+# aserción.
+QUOTA_MODULE_SUFFIXES = (
+    "_scale",
+    "_minimum",
+    "_tax_liability",
+    "_regional_gross_tax",
+    "_regional_settlement",
+)
+
+# `*MinimumAllocation` reparte el mínimo del art. 56.2 y acota con `Money.max` la parte de
+# cada base: un mínimo fuera de dominio es una entrada legítima del fuzzing, porque el
+# recorte a `$0` de la parte positiva es comportamiento documentado del módulo (ADR 003
+# §4.1) y hay que seguir probándolo. Se queda con el sorteo con signo.
+UNCONSTRAINED_SCOPE_SUFFIXES = ("MinimumAllocation",)
+
+# Entradas monetarias que el modelo publica como cuota, mínimo o cuantía del mínimo: nunca
+# son negativas (arts. 56.3 y 73 a 76 LIRPF).
+NON_NEGATIVE_INPUT_SUFFIXES = ("_allowance", "_minimum", "_gross_tax", "_net_tax_liability")
+BARE_NON_NEGATIVE_INPUTS = ("gross_tax",)
+
+# Parte del mínimo que el art. 56.2 atribuye a cada base: la publica el *scope* del reparto
+# acotada en `[0, max(0, base)]`, y la base que la acota es `general_taxable_base` o
+# `savings_taxable_base`.
+MINIMUM_IN_BASE_RE = re.compile(r"(?:^|_)minimum_in_(?P<kind>general|savings)_base$")
+
+# Relaciones de acotación que no se deducen del nombre: el importe acotado es un sumando del
+# mínimo que lo contiene, y el módulo publica la diferencia de los dos.
+BOUNDED_INPUT_RELATIONS: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
+    # La cuantía estatal por discapacidad de descendientes es un sumando del mínimo estatal total
+    # (`Minimo_personal`, arts. 56.3 y 60 LIRPF) y La Rioja publica la diferencia con su propia
+    # cuantía (art. 31 bis de la Ley 10/2017, decisión 8 del módulo): el sustraendo no puede
+    # superar el minuendo que lo contiene.
+    ("LaRioja_minimum", "LaRiojaPersonalAndFamilyAllowance"): (
+        ("state_descendants_disability_allowance", "state_personal_and_family_allowance"),
+    ),
+}
+
+# Importes que se siguen sorteando con signo dentro de esos módulos: bases liquidables
+# (arts. 48.a y 50.3 LIRPF, que conservan el signo), anualidades por alimentos y todo
+# agregado de deducciones, que el módulo acota en `$0` por ADR 003 §4.1 y cuya prueba es
+# justamente esa entrada negativa. La lista es una foto explícita: un importe nuevo que no
+# encaje en ninguna regla hace fallar la auditoría del contrato en vez de colarse.
+SIGNED_MONEY_INPUTS = frozenset(
+    {
+        "additional_provision_48_deduction_imputed_to_regional_quota",
+        "article_68_2_to_68_5_deductions",
+        "food_annuities_to_children",
+        "general_taxable_base",
+        "housing_deductions",
+        "other_regional_deductions",
+        "patronage_and_heritage_deductions_total",
+        "regional_deductions",
+        "savings_taxable_base",
+        "total_regional_deductions",
+    }
+)
 
 # Fronteras de importe propias de la capa autonómica: topes de las deducciones de los
 # decretos y leyes de cada comunidad, más los importes redondos de las bases.
@@ -447,6 +527,61 @@ def _valid_date(value: tuple[int, int, int]) -> bool:
     return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
+@dataclass(frozen=True)
+class MoneyDomain:
+    """Dominio de una entrada monetaria de un *scope* (ADR 003 §4.4).
+
+    `signed` es el sorteo de siempre (todo el rango, negativos incluidos); `non_negative`
+    sortea `[0, 500.000 €]` y `bounded` sortea `[0, max(0, bound)]`, que es el rango del
+    importe que publica el *scope* del que procede.
+    """
+
+    kind: str = "signed"
+    bound: str = ""
+
+    @property
+    def constrained(self) -> bool:
+        return self.kind != "signed"
+
+
+SIGNED_MONEY = MoneyDomain()
+
+
+def money_domain(module_name: str, scope_name: str, input_name: str, inputs: dict[str, str]) -> MoneyDomain:
+    """Dominio de una entrada monetaria según el contrato del *scope*.
+
+    `inputs` son las entradas del *scope* (nombre → tipo): una relación de acotación solo se
+    aplica si la entrada que acota existe de verdad en el mismo *scope*.
+    """
+    if not module_name.endswith(QUOTA_MODULE_SUFFIXES):
+        return SIGNED_MONEY
+    if scope_name.endswith(UNCONSTRAINED_SCOPE_SUFFIXES):
+        return SIGNED_MONEY
+    for dependent, bound in BOUNDED_INPUT_RELATIONS.get((module_name, scope_name), ()):
+        if input_name == dependent and inputs.get(bound, "").strip() == "money":
+            return MoneyDomain("bounded", bound)
+    match = MINIMUM_IN_BASE_RE.search(input_name)
+    if match is not None:
+        base = f"{match.group('kind')}_taxable_base"
+        if inputs.get(base, "").strip() == "money":
+            return MoneyDomain("bounded", base)
+    if input_name in SIGNED_MONEY_INPUTS:
+        return SIGNED_MONEY
+    if input_name in BARE_NON_NEGATIVE_INPUTS or input_name.endswith(NON_NEGATIVE_INPUT_SUFFIXES):
+        return MoneyDomain("non_negative")
+    return SIGNED_MONEY
+
+
+def scope_money_domains(module_name: str, scope) -> dict[str, MoneyDomain]:
+    """Dominio de cada entrada monetaria del *scope*, por nombre."""
+    inputs = {item.name: item.type for item in scope.inputs}
+    return {
+        name: money_domain(module_name, scope.name, name, inputs)
+        for name, type_expr in inputs.items()
+        if type_expr.strip() == "money"
+    }
+
+
 class Generator:
     """Emite un módulo de pytest/Hypothesis para los *scope* de un conjunto de módulos."""
 
@@ -475,11 +610,13 @@ class Generator:
         # Scopes con implementación real por módulo (`catala-metadata` no cuenta).
         self.implemented: dict[str, set[str]] = {}
         self.generated: list[str] = []
+        # Entradas monetarias cuyo sorteo respeta una precondición del llamador (ADR 003 §4.4).
+        self.contracts: list[str] = []
         self._building: set[str] = set()
 
     # -- tipos ------------------------------------------------------------- #
 
-    def strategy(self, type_expr: str, module_name: str) -> str:
+    def strategy(self, type_expr: str, module_name: str, domain: MoneyDomain = SIGNED_MONEY) -> str:
         type_expr = _normalize_type(type_expr)
         if type_expr.startswith("list of "):
             inner = self.strategy(type_expr[len("list of ") :], module_name)
@@ -488,6 +625,10 @@ class Generator:
             inner = self.strategy(type_expr[len("optional of ") :], module_name)
             return f"st.one_of(st.none(), {inner}).map(Option)"
         if type_expr == "money":
+            if domain.kind == "non_negative":
+                return "money(extra)"
+            if domain.kind == "bounded":
+                return f"money_up_to({domain.bound}, extra)"
             return "signed_money(extra)"
         if type_expr == "integer":
             return "bounded_integer()"
@@ -575,20 +716,52 @@ class Generator:
         # `clerk` renombra cada entrada del *scope* con el sufijo `_in` en la estructura
         # `<Scope>In` del backend Python (`taxpayer_birth_date` → `taxpayer_birth_date_in`);
         # los campos de las estructuras (`data`) conservan su nombre.
-        fields = [
-            f"        {item.name}_in={self.strategy(item.type, module.name)},"
-            for item in sorted(scope.inputs, key=lambda item: item.name)
-        ]
-        body = "\n".join(fields) if fields else "        # el scope no tiene entradas"
-        self.helpers[function] = (
-            f"def {function}(extra=(), rates=()):\n"
-            f'    """Entradas de `{module.name}.{scope.name}`."""\n'
-            f"    return st.builds(\n"
-            f"        {module.name}.{scope.name}In,\n"
-            f"{body}\n"
-            f"    )\n"
-        )
+        domains = scope_money_domains(module.name, scope)
+        if any(domain.kind == "bounded" for domain in domains.values()):
+            self.helpers[function] = self._composite_scope_inputs(module, scope, domains, function)
+        else:
+            fields = [
+                f"        {item.name}_in={self.strategy(item.type, module.name, domains.get(item.name, SIGNED_MONEY))},"
+                for item in sorted(scope.inputs, key=lambda item: item.name)
+            ]
+            body = "\n".join(fields) if fields else "        # el scope no tiene entradas"
+            self.helpers[function] = (
+                f"def {function}(extra=(), rates=()):\n"
+                f'    """Entradas de `{module.name}.{scope.name}`."""\n'
+                f"    return st.builds(\n"
+                f"        {module.name}.{scope.name}In,\n"
+                f"{body}\n"
+                f"    )\n"
+            )
         return function
+
+    def _composite_scope_inputs(self, module, scope, domains: dict[str, MoneyDomain], function: str) -> str:
+        """Entradas con una relación de acotación: el importe acotado se sortea después.
+
+        `st.builds` sortea cada campo por separado, así que un importe cuyo dominio depende de
+        otro —la parte del mínimo que el art. 56.2 acota a la base— necesita el sorteo en dos
+        pasos: primero la base y después el importe en `[0, max(0, base)]`.
+        """
+        bounded = {name for name, domain in domains.items() if domain.kind == "bounded"}
+        ordered = sorted(scope.inputs, key=lambda item: (item.name in bounded, item.name))
+        draws = "\n".join(
+            f"        {item.name} = draw({self.strategy(item.type, module.name, domains.get(item.name, SIGNED_MONEY))})"
+            for item in ordered
+        )
+        fields = "\n".join(f"            {item.name}_in={item.name}," for item in ordered)
+        return (
+            f"def {function}(extra=(), rates=()):\n"
+            f'    """Entradas de `{module.name}.{scope.name}`, con el dominio del contrato."""\n'
+            f"\n"
+            f"    @st.composite\n"
+            f"    def build(draw):\n"
+            f"{draws}\n"
+            f"        return {module.name}.{scope.name}In(\n"
+            f"{fields}\n"
+            f"        )\n"
+            f"\n"
+            f"    return build()\n"
+        )
 
     def render_module(self, module, implemented: set[str] | None = None) -> list[str]:
         """Bloque de constantes y tests de un módulo del paquete pedido."""
@@ -640,10 +813,51 @@ class Generator:
             self.skipped.append(f"{module.name}: ningún *scope* con entradas sorteables")
         return lines + tests
 
+    def _contract_notes(self, module, scope) -> list[str]:
+        """Comentarios del test con las precondiciones del llamador que respeta el sorteo.
+
+        Deja constancia de cada entrada cuyo dominio se acota y del motivo legal, para que se
+        vea que la aserción de no negatividad no se ha retirado: se sortea el dominio del
+        contrato (ADR 003 §4.4), no un rango cómodo.
+        """
+        domains = {
+            name: domain
+            for name, domain in sorted(scope_money_domains(module.name, scope).items())
+            if domain.constrained
+        }
+        if not domains:
+            return []
+        notes = ["    # Precondiciones del llamador que respeta el sorteo (ADR 003 §4.4):"]
+        for name, domain in domains.items():
+            if domain.kind == "bounded":
+                sentence = (
+                    f"`{name}` ∈ `[0, max(0, {domain.bound})]`, el rango que publica el reparto "
+                    f"del mínimo del art. 56.2 LIRPF."
+                )
+            else:
+                sentence = (
+                    f"`{name}` ∈ `[0, 500.000 €]`: el modelo lo publica como cuota o mínimo y "
+                    f"nunca es negativo (arts. 56.3 y 73 a 76 LIRPF)."
+                )
+            notes.extend(f"    # {line}" for line in textwrap.wrap(sentence, 84))
+            self.contracts.append(
+                f"{module.name}.{scope.name}: {name} "
+                f"({'[0, max(0, ' + domain.bound + ')]' if domain.kind == 'bounded' else '[0, ∞)'})"
+            )
+        notes.extend(
+            f"    # {line}"
+            for line in textwrap.wrap(
+                "Las aserciones de abajo son las mismas que en el resto de *scope*: "
+                "se acota la entrada, nunca el resultado.",
+                84,
+            )
+        )
+        return notes
+
     def _render_test(self, module, scope, function: str, upper: str) -> list[str]:
         outputs = sorted(scope.outputs, key=lambda item: item.name)
         assertions: list[str] = []
-        notes: list[str] = []
+        notes: list[str] = self._contract_notes(module, scope)
         for output in outputs:
             if output.type.split()[-1] != "money":
                 continue
@@ -785,7 +999,9 @@ Regenerar tras cualquier cambio de interfaz; el fichero no se versiona como test
 Estrategias (una sola fuente para todos los módulos):
 
 - `money` con signo: fronteras legales ±1 céntimo, las del ticket, `0`, negativos y hasta
-  500.000 €.
+  500.000 €. Las entradas que el modelo publica como cuota, mínimo o cuantía del mínimo se
+  sortean en su dominio (`money`, `money_up_to`), no con signo: son precondiciones del
+  llamador (ADR 003 §4.4) y cada test generado las enumera en sus comentarios.
 - `integer` en `-1`, `0`, `1`, `2`, `3`, las edades que son umbral de la ley y los
   contadores de reparto (183, 365, 366).
 - `decimal` en negativos, fracciones, `1`, los tipos del ticket y valores mayores que `1.0`.
@@ -797,6 +1013,12 @@ Invariantes universales: el *scope* se llama sin capturar excepciones —un `Con
 `DivisionByZero` o un `NoValue` hacen fallar el test con su contraejemplo— y toda salida
 monetaria `*_deduction`, `*_gross_tax`, `*_net_tax_liability` o `*_allowance` es `>= 0`,
 salvo los ajustes con signo explícito (`*_adjustment`).
+
+Las invariantes no se relajan nunca. Lo que se acota es el **dominio de las entradas** que
+el modelo no publica libremente: la parte del mínimo que reparte el art. 56.2 LIRPF y las
+cuantías del mínimo de los arts. 57 a 60 se sortean en el rango que publica el *scope* que
+las calcula, porque un dato fuera de ese rango es un error de quien llama y el *scope* no
+lo corrige (ADR 003 §4.4). Cada test generado lista las precondiciones que aplica.
 
 Ejecución (con `clerk build` hecho):
 
@@ -888,6 +1110,39 @@ def signed_money(extra=(), max_cents=50_000_000):
 def bounded_integer():
     """Entero con `-1`, `0`, `1`, `2`, `3` y las edades y contadores que son umbral."""
     return _pick(tuple(Integer(value) for value in INTEGER_THRESHOLDS), 400, Integer)
+
+
+def money(extra=(), max_cents=50_000_000):
+    """Importe no negativo en céntimos: fronteras, `0` y hasta `max_cents`.
+
+    Se usa en las entradas que el modelo publica como cuota, mínimo o cuantía del mínimo:
+    ninguna es negativa (arts. 56.3 y 73 a 76 LIRPF) y la negativa no es una entrada que un
+    llamador pueda construir.
+    """
+    thresholds = tuple(
+        sorted({{value for value in (*LEGAL_THRESHOLDS_CENTS, *extra) if 0 <= value <= max_cents}})
+    )
+    return _pick(tuple(Money(value) for value in thresholds), max_cents + 1, lambda offset: Money(offset))
+
+
+def money_up_to(ceiling, extra=()):
+    """Importe en `[0, max(0, ceiling)]`: el rango de la parte del mínimo del art. 56.2.
+
+    `ceiling` es la base liquidable a la que se aplica la parte del mínimo. El reparto del
+    art. 56.2 la publica acotada a `Money.max of $0, base` y a la base misma, así que el
+    sorteo no inventa importes que ningún llamador del modelo puede producir; el `0` y el
+    techo se sortean siempre, porque son las dos fronteras del contrato.
+    """
+    limit = max(0, int(ceiling))
+    specials = {{0, limit}}
+    if limit >= 1:
+        specials.update({{1, limit - 1}})
+    specials.update(value for value in (*LEGAL_THRESHOLDS_CENTS, *extra) if 0 <= value <= limit)
+    return _pick(
+        tuple(Money(value) for value in sorted(specials)),
+        limit + 1,
+        lambda offset: Money(offset),
+    )
 
 
 def fraction(rates=()):
@@ -1042,9 +1297,40 @@ def generate(
         "tests": len(generator.generated),
         "omitidos": list(generator.skipped),
         "esqueletos": skeletons,
+        "contratos": list(generator.contracts),
         "fuentes_normativas": sorted(generator.imported),
     }
     return source, summary
+
+
+def unclassified_money_inputs(root: Path = ROOT, *, ccaa: list[str] | None = None) -> list[str]:
+    """Entradas monetarias de los *scope* de cuota que ninguna regla del contrato clasifica.
+
+    Es la puerta contra el agujero silencioso: un importe nuevo en un *scope* de cuota que no
+    sea cuota, mínimo, parte del mínimo ni esté en `SIGNED_MONEY_INPUTS` sale aquí, y el test
+    del generador falla hasta que alguien decida su dominio. Sin esta puerta, un importe sin
+    regla se seguiría sorteando con signo y la invariante de no negatividad volvería a acusar
+    al módulo de un dato que ningún llamador puede construir.
+    """
+    registry = Registry.build(root)
+    territories, _fragments = requested_fragments(root, ccaa)
+    pending: list[str] = []
+    for module in sorted(ccaa_modules(root, registry), key=lambda item: item.path):
+        if ccaa and module.path[len(CCAA_DIR) :].split("/")[0] not in territories:
+            continue
+        if not module.name.endswith(QUOTA_MODULE_SUFFIXES):
+            continue
+        implemented = implemented_scopes(root, module)
+        for scope in module.scopes:
+            if scope.name not in implemented or scope.name.endswith(UNCONSTRAINED_SCOPE_SUFFIXES):
+                continue
+            inputs = {item.name: item.type for item in scope.inputs}
+            for item in scope.inputs:
+                if item.type.strip() != "money" or item.name in SIGNED_MONEY_INPUTS:
+                    continue
+                if not money_domain(module.name, scope.name, item.name, inputs).constrained:
+                    pending.append(f"{module.name}.{scope.name}: {item.name}")
+    return pending
 
 
 def list_modules(root: Path = ROOT, *, ccaa: list[str] | None = None) -> list[str]:
@@ -1098,11 +1384,30 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out", type=Path, default=None, help="fichero de salida (por defecto, stdout)")
     parser.add_argument("--list", action="store_true", help="lista los *scope* implementados y no genera")
+    parser.add_argument(
+        "--list-contracts",
+        action="store_true",
+        help=(
+            "enumera las precondiciones del llamador que el sorteo respeta (entrada y dominio) "
+            "y no genera"
+        ),
+    )
     args = parser.parse_args(argv)
 
     if args.list:
         for line in list_modules(args.root, ccaa=args.ccaa):
             print(line)
+        return 0
+
+    if args.list_contracts:
+        _, survey = generate(args.root, ccaa=args.ccaa, modules=args.module)
+        for line in survey["contratos"]:
+            print(line)
+        print(
+            f"{len(survey['contratos'])} entradas monetarias con el dominio del contrato "
+            f"en {survey['modulos_total']} módulos",
+            file=sys.stderr,
+        )
         return 0
 
     try:
