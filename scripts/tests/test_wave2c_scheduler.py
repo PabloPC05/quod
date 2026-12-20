@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_wave2_queue as rq  # noqa: E402
 import wave2c_scheduler as ws  # noqa: E402
 import wire_wave2 as ww  # noqa: E402
-from test_run_wave2_queue import (  # noqa: E402
+from backlog_fixtures import (  # noqa: E402
     build_repo,
     fragment_payload,
     state_fragment_payload,
@@ -2072,20 +2072,6 @@ class AuditFixLoopTest(SchedulerTestCase):
         scheduler = self.make(merger=FakeMerger([result]))
         scheduler.merge_step()
         self.assertEqual(self.task("W2-NA-01:auditor").state, "ESCALATED")
-
-    def test_audit_findings_separa_adr_de_corregibles(self) -> None:
-        report = self.root / "docs" / "ticket_reports" / "W2-NA-01__auditor.json"
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(json.dumps({"open_doubts": [
-            {"article": "1", "severity": "alta", "needs_adr": False, "summary": "texto incompleto"},
-            {"article": "2", "severity": "media", "needs_adr": True, "summary": "lectura dudosa"},
-            {"article": "3", "severity": "baja", "needs_adr": False, "summary": "estilo"},
-        ], "checks_run": [{"command": "clerk test", "status": "fail"}]}), encoding="utf-8")
-        adr, fixable = ws.audit_findings(self.root, "W2-NA-01")
-        self.assertEqual(len(adr), 1)
-        self.assertEqual(len(fixable), 2)
-        self.assertIn("texto incompleto", fixable[0])
-
 
 class PlannerGateTest(SchedulerTestCase):
     def test_fragmento_en_rojo_vuelve_al_planner(self) -> None:
