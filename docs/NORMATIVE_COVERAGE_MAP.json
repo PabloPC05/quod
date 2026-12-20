@@ -1,0 +1,264 @@
+{
+  "schema": "quod.normative.coverage_map/1",
+  "description": "Fuente de la verdad canónica y mínima que enlaza los módulos Catala de Quod (vía backlogs y módulos transversales/adaptadores) con los norm_id fijados en sources/MANIFEST.json y clasifica los preceptos no_computacional. Los módulos que ya declaran sus artículos en docs/WAVE1_BACKLOG.json, docs/wave*_backlog/*.json y docs/bloque0_backlog.json no se duplican aquí.",
+  "norm_aliases": {
+    "Andalucía": "CCAA_ANDALUCIA",
+    "Aragón": "CCAA_ARAGON",
+    "Asturias": "CCAA_ASTURIAS",
+    "Bizkaia": "CCAA_BIZKAIA",
+    "CC": "CODIGO_CIVIL",
+    "CCAA_MADRID": "CCAA_MADRID",
+    "CCAA_NAVARRA": "CCAA_NAVARRA",
+    "Canarias": "CCAA_CANARIAS",
+    "Cantabria": "CCAA_CANTABRIA",
+    "Castilla y León": "CCAA_CASTILLA_Y_LEON",
+    "Castilla-La Mancha": "CCAA_CASTILLA_LA_MANCHA",
+    "Cataluña": "CCAA_CATALUNA",
+    "Extremadura": "CCAA_EXTREMADURA",
+    "Galicia": "CCAA_GALICIA",
+    "IP": "IP_19_1991",
+    "ISD": "ISD_29_1987",
+    "Illes Balears": "CCAA_ILLES_BALEARS",
+    "L38/2022": "ITSGF_38_2022",
+    "LETA": "LETA_20_2007",
+    "LGSS": "LGSS_8_2015",
+    "LGT": "LGT_58_2003",
+    "LIRPF": "LIRPF_35_2006",
+    "LIS": "LIS_27_2014",
+    "LIVA": "LIVA_37_1992",
+    "LSC": "LSC_1_2010",
+    "La Rioja": "CCAA_LA_RIOJA",
+    "Ley 22/2009": "LEY_22_2009_FINANCIACION_CCAA",
+    "Madrid": "CCAA_MADRID",
+    "Murcia": "CCAA_MURCIA",
+    "RDL 13/2022": "RDL_13_2022_COTIZACION_AUTONOMOS",
+    "RIRPF": "RIRPF_439_2007",
+    "RIVA": "RIVA_1624_1992",
+    "Valencia": "CCAA_COMUNITAT_VALENCIANA"
+  },
+  "non_norm_references": {
+    "AEAT Modelo 100": "Modelo administrativo de autoliquidación del IRPF; no es una norma jurídica indexada en sources/MANIFEST.json."
+  },
+  "module_mappings": {
+    "src/core/fiscal_types.catala_en.md": {
+      "module_name": "Fiscal_types",
+      "wave": "0",
+      "role": "core",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-4",
+          "art-12",
+          "art-13",
+          "art-61"
+        ]
+      },
+      "note": "Tipos fiscales base de la Oleada 0: ámbito territorial y regímenes forales (art. 4), período impositivo y devengo (arts. 12 y 13) y edad cumplida al devengo (art. 61.3.ª)."
+    },
+    "src/lis/2026/lis_gross_tax.catala_en.md": {
+      "module_name": "Lis_gross_tax",
+      "wave": "4",
+      "role": "adapter",
+      "norms": {
+        "LIS_27_2014": [
+          "art-30"
+        ]
+      },
+      "note": "Adaptador de cuota íntegra del IS (art. 30.1 LIS, ADR 050) que encadena LisTaxableBase (W4-IS-07) y LisTaxRate (W4-IS-06)."
+    },
+    "src/lis/2026/lis_net_tax.catala_en.md": {
+      "module_name": "Lis_net_tax",
+      "wave": "4",
+      "role": "adapter",
+      "norms": {
+        "LIS_27_2014": [
+          "art-30"
+        ]
+      },
+      "note": "Adaptador de cuota líquida ordinaria del IS (art. 30.2 LIS, caso nulo acreditado de bonificaciones y deducciones)."
+    },
+    "src/ccaa/2026/galicia/galicia_isd_ordinary_liquidation.catala_en.md": {
+      "module_name": "Galicia_isd_ordinary_liquidation",
+      "wave": "5",
+      "ccaa": "galicia",
+      "role": "adapter",
+      "composes_only": true,
+      "norms": {
+        "ISD_29_1987": [
+          "art-3",
+          "art-9",
+          "art-16",
+          "art-17",
+          "art-20",
+          "art-21",
+          "art-22"
+        ],
+        "CCAA_GALICIA": [
+          "art-9",
+          "art-10"
+        ]
+      },
+      "note": "Adaptador de liquidación ordinaria de donaciones en Galicia que encadena la calificación estatal y la tarifa/coeficiente autonómicos sin transcribir preceptos nuevos."
+    }
+  },
+  "module_overrides": {},
+  "auto_non_computational": {
+    "derogated_body": {
+      "enabled": true,
+      "category": "derogado",
+      "reason": "Precepto derogado, suprimido o sin contenido en la versión consolidada fijada en sources/."
+    },
+    "disposicion_derogatoria": {
+      "enabled": true,
+      "category": "disposicion_derogatoria",
+      "reason": "Disposición derogatoria (derogación de normas anteriores, sin cálculo fiscal)."
+    },
+    "disposicion_final": {
+      "enabled": true,
+      "category": "disposicion_final",
+      "reason": "Disposición final (título competencial, modificación de otras leyes, habilitación normativa o entrada en vigor)."
+    },
+    "approving_decree_precepts": {
+      "enabled": true,
+      "category": "norma_aprobatoria",
+      "reason": "Precepto de la norma aprobatoria (Real Decreto / Decreto Legislativo) o cabecera duplicada previa al texto articulado."
+    }
+  },
+  "non_computational_exceptions": {},
+  "non_computational": {
+    "LIRPF_35_2006": [
+      {
+        "precept": "art-1",
+        "category": "declarativo",
+        "reason": "Naturaleza del impuesto (cláusula declarativa general, sin reglas de cálculo)."
+      },
+      {
+        "precept": "art-2",
+        "category": "declarativo",
+        "reason": "Objeto del impuesto (definición doctrinal general, sin fórmula de liquidación)."
+      },
+      {
+        "precept": "art-3",
+        "category": "competencial",
+        "reason": "Configuración como impuesto cedido parcialmente a las CCAA (distribución competencial)."
+      },
+      {
+        "precept": "art-5",
+        "category": "remision",
+        "reason": "Cláusula de remisión a tratados y convenios internacionales."
+      },
+      {
+        "precept": "art-97",
+        "category": "procedimental",
+        "reason": "Procedimiento de autoliquidación, plazos de ingreso y fraccionamiento administrativo."
+      },
+      {
+        "precept": "art-98",
+        "category": "procedimental",
+        "reason": "Borrador de declaración emitido por la Administración tributaria."
+      },
+      {
+        "precept": "art-102",
+        "category": "procedimental",
+        "reason": "Potestad administrativa para dictar liquidación provisional."
+      },
+      {
+        "precept": "art-104",
+        "category": "formal",
+        "reason": "Obligaciones formales, libros registro y contabilidad de los contribuyentes."
+      },
+      {
+        "precept": "art-105",
+        "category": "formal",
+        "reason": "Obligaciones formales y de suministro de información de retenedores y entidades."
+      },
+      {
+        "precept": "art-106",
+        "category": "procedimental",
+        "reason": "Responsabilidad patrimonial del contribuyente por deudas tributarias."
+      },
+      {
+        "precept": "art-107",
+        "category": "remision",
+        "reason": "Remisión a la Ley General Tributaria en materia de infracciones y sanciones."
+      },
+      {
+        "precept": "art-108",
+        "category": "procesal",
+        "reason": "Orden jurisdiccional contencioso-administrativo."
+      }
+    ],
+    "LIS_27_2014": [
+      {
+        "precept": "art-1",
+        "category": "declarativo",
+        "reason": "Naturaleza del Impuesto sobre Sociedades (cláusula declarativa)."
+      },
+      {
+        "precept": "art-2",
+        "category": "competencial",
+        "reason": "Ámbito de aplicación espacial y remisión a regímenes forales."
+      },
+      {
+        "precept": "art-3",
+        "category": "remision",
+        "reason": "Cláusula de primacía de tratados y convenios internacionales."
+      }
+    ],
+    "ISD_29_1987": [
+      {
+        "precept": "art-1",
+        "category": "declarativo",
+        "reason": "Naturaleza y objeto del Impuesto sobre Sucesiones y Donaciones."
+      },
+      {
+        "precept": "art-2",
+        "category": "competencial",
+        "reason": "Ámbito territorial y remisión a regímenes forales y convenios."
+      }
+    ],
+    "LIVA_37_1992": [
+      {
+        "precept": "art-1",
+        "category": "declarativo",
+        "reason": "Naturaleza del Impuesto sobre el Valor Añadido."
+      },
+      {
+        "precept": "art-2",
+        "category": "remision",
+        "reason": "Normas aplicables y remisión a tratados internacionales."
+      }
+    ],
+    "LGT_58_2003": [
+      {
+        "precept": "art-1",
+        "category": "declarativo",
+        "reason": "Objeto y ámbito de aplicación general de la Ley General Tributaria."
+      },
+      {
+        "precept": "art-2",
+        "category": "declarativo",
+        "reason": "Concepto, fines y clases de los tributos (definiciones doctrinales)."
+      },
+      {
+        "precept": "art-3",
+        "category": "declarativo",
+        "reason": "Principios constitucionales de ordenación y aplicación del sistema tributario."
+      },
+      {
+        "precept": "art-4",
+        "category": "competencial",
+        "reason": "Potestad originaria y derivada para establecer tributos."
+      },
+      {
+        "precept": "art-5",
+        "category": "organizativo",
+        "reason": "Organización y competencias de la Administración tributaria."
+      },
+      {
+        "precept": "art-6",
+        "category": "procesal",
+        "reason": "Impugnabilidad general de los actos de aplicación de los tributos."
+      }
+    ]
+  }
+}
