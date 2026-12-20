@@ -146,6 +146,10 @@ class FakeExecutor:
         argv = [str(argument) for argument in argv]
         cwd = Path(cwd)
         self.calls.append((argv, cwd))
+        if argv[0] == cc.CLERK_SLOT:
+            # Dentro del devShell (`IN_NIX_SHELL`) no hay `nix develop --command` delante: se
+            # enruta igual que la forma completa, pero se apunta tal como llegó.
+            argv = ["nix", "develop", "--command", *argv]
         head = argv[0]
 
         if head == "mktemp":
@@ -222,6 +226,21 @@ def build_repo(root: Path, *, ticket_overrides: dict | None = None) -> None:
     (root / CODER_MODULE_FILE).write_text(
         f"> Module {MODULE}\n\n{CODER_SENTINEL}\n", encoding="utf-8"
     )
+
+
+_ENVIRON_PATCH = mock.patch.dict("os.environ")
+
+
+def setUpModule() -> None:  # noqa: N802 (nombre que fija unittest)
+    """Los tests fijan la forma `nix develop --command`: se aíslan del devShell de quien los corre."""
+    _ENVIRON_PATCH.start()
+    import os
+
+    os.environ.pop("IN_NIX_SHELL", None)
+
+
+def tearDownModule() -> None:  # noqa: N802
+    _ENVIRON_PATCH.stop()
 
 
 class TemporaryRepoTest(unittest.TestCase):
@@ -848,6 +867,57 @@ class TicketEstatalTest(unittest.TestCase):
         executor = FakeExecutor(files={STATE_ORACLE_FILE: STATE_ORACLE_OK})
         report = cc.cross_check(self.root, STATE_TICKET_ID, "t3/coder", "t3/oracle", run=executor)
         self.assertEqual(report["contract_problems"], [])
+
+
+class PipelineApiAjustesTest(TemporaryRepoTest):
+    """Ajustes de Q2 para `scripts/pipeline_api.py` (`B2`, `P4`, `P8`): sin romper el uso manual."""
+
+    def test_dentro_del_devshell_no_anida_nix_develop(self) -> None:
+        executor = FakeExecutor(files={ORACLE_FILE: ORACLE_OK})
+        with mock.patch.dict("os.environ", {"IN_NIX_SHELL": "impure"}):
+            report = self.run_cross_check(executor)
+        self.assertTrue(report["ok"], report["problems"])
+        self.assertEqual(executor.commands("nix"), [])
+        self.assertIn([cc.CLERK_SLOT, "clerk", "typecheck"], executor.argv_list)
+        self.assertEqual(
+            len(executor.commands(cc.CLERK_SLOT, "clerk", "test")), 2 * len(cc.BACKENDS)
+        )
+
+    def test_fuera_del_devshell_conserva_nix_develop(self) -> None:
+        executor = FakeExecutor(files={ORACLE_FILE: ORACLE_OK})
+        report = self.run_cross_check(executor)
+        self.assertTrue(report["ok"], report["problems"])
+        self.assertIn(
+            ["nix", "develop", "--command", cc.CLERK_SLOT, "clerk", "typecheck"], executor.argv_list
+        )
+        self.assertEqual(executor.commands(cc.CLERK_SLOT), [])
+
+    def test_nix_shell_explicito_manda_sobre_el_entorno(self) -> None:
+        self.assertEqual(cc.clerk_argv("typecheck", nix_shell=True), [cc.CLERK_SLOT, "clerk", "typecheck"])
+        self.assertEqual(
+            cc.clerk_argv("typecheck", nix_shell=False),
+            ["nix", "develop", "--command", cc.CLERK_SLOT, "clerk", "typecheck"],
+        )
+
+    def test_la_plaza_sale_de_la_raiz_de_herramientas_y_no_del_arbol_de_datos(self) -> None:
+        tools_root = Path(cc.__file__).resolve().parents[1]
+        self.assertEqual(Path(cc.CLERK_SLOT), tools_root / "scripts" / "clerk_slot.sh")
+        self.assertNotEqual(self.root.resolve(), tools_root)
+        executor = FakeExecutor(files={ORACLE_FILE: ORACLE_OK})
+        self.run_cross_check(executor)
+        slots = [argv for argv in executor.argv_list if cc.CLERK_SLOT in argv]
+        self.assertTrue(slots)
+        self.assertFalse(any(str(self.root) in " ".join(argv) for argv in slots))
+
+    def test_sin_prune_no_poda_aunque_falle_el_remove(self) -> None:
+        executor = FakeExecutor(files={ORACLE_FILE: ORACLE_OK})
+        executor.fail.add("remove")
+        report = self.run_cross_check(executor, prune=False)
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["worktree"]["removed"])
+        self.assertEqual(executor.commands("git", "worktree", "prune"), [])
+        assert executor.temp_dir is not None
+        self.assertFalse(executor.temp_dir.exists())
 
 
 if __name__ == "__main__":
