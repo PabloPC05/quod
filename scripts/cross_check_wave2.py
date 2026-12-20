@@ -61,8 +61,12 @@ import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
 import orchestrate_wave2  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
-# Plaza de compilación compartida por toda la máquina (`flock`, 2 por defecto): ver el script.
-CLERK_SLOT = str(ROOT / "scripts" / "clerk_slot.sh")
+# Raíz de herramientas: el checkout que aporta este script y `scripts/clerk_slot.sh`. Puede no ser el
+# árbol de datos que se cruza (`root`), que es el `cwd` de `scripts/pipeline_api.py` (`P4`).
+TOOLS_ROOT = ROOT
+# Plaza de compilación compartida por toda la máquina (`flock`, 2 por defecto): ver el script. Se
+# resuelve siempre desde `TOOLS_ROOT`, nunca desde el árbol de datos.
+CLERK_SLOT = str(TOOLS_ROOT / "scripts" / "clerk_slot.sh")
 
 BACKENDS = ("ocaml", "python", "c")
 BASE_BRANCH = "main"
@@ -106,6 +110,24 @@ def run_command(argv: Sequence[str], cwd: Path) -> CommandResult:
         list(argv), cwd=cwd, text=True, capture_output=True, env=environment, check=False
     )
     return CommandResult(completed.returncode, completed.stdout, completed.stderr)
+
+
+def in_nix_shell(environ: dict | None = None) -> bool:
+    """Si ya estamos dentro del devShell (`nix develop` exporta `IN_NIX_SHELL`)."""
+    return bool((os.environ if environ is None else environ).get("IN_NIX_SHELL"))
+
+
+def clerk_argv(*args: str, nix_shell: bool | None = None) -> list[str]:
+    """`clerk …` dentro de su plaza de compilación, con o sin `nix develop --command` delante.
+
+    Dentro del devShell (`IN_NIX_SHELL`, que es como lo invoca `quod-pipeline`, contrato 1.0 §2.1)
+    un `nix develop --command` interior volvería a evaluar el flake por cada llamada: se omite. Fuera
+    de él se conserva, que es el uso manual de siempre. Cada llamada toma y suelta su propia plaza
+    de `clerk_slot.sh` (`P8`: sin envoltura exterior ni variable de reentrada).
+    """
+    inside = in_nix_shell() if nix_shell is None else nix_shell
+    prefix = [] if inside else ["nix", "develop", "--command"]
+    return [*prefix, CLERK_SLOT, "clerk", *args]
 
 
 def executor(run: Runner | None) -> Runner:
@@ -371,15 +393,24 @@ def merge_branch(root: Path, worktree: Path, branch: str, run: Runner | None = N
     return f"la fusión de la rama '{branch}' falló: {merged.output.strip()}"
 
 
-def cleanup_worktree(root: Path, worktree: Worktree, run: Runner | None = None) -> None:
-    """Elimina el worktree y el temporal. Se llama siempre, también si el cruce falla."""
+def cleanup_worktree(
+    root: Path, worktree: Worktree, run: Runner | None = None, *, prune: bool = True
+) -> None:
+    """Elimina el worktree y el temporal. Se llama siempre, también si el cruce falla.
+
+    Con `prune=False` (lo pide `scripts/pipeline_api.py gate cross-check`) un `remove` fallido no
+    dispara `git worktree prune`: bajo `quod-pipeline` el repositorio comparte worktrees con otros
+    agentes y la poda es decisión del pipeline, no de una puerta.
+    """
     run = executor(run)
     if worktree.created and worktree.path is not None:
         removed = run(["git", "worktree", "remove", "--force", str(worktree.path)], root)
         worktree.removed = removed.returncode == 0 and not worktree.path.exists()
         if removed.returncode != 0:
-            # Un `git worktree remove` fallido dejaría basura registrada: se poda y se borra a mano.
-            run(["git", "worktree", "prune"], root)
+            # Un `git worktree remove` fallido dejaría basura registrada: se poda y se borra a mano
+            # (salvo bajo `pipeline_api.py`, que no poda worktrees ajenos).
+            if prune:
+                run(["git", "worktree", "prune"], root)
             worktree.problems.append(
                 f"`git worktree remove --force` falló: {removed.output.strip()}"
             )
@@ -401,8 +432,14 @@ def cross_check(
     base: str = BASE_BRANCH,
     backends: Sequence[str] = BACKENDS,
     run: Runner | None = None,
+    prune: bool = True,
+    nix_shell: bool | None = None,
 ) -> dict:
-    """Cruce completo. Devuelve el informe; nunca deja el worktree temporal detrás."""
+    """Cruce completo. Devuelve el informe; nunca deja el worktree temporal detrás.
+
+    `root` es el árbol de datos (el repositorio cuyas ramas se cruzan); `CLERK_SLOT` sale siempre de
+    la raíz de herramientas. `prune=False` y `nix_shell` los fija `pipeline_api.py` (`B2`, `P8`).
+    """
     run = executor(run)
     ticket, _backlog = resolve_ticket(root, ticket_id)
     module = str(ticket.get("module_name") or "")
@@ -461,7 +498,7 @@ def cross_check(
         report["boundaries"] = boundary_gaps(worktree.path, ticket_id, ticket)
 
         report["typecheck"] = typecheck_status(
-            run(["nix", "develop", "--command", CLERK_SLOT, "clerk", "typecheck"], worktree.path)
+            run(clerk_argv("typecheck", nix_shell=nix_shell), worktree.path)
         )
         if report["typecheck"]["status"] != "ok":
             # Sin typecheck no hay nada que ejecutar: se informa y no se pierde el resumen.
@@ -470,18 +507,7 @@ def cross_check(
         for role, rel in (("oracle", oracle_file), ("coder", coder_file)):
             for backend in backends:
                 result = run(
-                    [
-                        "nix",
-                        "develop",
-                        "--command",
-                        CLERK_SLOT,
-                        "clerk",
-                        "test",
-                        "--backend",
-                        backend,
-                        "--color=never",
-                        rel,
-                    ],
+                    clerk_argv("test", "--backend", backend, "--color=never", rel, nix_shell=nix_shell),
                     worktree.path,
                 )
                 report["files"][role][backend] = backend_result(result.output, backend)
@@ -495,7 +521,7 @@ def cross_check(
                         "`catala`)"
                     )
     finally:
-        cleanup_worktree(root, worktree, run)
+        cleanup_worktree(root, worktree, run, prune=prune)
         report["worktree"]["removed"] = worktree.removed
         report["problems"].extend(worktree.problems)
 

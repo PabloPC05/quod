@@ -82,6 +82,8 @@ import collect_reports  # noqa: E402
 import generate_symbol_index  # noqa: E402
 import wire_wave2  # noqa: E402  (comprobación del fragmento al congelar, compartida con el cableado)
 
+# Raíz de herramientas: el checkout que aporta este código. Los datos se leen siempre de la `root`
+# que recibe cada comprobación (por defecto, esta misma), nunca de aquí (`run`).
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
 # Dónde están los backlogs y los fragmentos lo dice `backlog_fragments`: aquí no se repite el glob.
@@ -138,7 +140,7 @@ WAVE2_CONTRACT_NAME_EXCEPTIONS: dict[tuple[str, str, str, str], str] = {
 }
 
 
-def check_required_files(errors: list[str]) -> None:
+def check_required_files(root: Path, errors: list[str]) -> None:
     required = [
         "AGENTS.md",
         "CLAUDE.md",
@@ -153,14 +155,14 @@ def check_required_files(errors: list[str]) -> None:
         "docs/WAVE1_BACKLOG.json",
     ]
     for rel in required:
-        if not (ROOT / rel).exists():
+        if not (root / rel).exists():
             errors.append(f"Falta archivo obligatorio: {rel}")
 
-    claude_md = ROOT / "CLAUDE.md"
+    claude_md = root / "CLAUDE.md"
     if claude_md.exists() and not claude_md.is_symlink():
         errors.append("CLAUDE.md debe ser un enlace simbólico a AGENTS.md")
 
-    manifest = ROOT / "sources/MANIFEST.json"
+    manifest = root / "sources/MANIFEST.json"
     if manifest.exists():
         try:
             json.loads(manifest.read_text(encoding="utf-8"))
@@ -168,9 +170,9 @@ def check_required_files(errors: list[str]) -> None:
             errors.append(f"sources/MANIFEST.json no es JSON válido: {exc}")
 
 
-def check_sources_manifest(errors: list[str]) -> None:
+def check_sources_manifest(root: Path, errors: list[str]) -> None:
     """Toda norma de sources/ debe estar fijada a un commit y a una huella, y existir en disco."""
-    manifest = ROOT / "sources/MANIFEST.json"
+    manifest = root / "sources/MANIFEST.json"
     if not manifest.exists():
         return
     try:
@@ -190,7 +192,7 @@ def check_sources_manifest(errors: list[str]) -> None:
             original = norm.get("original_path")
             if not SHA256_RE.fullmatch(str(norm.get("original_sha256") or "")):
                 errors.append(f"{label}: 'original_sha256' debe ser el SHA-256 del PDF oficial")
-            if not original or not (ROOT / original).is_file():
+            if not original or not (root / original).is_file():
                 errors.append(f"{label}: falta el PDF oficial fijado {original}")
             if not norm.get("retrieved_at") or not norm.get("source_url"):
                 errors.append(f"{label}: una fuente foral necesita 'retrieved_at' y 'source_url'")
@@ -201,22 +203,22 @@ def check_sources_manifest(errors: list[str]) -> None:
         local = norm.get("local_path")
         if not local:
             errors.append(f"{label}: falta 'local_path'")
-        elif not (ROOT / local).is_file():
+        elif not (root / local).is_file():
             errors.append(f"{label}: falta el fichero fijado {local}")
 
 
-def check_catala_modules_and_duplicates(errors: list[str]) -> None:
-    clerk_data = tomllib.loads((ROOT / "clerk.toml").read_text(encoding="utf-8"))
+def check_catala_modules_and_duplicates(root: Path, errors: list[str]) -> None:
+    clerk_data = tomllib.loads((root / "clerk.toml").read_text(encoding="utf-8"))
     registered_modules: set[str] = set()
     test_dirs: list[Path] = []
 
     for target in clerk_data.get("target", []):
         registered_modules.update(target.get("modules", []))
         for tdir in target.get("tests", []):
-            test_dirs.append((ROOT / tdir).resolve())
+            test_dirs.append((root / tdir).resolve())
 
     declarations: dict[tuple[str, str], Path] = {}
-    catala_files = sorted(SRC_DIR.rglob("*.catala_en.md"))
+    catala_files = sorted((root / "src").rglob("*.catala_en.md"))
     if not catala_files:
         errors.append("No se encontró ningún archivo .catala_en.md en src/")
         return
@@ -229,19 +231,19 @@ def check_catala_modules_and_duplicates(errors: list[str]) -> None:
         mod_match = MODULE_RE.search(text)
         if not is_test_file:
             if not mod_match:
-                errors.append(f"Módulo sin cabecera `> Module ...`: {path.relative_to(ROOT)}")
+                errors.append(f"Módulo sin cabecera `> Module ...`: {path.relative_to(root)}")
             else:
                 mod_name = mod_match.group(1)
                 if mod_name not in registered_modules:
                     errors.append(
-                        f"Módulo huérfano `{mod_name}` ({path.relative_to(ROOT)}): no está registrado en clerk.toml"
+                        f"Módulo huérfano `{mod_name}` ({path.relative_to(root)}): no está registrado en clerk.toml"
                     )
 
         for kind, name in DECL_RE.findall(text):
             key = (kind, name)
             if key in declarations:
-                prev = declarations[key].relative_to(ROOT)
-                curr = path.relative_to(ROOT)
+                prev = declarations[key].relative_to(root)
+                curr = path.relative_to(root)
                 errors.append(f"Declaración duplicada `{kind} {name}` en {curr} (ya definida en {prev})")
             else:
                 declarations[key] = path
@@ -1552,31 +1554,65 @@ def check_audited_have_auditor(root: Path, warnings: list[str]) -> None:
 
 
 def check_legal_and_boundaries(
-    errors: list[str], warnings: list[str], *, literal_text: bool = True
+    root: Path, errors: list[str], warnings: list[str], *, literal_text: bool = True
 ) -> None:
     """Comprobaciones mecánicas del plan (§3.E.6): texto legal, redacción 2027 y fronteras."""
-    legal_errors, legal_warnings = check_legal_text.run(ROOT, literal_text=literal_text)
+    legal_errors, legal_warnings = check_legal_text.run(root, literal_text=literal_text)
     errors.extend(legal_errors)
     warnings.extend(legal_warnings)
 
-    boundary_errors, boundary_warnings = check_boundaries.run(ROOT)
+    boundary_errors, boundary_warnings = check_boundaries.run(root)
     errors.extend(boundary_errors)
     warnings.extend(boundary_warnings)
 
 
-def check_symbol_index(errors: list[str]) -> None:
+def check_symbol_index(root: Path, errors: list[str]) -> None:
     """`docs/SYMBOLS_INDEX.md` está al día: lo regenera `generate_symbol_index.py --check`."""
-    errors.extend(generate_symbol_index.run(ROOT, check=True))
+    errors.extend(generate_symbol_index.run(root, check=True))
 
 
-def check_ticket_reports(errors: list[str], warnings: list[str]) -> None:
+def check_ticket_reports(root: Path, errors: list[str], warnings: list[str]) -> None:
     """Cierres de `docs/ticket_reports/` válidos y sin deudas que bloqueen la tanda."""
-    report_errors, report_warnings, _collection = collect_reports.collect(ROOT, strict=True)
+    report_errors, report_warnings, _collection = collect_reports.collect(root, strict=True)
     errors.extend(report_errors)
     warnings.extend(report_warnings)
 
 
-def main(argv: list[str] | None = None) -> int:
+def run(
+    root: Path,
+    *,
+    skip_legal_text: bool = False,
+    skip_symbol_index: bool = False,
+    skip_reports: bool = False,
+    skip_wave2_closures: bool = False,
+) -> tuple[list[str], list[str]]:
+    """(errores, avisos) de todas las comprobaciones sobre el árbol de datos `root`.
+
+    `root` es la raíz de **datos** (manifiestos, módulos, backlogs, `clerk.toml`, índices y
+    cierres), que puede no ser el checkout que aporta este código (`ROOT`, la raíz de
+    herramientas): `scripts/pipeline_api.py gate repo` la pasa con el `cwd` (contrato 1.0 de
+    `quod-pipeline`, `P4`). Ninguna comprobación lee `ROOT` ni escribe en el árbol.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    check_required_files(root, errors)
+    check_sources_manifest(root, errors)
+    check_catala_modules_and_duplicates(root, errors)
+    check_test_markers(root, errors)
+    check_backlogs(root, errors, warnings)
+    check_planner_fragments(root, errors, warnings)
+    if not skip_wave2_closures:
+        check_wave2_closures(root, errors, warnings)
+        check_audited_have_auditor(root, warnings)
+    if not skip_symbol_index:
+        check_symbol_index(root, errors)
+    if not skip_reports:
+        check_ticket_reports(root, errors, warnings)
+    check_legal_and_boundaries(root, errors, warnings, literal_text=not skip_legal_text)
+    return errors, warnings
+
+
+def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
     parser = argparse.ArgumentParser(description="Comprobaciones deterministas de Quod.")
     parser.add_argument(
         "--skip-legal-text",
@@ -1600,24 +1636,21 @@ def main(argv: list[str] | None = None) -> int:
         help="omite la puerta de cierres de la Oleada 2 (Coder, Oracle y `#[test]`): es la que "
         "corre en un worktree de Coder antes de que exista el Oracle paralelo",
     )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="raíz del árbol de datos que se comprueba (por defecto, este checkout)",
+    )
     args = parser.parse_args(argv)
 
-    errors: list[str] = []
-    warnings: list[str] = []
-    check_required_files(errors)
-    check_sources_manifest(errors)
-    check_catala_modules_and_duplicates(errors)
-    check_test_markers(ROOT, errors)
-    check_backlogs(ROOT, errors, warnings)
-    check_planner_fragments(ROOT, errors, warnings)
-    if not args.skip_wave2_closures:
-        check_wave2_closures(ROOT, errors, warnings)
-        check_audited_have_auditor(ROOT, warnings)
-    if not args.skip_symbol_index:
-        check_symbol_index(errors)
-    if not args.skip_reports:
-        check_ticket_reports(errors, warnings)
-    check_legal_and_boundaries(errors, warnings, literal_text=not args.skip_legal_text)
+    errors, warnings = run(
+        args.root if args.root is not None else (root if root is not None else ROOT),
+        skip_legal_text=args.skip_legal_text,
+        skip_symbol_index=args.skip_symbol_index,
+        skip_reports=args.skip_reports,
+        skip_wave2_closures=args.skip_wave2_closures,
+    )
 
     for warning in warnings:
         print(f"WARNING - {warning}")

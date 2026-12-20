@@ -912,15 +912,15 @@ class MainWiringTest(unittest.TestCase):
     def run_main(self, *argv: str) -> tuple[int, str]:
         stubs = (
             mock.patch.object(check_repo, "ROOT", self.root),
-            mock.patch.object(check_repo, "check_required_files", lambda errors: None),
-            mock.patch.object(check_repo, "check_sources_manifest", lambda errors: None),
-            mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda errors: None),
+            mock.patch.object(check_repo, "check_required_files", lambda root, errors: None),
+            mock.patch.object(check_repo, "check_sources_manifest", lambda root, errors: None),
+            mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda root, errors: None),
             mock.patch.object(check_repo, "check_backlogs", lambda root, errors, warnings: None),
             mock.patch.object(
                 check_repo, "check_planner_fragments", lambda root, errors, warnings: None
             ),
             mock.patch.object(
-                check_repo, "check_legal_and_boundaries", lambda errors, warnings, **kwargs: None
+                check_repo, "check_legal_and_boundaries", lambda root, errors, warnings, **kwargs: None
             ),
         )
         for stub in stubs:

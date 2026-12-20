@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quod-pipeline/contract/1.0/envelope",
+  "title": "Sobre de respuesta de quod/scripts/pipeline_api.py (docs/CONTRACTS.md §2.2)",
+  "description": "Copia idéntica en quod (contracts/) y en quod-pipeline (contracts/); validado en tests (runtime usa validación stdlib) y comparado por SHA-256.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "command", "ok", "verdict", "data", "problems", "quod_sha"],
+  "properties": {
+    "contract": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "command": {"type": "string", "minLength": 1},
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ticket": {"type": ["string", "null"]},
+        "fragment": {"type": ["string", "null"]},
+        "role": {"type": ["string", "null"]},
+        "gate": {"type": ["string", "null"]}
+      }
+    },
+    "ok": {"type": "boolean"},
+    "verdict": {"enum": ["pass", "fail", "usage", "infra", "not_ready"]},
+    "data": {"type": "object"},
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message"],
+        "properties": {
+          "code": {"type": "string", "pattern": "^[a-z0-9_.-]+$"},
+          "message": {"type": "string"},
+          "path": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"], "minimum": 1},
+          "blame": {"enum": ["coder", "oracle", "planner", "auditor", "shared", "target", "infra", null]}
+        }
+      }
+    },
+    "quod_sha": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "duration_s": {"type": "number", "minimum": 0}
+  },
+  "allOf": [
+    {"if": {"properties": {"verdict": {"const": "pass"}}}, "then": {"properties": {"ok": {"const": true}}}},
+    {"if": {"properties": {"verdict": {"not": {"const": "pass"}}}}, "then": {"properties": {"ok": {"const": false}}}}
+  ]
+}

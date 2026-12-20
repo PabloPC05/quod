@@ -4,7 +4,7 @@
 `python3` pelado de la puerta `repo-integrity`. Este validador cubre el subconjunto que usan
 `engine/schema/*.schema.json`: `$ref` local (`#/$defs/...`), `type`, `enum`, `const`, `required`,
 `properties`, `additionalProperties: false`, `items`, `minItems`, `maxItems`, `uniqueItems`,
-`minLength`, `minimum`, `pattern`, `anyOf` y `if`/`then`. Las palabras clave que no conoce se
+`minLength`, `minimum`, `pattern`, `anyOf`, `allOf`, `not` y `if`/`then`. Las palabras clave que no conoce se
 ignoran, así que **no sustituye** a un validador completo: sirve para que los tests comprueben la
 forma de lo que Quod publica sin añadir dependencias.
 """
@@ -80,4 +80,8 @@ def validate(instance: object, schema: dict, root: dict | None = None, path: str
         errors.append(f"{path}: no encaja en ninguna alternativa de anyOf")
     if "if" in schema and not validate(instance, schema["if"], root, path) and "then" in schema:
         errors.extend(validate(instance, schema["then"], root, path))
+    for option in schema.get("allOf", []):
+        errors.extend(validate(instance, option, root, path))
+    if "not" in schema and not validate(instance, schema["not"], root, path):
+        errors.append(f"{path}: encaja en el esquema de `not`")
     return errors
