@@ -263,9 +263,52 @@ ORDINAL_WORDS: dict[str, int] = {
     "octogesima": 80, "octogesimo": 80, "nonagesima": 90, "nonagesimo": 90,
     "centesima": 100, "centesimo": 100,
 }
-TENS = {20, 30, 40, 50, 60, 70, 80, 90, 100}
+# Ordinales compuestos en una sola palabra («vigesimoprimera», «vigesimasexta», «vigesimoctava»…).
+_COMPOUND_ORDINAL_TENS: dict[str, int] = {
+    "decim": 10, "vigesim": 20, "trigesim": 30, "cuadragesim": 40,
+    "quincuagesim": 50, "sexagesim": 60, "septuagesim": 70, "octogesim": 80, "nonagesim": 90,
+}
+_COMPOUND_ORDINAL_UNITS: dict[str, int] = {
+    "primera": 1, "primero": 1, "segunda": 2, "segundo": 2, "tercera": 3, "tercero": 3,
+    "cuarta": 4, "cuarto": 4, "quinta": 5, "quinto": 5, "sexta": 6, "sexto": 6,
+    "septima": 7, "septimo": 7, "octava": 8, "octavo": 8, "novena": 9, "noveno": 9,
+}
+for _ten_prefix, _ten_value in _COMPOUND_ORDINAL_TENS.items():
+    for _unit_suffix, _unit_value in _COMPOUND_ORDINAL_UNITS.items():
+        ORDINAL_WORDS.setdefault(f"{_ten_prefix}o{_unit_suffix}", _ten_value + _unit_value)
+        ORDINAL_WORDS.setdefault(f"{_ten_prefix}a{_unit_suffix}", _ten_value + _unit_value)
+        if _unit_suffix.startswith("o"):
+            ORDINAL_WORDS.setdefault(f"{_ten_prefix}{_unit_suffix}", _ten_value + _unit_value)
+
+TENS = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100}
 # Unidades que pueden seguir a una decena («sexagésima primera» = 61).
 UNITS = {1, 2, 3, 4, 5, 6, 7, 8, 9}
+
+# Numerales cardinales en letra (p. ej. Ley 16/1985: «Artículo diez», «Artículo setenta y nueve»).
+CARDINAL_WORDS: dict[str, int] = {
+    "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6,
+    "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12, "trece": 13,
+    "catorce": 14, "quince": 15, "dieciseis": 16, "diecisiete": 17, "dieciocho": 18,
+    "diecinueve": 19, "veinte": 20, "veintiuno": 21, "veintiun": 21, "veintidos": 22,
+    "veintitres": 23, "veinticuatro": 24, "veinticinco": 25, "veintiseis": 26,
+    "veintisiete": 27, "veintiocho": 28, "veintinueve": 29, "treinta": 30, "cuarenta": 40,
+    "cincuenta": 50, "sesenta": 60, "setenta": 70, "ochenta": 80, "noventa": 90,
+}
+
+# Multiplicadores latinos que usa el BOE (incluidas variantes de consolidación como «sexties»,
+# «cuarter», «quinque», «quinques», «quindecies» / «quinquiesdecies», etc.).
+LATIN_QUALIFIERS: tuple[str, ...] = (
+    "quinquiesdecies", "quaterdecies", "sexiesdecies", "septiesdecies", "octiesdecies",
+    "noviesdecies", "noniesdecies", "septendecies", "septdecies", "octodecies", "novodecies",
+    "quindecies", "sexdecies", "terdecies", "duodecies", "undecies",
+    "quatervicies", "duovicies", "tervicies", "quinvicies", "sexvicies", "septvicies",
+    "octovicies", "novovicies", "unvicies", "vicies",
+    "duotricies", "untricies", "tricies",
+    "quinquies", "quinques", "quinque",
+    "cuarter", "quater", "sexties", "sexies", "septies", "octies", "nonies", "decies",
+    "bis", "ter",
+)
+LATIN_QUALIFIER_ALT = "|".join(sorted(LATIN_QUALIFIERS, key=len, reverse=True))
 
 
 def _ordinal_word(token: str) -> int | None:
@@ -274,7 +317,7 @@ def _ordinal_word(token: str) -> int | None:
 
 
 def parse_ordinal_words(words: Sequence[str]) -> int | None:
-    """`['sexagesima', 'primera']` → 61. `['unica']` → 1. Fuera de la tabla → `None`."""
+    """`['sexagesima', 'primera']` → 61. `['centesima', 'decima', 'primera']` → 111. `['unica']` → 1."""
     total: int | None = None
     for word in words:
         value = _ordinal_word(word)
@@ -282,11 +325,27 @@ def parse_ordinal_words(words: Sequence[str]) -> int | None:
             return None
         if total is None:
             total = value
-        elif total in TENS and value in UNITS:
+        elif total == 100 and (value in TENS or 1 <= value <= 99):
+            total += value
+        elif total % 10 == 0 and 10 <= total <= 190 and value in UNITS:
             total += value
         else:
             return None
     return total
+
+
+def parse_cardinal_words(words: Sequence[str]) -> int | None:
+    """`['cincuenta', 'y', 'dos']` → 52. `['diez']` → 10. Fuera de la tabla → `None`."""
+    cleaned = [strip_accents(w).strip(".,;:()") for w in words]
+    if not cleaned:
+        return None
+    if len(cleaned) == 1 and cleaned[0] in CARDINAL_WORDS:
+        return CARDINAL_WORDS[cleaned[0]]
+    if len(cleaned) == 3 and cleaned[1] == "y" and cleaned[0] in CARDINAL_WORDS and cleaned[2] in CARDINAL_WORDS:
+        tens, unit = CARDINAL_WORDS[cleaned[0]], CARDINAL_WORDS[cleaned[2]]
+        if tens >= 30 and tens % 10 == 0 and 1 <= unit <= 9:
+            return tens + unit
+    return None
 
 
 def ordinal_token_regex() -> str:
@@ -310,7 +369,15 @@ PRECEPT_HEADING_RE = re.compile(
     r"^(?P<hashes>#{3,6})\s+(?P<label>Art[ií]culo|Disposici[oó]n)\s+(?P<rest>.+?)\s*$",
     re.IGNORECASE,
 )
-NUMBERED_RE = re.compile(r"^(?P<number>\d{1,3})(?:\s*(?P<qualifier>bis|ter|quater|quinquies))?\b")
+RANGE_HEADING_RE = re.compile(r"^(?P<a>\d{1,4})\s+a\s+(?P<b>\d{1,4})\b")
+NUMBERED_RE = re.compile(
+    rf"^(?P<num_str>\d{{1,4}}(?:-\d{{1,3}})?)(?:[\s-]+(?P<qualifier>{LATIN_QUALIFIER_ALT}))?\b"
+)
+QUALIFIER_TOKEN_RE = re.compile(rf"^(?P<qualifier>{LATIN_QUALIFIER_ALT})\b")
+DEROGATED_LINE_RE = re.compile(
+    r"^\s*\*{0,2}\(?(?:Derogad[oa]s?|Suprimid[oa]s?|Sin contenido|Dejad[oa]\s+sin\s+contenido)\)?\.?\*{0,2}\s*$",
+    re.IGNORECASE,
+)
 NOTE_OPEN = "> <small>"
 NOTE_CLOSE = "</small>"
 
@@ -319,14 +386,29 @@ def normalise_label(text: str) -> str:
     return strip_accents(text).strip().rstrip(".").strip()
 
 
+def is_derogated_body(lines: Sequence[str]) -> bool:
+    """True si el cuerpo del precepto (sin notas `<small>`) es únicamente derogado/suprimido."""
+    content = [
+        stripped
+        for line in lines
+        if (stripped := line.strip())
+        and not stripped.startswith(NOTE_OPEN)
+        and not stripped.startswith("<!--")
+    ]
+    if not content:
+        return True
+    return len(content) == 1 and bool(DEROGATED_LINE_RE.match(content[0]))
+
+
 def parse_precept_heading(label: str, rest: str) -> dict[str, Any] | None:
     """Convierte el encabezado de un precepto del BOE en `{kind, number, key, title}`.
 
     `Artículo 24. Rendimiento en caso de parentesco.` → `{kind: "art", number: 24, key:
-    "art-24", title: "Rendimiento en caso de parentesco."}`. `Disposición adicional
-    sexagésima primera. Deducción…` → `{kind: "da", number: 61, key: "da-61"}`. Si el ordinal
-    no está en la tabla, `number` es `None` y la clave se compone del texto normalizado, de
-    modo que el precepto sigue existiendo en el índice aunque una cita no pueda resolverlo.
+    "art-24", title: "Rendimiento en caso de parentesco."}`. `Artículo 612-1. …` → `art-612-1`.
+    `Disposición adicional sexagésima primera. Deducción…` → `{kind: "da", number: 61, key:
+    "da-61"}`. Si el ordinal no está en la tabla, `number` es `None` y la clave se compone del
+    texto normalizado, de modo que el precepto sigue existiendo en el índice aunque una cita no
+    pueda resolverlo.
     """
     heading = normalise_label(f"{label} {rest}")
     kind: str | None = None
@@ -340,28 +422,61 @@ def parse_precept_heading(label: str, rest: str) -> dict[str, Any] | None:
         return None
 
     title = rest.split(".", 1)[1].strip() if "." in rest else ""
+    first_clause_raw = body.split(".", 1)[0]
+    has_sic = bool(re.search(r"\[sic\]", first_clause_raw))
+    body_clean = re.sub(r"\[sic\]", "", body).strip()
 
     number: int | None = None
     qualifier = ""
     key = ""
-    numbered = NUMBERED_RE.match(body)
-    if numbered:
-        number = int(numbered.group("number"))
-        qualifier = (numbered.group("qualifier") or "").lower()
-        key = f"{kind}-{number}" + (f"-{qualifier}" if qualifier else "")
+
+    range_heading = RANGE_HEADING_RE.match(body_clean)
+    if range_heading and kind == "art":
+        number = int(range_heading.group("a"))
+        key = f"art-{range_heading.group('a')}-a-{range_heading.group('b')}"
     else:
-        words: list[str] = []
-        for token in body.split():
-            if _ordinal_word(token) is None:
-                break
-            words.append(token)
-        number = parse_ordinal_words(words)
-        if number is not None and strip_accents(words[0]).startswith("unic"):
-            key = f"{kind}-unico"
-        elif number is not None:
-            key = f"{kind}-{number}"
+        numbered = NUMBERED_RE.match(body_clean)
+        if numbered:
+            num_str = numbered.group("num_str")
+            number = int(num_str.split("-")[0])
+            qualifier = (numbered.group("qualifier") or "").lower()
+            key = f"{kind}-{num_str}" + (f"-{qualifier}" if qualifier else "")
         else:
-            key = f"{kind}-?" + re.sub(r"[^a-z0-9]+", "-", body.split(".")[0]).strip("-")
+            first_clause = body_clean.split(".", 1)[0].strip()
+            if not first_clause:
+                # Encabezado escueto sin ordinal: «Disposición derogatoria.», «Disposición transitoria.»
+                number = 1
+                key = f"{kind}-unico"
+            else:
+                tokens = first_clause.split()
+                words: list[str] = []
+                idx = 0
+                while idx < len(tokens) and _ordinal_word(tokens[idx]) is not None:
+                    words.append(tokens[idx])
+                    idx += 1
+                number = parse_ordinal_words(words) if words else None
+                if number is not None:
+                    if idx < len(tokens):
+                        qmatch = QUALIFIER_TOKEN_RE.match(strip_accents(tokens[idx]).strip(".,;:()"))
+                        if qmatch:
+                            qualifier = qmatch.group("qualifier").lower()
+                    if strip_accents(words[0]).startswith("unic"):
+                        key = f"{kind}-unico"
+                    else:
+                        key = f"{kind}-{number}"
+                    if qualifier:
+                        key += f"-{qualifier}"
+                else:
+                    cardinal = parse_cardinal_words(tokens[:3]) or parse_cardinal_words(tokens[:1])
+                    if cardinal is not None:
+                        number = cardinal
+                        key = f"{kind}-{cardinal}"
+                    else:
+                        key = f"{kind}-?" + re.sub(r"[^a-z0-9]+", "-", first_clause).strip("-")
+
+    if has_sic:
+        key += "-sic"
+
     return {
         "kind": kind,
         "number": number,
@@ -376,12 +491,16 @@ UNIQUE_LABEL = {"art": "art. único", "da": "DA única", "dt": "DT única", "dd"
 
 
 def precept_citation_label(precept: dict[str, Any]) -> str:
-    """Etiqueta corta del precepto: `art. 24`, `DA 61`, `DF única`."""
+    """Etiqueta corta del precepto: `art. 24`, `art. 612-1`, `DA 61`, `DF única`."""
     acronym = ACRONYM_BY_KIND[precept["kind"]]
+    raw_key = precept["key"]
+    body = raw_key.split("-", 1)[1] if "-" in raw_key else raw_key
     if precept.get("number") is None:
-        return f"{acronym} {precept['key'].split('-', 1)[1]}"
-    if precept["key"].endswith("-unico"):
+        return f"{acronym} {body}"
+    if raw_key.endswith("-unico"):
         return UNIQUE_LABEL[precept["kind"]]
+    if re.match(r"^\d+-\d+", body) or "-a-" in body:
+        return f"{acronym} {body.replace('-a-', ' a ')}"
     suffix = f"-{precept['qualifier']}" if precept.get("qualifier") else ""
     return f"{acronym} {precept['number']}{suffix}"
 
@@ -523,15 +642,31 @@ def extract_source(path: Path) -> Extraction:
                 if re.match(r"^#{1,3}\s+\S", candidate):
                     end = index
                     break
-        body = "\n".join(lines[heading["line"]:end])
+        body_lines = lines[heading["line"]:end]
+        body = "\n".join(body_lines)
         precepts.append(
             {
                 **heading,
                 "end_line": end,
                 "lineas": end - heading["line"],
                 "sha256": sha256_text(body),
+                "derogated": is_derogated_body(body_lines),
             }
         )
+
+    # Desambiguación determinista de claves duplicadas dentro de un mismo fichero (p. ej.
+    # Real Decreto aprobatorio al inicio + Reglamento/Texto Refundido en el cuerpo): la última
+    # aparición conserva la clave canónica y las anteriores reciben sufijo `-pre` (`-pre2`, …).
+    positions_by_key: dict[str, list[int]] = {}
+    for pos, precept in enumerate(precepts):
+        positions_by_key.setdefault(precept["key"], []).append(pos)
+    for base_key, positions in positions_by_key.items():
+        if len(positions) <= 1:
+            continue
+        for ordinal, pos in enumerate(positions[:-1], start=1):
+            suffix = "-pre" if ordinal == 1 else f"-pre{ordinal}"
+            precepts[pos]["duplicate_of"] = base_key
+            precepts[pos]["key"] = f"{base_key}{suffix}"
 
     notes = extract_notes(lines)
     for note in notes:
@@ -1131,6 +1266,7 @@ def describe_source(
     return {
         "id": entry["id"],
         "boe_id": entry.get("boe_id"),
+        "legalize_path": entry.get("legalize_path"),
         "title": entry.get("title") or frontmatter.get("title"),
         "tax_year": entry.get("tax_year"),
         "ccaa": entry.get("ccaa"),
