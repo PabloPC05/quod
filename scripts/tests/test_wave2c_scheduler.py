@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_wave2_queue as rq  # noqa: E402
 import wave2c_scheduler as ws  # noqa: E402
 import wire_wave2 as ww  # noqa: E402
-from test_run_wave2_queue import (  # noqa: E402
+from backlog_fixtures import (  # noqa: E402
     build_repo,
     fragment_payload,
     state_fragment_payload,

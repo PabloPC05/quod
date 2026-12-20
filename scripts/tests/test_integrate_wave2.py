@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import integrate_wave2 as iw  # noqa: E402
-from test_run_wave2_queue import build_repo, fragment_payload, ticket_payload  # noqa: E402
+from backlog_fixtures import build_repo, fragment_payload, ticket_payload  # noqa: E402
 
 
 def coverage_text(rows: list[tuple[str, str, str]]) -> str:
