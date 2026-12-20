@@ -28,10 +28,11 @@ Sobre (`contracts/quod-pipeline-1.0.schema.json`): `contract`, `command`, `subje
 | 3 | `infra` | herramienta ausente, `nix`/`clerk`/`git` caído, error inesperado, `--out` no escribible |
 | 4 | `not_ready` | no congelado, `needs_adr`, contrato bloqueado, norma sin fijar |
 
-Comandos (§2.4; `orchestrate_wave1`, `orchestrate_phase3` y `coverage` quedan fuera de Q2):
+Comandos (§2.4):
 `version`, `backlog list|fragments|merge-union`, `launch-check`, `prompt`, `verify-scope`,
 `gate cross-check|boundaries|contracts|typecheck|repo|reports|closure|fuzz`, `judge`, `integrate`,
-`wire` y `symbols`.
+`wire`, `symbols` y `coverage [--check]`. Este último regenera el informe y la barra de progreso
+en la raíz de datos. Con `--check` comprueba ambos sin escribir.
 
 Los comandos que compilan (`gate typecheck`, `gate cross-check`, `gate fuzz`) toman y sueltan su
 propia plaza de `clerk_slot.sh` en cada llamada a `clerk` (`P8`: sin envoltura exterior ni
@@ -60,6 +61,7 @@ from typing import Any, Callable, Sequence
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
+import build_coverage  # noqa: E402
 import check_boundaries  # noqa: E402
 import check_contracts  # noqa: E402
 import check_repo  # noqa: E402
@@ -94,8 +96,6 @@ GATES = (
     {"name": "cross-check", "scope": "ticket", "needs_nix": True},
     {"name": "fuzz", "scope": "ticket", "needs_nix": True},
 )
-# Capacidades que ofrece esta fachada. `coverage` llega en Q3 (tras la PR #119): mientras no esté,
-# `quod-pipeline` sabe que no puede regenerar `docs/NORMATIVE_COVERAGE.json` (`B-E`).
 CAPABILITIES = (
     "version",
     "backlog.list",
@@ -120,6 +120,7 @@ CAPABILITIES = (
     "wire.register-existing",
     "wire.rebuild-coverage",
     "symbols",
+    "coverage",
 )
 
 COVERAGE_PATH = Path("docs") / "COVERAGE.md"
@@ -982,6 +983,7 @@ def cmd_gate_repo(args: argparse.Namespace, root: Path, subject: Subject) -> Out
         root,
         skip_legal_text=args.skip_legal_text,
         skip_symbol_index=args.skip_symbol_index,
+        skip_coverage=args.skip_coverage,
         skip_reports=args.skip_reports,
         skip_wave2_closures=args.skip_wave2_closures,
     )
@@ -1294,6 +1296,18 @@ def cmd_wire(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
     return Outcome("fail" if reported else "pass", data, reported)
 
 
+def cmd_coverage(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    watched = [build_coverage.REPORT_REL, build_coverage.COVERAGE_MD_REL]
+    before = snapshot(root, watched)
+    report, errors = build_coverage.run(root, check=args.check, write=not args.check)
+    data = {
+        "summary": report.get("summary", {}),
+        "changed_files": changed_between(before, snapshot(root, watched)),
+    }
+    index = BlameIndex(root)
+    return Outcome("fail" if errors else "pass", data, [index.problem("coverage.error", e) for e in errors])
+
+
 def cmd_symbols(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
     before = snapshot(root, [SYMBOLS_PATH])
     errors = generate_symbol_index.run(root)
@@ -1373,7 +1387,7 @@ def build_parser() -> Parser:
     gate_sub.add_parser("contracts").set_defaults(func=cmd_gate_contracts)
     gate_sub.add_parser("typecheck").set_defaults(func=cmd_gate_typecheck)
     p = gate_sub.add_parser("repo")
-    for flag in ("--skip-legal-text", "--skip-symbol-index", "--skip-reports", "--skip-wave2-closures"):
+    for flag in ("--skip-legal-text", "--skip-symbol-index", "--skip-coverage", "--skip-reports", "--skip-wave2-closures"):
         p.add_argument(flag, action="store_true")
     p.set_defaults(func=cmd_gate_repo)
     gate_sub.add_parser("reports").set_defaults(func=cmd_gate_reports)
@@ -1398,6 +1412,10 @@ def build_parser() -> Parser:
     p.add_argument("--register-existing", action="store_true")
     p.add_argument("--rebuild-coverage", action="store_true")
     p.set_defaults(func=cmd_wire, name="wire")
+
+    p = sub.add_parser("coverage")
+    p.add_argument("--check", action="store_true")
+    p.set_defaults(func=cmd_coverage, name="coverage")
 
     sub.add_parser("symbols").set_defaults(func=cmd_symbols, name="symbols")
     return parser

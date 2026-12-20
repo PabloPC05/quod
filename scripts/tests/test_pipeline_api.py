@@ -41,6 +41,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backlog_fixtures as bf  # noqa: E402
+import build_coverage  # noqa: E402
 import generate_symbol_index  # noqa: E402
 import pipeline_api as api  # noqa: E402
 import pipeline_domain  # noqa: E402
@@ -99,13 +100,14 @@ def minimal_tree(root: Path) -> None:
     os.symlink("AGENTS.md", root / "CLAUDE.md")
     for rel in ("docs/GLOSSARY.md", "docs/PLAN.md", "docs/CATALA_1X_SPEC.md"):
         write(root, rel, "# x\n")
-    write(root, "docs/COVERAGE.md", "# Cobertura\n")
+    write(root, "docs/COVERAGE.md", "# Cobertura\n| LIRPF | 1 | src/core/fiscal_types.catala_en.md | pendiente |\n")
     write(root, "docs/WAVE1_BACKLOG.json", json.dumps({"tickets": []}))
     (root / "docs/ticket_reports").mkdir(parents=True)
     shutil.copy(REPO / "docs/ticket_reports/schema.json", root / "docs/ticket_reports/schema.json")
-    write(root, "sources/lirpf/ley.md", "# Ley\n")
+    law = "# Ley\n\n###### Artículo 1. Prueba.\n"
+    write(root, "sources/lirpf/ley.md", law)
     write(root, "sources/MANIFEST.json", json.dumps({"norms": [{
-        "id": "LIRPF", "commit": "a" * 40, "sha256": hashlib.sha256(b"# Ley\n").hexdigest(),
+        "id": "LIRPF", "commit": "a" * 40, "sha256": hashlib.sha256(law.encode()).hexdigest(),
         "local_path": "sources/lirpf/ley.md",
     }]}))
     write(root, "clerk.toml", '[project]\ninclude_dirs = ["src/core"]\n\n[[target]]\nname = "core"\n'
@@ -113,6 +115,12 @@ def minimal_tree(root: Path) -> None:
     write(root, "src/core/fiscal_types.catala_en.md",
           "> Module Fiscal_types\n\n```catala\ndeclaration structure Persona:\n  data edad content integer\n```\n")
     generate_symbol_index.run(root)
+    write(root, "docs/NORMATIVE_COVERAGE_MAP.json", json.dumps({"module_mappings": {
+        "src/core/fiscal_types.catala_en.md": {"norms": {"LIRPF": ["art-1"]}},
+    }}))
+    _, errors = build_coverage.run(root)
+    if errors:
+        raise AssertionError(errors)
 
 
 def break_tree(root: Path, defect: str) -> None:
@@ -281,7 +289,7 @@ class SobreTest(unittest.TestCase):
         )
         self.assertTrue(gates["typecheck"]["needs_nix"])
         self.assertEqual(gates["closure"]["scope"], "ticket")
-        self.assertNotIn("coverage", data["capabilities"])  # llega en Q3
+        self.assertIn("coverage", data["capabilities"])
         self.assertIn("wire.rebuild-coverage", data["capabilities"])
 
     def test_el_echo_del_devshell_va_a_stderr(self) -> None:
@@ -364,6 +372,32 @@ class ArbolesDivergentesTest(unittest.TestCase):
                 shutil.rmtree(self.data)
                 self.data.mkdir()
                 minimal_tree(self.data)
+
+    def test_coverage_verifica_y_regenera_solo_en_datos(self) -> None:
+        report = self.data / "docs/NORMATIVE_COVERAGE.json"
+        expected = json.loads(report.read_text(encoding="utf-8"))["summary"]
+        write(self.data, "docs/NORMATIVE_COVERAGE.json", "{}")
+        write(self.data, "docs/COVERAGE.md", "| LIRPF | 1 | src/core/fiscal_types.catala_en.md | pendiente |\n")
+        tools_before = tree_digest(self.tools)
+        data_before = tree_digest(self.data)
+        code, envelope = self.gate("coverage", "--check")
+        self.assertEqual((code, envelope["verdict"]), (1, "fail"))
+        self.assertEqual(envelope["problems"][0]["code"], "coverage.error")
+        self.assertEqual(envelope["data"]["changed_files"], [])
+        self.assertEqual(tree_digest(self.data), data_before)
+        self.assertEqual(self.gate("gate", "repo")[0], 1)
+        self.assertEqual(self.gate("gate", "repo", "--skip-coverage")[0], 0)
+
+        code, envelope = self.gate("coverage")
+        self.assertEqual((code, envelope["command"], envelope["contract"]), (0, "coverage", "1.0"))
+        self.assertEqual(envelope["data"]["summary"], expected)
+        self.assertEqual(envelope["data"]["changed_files"],
+                         ["docs/COVERAGE.md", "docs/NORMATIVE_COVERAGE.json"])
+        for argv in (("coverage", "--check"), ("coverage",)):
+            code, envelope = self.gate(*argv)
+            self.assertEqual(code, 0)
+            self.assertEqual(envelope["data"]["changed_files"], [])
+        self.assertEqual(tree_digest(self.tools), tools_before)
 
     def test_las_puertas_que_escriben_lo_hacen_solo_en_el_arbol_de_datos(self) -> None:
         write(self.data, "src/core/nuevo.catala_en.md",

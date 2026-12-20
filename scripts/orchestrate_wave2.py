@@ -1703,7 +1703,7 @@ Puerta de cierre, en este orden y con **una sola** invocación a `nix develop`:
    contra `sources/` en 0,3 s. Si este checkout aún no tiene `--file` (llega con la fusión de
    `Pipe 3/4` y responde «unrecognized arguments»), corre `python3 scripts/check_legal_text.py` sin
    argumentos (~58 s) y espera: no lo omitas.
-3. `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`
+3. `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures --skip-coverage && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`
    — el texto legal ya lo comprobó el paso 2 (de ahí `--skip-legal-text`) y el índice de símbolos y la
    puerta de cierres los completa el Integrador al fusionar. `check_boundaries.py` es la puerta de
    las fronteras: cada umbral `u` en `u-0.01`, `u` y `u+0.01`, y la evidencia de las clases de borde
