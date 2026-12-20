@@ -728,3 +728,57 @@ Los cinco módulos están congelados en `docs/wave5_backlog/isd_donaciones_madri
 | W5-IP-23 | `Itsgf_gross_tax` | `src/ip/2026/itsgf_gross_tax.catala_en.md` | `pendiente` |
 | W5-IP-24 | `Itsgf_joint_limit` | `src/ip/2026/itsgf_joint_limit.catala_en.md` | `pendiente` |
 | W5-IP-25 | `Itsgf_tax_due` | `src/ip/2026/itsgf_tax_due.catala_en.md` | `pendiente` |
+
+## Motor de optimización (Oleada 7) — cobertura exigida en producción
+
+El motor de `engine/` (`levers.py`, `solver.py`, `cert_verifier.py`, `marginal.py`) **no publica ninguna
+cifra sin certificado**: el solver busca y `cert_verifier` reevalúa por su cuenta. Desde esta tanda la
+cobertura deja de ser opcional en la vía de producción:
+
+- **`engine/solver.solve_in_production`** es la entrada de producción. Lee esta tabla
+  (`verification_context_from_repo`) y no admite el «sin cobertura»: `coverage=None` significa «la matriz
+  real», no «no la cruces».
+- **Matriz ausente o vacía** → `NoRecommendation` con `cobertura_obligatoria_en_produccion`. Sin estados
+  de cobertura no hay recomendación que certificar: un despliegue sin esta tabla falla cerrado.
+- **Simulación incompleta** → `NoRecommendation` con `simulacion_incompleta` y el inventario
+  módulo → estado real (`Minimo_personal`: `auditado`, `Employment_net`: `auditado`, …). No se publica
+  ninguna cifra y no se recorre el espacio de búsqueda: se evalúa el baseline para el trust budget y se
+  para. Recomendar sobre módulos sin Wave Gate sería vender una simulación como validación.
+- Con todos los módulos Catala citados en `validado_aeat` y sus `golden_cases` acreditados contra
+  `tests/golden_aeat/`, el certificado pasa por `verify_certificate` y se devuelve
+  `VerifiedRecommendation` con el desglose reevaluado. No hay un tercer camino.
+
+### Estado hoy (2026-12-19)
+
+Ninguna fila de esta tabla está en `validado_aeat` (303 `auditado`, 100 `pendiente`, 1 `en_curso`): en
+producción **toda** recomendación del motor es hoy `simulacion_incompleta`. Es la lectura correcta de
+AGENTS.md («integrar no es validar») y no rebaja ni sube ninguna fila: la matriz solo se lee.
+
+### Migración
+
+- Quien ya llama a `engine/solver.solve` (tests, informes, pilotos) sigue igual: su defecto
+  `coverage=None` es el contrato de **laboratorio** y no cruza la matriz. No se cambia para no romper a los
+  llamadores existentes ni para decidir por código lo que es una puerta de producto.
+- La producción cambia `solve(...)` por `solve_in_production(...)` y deja de pasar `coverage=` explícito:
+  la matriz y el registro de contraste los lee el propio módulo. Quien inyecte una matriz de prueba
+  (tests) sigue pudiendo pasarla.
+- El día que la Wave Gate suba una fila a `validado_aeat`, la vía de producción empieza a certificar sin
+  tocar código; mientras no haya ninguna, el código no puede inventar esa validación.
+
+### Límites que esta cobertura no tapa
+
+1. **El certificado no atestigua la optimalidad global**: acredita al céntimo las cifras del ganador y que
+   la carga baja, no que no exista otra combinación mejor fuera de los puntos evaluados. La búsqueda es
+   exacta entre las rupturas que recibe, así que el llamador debe inyectar cada umbral legal en
+   `SolverConfig.extra_breakpoints`; con una discontinuidad no declarada la diferencia es de céntimos, no
+   de euros.
+2. **La matriz se indexa por ruta y por nombre de módulo** (`trust_budget.parse_coverage_states`). Una fila
+   cuya celda de módulo sea la ruta —las tablas de la LIRPF— no aporta nombre, así que `Minimo_personal`
+   aparece como «ausente» aunque su fila esté `auditado`. Las dos formas fallan cerradas y el mensaje de
+   producción dice el estado que se leyó, sin inventar uno.
+3. **El detector marginal no es evidencia fiscal**: clasifica a escala de rejilla (`step_cents`,
+   `min_jump_cents`), publica el umbral al céntimo solo cuando hay discontinuidad y necesita `step_cents`
+   menor para separar dos saltos del mismo tramo. `marginal.py` no cita módulos Catala ni cambia
+   `validado_aeat`.
+4. **Backend C**: `bridge_evaluator` está probado con un doble del contrato del puente; en un checkout sin
+   `_target/c` la evaluación real no se ejercita, y ese hueco no lo cierra la cobertura normativa.
