@@ -982,6 +982,7 @@ def cmd_gate_repo(args: argparse.Namespace, root: Path, subject: Subject) -> Out
         root,
         skip_legal_text=args.skip_legal_text,
         skip_symbol_index=args.skip_symbol_index,
+        skip_coverage=args.skip_coverage,
         skip_reports=args.skip_reports,
         skip_wave2_closures=args.skip_wave2_closures,
     )
@@ -1373,7 +1374,7 @@ def build_parser() -> Parser:
     gate_sub.add_parser("contracts").set_defaults(func=cmd_gate_contracts)
     gate_sub.add_parser("typecheck").set_defaults(func=cmd_gate_typecheck)
     p = gate_sub.add_parser("repo")
-    for flag in ("--skip-legal-text", "--skip-symbol-index", "--skip-reports", "--skip-wave2-closures"):
+    for flag in ("--skip-legal-text", "--skip-symbol-index", "--skip-coverage", "--skip-reports", "--skip-wave2-closures"):
         p.add_argument(flag, action="store_true")
     p.set_defaults(func=cmd_gate_repo)
     gate_sub.add_parser("reports").set_defaults(func=cmd_gate_reports)

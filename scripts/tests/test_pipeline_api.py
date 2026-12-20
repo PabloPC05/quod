@@ -41,6 +41,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backlog_fixtures as bf  # noqa: E402
+import build_coverage  # noqa: E402
 import generate_symbol_index  # noqa: E402
 import pipeline_api as api  # noqa: E402
 import pipeline_domain  # noqa: E402
@@ -99,13 +100,14 @@ def minimal_tree(root: Path) -> None:
     os.symlink("AGENTS.md", root / "CLAUDE.md")
     for rel in ("docs/GLOSSARY.md", "docs/PLAN.md", "docs/CATALA_1X_SPEC.md"):
         write(root, rel, "# x\n")
-    write(root, "docs/COVERAGE.md", "# Cobertura\n")
+    write(root, "docs/COVERAGE.md", "# Cobertura\n| LIRPF | 1 | src/core/fiscal_types.catala_en.md | pendiente |\n")
     write(root, "docs/WAVE1_BACKLOG.json", json.dumps({"tickets": []}))
     (root / "docs/ticket_reports").mkdir(parents=True)
     shutil.copy(REPO / "docs/ticket_reports/schema.json", root / "docs/ticket_reports/schema.json")
-    write(root, "sources/lirpf/ley.md", "# Ley\n")
+    law = "# Ley\n\n###### Artículo 1. Prueba.\n"
+    write(root, "sources/lirpf/ley.md", law)
     write(root, "sources/MANIFEST.json", json.dumps({"norms": [{
-        "id": "LIRPF", "commit": "a" * 40, "sha256": hashlib.sha256(b"# Ley\n").hexdigest(),
+        "id": "LIRPF", "commit": "a" * 40, "sha256": hashlib.sha256(law.encode()).hexdigest(),
         "local_path": "sources/lirpf/ley.md",
     }]}))
     write(root, "clerk.toml", '[project]\ninclude_dirs = ["src/core"]\n\n[[target]]\nname = "core"\n'
@@ -113,6 +115,12 @@ def minimal_tree(root: Path) -> None:
     write(root, "src/core/fiscal_types.catala_en.md",
           "> Module Fiscal_types\n\n```catala\ndeclaration structure Persona:\n  data edad content integer\n```\n")
     generate_symbol_index.run(root)
+    write(root, "docs/NORMATIVE_COVERAGE_MAP.json", json.dumps({"module_mappings": {
+        "src/core/fiscal_types.catala_en.md": {"norms": {"LIRPF": ["art-1"]}},
+    }}))
+    _, errors = build_coverage.run(root)
+    if errors:
+        raise AssertionError(errors)
 
 
 def break_tree(root: Path, defect: str) -> None:

@@ -922,6 +922,7 @@ class MainWiringTest(unittest.TestCase):
             mock.patch.object(
                 check_repo, "check_legal_and_boundaries", lambda root, errors, warnings, **kwargs: None
             ),
+            mock.patch.object(check_repo, "check_normative_coverage", lambda root, errors: None),
         )
         for stub in stubs:
             stub.start()

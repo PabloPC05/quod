@@ -76,6 +76,7 @@ from typing import NamedTuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
+import build_coverage  # noqa: E402
 import check_boundaries  # noqa: E402
 import check_legal_text  # noqa: E402
 import collect_reports  # noqa: E402
@@ -148,6 +149,8 @@ def check_required_files(root: Path, errors: list[str]) -> None:
         "docs/GLOSSARY.md",
         "docs/PLAN.md",
         "docs/COVERAGE.md",
+        "docs/NORMATIVE_COVERAGE_MAP.json",
+        "docs/NORMATIVE_COVERAGE.json",
         "docs/SYMBOLS_INDEX.md",
         "docs/ticket_reports/schema.json",
         "sources/MANIFEST.json",
@@ -1571,6 +1574,12 @@ def check_symbol_index(root: Path, errors: list[str]) -> None:
     errors.extend(generate_symbol_index.run(root, check=True))
 
 
+def check_normative_coverage(root: Path, errors: list[str]) -> None:
+    """Cobertura normativa (`legalize-es` → Catala) al día y sin módulos sin asociar (`build_coverage.py --check`)."""
+    _report, coverage_errors = build_coverage.run(root, check=True, write=False)
+    errors.extend(coverage_errors)
+
+
 def check_ticket_reports(root: Path, errors: list[str], warnings: list[str]) -> None:
     """Cierres de `docs/ticket_reports/` válidos y sin deudas que bloqueen la tanda."""
     report_errors, report_warnings, _collection = collect_reports.collect(root, strict=True)
@@ -1583,6 +1592,7 @@ def run(
     *,
     skip_legal_text: bool = False,
     skip_symbol_index: bool = False,
+    skip_coverage: bool = False,
     skip_reports: bool = False,
     skip_wave2_closures: bool = False,
 ) -> tuple[list[str], list[str]]:
@@ -1606,6 +1616,8 @@ def run(
         check_audited_have_auditor(root, warnings)
     if not skip_symbol_index:
         check_symbol_index(root, errors)
+    if not skip_coverage:
+        check_normative_coverage(root, errors)
     if not skip_reports:
         check_ticket_reports(root, errors, warnings)
     check_legal_and_boundaries(root, errors, warnings, literal_text=not skip_legal_text)
@@ -1624,6 +1636,12 @@ def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
         action="store_true",
         help="omite la comprobación de docs/SYMBOLS_INDEX.md (en los worktrees de la Oleada 2 el "
         "índice lo regenera el Integrador al fusionar)",
+    )
+    parser.add_argument(
+        "--skip-coverage",
+        action="store_true",
+        help="omite la comprobación de cobertura normativa (build_coverage.py --check; en "
+        "worktrees de Coder la regenera el Integrador al fusionar)",
     )
     parser.add_argument(
         "--skip-reports",
@@ -1648,6 +1666,7 @@ def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
         args.root if args.root is not None else (root if root is not None else ROOT),
         skip_legal_text=args.skip_legal_text,
         skip_symbol_index=args.skip_symbol_index,
+        skip_coverage=args.skip_coverage,
         skip_reports=args.skip_reports,
         skip_wave2_closures=args.skip_wave2_closures,
     )
@@ -1667,7 +1686,7 @@ def main(argv: list[str] | None = None, *, root: Path | None = None) -> int:
     print(
         "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
         "marcadores de test; "
-        f"backlogs, fragmentos del Planner, {closures}índice de símbolos y "
+        f"backlogs, fragmentos del Planner, {closures}índice de símbolos, cobertura normativa y "
         f"cierres de ticket en regla; texto legal y fronteras en regla ({len(warnings)} avisos)."
     )
     return 0
