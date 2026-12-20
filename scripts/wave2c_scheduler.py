@@ -108,6 +108,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backlog_fragments  # noqa: E402  (fragmentos de todas las oleadas)
 import orchestrate_wave2  # noqa: E402
 import run_wave2_queue as rq  # noqa: E402
+from pipeline_domain import AUDIT_FIX_HEADER, audit_findings  # noqa: E402,F401  (reexport hasta Q5)
 
 ROOT = rq.ROOT
 
@@ -179,12 +180,6 @@ RECLAIM_DIRS = ("_build",)
 POOL_SIZE = 14
 # Rondas de corrección automática que puede pedir un auditor antes de escalar a Opus.
 MAX_AUDIT_FIX_ROUNDS = 2
-AUDIT_FIX_HEADER = (
-    "El Blind Auditor ha rechazado el módulo de este ticket, que ya está en el target. Corrige SOLO "
-    "lo que señala (sin tocar el texto legal fijado salvo para completarlo literalmente desde "
-    "`sources/`, y con el redondeo único de ADR 003 §3.d); los tests del Oracle que ya están en el "
-    "target deben seguir en verde. Hallazgos:\n\n"
-)
 POOL_EXTRA_LIMIT = 6  # reposiciones por cuarentena por encima de las 14 plazas
 POOL_PREFIX = "wt-st-"  # `--pool-prefix wt-2c-` recupera el pool de la Oleada 2C
 POOL_PREFIX_2C = "wt-2c-"
@@ -1045,33 +1040,6 @@ class WorktreePool:
 # --------------------------------------------------------------------------------------------
 
 
-def audit_findings(cwd: Path, ticket_id: str) -> tuple[list[str], list[str]]:
-    """(dudas que piden ADR, hallazgos corregibles) del cierre del auditor en `cwd`.
-
-    Corregible = duda de severidad `alta` sin `needs_adr`, o una comprobación en `fail`: vuelve al
-    Coder en el acto (AGENTS.md §5.7). Lo que pide ADR lo decide Opus.
-    """
-    path = cwd / orchestrate_wave2.report_path(ticket_id, "auditor")
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return [], []
-    adr: list[str] = []
-    fixable: list[str] = []
-    for doubt in data.get("open_doubts") or []:
-        if not isinstance(doubt, dict):
-            continue
-        line = f"- [{doubt.get('severity', '?')}] {doubt.get('article', '')}: {doubt.get('summary', '')}"
-        if doubt.get("needs_adr"):
-            adr.append(line)
-        elif doubt.get("severity") == "alta":
-            fixable.append(line)
-    for check in data.get("checks_run") or []:
-        if isinstance(check, dict) and check.get("status") == "fail":
-            fixable.append(f"- [check en fail] {check.get('command', '')}: {check.get('detail', check.get('output', ''))}")
-    return adr, fixable
-
-
 def find_ticket(root: Path, ticket_id: str) -> tuple[dict, dict]:
     """(ticket, backlog) de un id, en cualquier fragmento con spec congelada.
 
@@ -1918,8 +1886,6 @@ def followups_for(unit: MergeUnit, existing: Sequence[Task]) -> list[Task]:
 # --------------------------------------------------------------------------------------------
 # El scheduler
 # --------------------------------------------------------------------------------------------
-
-
 
 
 CLERK_ERROR_LIMIT = 15
