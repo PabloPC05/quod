@@ -429,6 +429,28 @@ class GenerationTest(unittest.TestCase):
         otra, _summary = generate_ccaa_fuzzing.generate(self.root, ccaa=["galicia"])
         self.assertEqual(otra, self.source)
 
+    def test_el_fichero_generado_no_se_salta_si_falta_el_artefacto(self) -> None:
+        """Regresión: un fichero saltado deja la puerta de fuzz en verde sin fuzzear.
+
+        La cola mide el `fuzz` con el código de salida de `pytest`, y un módulo saltado no
+        cuenta como test fallido: con el artefacto ausente la recogida tiene que fallar.
+        """
+        self.assertNotIn("allow_module_level", self.source)
+        self.assertNotIn("pytest.skip(", self.source)
+        self.assertIn('_missing = _bridge.missing_artifacts(("ccaa_2026",))', self.source)
+        self.assertIn("if _missing:", self.source)
+        self.assertIn("raise RuntimeError(", self.source)
+
+    def test_el_fichero_generado_registra_solo_su_paquete(self) -> None:
+        """No se piden los paquetes de las otras oleadas: `ensure` es del paquete del fichero."""
+        self.assertIn('_bridge.ensure("ccaa_2026")', self.source)
+        self.assertFalse("_bridge.bootstrap()" in self.source)
+        self.assertLess(
+            self.source.index('_bridge.ensure("ccaa_2026")'),
+            self.source.index("from catala_runtime import"),
+            "el runtime tiene que estar en `sys.path` antes de importarlo",
+        )
+
     def test_lista_los_scopes_implementados(self) -> None:
         lineas = "\n".join(generate_ccaa_fuzzing.list_modules(self.root, ccaa=["galicia"]))
         self.assertIn("Galicia_test.LocalDeduction", lineas)
@@ -691,6 +713,14 @@ class FragmentoEstatalTest(unittest.TestCase):
         self.assertIn("def _state_module(package, name):", self.source)
         self.assertNotIn("_bridge.ccaa_module", self.source)
         compile(self.source, "<generado>", "exec")
+
+    def test_el_fichero_estatal_exige_el_artefacto_de_su_paquete(self) -> None:
+        """Un fichero estatal no puede exigir (ni saltarse por) los paquetes de la Oleada 2."""
+        self.assertIn('_missing = _bridge.missing_artifacts(("lis_2026",))', self.source)
+        self.assertIn('_bridge.ensure("lis_2026")', self.source)
+        self.assertNotIn('missing_artifacts(("ccaa_2026"', self.source)
+        self.assertNotIn('_bridge.ensure("ccaa_2026")', self.source)
+        self.assertNotIn("allow_module_level", self.source)
 
     def test_state_module_registra_el_runtime_antes_de_importar(self) -> None:
         """Regresión: sin `_bridge.ensure(package)`, `from . import Stdlib_en` falla.

@@ -1,0 +1,189 @@
+{
+  "base": "a696b15585cff7be2bad0545780f8ec2af1a7b83",
+  "base_note": "auto/staging del 2026-12-19 22:22 +0100, leído en solo lectura de dev-machine. Los parches y las ramas de abajo son relativos a esta copia; con otra base las cifras esperadas pueden cambiar y el script sale con 1, que es lo que tiene que hacer.",
+  "tickets": [
+    {
+      "id": "W2-BI-08",
+      "task": "W2-BI-08:oracle",
+      "kind": "patch",
+      "patch": "patches/qnext19-tests/W2-BI-08.patch",
+      "files": [
+        "src/ccaa/tests/test_bizkaia_savings_capital_income_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 31,
+          "passed": 3,
+          "total": 34
+        },
+        "interpreted": {
+          "failed": 4,
+          "passed": 30,
+          "total": 34
+        }
+      }
+    },
+    {
+      "id": "W2-BI-10",
+      "task": "W2-BI-10:oracle",
+      "kind": "patch",
+      "patch": "patches/qnext19-tests/W2-BI-10.patch",
+      "files": [
+        "src/ccaa/tests/test_bizkaia_capital_gains_exemptions_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 13,
+          "passed": 19,
+          "total": 32
+        },
+        "interpreted": {
+          "failed": 1,
+          "passed": 31,
+          "total": 32
+        }
+      }
+    },
+    {
+      "id": "W2-BI-13",
+      "task": "W2-BI-13:oracle",
+      "kind": "patch",
+      "patch": "patches/qnext19-tests/W2-BI-13.patch",
+      "files": [
+        "src/ccaa/tests/test_bizkaia_social_security_reductions_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 5,
+          "passed": 48,
+          "total": 53
+        },
+        "interpreted": {
+          "failed": 4,
+          "passed": 49,
+          "total": 53
+        }
+      }
+    },
+    {
+      "id": "W5-IP-04",
+      "task": "W5-IP-04:oracle",
+      "kind": "patch",
+      "patch": "patches/qnext19-tests/W5-IP-04.patch",
+      "files": [
+        "src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 2,
+          "passed": 34,
+          "total": 36
+        },
+        "interpreted": {
+          "failed": 2,
+          "passed": 34,
+          "total": 36
+        }
+      }
+    },
+    {
+      "id": "W5-IP-08",
+      "task": "W5-IP-08:oracle",
+      "kind": "patch",
+      "patch": "patches/qnext19-tests/W5-IP-08.patch",
+      "files": [
+        "src/ip/tests/test_ip_real_estate_and_business_valuation_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 10,
+          "passed": 20,
+          "total": 30
+        },
+        "interpreted": {
+          "failed": 3,
+          "passed": 27,
+          "total": 30
+        }
+      }
+    },
+    {
+      "id": "W4-SS-04",
+      "task": "W4-SS-04:oracle",
+      "kind": "branches",
+      "coder": "dev/wave-2c/W4-SS-04/coder",
+      "oracle": "dev/wave-2c/W4-SS-04/oracle",
+      "checkout": [
+        "src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md"
+      ],
+      "files": [
+        "src/lgss/tests/test_ss_reta_contribution_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 7,
+          "passed": 44,
+          "total": 51
+        },
+        "interpreted": {
+          "failed": 5,
+          "passed": 46,
+          "total": 51
+        }
+      }
+    },
+    {
+      "id": "W4-SS-03",
+      "task": "W4-SS-03:fix2",
+      "kind": "branches",
+      "coder": "dev/wave-2c/W4-SS-03/fix2",
+      "files": [
+        "src/lgss/tests/test_ss_reta_computable_income_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 16,
+          "passed": 34,
+          "total": 50
+        },
+        "interpreted": {
+          "failed": 2,
+          "passed": 48,
+          "total": 50
+        }
+      }
+    },
+    {
+      "id": "W2-LR-11",
+      "task": "W2-LR-11:fix1",
+      "kind": "branches",
+      "coder": "dev/wave-2c/W2-LR-11/fix1",
+      "files": [
+        "src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md"
+      ],
+      "expect": {
+        "python": {
+          "failed": 5,
+          "passed": 49,
+          "total": 54
+        },
+        "interpreted": {
+          "failed": 1,
+          "passed": 53,
+          "total": 54
+        }
+      }
+    },
+    {
+      "id": "W4-SS-07",
+      "task": "W4-SS-07:oracle",
+      "kind": "branches",
+      "coder": "dev/wave-2c/W4-SS-07/coder",
+      "oracle": "dev/wave-2c/W4-SS-07/oracle",
+      "files": [
+        "src/lgss/tests/test_ss_autonomo_societario_oracle.catala_en.md"
+      ],
+      "merge_blocked": "las dos ramas chocan con auto/staging: el módulo cita la congelación 2cdb405d… y el fragmento declara 96ff8337…; el Planner tiene que fijar cuál vale y el Coder rebasar antes de medir"
+    }
+  ]
+}
