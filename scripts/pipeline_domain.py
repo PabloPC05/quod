@@ -503,7 +503,9 @@ def judge(
         blames_coder = any(any(name in line for line in evidence) for name in coder_names)
         detail = "; ".join(errors[:3] or tail[-3:]) or "sin detalle"
         if blames_oracle:
-            verdict.oracle.append(f"el `clerk typecheck` global falla en tu fichero ({detail})")
+            # El detalle del Oracle no reutiliza `detail`: sale solo de sus propias líneas (`P6`).
+            oracle_detail = oracle_typecheck_detail(ticket, errors, tail)
+            verdict.oracle.append(f"el `clerk typecheck` global falla en tu fichero ({oracle_detail})")
         if blames_coder or not (blames_oracle or blames_coder):
             verdict.coder.append(f"el `clerk typecheck` global falla ({detail})")
 
@@ -525,6 +527,40 @@ def judge(
 
 
 ORACLE_FORBIDDEN_MARKERS = ("diff --git", "--- a/", "+++ b/", "git diff", "```diff")
+# Lo que lee el Oracle cuando el typecheck le acusa pero no queda ninguna línea suya presentable.
+ORACLE_NEUTRAL_TYPECHECK_DETAIL = (
+    "sin detalle atribuible solo a tu fichero: repite `clerk typecheck` en tu worktree"
+)
+
+
+def oracle_typecheck_detail(ticket: Ticket, errors: Sequence[str], tail: Sequence[str]) -> str:
+    """Detalle del typecheck global que puede leer el Oracle (`P6`, `AGENTS.md` §5.2).
+
+    Se filtran **tanto `errors` como `tail`** antes de elegir: solo cuentan las líneas que citan el
+    fichero del Oracle, con las rutas del Coder tachadas, y se descarta cualquier línea que aún
+    nombre un fichero del Coder o parezca un diff. Se prefieren las de `errors` (mensaje y posición
+    extraídos de la salida completa) y, si no queda ninguna, las de `tail`. Sin evidencia propia, el
+    Oracle recibe un mensaje neutro en lugar de los últimos renglones de la caja de `clerk`, que
+    pueden ser código o errores del Coder.
+    """
+    oracle_name = Path(ticket.oracle_test_file).name
+    coder_names = [name for name in (Path(ticket.target_file).name, Path(ticket.test_file).name) if name]
+
+    def own(lines: Sequence[str]) -> list[str]:
+        selected: list[str] = []
+        for line in lines:
+            if not oracle_name or oracle_name not in line:
+                continue
+            clean = redact_for_oracle(line, ticket).strip()
+            if any(name in clean for name in coder_names):
+                continue
+            if any(marker in clean for marker in ORACLE_FORBIDDEN_MARKERS):
+                continue
+            selected.append(clean)
+        return selected
+
+    lines = own(errors)[:3] or own(tail)[-3:]
+    return "; ".join(lines) or ORACLE_NEUTRAL_TYPECHECK_DETAIL
 
 
 def oracle_isolation_problems(

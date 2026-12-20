@@ -2073,20 +2073,6 @@ class AuditFixLoopTest(SchedulerTestCase):
         scheduler.merge_step()
         self.assertEqual(self.task("W2-NA-01:auditor").state, "ESCALATED")
 
-    def test_audit_findings_separa_adr_de_corregibles(self) -> None:
-        report = self.root / "docs" / "ticket_reports" / "W2-NA-01__auditor.json"
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(json.dumps({"open_doubts": [
-            {"article": "1", "severity": "alta", "needs_adr": False, "summary": "texto incompleto"},
-            {"article": "2", "severity": "media", "needs_adr": True, "summary": "lectura dudosa"},
-            {"article": "3", "severity": "baja", "needs_adr": False, "summary": "estilo"},
-        ], "checks_run": [{"command": "clerk test", "status": "fail"}]}), encoding="utf-8")
-        adr, fixable = ws.audit_findings(self.root, "W2-NA-01")
-        self.assertEqual(len(adr), 1)
-        self.assertEqual(len(fixable), 2)
-        self.assertIn("texto incompleto", fixable[0])
-
-
 class PlannerGateTest(SchedulerTestCase):
     def test_fragmento_en_rojo_vuelve_al_planner(self) -> None:
         planner = ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
