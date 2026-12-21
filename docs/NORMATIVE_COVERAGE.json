@@ -1546,13 +1546,13 @@
         "no_computacional_auto": 83,
         "no_computacional_explicit": 0,
         "pendiente": 1912,
-        "pendiente_with_code": 1,
+        "pendiente_with_code": 2,
         "pendiente_with_module": 2,
         "pendiente_without_module": 1910,
         "planned_only": 0,
         "total": 1997,
         "validado_aeat": 0,
-        "with_effective_catala": 3,
+        "with_effective_catala": 4,
         "with_module": 4
       },
       "indexed": true,
@@ -2594,10 +2594,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 3,
-      "modules_progress_bar": "███████▓▓▓▓▓▓░░░░░░░",
+      "modules_progress_bar": "███████▓▓▓▓▓▓▓▓▓▓▓▓▓",
       "modules_total_scope": 3,
       "modules_verified_pct": 33.3,
-      "modules_with_effective_catala": 2,
+      "modules_with_effective_catala": 3,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 4,
@@ -2607,7 +2607,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 6,
-      "precepts_progress_bar": "█████████████▓▓▓▓░░░",
+      "precepts_progress_bar": "█████████████▓▓▓▓▓▓▓",
       "precepts_verified_pct": 66.7,
       "wave": "0"
     },
@@ -19541,7 +19541,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Civil_emancipation_conditions",
       "module_path": "src/aux/2026/civil_emancipation_conditions.catala_en.md",
@@ -31298,9 +31298,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 30,
+      "skeletons_only": 29,
       "total_in_src": 364,
-      "with_effective_catala": 334
+      "with_effective_catala": 335
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -31319,13 +31319,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 69,
+      "pendiente_with_code": 70,
       "pendiente_with_module": 109,
       "pendiente_without_module": 6316,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 542,
+      "with_effective_catala": 543,
       "with_module": 582
     },
     "primary_norms_total": 40,

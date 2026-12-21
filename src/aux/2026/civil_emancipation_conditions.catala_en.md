@@ -18,3 +18,11 @@ declaration scope CivilEmancipationConditions:
   input registry_appearance content boolean
   output meets_conditions content boolean
 ```
+
+```catala
+scope CivilEmancipationConditions:
+  definition meets_conditions equals
+    completed_years >= 16
+    and minor_consents
+    and (public_deed or registry_appearance)
+```
