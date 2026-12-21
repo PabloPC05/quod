@@ -2590,25 +2590,25 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 2,
+        "pendiente": 0,
         "validado_aeat": 0
       },
-      "modules_in_src": 3,
-      "modules_progress_bar": "███████▓▓▓▓▓▓▓▓▓▓▓▓▓",
-      "modules_total_scope": 3,
-      "modules_verified_pct": 33.3,
-      "modules_with_effective_catala": 3,
+      "modules_in_src": 1,
+      "modules_progress_bar": "████████████████████",
+      "modules_total_scope": 1,
+      "modules_verified_pct": 100.0,
+      "modules_with_effective_catala": 1,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 4,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 2,
+        "pendiente": 0,
         "validado_aeat": 0
       },
-      "precepts_in_wave_scope": 6,
-      "precepts_progress_bar": "█████████████▓▓▓▓▓▓▓",
-      "precepts_verified_pct": 66.7,
+      "precepts_in_wave_scope": 4,
+      "precepts_progress_bar": "████████████████████",
+      "precepts_verified_pct": 100.0,
       "wave": "0"
     },
     "1": {
@@ -2750,6 +2750,34 @@
       "precepts_progress_bar": "███████████▓▓▓▓▓▓▓▓▓",
       "precepts_verified_pct": 55.0,
       "wave": "6"
+    },
+    "aux": {
+      "label": "Ámbito auxiliar — Código Civil (`src/aux/`)",
+      "modules_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "no_computacional": 0,
+        "pendiente": 2,
+        "validado_aeat": 0
+      },
+      "modules_in_src": 2,
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "modules_total_scope": 2,
+      "modules_verified_pct": 0.0,
+      "modules_with_effective_catala": 2,
+      "planned_without_src_file": 0,
+      "precepts_by_state": {
+        "auditado": 0,
+        "contrastado": 0,
+        "en_curso": 0,
+        "pendiente": 2,
+        "validado_aeat": 0
+      },
+      "precepts_in_wave_scope": 2,
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "precepts_verified_pct": 0.0,
+      "wave": "aux"
     }
   },
   "inverse_index": {
@@ -19559,7 +19587,7 @@
       ],
       "reports_present": [],
       "ticket_ids": [],
-      "wave": "0"
+      "wave": "aux"
     },
     {
       "auditor_report_present": false,
@@ -19584,7 +19612,7 @@
       ],
       "reports_present": [],
       "ticket_ids": [],
-      "wave": "0"
+      "wave": "aux"
     },
     {
       "auditor_report_present": false,

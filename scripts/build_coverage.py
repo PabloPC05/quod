@@ -73,6 +73,7 @@ RANK_TO_STATE: dict[int, str] = {rank: state for state, rank in STATE_RANK.items
 VERIFIED_STATES = frozenset({"contrastado", "auditado", "validado_aeat"})
 
 WAVE_LABELS: dict[str, str] = {
+    "aux": "Ámbito auxiliar — Código Civil (`src/aux/`)",
     "0": "Oleada 0 — Núcleo base (`src/core/`)",
     "1": "Oleada 1 — LIRPF / RIRPF estatal y Modelo 100",
     "2": "Oleada 2 — Capa autonómica y foral (17 CCAA)",

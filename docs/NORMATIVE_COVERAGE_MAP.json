@@ -100,6 +100,7 @@
       "note": "Adaptador de liquidación ordinaria de donaciones en Galicia que encadena la calificación estatal y la tarifa/coeficiente autonómicos sin transcribir preceptos nuevos."
     },
     "src/aux/2026/civil_majority_age.catala_en.md": {
+      "wave": "aux",
       "norms": {
         "CODIGO_CIVIL": [
           "art-240"
@@ -107,6 +108,7 @@
       }
     },
     "src/aux/2026/civil_emancipation_conditions.catala_en.md": {
+      "wave": "aux",
       "norms": {
         "CODIGO_CIVIL": [
           "art-241"
