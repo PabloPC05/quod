@@ -683,13 +683,13 @@
         "no_computacional_auto": 7,
         "no_computacional_explicit": 0,
         "pendiente": 57,
-        "pendiente_with_code": 3,
+        "pendiente_with_code": 4,
         "pendiente_with_module": 9,
         "pendiente_without_module": 48,
         "planned_only": 0,
         "total": 94,
         "validado_aeat": 0,
-        "with_effective_catala": 33,
+        "with_effective_catala": 34,
         "with_module": 39
       },
       "norm_progress_bar_computational": "███████▓░░░░░░░░░░░░",
@@ -1414,13 +1414,13 @@
         "no_computacional_auto": 7,
         "no_computacional_explicit": 0,
         "pendiente": 57,
-        "pendiente_with_code": 3,
+        "pendiente_with_code": 4,
         "pendiente_with_module": 9,
         "pendiente_without_module": 48,
         "planned_only": 0,
         "total": 94,
         "validado_aeat": 0,
-        "with_effective_catala": 33,
+        "with_effective_catala": 34,
         "with_module": 39
       },
       "indexed": true,
@@ -2762,10 +2762,10 @@
         "validado_aeat": 0
       },
       "modules_in_src": 5,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░",
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
       "modules_total_scope": 5,
       "modules_verified_pct": 0.0,
-      "modules_with_effective_catala": 4,
+      "modules_with_effective_catala": 5,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 0,
@@ -2775,7 +2775,7 @@
         "validado_aeat": 0
       },
       "precepts_in_wave_scope": 5,
-      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░",
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
       "precepts_verified_pct": 0.0,
       "wave": "fiscal"
     }
@@ -31389,7 +31389,7 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
-      "has_effective_catala": false,
+      "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_notarial_residual_rate",
       "module_path": "src/pilot/2026/madrid_notarial_residual_rate.catala_en.md",
@@ -31461,9 +31461,9 @@
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 30,
+      "skeletons_only": 29,
       "total_in_src": 367,
-      "with_effective_catala": 337
+      "with_effective_catala": 338
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -31482,13 +31482,13 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 72,
+      "pendiente_with_code": 73,
       "pendiente_with_module": 112,
       "pendiente_without_module": 6313,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 545,
+      "with_effective_catala": 546,
       "with_module": 585
     },
     "primary_norms_total": 40,

@@ -21,3 +21,12 @@ declaration scope MadridNotarialResidualRate:
   output applicable content boolean
   output rate content optional of decimal
 ```
+
+```catala
+scope MadridNotarialResidualRate:
+  definition applicable equals
+    first_copy and (deed or notarial_record) and not covered_by_previous_article
+
+  definition rate equals
+    if applicable then Present content 0.0075 else Absent
+```
