@@ -1219,6 +1219,9 @@ def clerk_errors(text: str, limit: int = 15) -> str:
     """
     found: list[str] = []
     for block in re.split(r"┌─\[ERROR\]─", text)[1:]:
+        # No atribuir al error sin flecha la ruta del aviso que venga después.
+        block = block.partition("┌─[")[0]
+        block = re.sub(r"^[ \t]*\d+/\d+[ \t]*─+[ \t]*(?:\r?\n|$)", "", block)
         lines = [line.strip("│ ").strip() for line in block.splitlines()]
         message = next((line for line in lines if line and not line.startswith(("├", "└", "┌"))), "")
         where = next((re.sub(r"^[├└]─➤\s*", "", line).rstrip(":") for line in lines if "➤" in line), "")

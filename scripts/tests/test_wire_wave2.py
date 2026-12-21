@@ -922,6 +922,24 @@ class ModuleHeaderUsingTest(unittest.TestCase):
 
 
 class ClerkErrorsTest(unittest.TestCase):
+    def test_error_numerado_sin_flecha_no_hereda_la_ruta_del_aviso(self) -> None:
+        text = """┌─[ERROR]─ 1/2 ─
+│  Syntax error at equals
+├─➤ src/a.catala_en.md:23.28-34:
+└─
+┌─[ERROR]─ 2/2 ─
+│  "src/a.catala_en.md" does not define a module
+└─
+┌─[WARNING]─
+│  Unused variable
+├─➤ src/b.catala_en.md:19.10-26:
+└─"""
+        self.assertEqual(ww.clerk_errors(text).splitlines(), [
+            "- src/a.catala_en.md:23.28-34: Syntax error at equals",
+            '- "src/a.catala_en.md" does not define a module',
+        ])
+
+
     def test_sin_cajas_devuelve_la_cola(self) -> None:
         self.assertEqual(ww.clerk_errors("a\nb\n\nc"), "a\nb\nc")
 
