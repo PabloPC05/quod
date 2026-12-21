@@ -459,6 +459,10 @@ class CorpusTest(unittest.TestCase):
         self.assertIsNone(second["data"]["next_cursor"])
         items = {item["precept_id"]: item for item in first["data"]["items"] + second["data"]["items"]}
         self.assertEqual(len(items), 9)
+        self.assertEqual(items["art-2"]["inherited_status"], "auditado")
+        self.assertNotIn("inherited_status", items["art-10"])
+        self.assertGreater(items["art-10"]["source_line"], items["art-3"]["source_line"])
+        self.assertNotEqual(items["art-2"]["section_anchor"], items["art-3"]["section_anchor"])
         self.assertIsNone(items["art-10"]["ticket_id"])
         self.assertIsNone(items["art-10"]["module_ref"])
         self.assertIn(".pre2027.md", items["art-2"]["source_path"])
@@ -567,6 +571,7 @@ class TechnicalTest(unittest.TestCase):
         self.assertEqual(code, 0, result)
         digest = result["data"]["manifest_hash"]
         self.assertEqual(call(self, self.root, *args)[1]["data"]["manifest_hash"], digest)
+        self.assertEqual(api.corpus_evidence(self.root, candidate), {})
         _, listing = call(self, self.root, "evidence", "list", "--manifest-hash", digest)
         self.assertEqual(listing["data"]["items"][0]["obligation_id"], self.unit)
         verify = ("evidence", "verify", "--manifest-hash", digest, "--obligation-id", self.unit)
@@ -575,6 +580,39 @@ class TechnicalTest(unittest.TestCase):
         code, stale = call(self, self.root, *verify, "--expected-hashes-json", json.dumps({"candidate_sha": self.base}))
         self.assertEqual((code, stale["data"]["mismatch_fields"]), (1, ["candidate_sha"]))
         self.assertEqual(git(self.root, "rev-parse", "HEAD").stdout.strip(), candidate)
+
+    def test_corpus_solo_acepta_evidencia_completa_del_checkout_exacto(self) -> None:
+        plan_path = self.root / api.TECHNICAL_PLAN
+        plan = json.loads(plan_path.read_text())
+        plan["units"][self.unit]["obligations"][self.unit]["completeness"] = "complete"
+        plan_path.write_text(json.dumps(plan))
+        git(self.root, "commit", "-qam", "Plan completo para la prueba")
+        self.base = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        self.common[self.common.index("--base-sha") + 1] = self.base
+        code, result = call(self, self.root, "prepare-unit", *self.common, "--source-hashes-json",
+                            json.dumps({self.unit: self.obligation["source_sha256"]}), "--idempotency-key", "complete")
+        self.assertEqual(code, 0, result)
+        self.spec = result["data"]["spec_hash"]
+        candidate = self.candidate()
+        with (
+            mock.patch.object(api.check_repo, "run", return_value=([], [])),
+            mock.patch.object(api, "cmd_gate_contracts", return_value=api.Outcome()),
+            mock.patch.object(api, "cmd_gate_typecheck", return_value=api.Outcome()),
+            mock.patch.object(api, "technical_selective_tests", return_value=api.Outcome()),
+        ):
+            code, gate = self.gate(candidate, self.module)
+        self.assertEqual(code, 0, gate)
+        code, result = call(self, self.root, "integrate-technical", "--unit-id", self.unit,
+                            "--candidate-sha", candidate, "--evidence-refs-json", json.dumps([gate["data"]["evidence_ref"]]),
+                            "--obligations-completeness-json", json.dumps({self.unit: "complete"}))
+        self.assertEqual(code, 0, result)
+        code, corpus = call(self, self.root, "corpus", "list", "--tax-year", "2026", "--scope", "estatal")
+        self.assertEqual(code, 0, corpus)
+        self.assertEqual([x["evidence_ref"] for x in corpus["data"]["items"] if x["obligation_id"] == self.unit],
+                         [result["data"]["manifest_hash"]])
+        self.assertEqual(api.corpus_evidence(self.root, self.base), {})
+        write(self.root, self.module, self.scaffold)
+        self.assertEqual(api.corpus_evidence(self.root, candidate), {})
 
     def test_rejects_modified_guard_and_no_evidence_on_gate_failure(self) -> None:
         candidate = self.candidate(self.tests)

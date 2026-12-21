@@ -478,6 +478,36 @@ def cmd_version(args: argparse.Namespace, root: Path, subject: Subject) -> Outco
     return Outcome(data=data)
 
 
+def corpus_evidence(root: Path, head: str | None) -> dict[tuple[str, str, str], str]:
+    """Solo evidencia completa del checkout exacto. Los cierres heredados van por separado."""
+    if not head:
+        return {}
+    directory = technical_state(root) / "manifests"
+    if not directory.is_dir() or technical_git(root, "status", "--porcelain", "--untracked-files=all"):
+        return {}
+    result = {}
+    tools = technical_tools_fingerprint()
+    for path in sorted(directory.glob("*.json")):
+        manifest = technical_read(root, "manifests", path.stem)
+        if (manifest.get("candidate_sha") != head or manifest.get("tools_fingerprint") != tools
+                or manifest.get("env_hash") != env_hash() or manifest.get("tools_sha") != git_head(TOOLS_ROOT)):
+            continue
+        gate = technical_read(root, "gates", manifest["gate_ref"])
+        if gate != {key: value for key, value in manifest.items() if key != "gate_ref"}:
+            raise ApiError("infra", "technical.evidence_corrupt", "La puerta no coincide con su manifiesto")
+        checks = gate["checks"]
+        if ([check["name"] for check in checks] != [
+                "changes", "scope_contract", "repo_check", "contracts", "typecheck", "selective_tests"]
+                or not all(check["applicable"] and check["status"] == "pass" for check in checks)):
+            continue
+        if gate["obligations"] != technical_plan(root, head, gate["unit_id"])["obligations"]:
+            continue
+        for key, binding in gate["obligations"].items():
+            if binding["completeness"] == "complete":
+                result[key, binding["source_path"], binding["source_sha256"]] = path.stem
+    return result
+
+
 def cmd_corpus_list(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
     if args.api_contract != CORPUS_CONTRACT:
         raise UsageError("corpus.contract", "corpus list requiere QUOD_PIPELINE_CONTRACT=1.1")
@@ -501,6 +531,7 @@ def cmd_corpus_list(args: argparse.Namespace, root: Path, subject: Subject) -> O
     if scopes - known_scopes:
         raise UsageError("corpus.scope", f"Ámbitos desconocidos: {', '.join(sorted(scopes - known_scopes))}")
 
+    evidence = corpus_evidence(root, data_sha)
     items = []
     selected = False
     for norm_id, norm in inventory.items():
@@ -513,8 +544,12 @@ def cmd_corpus_list(args: argparse.Namespace, root: Path, subject: Subject) -> O
             key = precept["precept_id"]
             if not precept["source_verified"]:
                 raise ApiError("not_ready", "corpus.source", f"Fuente sin precepto o huella válida: {norm_id}/{key}")
+            obligation = f"{norm_id}:{args.tax_year}:{key}"
             items.append({
-                "obligation_id": f"{norm_id}:{args.tax_year}:{key}",
+                "obligation_id": obligation,
+                "section_anchor": precept["section_anchor"],
+                "source_line": precept["source_line"],
+                **({"inherited_status": precept["inherited_status"]} if precept["inherited_status"] else {}),
                 "norm_id": norm_id,
                 "precept_id": key,
                 "tax_year": args.tax_year,
@@ -527,7 +562,7 @@ def cmd_corpus_list(args: argparse.Namespace, root: Path, subject: Subject) -> O
                 "hard_exec_deps": [],
                 "module_ref": precept["module_ref"],
                 "ticket_id": precept["ticket_id"],
-                "evidence_ref": None,
+                "evidence_ref": evidence.get((obligation, precept["source_path"], precept["source_sha256"])),
             })
     if not selected:
         raise ApiError("not_ready", "corpus.tax_year", f"Sin normas fijadas para el ejercicio {args.tax_year}")

@@ -73,6 +73,7 @@ RANK_TO_STATE: dict[int, str] = {rank: state for state, rank in STATE_RANK.items
 VERIFIED_STATES = frozenset({"contrastado", "auditado", "validado_aeat"})
 
 WAVE_LABELS: dict[str, str] = {
+    "aux": "Ámbito auxiliar — Código Civil (`src/aux/`)",
     "0": "Oleada 0 — Núcleo base (`src/core/`)",
     "1": "Oleada 1 — LIRPF / RIRPF estatal y Modelo 100",
     "2": "Oleada 2 — Capa autonómica y foral (17 CCAA)",
@@ -719,6 +720,19 @@ def _auto_enabled(auto_cfg: dict[str, Any], rule_name: str) -> bool:
 # ----------------------------------------------------------- cálculo global
 
 
+def section_anchors(path: Path, precepts: dict[str, dict[str, Any]]) -> dict[int, str]:
+    """Agrupa por el último encabezado estructural de la fuente efectiva."""
+    positions = {item["line"] for item in precepts.values()}
+    anchors = {}
+    anchor = 0
+    for line, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line in positions:
+            anchors[line] = f"{path.name}:{anchor}"
+        elif re.match(r"^#{1,6}\s+", text):
+            anchor = line
+    return anchors
+
+
 def compute_coverage(
     root: Path = ROOT, *, inventory: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
@@ -934,6 +948,7 @@ def compute_coverage(
     indexed_norm_count = 0
     unindexed_norms: list[str] = []
 
+    sections: dict[str, dict[int, str]] = {}
     for norm_id in sorted(primary_norms):
         norm = primary_norms[norm_id]
         inventory_rows = [] if inventory is not None else None
@@ -1035,7 +1050,13 @@ def compute_coverage(
                 primary_modules = {m["module_path"] for m in mods if not m["composes_only"]}
                 ticket_ids = {t["ticket_id"] for t in planned}
                 ticket_ids.update(ticket for module in mods for ticket in module["ticket_ids"])
+                path = source["local_path"]
+                if path not in sections:
+                    sections[path] = section_anchors(root / path, source["precepts"])
                 inventory_rows.append({
+                    "section_anchor": sections[path][source_precept["line"]] if source_precept else None,
+                    "source_line": source_precept["line"] if source_precept else None,
+                    "inherited_status": status if status in VERIFIED_STATES else None,
                     "precept_id": key,
                     "source_path": source["local_path"],
                     "source_sha256": source["sha256"],
