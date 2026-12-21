@@ -17,3 +17,8 @@ declaration scope CivilMajorityAge:
   input completed_years content integer
   output meets_age_threshold content boolean
 ```
+
+```catala
+scope CivilMajorityAge:
+  definition meets_age_threshold equals completed_years >= 18
+```
