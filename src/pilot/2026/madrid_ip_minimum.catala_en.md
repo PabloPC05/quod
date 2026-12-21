@@ -16,3 +16,8 @@ Importe autonómico fijo en euros del artículo completo. Sin entradas. La liqui
 declaration scope MadridIpMinimum:
   output regional_minimum_amount content money
 ```
+
+```catala
+scope MadridIpMinimum:
+  definition regional_minimum_amount equals $700,000.00
+```
