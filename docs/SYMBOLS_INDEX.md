@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 362 |
-| Scopes | 798 |
+| Módulos | 367 |
+| Scopes | 803 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7594 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7614 |
 
 ## 1. Resumen por módulo
 
@@ -383,6 +383,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | 4 | 0 | 1 | `Fiscal_types` |
 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Galicia_ip_minimum` | `src/pilot/2026/galicia_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` | 1 | 0 | 0 | — |
+| `Madrid_ip_minimum` | `src/pilot/2026/madrid_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` | 1 | 0 | 0 | — |
 
 ## 2. Símbolos por módulo
 
@@ -9110,6 +9115,71 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `share_based_remuneration_applicable` (boolean), `shares_exceeding_agreement` (integer)
 
+### `Galicia_ip_minimum` — `src/pilot/2026/galicia_ip_minimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`GaliciaIpMinimum`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money)
+
+### `Lirpf_estimated_income_criterion` — `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LirpfEstimatedIncomeCriterion`**
+
+- entradas: `capital_raising` (boolean), `loan` (boolean), `use_of_borrowed_capital` (boolean), `within_article_6_5` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `use_period_end_legal_rate` (boolean)
+
+### `Madrid_ip_minimum` — `src/pilot/2026/madrid_ip_minimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`MadridIpMinimum`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `regional_minimum_amount` (money)
+
+### `Madrid_notarial_residual_rate` — `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`MadridNotarialResidualRate`**
+
+- entradas: `covered_by_previous_article` (boolean), `deed` (boolean), `first_copy` (boolean), `notarial_record` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `rate` (optional of decimal)
+
+### `Madrid_property_general_rate` — `src/pilot/2026/madrid_property_general_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`MadridPropertyGeneralRate`**
+
+- entradas: `property_transfer` (boolean), `right_assignment` (boolean), `right_creation` (boolean), `security_right` (boolean), `special_regime` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `rate` (optional of decimal)
+
 ## 3. Índice alfabético
 
 | Símbolo | Clase | Módulo | Archivo |
@@ -9519,6 +9589,7 @@ Dependencias: `Fiscal_types`
 | `GaliciaGrossTax` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
 | `GaliciaHighSpeedInternetDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
 | `GaliciaHistoricCentreRehabilitationDeduction` | scope | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` |
+| `GaliciaIpMinimum` | scope | `Galicia_ip_minimum` | `src/pilot/2026/galicia_ip_minimum.catala_en.md` |
 | `GaliciaIsdAgrarianExploitationReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
 | `GaliciaIsdDonationReductionRules` | scope | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` |
 | `GaliciaIsdDonationTaxLiability` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
@@ -9795,6 +9866,7 @@ Dependencias: `Fiscal_types`
 | `LgtSelfAssessmentDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
 | `LgtSimulation` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
 | `LgtTaxationRegime` | enumeration | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LirpfEstimatedIncomeCriterion` | scope | `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` |
 | `LisAccountingImputation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationDetermination` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
 | `LisAccountingImputationOutcome` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
@@ -9898,6 +9970,7 @@ Dependencias: `Fiscal_types`
 | `MadridGrossTax` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
 | `MadridHouseholdEmployeeContributionsDeduction` | scope | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |
 | `MadridInternationalAdoptionDeduction` | scope | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` |
+| `MadridIpMinimum` | scope | `Madrid_ip_minimum` | `src/pilot/2026/madrid_ip_minimum.catala_en.md` |
 | `MadridLargeFamilyCategory` | enumeration | `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` |
 | `MadridLargeFamilyDeduction` | scope | `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` |
 | `MadridLeaseExpensesDeduction` | scope | `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` |
@@ -9906,7 +9979,9 @@ Dependencias: `Fiscal_types`
 | `MadridMortgageCostIncreaseDeduction` | scope | `Madrid_mortgage_interest_deductions` | `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md` |
 | `MadridNewEntityInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
 | `MadridNewResidentInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
+| `MadridNotarialResidualRate` | scope | `Madrid_notarial_residual_rate` | `src/pilot/2026/madrid_notarial_residual_rate.catala_en.md` |
 | `MadridPrimaryResidenceLeaseDeduction` | scope | `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` |
+| `MadridPropertyGeneralRate` | scope | `Madrid_property_general_rate` | `src/pilot/2026/madrid_property_general_rate.catala_en.md` |
 | `MadridRegionalSettlement` | scope | `Madrid_regional_settlement` | `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md` |
 | `MadridSavingsScale` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
 | `MadridStudentEducationExpenses` | structure | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |

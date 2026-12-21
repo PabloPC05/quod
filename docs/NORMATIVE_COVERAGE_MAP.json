@@ -98,6 +98,46 @@
         ]
       },
       "note": "Adaptador de liquidación ordinaria de donaciones en Galicia que encadena la calificación estatal y la tarifa/coeficiente autonómicos sin transcribir preceptos nuevos."
+    },
+    "src/pilot/2026/galicia_ip_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_GALICIA": [
+          "art-13"
+        ]
+      }
+    },
+    "src/pilot/2026/madrid_ip_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-19"
+        ]
+      }
+    },
+    "src/pilot/2026/madrid_property_general_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-28"
+        ]
+      }
+    },
+    "src/pilot/2026/madrid_notarial_residual_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-36"
+        ]
+      }
+    },
+    "src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "LIRPF_35_2006": [
+          "art-40"
+        ]
+      }
     }
   },
   "module_overrides": {},
