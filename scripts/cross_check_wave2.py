@@ -312,7 +312,7 @@ def backend_result(output: str, backend: str) -> dict:
     return row
 
 
-def typecheck_status(result: CommandResult) -> dict:
+def typecheck_status(result: CommandResult, *, error_limit: int | None = 8) -> dict:
     """Resultado de `clerk typecheck`: estado, código de salida y la cola del mensaje."""
     tail = [line.strip() for line in result.output.splitlines() if line.strip()][-6:]
     report = {
@@ -326,7 +326,7 @@ def typecheck_status(result: CommandResult) -> dict:
         import wire_wave2  # noqa: PLC0415  (import perezoso: evita ciclos al cargar el script)
 
         report["errors"] = [
-            line for line in wire_wave2.clerk_errors(ANSI_RE.sub("", result.output), 8).splitlines() if line.strip()
+            line for line in wire_wave2.clerk_errors(ANSI_RE.sub("", result.output), error_limit).splitlines() if line.strip()
         ]
     return report
 

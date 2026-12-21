@@ -1412,7 +1412,8 @@ def clerk_command(*args: str) -> list[str]:
 
 def cmd_gate_typecheck(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
     result = run_command(clerk_command("typecheck"), root)
-    status = cross_check_wave2.typecheck_status(result)
+    # Clasificar todas las rutas reales, sin el pie de truncado del informe humano.
+    status = cross_check_wave2.typecheck_status(result, error_limit=None)
     if result.returncode == 0:
         return Outcome("pass", status)
     if result.returncode in (126, 127):

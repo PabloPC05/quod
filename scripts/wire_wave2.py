@@ -1211,28 +1211,29 @@ def cmd_wire(args: argparse.Namespace) -> int:
 TYPECHECK_COMMAND = ("nix", "develop", "--command", "scripts/clerk_slot.sh", "clerk", "typecheck")
 
 
-def clerk_errors(text: str, limit: int = 15) -> str:
+def clerk_errors(text: str, limit: int | None = 15) -> str:
     """Errores de Catala en una línea cada uno (`fichero:pos: mensaje`), sin duplicados.
 
     `clerk` pinta cada error en una caja (`┌─[ERROR]─`) de varias líneas; para un agente basta
     el fichero, la posición y el mensaje. Si no hay cajas, devuelve las últimas líneas.
     """
-    found: list[str] = []
+    found: dict[str, None] = {}
     for block in re.split(r"┌─\[ERROR\]─", text)[1:]:
         # No atribuir al error sin flecha la ruta del aviso que venga después.
-        block = block.partition("┌─[")[0]
-        block = re.sub(r"^[ \t]*\d+/\d+[ \t]*─+[ \t]*(?:\r?\n|$)", "", block)
+        block = block.partition("┌─[")[0].partition("\n")[2]
         lines = [line.strip("│ ").strip() for line in block.splitlines()]
         message = next((line for line in lines if line and not line.startswith(("├", "└", "┌"))), "")
         where = next((re.sub(r"^[├└]─➤\s*", "", line).rstrip(":") for line in lines if "➤" in line), "")
         entry = f"- {where}: {message}" if where else f"- {message}"
-        if message and entry not in found:
-            found.append(entry)
+        if message:
+            found[entry] = None
     if not found:
         tail = [line for line in (text or "").splitlines() if line.strip()][-5:]
         return "\n".join(tail)
+    if limit is None:
+        return "\n".join(found)
     extra = f"\n- … y {len(found) - limit} más" if len(found) > limit else ""
-    return "\n".join(found[:limit]) + extra
+    return "\n".join(list(found)[:limit]) + extra
 
 
 def cmd_typecheck(args: argparse.Namespace) -> int:

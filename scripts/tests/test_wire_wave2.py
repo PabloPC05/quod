@@ -940,6 +940,11 @@ class ClerkErrorsTest(unittest.TestCase):
         ])
 
 
+    def test_ignora_decoracion_y_texto_en_la_cabecera(self) -> None:
+        for header in ("─────", "─ detalle ─"):
+            text = f"┌─[ERROR]{header}\r\n│  Error real\r\n├─➤ src/a.md:2.1-3:\r\n"
+            self.assertEqual(ww.clerk_errors(text), "- src/a.md:2.1-3: Error real")
+
     def test_sin_cajas_devuelve_la_cola(self) -> None:
         self.assertEqual(ww.clerk_errors("a\nb\n\nc"), "a\nb\nc")
 

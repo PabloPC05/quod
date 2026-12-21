@@ -589,6 +589,23 @@ class TechnicalTest(unittest.TestCase):
         self.assertEqual(outcome.verdict, "infra")
         self.assertEqual(len(outcome.problems), len(api.cross_check_wave2.BACKENDS))
 
+    def test_typecheck_clasifica_tambien_los_errores_tras_el_octavo(self) -> None:
+        candidate = self.candidate()
+        for last, expected in ((self.module, (1, "code")), ("src/shared.catala_en.md", (3, "infra"))):
+            output = "".join(
+                f"┌─[ERROR]─ {i}/9 ─\n│  Error de tipo\n├─➤ {path}:{i}.1-2:\n└─\n"
+                for i, path in enumerate([self.module] * 8 + [last], 1)
+            )
+            with (
+                self.subTest(last=last),
+                mock.patch.object(api.check_repo, "run", return_value=([], [])),
+                mock.patch.object(api, "cmd_gate_contracts", return_value=api.Outcome()),
+                mock.patch.object(api, "clerk_command", return_value=[sys.executable, "-c", f"raise SystemExit({output!r})"]),
+            ):
+                code, result = self.gate(candidate, self.module)
+                self.assertEqual((code, result["data"]["failure_class"]), expected)
+                self.assertEqual([p["path"] for p in result["problems"]], [self.module] * 8 + [last])
+
     def test_only_local_type_errors_and_deterministic_test_failures_are_code(self) -> None:
         candidate = self.candidate()
         cases = [
