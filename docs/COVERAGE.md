@@ -17,17 +17,17 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 580/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (107 en `src/`, 107 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 580/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 281/455 (61.8%) | 362/455 (79.6%) | 455 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 81 (52 con código, 29 esqueletos) · planif. sin `src/`: 93 |
+| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 582/6898 (8.4%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (109 en `src/`, 107 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 582/7343 (7.9%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 281/457 (61.5%) | 364/457 (79.6%) | 457 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 83 (52 con código, 31 esqueletos) · planif. sin `src/`: 93 |
 
-Índice inverso determinista: **687 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
+Índice inverso determinista: **689 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
 
 ### Progreso por oleada
 
 | Oleada | Módulos (barra) | Verificados / Alcance | Preceptos del alcance (barra) | Verificados / Alcance | Desglose preceptos |
 | :--- | :--- | ---: | :--- | ---: | :--- |
-| Oleada 0 — Núcleo base (`src/core/`) | `████████████████████` | 1/1 (100.0%) | `████████████████████` | 4/4 (100.0%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 0 |
+| Oleada 0 — Núcleo base (`src/core/`) | `███████░░░░░░░░░░░░░` | 1/3 (33.3%) | `█████████████░░░░░░░` | 4/6 (66.7%) | `val`: 0 · `aud`: 4 · `con`: 0 · `cur`: 0 · `pen`: 2 |
 | Oleada 1 — LIRPF / RIRPF estatal y Modelo 100 | `████████████████████` | 21/21 (100.0%) | `████████████████████` | 177/177 (100.0%) | `val`: 0 · `aud`: 177 · `con`: 0 · `cur`: 0 · `pen`: 0 |
 | Oleada 2 — Capa autonómica y foral (17 CCAA) | `██████████████▓░░░░░` | 227/320 (70.9%) | `██████████████▓░░░░░` | 242/354 (68.4%) | `val`: 0 · `aud`: 242 · `con`: 0 · `cur`: 8 · `pen`: 104 |
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
@@ -878,3 +878,10 @@ AGENTS.md («integrar no es validar») y no rebaja ni sube ninguna fila: la matr
    `validado_aeat`.
 4. **Backend C**: `bridge_evaluator` está probado con un doble del contrato del puente; en un checkout sin
    `_target/c` la evaluación real no se ejercita, y ese hueco no lo cierra la cobertura normativa.
+
+## Piloto civil
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| — | `Civil_majority_age` | `src/aux/2026/civil_majority_age.catala_en.md` | `pendiente` |
+| — | `Civil_emancipation_conditions` | `src/aux/2026/civil_emancipation_conditions.catala_en.md` | `pendiente` |

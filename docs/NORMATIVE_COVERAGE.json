@@ -1547,25 +1547,25 @@
         "no_computacional_explicit": 0,
         "pendiente": 1912,
         "pendiente_with_code": 0,
-        "pendiente_with_module": 0,
-        "pendiente_without_module": 1912,
+        "pendiente_with_module": 2,
+        "pendiente_without_module": 1910,
         "planned_only": 0,
         "total": 1997,
         "validado_aeat": 0,
         "with_effective_catala": 2,
-        "with_module": 2
+        "with_module": 4
       },
       "indexed": true,
       "legalize_path": "es/df/BOE-A-1889-4763.md",
       "local_path": "sources/aux/2026/BOE-A-1889-4763.md",
-      "modules_count": 1,
+      "modules_count": 3,
       "norm_id": "CODIGO_CIVIL",
       "percentages": {
         "non_computational_of_total": 4.2,
         "verified_of_computational": 0.1,
         "verified_of_total": 0.1,
-        "with_module_of_computational": 0.1,
-        "with_module_of_total": 0.1
+        "with_module_of_computational": 0.2,
+        "with_module_of_total": 0.2
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "█░░░░░░░░░░░░░░░░░░░",
@@ -2590,25 +2590,25 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 0,
+        "pendiente": 2,
         "validado_aeat": 0
       },
-      "modules_in_src": 1,
-      "modules_progress_bar": "████████████████████",
-      "modules_total_scope": 1,
-      "modules_verified_pct": 100.0,
+      "modules_in_src": 3,
+      "modules_progress_bar": "███████░░░░░░░░░░░░░",
+      "modules_total_scope": 3,
+      "modules_verified_pct": 33.3,
       "modules_with_effective_catala": 1,
       "planned_without_src_file": 0,
       "precepts_by_state": {
         "auditado": 4,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 0,
+        "pendiente": 2,
         "validado_aeat": 0
       },
-      "precepts_in_wave_scope": 4,
-      "precepts_progress_bar": "████████████████████",
-      "precepts_verified_pct": 100.0,
+      "precepts_in_wave_scope": 6,
+      "precepts_progress_bar": "█████████████░░░░░░░",
+      "precepts_verified_pct": 66.7,
       "wave": "0"
     },
     "1": {
@@ -18249,6 +18249,46 @@
       "local_path": "sources/aux/2026/BOE-A-1889-4763.md",
       "norm_id": "CODIGO_CIVIL",
       "precepts": {
+        "art-240": {
+          "effective_snapshot": null,
+          "end_line": 3671,
+          "kind": "art",
+          "label": "art. 240",
+          "line": 3662,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Civil_majority_age",
+              "module_path": "src/aux/2026/civil_majority_age.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "749e3e71bb8d5773770b3bc01e1c3ef81ee049594d51e35ffa13401c7abdc536",
+          "status": "pendiente",
+          "title": ""
+        },
+        "art-241": {
+          "effective_snapshot": null,
+          "end_line": 3679,
+          "kind": "art",
+          "label": "art. 241",
+          "line": 3672,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Civil_emancipation_conditions",
+              "module_path": "src/aux/2026/civil_emancipation_conditions.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "252cf3ecd24bd539a844b500fb3cc01317d11514c1b84837bc6098a4121cc699",
+          "status": "pendiente",
+          "title": ""
+        },
         "art-618": {
           "effective_snapshot": null,
           "end_line": 6539,
@@ -19496,6 +19536,56 @@
     }
   },
   "modules": [
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Civil_emancipation_conditions",
+      "module_path": "src/aux/2026/civil_emancipation_conditions.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1889-4763",
+          "commit": "c95157bae0d7f24a9b5ade37aa6682854793658a",
+          "legalize_path": "es/df/BOE-A-1889-4763.md",
+          "norm_id": "CODIGO_CIVIL",
+          "precepts": [
+            "art-241"
+          ],
+          "sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "0"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Civil_majority_age",
+      "module_path": "src/aux/2026/civil_majority_age.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1889-4763",
+          "commit": "c95157bae0d7f24a9b5ade37aa6682854793658a",
+          "legalize_path": "es/df/BOE-A-1889-4763.md",
+          "norm_id": "CODIGO_CIVIL",
+          "precepts": [
+            "art-240"
+          ],
+          "sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "0"
+    },
     {
       "auditor_report_present": false,
       "ccaa": "andalucia",
@@ -31193,7 +31283,7 @@
     "indexed_primary_norms": 39,
     "inverse_index_stats": {
       "legalize_files_indexed": 31,
-      "precepts_linked": 687
+      "precepts_linked": 689
     },
     "manifest_norms_total": 44,
     "modules": {
@@ -31204,12 +31294,12 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 81,
+        "pendiente": 83,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 29,
-      "total_in_src": 362,
+      "skeletons_only": 31,
+      "total_in_src": 364,
       "with_effective_catala": 333
     },
     "percentages": {
@@ -31230,13 +31320,13 @@
       "no_computacional_explicit": 25,
       "pendiente": 6425,
       "pendiente_with_code": 68,
-      "pendiente_with_module": 107,
-      "pendiente_without_module": 6318,
+      "pendiente_with_module": 109,
+      "pendiente_without_module": 6316,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
       "with_effective_catala": 541,
-      "with_module": 580
+      "with_module": 582
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",

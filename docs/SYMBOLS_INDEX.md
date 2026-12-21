@@ -10,17 +10,19 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 362 |
-| Scopes | 798 |
+| Módulos | 364 |
+| Scopes | 800 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7594 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7601 |
 
 ## 1. Resumen por módulo
 
 | Módulo | Archivo | Scopes | Estructuras | Enumeraciones | Dependencias (`> Using`) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
+| `Civil_emancipation_conditions` | `src/aux/2026/civil_emancipation_conditions.catala_en.md` | 1 | 0 | 0 | — |
+| `Civil_majority_age` | `src/aux/2026/civil_majority_age.catala_en.md` | 1 | 0 | 0 | — |
 | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Andalucia_company_investment_deduction` | `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -385,6 +387,32 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 
 ## 2. Símbolos por módulo
+
+### `Civil_emancipation_conditions` — `src/aux/2026/civil_emancipation_conditions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CivilEmancipationConditions`**
+
+- entradas: `completed_years` (integer), `minor_consents` (boolean), `public_deed` (boolean), `registry_appearance` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_conditions` (boolean)
+
+### `Civil_majority_age` — `src/aux/2026/civil_majority_age.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CivilMajorityAge`**
+
+- entradas: `completed_years` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_age_threshold` (boolean)
 
 ### `Andalucia_birth_and_adoption_deductions` — `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md`
 
@@ -9443,6 +9471,8 @@ Dependencias: `Fiscal_types`
 | `CataloniaTaxpayerAllowance` | scope | `Catalonia_minimum` | `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md` |
 | `CataloniaThalidomideDeduction` | scope | `Catalonia_thalidomide_deduction` | `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md` |
 | `CataloniaWidowhoodDeduction` | scope | `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` |
+| `CivilEmancipationConditions` | scope | `Civil_emancipation_conditions` | `src/aux/2026/civil_emancipation_conditions.catala_en.md` |
+| `CivilMajorityAge` | scope | `Civil_majority_age` | `src/aux/2026/civil_majority_age.catala_en.md` |
 | `CommonRegimeAutonomousCommunity` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `CompletedAge` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `DT9AssetType` | enumeration | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |

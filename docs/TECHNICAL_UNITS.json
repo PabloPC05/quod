@@ -1,0 +1,41 @@
+{
+  "schema": "quod.technical_units/1",
+  "units": {
+    "CODIGO_CIVIL:2026:art-240": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "estatal",
+      "obligations": {
+        "CODIGO_CIVIL:2026:art-240": {
+          "module": "src/aux/2026/civil_majority_age.catala_en.md",
+          "scope": "CivilMajorityAge",
+          "test": "src/aux/tests/test_civil_majority_age.catala_en.md",
+          "source_path": "sources/aux/2026/BOE-A-1889-4763.md",
+          "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+          "completeness": "partial"
+        }
+      },
+      "invariants": [
+        "La entrada representa años ya cumplidos. El resultado solo indica si se alcanza el umbral del primer párrafo. El cómputo de fechas queda fuera del módulo."
+      ]
+    },
+    "CODIGO_CIVIL:2026:art-241": {
+      "automation_tier": "T1",
+      "tax_year": 2026,
+      "jurisdiction": "estatal",
+      "obligations": {
+        "CODIGO_CIVIL:2026:art-241": {
+          "module": "src/aux/2026/civil_emancipation_conditions.catala_en.md",
+          "scope": "CivilEmancipationConditions",
+          "test": "src/aux/tests/test_civil_emancipation_conditions.catala_en.md",
+          "source_path": "sources/aux/2026/BOE-A-1889-4763.md",
+          "source_sha256": "f205e308bd139aa770e5b3c40df2fe806f15af825e41650fbe2434c68987a660",
+          "completeness": "partial"
+        }
+      },
+      "invariants": [
+        "Se presupone que el interesado es menor y que la concesión proviene de quienes ejercen la patria potestad. Comprobar conjuntamente edad mínima en años cumplidos, consentimiento y al menos una de las dos formas documentales. No decidir la validez jurídica, la inscripción ni los efectos frente a terceros."
+      ]
+    }
+  }
+}
