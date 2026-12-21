@@ -46,6 +46,7 @@ import generate_symbol_index  # noqa: E402
 import pipeline_api as api  # noqa: E402
 import pipeline_domain  # noqa: E402
 import schema_lite  # noqa: E402
+from test_build_coverage import _build_fixture_repo  # noqa: E402
 
 SCHEMA_PATH = REPO / "contracts" / "quod-pipeline-1.0.schema.json"
 # SHA-256 de la copia de `quod-pipeline/contracts/quod-pipeline-1.0.schema.json` (contrato 1.0).
@@ -255,7 +256,7 @@ class SobreTest(unittest.TestCase):
             self.assertEqual(envelope["problems"][0]["code"], "usage.arguments")
 
     def test_contrato_incompatible_es_usage(self) -> None:
-        for requested, verdict in (("1.0", "pass"), ("1.1", "usage"), ("2.0", "usage"), ("uno", "usage")):
+        for requested, verdict in (("1.0", "pass"), ("1.2", "usage"), ("2.0", "usage"), ("uno", "usage")):
             with mock.patch.dict(os.environ, {"QUOD_PIPELINE_CONTRACT": requested}):
                 _code, envelope = call(self, self.root, "version")
             self.assertEqual(envelope["verdict"], verdict, requested)
@@ -421,6 +422,195 @@ class ArbolesDivergentesTest(unittest.TestCase):
 # --------------------------------------------------------------------------------------------
 # Plazas de compilación (`P8`)
 # --------------------------------------------------------------------------------------------
+
+
+class CorpusTest(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        _build_fixture_repo(self.root)
+        env = mock.patch.dict(os.environ, {"QUOD_PIPELINE_CONTRACT": "1.1"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_version_negociada_preserva_la_version_legacy(self) -> None:
+        _, current = call(self, self.root, "version")
+        self.assertEqual(current["contract"], "1.1")
+        self.assertEqual(current["data"]["schema_version"], "1.1.0")
+        self.assertIn("corpus_list", current["data"]["capabilities"])
+        self.assertIn("gate_technical", current["data"]["capabilities"])
+        with mock.patch.dict(os.environ, {"QUOD_PIPELINE_CONTRACT": "1.0"}):
+            _, legacy = call(self, self.root, "version")
+            self.assertEqual(legacy["contract"], "1.0")
+            self.assertNotIn("corpus_list", legacy["data"]["capabilities"])
+            code, _ = call(self, self.root, "corpus", "list", "--tax-year", "2026")
+            self.assertEqual(code, 2)
+
+    def test_corpus_paginado_incluye_preceptos_sin_ticket_y_fuente_efectiva(self) -> None:
+        before = tree_digest(self.root)
+        args = ("corpus", "list", "--tax-year", "2026", "--scope", "estatal")
+        code, first = call(self, self.root, *args, "--limit", "3")
+        self.assertEqual(code, 0)
+        code, second = call(self, self.root, *args, "--cursor", first["data"]["next_cursor"])
+        self.assertEqual(code, 0)
+        self.assertEqual(first["data"]["snapshot_id"], second["data"]["snapshot_id"])
+        self.assertEqual(first["data"]["total"], 9)
+        self.assertIsNone(second["data"]["next_cursor"])
+        items = {item["precept_id"]: item for item in first["data"]["items"] + second["data"]["items"]}
+        self.assertEqual(len(items), 9)
+        self.assertIsNone(items["art-10"]["ticket_id"])
+        self.assertIsNone(items["art-10"]["module_ref"])
+        self.assertIn(".pre2027.md", items["art-2"]["source_path"])
+        self.assertEqual(items["art-4"]["vigencia"], "derogada")
+        self.assertTrue(all(item["evidence_ref"] is None for item in items.values()))
+        self.assertEqual(tree_digest(self.root), before)
+
+    def test_corpus_rechaza_cursor_de_otro_ambito(self) -> None:
+        args = ("corpus", "list", "--tax-year", "2026")
+        _, first = call(self, self.root, *args, "--scope", "estatal", "--limit", "1")
+        code, changed = call(self, self.root, *args, "--scope", "cataluna",
+                             "--cursor", first["data"]["next_cursor"])
+        self.assertEqual(code, 4)
+        self.assertEqual(changed["problems"][0]["code"], "corpus.snapshot")
+
+    def test_comandos_anidados_con_argumentos_invalidos_conservan_su_nombre(self) -> None:
+        for args in (("corpus", "list"), ("gate", "technical"), ("evidence", "verify")):
+            with self.subTest(args=args):
+                code, envelope = call(self, self.root, *args)
+                self.assertEqual(code, 2)
+                self.assertEqual(envelope["command"], " ".join(args))
+
+    def test_corpus_rechaza_fuentes_sin_indice_o_con_huella_distinta(self) -> None:
+        args = ("corpus", "list", "--tax-year", "2026")
+        code, unindexed = call(self, self.root, *args, "--scope", "bizkaia")
+        self.assertEqual(code, 4)
+        self.assertEqual(unindexed["problems"][0]["code"], "corpus.unindexed")
+        path = self.root / "sources/state/BOE-A-2026-0001.md"
+        path.write_text(path.read_text(encoding="utf-8") + "\nCambio sin fijar.\n", encoding="utf-8")
+        code, drifted = call(self, self.root, *args, "--scope", "estatal")
+        self.assertEqual(code, 4)
+        self.assertEqual(drifted["problems"][0]["code"], "corpus.source")
+
+
+class TechnicalTest(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        _build_fixture_repo(self.root)
+        env = mock.patch.dict(os.environ, {"QUOD_PIPELINE_CONTRACT": "1.1"})
+        env.start()
+        self.addCleanup(env.stop)
+        self.unit = "STATE_LAW:2026:art-10"
+        self.module = "src/lirpf/2026/technical.catala_en.md"
+        self.tests = "src/lirpf/tests/test_technical.catala_en.md"
+        source = "sources/state/BOE-A-2026-0001.md"
+        sha = hashlib.sha256((self.root / source).read_bytes()).hexdigest()
+        self.obligation = {"obligation_id": self.unit, "source_path": source, "source_sha256": sha,
+                           "active": 1, "computability": "computable"}
+        binding = {"module": self.module, "test": self.tests, "scope": "Technical",
+                   "source_path": source, "source_sha256": sha, "completeness": "partial"}
+        plan = {"schema": "quod.technical_units/1", "units": {self.unit: {"obligations": {self.unit: binding}}}}
+        write(self.root, api.TECHNICAL_PLAN, json.dumps(plan))
+        coverage_path = self.root / "docs/NORMATIVE_COVERAGE_MAP.json"
+        coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+        coverage["module_mappings"][self.module] = {"norms": {"STATE_LAW": ["art-10"]}}
+        coverage_path.write_text(json.dumps(coverage), encoding="utf-8")
+        self.scaffold = "> Module Technical\n\n```catala-metadata\ndeclaration scope Technical:\n  output x content money\n```\n"
+        coverage_md = self.root / "docs/COVERAGE.md"
+        coverage_md.write_text(coverage_md.read_text(encoding="utf-8") +
+                               f"\n| — | `Technical` | `{self.module}` | `pendiente` |\n",
+                               encoding="utf-8")
+        write(self.root, self.module, self.scaffold)
+        write(self.root, self.tests, "# Prueba preaprobada fija\n")
+        init_git(self.root)
+        self.base = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        self.snapshot = hashlib.sha256(f"{self.unit}:{sha}".encode()).hexdigest()
+        self.common = ["--unit-id", self.unit, "--base-sha", self.base,
+                       "--obligations-json", json.dumps([self.obligation]), "--source-snapshot-hash", self.snapshot]
+        code, result = call(self, self.root, "prepare-unit", *self.common,
+                            "--source-hashes-json", json.dumps({self.unit: sha}), "--idempotency-key", "fixture")
+        self.assertEqual(code, 0, result)
+        self.spec = result["data"]["spec_hash"]
+        self.assertEqual(result["data"]["allowed_write_paths"], [self.module])
+
+    def candidate(self, extra: str | None = None) -> str:
+        write(self.root, self.module, self.scaffold + "\n```catala\nscope Technical:\n  definition x equals $0\n```\n")
+        if extra:
+            write(self.root, extra, "cambio fuera del plan\n")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "candidato")
+        return git(self.root, "rev-parse", "HEAD").stdout.strip()
+
+    def gate(self, candidate: str, *changes: str) -> tuple[int, dict]:
+        return call(self, self.root, "gate", "technical", *self.common, "--spec-hash", self.spec,
+                    "--candidate-sha", candidate, "--changed-files-json", json.dumps(changes))
+
+    def test_receipt_partial_manifest_and_verification(self) -> None:
+        candidate = self.candidate()
+        with (
+            mock.patch.object(api.check_repo, "run", return_value=([], [])),
+            mock.patch.object(api, "cmd_gate_contracts", return_value=api.Outcome()),
+            mock.patch.object(api, "cmd_gate_typecheck", return_value=api.Outcome()),
+            mock.patch.object(api, "technical_selective_tests", return_value=api.Outcome()),
+        ):
+            code, gate = self.gate(candidate, self.module)
+        self.assertEqual(code, 0, gate)
+        self.assertEqual((gate["command"], gate["subject"]["gate"]), ("gate technical", "technical"))
+        args = ("integrate-technical", "--unit-id", self.unit, "--candidate-sha", candidate,
+                "--evidence-refs-json", json.dumps([gate["data"]["evidence_ref"]]))
+        code, inflated = call(self, self.root, *args, "--obligations-completeness-json", json.dumps({self.unit: "complete"}))
+        self.assertEqual((code, inflated["problems"][0]["code"]), (4, "technical.evidence_mismatch"))
+        args += ("--obligations-completeness-json", json.dumps({self.unit: "partial"}))
+        code, result = call(self, self.root, *args)
+        self.assertEqual(code, 0, result)
+        digest = result["data"]["manifest_hash"]
+        self.assertEqual(call(self, self.root, *args)[1]["data"]["manifest_hash"], digest)
+        _, listing = call(self, self.root, "evidence", "list", "--manifest-hash", digest)
+        self.assertEqual(listing["data"]["items"][0]["obligation_id"], self.unit)
+        verify = ("evidence", "verify", "--manifest-hash", digest, "--obligation-id", self.unit)
+        code, valid = call(self, self.root, *verify, "--expected-hashes-json", json.dumps({"candidate_sha": candidate}))
+        self.assertEqual((code, valid["data"]["valid"], valid["data"]["completeness"]), (0, True, "partial"))
+        code, stale = call(self, self.root, *verify, "--expected-hashes-json", json.dumps({"candidate_sha": self.base}))
+        self.assertEqual((code, stale["data"]["mismatch_fields"]), (1, ["candidate_sha"]))
+        self.assertEqual(git(self.root, "rev-parse", "HEAD").stdout.strip(), candidate)
+
+    def test_rejects_modified_guard_and_no_evidence_on_gate_failure(self) -> None:
+        candidate = self.candidate(self.tests)
+        code, result = self.gate(candidate, self.module, self.tests)
+        self.assertEqual((code, result["problems"][0]["code"]), (4, "technical.changes"))
+        self.assertEqual(result["command"], "gate technical")
+        self.assertFalse((self.root / ".git/quod-technical").exists())
+
+    def test_test_backend_without_cases_is_infra(self) -> None:
+        with mock.patch.object(api, "run_command", return_value=api.cross_check_wave2.CommandResult(0)):
+            outcome = api.technical_selective_tests(self.root, {self.unit: {"test": self.tests}})
+        self.assertEqual(outcome.verdict, "infra")
+        self.assertEqual(len(outcome.problems), len(api.cross_check_wave2.BACKENDS))
+
+    def test_only_local_type_errors_and_deterministic_test_failures_are_code(self) -> None:
+        candidate = self.candidate()
+        cases = [
+            ("cmd_gate_typecheck", "fail", self.module, 1, "code"),
+            ("cmd_gate_typecheck", "fail", "src/shared.catala_en.md", 3, "infra"),
+            ("cmd_gate_typecheck", "infra", self.module, 3, "infra"),
+            ("technical_selective_tests", "fail", self.tests, 1, "code"),
+            ("technical_selective_tests", "infra", self.tests, 3, "infra"),
+        ]
+        for gate, verdict, path, expected_code, failure_class in cases:
+            with (
+                self.subTest(gate=gate, verdict=verdict, path=path),
+                mock.patch.object(api.check_repo, "run", return_value=([], [])),
+                mock.patch.object(api, "cmd_gate_contracts", return_value=api.Outcome()),
+                mock.patch.object(api, "cmd_gate_typecheck", return_value=api.Outcome()),
+                mock.patch.object(api, gate, return_value=api.Outcome(
+                    verdict, problems=[api.make_problem("test.fixture", "Fallo de prueba", path=path)],
+                )),
+            ):
+                code, result = self.gate(candidate, self.module)
+                self.assertEqual((code, result["data"]["failure_class"]), (expected_code, failure_class))
+                self.assertFalse((self.root / ".git/quod-technical").exists())
 
 
 class PlazasTest(unittest.TestCase):

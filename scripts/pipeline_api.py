@@ -34,6 +34,9 @@ Comandos (§2.4):
 `wire`, `symbols` y `coverage [--check]`. Este último regenera el informe y la barra de progreso
 en la raíz de datos. Con `--check` comprueba ambos sin escribir.
 
+La selección explícita `QUOD_PIPELINE_CONTRACT=1.1` habilita el inventario de solo lectura
+`corpus list`. Sin selección explícita se emite el contrato 1.0.
+
 Los comandos que compilan (`gate typecheck`, `gate cross-check`, `gate fuzz`) toman y sueltan su
 propia plaza de `clerk_slot.sh` en cada llamada a `clerk` (`P8`: sin envoltura exterior ni
 variable de reentrada); `gate fuzz` suelta la plaza antes de `pytest`. Dentro del devShell
@@ -74,6 +77,8 @@ import pipeline_domain  # noqa: E402
 import wire_wave2  # noqa: E402
 
 CONTRACT = "1.0"
+CORPUS_CONTRACT = "1.1"
+CORPUS_SCHEMA_VERSION = "1.1.0"
 TOOLS_ROOT = Path(__file__).resolve().parents[1]
 CLERK_SLOT = TOOLS_ROOT / "scripts" / "clerk_slot.sh"
 ENV_FILES = ("flake.nix", "flake.lock")
@@ -224,10 +229,10 @@ def contract_problem(requested: str | None) -> str | None:
     match = re.fullmatch(r"(\d+)\.(\d+)", requested.strip())
     if not match:
         return f"QUOD_PIPELINE_CONTRACT='{requested}' no tiene la forma MAJOR.MINOR"
-    ours = tuple(int(part) for part in CONTRACT.split("."))
+    ours = tuple(int(part) for part in CORPUS_CONTRACT.split("."))
     theirs = (int(match.group(1)), int(match.group(2)))
     if theirs[0] != ours[0] or theirs[1] > ours[1]:
-        return f"el pipeline pide el contrato {requested} y esta fachada implementa {CONTRACT}"
+        return f"el pipeline pide el contrato {requested} y esta fachada implementa {CORPUS_CONTRACT}"
     return None
 
 
@@ -246,10 +251,11 @@ def write_envelope(out: Path, envelope: dict) -> None:
         raise
 
 
-def envelope_of(command: str, subject: Subject, outcome: Outcome, root: Path, started: float) -> dict:
+def envelope_of(command: str, subject: Subject, outcome: Outcome, root: Path, started: float,
+                contract: str = CONTRACT) -> dict:
     verdict = outcome.verdict if outcome.verdict in EXIT_CODES else "infra"
     return {
-        "contract": CONTRACT,
+        "contract": contract,
         "command": command,
         "subject": subject.as_dict(),
         "ok": verdict == "pass",
@@ -454,8 +460,9 @@ def fragment_frozen(backlog: dict) -> tuple[bool, list[str]]:
 
 
 def cmd_version(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
-    return Outcome(data={
-        "contract": CONTRACT,
+    contract = getattr(args, "api_contract", CONTRACT)
+    data = {
+        "contract": contract,
         "quod_api_sha": git_head(TOOLS_ROOT) or NULL_SHA,
         "env_hash": env_hash(TOOLS_ROOT),
         "capabilities": list(CAPABILITIES),
@@ -463,6 +470,443 @@ def cmd_version(args: argparse.Namespace, root: Path, subject: Subject) -> Outco
         "roles": list(ROLES),
         "tools_root": str(TOOLS_ROOT),
         "data_root": str(root),
+    }
+    if contract == CORPUS_CONTRACT:
+        data["capabilities"].extend(("corpus_list", "prepare_unit_estatal", "gate_technical",
+                                     "integrate_technical", "evidence_verify"))
+        data["schema_version"] = CORPUS_SCHEMA_VERSION
+    return Outcome(data=data)
+
+
+def cmd_corpus_list(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    if args.api_contract != CORPUS_CONTRACT:
+        raise UsageError("corpus.contract", "corpus list requiere QUOD_PIPELINE_CONTRACT=1.1")
+    if args.tax_year < 1 or not 1 <= args.limit <= 1000:
+        raise UsageError("corpus.arguments", "El ejercicio debe ser positivo y el límite estar entre 1 y 1000")
+
+    data_sha = git_head(root)
+    if args.data_sha and not re.fullmatch(r"[a-f0-9]{40}", args.data_sha):
+        raise UsageError("corpus.data_sha", "--data-sha requiere un SHA Git completo")
+    if args.data_sha and data_sha != args.data_sha:
+        raise ApiError("not_ready", "corpus.data_sha", "HEAD no coincide con --data-sha")
+
+    inventory: dict[str, Any] = {}
+    _, errors = build_coverage.compute_coverage(root, inventory=inventory)
+    if errors:
+        raise ApiError("not_ready", "corpus.coverage", "La cobertura normativa contiene errores",
+                       data={"errors": errors})
+
+    known_scopes = {norm["jurisdiction"] for norm in inventory.values()}
+    scopes = set(args.scope) if args.scope else known_scopes
+    if scopes - known_scopes:
+        raise UsageError("corpus.scope", f"Ámbitos desconocidos: {', '.join(sorted(scopes - known_scopes))}")
+
+    items = []
+    selected = False
+    for norm_id, norm in inventory.items():
+        if norm["tax_year"] != args.tax_year or norm["jurisdiction"] not in scopes:
+            continue
+        selected = True
+        if not norm["indexed"]:
+            raise ApiError("not_ready", "corpus.unindexed", f"Fuente sin índice de preceptos: {norm_id}")
+        for precept in norm["precepts"]:
+            key = precept["precept_id"]
+            if not precept["source_verified"]:
+                raise ApiError("not_ready", "corpus.source", f"Fuente sin precepto o huella válida: {norm_id}/{key}")
+            items.append({
+                "obligation_id": f"{norm_id}:{args.tax_year}:{key}",
+                "norm_id": norm_id,
+                "precept_id": key,
+                "tax_year": args.tax_year,
+                "jurisdiction": norm["jurisdiction"],
+                "source_path": precept["source_path"],
+                "source_sha256": precept["source_sha256"],
+                "vigencia": "derogada" if precept["derogated"] else "vigente",
+                "computability": precept["computability"],
+                "legal_refs": [],
+                "hard_exec_deps": [],
+                "module_ref": precept["module_ref"],
+                "ticket_id": precept["ticket_id"],
+                "evidence_ref": None,
+            })
+    if not selected:
+        raise ApiError("not_ready", "corpus.tax_year", f"Sin normas fijadas para el ejercicio {args.tax_year}")
+    if git_head(root) != data_sha:
+        raise ApiError("not_ready", "corpus.data_sha", "HEAD cambió al construir el inventario")
+
+    items.sort(key=lambda item: item["obligation_id"])
+    snapshot = {"data_sha": data_sha, "scopes": sorted(scopes), "tax_year": args.tax_year, "items": items}
+    encoded = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    snapshot_id = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    offset = 0
+    if args.cursor is not None:
+        match = re.fullmatch(r"([a-f0-9]{64}):([1-9][0-9]{0,9})", args.cursor)
+        if not match:
+            raise UsageError("corpus.cursor", "Cursor de corpus inválido")
+        if match[1] != snapshot_id:
+            raise ApiError("not_ready", "corpus.snapshot", "El cursor pertenece a otro snapshot")
+        offset = int(match[2])
+        if offset >= len(items):
+            raise UsageError("corpus.cursor", "Cursor fuera del inventario")
+
+    end = offset + args.limit
+    return Outcome(data={
+        "snapshot_id": snapshot_id,
+        "total": len(items),
+        "next_cursor": f"{snapshot_id}:{end}" if end < len(items) else None,
+        "items": items[offset:end],
+    })
+
+
+TECHNICAL_PLAN = "docs/TECHNICAL_UNITS.json"
+TECHNICAL_GENERATED = {"docs/SYMBOLS_INDEX.md", "docs/NORMATIVE_COVERAGE.json", "docs/COVERAGE.md"}
+TECHNICAL_GATES = ("changes", "scope_contract", "repo_check", "contracts", "typecheck", "selective_tests")
+
+
+def technical_contract(args: argparse.Namespace) -> None:
+    if args.api_contract != CORPUS_CONTRACT:
+        raise UsageError("technical.contract", "El carril técnico requiere QUOD_PIPELINE_CONTRACT=1.1")
+
+
+def technical_digest(value: Any) -> str:
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def technical_json(raw: str, expected: type, label: str) -> Any:
+    try:
+        value = json.loads(raw)
+    except ValueError as exc:
+        raise UsageError("technical.json", f"{label}: JSON inválido") from exc
+    if not isinstance(value, expected):
+        raise UsageError("technical.json", f"{label}: tipo inválido")
+    return value
+
+
+def technical_git(root: Path, *args: str) -> str:
+    result = run_command(["git", *args], root)
+    if result.returncode:
+        raise ApiError("not_ready", "technical.git", result.output.strip() or "Operación Git fallida")
+    return result.stdout
+
+
+def technical_commit(root: Path, value: str) -> str:
+    if not re.fullmatch(r"[a-f0-9]{40}", value or ""):
+        raise UsageError("technical.sha", "Se requiere un SHA Git completo")
+    if technical_git(root, "cat-file", "-t", value).strip() != "commit":
+        raise UsageError("technical.sha", "El SHA no identifica un commit")
+    return value
+
+
+def technical_path(value: Any, *, test: bool) -> str:
+    if (not isinstance(value, str) or not re.fullmatch(r"src/(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.catala_en\.md", value)
+            or any(part in (".", "..") for part in value.split("/"))
+            or ("tests" in value.split("/")) != test):
+        raise UsageError("technical.path", "Ruta Catala inválida en el plan congelado")
+    return value
+
+
+def technical_plan(root: Path, base_sha: str, unit_id: str) -> dict:
+    try:
+        registry = json.loads(technical_git(root, "show", f"{base_sha}:{TECHNICAL_PLAN}"))
+        plan = registry["units"][unit_id]
+        bindings = plan["obligations"]
+        if registry["schema"] != "quod.technical_units/1" or not isinstance(bindings, dict) or not bindings:
+            raise ValueError("esquema o unidad sin obligaciones")
+    except (ApiError, KeyError, TypeError, ValueError) as exc:
+        raise ApiError("not_ready", "technical.plan", f"Falta un plan técnico congelado válido para {unit_id}") from exc
+    return plan
+
+
+def technical_spec(args: argparse.Namespace, root: Path) -> tuple[dict, dict, str]:
+    technical_contract(args)
+    base_sha = technical_commit(root, args.base_sha or git_head(root))
+    plan = technical_plan(root, base_sha, args.unit_id)
+    bindings = plan["obligations"]
+    dependencies = plan.get("hard_exec_deps", [])
+    invariants = plan.get("invariants", [])
+    ambiguities = plan.get("ambiguities", [])
+    for values in (dependencies, invariants, ambiguities):
+        if not isinstance(values, list) or not all(isinstance(item, str) and item.strip() for item in values):
+            raise UsageError("technical.plan", "Las dependencias, invariantes y dudas deben ser listas de textos")
+    obligations = technical_json(args.obligations_json, list, "--obligations-json")
+    if not 1 <= len(obligations) <= 3:
+        raise UsageError("technical.obligations", "Se requieren entre una y tres obligaciones")
+    supplied = {}
+    for item in obligations:
+        if not isinstance(item, dict) or not isinstance(item.get("obligation_id"), str):
+            raise UsageError("technical.obligations", "Obligación sin identificador")
+        supplied[item["obligation_id"]] = item
+    if len(supplied) != len(obligations) or supplied.keys() != bindings.keys():
+        raise ApiError("not_ready", "technical.obligations", "Las obligaciones no coinciden con el plan congelado")
+
+    inventory: dict[str, Any] = {}
+    _, errors = build_coverage.compute_coverage(root, inventory=inventory)
+    if errors:
+        raise ApiError("not_ready", "technical.coverage", "Inventario normativo no verificable", data={"errors": errors})
+    hashes = {}
+    for obligation_id, binding in bindings.items():
+        if not isinstance(binding, dict):
+            raise UsageError("technical.plan", "Vínculo de obligación inválido")
+        scope = binding.get("scope")
+        if not isinstance(scope, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", scope):
+            raise UsageError("technical.scope", "Nombre de scope inválido en el plan")
+        technical_path(binding.get("module"), test=False)
+        technical_path(binding.get("test"), test=True)
+        if binding.get("completeness") not in ("complete", "partial"):
+            raise UsageError("technical.completeness", "Falta la completitud aprobada de una obligación")
+        item = supplied[obligation_id]
+        identifier = obligation_id.split(":")
+        if len(identifier) != 3:
+            raise UsageError("technical.obligation_id", f"Identificador inválido: {obligation_id}")
+        norm_id, year, precept_id = identifier
+        norm = inventory.get(norm_id, {})
+        precept = next((entry for entry in norm.get("precepts", []) if entry["precept_id"] == precept_id), None)
+        if (precept is None or year != str(norm.get("tax_year"))
+                or not precept["source_verified"] or precept["derogated"] or precept["computability"] != "computable"):
+            raise ApiError("not_ready", "technical.source", f"La obligación no figura activa en el inventario: {obligation_id}")
+        if precept["legacy_linked"]:
+            raise ApiError("not_ready", "technical.legacy_ticket", f"{obligation_id} requiere las puertas de su ticket legacy")
+        source_path = precept["source_path"]
+        source_hash = precept["source_sha256"]
+        if (binding.get("source_path") != source_path or binding.get("source_sha256") != source_hash
+                or item.get("source_path") != source_path or item.get("source_sha256") != source_hash
+                or item.get("computability") != "computable" or item.get("active") != 1):
+            raise ApiError("not_ready", "technical.source", f"La fuente fijada no coincide para {obligation_id}")
+        hashes[obligation_id] = source_hash
+
+    source_snapshot = hashlib.sha256("|".join(f"{key}:{hashes[key]}" for key in sorted(hashes)).encode()).hexdigest()
+    if args.source_snapshot_hash != source_snapshot:
+        raise ApiError("not_ready", "technical.snapshot", "El snapshot de fuentes no coincide")
+    tools_sha = git_head(TOOLS_ROOT)
+    fingerprint = technical_tools_fingerprint()
+    spec = {
+        "unit_id": args.unit_id,
+        "spec_hash": technical_digest({"base": base_sha, "unit": args.unit_id, "plan": plan,
+                                       "snapshot": source_snapshot, "tools": tools_sha,
+                                       "environment": env_hash(), "tools_fingerprint": fingerprint,
+                                       "schema": CORPUS_SCHEMA_VERSION}),
+        "allowed_write_paths": sorted({item["module"] for item in bindings.values()}),
+        "scope_refs": sorted({f'{item["module"]}#{item["scope"]}' for item in bindings.values()}),
+        "hard_exec_deps": dependencies,
+        "invariants": invariants,
+        "required_gates": list(TECHNICAL_GATES),
+        "tools_fingerprint": fingerprint,
+        "needs_adr": bool(ambiguities),
+        "ambiguities": ambiguities,
+    }
+    return spec, bindings, base_sha
+
+
+def cmd_prepare_unit(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    if not args.idempotency_key.strip():
+        raise UsageError("technical.idempotency", "Se requiere una clave de idempotencia")
+    spec, bindings, _ = technical_spec(args, root)
+    declared = technical_json(args.source_hashes_json, dict, "--source-hashes-json")
+    if declared != {key: value["source_sha256"] for key, value in bindings.items()}:
+        raise ApiError("not_ready", "technical.sources", "El plan y las huellas suministradas no coinciden")
+    return Outcome(data=spec)
+
+
+def technical_tools_fingerprint() -> str:
+    paths = technical_git(TOOLS_ROOT, "ls-files", "-z", "--", "scripts").split("\0")[:-1]
+    hashes = {}
+    for rel in paths:
+        path = TOOLS_ROOT / rel
+        if not path.is_file():
+            raise ApiError("not_ready", "technical.tools", f"Falta una herramienta fijada: {rel}")
+        hashes[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return technical_digest(hashes)
+
+
+def technical_state(root: Path) -> Path:
+    return Path(technical_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()) / "quod-technical"
+
+
+def technical_read(root: Path, kind: str, digest: str) -> dict:
+    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise UsageError("technical.evidence_id", "Se requiere una referencia SHA-256")
+    path = technical_state(root) / kind / f"{digest}.json"
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise ApiError("not_ready", "technical.evidence_missing", "No existe la evidencia solicitada") from exc
+    if not isinstance(value, dict) or technical_digest(value) != digest:
+        raise ApiError("infra", "technical.evidence_corrupt", "La evidencia no coincide con su huella", blame="infra")
+    return value
+
+
+def technical_write(root: Path, kind: str, value: dict) -> str:
+    digest = technical_digest(value)
+    directory = technical_state(root) / kind
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    write_envelope(directory / f"{digest}.json", value)
+    return digest
+
+
+def technical_selective_tests(root: Path, bindings: dict) -> Outcome:
+    results = {}
+    problems = []
+    infra = False
+    for test_path in sorted({item["test"] for item in bindings.values()}):
+        for backend in cross_check_wave2.BACKENDS:
+            result = run_command(clerk_command("test", "--backend", backend, "--color=never", test_path), root)
+            stats = cross_check_wave2.backend_result(result.output, backend)
+            results[f"{test_path}:{backend}"] = {
+                **stats, "exit_code": result.returncode,
+                "output_sha256": hashlib.sha256(result.output.encode()).hexdigest(),
+            }
+            if result.returncode != 0 or stats["status"] != "ok":
+                if result.returncode in (126, 127) or stats["status"] == "error":
+                    infra = True
+                problems.append(make_problem("technical.test", f"{test_path} ({backend}): {stats['status']}",
+                                             path=test_path))
+    return Outcome("infra" if infra else "fail" if problems else "pass", results, problems)
+
+
+def cmd_gate_technical(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    spec, bindings, base_sha = technical_spec(args, root)
+    if spec["needs_adr"] or args.spec_hash != spec["spec_hash"]:
+        raise ApiError("not_ready", "technical.spec", "Spec obsoleta o pendiente de ADR")
+    candidate = technical_commit(root, args.candidate_sha or git_head(root))
+    if (git_head(root) != candidate or technical_git(root, "status", "--porcelain", "--untracked-files=all")
+            or technical_git(root, "rev-list", "--parents", "-n1", candidate).split() != [candidate, base_sha]):
+        raise ApiError("not_ready", "technical.candidate", "Se requiere un checkout limpio de un candidato hijo directo de la base")
+    changes = technical_git(root, "diff", "--no-renames", "--name-only", "-z", base_sha, candidate).split("\0")[:-1]
+    declared = technical_json(args.changed_files_json, list, "--changed-files-json")
+    allowed = set(spec["allowed_write_paths"]) | TECHNICAL_GENERATED
+    if (not all(isinstance(path, str) for path in declared)
+            or sorted(declared) != sorted(changes) or not set(changes) <= allowed
+            or not set(changes).intersection(spec["allowed_write_paths"])):
+        raise ApiError("not_ready", "technical.changes", "El diff no coincide con la lista de cambios o desborda el plan")
+    for path in set(changes) | {item["test"] for item in bindings.values()}:
+        entry = technical_git(root, "ls-tree", candidate, "--", path)
+        if not entry.startswith(("100644 blob ", "100755 blob ")):
+            raise ApiError("not_ready", "technical.file_type", f"Se requiere un archivo regular: {path}")
+
+    if "docs/COVERAGE.md" in changes:
+        before = technical_git(root, "show", f"{base_sha}:docs/COVERAGE.md")
+        after = (root / "docs/COVERAGE.md").read_text(encoding="utf-8")
+        if build_coverage.strip_progress_section(before) != build_coverage.strip_progress_section(after):
+            raise ApiError("not_ready", "technical.coverage_matrix", "El candidato modificó la matriz de estados legacy")
+
+    objects = technical_git(root, "diff", "--raw", "--no-renames", "--abbrev=40", "-z", base_sha, candidate, "--")
+    code_sha = hashlib.sha256(objects.encode()).hexdigest()
+    checks = []
+    problems = []
+
+    def record(name: str, outcome: Outcome) -> bool:
+        checks.append({"name": name, "applicable": True, "status": "pass" if outcome.verdict == "pass" else "fail",
+                       "log_sha256": technical_digest({"data": outcome.data, "problems": outcome.problems})})
+        problems.extend(outcome.problems)
+        return outcome.verdict == "pass"
+
+    record("changes", Outcome(data={"paths": sorted(changes), "code_sha256": code_sha}))
+    scope_problems = []
+    for obligation_id, binding in bindings.items():
+        path = root / binding["module"]
+        content = path.read_text(encoding="utf-8") if path.is_file() else ""
+        module = generate_symbol_index.parse_module(path, root) if path.is_file() else None
+        scope_pattern = rf"^scope[ \t]+{re.escape(binding['scope'])}[ \t]*:"
+        if (not module or not any(scope.name == binding["scope"] for scope in module.scopes)
+                or not any(re.search(scope_pattern, block, re.MULTILINE)
+                           for block in check_repo.catala_code_blocks(content))):
+            scope_problems.append(make_problem("technical.scope", f"Falta el scope efectivo aprobado para {obligation_id}",
+                                               path=binding["module"]))
+    scope_ok = record("scope_contract", Outcome("fail" if scope_problems else "pass", problems=scope_problems))
+    data = {"checks": checks, "code_sha256": code_sha, "obligations_completeness": {}}
+    if not scope_ok:
+        return Outcome("fail", {**data, "failure_class": "code"}, problems)
+
+    errors, warnings = check_repo.run(root)
+    if not record("repo_check", _global_gate(root, "technical.repo_check", errors, warnings)):
+        return Outcome("infra", {**data, "failure_class": "infra"}, problems)
+    for name, result in (
+        ("contracts", lambda: cmd_gate_contracts(args, root, subject)),
+        ("typecheck", lambda: cmd_gate_typecheck(args, root, subject)),
+        ("selective_tests", lambda: technical_selective_tests(root, bindings)),
+    ):
+        outcome = result()
+        if not record(name, outcome):
+            candidate_type_error = (
+                name == "typecheck" and bool(outcome.problems)
+                and all(problem.get("path") in changes and problem.get("path") in spec["allowed_write_paths"]
+                        for problem in outcome.problems)
+            )
+            if outcome.verdict == "fail" and (candidate_type_error or name == "selective_tests"):
+                return Outcome("fail", {**data, "failure_class": "code"}, problems)
+            return Outcome("infra", {**data, "failure_class": "infra"}, problems)
+
+    if (git_head(root) != candidate or technical_git(root, "status", "--porcelain", "--untracked-files=all")
+            or technical_tools_fingerprint() != spec["tools_fingerprint"]):
+        raise ApiError("not_ready", "technical.candidate_changed", "El checkout o las herramientas cambiaron durante las comprobaciones")
+    evidence = {
+        "schema_version": CORPUS_SCHEMA_VERSION,
+        "unit_id": args.unit_id,
+        "base_sha": base_sha,
+        "candidate_sha": candidate,
+        "tools_sha": git_head(TOOLS_ROOT),
+        "tools_fingerprint": spec["tools_fingerprint"],
+        "env_hash": env_hash(),
+        "source_snapshot_hash": args.source_snapshot_hash,
+        "spec_hash": spec["spec_hash"],
+        "code_sha256": code_sha,
+        "checks": checks,
+        "obligations": bindings,
+    }
+    return Outcome(data={
+        **data, "failure_class": None,
+        "obligations_completeness": {key: value["completeness"] for key, value in bindings.items()},
+        "evidence_ref": technical_write(root, "gates", evidence),
+    })
+
+
+def cmd_integrate_technical(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    technical_contract(args)
+    candidate = technical_commit(root, args.candidate_sha)
+    refs = technical_json(args.evidence_refs_json, list, "--evidence-refs-json")
+    if len(refs) != 1:
+        raise UsageError("technical.evidence", "Se requiere una evidencia de puerta por candidato")
+    evidence = technical_read(root, "gates", refs[0])
+    completeness = technical_json(args.obligations_completeness_json, dict, "--obligations-completeness-json")
+    if (evidence["unit_id"] != args.unit_id or evidence["candidate_sha"] != candidate
+            or evidence["tools_sha"] != git_head(TOOLS_ROOT) or evidence["env_hash"] != env_hash()
+            or evidence["tools_fingerprint"] != technical_tools_fingerprint()
+            or completeness != {key: value["completeness"] for key, value in evidence["obligations"].items()}):
+        raise ApiError("not_ready", "technical.evidence_mismatch", "La evidencia no cubre este candidato y sus obligaciones")
+    manifest = {"schema_version": CORPUS_SCHEMA_VERSION, "gate_ref": refs[0], **evidence}
+    manifest_hash = technical_write(root, "manifests", manifest)
+    return Outcome(data={"manifest_hash": manifest_hash, "changed_registry_paths": [],
+                         "obligations_completeness": completeness})
+
+
+def cmd_evidence_list(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    technical_contract(args)
+    manifest = technical_read(root, "manifests", args.manifest_hash)
+    obligations = manifest["obligations"]
+    ids = [args.obligation_id] if args.obligation_id else sorted(obligations)
+    return Outcome(data={"manifest_hash": args.manifest_hash, "candidate_sha": manifest["candidate_sha"],
+                         "items": [{"obligation_id": key, **obligations[key]} for key in ids if key in obligations]})
+
+
+def cmd_evidence_verify(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+    technical_contract(args)
+    manifest = technical_read(root, "manifests", args.manifest_hash)
+    obligation = manifest["obligations"].get(args.obligation_id)
+    expected = technical_json(args.expected_hashes_json, dict, "--expected-hashes-json")
+    actual = {field: manifest[field] for field in ("tools_sha", "tools_fingerprint", "env_hash", "base_sha", "candidate_sha",
+                                                   "spec_hash", "source_snapshot_hash", "code_sha256")}
+    if obligation:
+        actual["source_sha256"] = obligation["source_sha256"]
+    mismatches = sorted(key for key, value in expected.items() if not isinstance(value, str) or actual.get(key) != value)
+    if obligation is None:
+        mismatches.append("obligation_id")
+    return Outcome("fail" if mismatches else "pass", {
+        "valid": not mismatches,
+        "matched_evidence_id": args.manifest_hash if obligation else None,
+        "scope_ref": f'{obligation["module"]}#{obligation["scope"]}' if obligation else None,
+        "completeness": obligation["completeness"] if obligation else None,
+        "mismatch_fields": mismatches,
     })
 
 
@@ -1340,6 +1784,44 @@ def build_parser() -> Parser:
     sub.add_parser("version", help="contrato, SHA de herramientas, env_hash, capacidades y puertas").set_defaults(
         func=cmd_version, name="version")
 
+    corpus = sub.add_parser("corpus", help="inventario normativo (contrato 1.1)")
+    corpus_sub = corpus.add_subparsers(dest="corpus_command", required=True, parser_class=Parser)
+    p = corpus_sub.add_parser("list")
+    p.add_argument("--scope", action="append", default=[])
+    p.add_argument("--tax-year", type=int, required=True)
+    p.add_argument("--data-sha")
+    p.add_argument("--cursor")
+    p.add_argument("--limit", type=int, default=500)
+    p.set_defaults(func=cmd_corpus_list, name="corpus list")
+
+    p = sub.add_parser("prepare-unit")
+    p.add_argument("--unit-id", required=True)
+    p.add_argument("--base-sha")
+    p.add_argument("--obligations-json", required=True)
+    p.add_argument("--source-hashes-json", required=True)
+    p.add_argument("--source-snapshot-hash", required=True)
+    p.add_argument("--idempotency-key", required=True)
+    p.set_defaults(func=cmd_prepare_unit, name="prepare-unit")
+
+    p = sub.add_parser("integrate-technical")
+    p.add_argument("--unit-id", required=True)
+    p.add_argument("--candidate-sha", required=True)
+    p.add_argument("--evidence-refs-json", required=True)
+    p.add_argument("--obligations-completeness-json", required=True)
+    p.set_defaults(func=cmd_integrate_technical, name="integrate-technical")
+
+    evidence = sub.add_parser("evidence")
+    evidence_sub = evidence.add_subparsers(dest="evidence_command", required=True, parser_class=Parser)
+    p = evidence_sub.add_parser("list")
+    p.add_argument("--manifest-hash", required=True)
+    p.add_argument("--obligation-id")
+    p.set_defaults(func=cmd_evidence_list, name="evidence list")
+    p = evidence_sub.add_parser("verify")
+    p.add_argument("--manifest-hash", required=True)
+    p.add_argument("--obligation-id", required=True)
+    p.add_argument("--expected-hashes-json", default="{}")
+    p.set_defaults(func=cmd_evidence_verify, name="evidence verify")
+
     backlog = sub.add_parser("backlog", help="tickets, fragmentos y unión 3-way de las fusiones")
     backlog_sub = backlog.add_subparsers(dest="backlog_command", required=True, parser_class=Parser)
     p = backlog_sub.add_parser("list")
@@ -1376,6 +1858,15 @@ def build_parser() -> Parser:
 
     gate = sub.add_parser("gate")
     gate_sub = gate.add_subparsers(dest="gate", required=True, parser_class=Parser)
+    p = gate_sub.add_parser("technical")
+    p.add_argument("--unit-id", required=True)
+    p.add_argument("--base-sha", required=True)
+    p.add_argument("--candidate-sha")
+    p.add_argument("--obligations-json", required=True)
+    p.add_argument("--source-snapshot-hash", required=True)
+    p.add_argument("--spec-hash", required=True)
+    p.add_argument("--changed-files-json", required=True)
+    p.set_defaults(func=cmd_gate_technical, name="gate technical")
     p = gate_sub.add_parser("cross-check")
     p.add_argument("ticket")
     p.add_argument("--coder-ref", required=True)
@@ -1398,8 +1889,9 @@ def build_parser() -> Parser:
     p = gate_sub.add_parser("fuzz")
     p.add_argument("ticket")
     p.set_defaults(func=cmd_gate_fuzz)
-    for choice in gate_sub.choices.values():
-        choice.set_defaults(name="gate")
+    for subcommand, choice in gate_sub.choices.items():
+        if subcommand != "technical":
+            choice.set_defaults(name="gate")
 
     p = sub.add_parser("integrate")
     p.add_argument("tickets", nargs="*")
@@ -1468,8 +1960,8 @@ def guess_command(rest: Sequence[str]) -> str:
     words = [word for word in rest if not word.startswith("-")]
     if not words:
         return "unknown"
-    if words[0] in ("backlog",) and len(words) > 1:
-        return f"backlog {words[1]}"
+    if len(words) > 1 and (words[0] in ("backlog", "corpus", "evidence") or words[:2] == ["gate", "technical"]):
+        return " ".join(words[:2])
     return words[0]
 
 
@@ -1487,13 +1979,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     root = data_root()
     command = guess_command(rest)
     subject = Subject()
+    requested = os.environ.get("QUOD_PIPELINE_CONTRACT", "").strip()
+    contract = CORPUS_CONTRACT if re.fullmatch(r"0*1\.0*1", requested) else CONTRACT
     try:
         with contextlib.redirect_stdout(sys.stderr):
-            incompatible = contract_problem(os.environ.get("QUOD_PIPELINE_CONTRACT"))
+            incompatible = contract_problem(requested)
             if incompatible:
                 raise UsageError("contract.incompatible", incompatible)
             args = build_parser().parse_args(rest)
             command = args.name
+            args.api_contract = contract
             subject = subject_of(args)
             outcome = args.func(args, root, subject)
     except ApiError as error:
@@ -1504,7 +1999,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Exception as error:  # noqa: BLE001  (cualquier fallo inesperado es infraestructura)
         traceback.print_exc(file=sys.stderr)
         outcome = Outcome("infra", {}, [make_problem("infra.exception", f"{type(error).__name__}: {error}", blame="infra")])
-    envelope = envelope_of(command, subject, outcome, root, started)
+    envelope = envelope_of(command, subject, outcome, root, started, contract)
     try:
         write_envelope(out_path, envelope)
     except OSError as error:

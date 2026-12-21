@@ -298,6 +298,8 @@ def load_manifest_universe(root: Path, errors: list[str]) -> tuple[dict[str, dic
             "local_path": local_path,
             "commit": entry.get("commit"),
             "sha256": entry.get("sha256") or extraction.sha256,
+            "file_sha256": extraction.sha256,
+            "sha256_declared": bool(entry.get("sha256")),
             "tax_year": entry.get("tax_year"),
             "ccaa": entry.get("ccaa"),
             "title": entry.get("title") or extraction.frontmatter.get("title") or norm_id,
@@ -717,7 +719,9 @@ def _auto_enabled(auto_cfg: dict[str, Any], rule_name: str) -> bool:
 # ----------------------------------------------------------- cálculo global
 
 
-def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
+def compute_coverage(
+    root: Path = ROOT, *, inventory: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], list[str]]:
     """Construye el informe completo de cobertura determinista y la lista de errores de verificación."""
     errors: list[str] = []
     primary_norms, all_norms = load_manifest_universe(root, errors)
@@ -932,6 +936,14 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
 
     for norm_id in sorted(primary_norms):
         norm = primary_norms[norm_id]
+        inventory_rows = [] if inventory is not None else None
+        if inventory is not None:
+            inventory[norm_id] = {
+                "tax_year": norm["tax_year"],
+                "jurisdiction": norm["ccaa"] or "estatal",
+                "indexed": norm["indexed"],
+                "precepts": inventory_rows,
+            }
         if not norm["indexed"]:
             unindexed_norms.append(norm_id)
             planned_here = sorted(
@@ -1015,6 +1027,28 @@ def compute_coverage(root: Path = ROOT) -> tuple[dict[str, Any], list[str]]:
                     counts["pendiente_without_module"] += 1
                     if planned:
                         counts["planned_only"] += 1
+
+            if inventory_rows is not None:
+                effective = norm["use_for_map"].get(key)
+                source = all_norms[effective["norm_id"]] if effective else norm
+                source_precept = source["precepts"].get(key)
+                primary_modules = {m["module_path"] for m in mods if not m["composes_only"]}
+                ticket_ids = {t["ticket_id"] for t in planned}
+                ticket_ids.update(ticket for module in mods for ticket in module["ticket_ids"])
+                inventory_rows.append({
+                    "precept_id": key,
+                    "source_path": source["local_path"],
+                    "source_sha256": source["sha256"],
+                    "source_verified": (
+                        source_precept is not None and source["sha256_declared"]
+                        and source["file_sha256"] == source["sha256"]
+                    ),
+                    "derogated": bool(source_precept and source_precept["derogated"]),
+                    "computability": "no_computable" if nc_info is not None else "computable",
+                    "module_ref": next(iter(primary_modules)) if len(primary_modules) == 1 else None,
+                    "ticket_id": next(iter(ticket_ids)) if len(ticket_ids) == 1 else None,
+                    "legacy_linked": bool(ticket_ids),
+                })
 
             # Índice inverso: todo precepto vinculado a módulos/tickets
             if mods or planned:
