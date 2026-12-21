@@ -22,3 +22,9 @@ declaration scope LirpfEstimatedIncomeCriterion:
   input use_of_borrowed_capital content boolean
   output use_period_end_legal_rate content boolean
 ```
+
+```catala
+scope LirpfEstimatedIncomeCriterion:
+  definition use_period_end_legal_rate equals
+    within_article_6_5 and (loan or capital_raising or use_of_borrowed_capital)
+```
