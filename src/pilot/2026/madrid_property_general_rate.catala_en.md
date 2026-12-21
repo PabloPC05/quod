@@ -22,3 +22,14 @@ declaration scope MadridPropertyGeneralRate:
   output applicable content boolean
   output rate content optional of decimal
 ```
+
+```catala
+scope MadridPropertyGeneralRate:
+  definition applicable equals
+    (property_transfer or right_creation or right_assignment)
+    and not security_right
+    and not special_regime
+
+  definition rate equals
+    if applicable then Present content 0.06 else Absent
+```
