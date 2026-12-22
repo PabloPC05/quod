@@ -23,8 +23,14 @@ declaration scope ValenciaFertilityTreatmentDeduction:
 
 ```catala
 scope ValenciaFertilityTreatmentDeduction:
-  definition fertility_treatment_deduction equals
-    if general_income_limit_met and (treatment_amount > $0)
-       and (taxpayer_age >= 40) and (taxpayer_age <= 45)
-    then $100.00 * deduction_amount_coefficient else $0
+  label no_right_to_fertility_treatment_deduction_art_4_uno_ab
+  definition fertility_treatment_deduction equals $0
+
+  exception no_right_to_fertility_treatment_deduction_art_4_uno_ab
+  definition fertility_treatment_deduction
+  under condition
+    general_income_limit_met and (treatment_amount > $0)
+    and (taxpayer_age >= 40) and (taxpayer_age <= 45)
+  consequence equals
+    $100.00 * (Decimal.max of (0.0, deduction_amount_coefficient))
 ```
