@@ -21,3 +21,15 @@ declaration scope RiojaGuaranteeRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope RiojaGuaranteeRate:
+  definition applicable equals
+    notarial_document
+    and real_security_creation
+    and taxpayer_sgr
+    and tax_domicile_rioja
+
+  definition applicable_rate equals
+    if applicable then 0.003 else 0.0
+```
