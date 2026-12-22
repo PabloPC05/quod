@@ -354,6 +354,166 @@
           "art-206"
         ]
       }
+    },
+    "src/pilot/2026/aragon_housing_assignment.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-121-8"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_exempt_property.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-29"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_general_notarial.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-34"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_mortgage_deed.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-34-bis"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_guarantee_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-39"
+        ]
+      }
+    },
+    "src/pilot/2026/asturias_vehicle_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-50"
+        ]
+      }
+    },
+    "src/pilot/2026/canarias_wealth_allowance.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-29"
+        ]
+      }
+    },
+    "src/pilot/2026/leon_victim_donation.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-18-bis"
+        ]
+      }
+    },
+    "src/pilot/2026/catalunya_wealth_minimum.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-621-1"
+        ]
+      }
+    },
+    "src/pilot/2026/catalunya_vehicle_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_CATALUNA": [
+          "art-661-1"
+        ]
+      }
+    },
+    "src/pilot/2026/valencia_wealth_allowance.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_COMUNITAT_VALENCIANA": [
+          "art-8"
+        ]
+      }
+    },
+    "src/pilot/2026/extremadura_heir_reduction.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-17"
+        ]
+      }
+    },
+    "src/pilot/2026/extremadura_movable_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-38"
+        ]
+      }
+    },
+    "src/pilot/2026/extremadura_general_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-46"
+        ]
+      }
+    },
+    "src/pilot/2026/extremadura_guarantee_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-48"
+        ]
+      }
+    },
+    "src/pilot/2026/extremadura_lender_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_EXTREMADURA": [
+          "art-49"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_gift_payment.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-55"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_media_contest.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-70"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_telecom_game.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-71"
+        ]
+      }
+    },
+    "src/pilot/2026/balears_vehicle_rate.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_ILLES_BALEARS": [
+          "art-74"
+        ]
+      }
     }
   },
   "module_overrides": {},

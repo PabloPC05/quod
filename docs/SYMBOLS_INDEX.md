@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 414 |
+| Scopes | 850 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7907 |
 
 ## 1. Resumen por módulo
 
@@ -389,18 +389,37 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Andalucia_transport_rate` | `src/pilot/2026/andalucia_transport_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Aragon_general_notarial_charge` | `src/pilot/2026/aragon_general_notarial_charge.catala_en.md` | 1 | 0 | 0 | — |
 | `Aragon_guarantee_charge` | `src/pilot/2026/aragon_guarantee_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Aragon_housing_assignment` | `src/pilot/2026/aragon_housing_assignment.catala_en.md` | 1 | 0 | 0 | — |
 | `Aragon_minor_child_reduction` | `src/pilot/2026/aragon_minor_child_reduction.catala_en.md` | 1 | 0 | 0 | — |
 | `Aragon_personal_minimum` | `src/pilot/2026/aragon_personal_minimum.catala_en.md` | 1 | 0 | 0 | — |
 | `Aragon_sibling_reduction` | `src/pilot/2026/aragon_sibling_reduction.catala_en.md` | 1 | 0 | 0 | — |
 | `Aragon_waiver_charge` | `src/pilot/2026/aragon_waiver_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_exempt_property` | `src/pilot/2026/asturias_exempt_property.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_general_notarial` | `src/pilot/2026/asturias_general_notarial.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_guarantee_rate` | `src/pilot/2026/asturias_guarantee_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Asturias_kinship_reduction` | `src/pilot/2026/asturias_kinship_reduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_mortgage_deed` | `src/pilot/2026/asturias_mortgage_deed.catala_en.md` | 1 | 0 | 0 | — |
 | `Asturias_priority_farm_rate` | `src/pilot/2026/asturias_priority_farm_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Asturias_transfer_charge` | `src/pilot/2026/asturias_transfer_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Asturias_vehicle_rate` | `src/pilot/2026/asturias_vehicle_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Asturias_waiver_rate` | `src/pilot/2026/asturias_waiver_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Balears_gift_payment` | `src/pilot/2026/balears_gift_payment.catala_en.md` | 1 | 0 | 0 | — |
+| `Balears_media_contest` | `src/pilot/2026/balears_media_contest.catala_en.md` | 1 | 0 | 0 | — |
+| `Balears_telecom_game` | `src/pilot/2026/balears_telecom_game.catala_en.md` | 1 | 0 | 0 | — |
+| `Balears_vehicle_rate` | `src/pilot/2026/balears_vehicle_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Canarias_wealth_allowance` | `src/pilot/2026/canarias_wealth_allowance.catala_en.md` | 1 | 0 | 0 | — |
+| `Catalunya_vehicle_rate` | `src/pilot/2026/catalunya_vehicle_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Catalunya_wealth_minimum` | `src/pilot/2026/catalunya_wealth_minimum.catala_en.md` | 1 | 0 | 0 | — |
 | `Corporate_advance_settlement` | `src/pilot/2026/corporate_advance_settlement.catala_en.md` | 1 | 0 | 0 | — |
 | `Corporate_group_rate` | `src/pilot/2026/corporate_group_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_general_charge` | `src/pilot/2026/extremadura_general_charge.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_guarantee_rate` | `src/pilot/2026/extremadura_guarantee_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_heir_reduction` | `src/pilot/2026/extremadura_heir_reduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_lender_rate` | `src/pilot/2026/extremadura_lender_rate.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_movable_rate` | `src/pilot/2026/extremadura_movable_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Galicia_ip_minimum` | `src/pilot/2026/galicia_ip_minimum.catala_en.md` | 1 | 0 | 0 | — |
 | `General_liquidable_base` | `src/pilot/2026/general_liquidable_base.catala_en.md` | 1 | 0 | 0 | — |
+| `Leon_victim_donation` | `src/pilot/2026/leon_victim_donation.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_criterion` | `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md` | 1 | 0 | 0 | — |
 | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | 1 | 0 | 0 | `Lirpf_estimated_income_criterion` |
 | `Madrid_charge_adjustment` | `src/pilot/2026/madrid_charge_adjustment.catala_en.md` | 1 | 0 | 0 | — |
@@ -414,6 +433,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Madrid_transfer_charge` | `src/pilot/2026/madrid_transfer_charge.catala_en.md` | 1 | 0 | 0 | — |
 | `Rioja_guarantee_rate` | `src/pilot/2026/rioja_guarantee_rate.catala_en.md` | 1 | 0 | 0 | — |
 | `Rioja_wealth_minimum` | `src/pilot/2026/rioja_wealth_minimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Valencia_wealth_allowance` | `src/pilot/2026/valencia_wealth_allowance.catala_en.md` | 1 | 0 | 0 | — |
 | `Withholding_certificate_penalty` | `src/pilot/2026/withholding_certificate_penalty.catala_en.md` | 1 | 0 | 0 | — |
 
 ## 2. Símbolos por módulo
@@ -9220,6 +9240,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `applicable` (boolean), `tax_charge` (money)
 
+### `Aragon_housing_assignment` — `src/pilot/2026/aragon_housing_assignment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AragonHousingAssignment`**
+
+- entradas: `before_final_classification` (boolean), `protected_housing` (boolean), `tax_charge` (money), `third_party_assignment` (boolean), `under_construction` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `relief` (money)
+
 ### `Aragon_minor_child_reduction` — `src/pilot/2026/aragon_minor_child_reduction.catala_en.md`
 
 Dependencias: —
@@ -9272,6 +9305,45 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `applicable` (boolean), `tax_charge` (money)
 
+### `Asturias_exempt_property` — `src/pilot/2026/asturias_exempt_property.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasExemptProperty`**
+
+- entradas: `acquirer_vat_taxpayer` (boolean), `exemption_20` (boolean), `exemption_21` (boolean), `exemption_22` (boolean), `property_transfer` (boolean), `waiver` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Asturias_general_notarial` — `src/pilot/2026/asturias_general_notarial.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasGeneralNotarial`**
+
+- entradas: `deed` (boolean), `first_copy` (boolean), `general_regime` (boolean), `notarial_record` (boolean), `taxed_as_notarial` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Asturias_guarantee_rate` — `src/pilot/2026/asturias_guarantee_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasGuaranteeRate`**
+
+- entradas: `cancellation` (boolean), `creation` (boolean), `notarial_document` (boolean), `real_security_right` (boolean), `registered_office_asturias` (boolean), `taxpayer_guarantee_society` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
 ### `Asturias_kinship_reduction` — `src/pilot/2026/asturias_kinship_reduction.catala_en.md`
 
 Dependencias: —
@@ -9284,6 +9356,19 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `applicable` (boolean), `reduction_amount` (money)
+
+### `Asturias_mortgage_deed` — `src/pilot/2026/asturias_mortgage_deed.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasMortgageDeed`**
+
+- entradas: `deed` (boolean), `loan` (boolean), `mortgage_security` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
 
 ### `Asturias_priority_farm_rate` — `src/pilot/2026/asturias_priority_farm_rate.catala_en.md`
 
@@ -9311,6 +9396,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `tax_charge` (money)
 
+### `Asturias_vehicle_rate` — `src/pilot/2026/asturias_vehicle_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`AsturiasVehicleRate`**
+
+- entradas: `heading` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
 ### `Asturias_waiver_rate` — `src/pilot/2026/asturias_waiver_rate.catala_en.md`
 
 Dependencias: —
@@ -9323,6 +9421,97 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Balears_gift_payment` — `src/pilot/2026/balears_gift_payment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearsGiftPayment`**
+
+- entradas: `net_charge` (money), `payments_on_account` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `payment` (money)
+
+### `Balears_media_contest` — `src/pilot/2026/balears_media_contest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearsMediaContest`**
+
+- entradas: `additional_tariff` (boolean), `media_contest` (boolean), `premium_service` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Balears_telecom_game` — `src/pilot/2026/balears_telecom_game.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearsTelecomGame`**
+
+- entradas: `additional_tariff` (boolean), `premium_service` (boolean), `taxed_game` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Balears_vehicle_rate` — `src/pilot/2026/balears_vehicle_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BalearsVehicleRate`**
+
+- entradas: `heading` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Canarias_wealth_allowance` — `src/pilot/2026/canarias_wealth_allowance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CanariasWealthAllowance`**
+
+- entradas: `personal_obligation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `exemption` (money)
+
+### `Catalunya_vehicle_rate` — `src/pilot/2026/catalunya_vehicle_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CatalunyaVehicleRate`**
+
+- entradas: `heading` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Catalunya_wealth_minimum` — `src/pilot/2026/catalunya_wealth_minimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`CatalunyaWealthMinimum`**
+
+- entradas: —
+- internos: —
+- sub-scopes: —
+- salidas: `minimum_amount` (money)
 
 ### `Corporate_advance_settlement` — `src/pilot/2026/corporate_advance_settlement.catala_en.md`
 
@@ -9350,6 +9539,71 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `applicable_rate` (decimal)
 
+### `Extremadura_general_charge` — `src/pilot/2026/extremadura_general_charge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ExtremaduraGeneralCharge`**
+
+- entradas: `deed` (boolean), `first_copy` (boolean), `notarial_record` (boolean), `specific_rate_applies` (boolean), `taxable_base` (money), `taxed_as_notarial` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `charge` (money)
+
+### `Extremadura_guarantee_rate` — `src/pilot/2026/extremadura_guarantee_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ExtremaduraGuaranteeRate`**
+
+- entradas: `activity_in_extremadura` (boolean), `cancellation` (boolean), `creation` (boolean), `notarial_document` (boolean), `real_security_right` (boolean), `taxpayer_guarantee_society` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Extremadura_heir_reduction` — `src/pilot/2026/extremadura_heir_reduction.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ExtremaduraHeirReduction`**
+
+- entradas: `kinship_group` (integer), `successor` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `reduction` (money)
+
+### `Extremadura_lender_rate` — `src/pilot/2026/extremadura_lender_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ExtremaduraLenderRate`**
+
+- entradas: `credit` (boolean), `lender_is_taxpayer` (boolean), `loan` (boolean), `mortgage` (boolean), `public_deed` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
+### `Extremadura_movable_rate` — `src/pilot/2026/extremadura_movable_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ExtremaduraMovableRate`**
+
+- entradas: `livestock` (boolean), `movable` (boolean), `onerous_transfer` (boolean), `right_assignment` (boolean), `right_creation` (boolean), `security_right` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
+
 ### `Galicia_ip_minimum` — `src/pilot/2026/galicia_ip_minimum.catala_en.md`
 
 Dependencias: —
@@ -9375,6 +9629,19 @@ Dependencias: —
 - internos: —
 - sub-scopes: —
 - salidas: `liquidable_base` (money)
+
+### `Leon_victim_donation` — `src/pilot/2026/leon_victim_donation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LeonVictimDonation`**
+
+- entradas: `donation` (boolean), `terrorism_victim_recipient` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `applicable_rate` (decimal)
 
 ### `Lirpf_estimated_income_criterion` — `src/pilot/2026/lirpf_estimated_income_criterion.catala_en.md`
 
@@ -9545,6 +9812,19 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `minimum_amount` (money)
 
+### `Valencia_wealth_allowance` — `src/pilot/2026/valencia_wealth_allowance.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`ValenciaWealthAllowance`**
+
+- entradas: `habitual_residence_valencia` (boolean), `personal_obligation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `exemption` (money)
+
 ### `Withholding_certificate_penalty` — `src/pilot/2026/withholding_certificate_penalty.catala_en.md`
 
 Dependencias: —
@@ -9615,6 +9895,7 @@ Dependencias: —
 | `AragonGeneralScale` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonGrossTax` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
 | `AragonGuaranteeCharge` | scope | `Aragon_guarantee_charge` | `src/pilot/2026/aragon_guarantee_charge.catala_en.md` |
+| `AragonHousingAssignment` | scope | `Aragon_housing_assignment` | `src/pilot/2026/aragon_housing_assignment.catala_en.md` |
 | `AragonInternationalAdoptionDeduction` | scope | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
 | `AragonMABExpansionInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
 | `AragonMinimumAllocation` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
@@ -9651,16 +9932,20 @@ Dependencias: —
 | `AsturiasDisabledHousingDeduction` | scope | `Asturias_home_acquisition_deductions` | `src/ccaa/2026/asturias/asturias_home_acquisition_deductions.catala_en.md` |
 | `AsturiasElectricVehicleDeduction` | scope | `Asturias_housing_and_vehicle_deductions` | `src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md` |
 | `AsturiasEmancipationDeduction` | scope | `Asturias_emancipation_and_vital_expenses_deductions` | `src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md` |
+| `AsturiasExemptProperty` | scope | `Asturias_exempt_property` | `src/pilot/2026/asturias_exempt_property.catala_en.md` |
 | `AsturiasFamilyFosterCareDeduction` | scope | `Asturias_foster_care_deductions` | `src/ccaa/2026/asturias/asturias_foster_care_deductions.catala_en.md` |
 | `AsturiasForestCertificationDeduction` | scope | `Asturias_forest_certification_deduction` | `src/ccaa/2026/asturias/asturias_forest_certification_deduction.catala_en.md` |
+| `AsturiasGeneralNotarial` | scope | `Asturias_general_notarial` | `src/pilot/2026/asturias_general_notarial.catala_en.md` |
 | `AsturiasGeneralScale` | scope | `Asturias_scale` | `src/ccaa/2026/asturias/asturias_scale.catala_en.md` |
 | `AsturiasGrossTax` | scope | `Asturias_scale` | `src/ccaa/2026/asturias/asturias_scale.catala_en.md` |
+| `AsturiasGuaranteeRate` | scope | `Asturias_guarantee_rate` | `src/pilot/2026/asturias_guarantee_rate.catala_en.md` |
 | `AsturiasInternationalAdoptionDeduction` | scope | `Asturias_birth_and_adoption_deductions` | `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md` |
 | `AsturiasKinshipReduction` | scope | `Asturias_kinship_reduction` | `src/pilot/2026/asturias_kinship_reduction.catala_en.md` |
 | `AsturiasLargeFamilyCategory` | enumeration | `Asturias_family_deductions` | `src/ccaa/2026/asturias/asturias_family_deductions.catala_en.md` |
 | `AsturiasLargeFamilyDeduction` | scope | `Asturias_family_deductions` | `src/ccaa/2026/asturias/asturias_family_deductions.catala_en.md` |
 | `AsturiasLeaseManagementExpensesDeduction` | scope | `Asturias_rent_deductions` | `src/ccaa/2026/asturias/asturias_rent_deductions.catala_en.md` |
 | `AsturiasMinimumAllocation` | scope | `Asturias_scale` | `src/ccaa/2026/asturias/asturias_scale.catala_en.md` |
+| `AsturiasMortgageDeed` | scope | `Asturias_mortgage_deed` | `src/pilot/2026/asturias_mortgage_deed.catala_en.md` |
 | `AsturiasMultipleBirthDeduction` | scope | `Asturias_birth_and_adoption_deductions` | `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md` |
 | `AsturiasNewSelfEmploymentDeduction` | scope | `Asturias_selfemployment_and_transport_deductions` | `src/ccaa/2026/asturias/asturias_selfemployment_and_transport_deductions.catala_en.md` |
 | `AsturiasNonRemuneratedFosterCareDeduction` | scope | `Asturias_foster_care_deductions` | `src/ccaa/2026/asturias/asturias_foster_care_deductions.catala_en.md` |
@@ -9677,6 +9962,7 @@ Dependencias: —
 | `AsturiasTaxpayerMinimum` | scope | `Asturias_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md` |
 | `AsturiasTrainingExpensesDeduction` | scope | `Asturias_qualification_and_relocation_deductions` | `src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md` |
 | `AsturiasTransferCharge` | scope | `Asturias_transfer_charge` | `src/pilot/2026/asturias_transfer_charge.catala_en.md` |
+| `AsturiasVehicleRate` | scope | `Asturias_vehicle_rate` | `src/pilot/2026/asturias_vehicle_rate.catala_en.md` |
 | `AsturiasVitalExpensesDeduction` | scope | `Asturias_emancipation_and_vital_expenses_deductions` | `src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md` |
 | `AsturiasWaiverRate` | scope | `Asturias_waiver_rate` | `src/pilot/2026/asturias_waiver_rate.catala_en.md` |
 | `AsturiasWorkAccidentDescendantsDeduction` | scope | `Asturias_work_accident_descendants_deduction` | `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md` |
@@ -9724,6 +10010,10 @@ Dependencias: —
 | `BalearicIslandsThalidomideAidDeduction` | scope | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` |
 | `BalearicIslandsThirdSectorDonationsDeduction` | scope | `BalearicIslands_language_and_third_sector_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md` |
 | `BalearicIslandsVariableMortgageInterestDeduction` | scope | `BalearicIslands_home_sustainability_and_mortgage_deductions` | `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md` |
+| `BalearsGiftPayment` | scope | `Balears_gift_payment` | `src/pilot/2026/balears_gift_payment.catala_en.md` |
+| `BalearsMediaContest` | scope | `Balears_media_contest` | `src/pilot/2026/balears_media_contest.catala_en.md` |
+| `BalearsTelecomGame` | scope | `Balears_telecom_game` | `src/pilot/2026/balears_telecom_game.catala_en.md` |
+| `BalearsVehicleRate` | scope | `Balears_vehicle_rate` | `src/pilot/2026/balears_vehicle_rate.catala_en.md` |
 | `BasqueHistoricalTerritory` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `BeckhamDisplacementTiming` | enumeration | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BeckhamEligibility` | scope | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
@@ -9783,6 +10073,7 @@ Dependencias: —
 | `CanariasTaxpayerCircumstance` | structure | `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` |
 | `CanariasTaxpayerCircumstancesDeduction` | scope | `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` |
 | `CanariasUnemployedDeduction` | scope | `Canarias_relocation_and_unemployment_deductions` | `src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md` |
+| `CanariasWealthAllowance` | scope | `Canarias_wealth_allowance` | `src/pilot/2026/canarias_wealth_allowance.catala_en.md` |
 | `CantabriaAlsExpenseDeduction` | scope | `Cantabria_health_expense_deductions` | `src/ccaa/2026/cantabria/cantabria_health_expense_deductions.catala_en.md` |
 | `CantabriaBirthOrAdoption` | structure | `Cantabria_family_care_and_birth_deductions` | `src/ccaa/2026/cantabria/cantabria_family_care_and_birth_deductions.catala_en.md` |
 | `CantabriaBirthOrAdoptionDeduction` | scope | `Cantabria_family_care_and_birth_deductions` | `src/ccaa/2026/cantabria/cantabria_family_care_and_birth_deductions.catala_en.md` |
@@ -9905,6 +10196,8 @@ Dependencias: —
 | `CataloniaTaxpayerAllowance` | scope | `Catalonia_minimum` | `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md` |
 | `CataloniaThalidomideDeduction` | scope | `Catalonia_thalidomide_deduction` | `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md` |
 | `CataloniaWidowhoodDeduction` | scope | `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` |
+| `CatalunyaVehicleRate` | scope | `Catalunya_vehicle_rate` | `src/pilot/2026/catalunya_vehicle_rate.catala_en.md` |
+| `CatalunyaWealthMinimum` | scope | `Catalunya_wealth_minimum` | `src/pilot/2026/catalunya_wealth_minimum.catala_en.md` |
 | `CommonRegimeAutonomousCommunity` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `CompletedAge` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `CorporateAdvanceSettlement` | scope | `Corporate_advance_settlement` | `src/pilot/2026/corporate_advance_settlement.catala_en.md` |
@@ -9939,9 +10232,14 @@ Dependencias: —
 | `ExtremaduraDisabledRelativeCareDeduction` | scope | `Extremadura_care_deductions` | `src/ccaa/2026/extremadura/extremadura_care_deductions.catala_en.md` |
 | `ExtremaduraEmploymentIncomeDeduction` | scope | `Extremadura_employment_and_widowhood_deductions` | `src/ccaa/2026/extremadura/extremadura_employment_and_widowhood_deductions.catala_en.md` |
 | `ExtremaduraFosterCareDeduction` | scope | `Extremadura_birth_and_foster_deductions` | `src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md` |
+| `ExtremaduraGeneralCharge` | scope | `Extremadura_general_charge` | `src/pilot/2026/extremadura_general_charge.catala_en.md` |
 | `ExtremaduraGeneralScale` | scope | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` |
 | `ExtremaduraGrossTax` | scope | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` |
+| `ExtremaduraGuaranteeRate` | scope | `Extremadura_guarantee_rate` | `src/pilot/2026/extremadura_guarantee_rate.catala_en.md` |
+| `ExtremaduraHeirReduction` | scope | `Extremadura_heir_reduction` | `src/pilot/2026/extremadura_heir_reduction.catala_en.md` |
+| `ExtremaduraLenderRate` | scope | `Extremadura_lender_rate` | `src/pilot/2026/extremadura_lender_rate.catala_en.md` |
 | `ExtremaduraMinimumAllocation` | scope | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` |
+| `ExtremaduraMovableRate` | scope | `Extremadura_movable_rate` | `src/pilot/2026/extremadura_movable_rate.catala_en.md` |
 | `ExtremaduraMultipleBirthDeduction` | scope | `Extremadura_birth_and_foster_deductions` | `src/ccaa/2026/extremadura/extremadura_birth_and_foster_deductions.catala_en.md` |
 | `ExtremaduraPrimaryResidenceRentDeduction` | scope | `Extremadura_primary_housing_deductions` | `src/ccaa/2026/extremadura/extremadura_primary_housing_deductions.catala_en.md` |
 | `ExtremaduraRelocationDeduction` | scope | `Extremadura_relocation_deduction` | `src/ccaa/2026/extremadura/extremadura_relocation_deduction.catala_en.md` |
@@ -10213,6 +10511,7 @@ Dependencias: —
 | `LargeFamilyAndDisabilityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilyDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilySituation` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `LeonVictimDonation` | scope | `Leon_victim_donation` | `src/pilot/2026/leon_victim_donation.catala_en.md` |
 | `LgtAdministrationDelay` | structure | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
 | `LgtAdministrationDelayKind` | enumeration | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
 | `LgtAssessmentLiquidationDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
@@ -10564,6 +10863,7 @@ Dependencias: —
 | `ValenciaTaxLiability` | scope | `Valencia_tax_liability` | `src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md` |
 | `ValenciaTaxpayerAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
 | `ValenciaValencianLanguageDonationsDeduction` | scope | `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` |
+| `ValenciaWealthAllowance` | scope | `Valencia_wealth_allowance` | `src/pilot/2026/valencia_wealth_allowance.catala_en.md` |
 | `ValenciaWorkFamilyReconciliationDeduction` | scope | `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` |
 | `ValenciaWorkRelocationLeaseDeduction` | scope | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` |
 | `ValenciaYoungFirstHomeDeduction` | scope | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` |
