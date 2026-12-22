@@ -18,3 +18,9 @@ declaration scope MurciaTransportRate:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope MurciaTransportRate:
+  definition applicable equals (heading = 4) or (heading = 9)
+  definition applicable_rate equals if applicable then 0.159 else 0.0
+```
