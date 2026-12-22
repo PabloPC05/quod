@@ -22,3 +22,9 @@ declaration scope AsturiasGeneralNotarial:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope AsturiasGeneralNotarial:
+  definition applicable equals first_copy and (deed or notarial_record) and taxed_as_notarial and general_regime
+  definition applicable_rate equals if applicable then 0.012 else 0.0
+```
