@@ -18,3 +18,9 @@ declaration scope CanariasWealthAllowance:
   output applicable content boolean
   output exemption content money
 ```
+
+```catala
+scope CanariasWealthAllowance:
+  definition applicable equals personal_obligation
+  definition exemption equals if personal_obligation then $700000.00 else $0.00
+```
