@@ -570,3 +570,115 @@ scope Test_MadridPropertyGeneralCharge_21:
   assertion result.general_rate = Present content 0.06
   assertion result.general_charge = Present content $0.00
 ```
+
+## Fronteras independientes de cada excepción
+
+```catala
+#[test]
+declaration scope Test_MadridPropertyGeneralCharge_22:
+  output result scope Madrid_property_general_charge.MadridPropertyGeneralCharge
+
+scope Test_MadridPropertyGeneralCharge_22:
+  definition result.property_transfer equals true
+  definition result.right_creation equals false
+  definition result.right_assignment equals false
+  definition result.security_right equals false
+  definition result.documented_large_family equals true
+  definition result.habitual_home equals false
+  definition result.previous_home_owned equals false
+  definition result.sold_within_two_years equals false
+  definition result.adjoining_union equals false
+  definition result.housing_and_annexes equals false
+  definition result.eligible_company equals false
+  definition result.resale_inventory equals false
+  definition result.principal_real_estate_activity equals false
+  definition result.public_resale_document equals false
+  definition result.resale_taxable equals false
+  definition result.all_resold_within_three_years equals false
+  definition result.judicial_auction equals false
+  definition result.excluded_securities equals false
+  definition result.taxable_base equals $10,000.00
+  assertion result.general_rate = Present content 0.06
+  assertion result.general_charge = Present content $600.00
+
+#[test]
+declaration scope Test_MadridPropertyGeneralCharge_23:
+  output result scope Madrid_property_general_charge.MadridPropertyGeneralCharge
+
+scope Test_MadridPropertyGeneralCharge_23:
+  definition result.property_transfer equals true
+  definition result.right_creation equals false
+  definition result.right_assignment equals false
+  definition result.security_right equals false
+  definition result.documented_large_family equals false
+  definition result.habitual_home equals true
+  definition result.previous_home_owned equals false
+  definition result.sold_within_two_years equals false
+  definition result.adjoining_union equals false
+  definition result.housing_and_annexes equals false
+  definition result.eligible_company equals false
+  definition result.resale_inventory equals false
+  definition result.principal_real_estate_activity equals false
+  definition result.public_resale_document equals false
+  definition result.resale_taxable equals false
+  definition result.all_resold_within_three_years equals false
+  definition result.judicial_auction equals false
+  definition result.excluded_securities equals false
+  definition result.taxable_base equals $10,000.00
+  assertion result.general_rate = Present content 0.06
+  assertion result.general_charge = Present content $600.00
+
+#[test]
+declaration scope Test_MadridPropertyGeneralCharge_24:
+  output result scope Madrid_property_general_charge.MadridPropertyGeneralCharge
+
+scope Test_MadridPropertyGeneralCharge_24:
+  definition result.property_transfer equals false
+  definition result.right_creation equals true
+  definition result.right_assignment equals false
+  definition result.security_right equals false
+  definition result.documented_large_family equals true
+  definition result.habitual_home equals true
+  definition result.previous_home_owned equals false
+  definition result.sold_within_two_years equals false
+  definition result.adjoining_union equals false
+  definition result.housing_and_annexes equals false
+  definition result.eligible_company equals false
+  definition result.resale_inventory equals false
+  definition result.principal_real_estate_activity equals false
+  definition result.public_resale_document equals false
+  definition result.resale_taxable equals false
+  definition result.all_resold_within_three_years equals false
+  definition result.judicial_auction equals false
+  definition result.excluded_securities equals false
+  definition result.taxable_base equals $10,000.00
+  assertion result.general_rate = Present content 0.06
+  assertion result.general_charge = Present content $600.00
+
+#[test]
+declaration scope Test_MadridPropertyGeneralCharge_25:
+  output result scope Madrid_property_general_charge.MadridPropertyGeneralCharge
+
+scope Test_MadridPropertyGeneralCharge_25:
+  definition result.property_transfer equals false
+  definition result.right_creation equals false
+  definition result.right_assignment equals true
+  definition result.security_right equals false
+  definition result.documented_large_family equals false
+  definition result.habitual_home equals false
+  definition result.previous_home_owned equals false
+  definition result.sold_within_two_years equals false
+  definition result.adjoining_union equals false
+  definition result.housing_and_annexes equals true
+  definition result.eligible_company equals true
+  definition result.resale_inventory equals true
+  definition result.principal_real_estate_activity equals true
+  definition result.public_resale_document equals true
+  definition result.resale_taxable equals true
+  definition result.all_resold_within_three_years equals true
+  definition result.judicial_auction equals false
+  definition result.excluded_securities equals false
+  definition result.taxable_base equals $10,000.00
+  assertion result.general_rate = Present content 0.06
+  assertion result.general_charge = Present content $600.00
+```
