@@ -670,8 +670,8 @@
         "non_computational_of_total": 7.4,
         "verified_of_computational": 34.5,
         "verified_of_total": 31.9,
-        "with_module_of_computational": 47.1,
-        "with_module_of_total": 43.6
+        "with_module_of_computational": 49.4,
+        "with_module_of_total": 45.7
       },
       "norm_precepts": {
         "auditado": 30,
@@ -684,13 +684,13 @@
         "no_computacional_explicit": 0,
         "pendiente": 57,
         "pendiente_with_code": 6,
-        "pendiente_with_module": 11,
-        "pendiente_without_module": 46,
+        "pendiente_with_module": 13,
+        "pendiente_without_module": 44,
         "planned_only": 0,
         "total": 94,
         "validado_aeat": 0,
         "with_effective_catala": 36,
-        "with_module": 41
+        "with_module": 43
       },
       "norm_progress_bar_computational": "███████▓░░░░░░░░░░░░",
       "planned_without_src_file": 0,
@@ -1415,25 +1415,25 @@
         "no_computacional_explicit": 0,
         "pendiente": 57,
         "pendiente_with_code": 6,
-        "pendiente_with_module": 11,
-        "pendiente_without_module": 46,
+        "pendiente_with_module": 13,
+        "pendiente_without_module": 44,
         "planned_only": 0,
         "total": 94,
         "validado_aeat": 0,
         "with_effective_catala": 36,
-        "with_module": 41
+        "with_module": 43
       },
       "indexed": true,
       "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
       "local_path": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
-      "modules_count": 29,
+      "modules_count": 31,
       "norm_id": "CCAA_MADRID",
       "percentages": {
         "non_computational_of_total": 7.4,
         "verified_of_computational": 34.5,
         "verified_of_total": 31.9,
-        "with_module_of_computational": 47.1,
-        "with_module_of_total": 43.6
+        "with_module_of_computational": 49.4,
+        "with_module_of_total": 45.7
       },
       "planned_tickets_count": 0,
       "progress_bar_computational": "███████▓░░░░░░░░░░░░",
@@ -2758,12 +2758,12 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 10,
+        "pendiente": 12,
         "validado_aeat": 0
       },
-      "modules_in_src": 10,
-      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
-      "modules_total_scope": 10,
+      "modules_in_src": 12,
+      "modules_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░",
+      "modules_total_scope": 12,
       "modules_verified_pct": 0.0,
       "modules_with_effective_catala": 10,
       "planned_without_src_file": 0,
@@ -2771,11 +2771,11 @@
         "auditado": 0,
         "contrastado": 0,
         "en_curso": 0,
-        "pendiente": 7,
+        "pendiente": 9,
         "validado_aeat": 0
       },
-      "precepts_in_wave_scope": 7,
-      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+      "precepts_in_wave_scope": 9,
+      "precepts_progress_bar": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░",
       "precepts_verified_pct": 0.0,
       "wave": "fiscal"
     }
@@ -8956,6 +8956,26 @@
           "status": "pendiente",
           "title": "Uniones de hecho y menores acogidos y tutelados."
         },
+        "art-27": {
+          "effective_snapshot": null,
+          "end_line": 1185,
+          "kind": "art",
+          "label": "art. 27",
+          "line": 1182,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Madrid_transfer_charge",
+              "module_path": "src/pilot/2026/madrid_transfer_charge.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "d71e5e633b54a10207e71539f8fab6c259f87a23ee026bc4691b6ec0ffb98d90",
+          "status": "pendiente",
+          "title": "Tipos de gravamen."
+        },
         "art-28": {
           "effective_snapshot": null,
           "end_line": 1191,
@@ -8982,6 +9002,26 @@
           "precept_sha256": "fb3ffe0b0c31df1f1352a348079754c483246b4d1125850359482bad9bd2ebd3",
           "status": "pendiente",
           "title": "Tipo de gravamen aplicable a inmuebles."
+        },
+        "art-31": {
+          "effective_snapshot": null,
+          "end_line": 1339,
+          "kind": "art",
+          "label": "art. 31",
+          "line": 1336,
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Madrid_notarial_charge",
+              "module_path": "src/pilot/2026/madrid_notarial_charge.catala_en.md",
+              "ticket_ids": []
+            }
+          ],
+          "planned_tickets": [],
+          "precept_sha256": "8ba6c5e0f7b6cc9dce2c20eb5154a87c6fe904f9e21271f2b2d013f367d95cc7",
+          "status": "pendiente",
+          "title": "Tipos de gravamen."
         },
         "art-35": {
           "effective_snapshot": null,
@@ -31500,6 +31540,31 @@
       "ccaa": null,
       "composes_only": false,
       "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Madrid_notarial_charge",
+      "module_path": "src/pilot/2026/madrid_notarial_charge.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOCM-m-2010-90068",
+          "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+          "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
+          "norm_id": "CCAA_MADRID",
+          "precepts": [
+            "art-31"
+          ],
+          "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "fiscal"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
       "has_effective_catala": true,
       "mapping_source": "module_mappings",
       "module_name": "Madrid_notarial_general_charge",
@@ -31619,6 +31684,31 @@
       "reports_present": [],
       "ticket_ids": [],
       "wave": "fiscal"
+    },
+    {
+      "auditor_report_present": false,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": false,
+      "mapping_source": "module_mappings",
+      "module_name": "Madrid_transfer_charge",
+      "module_path": "src/pilot/2026/madrid_transfer_charge.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOCM-m-2010-90068",
+          "commit": "3541f55f01fc55603cde3709eb2757139a51af09",
+          "legalize_path": "es-md/c3/BOCM-m-2010-90068.md",
+          "norm_id": "CCAA_MADRID",
+          "precepts": [
+            "art-27"
+          ],
+          "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+        }
+      ],
+      "reports_present": [],
+      "ticket_ids": [],
+      "wave": "fiscal"
     }
   ],
   "schema": "quod.normative.coverage/1",
@@ -31632,7 +31722,7 @@
     "indexed_primary_norms": 39,
     "inverse_index_stats": {
       "legalize_files_indexed": 31,
-      "precepts_linked": 694
+      "precepts_linked": 696
     },
     "manifest_norms_total": 44,
     "modules": {
@@ -31643,12 +31733,12 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 91,
+        "pendiente": 93,
         "validado_aeat": 0
       },
       "planned_without_src_file": 93,
-      "skeletons_only": 29,
-      "total_in_src": 372,
+      "skeletons_only": 31,
+      "total_in_src": 374,
       "with_effective_catala": 343
     },
     "percentages": {
@@ -31669,13 +31759,13 @@
       "no_computacional_explicit": 25,
       "pendiente": 6425,
       "pendiente_with_code": 75,
-      "pendiente_with_module": 114,
-      "pendiente_without_module": 6311,
+      "pendiente_with_module": 116,
+      "pendiente_without_module": 6309,
       "planned_only": 107,
       "total": 7343,
       "validado_aeat": 0,
       "with_effective_catala": 548,
-      "with_module": 587
+      "with_module": 589
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",

@@ -178,6 +178,22 @@
           "art-37"
         ]
       }
+    },
+    "src/pilot/2026/madrid_transfer_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-27"
+        ]
+      }
+    },
+    "src/pilot/2026/madrid_notarial_charge.catala_en.md": {
+      "wave": "fiscal",
+      "norms": {
+        "CCAA_MADRID": [
+          "art-31"
+        ]
+      }
     }
   },
   "module_overrides": {},
