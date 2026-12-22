@@ -154,18 +154,18 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 0,
+        "pendiente": 1,
         "validado_aeat": 0
       },
-      "modules_in_src": 0,
-      "modules_progress_bar": "░░░░░░░░░░░░░░░░░░░░",
+      "modules_in_src": 1,
+      "modules_progress_bar": "▓░░░░░░░░░░░░░░░░░░░",
       "modules_total_scope": 29,
       "modules_verified_pct": 0.0,
       "norm_id": "CCAA_BIZKAIA",
       "norm_percentages": null,
       "norm_precepts": null,
       "norm_progress_bar_computational": null,
-      "planned_without_src_file": 29,
+      "planned_without_src_file": 28,
       "source_kind": "foral_official_pdf"
     },
     "canarias": {
@@ -934,12 +934,12 @@
       "indexed": false,
       "legalize_path": null,
       "local_path": "sources/ccaa/2026/bizkaia/NF-13-2013.md",
-      "modules_count": 0,
+      "modules_count": 1,
       "norm_id": "CCAA_BIZKAIA",
       "original_path": "sources/ccaa/2026/bizkaia/NF-13-2013_consolidada_2026-01-01.pdf",
       "original_sha256": "2b7cc6bf54731ccd133664d83471622c8722aaaea50227505632dbfe4585c930",
       "percentages": null,
-      "planned_tickets_count": 29,
+      "planned_tickets_count": 28,
       "progress_bar_computational": null,
       "progress_bar_total": null,
       "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
@@ -2646,15 +2646,15 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 19,
+        "pendiente": 20,
         "validado_aeat": 0
       },
-      "modules_in_src": 246,
+      "modules_in_src": 247,
       "modules_progress_bar": "██████████████▓░░░░░",
       "modules_total_scope": 320,
       "modules_verified_pct": 70.9,
-      "modules_with_effective_catala": 245,
-      "planned_without_src_file": 74,
+      "modules_with_effective_catala": 246,
+      "planned_without_src_file": 73,
       "precepts_by_state": {
         "auditado": 242,
         "contrastado": 0,
@@ -21594,6 +21594,39 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": true,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_deduction_carryforward",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:93 bis",
+            "unindexed:93 ter"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-BI-28"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": false,
       "ccaa": "canarias",
       "composes_only": false,
@@ -32633,13 +32666,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 113,
+        "pendiente": 114,
         "validado_aeat": 0
       },
-      "planned_without_src_file": 93,
+      "planned_without_src_file": 92,
       "skeletons_only": 29,
-      "total_in_src": 394,
-      "with_effective_catala": 365
+      "total_in_src": 395,
+      "with_effective_catala": 366
     },
     "percentages": {
       "non_computational_of_total": 6.1,
