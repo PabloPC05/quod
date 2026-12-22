@@ -1,0 +1,37 @@
+{
+  "ticket_id": "W2-BI-28",
+  "role": "planner",
+  "module": "Bizkaia_deduction_carryforward",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "93 bis.1",
+      "summary": "La edad al devengo del ejercicio de aplicación debe ser inferior a 36 años para los arts. 79 y 87. El art. 86 no exige esa edad. Los saldos deben proceder de insuficiencia de cuota y respetar los requisitos de origen."
+    },
+    {
+      "article": "93 bis.2 y 93 ter",
+      "summary": "Se aplica el máximo permitido por la cuota disponible antes de las deducciones corrientes del mismo concepto. El art. 88 queda excluido. El cálculo agregado exige saldos vigentes por contribuyente y concepto."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "93 bis.1 y 93 ter.1",
+      "summary": "El contrato carece de fechas y recibe importes de deducciones sin acreditar el saldo pendiente por ejercicio. No permite distinguir el quinto año del sexto ni impedir la renovación del plazo por acumulación. Se requiere fijar quién verifica la vigencia y conserva el saldo por origen y cómo se prueba esa frontera. La referencia a D-6 del ADR 004 no resuelve este punto.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "shasum -a 256 sources/ccaa/2026/bizkaia/NF-13-2013.md",
+      "status": "ok"
+    },
+    {
+      "command": "python3 -c 'import json, hashlib; d=json.load(open(\"docs/wave2_backlog/bizkaia.json\")); t=next(t for t in d[\"tickets\"] if t[\"id\"]==\"W2-BI-28\"); assert all(hashlib.sha256(x[\"catala_metadata\"].encode()).hexdigest()==x[\"catala_metadata_sha256\"] for x in (t,d[\"planner_freeze\"])); assert t[\"catala_metadata\"] in d[\"planner_freeze\"][\"catala_metadata\"]'",
+      "status": "ok"
+    }
+  ]
+}
