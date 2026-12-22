@@ -154,18 +154,18 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 0,
+        "pendiente": 1,
         "validado_aeat": 0
       },
-      "modules_in_src": 0,
-      "modules_progress_bar": "░░░░░░░░░░░░░░░░░░░░",
+      "modules_in_src": 1,
+      "modules_progress_bar": "▓░░░░░░░░░░░░░░░░░░░",
       "modules_total_scope": 29,
       "modules_verified_pct": 0.0,
       "norm_id": "CCAA_BIZKAIA",
       "norm_percentages": null,
       "norm_precepts": null,
       "norm_progress_bar_computational": null,
-      "planned_without_src_file": 29,
+      "planned_without_src_file": 28,
       "source_kind": "foral_official_pdf"
     },
     "canarias": {
@@ -934,12 +934,12 @@
       "indexed": false,
       "legalize_path": null,
       "local_path": "sources/ccaa/2026/bizkaia/NF-13-2013.md",
-      "modules_count": 0,
+      "modules_count": 1,
       "norm_id": "CCAA_BIZKAIA",
       "original_path": "sources/ccaa/2026/bizkaia/NF-13-2013_consolidada_2026-01-01.pdf",
       "original_sha256": "2b7cc6bf54731ccd133664d83471622c8722aaaea50227505632dbfe4585c930",
       "percentages": null,
-      "planned_tickets_count": 29,
+      "planned_tickets_count": 28,
       "progress_bar_computational": null,
       "progress_bar_total": null,
       "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
@@ -1590,30 +1590,30 @@
         "no_computacional_auto": 3,
         "no_computacional_explicit": 0,
         "pendiente": 44,
-        "pendiente_with_code": 0,
-        "pendiente_with_module": 8,
-        "pendiente_without_module": 36,
-        "planned_only": 26,
+        "pendiente_with_code": 1,
+        "pendiente_with_module": 9,
+        "pendiente_without_module": 35,
+        "planned_only": 25,
         "total": 47,
         "validado_aeat": 0,
-        "with_effective_catala": 0,
-        "with_module": 8
+        "with_effective_catala": 1,
+        "with_module": 9
       },
       "indexed": true,
       "legalize_path": "es/48/BOE-A-1991-14392.md",
       "local_path": "sources/ip_19_1991/2026/BOE-A-1991-14392.md",
-      "modules_count": 5,
+      "modules_count": 6,
       "norm_id": "IP_19_1991",
       "percentages": {
         "non_computational_of_total": 6.4,
         "verified_of_computational": 0.0,
         "verified_of_total": 0.0,
-        "with_module_of_computational": 18.2,
-        "with_module_of_total": 17.0
+        "with_module_of_computational": 20.5,
+        "with_module_of_total": 19.1
       },
-      "planned_tickets_count": 15,
-      "progress_bar_computational": "░░░░░░░░░░░░░░░░░░░░",
-      "progress_bar_total": "░░░░░░░░░░░░░░░░░░░░",
+      "planned_tickets_count": 14,
+      "progress_bar_computational": "▓░░░░░░░░░░░░░░░░░░░",
+      "progress_bar_total": "▓░░░░░░░░░░░░░░░░░░░",
       "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15",
       "snapshots": [],
       "source_kind": "legalize_es_markdown",
@@ -2646,15 +2646,15 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 19,
+        "pendiente": 20,
         "validado_aeat": 0
       },
-      "modules_in_src": 246,
+      "modules_in_src": 247,
       "modules_progress_bar": "██████████████▓░░░░░",
       "modules_total_scope": 320,
       "modules_verified_pct": 70.9,
-      "modules_with_effective_catala": 245,
-      "planned_without_src_file": 74,
+      "modules_with_effective_catala": 246,
+      "planned_without_src_file": 73,
       "precepts_by_state": {
         "auditado": 242,
         "contrastado": 0,
@@ -2702,15 +2702,15 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 19,
+        "pendiente": 20,
         "validado_aeat": 0
       },
-      "modules_in_src": 26,
-      "modules_progress_bar": "███▓▓▓░░░░░░░░░░░░░░",
+      "modules_in_src": 27,
+      "modules_progress_bar": "███▓▓▓▓░░░░░░░░░░░░░",
       "modules_total_scope": 42,
       "modules_verified_pct": 16.7,
-      "modules_with_effective_catala": 13,
-      "planned_without_src_file": 16,
+      "modules_with_effective_catala": 14,
+      "planned_without_src_file": 15,
       "precepts_by_state": {
         "auditado": 12,
         "contrastado": 0,
@@ -14573,7 +14573,17 @@
           "kind": "art",
           "label": "art. 4",
           "line": 120,
-          "modules": [],
+          "modules": [
+            {
+              "composes_only": false,
+              "coverage_state": "pendiente",
+              "module_name": "Ip_primary_residence_exemption",
+              "module_path": "src/ip/2026/ip_primary_residence_exemption.catala_en.md",
+              "ticket_ids": [
+                "W5-IP-05"
+              ]
+            }
+          ],
           "planned_tickets": [
             {
               "target_file": "src/ip/2026/ip_exempt_assets.catala_en.md",
@@ -14583,11 +14593,6 @@
             {
               "target_file": "src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md",
               "ticket_id": "W5-IP-04",
-              "wave": "5"
-            },
-            {
-              "target_file": "src/ip/2026/ip_primary_residence_exemption.catala_en.md",
-              "ticket_id": "W5-IP-05",
               "wave": "5"
             }
           ],
@@ -21594,6 +21599,39 @@
       "wave": "2"
     },
     {
+      "auditor_report_present": true,
+      "ccaa": "bizkaia",
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Bizkaia_tax_liability",
+      "module_path": "src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md",
+      "norms": [
+        {
+          "boe_id": null,
+          "commit": null,
+          "legalize_path": null,
+          "norm_id": "CCAA_BIZKAIA",
+          "precepts": [
+            "unindexed:77",
+            "unindexed:78"
+          ],
+          "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe"
+        }
+      ],
+      "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W2-BI-17"
+      ],
+      "wave": "2"
+    },
+    {
       "auditor_report_present": false,
       "ccaa": "canarias",
       "composes_only": false,
@@ -28514,6 +28552,38 @@
       "wave": "5"
     },
     {
+      "auditor_report_present": true,
+      "ccaa": null,
+      "composes_only": false,
+      "coverage_state": "pendiente",
+      "has_effective_catala": true,
+      "mapping_source": "backlog",
+      "module_name": "Ip_primary_residence_exemption",
+      "module_path": "src/ip/2026/ip_primary_residence_exemption.catala_en.md",
+      "norms": [
+        {
+          "boe_id": "BOE-A-1991-14392",
+          "commit": "979d7f19896992b8cdc3244b906dec39297ad2f0",
+          "legalize_path": "es/48/BOE-A-1991-14392.md",
+          "norm_id": "IP_19_1991",
+          "precepts": [
+            "art-4"
+          ],
+          "sha256": "b5eace46e20d67279bcf7dcf919e8d2e7a6871d8027706769608787454df5f15"
+        }
+      ],
+      "reports_present": [
+        "auditor",
+        "coder",
+        "oracle",
+        "planner"
+      ],
+      "ticket_ids": [
+        "W5-IP-05"
+      ],
+      "wave": "5"
+    },
+    {
       "auditor_report_present": false,
       "ccaa": null,
       "composes_only": false,
@@ -32633,13 +32703,13 @@
         "contrastado": 0,
         "en_curso": 0,
         "no_computacional": 0,
-        "pendiente": 113,
+        "pendiente": 115,
         "validado_aeat": 0
       },
-      "planned_without_src_file": 93,
+      "planned_without_src_file": 91,
       "skeletons_only": 29,
-      "total_in_src": 394,
-      "with_effective_catala": 365
+      "total_in_src": 396,
+      "with_effective_catala": 367
     },
     "percentages": {
       "non_computational_of_total": 6.1,
@@ -32658,14 +32728,14 @@
       "no_computacional_auto": 420,
       "no_computacional_explicit": 25,
       "pendiente": 6425,
-      "pendiente_with_code": 97,
-      "pendiente_with_module": 136,
-      "pendiente_without_module": 6289,
-      "planned_only": 107,
+      "pendiente_with_code": 98,
+      "pendiente_with_module": 137,
+      "pendiente_without_module": 6288,
+      "planned_only": 106,
       "total": 7343,
       "validado_aeat": 0,
-      "with_effective_catala": 570,
-      "with_module": 609
+      "with_effective_catala": 571,
+      "with_module": 610
     },
     "primary_norms_total": 40,
     "progress_bar_computational": "█▓░░░░░░░░░░░░░░░░░░",
