@@ -19,3 +19,9 @@ declaration scope LeonVictimDonation:
   output applicable content boolean
   output applicable_rate content decimal
 ```
+
+```catala
+scope LeonVictimDonation:
+  definition applicable equals donation and terrorism_victim_recipient
+  definition applicable_rate equals if applicable then 0.99 else 0.0
+```
