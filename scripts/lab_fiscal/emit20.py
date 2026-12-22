@@ -1,5 +1,6 @@
 """Reproduce the initial hybrid and reviewed variants without rerunning Luna."""
 import sys
+from raw20 import read
 from grammar20 import *
 def render(u,impl):
     name=u["scope"]

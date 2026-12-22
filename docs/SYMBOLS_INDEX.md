@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 414 |
+| Scopes | 850 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8064 |
 
 ## 1. Resumen por módulo
 
@@ -281,6 +281,26 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Raw_agreements` | `src/full20/2026/raw_agreements.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_balearic` | `src/full20/2026/raw_balearic.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_bullion` | `src/full20/2026/raw_bullion.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_casino` | `src/full20/2026/raw_casino.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_corporate` | `src/full20/2026/raw_corporate.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_fine` | `src/full20/2026/raw_fine.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_forest` | `src/full20/2026/raw_forest.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_forest_gift` | `src/full20/2026/raw_forest_gift.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_fund` | `src/full20/2026/raw_fund.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_galicia` | `src/full20/2026/raw_galicia.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_heritage` | `src/full20/2026/raw_heritage.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_heritage_gift` | `src/full20/2026/raw_heritage_gift.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_household` | `src/full20/2026/raw_household.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_mileage` | `src/full20/2026/raw_mileage.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_natural` | `src/full20/2026/raw_natural.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_nursing` | `src/full20/2026/raw_nursing.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_raffles` | `src/full20/2026/raw_raffles.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_shares` | `src/full20/2026/raw_shares.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_waste_delivery` | `src/full20/2026/raw_waste_delivery.catala_en.md` | 1 | 0 | 0 | — |
+| `Raw_waste_weight` | `src/full20/2026/raw_waste_weight.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
@@ -5966,6 +5986,266 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Raw_agreements` — `src/full20/2026/raw_agreements.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawAgreements`**
+
+- entradas: `agreed_base` (money), `agreed_base` (money), `agreement_kind` (integer), `agreement_kind` (integer), `base_clause` (boolean), `base_clause` (boolean), `contribution_shift` (money), `contribution_shift` (money), `premium_shift` (money), `premium_shift` (money), `recorded_base` (money), `recorded_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `base_invalid` (boolean), `base_invalid` (boolean), `payment_invalid` (boolean), `payment_invalid` (boolean), `void_agreement` (boolean), `void_agreement` (boolean)
+
+### `Raw_balearic` — `src/full20/2026/raw_balearic.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawBalearic`**
+
+- entradas: `habitual_residence` (integer), `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable` (boolean), `exempt_minimum` (money), `reduced_base` (money)
+
+### `Raw_bullion` — `src/full20/2026/raw_bullion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawBullion`**
+
+- entradas: `actual_weight` (decimal), `actual_weight` (decimal), `fineness` (decimal), `fineness` (decimal), `is_bar` (boolean), `is_bar` (boolean), `nominal_weight` (decimal), `nominal_weight` (decimal), `pure_gold` (decimal), `pure_gold` (decimal), `weight_unit` (integer), `weight_unit` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `accepted_weight` (boolean), `accepted_weight` (boolean), `investment_gold` (boolean), `investment_gold` (boolean), `listed_weight` (boolean), `listed_weight` (boolean)
+
+### `Raw_casino` — `src/full20/2026/raw_casino.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawCasino`**
+
+- entradas: `base_amount` (money), `casino_game` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_rate` (decimal), `scale_gross_tax` (money)
+
+### `Raw_corporate` — `src/full20/2026/raw_corporate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawCorporate`**
+
+- entradas: `change_date` (date), `change_date` (date), `dissolution_date` (date), `dissolution_date` (date), `dissolved` (boolean), `dissolved` (boolean), `financial_close` (date), `financial_close` (date), `form_changed` (boolean), `form_changed` (boolean), `legal_change` (boolean), `legal_change` (boolean), `move_date` (date), `move_date` (date), `moved_abroad` (boolean), `moved_abroad` (boolean), `new_rate` (decimal), `new_rate` (decimal), `new_regime` (integer), `new_regime` (integer), `old_rate` (decimal), `old_rate` (decimal), `old_regime` (integer), `old_regime` (integer), `period_start` (date), `period_start` (date), `still_subject` (boolean), `still_subject` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `accrual_date` (date), `accrual_date` (date), `period_end` (date), `period_end` (date)
+
+### `Raw_fine` — `src/full20/2026/raw_fine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawFine`**
+
+- entradas: `fine_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `council` (boolean), `executive_body` (boolean)
+
+### `Raw_forest` — `src/full20/2026/raw_forest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawForest`**
+
+- entradas: `death_date` (date), `deceased_on` (date), `loss_date` (date), `loss_kind` (integer), `owner_died` (boolean), `reference_date` (date), `substantial_risk` (boolean), `transaction_date` (date), `transaction_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `breach` (boolean), `deadline` (date), `exception_applies` (boolean), `maintained` (boolean), `needs_review` (boolean), `pending` (boolean)
+
+### `Raw_forest_gift` — `src/full20/2026/raw_forest_gift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawForestGift`**
+
+- entradas: `death_date` (date), `gift_date` (date), `loss_date` (date), `loss_kind` (integer), `owner_died` (boolean), `reference_date` (date), `substantial_risk` (boolean), `transaction_date` (date), `transaction_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `breach` (boolean), `deadline` (date), `exception_applies` (boolean), `maintained` (boolean), `needs_review` (boolean), `pending` (boolean)
+
+### `Raw_fund` — `src/full20/2026/raw_fund.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawFund`**
+
+- entradas: `benefit_debt` (money), `benefit_paid` (boolean), `fund_assets` (money), `other_debt` (money), `purchase_debt` (money), `purchase_settled` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `counted_debt` (money), `debt_limit` (money), `exceeded` (boolean), `excluded_debt` (money)
+
+### `Raw_galicia` — `src/full20/2026/raw_galicia.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawGalicia`**
+
+- entradas: `gross_tax` (money), `gross_tax` (money), `other_deductions` (money), `other_deductions` (money), `solidarity_tax` (money), `solidarity_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `ordinary_rebate` (money), `ordinary_rebate` (money), `rebate` (money), `rebate` (money), `remaining_deductions` (money), `remaining_deductions` (money), `suspended` (boolean), `suspended` (boolean)
+
+### `Raw_heritage` — `src/full20/2026/raw_heritage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawHeritage`**
+
+- entradas: `death_date` (date), `deceased_on` (date), `gratuitous` (boolean), `loss_date` (date), `loss_kind` (integer), `owner_died` (boolean), `recipient` (integer), `reference_date` (date), `substantial_risk` (boolean), `transaction_date` (date), `transaction_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `breach` (boolean), `deadline` (date), `exception_applies` (boolean), `maintained` (boolean), `needs_review` (boolean), `pending` (boolean)
+
+### `Raw_heritage_gift` — `src/full20/2026/raw_heritage_gift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawHeritageGift`**
+
+- entradas: `death_date` (date), `gift_date` (date), `gratuitous` (boolean), `loss_date` (date), `loss_kind` (integer), `owner_died` (boolean), `recipient` (integer), `reference_date` (date), `substantial_risk` (boolean), `transaction_date` (date), `transaction_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `breach` (boolean), `deadline` (date), `exception_applies` (boolean), `maintained` (boolean), `needs_review` (boolean), `pending` (boolean)
+
+### `Raw_household` — `src/full20/2026/raw_household.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawHousehold`**
+
+- entradas: `absence_proof` (boolean), `absence_proof` (boolean), `appraisal` (money), `appraisal` (money), `assigned_value` (money), `assigned_value` (money), `estate_value` (money), `estate_value` (money), `valuation_proof` (boolean), `valuation_proof` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `household_value` (money), `household_value` (money), `needs_review` (boolean), `needs_review` (boolean), `presumed_value` (money), `presumed_value` (money)
+
+### `Raw_mileage` — `src/full20/2026/raw_mileage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawMileage`**
+
+- entradas: `distance` (decimal), `private_vehicle` (boolean), `service_assignment` (boolean), `vehicle_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `allowance` (money), `covered` (boolean), `kilometre_rate` (decimal)
+
+### `Raw_natural` — `src/full20/2026/raw_natural.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawNatural`**
+
+- entradas: `death_date` (date), `deceased_on` (date), `loss_date` (date), `loss_kind` (integer), `owner_died` (boolean), `reference_date` (date), `substantial_risk` (boolean), `transaction_date` (date), `transaction_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `breach` (boolean), `deadline` (date), `exception_applies` (boolean), `maintained` (boolean), `needs_review` (boolean), `pending` (boolean)
+
+### `Raw_nursing` — `src/full20/2026/raw_nursing.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawNursing`**
+
+- entradas: `birth_date` (date), `birth_date` (date), `current_minutes` (integer), `current_minutes` (integer), `daily_base` (money), `daily_base` (money), `reference_date` (date), `reference_date` (date), `regular_minutes` (integer), `regular_minutes` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `daily_subsidy` (money), `daily_subsidy` (money), `expired` (boolean), `expired` (boolean), `needs_review` (boolean), `needs_review` (boolean)
+
+### `Raw_raffles` — `src/full20/2026/raw_raffles.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawRaffles`**
+
+- entradas: `game_kind` (integer), `nonprofit` (boolean), `prize_value` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `needs_review` (boolean), `regional_exemption` (boolean)
+
+### `Raw_shares` — `src/full20/2026/raw_shares.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawShares`**
+
+- entradas: `death_date` (date), `deceased_on` (date), `loss_date` (date), `loss_kind` (integer), `owner_died` (boolean), `reference_date` (date), `substantial_risk` (boolean), `transaction_date` (date), `transaction_kind` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `breach` (boolean), `deadline` (date), `exception_applies` (boolean), `maintained` (boolean), `needs_review` (boolean), `pending` (boolean)
+
+### `Raw_waste_delivery` — `src/full20/2026/raw_waste_delivery.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawWasteDelivery`**
+
+- entradas: `delivered` (boolean), `delivery_date` (date), `delivery_second` (integer), `for_disposal` (boolean), `landfill_in_region` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `accrual_date` (date), `accrual_second` (integer), `accrued` (boolean), `suspended` (boolean), `taxable_event` (boolean)
+
+### `Raw_waste_weight` — `src/full20/2026/raw_waste_weight.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`RawWasteWeight`**
+
+- entradas: `delivered` (boolean), `delivery_date` (date), `for_disposal` (boolean), `landfill_in_region` (boolean), `weight` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `effective_base` (decimal), `nominal_base` (decimal), `suspended` (boolean), `taxable_event` (boolean)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: —
@@ -10465,6 +10745,26 @@ Dependencias: —
 | `PrimaryResidenceTransitionalDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `ProgressiveScale` | scope | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
 | `QuarterlyInstallmentsMod130` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
+| `RawAgreements` | scope | `Raw_agreements` | `src/full20/2026/raw_agreements.catala_en.md` |
+| `RawBalearic` | scope | `Raw_balearic` | `src/full20/2026/raw_balearic.catala_en.md` |
+| `RawBullion` | scope | `Raw_bullion` | `src/full20/2026/raw_bullion.catala_en.md` |
+| `RawCasino` | scope | `Raw_casino` | `src/full20/2026/raw_casino.catala_en.md` |
+| `RawCorporate` | scope | `Raw_corporate` | `src/full20/2026/raw_corporate.catala_en.md` |
+| `RawFine` | scope | `Raw_fine` | `src/full20/2026/raw_fine.catala_en.md` |
+| `RawForest` | scope | `Raw_forest` | `src/full20/2026/raw_forest.catala_en.md` |
+| `RawForestGift` | scope | `Raw_forest_gift` | `src/full20/2026/raw_forest_gift.catala_en.md` |
+| `RawFund` | scope | `Raw_fund` | `src/full20/2026/raw_fund.catala_en.md` |
+| `RawGalicia` | scope | `Raw_galicia` | `src/full20/2026/raw_galicia.catala_en.md` |
+| `RawHeritage` | scope | `Raw_heritage` | `src/full20/2026/raw_heritage.catala_en.md` |
+| `RawHeritageGift` | scope | `Raw_heritage_gift` | `src/full20/2026/raw_heritage_gift.catala_en.md` |
+| `RawHousehold` | scope | `Raw_household` | `src/full20/2026/raw_household.catala_en.md` |
+| `RawMileage` | scope | `Raw_mileage` | `src/full20/2026/raw_mileage.catala_en.md` |
+| `RawNatural` | scope | `Raw_natural` | `src/full20/2026/raw_natural.catala_en.md` |
+| `RawNursing` | scope | `Raw_nursing` | `src/full20/2026/raw_nursing.catala_en.md` |
+| `RawRaffles` | scope | `Raw_raffles` | `src/full20/2026/raw_raffles.catala_en.md` |
+| `RawShares` | scope | `Raw_shares` | `src/full20/2026/raw_shares.catala_en.md` |
+| `RawWasteDelivery` | scope | `Raw_waste_delivery` | `src/full20/2026/raw_waste_delivery.catala_en.md` |
+| `RawWasteWeight` | scope | `Raw_waste_weight` | `src/full20/2026/raw_waste_weight.catala_en.md` |
 | `RealEstateDeductibleExpenses` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
 | `RealEstateIncomeAsset` | enumeration | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |
 | `RelatedEntityCapitalIncomeSplit` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
