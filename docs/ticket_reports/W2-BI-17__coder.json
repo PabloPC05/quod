@@ -1,0 +1,27 @@
+{
+  "ticket_id": "W2-BI-17",
+  "role": "coder",
+  "module": "Bizkaia_tax_liability",
+  "thresholds_verified": [
+    "$1,615.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "summary": "El llamador entrega cuota previa a la minoración y parte general coherente con el total. La minoración solo afecta a la parte general. Se aplica el suelo de cuota líquida al final."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-17 --role coder --base 7efe929",
+      "status": "ok"
+    },
+    {
+      "command": "nix develop --command scripts/clerk_slot.sh python3 ../quod-lab/scripts/lab_fiscal/bench.py",
+      "status": "ok"
+    }
+  ]
+}
