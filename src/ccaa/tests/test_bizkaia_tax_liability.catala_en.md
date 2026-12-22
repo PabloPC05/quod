@@ -59,3 +59,27 @@ scope Test_W2BI17_Lab_4:
   assertion result.gross_tax_after_reduction = $100.00
   assertion result.net_tax = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2BI17_Lab_5:
+  output result scope Bizkaia_tax_liability.BizkaiaTaxLiability
+scope Test_W2BI17_Lab_5:
+  definition result.gross_tax equals $100.01
+  definition result.general_scale_gross_tax equals $0.01
+  definition result.total_deductions equals $100.00
+  assertion result.gross_tax_after_reduction = $100.00
+  assertion result.net_tax = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2BI17_Lab_6:
+  output result scope Bizkaia_tax_liability.BizkaiaTaxLiability
+scope Test_W2BI17_Lab_6:
+  definition result.gross_tax equals $1,716.00
+  definition result.general_scale_gross_tax equals $1,616.00
+  definition result.total_deductions equals $102.00
+  assertion result.gross_tax_after_reduction = $101.00
+  assertion result.net_tax = $0.00
+```
