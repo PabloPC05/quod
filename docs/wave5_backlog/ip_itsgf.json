@@ -1061,7 +1061,7 @@
       ],
       "module_header": "> Module Ip_primary_residence_exemption",
       "source_lines": {
-        "vivienda_habitual_art_4_9": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:224-226"
+        "vivienda_habitual_art_4_9": "sources/ip_19_1991/2026/BOE-A-1991-14392.md:212-212"
       },
       "scopes": [
         "IpPrimaryResidenceExemption"
