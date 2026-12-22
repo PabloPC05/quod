@@ -1,0 +1,1816 @@
+{
+  "units": [
+    {
+      "id": "R20-01",
+      "unit": "CCAA_ARAGON:2026:art-140-6",
+      "norm": "CCAA_ARAGON",
+      "article": "art-140-6",
+      "source": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "source_sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0",
+      "version": "b1bac943f0e5c237717b8bf1bf0cedca6b958352",
+      "territory": "aragon",
+      "tax_year": 2026,
+      "lines": [
+        1747,
+        1764
+      ],
+      "title": "Tasa fiscal sobre el juego relativa a casinos.",
+      "module": "Raw_casino",
+      "scope": "RawCasino",
+      "inputs": [
+        {
+          "name": "casino_game",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Game held in a casino"
+        },
+        {
+          "name": "base_amount",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Recorded taxable base"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "applicable_rate",
+          "type": "decimal",
+          "unit": "fraction",
+          "meaning": "Marginal rate"
+        },
+        {
+          "name": "scale_gross_tax",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Tariff amount"
+        }
+      ],
+      "dependencies": [
+        "Aragón 140-6, 140-7"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Zero outputs outside casino. At zero base report initial marginal rate."
+      ]
+    },
+    {
+      "id": "R20-02",
+      "unit": "ORDEN_HFP_793_2023_VEHICULO:2026:art-1",
+      "norm": "ORDEN_HFP_793_2023_VEHICULO",
+      "article": "art-1",
+      "source": "sources/aux/2026/BOE-A-2023-16462.md",
+      "source_sha256": "14e2d0add643bbe23bfdf29a67a9e065c34c2c46857a629a0c2266922c9a45a5",
+      "version": "a0bbc237cc954cca6f98bf74d397db305e2b055e",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        63,
+        66
+      ],
+      "title": "Revisión del importe de la indemnización.",
+      "module": "Raw_mileage",
+      "scope": "RawMileage",
+      "inputs": [
+        {
+          "name": "service_assignment",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Official assignment"
+        },
+        {
+          "name": "private_vehicle",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Private vehicle"
+        },
+        {
+          "name": "vehicle_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "Other 0, car 1, motorcycle 2"
+        },
+        {
+          "name": "distance",
+          "type": "decimal",
+          "unit": "km",
+          "meaning": "Distance actually driven"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "covered",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Within rate schedule"
+        },
+        {
+          "name": "kilometre_rate",
+          "type": "decimal",
+          "unit": "EUR/km",
+          "meaning": "Unit allowance"
+        },
+        {
+          "name": "allowance",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Travel allowance"
+        }
+      ],
+      "dependencies": [
+        "RD 462/2002 art. 18.1 (external)"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Rate schedule only. Zero monetary outputs outside scope."
+      ]
+    },
+    {
+      "id": "R20-03",
+      "unit": "RDL_1_2002_PLANES_PENSIONES:2026:art-18",
+      "norm": "RDL_1_2002_PLANES_PENSIONES",
+      "article": "art-18",
+      "source": "sources/aux/2026/BOE-A-2002-24252.md",
+      "source_sha256": "b894ad498afc3e47dfaedfe677b88140136415e6d4b7e27d91e69b1baba51ffe",
+      "version": "38be79828b64d254e4c30f7ecd685eb9cb2e1e08",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        912,
+        917
+      ],
+      "title": "Obligaciones frente a tercero.",
+      "module": "Raw_fund",
+      "scope": "RawFund",
+      "inputs": [
+        {
+          "name": "fund_assets",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Book assets"
+        },
+        {
+          "name": "other_debt",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Other third party debt"
+        },
+        {
+          "name": "purchase_debt",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Acquisition debt outstanding"
+        },
+        {
+          "name": "purchase_settled",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Transaction fully settled"
+        },
+        {
+          "name": "benefit_debt",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Beneficiary debt outstanding"
+        },
+        {
+          "name": "benefit_paid",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Benefit paid"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "excluded_debt",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Debts disregarded"
+        },
+        {
+          "name": "counted_debt",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Obligations tested"
+        },
+        {
+          "name": "debt_limit",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Limit"
+        },
+        {
+          "name": "exceeded",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Limit breached"
+        }
+      ],
+      "dependencies": [
+        "RDL 1/2002 art. 18"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Disjoint debt categories at observation time. One transaction per category. Compare before rounding."
+      ]
+    },
+    {
+      "id": "R20-04",
+      "unit": "ISD_29_1987:2026:art-15",
+      "norm": "ISD_29_1987",
+      "article": "art-15",
+      "source": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+      "source_sha256": "a25403afc576154f946eab21aafb8e82fd8030db477348a05034fa3ef370c2af",
+      "version": "ecc4d995586c21893790b4a1b83594d88cdb9b58",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        276,
+        283
+      ],
+      "title": "Ajuar doméstico.",
+      "module": "Raw_household",
+      "scope": "RawHousehold",
+      "inputs": [
+        {
+          "name": "estate_value",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Caudal relicto in estate inventory"
+        },
+        {
+          "name": "assigned_value",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Value assigned by interested parties, zero if absent"
+        },
+        {
+          "name": "absence_proof",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Conclusive evidence of absence"
+        },
+        {
+          "name": "valuation_proof",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Conclusive appraisal available"
+        },
+        {
+          "name": "appraisal",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Appraised amount"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "presumed_value",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Statutory presumption"
+        },
+        {
+          "name": "household_value",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Value included in estate"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Conflicting evidence or competing exceptions"
+        }
+      ],
+      "dependencies": [
+        "Ley 29/1987 art. 15"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Conclusive proof is an evidentiary fact. Flag inconsistent absence and positive proof or competing higher assignment and lower proof. Suppress disputed result to zero."
+      ]
+    },
+    {
+      "id": "R20-05",
+      "unit": "RIVA_1624_1992:2026:art-51-bis",
+      "norm": "RIVA_1624_1992",
+      "article": "art-51-bis",
+      "source": "sources/liva_37_1992/2026/BOE-A-1992-28925.md",
+      "source_sha256": "169fb7ce1ed9a621dd5633f6496075ea297e7830618b97db16355ea5b55b443f",
+      "version": "4e90a689cede4a4fd9acced448678cc731698503",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        2178,
+        2187
+      ],
+      "title": "Concepto de oro de inversión.",
+      "module": "Raw_bullion",
+      "scope": "RawBullion",
+      "inputs": [
+        {
+          "name": "weight_unit",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "kg 1, g 2, oz 3, tael 4, tola 5, other 0"
+        },
+        {
+          "name": "nominal_weight",
+          "type": "decimal",
+          "unit": "stated-unit",
+          "meaning": "Marked weight"
+        },
+        {
+          "name": "actual_weight",
+          "type": "decimal",
+          "unit": "stated-unit",
+          "meaning": "Measured weight"
+        },
+        {
+          "name": "pure_gold",
+          "type": "decimal",
+          "unit": "oz",
+          "meaning": "Fine gold content"
+        },
+        {
+          "name": "is_bar",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Bar versus sheet"
+        },
+        {
+          "name": "fineness",
+          "type": "decimal",
+          "unit": "per-mille",
+          "meaning": "Fineness assay"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "listed_weight",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Denomination in annex"
+        },
+        {
+          "name": "accepted_weight",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Market weight accepted"
+        },
+        {
+          "name": "investment_gold",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Qualifies under annex"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-1992-28740 annex IX and art. 140"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Use annex denominations in stated units as listed. Special bar route only for bars. Sheets at special denomination require review."
+      ]
+    },
+    {
+      "id": "R20-06",
+      "unit": "LGSS_8_2015:2026:art-185",
+      "norm": "LGSS_8_2015",
+      "article": "art-185",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        3133,
+        3144
+      ],
+      "title": "Prestación económica.",
+      "module": "Raw_nursing",
+      "scope": "RawNursing",
+      "inputs": [
+        {
+          "name": "birth_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Infant birth"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "regular_minutes",
+          "type": "integer",
+          "unit": "minutes",
+          "meaning": "Daily schedule before reduction"
+        },
+        {
+          "name": "current_minutes",
+          "type": "integer",
+          "unit": "minutes",
+          "meaning": "Actual daily schedule"
+        },
+        {
+          "name": "daily_base",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Common illness daily regulatory base on record"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "expired",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Age termination"
+        },
+        {
+          "name": "daily_subsidy",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Daily amount"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Access conditions require adjudication"
+        }
+      ],
+      "dependencies": [
+        "LGSS arts. 183, 184, 169–176"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Quantification for existing awards. Positive regular time, current no greater. Before statutory window flag review and zero. Calendar anniversary clipped to month end."
+      ]
+    },
+    {
+      "id": "R20-07",
+      "unit": "CCAA_CATALUNA:2026:art-631-14",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-631-14",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "territory": "cataluna",
+      "tax_year": 2026,
+      "lines": [
+        689,
+        694
+      ],
+      "title": "Regla de mantenimiento.",
+      "module": "Raw_shares",
+      "scope": "RawShares",
+      "inputs": [
+        {
+          "name": "deceased_on",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Death of decedent"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "owner_died",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Acquirer death recorded"
+        },
+        {
+          "name": "death_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Acquirer death"
+        },
+        {
+          "name": "loss_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, ordinary disposal 1, expropriation 2, judicial loss 3, statutory loss 4, force majeure loss or destruction 5"
+        },
+        {
+          "name": "loss_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "First exit from estate"
+        },
+        {
+          "name": "transaction_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, disposal 1, corporate operation 2"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Relevant act"
+        },
+        {
+          "name": "substantial_risk",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Appraiser records potential substantial value loss, direct or indirect"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deadline",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Last day of holding period"
+        },
+        {
+          "name": "exception_applies",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Excused exit or death"
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Observation before final determination"
+        },
+        {
+          "name": "breach",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Established failure"
+        },
+        {
+          "name": "maintained",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Definitive retention condition satisfied"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Incompatible chronology or concurrent conflicting events"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-2024-6951 631-10–13",
+        "BOE-A-2024-6951 631-30–33"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "One acquired holding under specified reduction. Include replacement property where relevant. Calendar anniversary inclusive, clip to last day, observe at day end. Ignore future events. Review pre-origin observations or events, earlier ordinary breach followed by death in term, or simultaneous breach and exception. On review suppress other flags. No assessment of initial entitlement or recovery amount."
+      ]
+    },
+    {
+      "id": "R20-08",
+      "unit": "CCAA_CATALUNA:2026:art-631-28",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-631-28",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "territory": "cataluna",
+      "tax_year": 2026,
+      "lines": [
+        847,
+        852
+      ],
+      "title": "Regla de mantenimiento.",
+      "module": "Raw_natural",
+      "scope": "RawNatural",
+      "inputs": [
+        {
+          "name": "deceased_on",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Death of decedent"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "owner_died",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Acquirer death recorded"
+        },
+        {
+          "name": "death_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Acquirer death"
+        },
+        {
+          "name": "loss_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, ordinary disposal 1, expropriation 2, judicial loss 3, statutory loss 4, force majeure loss or destruction 5"
+        },
+        {
+          "name": "loss_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "First exit from estate"
+        },
+        {
+          "name": "transaction_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, disposal 1, corporate operation 2"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Relevant act"
+        },
+        {
+          "name": "substantial_risk",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Appraiser records potential substantial value loss, direct or indirect"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deadline",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Last day of holding period"
+        },
+        {
+          "name": "exception_applies",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Excused exit or death"
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Observation before final determination"
+        },
+        {
+          "name": "breach",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Established failure"
+        },
+        {
+          "name": "maintained",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Definitive retention condition satisfied"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Incompatible chronology or concurrent conflicting events"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-2024-6951 631-27",
+        "BOE-A-2024-6951 631-30–33"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "One acquired holding under specified reduction. Include replacement property where relevant. Calendar anniversary inclusive, clip to last day, observe at day end. Ignore future events. Review pre-origin observations or events, earlier ordinary breach followed by death in term, or simultaneous breach and exception. On review suppress other flags. No assessment of initial entitlement or recovery amount."
+      ]
+    },
+    {
+      "id": "R20-09",
+      "unit": "CCAA_CATALUNA:2026:art-631-21",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-631-21",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "territory": "cataluna",
+      "tax_year": 2026,
+      "lines": [
+        749,
+        758
+      ],
+      "title": "Regla de mantenimiento.",
+      "module": "Raw_forest",
+      "scope": "RawForest",
+      "inputs": [
+        {
+          "name": "deceased_on",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Death of decedent"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "owner_died",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Acquirer death recorded"
+        },
+        {
+          "name": "death_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Acquirer death"
+        },
+        {
+          "name": "loss_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, ordinary disposal 1, expropriation 2, judicial loss 3, statutory loss 4, force majeure loss or destruction 5"
+        },
+        {
+          "name": "loss_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "First exit from estate"
+        },
+        {
+          "name": "transaction_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, disposal 1, corporate operation 2"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Relevant act"
+        },
+        {
+          "name": "substantial_risk",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Appraiser records potential substantial value loss, direct or indirect"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deadline",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Last day of holding period"
+        },
+        {
+          "name": "exception_applies",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Excused exit or death"
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Observation before final determination"
+        },
+        {
+          "name": "breach",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Established failure"
+        },
+        {
+          "name": "maintained",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Definitive retention condition satisfied"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Incompatible chronology or concurrent conflicting events"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-2024-6951 631-20",
+        "BOE-A-2024-6951 631-30–33"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "One acquired holding under specified reduction. Include replacement property where relevant. Calendar anniversary inclusive, clip to last day, observe at day end. Ignore future events. Review pre-origin observations or events, earlier ordinary breach followed by death in term, or simultaneous breach and exception. On review suppress other flags. No assessment of initial entitlement or recovery amount."
+      ]
+    },
+    {
+      "id": "R20-10",
+      "unit": "CCAA_CATALUNA:2026:art-631-26",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-631-26",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "territory": "cataluna",
+      "tax_year": 2026,
+      "lines": [
+        837,
+        842
+      ],
+      "title": "Regla de mantenimiento.",
+      "module": "Raw_heritage",
+      "scope": "RawHeritage",
+      "inputs": [
+        {
+          "name": "deceased_on",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Death of decedent"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "owner_died",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Acquirer death recorded"
+        },
+        {
+          "name": "death_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Acquirer death"
+        },
+        {
+          "name": "loss_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, ordinary disposal 1, expropriation 2, judicial loss 3, statutory loss 4, force majeure loss or destruction 5"
+        },
+        {
+          "name": "loss_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "First exit from estate"
+        },
+        {
+          "name": "transaction_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, disposal 1, corporate operation 2"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Relevant act"
+        },
+        {
+          "name": "substantial_risk",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Appraiser records potential substantial value loss, direct or indirect"
+        },
+        {
+          "name": "gratuitous",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Exit without consideration"
+        },
+        {
+          "name": "recipient",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "Other 0, Generalitat 1, Catalan territorial local entity 2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deadline",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Last day of holding period"
+        },
+        {
+          "name": "exception_applies",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Excused exit or death"
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Observation before final determination"
+        },
+        {
+          "name": "breach",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Established failure"
+        },
+        {
+          "name": "maintained",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Definitive retention condition satisfied"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Incompatible chronology or concurrent conflicting events"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-2024-6951 631-25",
+        "BOE-A-2024-6951 631-30–33"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "One acquired holding under specified reduction. Include replacement property where relevant. Calendar anniversary inclusive, clip to last day, observe at day end. Ignore future events. Review pre-origin observations or events, earlier ordinary breach followed by death in term, or simultaneous breach and exception. On review suppress other flags. No assessment of initial entitlement or recovery amount."
+      ]
+    },
+    {
+      "id": "R20-11",
+      "unit": "CCAA_CATALUNA:2026:art-632-17",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-632-17",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "territory": "cataluna",
+      "tax_year": 2026,
+      "lines": [
+        1109,
+        1114
+      ],
+      "title": "Regla de mantenimiento.",
+      "module": "Raw_forest_gift",
+      "scope": "RawForestGift",
+      "inputs": [
+        {
+          "name": "gift_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Gift or equivalent transaction"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "owner_died",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Acquirer death recorded"
+        },
+        {
+          "name": "death_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Acquirer death"
+        },
+        {
+          "name": "loss_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, ordinary disposal 1, expropriation 2, judicial loss 3, statutory loss 4, force majeure loss or destruction 5"
+        },
+        {
+          "name": "loss_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "First exit from estate"
+        },
+        {
+          "name": "transaction_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, disposal 1, corporate operation 2"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Relevant act"
+        },
+        {
+          "name": "substantial_risk",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Appraiser records potential substantial value loss, direct or indirect"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deadline",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Last day of holding period"
+        },
+        {
+          "name": "exception_applies",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Excused exit or death"
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Observation before final determination"
+        },
+        {
+          "name": "breach",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Established failure"
+        },
+        {
+          "name": "maintained",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Definitive retention condition satisfied"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Incompatible chronology or concurrent conflicting events"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-2024-6951 632-16",
+        "BOE-A-2024-6951 632-18, 632-19"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "One acquired holding under specified reduction. Include replacement property where relevant. Calendar anniversary inclusive, clip to last day, observe at day end. Ignore future events. Review pre-origin observations or events, earlier ordinary breach followed by death in term, or simultaneous breach and exception. On review suppress other flags. No assessment of initial entitlement or recovery amount."
+      ]
+    },
+    {
+      "id": "R20-12",
+      "unit": "CCAA_CATALUNA:2026:art-632-15",
+      "norm": "CCAA_CATALUNA",
+      "article": "art-632-15",
+      "source": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md",
+      "source_sha256": "36bd036158265b7f61a0adf8e0d4ba1dcd1003ce7545444aa80173974f2493f5",
+      "version": "af00db0c3136bc6b6758ca2cd20807994b70f6c2",
+      "territory": "cataluna",
+      "tax_year": 2026,
+      "lines": [
+        1089,
+        1094
+      ],
+      "title": "Regla de mantenimiento.",
+      "module": "Raw_heritage_gift",
+      "scope": "RawHeritageGift",
+      "inputs": [
+        {
+          "name": "gift_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Gift or equivalent transaction"
+        },
+        {
+          "name": "reference_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Observation"
+        },
+        {
+          "name": "owner_died",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Acquirer death recorded"
+        },
+        {
+          "name": "death_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Acquirer death"
+        },
+        {
+          "name": "loss_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, ordinary disposal 1, expropriation 2, judicial loss 3, statutory loss 4, force majeure loss or destruction 5"
+        },
+        {
+          "name": "loss_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "First exit from estate"
+        },
+        {
+          "name": "transaction_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, disposal 1, corporate operation 2"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Relevant act"
+        },
+        {
+          "name": "substantial_risk",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Appraiser records potential substantial value loss, direct or indirect"
+        },
+        {
+          "name": "gratuitous",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Exit without consideration"
+        },
+        {
+          "name": "recipient",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "Other 0, Generalitat 1, Catalan territorial local entity 2"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deadline",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Last day of holding period"
+        },
+        {
+          "name": "exception_applies",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Excused exit or death"
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Observation before final determination"
+        },
+        {
+          "name": "breach",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Established failure"
+        },
+        {
+          "name": "maintained",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Definitive retention condition satisfied"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Incompatible chronology or concurrent conflicting events"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-2024-6951 632-14",
+        "BOE-A-2024-6951 632-18, 632-19"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "One acquired holding under specified reduction. Include replacement property where relevant. Calendar anniversary inclusive, clip to last day, observe at day end. Ignore future events. Review pre-origin observations or events, earlier ordinary breach followed by death in term, or simultaneous breach and exception. On review suppress other flags. No assessment of initial entitlement or recovery amount."
+      ]
+    },
+    {
+      "id": "R20-13",
+      "unit": "CCAA_GALICIA:2026:art-13-quater",
+      "norm": "CCAA_GALICIA",
+      "article": "art-13-quater",
+      "source": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "source_sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+      "version": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+      "territory": "galicia",
+      "tax_year": 2026,
+      "lines": [
+        1327,
+        1338
+      ],
+      "title": "Bonificación en la cuota íntegra.",
+      "module": "Raw_galicia",
+      "scope": "RawGalicia",
+      "inputs": [
+        {
+          "name": "gross_tax",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Wealth tax after joint limit"
+        },
+        {
+          "name": "solidarity_tax",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Same year ITSGF payable"
+        },
+        {
+          "name": "other_deductions",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Other regional deductions"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "suspended",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Ordinary provision suspended"
+        },
+        {
+          "name": "ordinary_rebate",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Ordinary hypothetical amount"
+        },
+        {
+          "name": "rebate",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Effective regional rebate"
+        },
+        {
+          "name": "remaining_deductions",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Other deductions retained"
+        }
+      ],
+      "dependencies": [
+        "Galicia DT 3",
+        "BOE-A-2022-22684 art. 3 extension note"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Snapshot assumes continued ITSGF applicability. Report ordinary amount separately. Review deduction exhaustion interactions."
+      ]
+    },
+    {
+      "id": "R20-14",
+      "unit": "CCAA_ILLES_BALEARS:2026:art-8",
+      "norm": "CCAA_ILLES_BALEARS",
+      "article": "art-8",
+      "source": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "source_sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1",
+      "version": "7662a9e5c3e3b2220359bd58185c68a1ce678915",
+      "territory": "illes_balears",
+      "tax_year": 2026,
+      "lines": [
+        888,
+        897
+      ],
+      "title": "Mínimo exento.",
+      "module": "Raw_balearic",
+      "scope": "RawBalearic",
+      "inputs": [
+        {
+          "name": "habitual_residence",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "Balearic Islands 1, rest of Spain 2, abroad 3"
+        },
+        {
+          "name": "taxable_base",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Wealth tax base"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "applicable",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Regional provision applies"
+        },
+        {
+          "name": "exempt_minimum",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Nominal applicable allowance"
+        },
+        {
+          "name": "reduced_base",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Base after regional provision"
+        }
+      ],
+      "dependencies": [
+        "BOE-A-1991-14392 arts. 5, 28"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Natural persons with documented habitual residence. No negative base. Outside scope preserve original base."
+      ]
+    },
+    {
+      "id": "R20-15",
+      "unit": "CCAA_EXTREMADURA:2026:art-62",
+      "norm": "CCAA_EXTREMADURA",
+      "article": "art-62",
+      "source": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "source_sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54",
+      "version": "63d32a0bcea7b274aeb235759cbe7879c99d2eb1",
+      "territory": "extremadura",
+      "tax_year": 2026,
+      "lines": [
+        1778,
+        1781
+      ],
+      "title": "Exenciones.",
+      "module": "Raw_raffles",
+      "scope": "RawRaffles",
+      "inputs": [
+        {
+          "name": "game_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "Other 0, raffle 1, tombola 2"
+        },
+        {
+          "name": "nonprofit",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Organiser has non-profit status"
+        },
+        {
+          "name": "prize_value",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Total value of prizes offered"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "regional_exemption",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Autonomous exemption"
+        },
+        {
+          "name": "needs_review",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Unresolved national exemption"
+        }
+      ],
+      "dependencies": [
+        "Extremadura arts. 60–62",
+        "State gaming fee exemptions (external)"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "No negative national determination inferred from regional outcome."
+      ]
+    },
+    {
+      "id": "R20-16",
+      "unit": "LEY_16_1985_PATRIMONIO_HISTORICO:2026:art-78",
+      "norm": "LEY_16_1985_PATRIMONIO_HISTORICO",
+      "article": "art-78",
+      "source": "sources/ip_19_1991/2026/BOE-A-1985-12534.md",
+      "source_sha256": "8776b47a50b22bfe9c3d8aecea9138bcd0084a13050a5821ef1acabe4fa0b082",
+      "version": "7edb24699e599860979ffcf80ee55cc45c8553c6",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        749,
+        756
+      ],
+      "title": "",
+      "module": "Raw_fine",
+      "scope": "RawFine",
+      "inputs": [
+        {
+          "name": "fine_amount",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Fine under historical heritage act"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "executive_body",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Implementing body has authority"
+        },
+        {
+          "name": "council",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Council of Ministers or regional governing council has authority"
+        }
+      ],
+      "dependencies": [
+        "Ley 16/1985 art. 78"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Authority class only. No allocation between councils."
+      ]
+    },
+    {
+      "id": "R20-17",
+      "unit": "LGSS_8_2015:2026:art-143",
+      "norm": "LGSS_8_2015",
+      "article": "art-143",
+      "source": "sources/lgss_8_2015/2026/BOE-A-2015-11724.md",
+      "source_sha256": "c2068c7751f7ed2fd03ea2b52a40e5d8fdf961f9a785dca56175b5f2d30b6c04",
+      "version": "0ad8e3af910bb20bcf78c74380661288b1ebd12b",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        2475,
+        2480
+      ],
+      "title": "Nulidad de pactos.",
+      "module": "Raw_agreements",
+      "scope": "RawAgreements",
+      "inputs": [
+        {
+          "name": "agreement_kind",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "None 0, individual 1, collective 2"
+        },
+        {
+          "name": "premium_shift",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Employer premium charged to employee by agreement"
+        },
+        {
+          "name": "contribution_shift",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Employer share charged to employee by agreement"
+        },
+        {
+          "name": "base_clause",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Agreement specifies contribution base"
+        },
+        {
+          "name": "agreed_base",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Contractual contribution base"
+        },
+        {
+          "name": "recorded_base",
+          "type": "money",
+          "unit": "EUR",
+          "meaning": "Statutory contribution base per contribution record"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "payment_invalid",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Payment clause ground"
+        },
+        {
+          "name": "base_invalid",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Base alteration ground"
+        },
+        {
+          "name": "void_agreement",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Agreement void"
+        }
+      ],
+      "dependencies": [
+        "LGSS art. 147"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Monetary clauses for same period and contingency. Review nonnumeric attempted changes separately."
+      ]
+    },
+    {
+      "id": "R20-18",
+      "unit": "CCAA_LA_RIOJA:2026:art-9",
+      "norm": "CCAA_LA_RIOJA",
+      "article": "art-9",
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "version": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+      "territory": "la_rioja",
+      "tax_year": 2026,
+      "lines": [
+        147,
+        150
+      ],
+      "title": "Base imponible.",
+      "module": "Raw_waste_weight",
+      "scope": "RawWasteWeight",
+      "inputs": [
+        {
+          "name": "landfill_in_region",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Landfill located in La Rioja"
+        },
+        {
+          "name": "for_disposal",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Delivered for elimination"
+        },
+        {
+          "name": "delivered",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Waste delivered or deposited"
+        },
+        {
+          "name": "delivery_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Local delivery date"
+        },
+        {
+          "name": "weight",
+          "type": "decimal",
+          "unit": "kg",
+          "meaning": "Deposited waste mass"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "suspended",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Regional tax suspended"
+        },
+        {
+          "name": "taxable_event",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Event under underlying provision before suspension"
+        },
+        {
+          "name": "nominal_base",
+          "type": "decimal",
+          "unit": "t",
+          "meaning": "Physical base before suspension"
+        },
+        {
+          "name": "effective_base",
+          "type": "decimal",
+          "unit": "t",
+          "meaning": "Effective base"
+        }
+      ],
+      "dependencies": [
+        "La Rioja arts. 3–6, DA 1"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Exercise deliveries only. Physical base zero outside underlying event. Absent accrual uses delivery date and second as ignored placeholders."
+      ]
+    },
+    {
+      "id": "R20-19",
+      "unit": "CCAA_LA_RIOJA:2026:art-12",
+      "norm": "CCAA_LA_RIOJA",
+      "article": "art-12",
+      "source": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "source_sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16",
+      "version": "6342b51e829deabc0e0147bf848b84ec08e7c152",
+      "territory": "la_rioja",
+      "tax_year": 2026,
+      "lines": [
+        177,
+        182
+      ],
+      "title": "Devengo.",
+      "module": "Raw_waste_delivery",
+      "scope": "RawWasteDelivery",
+      "inputs": [
+        {
+          "name": "landfill_in_region",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Landfill located in La Rioja"
+        },
+        {
+          "name": "for_disposal",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Delivered for elimination"
+        },
+        {
+          "name": "delivered",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Waste delivered or deposited"
+        },
+        {
+          "name": "delivery_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Local delivery date"
+        },
+        {
+          "name": "delivery_second",
+          "type": "integer",
+          "unit": "second",
+          "meaning": "Local second of day"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "suspended",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Regional tax suspended"
+        },
+        {
+          "name": "taxable_event",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Event under underlying provision before suspension"
+        },
+        {
+          "name": "accrued",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Effective tax accrual"
+        },
+        {
+          "name": "accrual_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Local date"
+        },
+        {
+          "name": "accrual_second",
+          "type": "integer",
+          "unit": "second",
+          "meaning": "Local second of day"
+        }
+      ],
+      "dependencies": [
+        "La Rioja arts. 3–6, DA 1"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Exercise deliveries only. Physical base zero outside underlying event. Absent accrual uses delivery date and second as ignored placeholders."
+      ]
+    },
+    {
+      "id": "R20-20",
+      "unit": "LIS_27_2014:2026:art-28",
+      "norm": "LIS_27_2014",
+      "article": "art-28",
+      "source": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "source_sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+      "version": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+      "territory": "estatal",
+      "tax_year": 2026,
+      "lines": [
+        1536,
+        1543
+      ],
+      "title": "Devengo del impuesto.",
+      "module": "Raw_corporate",
+      "scope": "RawCorporate",
+      "inputs": [
+        {
+          "name": "period_start",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Financial year opening"
+        },
+        {
+          "name": "financial_close",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Scheduled closing"
+        },
+        {
+          "name": "dissolved",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Company dissolved"
+        },
+        {
+          "name": "dissolution_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Extinction date"
+        },
+        {
+          "name": "moved_abroad",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Spanish resident moved abroad"
+        },
+        {
+          "name": "move_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Residence change"
+        },
+        {
+          "name": "legal_change",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Form, statute or legal regime changed"
+        },
+        {
+          "name": "change_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Change date"
+        },
+        {
+          "name": "form_changed",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Legal form changed"
+        },
+        {
+          "name": "still_subject",
+          "type": "boolean",
+          "unit": "flag",
+          "meaning": "Entity remains subject after change"
+        },
+        {
+          "name": "old_rate",
+          "type": "decimal",
+          "unit": "fraction",
+          "meaning": "Previous tax rate"
+        },
+        {
+          "name": "new_rate",
+          "type": "decimal",
+          "unit": "fraction",
+          "meaning": "New tax rate"
+        },
+        {
+          "name": "old_regime",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "Previous regime identifier"
+        },
+        {
+          "name": "new_regime",
+          "type": "integer",
+          "unit": "code",
+          "meaning": "New regime identifier"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "period_end",
+          "type": "date",
+          "unit": "day",
+          "meaning": "End of tax period"
+        },
+        {
+          "name": "accrual_date",
+          "type": "date",
+          "unit": "day",
+          "meaning": "Accrual"
+        }
+      ],
+      "dependencies": [
+        "LIS art. 27"
+      ],
+      "conventions": [
+        "Nonnegative amounts and quantities. Exact decimals. Money rounds once at final cent, ties away from zero. Dates ISO local calendar, missing event dates ignored when absent.",
+        "Financial year within statutory maximum. One event per category, dates from opening onwards. Regime identifiers opaque. Form change entails legal_change."
+      ]
+    }
+  ]
+}
