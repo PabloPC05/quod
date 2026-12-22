@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-04",
+  "role": "auditor",
+  "module": "Raw_household",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-15",
+      "summary": "Parcial. La presunción y pruebas se aplican al caudal agregado. Faltan naturaleza y uso por bien para revisar el perímetro del ajuar y resolver los supuestos que el módulo remite a revisión."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-15",
+      "summary": "La presunción y pruebas se aplican al caudal agregado. Faltan naturaleza y uso por bien para revisar el perímetro del ajuar y resolver los supuestos que el módulo remite a revisión.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-20",
+  "role": "auditor",
+  "module": "Raw_corporate",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-28",
+      "summary": "Parcial. Devengo al cierre con supuestos del art. 27. still_subject presupone la sujeción resultante y solo cabe un cambio por categoría. El contrato mezcla disolución y fecha de extinción en el supuesto 27.2.a."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-28",
+      "summary": "Devengo al cierre con supuestos del art. 27. still_subject presupone la sujeción resultante y solo cabe un cambio por categoría. El contrato mezcla disolución y fecha de extinción en el supuesto 27.2.a.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-11",
+  "role": "auditor",
+  "module": "Raw_forest_gift",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-632-17",
+      "summary": "Parcial. Diez años desde negocio gratuito y fallecimiento modelados. Se presupone el supuesto forestal del art. 632-16 y queda sin resolver la concurrencia de incumplimiento y excepción."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-632-17",
+      "summary": "Diez años desde negocio gratuito y fallecimiento modelados. Se presupone el supuesto forestal del art. 632-16 y queda sin resolver la concurrencia de incumplimiento y excepción.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

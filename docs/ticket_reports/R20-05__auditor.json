@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-05",
+  "role": "auditor",
+  "module": "Raw_bullion",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-51-bis",
+      "summary": "Parcial. El anexo y la tolerancia se trasladan, pero una lámina de 12,5 kg produce rechazo sin la revisión exigida por el contrato. Falta resolver su encaje en el art. 51 bis."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-51-bis",
+      "summary": "El anexo y la tolerancia se trasladan, pero una lámina de 12,5 kg produce rechazo sin la revisión exigida por el contrato. Falta resolver su encaje en el art. 51 bis.",
+      "severity": "alta",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}

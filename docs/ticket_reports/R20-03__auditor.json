@@ -1,0 +1,31 @@
+{
+  "ticket_id": "R20-03",
+  "role": "auditor",
+  "module": "Raw_fund",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-18",
+      "summary": "Parcial. El 5 % se compara sin redondeo y las dos exclusiones se distinguen. Una operación por categoría impide combinar varios débitos con estados de liquidación distintos sin calcular subtotales fuera."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art-18",
+      "summary": "El 5 % se compara sin redondeo y las dos exclusiones se distinguen. Una operación por categoría impide combinar varios débitos con estados de liquidación distintos sin calcular subtotales fuera.",
+      "severity": "alta",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git diff --check b59d3332 -- src/full20/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/q20blind.py",
+      "status": "ok"
+    }
+  ]
+}
