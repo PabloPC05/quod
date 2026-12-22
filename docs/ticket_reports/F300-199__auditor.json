@@ -1,0 +1,34 @@
+{
+  "ticket_id": "F300-199",
+  "role": "auditor",
+  "module": "Batch_dauctionopeningbid",
+  "thresholds_verified": [
+    "10%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-104",
+      "summary": "Revisión estática de sources/lgt_58_2003/2026/BOE-A-2005-14803.md:2170-2189 frente al manifiesto y al contrato público, línea de referencia 2176. Se conserva el texto con sangría Markdown ante >."
+    },
+    {
+      "article": "art-104",
+      "summary": "Producto decimal con una conversión monetaria final."
+    },
+    {
+      "article": "art-104",
+      "summary": "Una única definición sin conflicto interno. El llamador acredita el devengo y los demás requisitos mediante conditions_met. Alcance parcial sin comprobación dinámica ni validación fiscal."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git diff b59d3332 7fba948a -- src/f300/2026",
+      "status": "ok"
+    },
+    {
+      "command": "python3 /tmp/audit300.py",
+      "status": "ok"
+    }
+  ]
+}
