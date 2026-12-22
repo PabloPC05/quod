@@ -17,11 +17,11 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | Dimensión | Barra | Verificados | Con módulo en `src/` | Denominador | Desglose por estado |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| Preceptos **computacionales** (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 609/6898 (8.8%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (136 en `src/`, 107 planif.) |
-| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 609/7343 (8.3%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████▓▓▓░░░░░` | 281/487 (57.7%) | 394/487 (80.9%) | 487 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 113 (84 con código, 29 esqueletos) · planif. sin `src/`: 93 |
+| Preceptos **computacionales** (39 normas indexadas) | `█▓▓░░░░░░░░░░░░░░░░░` | 459/6898 (6.7%) | 909/6898 (13.2%) | 6898 | `validado_aeat`: 0 · `auditado`: 459 · `contrastado`: 0 · `en_curso`: 14 · `pendiente`: 6425 (436 en `src/`, 107 planif.) |
+| Universo **total** `legalize-es` (39 normas indexadas) | `█▓░░░░░░░░░░░░░░░░░░` | 459/7343 (6.3%) | 909/7343 (12.4%) | 7343 | `computacionales`: 6898 · `no_computacional`: 445 (6.1%; 420 auto, 25 expl.) |
+| Módulos Catala (`src/` + backlog planificado) | `███████▓▓▓▓▓▓▓▓▓▓░░░` | 281/787 (35.7%) | 694/787 (88.2%) | 787 | `validado_aeat`: 0 · `auditado`: 281 (65 con `__auditor.json`, 216 heredados) · `pendiente`: 413 (384 con código, 29 esqueletos) · planif. sin `src/`: 93 |
 
-Índice inverso determinista: **716 preceptos** vinculados a módulos/tickets en **31 ficheros `legalize-es`**.
+Índice inverso determinista: **1016 preceptos** vinculados a módulos/tickets en **34 ficheros `legalize-es`**.
 
 ### Progreso por oleada
 
@@ -33,20 +33,21 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | Oleada 4 — LIS, IVA, LSC, LGSS y pagos a cuenta | `██████▓▓▓▓▓▓▓▓░░░░░░` | 17/57 (29.8%) | `██████▓▓▓▓▓▓▓▓▓░░░░░` | 29/92 (31.5%) | `val`: 0 · `aud`: 29 · `con`: 0 · `cur`: 1 · `pen`: 62 |
 | Oleada 5 — ISD donaciones, IP e ITSGF | `███▓▓▓░░░░░░░░░░░░░░` | 7/42 (16.7%) | `████▓▓░░░░░░░░░░░░░░` | 12/56 (21.4%) | `val`: 0 · `aud`: 12 · `con`: 0 · `cur`: 1 · `pen`: 43 |
 | Oleada 6 — LGT deuda y sanciones | `███████████▓▓▓▓▓▓▓▓▓` | 8/14 (57.1%) | `███████████▓▓▓▓▓▓▓▓▓` | 11/20 (55.0%) | `val`: 0 · `aud`: 11 · `con`: 0 · `cur`: 0 · `pen`: 9 |
+| Oleada F300 | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/300 (0.0%) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/300 (0.0%) | `val`: 0 · `aud`: 0 · `con`: 0 · `cur`: 0 · `pen`: 300 |
 | Piloto fiscal aislado (`src/pilot/`) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/32 (0.0%) | `▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓` | 0/29 (0.0%) | `val`: 0 · `aud`: 0 · `con`: 0 · `cur`: 0 · `pen`: 29 |
 
 ### Progreso por norma / ley (`sources/MANIFEST.json`)
 
 | Norma (`norm_id`) | `legalize_path` / fuente | Total | `no_comp` | Comp. | Barra (computacionales) | Verif. / Comp. | Verif. / Total | Desglose (`val`/`aud`/`con`/`cur`/`pen`) |
 | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | :--- |
-| `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `████▓░░░░░░░░░░░░░░░` | 19/91 (20.9%) | 19/94 (20.2%) | 0/19/0/0/72 |
-| `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `████▓░░░░░░░░░░░░░░░` | 22/108 (20.4%) | 22/118 (18.6%) | 0/22/0/0/86 |
-| `CCAA_ASTURIAS` | `es-as/57/BOE-A-2015-945.md` | 97 | 6 | 91 | `███████▓░░░░░░░░░░░░` | 32/91 (35.2%) | 32/97 (33.0%) | 0/32/0/0/59 |
+| `CCAA_ANDALUCIA` | `es-an/ea/BOE-A-2021-17915.md` | 94 | 3 | 91 | `████▓▓▓▓▓░░░░░░░░░░░` | 19/91 (20.9%) | 19/94 (20.2%) | 0/19/0/0/72 |
+| `CCAA_ARAGON` | `es-ar/a8/BOA-d-2005-90006.md` | 118 | 10 | 108 | `████▓▓▓▓▓▓░░░░░░░░░░` | 22/108 (20.4%) | 22/118 (18.6%) | 0/22/0/0/86 |
+| `CCAA_ASTURIAS` | `es-as/57/BOE-A-2015-945.md` | 97 | 6 | 91 | `███████▓▓▓▓▓░░░░░░░░` | 32/91 (35.2%) | 32/97 (33.0%) | 0/32/0/0/59 |
 | `CCAA_BIZKAIA` | `foral_official_pdf` (`sources/ccaa/2026/bizkaia/NF-13-2013.md`) | n/d | n/d | n/d | *sin índice Markdown* | n/d | n/d | 0 en `src/`, 29 tickets planificados |
-| `CCAA_CANARIAS` | `es-cn/3c/BOC-j-2009-90008.md` | 93 | 2 | 91 | `███████░░░░░░░░░░░░░` | 34/91 (37.4%) | 34/93 (36.6%) | 0/34/0/0/57 |
-| `CCAA_CANTABRIA` | `es-cb/34/BOCT-c-2008-90028.md` | 34 | 3 | 31 | `█░░░░░░░░░░░░░░░░░░░` | 2/31 (6.5%) | 2/34 (5.9%) | 0/2/0/0/29 |
-| `CCAA_CASTILLA_LA_MANCHA` | `es-cm/98/BOE-A-2014-1368.md` | 59 | 8 | 51 | `███████████░░░░░░░░░` | 27/51 (52.9%) | 27/59 (45.8%) | 0/27/0/0/24 |
-| `CCAA_CASTILLA_Y_LEON` | `es-cl/9c/BOCL-h-2013-90254.md` | 88 | 23 | 65 | `███░░░░░░░░░░░░░░░░░` | 10/65 (15.4%) | 10/88 (11.4%) | 0/10/0/0/55 |
+| `CCAA_CANARIAS` | `es-cn/3c/BOC-j-2009-90008.md` | 93 | 2 | 91 | `███████▓▓▓▓▓░░░░░░░░` | 34/91 (37.4%) | 34/93 (36.6%) | 0/34/0/0/57 |
+| `CCAA_CANTABRIA` | `es-cb/34/BOCT-c-2008-90028.md` | 34 | 3 | 31 | `█▓▓░░░░░░░░░░░░░░░░░` | 2/31 (6.5%) | 2/34 (5.9%) | 0/2/0/0/29 |
+| `CCAA_CASTILLA_LA_MANCHA` | `es-cm/98/BOE-A-2014-1368.md` | 59 | 8 | 51 | `███████████▓▓▓▓░░░░░` | 27/51 (52.9%) | 27/59 (45.8%) | 0/27/0/0/24 |
+| `CCAA_CASTILLA_Y_LEON` | `es-cl/9c/BOCL-h-2013-90254.md` | 88 | 23 | 65 | `███▓▓▓░░░░░░░░░░░░░░` | 10/65 (15.4%) | 10/88 (11.4%) | 0/10/0/0/55 |
 | `CCAA_CATALUNA` | `es-ct/4a/BOE-A-2024-6951.md` | 167 | 5 | 162 | `██░░░░░░░░░░░░░░░░░░` | 18/162 (11.1%) | 18/167 (10.8%) | 0/18/0/0/144 |
 | `CCAA_COMUNITAT_VALENCIANA` | `es-vc/d1/BOE-A-1998-8202.md` | 52 | 8 | 44 | `█▓░░░░░░░░░░░░░░░░░░` | 3/44 (6.8%) | 3/52 (5.8%) | 0/3/0/1/40 |
 | `CCAA_EXTREMADURA` | `es-ex/a1/BOE-A-2018-8159.md` | 133 | 12 | 121 | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) | 25/133 (18.8%) | 0/25/0/0/96 |
@@ -58,25 +59,25 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | `CCAA_NAVARRA` | `es-nc/4c/BON-n-2008-90013.md` | 202 | 6 | 196 | `░░░░░░░░░░░░░░░░░░░░` | 0/196 (0.0%) | 0/202 (0.0%) | 0/0/0/0/196 |
 | `CODIGO_CIVIL` | `es/df/BOE-A-1889-4763.md` | 1997 | 83 | 1914 | `█░░░░░░░░░░░░░░░░░░░` | 2/1914 (0.1%) | 2/1997 (0.1%) | 0/2/0/0/1912 |
 | `IP_19_1991` | `es/48/BOE-A-1991-14392.md` | 47 | 3 | 44 | `░░░░░░░░░░░░░░░░░░░░` | 0/44 (0.0%) | 0/47 (0.0%) | 0/0/0/0/44 |
-| `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `███▓░░░░░░░░░░░░░░░░` | 7/47 (14.9%) | 7/53 (13.2%) | 0/7/0/0/40 |
+| `ISD_29_1987` | `es/cc/BOE-A-1987-28141.md` | 53 | 6 | 47 | `███▓▓░░░░░░░░░░░░░░░` | 7/47 (14.9%) | 7/53 (13.2%) | 0/7/0/0/40 |
 | `ITSGF_38_2022` | `es/08/BOE-A-2022-22684.md` | 21 | 9 | 12 | `░░░░░░░░░░░░░░░░░░░░` | 0/12 (0.0%) | 0/21 (0.0%) | 0/0/0/0/12 |
-| `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `░░░░░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
+| `LETA_20_2007` | `es/cf/BOE-A-2007-13409.md` | 76 | 20 | 56 | `▓▓▓▓░░░░░░░░░░░░░░░░` | 0/56 (0.0%) | 0/76 (0.0%) | 0/0/0/0/56 |
 | `LEY_16_1985_PATRIMONIO_HISTORICO` | `es/ad/BOE-A-1985-12534.md` | 101 | 4 | 97 | `░░░░░░░░░░░░░░░░░░░░` | 0/97 (0.0%) | 0/101 (0.0%) | 0/0/0/0/97 |
 | `LEY_22_2009_FINANCIACION_CCAA` | `es/e8/BOE-A-2009-20375.md` | 91 | 6 | 85 | `█░░░░░░░░░░░░░░░░░░░` | 1/85 (1.2%) | 1/91 (1.1%) | 0/1/0/0/84 |
 | `LEY_31_2022_IPREM` | `es/55/BOE-A-2022-22128.md` | 298 | 40 | 258 | `░░░░░░░░░░░░░░░░░░░░` | 0/258 (0.0%) | 0/298 (0.0%) | 0/0/0/0/258 |
-| `LEY_49_2002_MECENAZGO` | `es/e7/BOE-A-2002-25039.md` | 54 | 4 | 50 | `░░░░░░░░░░░░░░░░░░░░` | 0/50 (0.0%) | 0/54 (0.0%) | 0/0/0/0/50 |
+| `LEY_49_2002_MECENAZGO` | `es/e7/BOE-A-2002-25039.md` | 54 | 4 | 50 | `▓▓▓░░░░░░░░░░░░░░░░░` | 0/50 (0.0%) | 0/54 (0.0%) | 0/0/0/0/50 |
 | `LGSS_8_2015` | `es/e8/BOE-A-2015-11724.md` | 513 | 18 | 495 | `█▓░░░░░░░░░░░░░░░░░░` | 4/495 (0.8%) | 4/513 (0.8%) | 0/4/0/0/491 |
-| `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█▓░░░░░░░░░░░░░░░░░░` | 11/317 (3.5%) | 11/335 (3.3%) | 0/11/0/0/306 |
+| `LGT_58_2003` | `es/62/BOE-A-2003-23186.md` | 335 | 18 | 317 | `█▓▓░░░░░░░░░░░░░░░░░` | 11/317 (3.5%) | 11/335 (3.3%) | 0/11/0/0/306 |
 | `LIRPF_35_2006` | `es/7f/BOE-A-2006-20764.md` | 227 | 25 | 202 | `████████▓░░░░░░░░░░░` | 81/202 (40.1%) | 81/227 (35.7%) | 0/81/0/5/116 |
-| `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓░░░░░░░░░░░░░░░░░░` | 2/197 (1.0%) | 2/213 (0.9%) | 0/2/0/0/195 |
-| `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓░░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
+| `LIS_27_2014` | `es/8b/BOE-A-2014-12328.md` | 213 | 16 | 197 | `█▓▓▓░░░░░░░░░░░░░░░░` | 2/197 (1.0%) | 2/213 (0.9%) | 0/2/0/0/195 |
+| `LIVA_37_1992` | `es/e6/BOE-A-1992-28740.md` | 242 | 12 | 230 | `█▓▓░░░░░░░░░░░░░░░░░` | 11/230 (4.8%) | 11/242 (4.5%) | 0/11/0/0/219 |
 | `LSC_1_2010` | `es/da/BOE-A-2010-10544.md` | 628 | 25 | 603 | `█▓░░░░░░░░░░░░░░░░░░` | 8/603 (1.3%) | 8/628 (1.3%) | 0/8/0/0/595 |
 | `ORDEN_HFP_792_2023_DIETAS` | `es/aa/BOE-A-2023-16461.md` | 2 | 1 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/2 (0.0%) | 0/0/0/0/1 |
 | `ORDEN_HFP_793_2023_VEHICULO` | `es/55/BOE-A-2023-16462.md` | 3 | 2 | 1 | `░░░░░░░░░░░░░░░░░░░░` | 0/1 (0.0%) | 0/3 (0.0%) | 0/0/0/0/1 |
 | `RDL_13_2022_COTIZACION_AUTONOMOS` | `es/71/BOE-A-2022-12482.md` | 29 | 6 | 23 | `░░░░░░░░░░░░░░░░░░░░` | 0/23 (0.0%) | 0/29 (0.0%) | 0/0/0/0/23 |
 | `RDL_1_2002_PLANES_PENSIONES` | `es/b9/BOE-A-2002-24252.md` | 119 | 6 | 113 | `░░░░░░░░░░░░░░░░░░░░` | 0/113 (0.0%) | 0/119 (0.0%) | 0/0/0/0/113 |
-| `RGAT_1065_2007` | `es/97/BOE-A-2007-15984.md` | 264 | 7 | 257 | `░░░░░░░░░░░░░░░░░░░░` | 0/257 (0.0%) | 0/264 (0.0%) | 0/0/0/0/257 |
-| `RGR_939_2005` | `es/aa/BOE-A-2005-14803.md` | 147 | 4 | 143 | `░░░░░░░░░░░░░░░░░░░░` | 0/143 (0.0%) | 0/147 (0.0%) | 0/0/0/0/143 |
+| `RGAT_1065_2007` | `es/97/BOE-A-2007-15984.md` | 264 | 7 | 257 | `▓▓░░░░░░░░░░░░░░░░░░` | 0/257 (0.0%) | 0/264 (0.0%) | 0/0/0/0/257 |
+| `RGR_939_2005` | `es/aa/BOE-A-2005-14803.md` | 147 | 4 | 143 | `▓░░░░░░░░░░░░░░░░░░░` | 0/143 (0.0%) | 0/147 (0.0%) | 0/0/0/0/143 |
 | `RIRPF_439_2007` | `es/34/BOE-A-2007-6820.md` | 166 | 8 | 158 | `████████████▓░░░░░░░` | 95/158 (60.1%) | 95/166 (57.2%) | 0/95/0/4/59 |
 | `RIVA_1624_1992` | `es/8a/BOE-A-1992-28925.md` | 145 | 11 | 134 | `░░░░░░░░░░░░░░░░░░░░` | 0/134 (0.0%) | 0/145 (0.0%) | 0/0/0/0/134 |
 
@@ -84,14 +85,14 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 
 | CCAA | Norma | Módulos (barra) | Módulos verif. / total | Preceptos norma (barra comp.) | Verif. / Comp. |
 | :--- | :--- | :--- | ---: | :--- | ---: |
-| `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 12/12 (100.0%) | `████▓░░░░░░░░░░░░░░░` | 19/91 (20.9%) |
-| `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████▓░░░░░░░░░░░░░░░` | 22/108 (20.4%) |
-| `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████▓░░░░░░░░░░░░` | 32/91 (35.2%) |
+| `andalucia` | `CCAA_ANDALUCIA` | `████████████████████` | 12/12 (100.0%) | `████▓▓▓▓▓░░░░░░░░░░░` | 19/91 (20.9%) |
+| `aragon` | `CCAA_ARAGON` | `████████████████████` | 14/14 (100.0%) | `████▓▓▓▓▓▓░░░░░░░░░░` | 22/108 (20.4%) |
+| `asturias` | `CCAA_ASTURIAS` | `████████████████████` | 20/20 (100.0%) | `███████▓▓▓▓▓░░░░░░░░` | 32/91 (35.2%) |
 | `bizkaia` | `CCAA_BIZKAIA` | `░░░░░░░░░░░░░░░░░░░░` | 0/29 (0.0%) | *sin índice Markdown (`foral_official_pdf`)* | n/d |
-| `canarias` | `CCAA_CANARIAS` | `████████████████████` | 18/18 (100.0%) | `███████░░░░░░░░░░░░░` | 34/91 (37.4%) |
-| `cantabria` | `CCAA_CANTABRIA` | `████████████████████` | 18/18 (100.0%) | `█░░░░░░░░░░░░░░░░░░░` | 2/31 (6.5%) |
-| `castilla_la_mancha` | `CCAA_CASTILLA_LA_MANCHA` | `████████████████████` | 14/14 (100.0%) | `███████████░░░░░░░░░` | 27/51 (52.9%) |
-| `castilla_y_leon` | `CCAA_CASTILLA_Y_LEON` | `████████████████████` | 15/15 (100.0%) | `███░░░░░░░░░░░░░░░░░` | 10/65 (15.4%) |
+| `canarias` | `CCAA_CANARIAS` | `████████████████████` | 18/18 (100.0%) | `███████▓▓▓▓▓░░░░░░░░` | 34/91 (37.4%) |
+| `cantabria` | `CCAA_CANTABRIA` | `████████████████████` | 18/18 (100.0%) | `█▓▓░░░░░░░░░░░░░░░░░` | 2/31 (6.5%) |
+| `castilla_la_mancha` | `CCAA_CASTILLA_LA_MANCHA` | `████████████████████` | 14/14 (100.0%) | `███████████▓▓▓▓░░░░░` | 27/51 (52.9%) |
+| `castilla_y_leon` | `CCAA_CASTILLA_Y_LEON` | `████████████████████` | 15/15 (100.0%) | `███▓▓▓░░░░░░░░░░░░░░` | 10/65 (15.4%) |
 | `cataluna` | `CCAA_CATALUNA` | `████████████████████` | 13/13 (100.0%) | `██░░░░░░░░░░░░░░░░░░` | 18/162 (11.1%) |
 | `comunitat_valenciana` | `CCAA_COMUNITAT_VALENCIANA` | `███████████████████░` | 23/24 (95.8%) | `█▓░░░░░░░░░░░░░░░░░░` | 3/44 (6.8%) |
 | `extremadura` | `CCAA_EXTREMADURA` | `████████████████████` | 16/16 (100.0%) | `████░░░░░░░░░░░░░░░░` | 25/121 (20.7%) |
@@ -916,3 +917,308 @@ AGENTS.md («integrar no es validar») y no rebaja ni sube ninguna fila: la matr
 | — | `Madrid_property_general_charge` | `src/pilot/2026/madrid_property_general_charge.catala_en.md` | `pendiente` |
 | — | `Madrid_notarial_general_charge` | `src/pilot/2026/madrid_notarial_general_charge.catala_en.md` | `pendiente` |
 | — | `Lirpf_estimated_income_valuation` | `src/pilot/2026/lirpf_estimated_income_valuation.catala_en.md` | `pendiente` |
+
+## Lote F300 de 2026
+
+| Ticket | Módulo | Archivo | Estado |
+| --- | --- | --- | --- |
+| F300-001 | `Batch_areductionandaluciaart27` | `src/f300/2026/batch_areductionandaluciaart27.catala_en.md` | `pendiente` |
+| F300-002 | `Batch_areductionandaluciaart30` | `src/f300/2026/batch_areductionandaluciaart30.catala_en.md` | `pendiente` |
+| F300-003 | `Batch_areductionandaluciaart31` | `src/f300/2026/batch_areductionandaluciaart31.catala_en.md` | `pendiente` |
+| F300-004 | `Batch_areductionandaluciaart32` | `src/f300/2026/batch_areductionandaluciaart32.catala_en.md` | `pendiente` |
+| F300-005 | `Batch_areductionandaluciaart33` | `src/f300/2026/batch_areductionandaluciaart33.catala_en.md` | `pendiente` |
+| F300-006 | `Batch_areductionandaluciaart34` | `src/f300/2026/batch_areductionandaluciaart34.catala_en.md` | `pendiente` |
+| F300-007 | `Batch_areductionandaluciaart35` | `src/f300/2026/batch_areductionandaluciaart35.catala_en.md` | `pendiente` |
+| F300-008 | `Batch_areductionandaluciaart36` | `src/f300/2026/batch_areductionandaluciaart36.catala_en.md` | `pendiente` |
+| F300-009 | `Batch_areductionaragonart1312` | `src/f300/2026/batch_areductionaragonart1312.catala_en.md` | `pendiente` |
+| F300-010 | `Batch_areductionaragonart1313` | `src/f300/2026/batch_areductionaragonart1313.catala_en.md` | `pendiente` |
+| F300-011 | `Batch_areductionaragonart1314` | `src/f300/2026/batch_areductionaragonart1314.catala_en.md` | `pendiente` |
+| F300-012 | `Batch_areductionaragonart1315` | `src/f300/2026/batch_areductionaragonart1315.catala_en.md` | `pendiente` |
+| F300-013 | `Batch_areductionaragonart1316` | `src/f300/2026/batch_areductionaragonart1316.catala_en.md` | `pendiente` |
+| F300-014 | `Batch_areductionaragonart1317` | `src/f300/2026/batch_areductionaragonart1317.catala_en.md` | `pendiente` |
+| F300-015 | `Batch_areductionaragonart1318` | `src/f300/2026/batch_areductionaragonart1318.catala_en.md` | `pendiente` |
+| F300-016 | `Batch_areductionaragonart1321` | `src/f300/2026/batch_areductionaragonart1321.catala_en.md` | `pendiente` |
+| F300-017 | `Batch_areductionaragonart1322` | `src/f300/2026/batch_areductionaragonart1322.catala_en.md` | `pendiente` |
+| F300-018 | `Batch_areductionaragonart1323` | `src/f300/2026/batch_areductionaragonart1323.catala_en.md` | `pendiente` |
+| F300-019 | `Batch_areductionaragonart1324` | `src/f300/2026/batch_areductionaragonart1324.catala_en.md` | `pendiente` |
+| F300-020 | `Batch_areductionaragonart1325` | `src/f300/2026/batch_areductionaragonart1325.catala_en.md` | `pendiente` |
+| F300-021 | `Batch_areductionaragonart1328` | `src/f300/2026/batch_areductionaragonart1328.catala_en.md` | `pendiente` |
+| F300-022 | `Batch_areductionasturiasart18` | `src/f300/2026/batch_areductionasturiasart18.catala_en.md` | `pendiente` |
+| F300-023 | `Batch_areductionasturiasart18bis` | `src/f300/2026/batch_areductionasturiasart18bis.catala_en.md` | `pendiente` |
+| F300-024 | `Batch_areductionasturiasart18ter` | `src/f300/2026/batch_areductionasturiasart18ter.catala_en.md` | `pendiente` |
+| F300-025 | `Batch_areductionasturiasart18quater` | `src/f300/2026/batch_areductionasturiasart18quater.catala_en.md` | `pendiente` |
+| F300-026 | `Batch_areductionasturiasart19` | `src/f300/2026/batch_areductionasturiasart19.catala_en.md` | `pendiente` |
+| F300-027 | `Batch_areductionasturiasart19bis` | `src/f300/2026/batch_areductionasturiasart19bis.catala_en.md` | `pendiente` |
+| F300-028 | `Batch_areductionasturiasart19ter` | `src/f300/2026/batch_areductionasturiasart19ter.catala_en.md` | `pendiente` |
+| F300-029 | `Batch_areductionasturiasart19quater` | `src/f300/2026/batch_areductionasturiasart19quater.catala_en.md` | `pendiente` |
+| F300-030 | `Batch_areductionasturiasart20` | `src/f300/2026/batch_areductionasturiasart20.catala_en.md` | `pendiente` |
+| F300-031 | `Batch_acreditandaluciaart40` | `src/f300/2026/batch_acreditandaluciaart40.catala_en.md` | `pendiente` |
+| F300-032 | `Batch_acreditandaluciaart48` | `src/f300/2026/batch_acreditandaluciaart48.catala_en.md` | `pendiente` |
+| F300-033 | `Batch_acreditaragonart1214` | `src/f300/2026/batch_acreditaragonart1214.catala_en.md` | `pendiente` |
+| F300-034 | `Batch_acreditaragonart1215` | `src/f300/2026/batch_acreditaragonart1215.catala_en.md` | `pendiente` |
+| F300-035 | `Batch_acreditaragonart1217` | `src/f300/2026/batch_acreditaragonart1217.catala_en.md` | `pendiente` |
+| F300-036 | `Batch_acreditaragonart12110` | `src/f300/2026/batch_acreditaragonart12110.catala_en.md` | `pendiente` |
+| F300-037 | `Batch_acreditaragonart1223` | `src/f300/2026/batch_acreditaragonart1223.catala_en.md` | `pendiente` |
+| F300-038 | `Batch_acreditaragonart1227` | `src/f300/2026/batch_acreditaragonart1227.catala_en.md` | `pendiente` |
+| F300-039 | `Batch_acreditaragonart12210` | `src/f300/2026/batch_acreditaragonart12210.catala_en.md` | `pendiente` |
+| F300-040 | `Batch_acreditaragonart13110` | `src/f300/2026/batch_acreditaragonart13110.catala_en.md` | `pendiente` |
+| F300-041 | `Batch_acreditaragonart1326` | `src/f300/2026/batch_acreditaragonart1326.catala_en.md` | `pendiente` |
+| F300-042 | `Batch_acreditaragonart1501` | `src/f300/2026/batch_acreditaragonart1501.catala_en.md` | `pendiente` |
+| F300-043 | `Batch_achargeandaluciaart43` | `src/f300/2026/batch_achargeandaluciaart43.catala_en.md` | `pendiente` |
+| F300-044 | `Batch_achargeandaluciaart44` | `src/f300/2026/batch_achargeandaluciaart44.catala_en.md` | `pendiente` |
+| F300-045 | `Batch_achargeandaluciaart45` | `src/f300/2026/batch_achargeandaluciaart45.catala_en.md` | `pendiente` |
+| F300-046 | `Batch_achargeandaluciaart46` | `src/f300/2026/batch_achargeandaluciaart46.catala_en.md` | `pendiente` |
+| F300-047 | `Batch_achargeandaluciaart49` | `src/f300/2026/batch_achargeandaluciaart49.catala_en.md` | `pendiente` |
+| F300-048 | `Batch_achargeandaluciaart50` | `src/f300/2026/batch_achargeandaluciaart50.catala_en.md` | `pendiente` |
+| F300-049 | `Batch_achargeandaluciaart51` | `src/f300/2026/batch_achargeandaluciaart51.catala_en.md` | `pendiente` |
+| F300-050 | `Batch_achargearagonart1213` | `src/f300/2026/batch_achargearagonart1213.catala_en.md` | `pendiente` |
+| F300-051 | `Batch_bclientincomeshare` | `src/f300/2026/batch_bclientincomeshare.catala_en.md` | `pendiente` |
+| F300-052 | `Batch_bextraactivitylimit` | `src/f300/2026/batch_bextraactivitylimit.catala_en.md` | `pendiente` |
+| F300-053 | `Batch_bcarerelativedisability` | `src/f300/2026/batch_bcarerelativedisability.catala_en.md` | `pendiente` |
+| F300-054 | `Batch_bcapitalizedunemploymentadvice` | `src/f300/2026/batch_bcapitalizedunemploymentadvice.catala_en.md` | `pendiente` |
+| F300-055 | `Batch_bcollaboratingrelativediscount` | `src/f300/2026/batch_bcollaboratingrelativediscount.catala_en.md` | `pendiente` |
+| F300-056 | `Batch_bcitycontributiondiscount` | `src/f300/2026/batch_bcitycontributiondiscount.catala_en.md` | `pendiente` |
+| F300-057 | `Batch_bfarmrelativediscount` | `src/f300/2026/batch_bfarmrelativediscount.catala_en.md` | `pendiente` |
+| F300-058 | `Batch_breturntoworkdiscount` | `src/f300/2026/batch_breturntoworkdiscount.catala_en.md` | `pendiente` |
+| F300-059 | `Batch_bchildcarediscount` | `src/f300/2026/batch_bchildcarediscount.catala_en.md` | `pendiente` |
+| F300-060 | `Batch_bcapitalizedcessationadvice` | `src/f300/2026/batch_bcapitalizedcessationadvice.catala_en.md` | `pendiente` |
+| F300-061 | `Batch_badultchilddisability` | `src/f300/2026/batch_badultchilddisability.catala_en.md` | `pendiente` |
+| F300-062 | `Batch_bdeferreddebtsurcharge` | `src/f300/2026/batch_bdeferreddebtsurcharge.catala_en.md` | `pendiente` |
+| F300-063 | `Batch_blatepaymentsurcharge` | `src/f300/2026/batch_blatepaymentsurcharge.catala_en.md` | `pendiente` |
+| F300-064 | `Batch_bsettlementpenalty` | `src/f300/2026/batch_bsettlementpenalty.catala_en.md` | `pendiente` |
+| F300-065 | `Batch_benforcementcosts` | `src/f300/2026/batch_benforcementcosts.catala_en.md` | `pendiente` |
+| F300-066 | `Batch_boccupationalreserveminimum` | `src/f300/2026/batch_boccupationalreserveminimum.catala_en.md` | `pendiente` |
+| F300-067 | `Batch_boccupationalfundtransfer` | `src/f300/2026/batch_boccupationalfundtransfer.catala_en.md` | `pendiente` |
+| F300-068 | `Batch_boccupationalreserveshortfall` | `src/f300/2026/batch_boccupationalreserveshortfall.catala_en.md` | `pendiente` |
+| F300-069 | `Batch_bseniorsicknessreduction` | `src/f300/2026/batch_bseniorsicknessreduction.catala_en.md` | `pendiente` |
+| F300-070 | `Batch_bemploymentsolidarity` | `src/f300/2026/batch_bemploymentsolidarity.catala_en.md` | `pendiente` |
+| F300-071 | `Batch_bartistemploymentsolidarity` | `src/f300/2026/batch_bartistemploymentsolidarity.catala_en.md` | `pendiente` |
+| F300-072 | `Batch_bchildcarehoursreduction` | `src/f300/2026/batch_bchildcarehoursreduction.catala_en.md` | `pendiente` |
+| F300-073 | `Batch_bassistanceminimumcomponent` | `src/f300/2026/batch_bassistanceminimumcomponent.catala_en.md` | `pendiente` |
+| F300-074 | `Batch_bshortcontributionbase` | `src/f300/2026/batch_bshortcontributionbase.catala_en.md` | `pendiente` |
+| F300-075 | `Batch_bearlyretirementdisability` | `src/f300/2026/batch_bearlyretirementdisability.catala_en.md` | `pendiente` |
+| F300-076 | `Batch_binitialretirementshare` | `src/f300/2026/batch_binitialretirementshare.catala_en.md` | `pendiente` |
+| F300-077 | `Batch_bactiveretirementfirstyear` | `src/f300/2026/batch_bactiveretirementfirstyear.catala_en.md` | `pendiente` |
+| F300-078 | `Batch_bpartialretirementminimum` | `src/f300/2026/batch_bpartialretirementminimum.catala_en.md` | `pendiente` |
+| F300-079 | `Batch_bwidowguaranteedshare` | `src/f300/2026/batch_bwidowguaranteedshare.catala_en.md` | `pendiente` |
+| F300-080 | `Batch_bwidowrateexception` | `src/f300/2026/batch_bwidowrateexception.catala_en.md` | `pendiente` |
+| F300-081 | `Batch_binactiveartistcontribution` | `src/f300/2026/batch_binactiveartistcontribution.catala_en.md` | `pendiente` |
+| F300-082 | `Batch_bfarminactivityratio` | `src/f300/2026/batch_bfarminactivityratio.catala_en.md` | `pendiente` |
+| F300-083 | `Batch_bfarmwageguarantee` | `src/f300/2026/batch_bfarmwageguarantee.catala_en.md` | `pendiente` |
+| F300-084 | `Batch_bmandatoryreinsuranceminimum` | `src/f300/2026/batch_bmandatoryreinsuranceminimum.catala_en.md` | `pendiente` |
+| F300-085 | `Batch_bpartialunemploymentmaximum` | `src/f300/2026/batch_bpartialunemploymentmaximum.catala_en.md` | `pendiente` |
+| F300-086 | `Batch_binitialunemploymentbenefit` | `src/f300/2026/batch_binitialunemploymentbenefit.catala_en.md` | `pendiente` |
+| F300-087 | `Batch_bsubsidyincomelimit` | `src/f300/2026/batch_bsubsidyincomelimit.catala_en.md` | `pendiente` |
+| F300-088 | `Batch_binitialunemploymentsubsidy` | `src/f300/2026/batch_binitialunemploymentsubsidy.catala_en.md` | `pendiente` |
+| F300-089 | `Batch_bseniorunemploymentsubsidy` | `src/f300/2026/batch_bseniorunemploymentsubsidy.catala_en.md` | `pendiente` |
+| F300-090 | `Batch_bfarmunemploymentcontribution` | `src/f300/2026/batch_bfarmunemploymentcontribution.catala_en.md` | `pendiente` |
+| F300-091 | `Batch_bselfemploymentsolidarity` | `src/f300/2026/batch_bselfemploymentsolidarity.catala_en.md` | `pendiente` |
+| F300-092 | `Batch_bselfemployedartistsolidarity` | `src/f300/2026/batch_bselfemployedartistsolidarity.catala_en.md` | `pendiente` |
+| F300-093 | `Batch_bconcurrentworkrefund` | `src/f300/2026/batch_bconcurrentworkrefund.catala_en.md` | `pendiente` |
+| F300-094 | `Batch_bfarmincomeshare` | `src/f300/2026/batch_bfarmincomeshare.catala_en.md` | `pendiente` |
+| F300-095 | `Batch_bfarmbasethreshold` | `src/f300/2026/batch_bfarmbasethreshold.catala_en.md` | `pendiente` |
+| F300-096 | `Batch_bcessationcontributionshare` | `src/f300/2026/batch_bcessationcontributionshare.catala_en.md` | `pendiente` |
+| F300-097 | `Batch_bcessationlossratio` | `src/f300/2026/batch_bcessationlossratio.catala_en.md` | `pendiente` |
+| F300-098 | `Batch_bordinarycessationbenefit` | `src/f300/2026/batch_bordinarycessationbenefit.catala_en.md` | `pendiente` |
+| F300-099 | `Batch_bcessationreserveminimum` | `src/f300/2026/batch_bcessationreserveminimum.catala_en.md` | `pendiente` |
+| F300-100 | `Batch_bbirthsinglepayment` | `src/f300/2026/batch_bbirthsinglepayment.catala_en.md` | `pendiente` |
+| F300-101 | `Batch_cfounderbenefitlimit` | `src/f300/2026/batch_cfounderbenefitlimit.catala_en.md` | `pendiente` |
+| F300-102 | `Batch_cinitialsubscriptionminimum` | `src/f300/2026/batch_cinitialsubscriptionminimum.catala_en.md` | `pendiente` |
+| F300-103 | `Batch_cdissentingmembershare` | `src/f300/2026/batch_cdissentingmembershare.catala_en.md` | `pendiente` |
+| F300-104 | `Batch_creciprocalholdinglimit` | `src/f300/2026/batch_creciprocalholdinglimit.catala_en.md` | `pendiente` |
+| F300-105 | `Batch_creciprocalreservetrigger` | `src/f300/2026/batch_creciprocalreservetrigger.catala_en.md` | `pendiente` |
+| F300-106 | `Batch_csubsequentpurchasenotice` | `src/f300/2026/batch_csubsequentpurchasenotice.catala_en.md` | `pendiente` |
+| F300-107 | `Batch_cessentialassetpresumption` | `src/f300/2026/batch_cessentialassetpresumption.catala_en.md` | `pendiente` |
+| F300-108 | `Batch_cminoritymeetingrequest` | `src/f300/2026/batch_cminoritymeetingrequest.catala_en.md` | `pendiente` |
+| F300-109 | `Batch_cmeetingsupplementrequest` | `src/f300/2026/batch_cmeetingsupplementrequest.catala_en.md` | `pendiente` |
+| F300-110 | `Batch_cordinarymeetingquorum` | `src/f300/2026/batch_cordinarymeetingquorum.catala_en.md` | `pendiente` |
+| F300-111 | `Batch_cspecialmeetingquorum` | `src/f300/2026/batch_cspecialmeetingquorum.catala_en.md` | `pendiente` |
+| F300-112 | `Batch_cmemberinformationshare` | `src/f300/2026/batch_cmemberinformationshare.catala_en.md` | `pendiente` |
+| F300-113 | `Batch_cabsolutemajoritytrigger` | `src/f300/2026/batch_cabsolutemajoritytrigger.catala_en.md` | `pendiente` |
+| F300-114 | `Batch_cshareholderchallenge` | `src/f300/2026/batch_cshareholderchallenge.catala_en.md` | `pendiente` |
+| F300-115 | `Batch_cwaivermeetingthreshold` | `src/f300/2026/batch_cwaivermeetingthreshold.catala_en.md` | `pendiente` |
+| F300-116 | `Batch_csignificantinfluence` | `src/f300/2026/batch_csignificantinfluence.catala_en.md` | `pendiente` |
+| F300-117 | `Batch_cgrouptransactionthreshold` | `src/f300/2026/batch_cgrouptransactionthreshold.catala_en.md` | `pendiente` |
+| F300-118 | `Batch_cshortbalanceassetlimit` | `src/f300/2026/batch_cshortbalanceassetlimit.catala_en.md` | `pendiente` |
+| F300-119 | `Batch_cnotesownershipthreshold` | `src/f300/2026/batch_cnotesownershipthreshold.catala_en.md` | `pendiente` |
+| F300-120 | `Batch_cminorityauditorrequest` | `src/f300/2026/batch_cminorityauditorrequest.catala_en.md` | `pendiente` |
+| F300-121 | `Batch_cauditorremovalrequest` | `src/f300/2026/batch_cauditorremovalrequest.catala_en.md` | `pendiente` |
+| F300-122 | `Batch_cdocumentinspection` | `src/f300/2026/batch_cdocumentinspection.catala_en.md` | `pendiente` |
+| F300-123 | `Batch_clatefilingturnover` | `src/f300/2026/batch_clatefilingturnover.catala_en.md` | `pendiente` |
+| F300-124 | `Batch_coutstandingcapitallimit` | `src/f300/2026/batch_coutstandingcapitallimit.catala_en.md` | `pendiente` |
+| F300-125 | `Batch_cdebtconversionminimum` | `src/f300/2026/batch_cdebtconversionminimum.catala_en.md` | `pendiente` |
+| F300-126 | `Batch_creservecapitalizationfloor` | `src/f300/2026/batch_creservecapitalizationfloor.catala_en.md` | `pendiente` |
+| F300-127 | `Batch_clossreductionobstacle` | `src/f300/2026/batch_clossreductionobstacle.catala_en.md` | `pendiente` |
+| F300-128 | `Batch_cdividenddistributionfloor` | `src/f300/2026/batch_cdividenddistributionfloor.catala_en.md` | `pendiente` |
+| F300-129 | `Batch_cmemberexclusionthreshold` | `src/f300/2026/batch_cmemberexclusionthreshold.catala_en.md` | `pendiente` |
+| F300-130 | `Batch_cbondsyndicateexpenses` | `src/f300/2026/batch_cbondsyndicateexpenses.catala_en.md` | `pendiente` |
+| F300-131 | `Batch_ceuropeanmeetingrequest` | `src/f300/2026/batch_ceuropeanmeetingrequest.catala_en.md` | `pendiente` |
+| F300-132 | `Batch_ceuropeanagendarequest` | `src/f300/2026/batch_ceuropeanagendarequest.catala_en.md` | `pendiente` |
+| F300-133 | `Batch_cassociationidentification` | `src/f300/2026/batch_cassociationidentification.catala_en.md` | `pendiente` |
+| F300-134 | `Batch_cbeneficiaryidentification` | `src/f300/2026/batch_cbeneficiaryidentification.catala_en.md` | `pendiente` |
+| F300-135 | `Batch_csubscriptionexperttrigger` | `src/f300/2026/batch_csubscriptionexperttrigger.catala_en.md` | `pendiente` |
+| F300-136 | `Batch_cdelegatedincreaselimit` | `src/f300/2026/batch_cdelegatedincreaselimit.catala_en.md` | `pendiente` |
+| F300-137 | `Batch_ctreasurysharelimit` | `src/f300/2026/batch_ctreasurysharelimit.catala_en.md` | `pendiente` |
+| F300-138 | `Batch_cconvertibleexpertexemption` | `src/f300/2026/batch_cconvertibleexpertexemption.catala_en.md` | `pendiente` |
+| F300-139 | `Batch_cdelegatedconversionlimit` | `src/f300/2026/batch_cdelegatedconversionlimit.catala_en.md` | `pendiente` |
+| F300-140 | `Batch_clistedessentialassets` | `src/f300/2026/batch_clistedessentialassets.catala_en.md` | `pendiente` |
+| F300-141 | `Batch_clistedagendarequest` | `src/f300/2026/batch_clistedagendarequest.catala_en.md` | `pendiente` |
+| F300-142 | `Batch_ctakeovervotingthreshold` | `src/f300/2026/batch_ctakeovervotingthreshold.catala_en.md` | `pendiente` |
+| F300-143 | `Batch_cloyaltyvotingmajority` | `src/f300/2026/batch_cloyaltyvotingmajority.catala_en.md` | `pendiente` |
+| F300-144 | `Batch_cexecutivecoolingperiod` | `src/f300/2026/batch_cexecutivecoolingperiod.catala_en.md` | `pendiente` |
+| F300-145 | `Batch_crelatedshareholder` | `src/f300/2026/batch_crelatedshareholder.catala_en.md` | `pendiente` |
+| F300-146 | `Batch_crelateddisclosure` | `src/f300/2026/batch_crelateddisclosure.catala_en.md` | `pendiente` |
+| F300-147 | `Batch_crelatedapproval` | `src/f300/2026/batch_crelatedapproval.catala_en.md` | `pendiente` |
+| F300-148 | `Batch_cacquisitionagreementterm` | `src/f300/2026/batch_cacquisitionagreementterm.catala_en.md` | `pendiente` |
+| F300-149 | `Batch_cassociationexclusion` | `src/f300/2026/batch_cassociationexclusion.catala_en.md` | `pendiente` |
+| F300-150 | `Batch_cremunerationprivacy` | `src/f300/2026/batch_cremunerationprivacy.catala_en.md` | `pendiente` |
+| F300-151 | `Batch_ddebtorpublicationthreshold` | `src/f300/2026/batch_ddebtorpublicationthreshold.catala_en.md` | `pendiente` |
+| F300-152 | `Batch_dallegationsminimum` | `src/f300/2026/batch_dallegationsminimum.catala_en.md` | `pendiente` |
+| F300-153 | `Batch_dnoticeappearancewindow` | `src/f300/2026/batch_dnoticeappearancewindow.catala_en.md` | `pendiente` |
+| F300-154 | `Batch_dappraisalabsolutelimit` | `src/f300/2026/batch_dappraisalabsolutelimit.catala_en.md` | `pendiente` |
+| F300-155 | `Batch_devidencemeasureratification` | `src/f300/2026/batch_devidencemeasureratification.catala_en.md` | `pendiente` |
+| F300-156 | `Batch_dordinaryinspectionterm` | `src/f300/2026/batch_dordinaryinspectionterm.catala_en.md` | `pendiente` |
+| F300-157 | `Batch_dtreasuryawardceiling` | `src/f300/2026/batch_dtreasuryawardceiling.catala_en.md` | `pendiente` |
+| F300-158 | `Batch_djointinspectionnotice` | `src/f300/2026/batch_djointinspectionnotice.catala_en.md` | `pendiente` |
+| F300-159 | `Batch_drepeatedoffencefinethreshold` | `src/f300/2026/batch_drepeatedoffencefinethreshold.catala_en.md` | `pendiente` |
+| F300-160 | `Batch_dincomeallocationfine` | `src/f300/2026/batch_dincomeallocationfine.catala_en.md` | `pendiente` |
+| F300-161 | `Batch_dcreditallocationfine` | `src/f300/2026/batch_dcreditallocationfine.catala_en.md` | `pendiente` |
+| F300-162 | `Batch_dlatereturnfine` | `src/f300/2026/batch_dlatereturnfine.catala_en.md` | `pendiente` |
+| F300-163 | `Batch_dinaccuratereturnfine` | `src/f300/2026/batch_dinaccuratereturnfine.catala_en.md` | `pendiente` |
+| F300-164 | `Batch_daccountingdefaultfine` | `src/f300/2026/batch_daccountingdefaultfine.catala_en.md` | `pendiente` |
+| F300-165 | `Batch_dmissinginvoicefine` | `src/f300/2026/batch_dmissinginvoicefine.catala_en.md` | `pendiente` |
+| F300-166 | `Batch_dsoftwaresalefine` | `src/f300/2026/batch_dsoftwaresalefine.catala_en.md` | `pendiente` |
+| F300-167 | `Batch_didentificationdefaultfine` | `src/f300/2026/batch_didentificationdefaultfine.catala_en.md` | `pendiente` |
+| F300-168 | `Batch_dobstructiondefaultfine` | `src/f300/2026/batch_dobstructiondefaultfine.catala_en.md` | `pendiente` |
+| F300-169 | `Batch_dwithholdersecrecyfine` | `src/f300/2026/batch_dwithholdersecrecyfine.catala_en.md` | `pendiente` |
+| F300-170 | `Batch_dwithholdingdatafine` | `src/f300/2026/batch_dwithholdingdatafine.catala_en.md` | `pendiente` |
+| F300-171 | `Batch_dlargebusinessregister` | `src/f300/2026/batch_dlargebusinessregister.catala_en.md` | `pendiente` |
+| F300-172 | `Batch_dminoridentificationage` | `src/f300/2026/batch_dminoridentificationage.catala_en.md` | `pendiente` |
+| F300-173 | `Batch_dnonresidentexchangelimit` | `src/f300/2026/batch_dnonresidentexchangelimit.catala_en.md` | `pendiente` |
+| F300-174 | `Batch_dexternalreportingexclusion` | `src/f300/2026/batch_dexternalreportingexclusion.catala_en.md` | `pendiente` |
+| F300-175 | `Batch_dcounterpartyreportingthreshold` | `src/f300/2026/batch_dcounterpartyreportingthreshold.catala_en.md` | `pendiente` |
+| F300-176 | `Batch_dcashreportingthreshold` | `src/f300/2026/batch_dcashreportingthreshold.catala_en.md` | `pendiente` |
+| F300-177 | `Batch_dloanbalancereporting` | `src/f300/2026/batch_dloanbalancereporting.catala_en.md` | `pendiente` |
+| F300-178 | `Batch_dcardreportingexclusion` | `src/f300/2026/batch_dcardreportingexclusion.catala_en.md` | `pendiente` |
+| F300-179 | `Batch_dcashchequereporting` | `src/f300/2026/batch_dcashchequereporting.catala_en.md` | `pendiente` |
+| F300-180 | `Batch_dforeignaccountexclusion` | `src/f300/2026/batch_dforeignaccountexclusion.catala_en.md` | `pendiente` |
+| F300-181 | `Batch_dforeignsecuritiesexclusion` | `src/f300/2026/batch_dforeignsecuritiesexclusion.catala_en.md` | `pendiente` |
+| F300-182 | `Batch_dforeignvirtualcurrencyexclusion` | `src/f300/2026/batch_dforeignvirtualcurrencyexclusion.catala_en.md` | `pendiente` |
+| F300-183 | `Batch_dnearzeronominalrate` | `src/f300/2026/batch_dnearzeronominalrate.catala_en.md` | `pendiente` |
+| F300-184 | `Batch_dforeignpropertyexclusion` | `src/f300/2026/batch_dforeignpropertyexclusion.catala_en.md` | `pendiente` |
+| F300-185 | `Batch_dinformationrequestminimum` | `src/f300/2026/batch_dinformationrequestminimum.catala_en.md` | `pendiente` |
+| F300-186 | `Batch_dbankingrequestminimum` | `src/f300/2026/batch_dbankingrequestminimum.catala_en.md` | `pendiente` |
+| F300-187 | `Batch_dcertificateissuewindow` | `src/f300/2026/batch_dcertificateissuewindow.catala_en.md` | `pendiente` |
+| F300-188 | `Batch_dinitiationnoticeminimum` | `src/f300/2026/batch_dinitiationnoticeminimum.catala_en.md` | `pendiente` |
+| F300-189 | `Batch_dtaxaccountcreditratio` | `src/f300/2026/batch_dtaxaccountcreditratio.catala_en.md` | `pendiente` |
+| F300-190 | `Batch_dinspectionappearanceminimum` | `src/f300/2026/batch_dinspectionappearanceminimum.catala_en.md` | `pendiente` |
+| F300-191 | `Batch_dinspectionpauseminimum` | `src/f300/2026/batch_dinspectionpauseminimum.catala_en.md` | `pendiente` |
+| F300-192 | `Batch_dsettlementguaranteesupplement` | `src/f300/2026/batch_dsettlementguaranteesupplement.catala_en.md` | `pendiente` |
+| F300-193 | `Batch_dgroupinspectionpauselimit` | `src/f300/2026/batch_dgroupinspectionpauselimit.catala_en.md` | `pendiente` |
+| F300-194 | `Batch_dcriminalassessmenthearing` | `src/f300/2026/batch_dcriminalassessmenthearing.catala_en.md` | `pendiente` |
+| F300-195 | `Batch_dmutualassistanceresponse` | `src/f300/2026/batch_dmutualassistanceresponse.catala_en.md` | `pendiente` |
+| F300-196 | `Batch_ddeferralguaranteesupplement` | `src/f300/2026/batch_ddeferralguaranteesupplement.catala_en.md` | `pendiente` |
+| F300-197 | `Batch_delectronicauctionminimum` | `src/f300/2026/batch_delectronicauctionminimum.catala_en.md` | `pendiente` |
+| F300-198 | `Batch_dmovableauctiondeposit` | `src/f300/2026/batch_dmovableauctiondeposit.catala_en.md` | `pendiente` |
+| F300-199 | `Batch_dauctionopeningbid` | `src/f300/2026/batch_dauctionopeningbid.catala_en.md` | `pendiente` |
+| F300-200 | `Batch_dauctionboardwindow` | `src/f300/2026/batch_dauctionboardwindow.catala_en.md` | `pendiente` |
+| F300-201 | `Batch_einheritancerelief` | `src/f300/2026/batch_einheritancerelief.catala_en.md` | `pendiente` |
+| F300-202 | `Batch_evaluationfine` | `src/f300/2026/batch_evaluationfine.catala_en.md` | `pendiente` |
+| F300-203 | `Batch_epurposeallocation` | `src/f300/2026/batch_epurposeallocation.catala_en.md` | `pendiente` |
+| F300-204 | `Batch_eancillaryturnover` | `src/f300/2026/batch_eancillaryturnover.catala_en.md` | `pendiente` |
+| F300-205 | `Batch_esymbolicbenefit` | `src/f300/2026/batch_esymbolicbenefit.catala_en.md` | `pendiente` |
+| F300-206 | `Batch_erealestateusufruct` | `src/f300/2026/batch_erealestateusufruct.catala_en.md` | `pendiente` |
+| F300-207 | `Batch_edonationfirstband` | `src/f300/2026/batch_edonationfirstband.catala_en.md` | `pendiente` |
+| F300-208 | `Batch_ecorporatedonation` | `src/f300/2026/batch_ecorporatedonation.catala_en.md` | `pendiente` |
+| F300-209 | `Batch_enonresidentdonation` | `src/f300/2026/batch_enonresidentdonation.catala_en.md` | `pendiente` |
+| F300-210 | `Batch_eeventadvertising` | `src/f300/2026/batch_eeventadvertising.catala_en.md` | `pendiente` |
+| F300-211 | `Batch_emanagedholding` | `src/f300/2026/batch_emanagedholding.catala_en.md` | `pendiente` |
+| F300-212 | `Batch_edividendholding` | `src/f300/2026/batch_edividendholding.catala_en.md` | `pendiente` |
+| F300-213 | `Batch_eforeignbranchrate` | `src/f300/2026/batch_eforeignbranchrate.catala_en.md` | `pendiente` |
+| F300-214 | `Batch_esocialworkallocation` | `src/f300/2026/batch_esocialworkallocation.catala_en.md` | `pendiente` |
+| F300-215 | `Batch_ecapitalreserve` | `src/f300/2026/batch_ecapitalreserve.catala_en.md` | `pendiente` |
+| F300-216 | `Batch_ecorporateperiod` | `src/f300/2026/batch_ecorporateperiod.catala_en.md` | `pendiente` |
+| F300-217 | `Batch_eforeigndividendholding` | `src/f300/2026/batch_eforeigndividendholding.catala_en.md` | `pendiente` |
+| F300-218 | `Batch_eterritorialincomerelief` | `src/f300/2026/batch_eterritorialincomerelief.catala_en.md` | `pendiente` |
+| F300-219 | `Batch_elocalservicesrelief` | `src/f300/2026/batch_elocalservicesrelief.catala_en.md` | `pendiente` |
+| F300-220 | `Batch_eresearchexpense` | `src/f300/2026/batch_eresearchexpense.catala_en.md` | `pendiente` |
+| F300-221 | `Batch_efilmfirstband` | `src/f300/2026/batch_efilmfirstband.catala_en.md` | `pendiente` |
+| F300-222 | `Batch_eemployerpension` | `src/f300/2026/batch_eemployerpension.catala_en.md` | `pendiente` |
+| F300-223 | `Batch_erentalcontinuity` | `src/f300/2026/batch_erentalcontinuity.catala_en.md` | `pendiente` |
+| F300-224 | `Batch_erentalincomerelief` | `src/f300/2026/batch_erentalincomerelief.catala_en.md` | `pendiente` |
+| F300-225 | `Batch_eventurecapitalexemption` | `src/f300/2026/batch_eventurecapitalexemption.catala_en.md` | `pendiente` |
+| F300-226 | `Batch_egroupagreementfine` | `src/f300/2026/batch_egroupagreementfine.catala_en.md` | `pendiente` |
+| F300-227 | `Batch_emergercashlimit` | `src/f300/2026/batch_emergercashlimit.catala_en.md` | `pendiente` |
+| F300-228 | `Batch_ecancelledholding` | `src/f300/2026/batch_ecancelledholding.catala_en.md` | `pendiente` |
+| F300-229 | `Batch_econtributionholding` | `src/f300/2026/batch_econtributionholding.catala_en.md` | `pendiente` |
+| F300-230 | `Batch_eoperationnoticefine` | `src/f300/2026/batch_eoperationnoticefine.catala_en.md` | `pendiente` |
+| F300-231 | `Batch_eminingdepletion` | `src/f300/2026/batch_eminingdepletion.catala_en.md` | `pendiente` |
+| F300-232 | `Batch_eminingreinvestment` | `src/f300/2026/batch_eminingreinvestment.catala_en.md` | `pendiente` |
+| F300-233 | `Batch_eforeigncontrol` | `src/f300/2026/batch_eforeigncontrol.catala_en.md` | `pendiente` |
+| F300-234 | `Batch_ecommissionedasset` | `src/f300/2026/batch_ecommissionedasset.catala_en.md` | `pendiente` |
+| F300-235 | `Batch_einsolvencyprovision` | `src/f300/2026/batch_einsolvencyprovision.catala_en.md` | `pendiente` |
+| F300-236 | `Batch_eequalisationreserve` | `src/f300/2026/batch_eequalisationreserve.catala_en.md` | `pendiente` |
+| F300-237 | `Batch_emovablelease` | `src/f300/2026/batch_emovablelease.catala_en.md` | `pendiente` |
+| F300-238 | `Batch_echarteredfleet` | `src/f300/2026/batch_echarteredfleet.catala_en.md` | `pendiente` |
+| F300-239 | `Batch_erevaluationfine` | `src/f300/2026/batch_erevaluationfine.catala_en.md` | `pendiente` |
+| F300-240 | `Batch_ecorporatewithholding` | `src/f300/2026/batch_ecorporatewithholding.catala_en.md` | `pendiente` |
+| F300-241 | `Batch_eadvertisinggoods` | `src/f300/2026/batch_eadvertisinggoods.catala_en.md` | `pendiente` |
+| F300-242 | `Batch_econstructionmaterials` | `src/f300/2026/batch_econstructionmaterials.catala_en.md` | `pendiente` |
+| F300-243 | `Batch_eplatformshipment` | `src/f300/2026/batch_eplatformshipment.catala_en.md` | `pendiente` |
+| F300-244 | `Batch_eprioracquisitions` | `src/f300/2026/batch_eprioracquisitions.catala_en.md` | `pendiente` |
+| F300-245 | `Batch_eweddinggift` | `src/f300/2026/batch_eweddinggift.catala_en.md` | `pendiente` |
+| F300-246 | `Batch_etravellerluggage` | `src/f300/2026/batch_etravellerluggage.catala_en.md` | `pendiente` |
+| F300-247 | `Batch_eprivateshipment` | `src/f300/2026/batch_eprivateshipment.catala_en.md` | `pendiente` |
+| F300-248 | `Batch_egroupcontrol` | `src/f300/2026/batch_egroupcontrol.catala_en.md` | `pendiente` |
+| F300-249 | `Batch_eimportsales` | `src/f300/2026/batch_eimportsales.catala_en.md` | `pendiente` |
+| F300-250 | `Batch_eimportpayment` | `src/f300/2026/batch_eimportpayment.catala_en.md` | `pendiente` |
+| F300-251 | `Batch_freductioncanariasart21` | `src/f300/2026/batch_freductioncanariasart21.catala_en.md` | `pendiente` |
+| F300-252 | `Batch_freductioncanariasart22` | `src/f300/2026/batch_freductioncanariasart22.catala_en.md` | `pendiente` |
+| F300-253 | `Batch_freductioncanariasart22bis` | `src/f300/2026/batch_freductioncanariasart22bis.catala_en.md` | `pendiente` |
+| F300-254 | `Batch_freductioncanariasart22ter` | `src/f300/2026/batch_freductioncanariasart22ter.catala_en.md` | `pendiente` |
+| F300-255 | `Batch_freductioncanariasart23` | `src/f300/2026/batch_freductioncanariasart23.catala_en.md` | `pendiente` |
+| F300-256 | `Batch_freductioncanariasart23bis` | `src/f300/2026/batch_freductioncanariasart23bis.catala_en.md` | `pendiente` |
+| F300-257 | `Batch_freductioncanariasart24` | `src/f300/2026/batch_freductioncanariasart24.catala_en.md` | `pendiente` |
+| F300-258 | `Batch_freductioncanariasart26` | `src/f300/2026/batch_freductioncanariasart26.catala_en.md` | `pendiente` |
+| F300-259 | `Batch_freductioncanariasart26bis` | `src/f300/2026/batch_freductioncanariasart26bis.catala_en.md` | `pendiente` |
+| F300-260 | `Batch_freductioncanariasart26ter` | `src/f300/2026/batch_freductioncanariasart26ter.catala_en.md` | `pendiente` |
+| F300-261 | `Batch_freductioncanariasart26quater` | `src/f300/2026/batch_freductioncanariasart26quater.catala_en.md` | `pendiente` |
+| F300-262 | `Batch_freductioncanariasart26quinquies` | `src/f300/2026/batch_freductioncanariasart26quinquies.catala_en.md` | `pendiente` |
+| F300-263 | `Batch_freductioncantabriaart5` | `src/f300/2026/batch_freductioncantabriaart5.catala_en.md` | `pendiente` |
+| F300-264 | `Batch_freductioncastillalamanchaart14` | `src/f300/2026/batch_freductioncastillalamanchaart14.catala_en.md` | `pendiente` |
+| F300-265 | `Batch_freductioncastillalamanchaart16` | `src/f300/2026/batch_freductioncastillalamanchaart16.catala_en.md` | `pendiente` |
+| F300-266 | `Batch_freductioncastillalamanchaart16bis` | `src/f300/2026/batch_freductioncastillalamanchaart16bis.catala_en.md` | `pendiente` |
+| F300-267 | `Batch_freductioncastillayleonart14` | `src/f300/2026/batch_freductioncastillayleonart14.catala_en.md` | `pendiente` |
+| F300-268 | `Batch_freductioncastillayleonart15` | `src/f300/2026/batch_freductioncastillayleonart15.catala_en.md` | `pendiente` |
+| F300-269 | `Batch_freductioncastillayleonart16` | `src/f300/2026/batch_freductioncastillayleonart16.catala_en.md` | `pendiente` |
+| F300-270 | `Batch_freductioncastillayleonart17` | `src/f300/2026/batch_freductioncastillayleonart17.catala_en.md` | `pendiente` |
+| F300-271 | `Batch_freductioncastillayleonart18` | `src/f300/2026/batch_freductioncastillayleonart18.catala_en.md` | `pendiente` |
+| F300-272 | `Batch_freductioncastillayleonart19` | `src/f300/2026/batch_freductioncastillayleonart19.catala_en.md` | `pendiente` |
+| F300-273 | `Batch_freductioncastillayleonart20` | `src/f300/2026/batch_freductioncastillayleonart20.catala_en.md` | `pendiente` |
+| F300-274 | `Batch_fcreditasturiasart32sexies` | `src/f300/2026/batch_fcreditasturiasart32sexies.catala_en.md` | `pendiente` |
+| F300-275 | `Batch_fcreditasturiasart32septies` | `src/f300/2026/batch_fcreditasturiasart32septies.catala_en.md` | `pendiente` |
+| F300-276 | `Batch_fcreditasturiasart39bis` | `src/f300/2026/batch_fcreditasturiasart39bis.catala_en.md` | `pendiente` |
+| F300-277 | `Batch_fcreditcanariasart26sexies` | `src/f300/2026/batch_fcreditcanariasart26sexies.catala_en.md` | `pendiente` |
+| F300-278 | `Batch_fcreditcanariasart35` | `src/f300/2026/batch_fcreditcanariasart35.catala_en.md` | `pendiente` |
+| F300-279 | `Batch_fcreditcanariasart35bis` | `src/f300/2026/batch_fcreditcanariasart35bis.catala_en.md` | `pendiente` |
+| F300-280 | `Batch_fcreditcantabriaart8` | `src/f300/2026/batch_fcreditcantabriaart8.catala_en.md` | `pendiente` |
+| F300-281 | `Batch_fcreditcantabriaart15` | `src/f300/2026/batch_fcreditcantabriaart15.catala_en.md` | `pendiente` |
+| F300-282 | `Batch_fcreditcastillalamanchaart17` | `src/f300/2026/batch_fcreditcastillalamanchaart17.catala_en.md` | `pendiente` |
+| F300-283 | `Batch_fcreditcastillalamanchaart17bis` | `src/f300/2026/batch_fcreditcastillalamanchaart17bis.catala_en.md` | `pendiente` |
+| F300-284 | `Batch_fcreditcastillalamanchaart23` | `src/f300/2026/batch_fcreditcastillalamanchaart23.catala_en.md` | `pendiente` |
+| F300-285 | `Batch_fcreditcastillalamanchaart24` | `src/f300/2026/batch_fcreditcastillalamanchaart24.catala_en.md` | `pendiente` |
+| F300-286 | `Batch_fcreditcastillalamanchaart25` | `src/f300/2026/batch_fcreditcastillalamanchaart25.catala_en.md` | `pendiente` |
+| F300-287 | `Batch_fcreditcastillalamanchaart26` | `src/f300/2026/batch_fcreditcastillalamanchaart26.catala_en.md` | `pendiente` |
+| F300-288 | `Batch_fcreditcastillalamanchaart27` | `src/f300/2026/batch_fcreditcastillalamanchaart27.catala_en.md` | `pendiente` |
+| F300-289 | `Batch_fcreditcastillayleonart20bis` | `src/f300/2026/batch_fcreditcastillayleonart20bis.catala_en.md` | `pendiente` |
+| F300-290 | `Batch_fchargeasturiasart27` | `src/f300/2026/batch_fchargeasturiasart27.catala_en.md` | `pendiente` |
+| F300-291 | `Batch_fchargeasturiasart28` | `src/f300/2026/batch_fchargeasturiasart28.catala_en.md` | `pendiente` |
+| F300-292 | `Batch_fchargeasturiasart31bis` | `src/f300/2026/batch_fchargeasturiasart31bis.catala_en.md` | `pendiente` |
+| F300-293 | `Batch_fchargeasturiasart32` | `src/f300/2026/batch_fchargeasturiasart32.catala_en.md` | `pendiente` |
+| F300-294 | `Batch_fchargeasturiasart35` | `src/f300/2026/batch_fchargeasturiasart35.catala_en.md` | `pendiente` |
+| F300-295 | `Batch_fchargeasturiasart37` | `src/f300/2026/batch_fchargeasturiasart37.catala_en.md` | `pendiente` |
+| F300-296 | `Batch_fchargeasturiasart38` | `src/f300/2026/batch_fchargeasturiasart38.catala_en.md` | `pendiente` |
+| F300-297 | `Batch_fchargecanariasart31` | `src/f300/2026/batch_fchargecanariasart31.catala_en.md` | `pendiente` |
+| F300-298 | `Batch_fchargecanariasart32` | `src/f300/2026/batch_fchargecanariasart32.catala_en.md` | `pendiente` |
+| F300-299 | `Batch_fchargecanariasart33` | `src/f300/2026/batch_fchargecanariasart33.catala_en.md` | `pendiente` |
+| F300-300 | `Batch_fchargecanariasart33bis` | `src/f300/2026/batch_fchargecanariasart33bis.catala_en.md` | `pendiente` |

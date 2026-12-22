@@ -1,0 +1,52 @@
+> Module Batch_freductioncanariasart22
+
+# F300-252
+
+`sources/ccaa/2026/canarias/BOC-j-2009-90008.md:983-1014`
+
+###### Artículo 22. Reducción por la adquisición de una empresa individual o de un negocio profesional.
+
+1\. En los casos en los que en la base imponible de una adquisición mortis causa que corresponda a los cónyuges, descendientes o adoptados de la persona fallecida, estuviese incluido el valor de una empresa individual o de un negocio profesional, o de derechos de usufructo sobre los mismos, o de derechos económicos derivados de la extinción de dicho usufructo, siempre que con motivo del fallecimiento se consolidara el pleno dominio en el cónyuge, descendientes o adoptados, o percibieran éstos los derechos debidos a la finalización del usufructo en forma de participaciones en la empresa o negocio afectado, se podrá aplicar a la base imponible una reducción del 99 por ciento del valor neto de los elementos patrimoniales afectos a la actividad empresarial o profesional.
+
+Cuando no existan descendientes o adoptados, los ascendientes, adoptantes y colaterales, hasta el tercer grado, podrán aplicar una reducción por un importe del 95 por ciento. En todo caso, el cónyuge supérstite tendrá derecho a la reducción del 99 por ciento.
+
+2\. A los efectos de la presente reducción, tiene la consideración de actividad empresarial o profesional aquella que, a través del trabajo personal o de la participación en el capital, o de ambos factores conjuntamente, supone la ordenación por cuenta propia de medios de producción o de recursos humanos, o de unos y otros a la vez, con la finalidad de intervenir en la producción o la distribución de bienes y servicios. En particular, tienen tal consideración las actividades extractivas, de fabricación, de comercio o de prestación de servicios, incluidas las de artesanía, agrícolas, forestales, ganaderas, pesqueras, de construcción o mineras, y el ejercicio de profesiones liberales, artísticas y deportivas.
+
+3\. A los efectos de la presente reducción, tienen la consideración de elementos patrimoniales afectos a una actividad económica:
+
+a) Los bienes inmuebles en los que se realiza la actividad.
+
+b) Los bienes destinados a la oferta de servicios económicos y socioculturales para el personal al servicio de la actividad, salvo aquellos bienes destinados al ocio o tiempo libre o, en general, aquellos bienes de uso particular del titular de la actividad económica.
+
+c) Los demás elementos patrimoniales que sean necesarios para obtener los rendimientos de la actividad; en ningún caso tienen esta consideración los activos representativos de la participación en fondos propios de una entidad ni los activos representativos de la cesión de capital a terceros.
+
+Si los elementos patrimoniales a que se refiere el presente apartado sirven tan solo parcialmente al objeto de la actividad económica, se entiende que la afectación se limita a la parte de estos elementos que realmente se utilice en la actividad de que se trate; en ningún caso son susceptibles de afectación parcial los elementos patrimoniales indivisibles.
+
+4\. Para la aplicación de la reducción establecida por el presente artículo será necesaria la concurrencia de los siguientes requisitos:
+
+a) Que la empresa individual o el negocio profesional hayan estado exentos, conforme al apartado octavo del artículo 4 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, en alguno de los dos años anteriores al fallecimiento.
+
+b) Que el adquirente mantenga en su patrimonio y afectos a una actividad o negocio la adquisición durante los cinco años siguientes al fallecimiento, salvo que el adquirente falleciese dentro de ese plazo. No se perderá el derecho a la reducción si la empresa o negocio adquiridos se aportan a una sociedad y las participaciones recibidas a cambio cumplen los requisitos de la exención prevista en el artículo citado en la letra anterior, durante el plazo antes señalado.
+
+c) Que la actividad económica, dirección y control de la empresa individual o del negocio profesional que se transmiten radiquen en el territorio de la Comunidad Autónoma de Canarias en el momento del fallecimiento y se mantengan en el propio territorio de la Comunidad Autónoma durante los cinco años siguientes al fallecimiento del causante. En el caso de que la empresa o negocio adquiridos se aporten a una sociedad como consecuencia de su constitución o de una ampliación de capital, esta sociedad debe desarrollar su actividad económica principal y mantener su dirección y control en Canarias durante el plazo expresado.
+
+5\. La reducción establecida en el presente artículo es compatible con la que en su caso proceda por razón de parentesco, discapacidad, edad y seguros de vida.
+
+    > <small>Se suprime la letra d) del apartado 4 por la disposición final 10.5 de la Ley 7/2023, de 27 de diciembre. [Ref. BOE-A-2024-10011](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-10011)</small>
+
+    > <small>Se modifica por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>
+
+```catala-metadata
+declaration scope BatchFReductionCanariasArt22:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFReductionCanariasArt22:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.99000000)) else $0
+```

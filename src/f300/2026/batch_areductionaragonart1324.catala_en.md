@@ -1,0 +1,46 @@
+> Module Batch_areductionaragonart1324
+
+# F300-019
+
+`sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1385-1410`
+
+###### Artículo 132-4. Reducción por la adquisición ínter vivos sobre participaciones en entidades por donatarios distintos del cónyuge o descendientes.
+
+1\. En la adquisición *inter vivos* de cualquier derecho sobre participaciones en entidades por los donatarios, distintos del cónyuge o descendientes, se aplicará una reducción del 99 por 100 sobre el valor neto que, incluido en la base imponible, corresponda, proporcionalmente, al valor de los citados bienes.
+
+Para la aplicación de dicha reducción, además de los requisitos establecidos en el artículo 132-3 de esta norma, referidos a los donatarios distintos del cónyuge y descendientes, deberán concurrir los siguientes:
+
+a) Que la entidad desarrolle una actividad económica, sin que pueda tener como actividad principal la gestión de un patrimonio mobiliario o inmobiliario a que se refiere el artículo 4.8.Dos.a) de la Ley del Impuesto sobre el Patrimonio, en ninguno de los tres períodos impositivos de la entidad concluidos con anterioridad a la adquisición.
+
+b) Que para la ordenación de la actividad económica se utilice, al menos, a un trabajador empleado con contrato laboral y a jornada completa.
+
+c) Que se mantenga la plantilla media de trabajadores respecto al año anterior a la adquisición, en términos de personas/año regulados en la normativa laboral, durante un período de cinco años.
+
+A estos efectos, se computarán en la plantilla media a los trabajadores sujetos a la normativa laboral, cualquiera que sea su relación contractual, considerando la jornada contratada en relación con la jornada completa y, cuando aquella fuera inferior a esta, se calculará la equivalencia en horas.
+
+En el supuesto en que, con posterioridad a la aplicación de esta reducción, no se cumplieran los requisitos establecidos en los párrafos anteriores, el obligado tributario deberá presentar una autoliquidación complementaria por el importe de las cantidades no ingresadas, junto con sus correspondientes intereses de demora, en el plazo de un mes a contar desde el día en que se produzca el incumplimiento.
+
+2\. Esta reducción tiene el carácter de propia a los efectos del artículo 48 de la Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común y ciudades con Estatuto de Autonomía.
+
+    > <small>Se modifica el último párrafo del apartado 1 por el art. 64.6 de la Ley 17/2023, de 22 de diciembre. [Ref. BOE-A-2024-903](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-903)</small>
+
+    > <small>Se modifica el párrafo primero del apartado 1 por el art. 64.6 de la Ley 8/2022, de 29 de diciembre. [Ref. BOE-A-2023-1960](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-1960)</small>
+
+    > <small>Se añade por el art. 2.2 de la Ley 3/2012, de 8 de marzo. [Ref. BOE-A-2012-5203](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-5203).</small>
+
+    > <small>Redactado conforme a la corrección de errores publicada en BOA núm. 95, de 18 de mayo de 2012. [Ref. BOE-A-2012-9064](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9064).</small>
+
+```catala-metadata
+declaration scope BatchAReductionAragonArt1324:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchAReductionAragonArt1324:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.99000000)) else $0
+```

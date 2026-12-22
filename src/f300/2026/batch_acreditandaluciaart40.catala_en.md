@@ -1,0 +1,42 @@
+> Module Batch_acreditandaluciaart40
+
+# F300-031
+
+`sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:896-917`
+
+###### Artículo 40. Bonificación en adquisiciones inter vivos.
+
+1\. Los contribuyentes incluidos en los Grupos I y II de los previstos en el artículo 20.2.*a*) de la Ley 29/1987, de 18 de diciembre, del impuesto sobre sucesiones y donaciones, o en los supuestos de equiparaciones establecidos en el artículo 26, aplicarán una bonificación del 99% en la cuota tributaria derivada de adquisiciones *inter vivos*.
+
+2\. La bonificación a que se refiere el apartado anterior será aplicable, exclusivamente, sobre la parte de la cuota que proporcionalmente corresponda a los bienes y derechos declarados por el sujeto pasivo de forma espontánea, sin requerimiento previo de la Administración tributaria, y quedará sujeta a los siguientes requisitos:
+
+a) En relación con aquellos elementos patrimoniales cuyas transmisiones no requieran para su eficacia el otorgamiento de documento público, el negocio jurídico a título gratuito e inter vivos deberá formalizarse en documento público, con la entrega simultánea del bien, cuando la base imponible del impuesto sea superior a 5.000 euros o su contravalor en moneda extranjera.
+
+A estos efectos, se computarán todos los negocios jurídicos gratuitos e inter vivos efectuados por el mismo donante al mismo donatario en los tres años anteriores al momento del devengo, quedando excluidas de este cómputo las transmisiones de aquellos elementos patrimoniales que requieran el otorgamiento de documento público para su eficacia.
+
+b) Cuando el objeto de la donación o de cualquier otro negocio jurídico a título gratuito e *inter vivos* sea en metálico o cualquiera de los bienes o derechos contemplados en el artículo 12 de la Ley 19/1991, de 6 de junio, del impuesto sobre el patrimonio y la base imponible del impuesto sea superior a 5.000 euros o su contravalor en moneda extranjera, el documento público deberá formalizarse en el plazo máximo de un mes desde que se produjo la entrega y la bonificación solo resultará aplicable cuando el origen de los fondos esté debidamente justificado, y se manifieste el origen de dichos fondos en el propio documento público en que se formalice la transmisión.
+
+En los supuestos de donaciones en metálico por una cuantía total determinada con entregas a plazos diferidas en el tiempo, la donación deberá formalizarse en una única escritura pública que contenga la totalidad de las entregas previstas. En estos casos, se entenderá cumplido el requisito de la entrega simultánea del bien, exigido en el párrafo a) de este apartado, cuando la primera entrega se produzca con la firma de la escritura o, en su defecto, cuando esta se otorgue en el plazo máximo de un mes desde que se efectuó dicha primera entrega.
+
+    > <small>Se modifica por la disposición final 9.6 de la Ley 8/2025, de 22 de diciembre. [Ref. BOE-A-2026-945](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-945)</small>
+
+## TÍTULO II. Impuestos indirectos
+
+### CAPÍTULO I. Impuesto sobre transmisiones patrimoniales y actos jurídicos documentados
+
+#### Sección 1.ª Modalidad de transmisiones patrimoniales onerosas
+
+```catala-metadata
+declaration scope BatchACreditAndaluciaArt40:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchACreditAndaluciaArt40:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.99000000)) else $0
+```

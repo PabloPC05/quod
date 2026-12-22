@@ -1,0 +1,42 @@
+> Module Batch_freductioncastillalamanchaart14
+
+# F300-264
+
+`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md:718-739`
+
+###### Artículo 14. Reducción en adquisiciones «mortis causa» de una empresa individual, un negocio profesional o participaciones en entidades.
+
+1\. Como reducción propia de la Comunidad Autónoma, en las adquisiciones «mortis causa» de derechos sobre una empresa individual, un negocio profesional o participaciones en entidades que no coticen en mercados organizados, a las que fuese de aplicación la reducción establecida en el artículo 20.2.c) de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, para obtener la base liquidable se aplicará sobre el valor neto de la adquisición una reducción de un 4 por ciento en la base imponible.
+
+2\. Para la aplicación de la reducción será necesario que se cumplan los siguientes requisitos:
+
+a) La empresa individual, el negocio profesional o las entidades deberán tener su domicilio fiscal y estar ubicados en Castilla-La Mancha. Ambos requisitos deberán mantenerse durante los cinco años posteriores a la fecha del fallecimiento del causante.
+
+b) Deberán cumplirse los requisitos previstos en el artículo 20.2.c) de la Ley 29/1987, de 18 de diciembre, salvo el período de permanencia de la adquisición en el patrimonio del causahabiente que se establece en cinco años.
+
+3\. La presente reducción es compatible y se aplicará con posterioridad a la reducción establecida en el artículo 20.2.c) de la Ley 29/1987, de 18 de diciembre.
+
+4\. En caso de incumplirse alguno de los requisitos establecidos en el apartado 2 del presente artículo, los adquirentes beneficiarios de esta reducción quedarán obligados a pagar el impuesto dejado de ingresar junto a los correspondientes intereses de demora y a presentar las autoliquidaciones complementarias procedentes, en el plazo de un mes desde la fecha en la que se produzca el incumplimiento.
+
+5\. En el supuesto de adquisición de participaciones en entidades, la reducción sólo alcanzará al valor de las mismas, determinado conforme a las reglas que se establecen en el artículo 16.uno de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, en la parte que corresponda a la proporción existente entre los activos necesarios para el ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas derivadas de la misma, y el valor del patrimonio neto de la entidad.
+
+6\. Las reducciones establecidas en este artículo no serán aplicables a las adquisiciones lucrativas de empresas individuales, negocios profesionales o participaciones en entidades cuya actividad principal sea la gestión de un patrimonio mobiliario o inmobiliario en los términos establecidos en el artículo 4.8.Dos.a) de la Ley 19/1991, de 6 de junio.
+
+    > <small>Se modifica el apartado 5 por el art. 13.2 de la Ley 11/2019, de 20 de diciembre. [Ref. BOE-A-2020-1997](https://www.boe.es/buscar/doc.php?id=BOE-A-2020-1997)</small>
+
+    > <small>Se modifica el apartado 4 y se añaden el 5 y 6 por el art. 11.1 de la Ley 3/2016, de 5 de mayo. [Ref. BOE-A-2016-6725](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-6725).</small>
+
+```catala-metadata
+declaration scope BatchFReductionCastillaLaManchaArt14:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFReductionCastillaLaManchaArt14:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.04000000)) else $0
+```

@@ -1,0 +1,46 @@
+> Module Batch_areductionaragonart1325
+
+# F300-020
+
+`sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1411-1436`
+
+###### Artículo 132-5. Reducción por la creación de empresas y empleo.
+
+1\. Las adquisiciones lucrativas *inter vivos* que se destinen a la creación de una empresa, sea individual, negocio profesional o entidad societaria, tendrán una reducción de la base imponible del 99 por 100 cuando cumplan los siguientes requisitos:
+
+a) La empresa creada deberá desarrollar una actividad económica, sin que pueda tener como actividad principal la gestión de un patrimonio mobiliario o inmobiliario a que se refiere el artículo 4.8.Dos.a) de la Ley del Impuesto sobre el Patrimonio.
+
+b) La empresa creada deberá emplear a un trabajador con contrato laboral y a jornada completa distinto del contribuyente que se aplique la reducción.
+
+c) En el plazo de 18 meses desde el devengo del impuesto, se deberá destinar lo donado a la adquisición de activos afectos a su actividad económica. A estos efectos, se considerarán activos afectos los gastos de constitución y establecimiento de la empresa.
+
+d) Durante cinco años desde su creación, deberán mantenerse la actividad económica y los puestos de trabajo.
+
+e) La base de la reducción será el valor del bien que, adquirido lucrativamente, sea efectivamente invertido en la creación de la empresa.
+
+f) La reducción deberá aplicarse en el período voluntario de declaración. En el supuesto de que, con posterioridad, no se cumplieran los requisitos de mantenimiento anteriores, deberá presentarse una autoliquidación complementaria por el importe de las cantidades dejadas de ingresar, junto con los correspondientes intereses de demora, en el plazo de un mes a contar desde el día en que se produzca el incumplimiento.
+
+2\. Esta reducción tiene el carácter de propia a los efectos del artículo 48 de la Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común y ciudades con Estatuto de Autonomía.
+
+    > <small>Se deroga la letra g) del apartado 1 por la disposición derogatoria única de la Ley 17/2023, de 22 de diciembre. [Ref. BOE-A-2024-903](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-903)</small>
+
+    > <small>Se modifica el primer párrafo del apartado 1 por el art. 64.7 de la Ley 8/2022, de 29 de diciembre. [Ref. BOE-A-2023-1960](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-1960)</small>
+
+    > <small>Se modifican el primer párrafo y las letras c) a 3) del apartado 1 por el art. 3.5 y 6 de la Ley 10/2012, de 27 de diciembre. [Ref. BOE-A-2013-1424](https://www.boe.es/buscar/doc.php?id=BOE-A-2013-1424).</small>
+
+    > <small>Se añade por el art. 3.2 de la Ley 3/2012, de 8 de marzo. [Ref. BOE-A-2012-5203](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-5203).</small>
+
+```catala-metadata
+declaration scope BatchAReductionAragonArt1325:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchAReductionAragonArt1325:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.99000000)) else $0
+```

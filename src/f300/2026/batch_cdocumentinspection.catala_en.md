@@ -1,0 +1,32 @@
+> Module Batch_cdocumentinspection
+
+# F300-122
+
+`sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3113-3124`
+
+###### Artículo 272. Aprobación de las cuentas.
+
+1\. Las cuentas anuales se aprobarán por la junta general.
+
+2\. A partir de la convocatoria de la junta general, cualquier socio podrá obtener de la sociedad, de forma inmediata y gratuita, los documentos que han de ser sometidos a la aprobación de la misma, así como en su caso, el informe de gestión y el informe del auditor de cuentas.
+
+En la convocatoria se hará mención de este derecho.
+
+3\. Salvo disposición contraria de los estatutos, durante ese mismo plazo, el socio o socios de la sociedad de responsabilidad limitada que representen al menos el cinco por ciento del capital podrán examinar en el domicilio social, por sí o en unión de experto contable, los documentos que sirvan de soporte y de antecedente de las cuentas anuales.
+
+Lo dispuesto en el párrafo anterior no impide ni limita el derecho de la minoría a que se nombre un auditor de cuentas con cargo a la sociedad.
+
+```catala-metadata
+declaration scope BatchCDocumentInspection:
+  input measure content decimal
+  input conditions_met content boolean
+  output meets_threshold content boolean
+
+```
+
+```catala
+scope BatchCDocumentInspection:
+  label clause_result
+  definition meets_threshold equals
+    conditions_met and (measure >= 5.0000)
+```

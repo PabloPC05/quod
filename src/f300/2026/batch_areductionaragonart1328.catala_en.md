@@ -1,0 +1,48 @@
+> Module Batch_areductionaragonart1328
+
+# F300-021
+
+`sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1463-1490`
+
+###### Artículo 132-8. Reducción en la base imponible del impuesto a favor de los hijos del donante para la adquisición de vivienda habitual.
+
+1\. Con el carácter de reducción propia de la Comunidad Autónoma de Aragón, las donaciones a favor de los hijos de dinero para la adquisición de primera vivienda habitual o de un bien inmueble para su destino como primera vivienda habitual, en alguno de los municipios de la Comunidad Autónoma de Aragón en ambos casos, otorgarán al donatario el derecho a la aplicación de una reducción del 100 por 100 de la base imponible del impuesto, conforme a las siguientes condiciones:
+
+a) El importe de esta reducción, haya una o varias donaciones, de uno o varios donantes, sumado al de las restantes reducciones aplicadas por el contribuyente por el concepto "Donaciones" en los últimos cinco años, no podrá exceder de la cantidad de 300.000 euros. En caso contrario, se aplicará esta reducción en la cuantía correspondiente hasta alcanzar dicho límite.
+
+b) El patrimonio preexistente del contribuyente no podrá exceder de 100.000 euros.
+
+c) El inmueble adquirido o recibido deberá reunir las condiciones de vivienda habitual, fijadas por la normativa estatal vigente a 31 de diciembre de 2012 para la deducción por inversión en vivienda habitual en el Impuesto sobre la Renta de las Personas Físicas.
+
+d) En caso de donación de dinero, la adquisición de la vivienda deberá haberse realizado o realizarse en el período comprendido entre los doce meses anteriores a la donación y los doce meses posteriores a la misma.
+
+e) La vivienda habitual adquirida o recibida mediante la donación deberá mantenerse, en tal condición, durante los cinco años posteriores a la adquisición.
+
+f)  La autoliquidación correspondiente a la donación en la que se aplique este beneficio deberá presentarse dentro del plazo establecido para ello.
+
+g) Si en los cinco años posteriores a la donación se produjera la sucesión en la que coincidiesen donante y donatario en calidad de causante y causahabiente, respectivamente, la cuantía de la reducción aplicada en virtud del presente artículo se integrará en el cómputo de los límites para la aplicación, en su caso, de la reducción prevista en el artículo 131-5.
+
+Los nietos del donante podrán gozar de la reducción de este artículo cuando hubiera premuerto su progenitor y este fuera hijo de aquel.
+
+2\. Los hijos del donante podrán aplicarse esta reducción, en la adquisición de vivienda habitual, cuando hubieran perdido la primera vivienda habitual como consecuencia de la dación en pago o de un procedimiento de ejecución hipotecaria y se encuentren en alguna de las situaciones de vulnerabilidad o especial vulnerabilidad por circunstancias socioeconómicas a que se refiere el artículo 17 de la Ley 10/2016, de 1 de diciembre, de medidas de emergencia en relación con las prestaciones económicas del Sistema Público de Servicios Sociales y con el acceso a la vivienda en la Comunidad Autónoma de Aragón.
+
+    > <small>Se deroga el apartado 3 por la disposición derogatoria única de la Ley 17/2023, de 22 de diciembre. [Ref. BOE-A-2024-903](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-903)</small>
+
+    > <small>Se modifica la letra a) del apartado 1 por el art. 64.8 de la Ley 8/2022, de 29 de diciembre. [Ref. BOE-A-2023-1960](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-1960)</small>
+
+    > <small>Se añade por el art. único.11 de la Ley 10/2018, de 6 de septiembre. [Ref. BOE-A-2018-14114](https://www.boe.es/buscar/doc.php?id=BOE-A-2018-14114)</small>
+
+```catala-metadata
+declaration scope BatchAReductionAragonArt1328:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchAReductionAragonArt1328:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 1.00000000)) else $0
+```

@@ -1,0 +1,28 @@
+> Module Batch_fchargeasturiasart35
+
+# F300-294
+
+`sources/ccaa/2026/asturias/BOE-A-2015-945.md:1421-1428`
+
+###### Artículo 35. Tipo de gravamen aplicable a las escrituras y actas notariales que contengan actos o contratos por los que se transmitan viviendas de protección pública.
+
+1\. Se aplicará el tipo del 0,3 por ciento a la adquisición de viviendas por beneficiarios de ayudas económicas percibidas de la Administración del Estado y de la Administración del Principado de Asturias para la adquisición de vivienda habitual de protección pública que no goce de la exención prevista en la normativa del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados.
+
+2\. A los efectos de este artículo, se entenderá por vivienda habitual la que cumpla los requisitos previstos en la Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio.
+
+    > <small>Se modifica por el art. 38.2 de la Ley 14/2018, de 28 de diciembre. [Ref. BOE-A-2019-803](https://www.boe.es/buscar/doc.php?id=BOE-A-2019-803)</small>
+
+```catala-metadata
+declaration scope BatchFChargeAsturiasArt35:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFChargeAsturiasArt35:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.00300000)) else $0
+```

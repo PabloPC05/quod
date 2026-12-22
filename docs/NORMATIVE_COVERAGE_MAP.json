@@ -354,6 +354,2406 @@
           "art-206"
         ]
       }
+    },
+    "src/f300/2026/batch_areductionandaluciaart27.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-27"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart30.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-30"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart31.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-31"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart32.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-32"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart33.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-33"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart34.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-34"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart35.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-35"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionandaluciaart36.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-36"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1312.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-2"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1313.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-3"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1314.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-4"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1315.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-5"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1316.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-6"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1317.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-7"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1318.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-8"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1321.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-1"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1322.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-2"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1323.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-3"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1324.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-4"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1325.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-5"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionaragonart1328.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-8"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart18.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-18"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart18bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-18-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart18ter.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-18-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart18quater.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-18-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart19.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-19"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart19bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-19-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart19ter.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-19-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart19quater.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-19-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_areductionasturiasart20.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-20"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditandaluciaart40.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-40"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditandaluciaart48.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-48"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1214.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-121-4"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1215.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-121-5"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1217.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-121-7"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart12110.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-121-10"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1223.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-3"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1227.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-7"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart12210.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-122-10"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart13110.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-131-10"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1326.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-132-6"
+        ]
+      }
+    },
+    "src/f300/2026/batch_acreditaragonart1501.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-150-1"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart43.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-43"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart44.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-44"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart45.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-45"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart46.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-46"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart49.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-49"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart50.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-50"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargeandaluciaart51.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ANDALUCIA": [
+          "art-51"
+        ]
+      }
+    },
+    "src/f300/2026/batch_achargearagonart1213.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ARAGON": [
+          "art-121-3"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bclientincomeshare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-11"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bextraactivitylimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-14"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcarerelativedisability.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-30"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcapitalizedunemploymentadvice.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-34"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcollaboratingrelativediscount.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-35"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcitycontributiondiscount.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-36"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bfarmrelativediscount.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-37"
+        ]
+      }
+    },
+    "src/f300/2026/batch_breturntoworkdiscount.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-38-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bchildcarediscount.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-38-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcapitalizedcessationadvice.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LETA_20_2007": [
+          "art-39"
+        ]
+      }
+    },
+    "src/f300/2026/batch_badultchilddisability.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-12"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bdeferreddebtsurcharge.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-23"
+        ]
+      }
+    },
+    "src/f300/2026/batch_blatepaymentsurcharge.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-30"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bsettlementpenalty.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-34"
+        ]
+      }
+    },
+    "src/f300/2026/batch_benforcementcosts.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-38"
+        ]
+      }
+    },
+    "src/f300/2026/batch_boccupationalreserveminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-95"
+        ]
+      }
+    },
+    "src/f300/2026/batch_boccupationalfundtransfer.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-96"
+        ]
+      }
+    },
+    "src/f300/2026/batch_boccupationalreserveshortfall.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-100"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bseniorsicknessreduction.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-144"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bemploymentsolidarity.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-153"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bartistemploymentsolidarity.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-153-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bchildcarehoursreduction.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-190"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bassistanceminimumcomponent.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-196"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bshortcontributionbase.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-197"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bearlyretirementdisability.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-206-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_binitialretirementshare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-210"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bactiveretirementfirstyear.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-214"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bpartialretirementminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-215"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bwidowguaranteedshare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-220"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bwidowrateexception.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-229"
+        ]
+      }
+    },
+    "src/f300/2026/batch_binactiveartistcontribution.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-249-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bfarminactivityratio.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-253"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bfarmwageguarantee.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-255"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bmandatoryreinsuranceminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-260"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bpartialunemploymentmaximum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-262"
+        ]
+      }
+    },
+    "src/f300/2026/batch_binitialunemploymentbenefit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-270"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bsubsidyincomelimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-275"
+        ]
+      }
+    },
+    "src/f300/2026/batch_binitialunemploymentsubsidy.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-278"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bseniorunemploymentsubsidy.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-280"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bfarmunemploymentcontribution.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-289"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bselfemploymentsolidarity.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-310"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bselfemployedartistsolidarity.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-310-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bconcurrentworkrefund.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-313"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bfarmincomeshare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-324"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bfarmbasethreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-325"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcessationcontributionshare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-329"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcessationlossratio.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-331"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bordinarycessationbenefit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-339"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bcessationreserveminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-346"
+        ]
+      }
+    },
+    "src/f300/2026/batch_bbirthsinglepayment.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGSS_8_2015": [
+          "art-358"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cfounderbenefitlimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-27"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cinitialsubscriptionminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-44"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cdissentingmembershare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-74"
+        ]
+      }
+    },
+    "src/f300/2026/batch_creciprocalholdinglimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-151"
+        ]
+      }
+    },
+    "src/f300/2026/batch_creciprocalreservetrigger.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-153"
+        ]
+      }
+    },
+    "src/f300/2026/batch_csubsequentpurchasenotice.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-155"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cessentialassetpresumption.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-160"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cminoritymeetingrequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-168"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cmeetingsupplementrequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-172"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cordinarymeetingquorum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-193"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cspecialmeetingquorum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-194"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cmemberinformationshare.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-196"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cabsolutemajoritytrigger.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-201"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cshareholderchallenge.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-206"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cwaivermeetingthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-230"
+        ]
+      }
+    },
+    "src/f300/2026/batch_csignificantinfluence.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-231"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cgrouptransactionthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-231-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cshortbalanceassetlimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-257"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cnotesownershipthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-260"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cminorityauditorrequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-265"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cauditorremovalrequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-266"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cdocumentinspection.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-272"
+        ]
+      }
+    },
+    "src/f300/2026/batch_clatefilingturnover.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-283"
+        ]
+      }
+    },
+    "src/f300/2026/batch_coutstandingcapitallimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-299"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cdebtconversionminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-301"
+        ]
+      }
+    },
+    "src/f300/2026/batch_creservecapitalizationfloor.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-303"
+        ]
+      }
+    },
+    "src/f300/2026/batch_clossreductionobstacle.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-322"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cdividenddistributionfloor.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-348-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cmemberexclusionthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-352"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cbondsyndicateexpenses.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-420"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ceuropeanmeetingrequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-492"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ceuropeanagendarequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-494"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cassociationidentification.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-497"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cbeneficiaryidentification.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-497-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_csubscriptionexperttrigger.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-504"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cdelegatedincreaselimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-506"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ctreasurysharelimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-509"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cconvertibleexpertexemption.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-510"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cdelegatedconversionlimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-511"
+        ]
+      }
+    },
+    "src/f300/2026/batch_clistedessentialassets.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-511-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_clistedagendarequest.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-519"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ctakeovervotingthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-527"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cloyaltyvotingmajority.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-527-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cexecutivecoolingperiod.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-529-duodecies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_crelatedshareholder.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-529-vicies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_crelateddisclosure.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-529-unvicies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_crelatedapproval.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-529-duovicies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cacquisitionagreementterm.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-535-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cassociationexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-539"
+        ]
+      }
+    },
+    "src/f300/2026/batch_cremunerationprivacy.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LSC_1_2010": [
+          "art-541"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ddebtorpublicationthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-95-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dallegationsminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-99"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dnoticeappearancewindow.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-112"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dappraisalabsolutelimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-135"
+        ]
+      }
+    },
+    "src/f300/2026/batch_devidencemeasureratification.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-146"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dordinaryinspectionterm.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-150"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dtreasuryawardceiling.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-172"
+        ]
+      }
+    },
+    "src/f300/2026/batch_djointinspectionnotice.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-177-quinquies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_drepeatedoffencefinethreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-186"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dincomeallocationfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-196"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcreditallocationfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-197"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dlatereturnfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-198"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dinaccuratereturnfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-199"
+        ]
+      }
+    },
+    "src/f300/2026/batch_daccountingdefaultfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-200"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dmissinginvoicefine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-201"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dsoftwaresalefine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-201-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_didentificationdefaultfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-202"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dobstructiondefaultfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-203"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dwithholdersecrecyfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-204"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dwithholdingdatafine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LGT_58_2003": [
+          "art-205"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dlargebusinessregister.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-3"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dminoridentificationage.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-19"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dnonresidentexchangelimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-28"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dexternalreportingexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-32"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcounterpartyreportingthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-33"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcashreportingthreshold.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-34"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dloanbalancereporting.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-38"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcardreportingexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-38-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcashchequereporting.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-41"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dforeignaccountexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-42-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dforeignsecuritiesexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-42-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dforeignvirtualcurrencyexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-42-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dnearzeronominalrate.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-47"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dforeignpropertyexclusion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-54-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dinformationrequestminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-55"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dbankingrequestminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-57"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcertificateissuewindow.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-73"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dinitiationnoticeminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-87"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dtaxaccountcreditratio.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-138"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dinspectionappearanceminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-180"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dinspectionpauseminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-184"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dsettlementguaranteesupplement.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-186"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dgroupinspectionpauselimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-195"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dcriminalassessmenthearing.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-197-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dmutualassistanceresponse.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGAT_1065_2007": [
+          "art-204"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ddeferralguaranteesupplement.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGR_939_2005": [
+          "art-48"
+        ]
+      }
+    },
+    "src/f300/2026/batch_delectronicauctionminimum.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGR_939_2005": [
+          "art-101"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dmovableauctiondeposit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGR_939_2005": [
+          "art-103-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dauctionopeningbid.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGR_939_2005": [
+          "art-104"
+        ]
+      }
+    },
+    "src/f300/2026/batch_dauctionboardwindow.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "RGR_939_2005": [
+          "art-104-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_einheritancerelief.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "ISD_29_1987": [
+          "art-23-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_evaluationfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "ISD_29_1987": [
+          "art-40"
+        ]
+      }
+    },
+    "src/f300/2026/batch_epurposeallocation.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-3"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eancillaryturnover.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-7"
+        ]
+      }
+    },
+    "src/f300/2026/batch_esymbolicbenefit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-17"
+        ]
+      }
+    },
+    "src/f300/2026/batch_erealestateusufruct.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-18"
+        ]
+      }
+    },
+    "src/f300/2026/batch_edonationfirstband.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-19"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ecorporatedonation.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-20"
+        ]
+      }
+    },
+    "src/f300/2026/batch_enonresidentdonation.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-21"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eeventadvertising.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LEY_49_2002_MECENAZGO": [
+          "art-27"
+        ]
+      }
+    },
+    "src/f300/2026/batch_emanagedholding.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-5"
+        ]
+      }
+    },
+    "src/f300/2026/batch_edividendholding.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-21"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eforeignbranchrate.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-22"
+        ]
+      }
+    },
+    "src/f300/2026/batch_esocialworkallocation.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-24"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ecapitalreserve.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-25"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ecorporateperiod.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-27"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eforeigndividendholding.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-32"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eterritorialincomerelief.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-33"
+        ]
+      }
+    },
+    "src/f300/2026/batch_elocalservicesrelief.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-34"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eresearchexpense.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-35"
+        ]
+      }
+    },
+    "src/f300/2026/batch_efilmfirstband.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-36"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eemployerpension.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-38-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_erentalcontinuity.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-48"
+        ]
+      }
+    },
+    "src/f300/2026/batch_erentalincomerelief.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-49"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eventurecapitalexemption.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-50"
+        ]
+      }
+    },
+    "src/f300/2026/batch_egroupagreementfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-61"
+        ]
+      }
+    },
+    "src/f300/2026/batch_emergercashlimit.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-76"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ecancelledholding.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-82"
+        ]
+      }
+    },
+    "src/f300/2026/batch_econtributionholding.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-87"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eoperationnoticefine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-89"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eminingdepletion.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-91"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eminingreinvestment.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-93"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eforeigncontrol.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-100"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ecommissionedasset.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-103"
+        ]
+      }
+    },
+    "src/f300/2026/batch_einsolvencyprovision.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-104"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eequalisationreserve.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-105"
+        ]
+      }
+    },
+    "src/f300/2026/batch_emovablelease.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-106"
+        ]
+      }
+    },
+    "src/f300/2026/batch_echarteredfleet.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-114"
+        ]
+      }
+    },
+    "src/f300/2026/batch_erevaluationfine.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-122"
+        ]
+      }
+    },
+    "src/f300/2026/batch_ecorporatewithholding.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIS_27_2014": [
+          "art-128"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eadvertisinggoods.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-7"
+        ]
+      }
+    },
+    "src/f300/2026/batch_econstructionmaterials.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-8"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eplatformshipment.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-8-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eprioracquisitions.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-14"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eweddinggift.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-31"
+        ]
+      }
+    },
+    "src/f300/2026/batch_etravellerluggage.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-35"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eprivateshipment.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-36"
+        ]
+      }
+    },
+    "src/f300/2026/batch_egroupcontrol.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-163-quinquies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eimportsales.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-163-quinvicies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_eimportpayment.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "LIVA_37_1992": [
+          "art-167-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart21.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-21"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart22.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-22"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart22bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-22-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart22ter.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-22-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart23.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-23"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart23bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-23-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart24.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-24"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart26.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-26"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart26bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-26-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart26ter.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-26-ter"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart26quater.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-26-quater"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncanariasart26quinquies.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-26-quinquies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncantabriaart5.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANTABRIA": [
+          "art-5"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillalamanchaart14.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-14"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillalamanchaart16.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-16"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillalamanchaart16bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-16-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart14.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-14"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart15.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-15"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart16.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-16"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart17.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-17"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart18.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-18"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart19.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-19"
+        ]
+      }
+    },
+    "src/f300/2026/batch_freductioncastillayleonart20.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-20"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditasturiasart32sexies.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-32-sexies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditasturiasart32septies.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-32-septies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditasturiasart39bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-39-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcanariasart26sexies.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-26-sexies"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcanariasart35.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-35"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcanariasart35bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-35-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcantabriaart8.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANTABRIA": [
+          "art-8"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcantabriaart15.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANTABRIA": [
+          "art-15"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart17.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-17"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart17bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-17-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart23.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-23"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart24.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-24"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart25.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-25"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart26.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-26"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillalamanchaart27.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_LA_MANCHA": [
+          "art-27"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fcreditcastillayleonart20bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CASTILLA_Y_LEON": [
+          "art-20-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart27.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-27"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart28.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-28"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart31bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-31-bis"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart32.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-32"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart35.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-35"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart37.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-37"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargeasturiasart38.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_ASTURIAS": [
+          "art-38"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargecanariasart31.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-31"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargecanariasart32.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-32"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargecanariasart33.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-33"
+        ]
+      }
+    },
+    "src/f300/2026/batch_fchargecanariasart33bis.catala_en.md": {
+      "wave": "F300",
+      "norms": {
+        "CCAA_CANARIAS": [
+          "art-33-bis"
+        ]
+      }
     }
   },
   "module_overrides": {},

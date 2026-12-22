@@ -1,0 +1,32 @@
+> Module Batch_acreditaragonart1217
+
+# F300-035
+
+`sources/ccaa/2026/aragon/BOA-d-2005-90006.md:743-754`
+
+###### Artículo 121-7. Bonificación de la cuota tributaria en los arrendamientos de determinadas fincas urbanas y rústicas.
+
+1\. En los arrendamientos de inmuebles destinados exclusivamente a vivienda del sujeto pasivo, siempre que la renta anual satisfecha no sea superior a 9.000 euros, se aplicará una bonificación del 100 por 100 sobre la cuota tributaria obtenida aplicando la tarifa fijada en el artículo 12.1 del Texto Refundido de la Ley del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, aprobado por Real Decreto Legislativo 1/1993, de 24 de septiembre.
+
+2\. Esta medida será también de aplicación, con el mismo límite de 9.000 euros, a los arrendamientos de fincas rústicas, con independencia del destino al que se afecte la finca.
+
+    > <small>Se modifica por el art. 2.1 de la Ley 12/2010, de 29 de diciembre. [Ref. BOE-A-2011-3639](https://www.boe.es/buscar/doc.php?id=BOE-A-2011-3639).</small>
+
+    > <small>Se modifica por el art. 1.1 de la Ley 13/2009, de 30 de diciembre. [Ref. BOE-A-2010-2164](https://www.boe.es/buscar/doc.php?id=BOE-A-2010-2164).</small>
+
+    > <small>Se añade por el art. 1.2 de la Ley 11/2008, de 29 de diciembre. [Ref. BOE-A-2009-1542](https://www.boe.es/buscar/doc.php?id=BOE-A-2009-1542).</small>
+
+```catala-metadata
+declaration scope BatchACreditAragonArt1217:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchACreditAragonArt1217:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 1.00000000)) else $0
+```

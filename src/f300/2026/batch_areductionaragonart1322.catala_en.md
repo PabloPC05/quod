@@ -1,0 +1,62 @@
+> Module Batch_areductionaragonart1322
+
+# F300-017
+
+`sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1311-1352`
+
+###### Artículo 132-2. Reducción en la base imponible del impuesto a favor del cónyuge y de los hijos del donante.
+
+1\. Sin perjuicio de las reducciones de la base imponible previstas en la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, y de cualquier otra aplicable por disposición dictada por la Comunidad Autónoma de Aragón, las donaciones a favor del cónyuge y de los hijos otorgarán al donatario el derecho a la aplicación de una reducción del 100 por 100 de la base imponible del impuesto, conforme al siguiente régimen:
+
+a) El importe de esta reducción, haya una o varias donaciones, de uno o varios donantes, sumado al de las restantes reducciones aplicadas por el contribuyente por el concepto "Donaciones" en los últimos cinco años, no podrá exceder de 100.000 euros. En caso contrario, se aplicará esta reducción en la cuantía correspondiente hasta alcanzar dicho límite.
+
+b) La autoliquidación correspondiente a la donación, en la que se aplique este beneficio, deberá presentarse dentro del plazo para el pago del impuesto en período voluntario.
+
+c) La reducción tiene el carácter de propia a los efectos previstos en el artículo 48 de la Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común y Ciudades con Estatuto de Autonomía.
+
+2\. Los nietos del donante podrán gozar de la reducción de este artículo cuando hubiera premuerto su progenitor y este fuera hijo del donante.
+
+    > <small>Se derogan los apartados 3 y 4 y se modifica el apartado 1 por la disposición derogatoria única y el art. 64.5 de la Ley 17/2023, de 22 de diciembre. [Ref. BOE-A-2024-903](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-903)</small>
+
+    > <small>Se modifica la letra a) del apartado 1 por el art. 64.4 de la Ley 8/2022, de 29 de diciembre. [Ref. BOE-A-2023-1960](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-1960)</small>
+
+    > <small>Se suprime la letra c) y se reordenan las anteriores d) y e) como c) y d), por el art. único de la Ley 2/2017, de 30 de marzo. [Ref. BOE-A-2017-4446](https://www.boe.es/buscar/doc.php?id=BOE-A-2017-4446)</small>
+
+    > <small>Esta modificación tiene efectos desde el 1 de enero de 2017, según establece la disposición final única.2 de la citada Ley.</small>
+
+    > <small>Se modifica el apartado 3 y se añade el 4 por el art. 2.1 de la Ley 2/2016, de 28 de enero. [Ref. BOE-A-2016-2408](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-2408).</small>
+
+    > <small>Se modifica por el art. 3.3 de la Ley 10/2015, de 28 de diciembre. [Ref. BOE-A-2016-822](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-822).</small>
+
+    > <small>Téngase en cuenta que esta modificación tiene efectos desde el 1 de enero de 2016, según establece la disposición final 2.2 de la citada ley.</small>
+
+    > <small>Se modifica el apartado 1 por el art. 3.5 de la Ley 14/2014, de 30 de diciembre. [Ref. BOE-A-2015-950](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-950).</small>
+
+    > <small>Se añade el apartado 3 por el art. 12.5 de la Ley 3/2012, de 8 de marzo. [Ref. BOE-A-2012-5203](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-5203).</small>
+
+    > <small>Se modifica el apartado 1.d) y e) por los arts. 3.2 y 7.3 de la Ley 12/2010, de 29 de diciembre. [Ref. BOE-A-2011-3639](https://www.boe.es/buscar/doc.php?id=BOE-A-2011-3639).</small>
+
+    > <small>Se añaden dos párrafos al apartado 1.d) por el art. 2 de la Ley 13/2009, de 30 de diciembre. [Ref. BOE-A-2010-2164](https://www.boe.es/buscar/doc.php?id=BOE-A-2010-2164).</small>
+
+    > <small>Se modifica por el art. 4.1 de la Ley 11/2008, de 29 de diciembre. [Ref. BOE-A-2009-1542](https://www.boe.es/buscar/doc.php?id=BOE-A-2009-1542).</small>
+
+    > <small>Se modifica el apartado 1.a) por el art. 3.3 de la Ley 8/2007, de 29 de diciembre. [Ref. BOE-A-2008-3309](https://www.boe.es/buscar/doc.php?id=BOE-A-2008-3309).</small>
+
+    > <small>Se modifica por el art. 4 de la Ley 19/2006, de 29 de diciembre. [Ref. BOE-A-2007-4735](https://www.boe.es/buscar/doc.php?id=BOE-A-2007-4735).</small>
+
+    > <small>Se añade por el art. 7 de la Ley 13/2005, de 30 de diciembre. [Ref. BOA-d-2005-90009](https://www.boe.es/buscar/doc.php?id=BOA-d-2005-90009).</small>
+
+```catala-metadata
+declaration scope BatchAReductionAragonArt1322:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchAReductionAragonArt1322:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 1.00000000)) else $0
+```

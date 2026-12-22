@@ -1,0 +1,36 @@
+> Module Batch_fcreditcastillalamanchaart17bis
+
+# F300-283
+
+`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md:818-833`
+
+###### Artículo 17 bis. Bonificaciones de la cuota del Impuesto sobre Sucesiones y Donaciones en adquisiciones “inter vivos”.
+
+En las adquisiciones “inter vivos”, incluida la percepción de cantidades por beneficiarios de contratos de seguros sobre la vida, se establecen las siguientes bonificaciones en la cuota del Impuesto sobre Sucesiones y Donaciones:
+
+1\) En función del importe de la base liquidable de sus respectivas declaraciones tributarias, los sujetos pasivos incluidos en los grupos I y II de parentesco previstos en el artículo 20.2.a) de la Ley 29/1987, de 18 de diciembre, podrán aplicarse en la cuota tributaria la que corresponda de las siguientes bonificaciones:
+
+a) Declaraciones tributarias cuya base liquidable sea inferior a 120.000 euros, una bonificación del 95 por ciento de la cuota tributaria.
+
+b) Declaraciones tributarias cuya base liquidable sea igual o superior a 120.000 euros e inferior a 240.000 euros, una bonificación del 90 por ciento de la cuota tributaria.
+
+c) Declaraciones tributarias cuya base liquidable sea igual o superior a 240.000 euros, una bonificación del 85 por ciento de la cuota tributaria.
+
+2\) Los sujetos pasivos con un grado de discapacidad igual o superior al 65 por ciento podrán aplicarse una bonificación del 95 por ciento de la cuota tributaria. El mismo porcentaje de bonificación se aplicará a las aportaciones sujetas al impuesto que se realicen al patrimonio protegido de las personas con discapacidad regulado en la Ley 41/2003, de 18 de noviembre, de protección patrimonial de las personas con discapacidad y de modificación del Código Civil, de la Ley de Enjuiciamiento Civil y de la normativa tributaria con esta finalidad. Estas bonificaciones son compatibles con la establecida en el apartado anterior y se aplicarán con posterioridad a la misma.
+
+    > <small>Se añade por el art. 11.4 de la Ley 3/2016, de 5 de mayo. [Ref. BOE-A-2016-6725](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-6725).</small>
+
+```catala-metadata
+declaration scope BatchFCreditCastillaLaManchaArt17Bis:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFCreditCastillaLaManchaArt17Bis:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.95000000)) else $0
+```

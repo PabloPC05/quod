@@ -1,0 +1,40 @@
+> Module Batch_fcreditcastillalamanchaart25
+
+# F300-286
+
+`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md:1076-1095`
+
+###### Artículo 25. Bonificaciones de la cuota tributaria por actuaciones en suelo industrial y terciario.
+
+1\. Se establece una bonificación del 50 por ciento de la cuota tributaria del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, en la modalidad de Actos Jurídicos Documentados, para las primeras copias de escrituras y actas notariales que documenten los actos de agrupación, agregación, segregación y división que se efectúen sobre suelos destinados a uso industrial o terciario.
+
+2\. Si los actos expresados en el párrafo anterior se producen en alguno de los municipios incluidos en las zonas a que se refieren los artículos 12 y 13 de la Ley 2/2021, de 7 de mayo, el importe de la bonificación será:
+
+a) Suelos ubicados en municipios incluidos en zonas de riesgo de despoblación: bonificación del 75 por ciento.
+
+b) Suelos ubicados en municipios incluidos en zonas de intensa despoblación: bonificación del 85 por ciento.
+
+c) Suelos ubicados en municipios incluidos en zonas de extrema despoblación: bonificación del 95 por ciento.
+
+3\. La aplicación de la bonificación prevista requerirá que en la escritura o acta notarial que documenta el acto de agrupación, agregación, segregación y división quede expresamente recogido que el suelo sobre el que se actúa está destinado a uso industrial o terciario.
+
+    > <small>Se modifica por el art. 2.13 de la Ley 1/2022, de 14 de enero. [Ref. BOE-A-2022-4919#a2](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-4919)</small>
+
+    > <small>Se modifica por la disposición final 9.7 de la Ley 2/2021, de 7 de mayo. [Ref. BOE-A-2021-11513#df-9](https://www.boe.es/buscar/doc.php?id=BOE-A-2021-11513)</small>
+
+    > <small>Se suprime por el art. 13.6 de la Ley 11/2019, de 20 de diciembre. [Ref. BOE-A-2020-1997](https://www.boe.es/buscar/doc.php?id=BOE-A-2020-1997)</small>
+
+```catala-metadata
+declaration scope BatchFCreditCastillaLaManchaArt25:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFCreditCastillaLaManchaArt25:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.50000000)) else $0
+```

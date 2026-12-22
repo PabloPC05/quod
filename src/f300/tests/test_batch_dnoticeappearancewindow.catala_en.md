@@ -1,0 +1,51 @@
+> Using Batch_dnoticeappearancewindow
+
+```catala
+#[test]
+declaration scope Test_BatchDNoticeAppearanceWindow_0:
+  output result scope Batch_dnoticeappearancewindow.BatchDNoticeAppearanceWindow
+scope Test_BatchDNoticeAppearanceWindow_0:
+  definition result.measure equals 0
+  definition result.conditions_met equals true
+  assertion result.meets_threshold = true
+```
+
+```catala
+#[test]
+declaration scope Test_BatchDNoticeAppearanceWindow_1:
+  output result scope Batch_dnoticeappearancewindow.BatchDNoticeAppearanceWindow
+scope Test_BatchDNoticeAppearanceWindow_1:
+  definition result.measure equals 14
+  definition result.conditions_met equals true
+  assertion result.meets_threshold = true
+```
+
+```catala
+#[test]
+declaration scope Test_BatchDNoticeAppearanceWindow_2:
+  output result scope Batch_dnoticeappearancewindow.BatchDNoticeAppearanceWindow
+scope Test_BatchDNoticeAppearanceWindow_2:
+  definition result.measure equals 15
+  definition result.conditions_met equals true
+  assertion result.meets_threshold = true
+```
+
+```catala
+#[test]
+declaration scope Test_BatchDNoticeAppearanceWindow_3:
+  output result scope Batch_dnoticeappearancewindow.BatchDNoticeAppearanceWindow
+scope Test_BatchDNoticeAppearanceWindow_3:
+  definition result.measure equals 16
+  definition result.conditions_met equals true
+  assertion result.meets_threshold = false
+```
+
+```catala
+#[test]
+declaration scope Test_BatchDNoticeAppearanceWindow_4:
+  output result scope Batch_dnoticeappearancewindow.BatchDNoticeAppearanceWindow
+scope Test_BatchDNoticeAppearanceWindow_4:
+  definition result.measure equals 16
+  definition result.conditions_met equals false
+  assertion result.meets_threshold = false
+```

@@ -1,0 +1,54 @@
+> Module Batch_freductioncanariasart26quater
+
+# F300-261
+
+`sources/ccaa/2026/canarias/BOC-j-2009-90008.md:1297-1330`
+
+###### Artículo 26 quáter. Reducción por la donación de cantidades en metálico con destino a la constitución o adquisición de una empresa individual o un negocio profesional o para adquirir participaciones en entidades.
+
+1\. La base imponible correspondiente a la donación de una cantidad en metálico realizada por un ascendiente en favor de sus descendientes o adoptados menores de 40 años en el momento del otorgamiento de la escritura pública a que se refiere la letra b) siguiente, con el límite de 100.000 euros, se reducirá en un 85 por ciento, siempre y cuando concurran las condiciones siguientes:
+
+a) Que la cantidad en metálico donada se destine a la constitución o adquisición de una empresa individual o un negocio profesional o para adquirir participaciones en entidades, siempre y cuando la empresa, el negocio o la entidad tengan su domicilio social y fiscal en la Comunidad Autónoma de Canarias.
+
+b) La constitución o la adquisición de la empresa individual o el negocio profesional o la adquisición de las participaciones debe producirse en el plazo de seis meses a contar desde la fecha de formalización de la donación.
+
+c) El patrimonio neto del donatario en la fecha de formalización de la donación no puede ser superior a 300.000 euros.
+
+d) La empresa, el negocio o la entidad no pueden tener como actividad principal la gestión de un patrimonio mobiliario o inmobiliario.
+
+e) En caso de adquisición de una empresa o un negocio o de adquisición de participaciones en entidades, no puede haber ninguna vinculación entre la empresa, el negocio o la entidad y el donatario, en los términos establecidos en el artículo 16 del texto refundido de la Ley del impuesto sobre sociedades, aprobado por el Real decreto legislativo 4/2004, de 5 de marzo.
+
+f) En caso de adquisición de una empresa o un negocio, el importe de la cifra de negocios neto del último ejercicio cerrado antes de la fecha de adquisición no puede superar los siguientes límites:
+
+– Tres millones de euros, en caso de adquisición de una empresa individual.
+
+– Un millón de euros, en caso de adquisición de un negocio profesional.
+
+g) En caso de adquisición de participaciones en una entidad, exceptuando las empresas de economía social, las cooperativas de trabajo asociado y las sociedades laborales, además del límite del importe de la cifra de negocio neto que establece la letra f) para una empresa individual, es preciso cumplir los siguientes requisitos:
+
+– Las participaciones adquiridas por el donatario deben constituir al menos el 50% del capital social de la entidad.
+
+– El donatario debe ejercer efectivamente funciones de dirección en la entidad.
+
+2\. El importe máximo fijado en el apartado anterior se aplica tanto en caso de una única donación de dinero como en caso de donaciones sucesivas o simultáneas, que a tal efecto son acumulables, tanto si provienen del mismo ascendiente como si provienen de distintos ascendientes. En caso de donaciones sucesivas, sólo puede aplicarse la reducción, con los mencionados límites, a las que se hayan realizado en los seis meses anteriores a la constitución o adquisición de la empresa o negocio o a la adquisición de las participaciones.
+
+3\. La aplicación de la reducción a que se refiere el presente artículo queda condicionada a que el donatario continúe ejerciendo funciones de dirección en la entidad durante los cinco años siguientes a la formalización de la donación, salvo que fallezca en dicho período; así como al mantenimiento en el patrimonio del donatario, durante el mismo plazo y con la misma excepción, de los bienes resultantes de la donación, o de bienes subrogados de valor equivalente.
+
+    > <small>Se modifica el apartado 1.g) por el art. 4.5 de la Ley 9/2014, de 6 de noviembre. [Ref. BOE-A-2014-11996](https://www.boe.es/buscar/doc.php?id=BOE-A-2014-11996).</small>
+
+    > <small>Se añade por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>
+
+```catala-metadata
+declaration scope BatchFReductionCanariasArt26Quater:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFReductionCanariasArt26Quater:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.85000000)) else $0
+```

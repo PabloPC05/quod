@@ -1,0 +1,36 @@
+> Module Batch_freductioncanariasart21
+
+# F300-251
+
+`sources/ccaa/2026/canarias/BOC-j-2009-90008.md:967-982`
+
+###### Artículo 21. Reducción por seguros de vida.
+
+1\. En las adquisiciones mortis causa, a las cantidades percibidas por los beneficiarios de contratos de seguros sobre la vida, cuando su parentesco con el contratante fallecido sea el de cónyuge, ascendiente, descendiente, adoptante o adoptado, se aplicará una reducción del 100 por ciento, con un límite de 23.150 euros.
+
+En caso de seguros colectivos o contratados por las empresas en favor de sus empleados se estará al grado de parentesco entre el asegurado fallecido y el beneficiario.
+
+2\. La reducción por seguros de vida será única por sujeto pasivo, cualquiera que fuese el número de contratos de seguros de vida de los que sea beneficiario.
+
+En caso de que tenga derecho al régimen de bonificaciones y reducciones que establece la disposición transitoria cuarta de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, el sujeto pasivo puede optar entre aplicar dicho régimen o la reducción que se establece en el presente artículo.
+
+3\. Cuando se trate de seguros de vida que traigan causa en actos de terrorismo, así como en servicios prestados en misiones internacionales humanitarias o de paz de carácter público, será de aplicación la reducción establecida en el presente artículo, no estando sometida a límite cuantitativo alguno, siendo extensible a todos los posibles beneficiarios.
+
+4\. La reducción establecida en el presente artículo es compatible con la que en su caso proceda por razón de parentesco, discapacidad y edad.
+
+    > <small>Se modifica por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>
+
+```catala-metadata
+declaration scope BatchFReductionCanariasArt21:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFReductionCanariasArt21:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 1.00000000)) else $0
+```

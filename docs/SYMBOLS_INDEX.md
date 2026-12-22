@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 394 |
-| Scopes | 830 |
+| Módulos | 694 |
+| Scopes | 1130 |
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7803 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8691 |
 
 ## 1. Resumen por módulo
 
@@ -281,6 +281,306 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 3 | 0 | 7 | — |
+| `Batch_achargeandaluciaart43` | `src/f300/2026/batch_achargeandaluciaart43.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargeandaluciaart44` | `src/f300/2026/batch_achargeandaluciaart44.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargeandaluciaart45` | `src/f300/2026/batch_achargeandaluciaart45.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargeandaluciaart46` | `src/f300/2026/batch_achargeandaluciaart46.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargeandaluciaart49` | `src/f300/2026/batch_achargeandaluciaart49.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargeandaluciaart50` | `src/f300/2026/batch_achargeandaluciaart50.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargeandaluciaart51` | `src/f300/2026/batch_achargeandaluciaart51.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_achargearagonart1213` | `src/f300/2026/batch_achargearagonart1213.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditandaluciaart40` | `src/f300/2026/batch_acreditandaluciaart40.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditandaluciaart48` | `src/f300/2026/batch_acreditandaluciaart48.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart12110` | `src/f300/2026/batch_acreditaragonart12110.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1214` | `src/f300/2026/batch_acreditaragonart1214.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1215` | `src/f300/2026/batch_acreditaragonart1215.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1217` | `src/f300/2026/batch_acreditaragonart1217.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart12210` | `src/f300/2026/batch_acreditaragonart12210.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1223` | `src/f300/2026/batch_acreditaragonart1223.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1227` | `src/f300/2026/batch_acreditaragonart1227.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart13110` | `src/f300/2026/batch_acreditaragonart13110.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1326` | `src/f300/2026/batch_acreditaragonart1326.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_acreditaragonart1501` | `src/f300/2026/batch_acreditaragonart1501.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart27` | `src/f300/2026/batch_areductionandaluciaart27.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart30` | `src/f300/2026/batch_areductionandaluciaart30.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart31` | `src/f300/2026/batch_areductionandaluciaart31.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart32` | `src/f300/2026/batch_areductionandaluciaart32.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart33` | `src/f300/2026/batch_areductionandaluciaart33.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart34` | `src/f300/2026/batch_areductionandaluciaart34.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart35` | `src/f300/2026/batch_areductionandaluciaart35.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionandaluciaart36` | `src/f300/2026/batch_areductionandaluciaart36.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1312` | `src/f300/2026/batch_areductionaragonart1312.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1313` | `src/f300/2026/batch_areductionaragonart1313.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1314` | `src/f300/2026/batch_areductionaragonart1314.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1315` | `src/f300/2026/batch_areductionaragonart1315.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1316` | `src/f300/2026/batch_areductionaragonart1316.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1317` | `src/f300/2026/batch_areductionaragonart1317.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1318` | `src/f300/2026/batch_areductionaragonart1318.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1321` | `src/f300/2026/batch_areductionaragonart1321.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1322` | `src/f300/2026/batch_areductionaragonart1322.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1323` | `src/f300/2026/batch_areductionaragonart1323.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1324` | `src/f300/2026/batch_areductionaragonart1324.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1325` | `src/f300/2026/batch_areductionaragonart1325.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionaragonart1328` | `src/f300/2026/batch_areductionaragonart1328.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart18` | `src/f300/2026/batch_areductionasturiasart18.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart18bis` | `src/f300/2026/batch_areductionasturiasart18bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart18quater` | `src/f300/2026/batch_areductionasturiasart18quater.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart18ter` | `src/f300/2026/batch_areductionasturiasart18ter.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart19` | `src/f300/2026/batch_areductionasturiasart19.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart19bis` | `src/f300/2026/batch_areductionasturiasart19bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart19quater` | `src/f300/2026/batch_areductionasturiasart19quater.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart19ter` | `src/f300/2026/batch_areductionasturiasart19ter.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_areductionasturiasart20` | `src/f300/2026/batch_areductionasturiasart20.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bactiveretirementfirstyear` | `src/f300/2026/batch_bactiveretirementfirstyear.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_badultchilddisability` | `src/f300/2026/batch_badultchilddisability.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bartistemploymentsolidarity` | `src/f300/2026/batch_bartistemploymentsolidarity.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bassistanceminimumcomponent` | `src/f300/2026/batch_bassistanceminimumcomponent.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bbirthsinglepayment` | `src/f300/2026/batch_bbirthsinglepayment.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcapitalizedcessationadvice` | `src/f300/2026/batch_bcapitalizedcessationadvice.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcapitalizedunemploymentadvice` | `src/f300/2026/batch_bcapitalizedunemploymentadvice.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcarerelativedisability` | `src/f300/2026/batch_bcarerelativedisability.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcessationcontributionshare` | `src/f300/2026/batch_bcessationcontributionshare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcessationlossratio` | `src/f300/2026/batch_bcessationlossratio.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcessationreserveminimum` | `src/f300/2026/batch_bcessationreserveminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bchildcarediscount` | `src/f300/2026/batch_bchildcarediscount.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bchildcarehoursreduction` | `src/f300/2026/batch_bchildcarehoursreduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcitycontributiondiscount` | `src/f300/2026/batch_bcitycontributiondiscount.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bclientincomeshare` | `src/f300/2026/batch_bclientincomeshare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bcollaboratingrelativediscount` | `src/f300/2026/batch_bcollaboratingrelativediscount.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bconcurrentworkrefund` | `src/f300/2026/batch_bconcurrentworkrefund.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bdeferreddebtsurcharge` | `src/f300/2026/batch_bdeferreddebtsurcharge.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bearlyretirementdisability` | `src/f300/2026/batch_bearlyretirementdisability.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bemploymentsolidarity` | `src/f300/2026/batch_bemploymentsolidarity.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_benforcementcosts` | `src/f300/2026/batch_benforcementcosts.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bextraactivitylimit` | `src/f300/2026/batch_bextraactivitylimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bfarmbasethreshold` | `src/f300/2026/batch_bfarmbasethreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bfarminactivityratio` | `src/f300/2026/batch_bfarminactivityratio.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bfarmincomeshare` | `src/f300/2026/batch_bfarmincomeshare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bfarmrelativediscount` | `src/f300/2026/batch_bfarmrelativediscount.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bfarmunemploymentcontribution` | `src/f300/2026/batch_bfarmunemploymentcontribution.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bfarmwageguarantee` | `src/f300/2026/batch_bfarmwageguarantee.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_binactiveartistcontribution` | `src/f300/2026/batch_binactiveartistcontribution.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_binitialretirementshare` | `src/f300/2026/batch_binitialretirementshare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_binitialunemploymentbenefit` | `src/f300/2026/batch_binitialunemploymentbenefit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_binitialunemploymentsubsidy` | `src/f300/2026/batch_binitialunemploymentsubsidy.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_blatepaymentsurcharge` | `src/f300/2026/batch_blatepaymentsurcharge.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bmandatoryreinsuranceminimum` | `src/f300/2026/batch_bmandatoryreinsuranceminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_boccupationalfundtransfer` | `src/f300/2026/batch_boccupationalfundtransfer.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_boccupationalreserveminimum` | `src/f300/2026/batch_boccupationalreserveminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_boccupationalreserveshortfall` | `src/f300/2026/batch_boccupationalreserveshortfall.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bordinarycessationbenefit` | `src/f300/2026/batch_bordinarycessationbenefit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bpartialretirementminimum` | `src/f300/2026/batch_bpartialretirementminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bpartialunemploymentmaximum` | `src/f300/2026/batch_bpartialunemploymentmaximum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_breturntoworkdiscount` | `src/f300/2026/batch_breturntoworkdiscount.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bselfemployedartistsolidarity` | `src/f300/2026/batch_bselfemployedartistsolidarity.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bselfemploymentsolidarity` | `src/f300/2026/batch_bselfemploymentsolidarity.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bseniorsicknessreduction` | `src/f300/2026/batch_bseniorsicknessreduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bseniorunemploymentsubsidy` | `src/f300/2026/batch_bseniorunemploymentsubsidy.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bsettlementpenalty` | `src/f300/2026/batch_bsettlementpenalty.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bshortcontributionbase` | `src/f300/2026/batch_bshortcontributionbase.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bsubsidyincomelimit` | `src/f300/2026/batch_bsubsidyincomelimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bwidowguaranteedshare` | `src/f300/2026/batch_bwidowguaranteedshare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_bwidowrateexception` | `src/f300/2026/batch_bwidowrateexception.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cabsolutemajoritytrigger` | `src/f300/2026/batch_cabsolutemajoritytrigger.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cacquisitionagreementterm` | `src/f300/2026/batch_cacquisitionagreementterm.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cassociationexclusion` | `src/f300/2026/batch_cassociationexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cassociationidentification` | `src/f300/2026/batch_cassociationidentification.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cauditorremovalrequest` | `src/f300/2026/batch_cauditorremovalrequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cbeneficiaryidentification` | `src/f300/2026/batch_cbeneficiaryidentification.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cbondsyndicateexpenses` | `src/f300/2026/batch_cbondsyndicateexpenses.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cconvertibleexpertexemption` | `src/f300/2026/batch_cconvertibleexpertexemption.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cdebtconversionminimum` | `src/f300/2026/batch_cdebtconversionminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cdelegatedconversionlimit` | `src/f300/2026/batch_cdelegatedconversionlimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cdelegatedincreaselimit` | `src/f300/2026/batch_cdelegatedincreaselimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cdissentingmembershare` | `src/f300/2026/batch_cdissentingmembershare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cdividenddistributionfloor` | `src/f300/2026/batch_cdividenddistributionfloor.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cdocumentinspection` | `src/f300/2026/batch_cdocumentinspection.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cessentialassetpresumption` | `src/f300/2026/batch_cessentialassetpresumption.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ceuropeanagendarequest` | `src/f300/2026/batch_ceuropeanagendarequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ceuropeanmeetingrequest` | `src/f300/2026/batch_ceuropeanmeetingrequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cexecutivecoolingperiod` | `src/f300/2026/batch_cexecutivecoolingperiod.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cfounderbenefitlimit` | `src/f300/2026/batch_cfounderbenefitlimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cgrouptransactionthreshold` | `src/f300/2026/batch_cgrouptransactionthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cinitialsubscriptionminimum` | `src/f300/2026/batch_cinitialsubscriptionminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_clatefilingturnover` | `src/f300/2026/batch_clatefilingturnover.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_clistedagendarequest` | `src/f300/2026/batch_clistedagendarequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_clistedessentialassets` | `src/f300/2026/batch_clistedessentialassets.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_clossreductionobstacle` | `src/f300/2026/batch_clossreductionobstacle.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cloyaltyvotingmajority` | `src/f300/2026/batch_cloyaltyvotingmajority.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cmeetingsupplementrequest` | `src/f300/2026/batch_cmeetingsupplementrequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cmemberexclusionthreshold` | `src/f300/2026/batch_cmemberexclusionthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cmemberinformationshare` | `src/f300/2026/batch_cmemberinformationshare.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cminorityauditorrequest` | `src/f300/2026/batch_cminorityauditorrequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cminoritymeetingrequest` | `src/f300/2026/batch_cminoritymeetingrequest.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cnotesownershipthreshold` | `src/f300/2026/batch_cnotesownershipthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cordinarymeetingquorum` | `src/f300/2026/batch_cordinarymeetingquorum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_coutstandingcapitallimit` | `src/f300/2026/batch_coutstandingcapitallimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_creciprocalholdinglimit` | `src/f300/2026/batch_creciprocalholdinglimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_creciprocalreservetrigger` | `src/f300/2026/batch_creciprocalreservetrigger.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_crelatedapproval` | `src/f300/2026/batch_crelatedapproval.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_crelateddisclosure` | `src/f300/2026/batch_crelateddisclosure.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_crelatedshareholder` | `src/f300/2026/batch_crelatedshareholder.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cremunerationprivacy` | `src/f300/2026/batch_cremunerationprivacy.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_creservecapitalizationfloor` | `src/f300/2026/batch_creservecapitalizationfloor.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cshareholderchallenge` | `src/f300/2026/batch_cshareholderchallenge.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cshortbalanceassetlimit` | `src/f300/2026/batch_cshortbalanceassetlimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_csignificantinfluence` | `src/f300/2026/batch_csignificantinfluence.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cspecialmeetingquorum` | `src/f300/2026/batch_cspecialmeetingquorum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_csubscriptionexperttrigger` | `src/f300/2026/batch_csubscriptionexperttrigger.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_csubsequentpurchasenotice` | `src/f300/2026/batch_csubsequentpurchasenotice.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ctakeovervotingthreshold` | `src/f300/2026/batch_ctakeovervotingthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ctreasurysharelimit` | `src/f300/2026/batch_ctreasurysharelimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_cwaivermeetingthreshold` | `src/f300/2026/batch_cwaivermeetingthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_daccountingdefaultfine` | `src/f300/2026/batch_daccountingdefaultfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dallegationsminimum` | `src/f300/2026/batch_dallegationsminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dappraisalabsolutelimit` | `src/f300/2026/batch_dappraisalabsolutelimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dauctionboardwindow` | `src/f300/2026/batch_dauctionboardwindow.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dauctionopeningbid` | `src/f300/2026/batch_dauctionopeningbid.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dbankingrequestminimum` | `src/f300/2026/batch_dbankingrequestminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcardreportingexclusion` | `src/f300/2026/batch_dcardreportingexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcashchequereporting` | `src/f300/2026/batch_dcashchequereporting.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcashreportingthreshold` | `src/f300/2026/batch_dcashreportingthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcertificateissuewindow` | `src/f300/2026/batch_dcertificateissuewindow.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcounterpartyreportingthreshold` | `src/f300/2026/batch_dcounterpartyreportingthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcreditallocationfine` | `src/f300/2026/batch_dcreditallocationfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dcriminalassessmenthearing` | `src/f300/2026/batch_dcriminalassessmenthearing.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ddebtorpublicationthreshold` | `src/f300/2026/batch_ddebtorpublicationthreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ddeferralguaranteesupplement` | `src/f300/2026/batch_ddeferralguaranteesupplement.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_delectronicauctionminimum` | `src/f300/2026/batch_delectronicauctionminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_devidencemeasureratification` | `src/f300/2026/batch_devidencemeasureratification.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dexternalreportingexclusion` | `src/f300/2026/batch_dexternalreportingexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dforeignaccountexclusion` | `src/f300/2026/batch_dforeignaccountexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dforeignpropertyexclusion` | `src/f300/2026/batch_dforeignpropertyexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dforeignsecuritiesexclusion` | `src/f300/2026/batch_dforeignsecuritiesexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dforeignvirtualcurrencyexclusion` | `src/f300/2026/batch_dforeignvirtualcurrencyexclusion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dgroupinspectionpauselimit` | `src/f300/2026/batch_dgroupinspectionpauselimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_didentificationdefaultfine` | `src/f300/2026/batch_didentificationdefaultfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dinaccuratereturnfine` | `src/f300/2026/batch_dinaccuratereturnfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dincomeallocationfine` | `src/f300/2026/batch_dincomeallocationfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dinformationrequestminimum` | `src/f300/2026/batch_dinformationrequestminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dinitiationnoticeminimum` | `src/f300/2026/batch_dinitiationnoticeminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dinspectionappearanceminimum` | `src/f300/2026/batch_dinspectionappearanceminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dinspectionpauseminimum` | `src/f300/2026/batch_dinspectionpauseminimum.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_djointinspectionnotice` | `src/f300/2026/batch_djointinspectionnotice.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dlargebusinessregister` | `src/f300/2026/batch_dlargebusinessregister.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dlatereturnfine` | `src/f300/2026/batch_dlatereturnfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dloanbalancereporting` | `src/f300/2026/batch_dloanbalancereporting.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dminoridentificationage` | `src/f300/2026/batch_dminoridentificationage.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dmissinginvoicefine` | `src/f300/2026/batch_dmissinginvoicefine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dmovableauctiondeposit` | `src/f300/2026/batch_dmovableauctiondeposit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dmutualassistanceresponse` | `src/f300/2026/batch_dmutualassistanceresponse.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dnearzeronominalrate` | `src/f300/2026/batch_dnearzeronominalrate.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dnonresidentexchangelimit` | `src/f300/2026/batch_dnonresidentexchangelimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dnoticeappearancewindow` | `src/f300/2026/batch_dnoticeappearancewindow.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dobstructiondefaultfine` | `src/f300/2026/batch_dobstructiondefaultfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dordinaryinspectionterm` | `src/f300/2026/batch_dordinaryinspectionterm.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_drepeatedoffencefinethreshold` | `src/f300/2026/batch_drepeatedoffencefinethreshold.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dsettlementguaranteesupplement` | `src/f300/2026/batch_dsettlementguaranteesupplement.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dsoftwaresalefine` | `src/f300/2026/batch_dsoftwaresalefine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dtaxaccountcreditratio` | `src/f300/2026/batch_dtaxaccountcreditratio.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dtreasuryawardceiling` | `src/f300/2026/batch_dtreasuryawardceiling.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dwithholdersecrecyfine` | `src/f300/2026/batch_dwithholdersecrecyfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_dwithholdingdatafine` | `src/f300/2026/batch_dwithholdingdatafine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eadvertisinggoods` | `src/f300/2026/batch_eadvertisinggoods.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eancillaryturnover` | `src/f300/2026/batch_eancillaryturnover.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ecancelledholding` | `src/f300/2026/batch_ecancelledholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ecapitalreserve` | `src/f300/2026/batch_ecapitalreserve.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_echarteredfleet` | `src/f300/2026/batch_echarteredfleet.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ecommissionedasset` | `src/f300/2026/batch_ecommissionedasset.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_econstructionmaterials` | `src/f300/2026/batch_econstructionmaterials.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_econtributionholding` | `src/f300/2026/batch_econtributionholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ecorporatedonation` | `src/f300/2026/batch_ecorporatedonation.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ecorporateperiod` | `src/f300/2026/batch_ecorporateperiod.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_ecorporatewithholding` | `src/f300/2026/batch_ecorporatewithholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_edividendholding` | `src/f300/2026/batch_edividendholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_edonationfirstband` | `src/f300/2026/batch_edonationfirstband.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eemployerpension` | `src/f300/2026/batch_eemployerpension.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eequalisationreserve` | `src/f300/2026/batch_eequalisationreserve.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eeventadvertising` | `src/f300/2026/batch_eeventadvertising.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_efilmfirstband` | `src/f300/2026/batch_efilmfirstband.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eforeignbranchrate` | `src/f300/2026/batch_eforeignbranchrate.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eforeigncontrol` | `src/f300/2026/batch_eforeigncontrol.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eforeigndividendholding` | `src/f300/2026/batch_eforeigndividendholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_egroupagreementfine` | `src/f300/2026/batch_egroupagreementfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_egroupcontrol` | `src/f300/2026/batch_egroupcontrol.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eimportpayment` | `src/f300/2026/batch_eimportpayment.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eimportsales` | `src/f300/2026/batch_eimportsales.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_einheritancerelief` | `src/f300/2026/batch_einheritancerelief.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_einsolvencyprovision` | `src/f300/2026/batch_einsolvencyprovision.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_elocalservicesrelief` | `src/f300/2026/batch_elocalservicesrelief.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_emanagedholding` | `src/f300/2026/batch_emanagedholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_emergercashlimit` | `src/f300/2026/batch_emergercashlimit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eminingdepletion` | `src/f300/2026/batch_eminingdepletion.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eminingreinvestment` | `src/f300/2026/batch_eminingreinvestment.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_emovablelease` | `src/f300/2026/batch_emovablelease.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_enonresidentdonation` | `src/f300/2026/batch_enonresidentdonation.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eoperationnoticefine` | `src/f300/2026/batch_eoperationnoticefine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eplatformshipment` | `src/f300/2026/batch_eplatformshipment.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eprioracquisitions` | `src/f300/2026/batch_eprioracquisitions.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eprivateshipment` | `src/f300/2026/batch_eprivateshipment.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_epurposeallocation` | `src/f300/2026/batch_epurposeallocation.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_erealestateusufruct` | `src/f300/2026/batch_erealestateusufruct.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_erentalcontinuity` | `src/f300/2026/batch_erentalcontinuity.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_erentalincomerelief` | `src/f300/2026/batch_erentalincomerelief.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eresearchexpense` | `src/f300/2026/batch_eresearchexpense.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_erevaluationfine` | `src/f300/2026/batch_erevaluationfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_esocialworkallocation` | `src/f300/2026/batch_esocialworkallocation.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_esymbolicbenefit` | `src/f300/2026/batch_esymbolicbenefit.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eterritorialincomerelief` | `src/f300/2026/batch_eterritorialincomerelief.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_etravellerluggage` | `src/f300/2026/batch_etravellerluggage.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_evaluationfine` | `src/f300/2026/batch_evaluationfine.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eventurecapitalexemption` | `src/f300/2026/batch_eventurecapitalexemption.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_eweddinggift` | `src/f300/2026/batch_eweddinggift.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart27` | `src/f300/2026/batch_fchargeasturiasart27.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart28` | `src/f300/2026/batch_fchargeasturiasart28.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart31bis` | `src/f300/2026/batch_fchargeasturiasart31bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart32` | `src/f300/2026/batch_fchargeasturiasart32.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart35` | `src/f300/2026/batch_fchargeasturiasart35.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart37` | `src/f300/2026/batch_fchargeasturiasart37.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargeasturiasart38` | `src/f300/2026/batch_fchargeasturiasart38.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargecanariasart31` | `src/f300/2026/batch_fchargecanariasart31.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargecanariasart32` | `src/f300/2026/batch_fchargecanariasart32.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargecanariasart33` | `src/f300/2026/batch_fchargecanariasart33.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fchargecanariasart33bis` | `src/f300/2026/batch_fchargecanariasart33bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditasturiasart32septies` | `src/f300/2026/batch_fcreditasturiasart32septies.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditasturiasart32sexies` | `src/f300/2026/batch_fcreditasturiasart32sexies.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditasturiasart39bis` | `src/f300/2026/batch_fcreditasturiasart39bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcanariasart26sexies` | `src/f300/2026/batch_fcreditcanariasart26sexies.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcanariasart35` | `src/f300/2026/batch_fcreditcanariasart35.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcanariasart35bis` | `src/f300/2026/batch_fcreditcanariasart35bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcantabriaart15` | `src/f300/2026/batch_fcreditcantabriaart15.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcantabriaart8` | `src/f300/2026/batch_fcreditcantabriaart8.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart17` | `src/f300/2026/batch_fcreditcastillalamanchaart17.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart17bis` | `src/f300/2026/batch_fcreditcastillalamanchaart17bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart23` | `src/f300/2026/batch_fcreditcastillalamanchaart23.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart24` | `src/f300/2026/batch_fcreditcastillalamanchaart24.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart25` | `src/f300/2026/batch_fcreditcastillalamanchaart25.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart26` | `src/f300/2026/batch_fcreditcastillalamanchaart26.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillalamanchaart27` | `src/f300/2026/batch_fcreditcastillalamanchaart27.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_fcreditcastillayleonart20bis` | `src/f300/2026/batch_fcreditcastillayleonart20bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart21` | `src/f300/2026/batch_freductioncanariasart21.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart22` | `src/f300/2026/batch_freductioncanariasart22.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart22bis` | `src/f300/2026/batch_freductioncanariasart22bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart22ter` | `src/f300/2026/batch_freductioncanariasart22ter.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart23` | `src/f300/2026/batch_freductioncanariasart23.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart23bis` | `src/f300/2026/batch_freductioncanariasart23bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart24` | `src/f300/2026/batch_freductioncanariasart24.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart26` | `src/f300/2026/batch_freductioncanariasart26.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart26bis` | `src/f300/2026/batch_freductioncanariasart26bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart26quater` | `src/f300/2026/batch_freductioncanariasart26quater.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart26quinquies` | `src/f300/2026/batch_freductioncanariasart26quinquies.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncanariasart26ter` | `src/f300/2026/batch_freductioncanariasart26ter.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncantabriaart5` | `src/f300/2026/batch_freductioncantabriaart5.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillalamanchaart14` | `src/f300/2026/batch_freductioncastillalamanchaart14.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillalamanchaart16` | `src/f300/2026/batch_freductioncastillalamanchaart16.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillalamanchaart16bis` | `src/f300/2026/batch_freductioncastillalamanchaart16bis.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart14` | `src/f300/2026/batch_freductioncastillayleonart14.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart15` | `src/f300/2026/batch_freductioncastillayleonart15.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart16` | `src/f300/2026/batch_freductioncastillayleonart16.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart17` | `src/f300/2026/batch_freductioncastillayleonart17.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart18` | `src/f300/2026/batch_freductioncastillayleonart18.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart19` | `src/f300/2026/batch_freductioncastillayleonart19.catala_en.md` | 1 | 0 | 0 | — |
+| `Batch_freductioncastillayleonart20` | `src/f300/2026/batch_freductioncastillayleonart20.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_filing_obligation` | `src/ip/2026/ip_filing_obligation.catala_en.md` | 1 | 0 | 0 | — |
 | `Ip_foreign_tax_and_ceuta_bonus` | `src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md` | 2 | 0 | 0 | — |
 | `Ip_gross_tax` | `src/ip/2026/ip_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math` |
@@ -5966,6 +6266,3906 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Batch_achargeandaluciaart43` — `src/f300/2026/batch_achargeandaluciaart43.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt43`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargeandaluciaart44` — `src/f300/2026/batch_achargeandaluciaart44.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt44`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargeandaluciaart45` — `src/f300/2026/batch_achargeandaluciaart45.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt45`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargeandaluciaart46` — `src/f300/2026/batch_achargeandaluciaart46.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt46`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargeandaluciaart49` — `src/f300/2026/batch_achargeandaluciaart49.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt49`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargeandaluciaart50` — `src/f300/2026/batch_achargeandaluciaart50.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt50`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargeandaluciaart51` — `src/f300/2026/batch_achargeandaluciaart51.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAndaluciaArt51`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_achargearagonart1213` — `src/f300/2026/batch_achargearagonart1213.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAChargeAragonArt1213`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditandaluciaart40` — `src/f300/2026/batch_acreditandaluciaart40.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAndaluciaArt40`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditandaluciaart48` — `src/f300/2026/batch_acreditandaluciaart48.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAndaluciaArt48`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart12110` — `src/f300/2026/batch_acreditaragonart12110.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt12110`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1214` — `src/f300/2026/batch_acreditaragonart1214.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1214`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1215` — `src/f300/2026/batch_acreditaragonart1215.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1215`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1217` — `src/f300/2026/batch_acreditaragonart1217.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1217`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart12210` — `src/f300/2026/batch_acreditaragonart12210.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt12210`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1223` — `src/f300/2026/batch_acreditaragonart1223.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1223`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1227` — `src/f300/2026/batch_acreditaragonart1227.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1227`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart13110` — `src/f300/2026/batch_acreditaragonart13110.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt13110`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1326` — `src/f300/2026/batch_acreditaragonart1326.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1326`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_acreditaragonart1501` — `src/f300/2026/batch_acreditaragonart1501.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchACreditAragonArt1501`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart27` — `src/f300/2026/batch_areductionandaluciaart27.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt27`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart30` — `src/f300/2026/batch_areductionandaluciaart30.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt30`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart31` — `src/f300/2026/batch_areductionandaluciaart31.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt31`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart32` — `src/f300/2026/batch_areductionandaluciaart32.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt32`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart33` — `src/f300/2026/batch_areductionandaluciaart33.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt33`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart34` — `src/f300/2026/batch_areductionandaluciaart34.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt34`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart35` — `src/f300/2026/batch_areductionandaluciaart35.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt35`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionandaluciaart36` — `src/f300/2026/batch_areductionandaluciaart36.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAndaluciaArt36`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1312` — `src/f300/2026/batch_areductionaragonart1312.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1312`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1313` — `src/f300/2026/batch_areductionaragonart1313.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1313`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1314` — `src/f300/2026/batch_areductionaragonart1314.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1314`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1315` — `src/f300/2026/batch_areductionaragonart1315.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1315`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1316` — `src/f300/2026/batch_areductionaragonart1316.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1316`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1317` — `src/f300/2026/batch_areductionaragonart1317.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1317`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1318` — `src/f300/2026/batch_areductionaragonart1318.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1318`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1321` — `src/f300/2026/batch_areductionaragonart1321.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1321`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1322` — `src/f300/2026/batch_areductionaragonart1322.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1322`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1323` — `src/f300/2026/batch_areductionaragonart1323.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1323`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1324` — `src/f300/2026/batch_areductionaragonart1324.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1324`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1325` — `src/f300/2026/batch_areductionaragonart1325.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1325`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionaragonart1328` — `src/f300/2026/batch_areductionaragonart1328.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAragonArt1328`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart18` — `src/f300/2026/batch_areductionasturiasart18.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt18`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart18bis` — `src/f300/2026/batch_areductionasturiasart18bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt18Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart18quater` — `src/f300/2026/batch_areductionasturiasart18quater.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt18Quater`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart18ter` — `src/f300/2026/batch_areductionasturiasart18ter.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt18Ter`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart19` — `src/f300/2026/batch_areductionasturiasart19.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt19`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart19bis` — `src/f300/2026/batch_areductionasturiasart19bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt19Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart19quater` — `src/f300/2026/batch_areductionasturiasart19quater.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt19Quater`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart19ter` — `src/f300/2026/batch_areductionasturiasart19ter.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt19Ter`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_areductionasturiasart20` — `src/f300/2026/batch_areductionasturiasart20.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchAReductionAsturiasArt20`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bactiveretirementfirstyear` — `src/f300/2026/batch_bactiveretirementfirstyear.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBActiveRetirementFirstYear`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_badultchilddisability` — `src/f300/2026/batch_badultchilddisability.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBAdultChildDisability`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bartistemploymentsolidarity` — `src/f300/2026/batch_bartistemploymentsolidarity.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBArtistEmploymentSolidarity`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bassistanceminimumcomponent` — `src/f300/2026/batch_bassistanceminimumcomponent.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBAssistanceMinimumComponent`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bbirthsinglepayment` — `src/f300/2026/batch_bbirthsinglepayment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBBirthSinglePayment`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bcapitalizedcessationadvice` — `src/f300/2026/batch_bcapitalizedcessationadvice.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCapitalizedCessationAdvice`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bcapitalizedunemploymentadvice` — `src/f300/2026/batch_bcapitalizedunemploymentadvice.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCapitalizedUnemploymentAdvice`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bcarerelativedisability` — `src/f300/2026/batch_bcarerelativedisability.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCareRelativeDisability`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bcessationcontributionshare` — `src/f300/2026/batch_bcessationcontributionshare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCessationContributionShare`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bcessationlossratio` — `src/f300/2026/batch_bcessationlossratio.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCessationLossRatio`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bcessationreserveminimum` — `src/f300/2026/batch_bcessationreserveminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCessationReserveMinimum`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bchildcarediscount` — `src/f300/2026/batch_bchildcarediscount.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBChildCareDiscount`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bchildcarehoursreduction` — `src/f300/2026/batch_bchildcarehoursreduction.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBChildCareHoursReduction`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bcitycontributiondiscount` — `src/f300/2026/batch_bcitycontributiondiscount.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCityContributionDiscount`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bclientincomeshare` — `src/f300/2026/batch_bclientincomeshare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBClientIncomeShare`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bcollaboratingrelativediscount` — `src/f300/2026/batch_bcollaboratingrelativediscount.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBCollaboratingRelativeDiscount`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bconcurrentworkrefund` — `src/f300/2026/batch_bconcurrentworkrefund.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBConcurrentWorkRefund`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bdeferreddebtsurcharge` — `src/f300/2026/batch_bdeferreddebtsurcharge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBDeferredDebtSurcharge`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bearlyretirementdisability` — `src/f300/2026/batch_bearlyretirementdisability.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBEarlyRetirementDisability`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bemploymentsolidarity` — `src/f300/2026/batch_bemploymentsolidarity.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBEmploymentSolidarity`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_benforcementcosts` — `src/f300/2026/batch_benforcementcosts.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBEnforcementCosts`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bextraactivitylimit` — `src/f300/2026/batch_bextraactivitylimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBExtraActivityLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bfarmbasethreshold` — `src/f300/2026/batch_bfarmbasethreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBFarmBaseThreshold`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bfarminactivityratio` — `src/f300/2026/batch_bfarminactivityratio.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBFarmInactivityRatio`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bfarmincomeshare` — `src/f300/2026/batch_bfarmincomeshare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBFarmIncomeShare`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bfarmrelativediscount` — `src/f300/2026/batch_bfarmrelativediscount.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBFarmRelativeDiscount`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bfarmunemploymentcontribution` — `src/f300/2026/batch_bfarmunemploymentcontribution.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBFarmUnemploymentContribution`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bfarmwageguarantee` — `src/f300/2026/batch_bfarmwageguarantee.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBFarmWageGuarantee`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_binactiveartistcontribution` — `src/f300/2026/batch_binactiveartistcontribution.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBInactiveArtistContribution`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_binitialretirementshare` — `src/f300/2026/batch_binitialretirementshare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBInitialRetirementShare`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_binitialunemploymentbenefit` — `src/f300/2026/batch_binitialunemploymentbenefit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBInitialUnemploymentBenefit`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_binitialunemploymentsubsidy` — `src/f300/2026/batch_binitialunemploymentsubsidy.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBInitialUnemploymentSubsidy`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_blatepaymentsurcharge` — `src/f300/2026/batch_blatepaymentsurcharge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBLatePaymentSurcharge`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bmandatoryreinsuranceminimum` — `src/f300/2026/batch_bmandatoryreinsuranceminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBMandatoryReinsuranceMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_boccupationalfundtransfer` — `src/f300/2026/batch_boccupationalfundtransfer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBOccupationalFundTransfer`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_boccupationalreserveminimum` — `src/f300/2026/batch_boccupationalreserveminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBOccupationalReserveMinimum`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_boccupationalreserveshortfall` — `src/f300/2026/batch_boccupationalreserveshortfall.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBOccupationalReserveShortfall`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bordinarycessationbenefit` — `src/f300/2026/batch_bordinarycessationbenefit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBOrdinaryCessationBenefit`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bpartialretirementminimum` — `src/f300/2026/batch_bpartialretirementminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBPartialRetirementMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_bpartialunemploymentmaximum` — `src/f300/2026/batch_bpartialunemploymentmaximum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBPartialUnemploymentMaximum`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_breturntoworkdiscount` — `src/f300/2026/batch_breturntoworkdiscount.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBReturnToWorkDiscount`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bselfemployedartistsolidarity` — `src/f300/2026/batch_bselfemployedartistsolidarity.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBSelfEmployedArtistSolidarity`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bselfemploymentsolidarity` — `src/f300/2026/batch_bselfemploymentsolidarity.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBSelfEmploymentSolidarity`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bseniorsicknessreduction` — `src/f300/2026/batch_bseniorsicknessreduction.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBSeniorSicknessReduction`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bseniorunemploymentsubsidy` — `src/f300/2026/batch_bseniorunemploymentsubsidy.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBSeniorUnemploymentSubsidy`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bsettlementpenalty` — `src/f300/2026/batch_bsettlementpenalty.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBSettlementPenalty`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bshortcontributionbase` — `src/f300/2026/batch_bshortcontributionbase.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBShortContributionBase`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bsubsidyincomelimit` — `src/f300/2026/batch_bsubsidyincomelimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBSubsidyIncomeLimit`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bwidowguaranteedshare` — `src/f300/2026/batch_bwidowguaranteedshare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBWidowGuaranteedShare`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_bwidowrateexception` — `src/f300/2026/batch_bwidowrateexception.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchBWidowRateException`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cabsolutemajoritytrigger` — `src/f300/2026/batch_cabsolutemajoritytrigger.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCAbsoluteMajorityTrigger`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cacquisitionagreementterm` — `src/f300/2026/batch_cacquisitionagreementterm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCAcquisitionAgreementTerm`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cassociationexclusion` — `src/f300/2026/batch_cassociationexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCAssociationExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cassociationidentification` — `src/f300/2026/batch_cassociationidentification.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCAssociationIdentification`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cauditorremovalrequest` — `src/f300/2026/batch_cauditorremovalrequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCAuditorRemovalRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cbeneficiaryidentification` — `src/f300/2026/batch_cbeneficiaryidentification.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCBeneficiaryIdentification`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cbondsyndicateexpenses` — `src/f300/2026/batch_cbondsyndicateexpenses.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCBondSyndicateExpenses`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_cconvertibleexpertexemption` — `src/f300/2026/batch_cconvertibleexpertexemption.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCConvertibleExpertExemption`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cdebtconversionminimum` — `src/f300/2026/batch_cdebtconversionminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCDebtConversionMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cdelegatedconversionlimit` — `src/f300/2026/batch_cdelegatedconversionlimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCDelegatedConversionLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cdelegatedincreaselimit` — `src/f300/2026/batch_cdelegatedincreaselimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCDelegatedIncreaseLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cdissentingmembershare` — `src/f300/2026/batch_cdissentingmembershare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCDissentingMemberShare`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cdividenddistributionfloor` — `src/f300/2026/batch_cdividenddistributionfloor.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCDividendDistributionFloor`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_cdocumentinspection` — `src/f300/2026/batch_cdocumentinspection.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCDocumentInspection`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cessentialassetpresumption` — `src/f300/2026/batch_cessentialassetpresumption.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCEssentialAssetPresumption`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ceuropeanagendarequest` — `src/f300/2026/batch_ceuropeanagendarequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCEuropeanAgendaRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ceuropeanmeetingrequest` — `src/f300/2026/batch_ceuropeanmeetingrequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCEuropeanMeetingRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cexecutivecoolingperiod` — `src/f300/2026/batch_cexecutivecoolingperiod.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCExecutiveCoolingPeriod`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cfounderbenefitlimit` — `src/f300/2026/batch_cfounderbenefitlimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCFounderBenefitLimit`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_cgrouptransactionthreshold` — `src/f300/2026/batch_cgrouptransactionthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCGroupTransactionThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cinitialsubscriptionminimum` — `src/f300/2026/batch_cinitialsubscriptionminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCInitialSubscriptionMinimum`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_clatefilingturnover` — `src/f300/2026/batch_clatefilingturnover.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCLateFilingTurnover`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_clistedagendarequest` — `src/f300/2026/batch_clistedagendarequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCListedAgendaRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_clistedessentialassets` — `src/f300/2026/batch_clistedessentialassets.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCListedEssentialAssets`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_clossreductionobstacle` — `src/f300/2026/batch_clossreductionobstacle.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCLossReductionObstacle`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cloyaltyvotingmajority` — `src/f300/2026/batch_cloyaltyvotingmajority.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCLoyaltyVotingMajority`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cmeetingsupplementrequest` — `src/f300/2026/batch_cmeetingsupplementrequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCMeetingSupplementRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cmemberexclusionthreshold` — `src/f300/2026/batch_cmemberexclusionthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCMemberExclusionThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cmemberinformationshare` — `src/f300/2026/batch_cmemberinformationshare.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCMemberInformationShare`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cminorityauditorrequest` — `src/f300/2026/batch_cminorityauditorrequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCMinorityAuditorRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cminoritymeetingrequest` — `src/f300/2026/batch_cminoritymeetingrequest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCMinorityMeetingRequest`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cnotesownershipthreshold` — `src/f300/2026/batch_cnotesownershipthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCNotesOwnershipThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cordinarymeetingquorum` — `src/f300/2026/batch_cordinarymeetingquorum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCOrdinaryMeetingQuorum`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_coutstandingcapitallimit` — `src/f300/2026/batch_coutstandingcapitallimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCOutstandingCapitalLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_creciprocalholdinglimit` — `src/f300/2026/batch_creciprocalholdinglimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCReciprocalHoldingLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_creciprocalreservetrigger` — `src/f300/2026/batch_creciprocalreservetrigger.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCReciprocalReserveTrigger`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_crelatedapproval` — `src/f300/2026/batch_crelatedapproval.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCRelatedApproval`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_crelateddisclosure` — `src/f300/2026/batch_crelateddisclosure.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCRelatedDisclosure`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_crelatedshareholder` — `src/f300/2026/batch_crelatedshareholder.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCRelatedShareholder`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cremunerationprivacy` — `src/f300/2026/batch_cremunerationprivacy.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCRemunerationPrivacy`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_creservecapitalizationfloor` — `src/f300/2026/batch_creservecapitalizationfloor.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCReserveCapitalizationFloor`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_cshareholderchallenge` — `src/f300/2026/batch_cshareholderchallenge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCShareholderChallenge`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cshortbalanceassetlimit` — `src/f300/2026/batch_cshortbalanceassetlimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCShortBalanceAssetLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_csignificantinfluence` — `src/f300/2026/batch_csignificantinfluence.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCSignificantInfluence`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cspecialmeetingquorum` — `src/f300/2026/batch_cspecialmeetingquorum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCSpecialMeetingQuorum`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_csubscriptionexperttrigger` — `src/f300/2026/batch_csubscriptionexperttrigger.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCSubscriptionExpertTrigger`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_csubsequentpurchasenotice` — `src/f300/2026/batch_csubsequentpurchasenotice.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCSubsequentPurchaseNotice`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ctakeovervotingthreshold` — `src/f300/2026/batch_ctakeovervotingthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCTakeoverVotingThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ctreasurysharelimit` — `src/f300/2026/batch_ctreasurysharelimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCTreasuryShareLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_cwaivermeetingthreshold` — `src/f300/2026/batch_cwaivermeetingthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchCWaiverMeetingThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_daccountingdefaultfine` — `src/f300/2026/batch_daccountingdefaultfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDAccountingDefaultFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dallegationsminimum` — `src/f300/2026/batch_dallegationsminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDAllegationsMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dappraisalabsolutelimit` — `src/f300/2026/batch_dappraisalabsolutelimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDAppraisalAbsoluteLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dauctionboardwindow` — `src/f300/2026/batch_dauctionboardwindow.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDAuctionBoardWindow`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dauctionopeningbid` — `src/f300/2026/batch_dauctionopeningbid.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDAuctionOpeningBid`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dbankingrequestminimum` — `src/f300/2026/batch_dbankingrequestminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDBankingRequestMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dcardreportingexclusion` — `src/f300/2026/batch_dcardreportingexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCardReportingExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dcashchequereporting` — `src/f300/2026/batch_dcashchequereporting.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCashChequeReporting`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dcashreportingthreshold` — `src/f300/2026/batch_dcashreportingthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCashReportingThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dcertificateissuewindow` — `src/f300/2026/batch_dcertificateissuewindow.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCertificateIssueWindow`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dcounterpartyreportingthreshold` — `src/f300/2026/batch_dcounterpartyreportingthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCounterpartyReportingThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dcreditallocationfine` — `src/f300/2026/batch_dcreditallocationfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCreditAllocationFine`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dcriminalassessmenthearing` — `src/f300/2026/batch_dcriminalassessmenthearing.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDCriminalAssessmentHearing`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ddebtorpublicationthreshold` — `src/f300/2026/batch_ddebtorpublicationthreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDDebtorPublicationThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ddeferralguaranteesupplement` — `src/f300/2026/batch_ddeferralguaranteesupplement.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDDeferralGuaranteeSupplement`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_delectronicauctionminimum` — `src/f300/2026/batch_delectronicauctionminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDElectronicAuctionMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_devidencemeasureratification` — `src/f300/2026/batch_devidencemeasureratification.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDEvidenceMeasureRatification`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dexternalreportingexclusion` — `src/f300/2026/batch_dexternalreportingexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDExternalReportingExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dforeignaccountexclusion` — `src/f300/2026/batch_dforeignaccountexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDForeignAccountExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dforeignpropertyexclusion` — `src/f300/2026/batch_dforeignpropertyexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDForeignPropertyExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dforeignsecuritiesexclusion` — `src/f300/2026/batch_dforeignsecuritiesexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDForeignSecuritiesExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dforeignvirtualcurrencyexclusion` — `src/f300/2026/batch_dforeignvirtualcurrencyexclusion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDForeignVirtualCurrencyExclusion`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dgroupinspectionpauselimit` — `src/f300/2026/batch_dgroupinspectionpauselimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDGroupInspectionPauseLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_didentificationdefaultfine` — `src/f300/2026/batch_didentificationdefaultfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDIdentificationDefaultFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dinaccuratereturnfine` — `src/f300/2026/batch_dinaccuratereturnfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDInaccurateReturnFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dincomeallocationfine` — `src/f300/2026/batch_dincomeallocationfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDIncomeAllocationFine`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dinformationrequestminimum` — `src/f300/2026/batch_dinformationrequestminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDInformationRequestMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dinitiationnoticeminimum` — `src/f300/2026/batch_dinitiationnoticeminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDInitiationNoticeMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dinspectionappearanceminimum` — `src/f300/2026/batch_dinspectionappearanceminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDInspectionAppearanceMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dinspectionpauseminimum` — `src/f300/2026/batch_dinspectionpauseminimum.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDInspectionPauseMinimum`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_djointinspectionnotice` — `src/f300/2026/batch_djointinspectionnotice.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDJointInspectionNotice`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dlargebusinessregister` — `src/f300/2026/batch_dlargebusinessregister.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDLargeBusinessRegister`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dlatereturnfine` — `src/f300/2026/batch_dlatereturnfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDLateReturnFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dloanbalancereporting` — `src/f300/2026/batch_dloanbalancereporting.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDLoanBalanceReporting`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dminoridentificationage` — `src/f300/2026/batch_dminoridentificationage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDMinorIdentificationAge`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dmissinginvoicefine` — `src/f300/2026/batch_dmissinginvoicefine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDMissingInvoiceFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dmovableauctiondeposit` — `src/f300/2026/batch_dmovableauctiondeposit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDMovableAuctionDeposit`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dmutualassistanceresponse` — `src/f300/2026/batch_dmutualassistanceresponse.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDMutualAssistanceResponse`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dnearzeronominalrate` — `src/f300/2026/batch_dnearzeronominalrate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDNearZeroNominalRate`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dnonresidentexchangelimit` — `src/f300/2026/batch_dnonresidentexchangelimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDNonresidentExchangeLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dnoticeappearancewindow` — `src/f300/2026/batch_dnoticeappearancewindow.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDNoticeAppearanceWindow`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dobstructiondefaultfine` — `src/f300/2026/batch_dobstructiondefaultfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDObstructionDefaultFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dordinaryinspectionterm` — `src/f300/2026/batch_dordinaryinspectionterm.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDOrdinaryInspectionTerm`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_drepeatedoffencefinethreshold` — `src/f300/2026/batch_drepeatedoffencefinethreshold.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDRepeatedOffenceFineThreshold`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dsettlementguaranteesupplement` — `src/f300/2026/batch_dsettlementguaranteesupplement.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDSettlementGuaranteeSupplement`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dsoftwaresalefine` — `src/f300/2026/batch_dsoftwaresalefine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDSoftwareSaleFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dtaxaccountcreditratio` — `src/f300/2026/batch_dtaxaccountcreditratio.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDTaxAccountCreditRatio`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_dtreasuryawardceiling` — `src/f300/2026/batch_dtreasuryawardceiling.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDTreasuryAwardCeiling`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dwithholdersecrecyfine` — `src/f300/2026/batch_dwithholdersecrecyfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDWithholderSecrecyFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_dwithholdingdatafine` — `src/f300/2026/batch_dwithholdingdatafine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchDWithholdingDataFine`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eadvertisinggoods` — `src/f300/2026/batch_eadvertisinggoods.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEAdvertisingGoods`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eancillaryturnover` — `src/f300/2026/batch_eancillaryturnover.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEAncillaryTurnover`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ecancelledholding` — `src/f300/2026/batch_ecancelledholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECancelledHolding`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ecapitalreserve` — `src/f300/2026/batch_ecapitalreserve.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECapitalReserve`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_echarteredfleet` — `src/f300/2026/batch_echarteredfleet.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECharteredFleet`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ecommissionedasset` — `src/f300/2026/batch_ecommissionedasset.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECommissionedAsset`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_econstructionmaterials` — `src/f300/2026/batch_econstructionmaterials.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEConstructionMaterials`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_econtributionholding` — `src/f300/2026/batch_econtributionholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEContributionHolding`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ecorporatedonation` — `src/f300/2026/batch_ecorporatedonation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECorporateDonation`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_ecorporateperiod` — `src/f300/2026/batch_ecorporateperiod.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECorporatePeriod`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_ecorporatewithholding` — `src/f300/2026/batch_ecorporatewithholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchECorporateWithholding`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_edividendholding` — `src/f300/2026/batch_edividendholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEDividendHolding`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_edonationfirstband` — `src/f300/2026/batch_edonationfirstband.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEDonationFirstBand`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eemployerpension` — `src/f300/2026/batch_eemployerpension.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEEmployerPension`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eequalisationreserve` — `src/f300/2026/batch_eequalisationreserve.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEEqualisationReserve`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eeventadvertising` — `src/f300/2026/batch_eeventadvertising.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEEventAdvertising`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_efilmfirstband` — `src/f300/2026/batch_efilmfirstband.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEFilmFirstBand`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eforeignbranchrate` — `src/f300/2026/batch_eforeignbranchrate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEForeignBranchRate`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eforeigncontrol` — `src/f300/2026/batch_eforeigncontrol.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEForeignControl`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eforeigndividendholding` — `src/f300/2026/batch_eforeigndividendholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEForeignDividendHolding`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_egroupagreementfine` — `src/f300/2026/batch_egroupagreementfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEGroupAgreementFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_egroupcontrol` — `src/f300/2026/batch_egroupcontrol.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEGroupControl`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eimportpayment` — `src/f300/2026/batch_eimportpayment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEImportPayment`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eimportsales` — `src/f300/2026/batch_eimportsales.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEImportSales`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_einheritancerelief` — `src/f300/2026/batch_einheritancerelief.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEInheritanceRelief`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_einsolvencyprovision` — `src/f300/2026/batch_einsolvencyprovision.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEInsolvencyProvision`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_elocalservicesrelief` — `src/f300/2026/batch_elocalservicesrelief.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchELocalServicesRelief`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_emanagedholding` — `src/f300/2026/batch_emanagedholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEManagedHolding`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_emergercashlimit` — `src/f300/2026/batch_emergercashlimit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEMergerCashLimit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eminingdepletion` — `src/f300/2026/batch_eminingdepletion.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEMiningDepletion`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eminingreinvestment` — `src/f300/2026/batch_eminingreinvestment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEMiningReinvestment`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_emovablelease` — `src/f300/2026/batch_emovablelease.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEMovableLease`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_enonresidentdonation` — `src/f300/2026/batch_enonresidentdonation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchENonResidentDonation`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eoperationnoticefine` — `src/f300/2026/batch_eoperationnoticefine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEOperationNoticeFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eplatformshipment` — `src/f300/2026/batch_eplatformshipment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEPlatformShipment`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eprioracquisitions` — `src/f300/2026/batch_eprioracquisitions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEPriorAcquisitions`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eprivateshipment` — `src/f300/2026/batch_eprivateshipment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEPrivateShipment`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_epurposeallocation` — `src/f300/2026/batch_epurposeallocation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEPurposeAllocation`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_erealestateusufruct` — `src/f300/2026/batch_erealestateusufruct.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchERealEstateUsufruct`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_erentalcontinuity` — `src/f300/2026/batch_erentalcontinuity.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchERentalContinuity`**
+
+- entradas: `conditions_met` (boolean), `measure` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_erentalincomerelief` — `src/f300/2026/batch_erentalincomerelief.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchERentalIncomeRelief`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eresearchexpense` — `src/f300/2026/batch_eresearchexpense.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEResearchExpense`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_erevaluationfine` — `src/f300/2026/batch_erevaluationfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchERevaluationFine`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_esocialworkallocation` — `src/f300/2026/batch_esocialworkallocation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchESocialWorkAllocation`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_esymbolicbenefit` — `src/f300/2026/batch_esymbolicbenefit.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchESymbolicBenefit`**
+
+- entradas: `conditions_met` (boolean), `measure` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_eterritorialincomerelief` — `src/f300/2026/batch_eterritorialincomerelief.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchETerritorialIncomeRelief`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_etravellerluggage` — `src/f300/2026/batch_etravellerluggage.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchETravellerLuggage`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_evaluationfine` — `src/f300/2026/batch_evaluationfine.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEValuationFine`**
+
+- entradas: `conditions_met` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eventurecapitalexemption` — `src/f300/2026/batch_eventurecapitalexemption.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEVentureCapitalExemption`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_eweddinggift` — `src/f300/2026/batch_eweddinggift.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchEWeddingGift`**
+
+- entradas: `conditions_met` (boolean), `measure` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `meets_threshold` (boolean)
+
+### `Batch_fchargeasturiasart27` — `src/f300/2026/batch_fchargeasturiasart27.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt27`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargeasturiasart28` — `src/f300/2026/batch_fchargeasturiasart28.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt28`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargeasturiasart31bis` — `src/f300/2026/batch_fchargeasturiasart31bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt31Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargeasturiasart32` — `src/f300/2026/batch_fchargeasturiasart32.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt32`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargeasturiasart35` — `src/f300/2026/batch_fchargeasturiasart35.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt35`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargeasturiasart37` — `src/f300/2026/batch_fchargeasturiasart37.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt37`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargeasturiasart38` — `src/f300/2026/batch_fchargeasturiasart38.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeAsturiasArt38`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargecanariasart31` — `src/f300/2026/batch_fchargecanariasart31.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeCanariasArt31`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargecanariasart32` — `src/f300/2026/batch_fchargecanariasart32.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeCanariasArt32`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargecanariasart33` — `src/f300/2026/batch_fchargecanariasart33.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeCanariasArt33`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fchargecanariasart33bis` — `src/f300/2026/batch_fchargecanariasart33bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFChargeCanariasArt33Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditasturiasart32septies` — `src/f300/2026/batch_fcreditasturiasart32septies.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditAsturiasArt32Septies`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditasturiasart32sexies` — `src/f300/2026/batch_fcreditasturiasart32sexies.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditAsturiasArt32Sexies`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditasturiasart39bis` — `src/f300/2026/batch_fcreditasturiasart39bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditAsturiasArt39Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcanariasart26sexies` — `src/f300/2026/batch_fcreditcanariasart26sexies.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCanariasArt26Sexies`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcanariasart35` — `src/f300/2026/batch_fcreditcanariasart35.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCanariasArt35`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcanariasart35bis` — `src/f300/2026/batch_fcreditcanariasart35bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCanariasArt35Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcantabriaart15` — `src/f300/2026/batch_fcreditcantabriaart15.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCantabriaArt15`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcantabriaart8` — `src/f300/2026/batch_fcreditcantabriaart8.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCantabriaArt8`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart17` — `src/f300/2026/batch_fcreditcastillalamanchaart17.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt17`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart17bis` — `src/f300/2026/batch_fcreditcastillalamanchaart17bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt17Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart23` — `src/f300/2026/batch_fcreditcastillalamanchaart23.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt23`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart24` — `src/f300/2026/batch_fcreditcastillalamanchaart24.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt24`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart25` — `src/f300/2026/batch_fcreditcastillalamanchaart25.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt25`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart26` — `src/f300/2026/batch_fcreditcastillalamanchaart26.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt26`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillalamanchaart27` — `src/f300/2026/batch_fcreditcastillalamanchaart27.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaLaManchaArt27`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_fcreditcastillayleonart20bis` — `src/f300/2026/batch_fcreditcastillayleonart20bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFCreditCastillaYLeonArt20Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart21` — `src/f300/2026/batch_freductioncanariasart21.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt21`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart22` — `src/f300/2026/batch_freductioncanariasart22.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt22`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart22bis` — `src/f300/2026/batch_freductioncanariasart22bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt22Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart22ter` — `src/f300/2026/batch_freductioncanariasart22ter.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt22Ter`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart23` — `src/f300/2026/batch_freductioncanariasart23.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt23`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart23bis` — `src/f300/2026/batch_freductioncanariasart23bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt23Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart24` — `src/f300/2026/batch_freductioncanariasart24.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt24`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart26` — `src/f300/2026/batch_freductioncanariasart26.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt26`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart26bis` — `src/f300/2026/batch_freductioncanariasart26bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt26Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart26quater` — `src/f300/2026/batch_freductioncanariasart26quater.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt26Quater`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart26quinquies` — `src/f300/2026/batch_freductioncanariasart26quinquies.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt26Quinquies`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncanariasart26ter` — `src/f300/2026/batch_freductioncanariasart26ter.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCanariasArt26Ter`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncantabriaart5` — `src/f300/2026/batch_freductioncantabriaart5.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCantabriaArt5`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillalamanchaart14` — `src/f300/2026/batch_freductioncastillalamanchaart14.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaLaManchaArt14`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillalamanchaart16` — `src/f300/2026/batch_freductioncastillalamanchaart16.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaLaManchaArt16`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillalamanchaart16bis` — `src/f300/2026/batch_freductioncastillalamanchaart16bis.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaLaManchaArt16Bis`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart14` — `src/f300/2026/batch_freductioncastillayleonart14.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt14`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart15` — `src/f300/2026/batch_freductioncastillayleonart15.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt15`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart16` — `src/f300/2026/batch_freductioncastillayleonart16.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt16`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart17` — `src/f300/2026/batch_freductioncastillayleonart17.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt17`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart18` — `src/f300/2026/batch_freductioncastillayleonart18.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt18`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart19` — `src/f300/2026/batch_freductioncastillayleonart19.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt19`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
+### `Batch_freductioncastillayleonart20` — `src/f300/2026/batch_freductioncastillayleonart20.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`BatchFReductionCastillaYLeonArt20`**
+
+- entradas: `conditions_met` (boolean), `eligible_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount` (money)
+
 ### `Ip_filing_obligation` — `src/ip/2026/ip_filing_obligation.catala_en.md`
 
 Dependencias: —
@@ -9725,6 +13925,306 @@ Dependencias: —
 | `BalearicIslandsThirdSectorDonationsDeduction` | scope | `BalearicIslands_language_and_third_sector_donations_deductions` | `src/ccaa/2026/illes_balears/balearicislands_language_and_third_sector_donations_deductions.catala_en.md` |
 | `BalearicIslandsVariableMortgageInterestDeduction` | scope | `BalearicIslands_home_sustainability_and_mortgage_deductions` | `src/ccaa/2026/illes_balears/balearicislands_home_sustainability_and_mortgage_deductions.catala_en.md` |
 | `BasqueHistoricalTerritory` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
+| `BatchAChargeAndaluciaArt43` | scope | `Batch_achargeandaluciaart43` | `src/f300/2026/batch_achargeandaluciaart43.catala_en.md` |
+| `BatchAChargeAndaluciaArt44` | scope | `Batch_achargeandaluciaart44` | `src/f300/2026/batch_achargeandaluciaart44.catala_en.md` |
+| `BatchAChargeAndaluciaArt45` | scope | `Batch_achargeandaluciaart45` | `src/f300/2026/batch_achargeandaluciaart45.catala_en.md` |
+| `BatchAChargeAndaluciaArt46` | scope | `Batch_achargeandaluciaart46` | `src/f300/2026/batch_achargeandaluciaart46.catala_en.md` |
+| `BatchAChargeAndaluciaArt49` | scope | `Batch_achargeandaluciaart49` | `src/f300/2026/batch_achargeandaluciaart49.catala_en.md` |
+| `BatchAChargeAndaluciaArt50` | scope | `Batch_achargeandaluciaart50` | `src/f300/2026/batch_achargeandaluciaart50.catala_en.md` |
+| `BatchAChargeAndaluciaArt51` | scope | `Batch_achargeandaluciaart51` | `src/f300/2026/batch_achargeandaluciaart51.catala_en.md` |
+| `BatchAChargeAragonArt1213` | scope | `Batch_achargearagonart1213` | `src/f300/2026/batch_achargearagonart1213.catala_en.md` |
+| `BatchACreditAndaluciaArt40` | scope | `Batch_acreditandaluciaart40` | `src/f300/2026/batch_acreditandaluciaart40.catala_en.md` |
+| `BatchACreditAndaluciaArt48` | scope | `Batch_acreditandaluciaart48` | `src/f300/2026/batch_acreditandaluciaart48.catala_en.md` |
+| `BatchACreditAragonArt12110` | scope | `Batch_acreditaragonart12110` | `src/f300/2026/batch_acreditaragonart12110.catala_en.md` |
+| `BatchACreditAragonArt1214` | scope | `Batch_acreditaragonart1214` | `src/f300/2026/batch_acreditaragonart1214.catala_en.md` |
+| `BatchACreditAragonArt1215` | scope | `Batch_acreditaragonart1215` | `src/f300/2026/batch_acreditaragonart1215.catala_en.md` |
+| `BatchACreditAragonArt1217` | scope | `Batch_acreditaragonart1217` | `src/f300/2026/batch_acreditaragonart1217.catala_en.md` |
+| `BatchACreditAragonArt12210` | scope | `Batch_acreditaragonart12210` | `src/f300/2026/batch_acreditaragonart12210.catala_en.md` |
+| `BatchACreditAragonArt1223` | scope | `Batch_acreditaragonart1223` | `src/f300/2026/batch_acreditaragonart1223.catala_en.md` |
+| `BatchACreditAragonArt1227` | scope | `Batch_acreditaragonart1227` | `src/f300/2026/batch_acreditaragonart1227.catala_en.md` |
+| `BatchACreditAragonArt13110` | scope | `Batch_acreditaragonart13110` | `src/f300/2026/batch_acreditaragonart13110.catala_en.md` |
+| `BatchACreditAragonArt1326` | scope | `Batch_acreditaragonart1326` | `src/f300/2026/batch_acreditaragonart1326.catala_en.md` |
+| `BatchACreditAragonArt1501` | scope | `Batch_acreditaragonart1501` | `src/f300/2026/batch_acreditaragonart1501.catala_en.md` |
+| `BatchAReductionAndaluciaArt27` | scope | `Batch_areductionandaluciaart27` | `src/f300/2026/batch_areductionandaluciaart27.catala_en.md` |
+| `BatchAReductionAndaluciaArt30` | scope | `Batch_areductionandaluciaart30` | `src/f300/2026/batch_areductionandaluciaart30.catala_en.md` |
+| `BatchAReductionAndaluciaArt31` | scope | `Batch_areductionandaluciaart31` | `src/f300/2026/batch_areductionandaluciaart31.catala_en.md` |
+| `BatchAReductionAndaluciaArt32` | scope | `Batch_areductionandaluciaart32` | `src/f300/2026/batch_areductionandaluciaart32.catala_en.md` |
+| `BatchAReductionAndaluciaArt33` | scope | `Batch_areductionandaluciaart33` | `src/f300/2026/batch_areductionandaluciaart33.catala_en.md` |
+| `BatchAReductionAndaluciaArt34` | scope | `Batch_areductionandaluciaart34` | `src/f300/2026/batch_areductionandaluciaart34.catala_en.md` |
+| `BatchAReductionAndaluciaArt35` | scope | `Batch_areductionandaluciaart35` | `src/f300/2026/batch_areductionandaluciaart35.catala_en.md` |
+| `BatchAReductionAndaluciaArt36` | scope | `Batch_areductionandaluciaart36` | `src/f300/2026/batch_areductionandaluciaart36.catala_en.md` |
+| `BatchAReductionAragonArt1312` | scope | `Batch_areductionaragonart1312` | `src/f300/2026/batch_areductionaragonart1312.catala_en.md` |
+| `BatchAReductionAragonArt1313` | scope | `Batch_areductionaragonart1313` | `src/f300/2026/batch_areductionaragonart1313.catala_en.md` |
+| `BatchAReductionAragonArt1314` | scope | `Batch_areductionaragonart1314` | `src/f300/2026/batch_areductionaragonart1314.catala_en.md` |
+| `BatchAReductionAragonArt1315` | scope | `Batch_areductionaragonart1315` | `src/f300/2026/batch_areductionaragonart1315.catala_en.md` |
+| `BatchAReductionAragonArt1316` | scope | `Batch_areductionaragonart1316` | `src/f300/2026/batch_areductionaragonart1316.catala_en.md` |
+| `BatchAReductionAragonArt1317` | scope | `Batch_areductionaragonart1317` | `src/f300/2026/batch_areductionaragonart1317.catala_en.md` |
+| `BatchAReductionAragonArt1318` | scope | `Batch_areductionaragonart1318` | `src/f300/2026/batch_areductionaragonart1318.catala_en.md` |
+| `BatchAReductionAragonArt1321` | scope | `Batch_areductionaragonart1321` | `src/f300/2026/batch_areductionaragonart1321.catala_en.md` |
+| `BatchAReductionAragonArt1322` | scope | `Batch_areductionaragonart1322` | `src/f300/2026/batch_areductionaragonart1322.catala_en.md` |
+| `BatchAReductionAragonArt1323` | scope | `Batch_areductionaragonart1323` | `src/f300/2026/batch_areductionaragonart1323.catala_en.md` |
+| `BatchAReductionAragonArt1324` | scope | `Batch_areductionaragonart1324` | `src/f300/2026/batch_areductionaragonart1324.catala_en.md` |
+| `BatchAReductionAragonArt1325` | scope | `Batch_areductionaragonart1325` | `src/f300/2026/batch_areductionaragonart1325.catala_en.md` |
+| `BatchAReductionAragonArt1328` | scope | `Batch_areductionaragonart1328` | `src/f300/2026/batch_areductionaragonart1328.catala_en.md` |
+| `BatchAReductionAsturiasArt18` | scope | `Batch_areductionasturiasart18` | `src/f300/2026/batch_areductionasturiasart18.catala_en.md` |
+| `BatchAReductionAsturiasArt18Bis` | scope | `Batch_areductionasturiasart18bis` | `src/f300/2026/batch_areductionasturiasart18bis.catala_en.md` |
+| `BatchAReductionAsturiasArt18Quater` | scope | `Batch_areductionasturiasart18quater` | `src/f300/2026/batch_areductionasturiasart18quater.catala_en.md` |
+| `BatchAReductionAsturiasArt18Ter` | scope | `Batch_areductionasturiasart18ter` | `src/f300/2026/batch_areductionasturiasart18ter.catala_en.md` |
+| `BatchAReductionAsturiasArt19` | scope | `Batch_areductionasturiasart19` | `src/f300/2026/batch_areductionasturiasart19.catala_en.md` |
+| `BatchAReductionAsturiasArt19Bis` | scope | `Batch_areductionasturiasart19bis` | `src/f300/2026/batch_areductionasturiasart19bis.catala_en.md` |
+| `BatchAReductionAsturiasArt19Quater` | scope | `Batch_areductionasturiasart19quater` | `src/f300/2026/batch_areductionasturiasart19quater.catala_en.md` |
+| `BatchAReductionAsturiasArt19Ter` | scope | `Batch_areductionasturiasart19ter` | `src/f300/2026/batch_areductionasturiasart19ter.catala_en.md` |
+| `BatchAReductionAsturiasArt20` | scope | `Batch_areductionasturiasart20` | `src/f300/2026/batch_areductionasturiasart20.catala_en.md` |
+| `BatchBActiveRetirementFirstYear` | scope | `Batch_bactiveretirementfirstyear` | `src/f300/2026/batch_bactiveretirementfirstyear.catala_en.md` |
+| `BatchBAdultChildDisability` | scope | `Batch_badultchilddisability` | `src/f300/2026/batch_badultchilddisability.catala_en.md` |
+| `BatchBArtistEmploymentSolidarity` | scope | `Batch_bartistemploymentsolidarity` | `src/f300/2026/batch_bartistemploymentsolidarity.catala_en.md` |
+| `BatchBAssistanceMinimumComponent` | scope | `Batch_bassistanceminimumcomponent` | `src/f300/2026/batch_bassistanceminimumcomponent.catala_en.md` |
+| `BatchBBirthSinglePayment` | scope | `Batch_bbirthsinglepayment` | `src/f300/2026/batch_bbirthsinglepayment.catala_en.md` |
+| `BatchBCapitalizedCessationAdvice` | scope | `Batch_bcapitalizedcessationadvice` | `src/f300/2026/batch_bcapitalizedcessationadvice.catala_en.md` |
+| `BatchBCapitalizedUnemploymentAdvice` | scope | `Batch_bcapitalizedunemploymentadvice` | `src/f300/2026/batch_bcapitalizedunemploymentadvice.catala_en.md` |
+| `BatchBCareRelativeDisability` | scope | `Batch_bcarerelativedisability` | `src/f300/2026/batch_bcarerelativedisability.catala_en.md` |
+| `BatchBCessationContributionShare` | scope | `Batch_bcessationcontributionshare` | `src/f300/2026/batch_bcessationcontributionshare.catala_en.md` |
+| `BatchBCessationLossRatio` | scope | `Batch_bcessationlossratio` | `src/f300/2026/batch_bcessationlossratio.catala_en.md` |
+| `BatchBCessationReserveMinimum` | scope | `Batch_bcessationreserveminimum` | `src/f300/2026/batch_bcessationreserveminimum.catala_en.md` |
+| `BatchBChildCareDiscount` | scope | `Batch_bchildcarediscount` | `src/f300/2026/batch_bchildcarediscount.catala_en.md` |
+| `BatchBChildCareHoursReduction` | scope | `Batch_bchildcarehoursreduction` | `src/f300/2026/batch_bchildcarehoursreduction.catala_en.md` |
+| `BatchBCityContributionDiscount` | scope | `Batch_bcitycontributiondiscount` | `src/f300/2026/batch_bcitycontributiondiscount.catala_en.md` |
+| `BatchBClientIncomeShare` | scope | `Batch_bclientincomeshare` | `src/f300/2026/batch_bclientincomeshare.catala_en.md` |
+| `BatchBCollaboratingRelativeDiscount` | scope | `Batch_bcollaboratingrelativediscount` | `src/f300/2026/batch_bcollaboratingrelativediscount.catala_en.md` |
+| `BatchBConcurrentWorkRefund` | scope | `Batch_bconcurrentworkrefund` | `src/f300/2026/batch_bconcurrentworkrefund.catala_en.md` |
+| `BatchBDeferredDebtSurcharge` | scope | `Batch_bdeferreddebtsurcharge` | `src/f300/2026/batch_bdeferreddebtsurcharge.catala_en.md` |
+| `BatchBEarlyRetirementDisability` | scope | `Batch_bearlyretirementdisability` | `src/f300/2026/batch_bearlyretirementdisability.catala_en.md` |
+| `BatchBEmploymentSolidarity` | scope | `Batch_bemploymentsolidarity` | `src/f300/2026/batch_bemploymentsolidarity.catala_en.md` |
+| `BatchBEnforcementCosts` | scope | `Batch_benforcementcosts` | `src/f300/2026/batch_benforcementcosts.catala_en.md` |
+| `BatchBExtraActivityLimit` | scope | `Batch_bextraactivitylimit` | `src/f300/2026/batch_bextraactivitylimit.catala_en.md` |
+| `BatchBFarmBaseThreshold` | scope | `Batch_bfarmbasethreshold` | `src/f300/2026/batch_bfarmbasethreshold.catala_en.md` |
+| `BatchBFarmInactivityRatio` | scope | `Batch_bfarminactivityratio` | `src/f300/2026/batch_bfarminactivityratio.catala_en.md` |
+| `BatchBFarmIncomeShare` | scope | `Batch_bfarmincomeshare` | `src/f300/2026/batch_bfarmincomeshare.catala_en.md` |
+| `BatchBFarmRelativeDiscount` | scope | `Batch_bfarmrelativediscount` | `src/f300/2026/batch_bfarmrelativediscount.catala_en.md` |
+| `BatchBFarmUnemploymentContribution` | scope | `Batch_bfarmunemploymentcontribution` | `src/f300/2026/batch_bfarmunemploymentcontribution.catala_en.md` |
+| `BatchBFarmWageGuarantee` | scope | `Batch_bfarmwageguarantee` | `src/f300/2026/batch_bfarmwageguarantee.catala_en.md` |
+| `BatchBInactiveArtistContribution` | scope | `Batch_binactiveartistcontribution` | `src/f300/2026/batch_binactiveartistcontribution.catala_en.md` |
+| `BatchBInitialRetirementShare` | scope | `Batch_binitialretirementshare` | `src/f300/2026/batch_binitialretirementshare.catala_en.md` |
+| `BatchBInitialUnemploymentBenefit` | scope | `Batch_binitialunemploymentbenefit` | `src/f300/2026/batch_binitialunemploymentbenefit.catala_en.md` |
+| `BatchBInitialUnemploymentSubsidy` | scope | `Batch_binitialunemploymentsubsidy` | `src/f300/2026/batch_binitialunemploymentsubsidy.catala_en.md` |
+| `BatchBLatePaymentSurcharge` | scope | `Batch_blatepaymentsurcharge` | `src/f300/2026/batch_blatepaymentsurcharge.catala_en.md` |
+| `BatchBMandatoryReinsuranceMinimum` | scope | `Batch_bmandatoryreinsuranceminimum` | `src/f300/2026/batch_bmandatoryreinsuranceminimum.catala_en.md` |
+| `BatchBOccupationalFundTransfer` | scope | `Batch_boccupationalfundtransfer` | `src/f300/2026/batch_boccupationalfundtransfer.catala_en.md` |
+| `BatchBOccupationalReserveMinimum` | scope | `Batch_boccupationalreserveminimum` | `src/f300/2026/batch_boccupationalreserveminimum.catala_en.md` |
+| `BatchBOccupationalReserveShortfall` | scope | `Batch_boccupationalreserveshortfall` | `src/f300/2026/batch_boccupationalreserveshortfall.catala_en.md` |
+| `BatchBOrdinaryCessationBenefit` | scope | `Batch_bordinarycessationbenefit` | `src/f300/2026/batch_bordinarycessationbenefit.catala_en.md` |
+| `BatchBPartialRetirementMinimum` | scope | `Batch_bpartialretirementminimum` | `src/f300/2026/batch_bpartialretirementminimum.catala_en.md` |
+| `BatchBPartialUnemploymentMaximum` | scope | `Batch_bpartialunemploymentmaximum` | `src/f300/2026/batch_bpartialunemploymentmaximum.catala_en.md` |
+| `BatchBReturnToWorkDiscount` | scope | `Batch_breturntoworkdiscount` | `src/f300/2026/batch_breturntoworkdiscount.catala_en.md` |
+| `BatchBSelfEmployedArtistSolidarity` | scope | `Batch_bselfemployedartistsolidarity` | `src/f300/2026/batch_bselfemployedartistsolidarity.catala_en.md` |
+| `BatchBSelfEmploymentSolidarity` | scope | `Batch_bselfemploymentsolidarity` | `src/f300/2026/batch_bselfemploymentsolidarity.catala_en.md` |
+| `BatchBSeniorSicknessReduction` | scope | `Batch_bseniorsicknessreduction` | `src/f300/2026/batch_bseniorsicknessreduction.catala_en.md` |
+| `BatchBSeniorUnemploymentSubsidy` | scope | `Batch_bseniorunemploymentsubsidy` | `src/f300/2026/batch_bseniorunemploymentsubsidy.catala_en.md` |
+| `BatchBSettlementPenalty` | scope | `Batch_bsettlementpenalty` | `src/f300/2026/batch_bsettlementpenalty.catala_en.md` |
+| `BatchBShortContributionBase` | scope | `Batch_bshortcontributionbase` | `src/f300/2026/batch_bshortcontributionbase.catala_en.md` |
+| `BatchBSubsidyIncomeLimit` | scope | `Batch_bsubsidyincomelimit` | `src/f300/2026/batch_bsubsidyincomelimit.catala_en.md` |
+| `BatchBWidowGuaranteedShare` | scope | `Batch_bwidowguaranteedshare` | `src/f300/2026/batch_bwidowguaranteedshare.catala_en.md` |
+| `BatchBWidowRateException` | scope | `Batch_bwidowrateexception` | `src/f300/2026/batch_bwidowrateexception.catala_en.md` |
+| `BatchCAbsoluteMajorityTrigger` | scope | `Batch_cabsolutemajoritytrigger` | `src/f300/2026/batch_cabsolutemajoritytrigger.catala_en.md` |
+| `BatchCAcquisitionAgreementTerm` | scope | `Batch_cacquisitionagreementterm` | `src/f300/2026/batch_cacquisitionagreementterm.catala_en.md` |
+| `BatchCAssociationExclusion` | scope | `Batch_cassociationexclusion` | `src/f300/2026/batch_cassociationexclusion.catala_en.md` |
+| `BatchCAssociationIdentification` | scope | `Batch_cassociationidentification` | `src/f300/2026/batch_cassociationidentification.catala_en.md` |
+| `BatchCAuditorRemovalRequest` | scope | `Batch_cauditorremovalrequest` | `src/f300/2026/batch_cauditorremovalrequest.catala_en.md` |
+| `BatchCBeneficiaryIdentification` | scope | `Batch_cbeneficiaryidentification` | `src/f300/2026/batch_cbeneficiaryidentification.catala_en.md` |
+| `BatchCBondSyndicateExpenses` | scope | `Batch_cbondsyndicateexpenses` | `src/f300/2026/batch_cbondsyndicateexpenses.catala_en.md` |
+| `BatchCConvertibleExpertExemption` | scope | `Batch_cconvertibleexpertexemption` | `src/f300/2026/batch_cconvertibleexpertexemption.catala_en.md` |
+| `BatchCDebtConversionMinimum` | scope | `Batch_cdebtconversionminimum` | `src/f300/2026/batch_cdebtconversionminimum.catala_en.md` |
+| `BatchCDelegatedConversionLimit` | scope | `Batch_cdelegatedconversionlimit` | `src/f300/2026/batch_cdelegatedconversionlimit.catala_en.md` |
+| `BatchCDelegatedIncreaseLimit` | scope | `Batch_cdelegatedincreaselimit` | `src/f300/2026/batch_cdelegatedincreaselimit.catala_en.md` |
+| `BatchCDissentingMemberShare` | scope | `Batch_cdissentingmembershare` | `src/f300/2026/batch_cdissentingmembershare.catala_en.md` |
+| `BatchCDividendDistributionFloor` | scope | `Batch_cdividenddistributionfloor` | `src/f300/2026/batch_cdividenddistributionfloor.catala_en.md` |
+| `BatchCDocumentInspection` | scope | `Batch_cdocumentinspection` | `src/f300/2026/batch_cdocumentinspection.catala_en.md` |
+| `BatchCEssentialAssetPresumption` | scope | `Batch_cessentialassetpresumption` | `src/f300/2026/batch_cessentialassetpresumption.catala_en.md` |
+| `BatchCEuropeanAgendaRequest` | scope | `Batch_ceuropeanagendarequest` | `src/f300/2026/batch_ceuropeanagendarequest.catala_en.md` |
+| `BatchCEuropeanMeetingRequest` | scope | `Batch_ceuropeanmeetingrequest` | `src/f300/2026/batch_ceuropeanmeetingrequest.catala_en.md` |
+| `BatchCExecutiveCoolingPeriod` | scope | `Batch_cexecutivecoolingperiod` | `src/f300/2026/batch_cexecutivecoolingperiod.catala_en.md` |
+| `BatchCFounderBenefitLimit` | scope | `Batch_cfounderbenefitlimit` | `src/f300/2026/batch_cfounderbenefitlimit.catala_en.md` |
+| `BatchCGroupTransactionThreshold` | scope | `Batch_cgrouptransactionthreshold` | `src/f300/2026/batch_cgrouptransactionthreshold.catala_en.md` |
+| `BatchCInitialSubscriptionMinimum` | scope | `Batch_cinitialsubscriptionminimum` | `src/f300/2026/batch_cinitialsubscriptionminimum.catala_en.md` |
+| `BatchCLateFilingTurnover` | scope | `Batch_clatefilingturnover` | `src/f300/2026/batch_clatefilingturnover.catala_en.md` |
+| `BatchCListedAgendaRequest` | scope | `Batch_clistedagendarequest` | `src/f300/2026/batch_clistedagendarequest.catala_en.md` |
+| `BatchCListedEssentialAssets` | scope | `Batch_clistedessentialassets` | `src/f300/2026/batch_clistedessentialassets.catala_en.md` |
+| `BatchCLossReductionObstacle` | scope | `Batch_clossreductionobstacle` | `src/f300/2026/batch_clossreductionobstacle.catala_en.md` |
+| `BatchCLoyaltyVotingMajority` | scope | `Batch_cloyaltyvotingmajority` | `src/f300/2026/batch_cloyaltyvotingmajority.catala_en.md` |
+| `BatchCMeetingSupplementRequest` | scope | `Batch_cmeetingsupplementrequest` | `src/f300/2026/batch_cmeetingsupplementrequest.catala_en.md` |
+| `BatchCMemberExclusionThreshold` | scope | `Batch_cmemberexclusionthreshold` | `src/f300/2026/batch_cmemberexclusionthreshold.catala_en.md` |
+| `BatchCMemberInformationShare` | scope | `Batch_cmemberinformationshare` | `src/f300/2026/batch_cmemberinformationshare.catala_en.md` |
+| `BatchCMinorityAuditorRequest` | scope | `Batch_cminorityauditorrequest` | `src/f300/2026/batch_cminorityauditorrequest.catala_en.md` |
+| `BatchCMinorityMeetingRequest` | scope | `Batch_cminoritymeetingrequest` | `src/f300/2026/batch_cminoritymeetingrequest.catala_en.md` |
+| `BatchCNotesOwnershipThreshold` | scope | `Batch_cnotesownershipthreshold` | `src/f300/2026/batch_cnotesownershipthreshold.catala_en.md` |
+| `BatchCOrdinaryMeetingQuorum` | scope | `Batch_cordinarymeetingquorum` | `src/f300/2026/batch_cordinarymeetingquorum.catala_en.md` |
+| `BatchCOutstandingCapitalLimit` | scope | `Batch_coutstandingcapitallimit` | `src/f300/2026/batch_coutstandingcapitallimit.catala_en.md` |
+| `BatchCReciprocalHoldingLimit` | scope | `Batch_creciprocalholdinglimit` | `src/f300/2026/batch_creciprocalholdinglimit.catala_en.md` |
+| `BatchCReciprocalReserveTrigger` | scope | `Batch_creciprocalreservetrigger` | `src/f300/2026/batch_creciprocalreservetrigger.catala_en.md` |
+| `BatchCRelatedApproval` | scope | `Batch_crelatedapproval` | `src/f300/2026/batch_crelatedapproval.catala_en.md` |
+| `BatchCRelatedDisclosure` | scope | `Batch_crelateddisclosure` | `src/f300/2026/batch_crelateddisclosure.catala_en.md` |
+| `BatchCRelatedShareholder` | scope | `Batch_crelatedshareholder` | `src/f300/2026/batch_crelatedshareholder.catala_en.md` |
+| `BatchCRemunerationPrivacy` | scope | `Batch_cremunerationprivacy` | `src/f300/2026/batch_cremunerationprivacy.catala_en.md` |
+| `BatchCReserveCapitalizationFloor` | scope | `Batch_creservecapitalizationfloor` | `src/f300/2026/batch_creservecapitalizationfloor.catala_en.md` |
+| `BatchCShareholderChallenge` | scope | `Batch_cshareholderchallenge` | `src/f300/2026/batch_cshareholderchallenge.catala_en.md` |
+| `BatchCShortBalanceAssetLimit` | scope | `Batch_cshortbalanceassetlimit` | `src/f300/2026/batch_cshortbalanceassetlimit.catala_en.md` |
+| `BatchCSignificantInfluence` | scope | `Batch_csignificantinfluence` | `src/f300/2026/batch_csignificantinfluence.catala_en.md` |
+| `BatchCSpecialMeetingQuorum` | scope | `Batch_cspecialmeetingquorum` | `src/f300/2026/batch_cspecialmeetingquorum.catala_en.md` |
+| `BatchCSubscriptionExpertTrigger` | scope | `Batch_csubscriptionexperttrigger` | `src/f300/2026/batch_csubscriptionexperttrigger.catala_en.md` |
+| `BatchCSubsequentPurchaseNotice` | scope | `Batch_csubsequentpurchasenotice` | `src/f300/2026/batch_csubsequentpurchasenotice.catala_en.md` |
+| `BatchCTakeoverVotingThreshold` | scope | `Batch_ctakeovervotingthreshold` | `src/f300/2026/batch_ctakeovervotingthreshold.catala_en.md` |
+| `BatchCTreasuryShareLimit` | scope | `Batch_ctreasurysharelimit` | `src/f300/2026/batch_ctreasurysharelimit.catala_en.md` |
+| `BatchCWaiverMeetingThreshold` | scope | `Batch_cwaivermeetingthreshold` | `src/f300/2026/batch_cwaivermeetingthreshold.catala_en.md` |
+| `BatchDAccountingDefaultFine` | scope | `Batch_daccountingdefaultfine` | `src/f300/2026/batch_daccountingdefaultfine.catala_en.md` |
+| `BatchDAllegationsMinimum` | scope | `Batch_dallegationsminimum` | `src/f300/2026/batch_dallegationsminimum.catala_en.md` |
+| `BatchDAppraisalAbsoluteLimit` | scope | `Batch_dappraisalabsolutelimit` | `src/f300/2026/batch_dappraisalabsolutelimit.catala_en.md` |
+| `BatchDAuctionBoardWindow` | scope | `Batch_dauctionboardwindow` | `src/f300/2026/batch_dauctionboardwindow.catala_en.md` |
+| `BatchDAuctionOpeningBid` | scope | `Batch_dauctionopeningbid` | `src/f300/2026/batch_dauctionopeningbid.catala_en.md` |
+| `BatchDBankingRequestMinimum` | scope | `Batch_dbankingrequestminimum` | `src/f300/2026/batch_dbankingrequestminimum.catala_en.md` |
+| `BatchDCardReportingExclusion` | scope | `Batch_dcardreportingexclusion` | `src/f300/2026/batch_dcardreportingexclusion.catala_en.md` |
+| `BatchDCashChequeReporting` | scope | `Batch_dcashchequereporting` | `src/f300/2026/batch_dcashchequereporting.catala_en.md` |
+| `BatchDCashReportingThreshold` | scope | `Batch_dcashreportingthreshold` | `src/f300/2026/batch_dcashreportingthreshold.catala_en.md` |
+| `BatchDCertificateIssueWindow` | scope | `Batch_dcertificateissuewindow` | `src/f300/2026/batch_dcertificateissuewindow.catala_en.md` |
+| `BatchDCounterpartyReportingThreshold` | scope | `Batch_dcounterpartyreportingthreshold` | `src/f300/2026/batch_dcounterpartyreportingthreshold.catala_en.md` |
+| `BatchDCreditAllocationFine` | scope | `Batch_dcreditallocationfine` | `src/f300/2026/batch_dcreditallocationfine.catala_en.md` |
+| `BatchDCriminalAssessmentHearing` | scope | `Batch_dcriminalassessmenthearing` | `src/f300/2026/batch_dcriminalassessmenthearing.catala_en.md` |
+| `BatchDDebtorPublicationThreshold` | scope | `Batch_ddebtorpublicationthreshold` | `src/f300/2026/batch_ddebtorpublicationthreshold.catala_en.md` |
+| `BatchDDeferralGuaranteeSupplement` | scope | `Batch_ddeferralguaranteesupplement` | `src/f300/2026/batch_ddeferralguaranteesupplement.catala_en.md` |
+| `BatchDElectronicAuctionMinimum` | scope | `Batch_delectronicauctionminimum` | `src/f300/2026/batch_delectronicauctionminimum.catala_en.md` |
+| `BatchDEvidenceMeasureRatification` | scope | `Batch_devidencemeasureratification` | `src/f300/2026/batch_devidencemeasureratification.catala_en.md` |
+| `BatchDExternalReportingExclusion` | scope | `Batch_dexternalreportingexclusion` | `src/f300/2026/batch_dexternalreportingexclusion.catala_en.md` |
+| `BatchDForeignAccountExclusion` | scope | `Batch_dforeignaccountexclusion` | `src/f300/2026/batch_dforeignaccountexclusion.catala_en.md` |
+| `BatchDForeignPropertyExclusion` | scope | `Batch_dforeignpropertyexclusion` | `src/f300/2026/batch_dforeignpropertyexclusion.catala_en.md` |
+| `BatchDForeignSecuritiesExclusion` | scope | `Batch_dforeignsecuritiesexclusion` | `src/f300/2026/batch_dforeignsecuritiesexclusion.catala_en.md` |
+| `BatchDForeignVirtualCurrencyExclusion` | scope | `Batch_dforeignvirtualcurrencyexclusion` | `src/f300/2026/batch_dforeignvirtualcurrencyexclusion.catala_en.md` |
+| `BatchDGroupInspectionPauseLimit` | scope | `Batch_dgroupinspectionpauselimit` | `src/f300/2026/batch_dgroupinspectionpauselimit.catala_en.md` |
+| `BatchDIdentificationDefaultFine` | scope | `Batch_didentificationdefaultfine` | `src/f300/2026/batch_didentificationdefaultfine.catala_en.md` |
+| `BatchDInaccurateReturnFine` | scope | `Batch_dinaccuratereturnfine` | `src/f300/2026/batch_dinaccuratereturnfine.catala_en.md` |
+| `BatchDIncomeAllocationFine` | scope | `Batch_dincomeallocationfine` | `src/f300/2026/batch_dincomeallocationfine.catala_en.md` |
+| `BatchDInformationRequestMinimum` | scope | `Batch_dinformationrequestminimum` | `src/f300/2026/batch_dinformationrequestminimum.catala_en.md` |
+| `BatchDInitiationNoticeMinimum` | scope | `Batch_dinitiationnoticeminimum` | `src/f300/2026/batch_dinitiationnoticeminimum.catala_en.md` |
+| `BatchDInspectionAppearanceMinimum` | scope | `Batch_dinspectionappearanceminimum` | `src/f300/2026/batch_dinspectionappearanceminimum.catala_en.md` |
+| `BatchDInspectionPauseMinimum` | scope | `Batch_dinspectionpauseminimum` | `src/f300/2026/batch_dinspectionpauseminimum.catala_en.md` |
+| `BatchDJointInspectionNotice` | scope | `Batch_djointinspectionnotice` | `src/f300/2026/batch_djointinspectionnotice.catala_en.md` |
+| `BatchDLargeBusinessRegister` | scope | `Batch_dlargebusinessregister` | `src/f300/2026/batch_dlargebusinessregister.catala_en.md` |
+| `BatchDLateReturnFine` | scope | `Batch_dlatereturnfine` | `src/f300/2026/batch_dlatereturnfine.catala_en.md` |
+| `BatchDLoanBalanceReporting` | scope | `Batch_dloanbalancereporting` | `src/f300/2026/batch_dloanbalancereporting.catala_en.md` |
+| `BatchDMinorIdentificationAge` | scope | `Batch_dminoridentificationage` | `src/f300/2026/batch_dminoridentificationage.catala_en.md` |
+| `BatchDMissingInvoiceFine` | scope | `Batch_dmissinginvoicefine` | `src/f300/2026/batch_dmissinginvoicefine.catala_en.md` |
+| `BatchDMovableAuctionDeposit` | scope | `Batch_dmovableauctiondeposit` | `src/f300/2026/batch_dmovableauctiondeposit.catala_en.md` |
+| `BatchDMutualAssistanceResponse` | scope | `Batch_dmutualassistanceresponse` | `src/f300/2026/batch_dmutualassistanceresponse.catala_en.md` |
+| `BatchDNearZeroNominalRate` | scope | `Batch_dnearzeronominalrate` | `src/f300/2026/batch_dnearzeronominalrate.catala_en.md` |
+| `BatchDNonresidentExchangeLimit` | scope | `Batch_dnonresidentexchangelimit` | `src/f300/2026/batch_dnonresidentexchangelimit.catala_en.md` |
+| `BatchDNoticeAppearanceWindow` | scope | `Batch_dnoticeappearancewindow` | `src/f300/2026/batch_dnoticeappearancewindow.catala_en.md` |
+| `BatchDObstructionDefaultFine` | scope | `Batch_dobstructiondefaultfine` | `src/f300/2026/batch_dobstructiondefaultfine.catala_en.md` |
+| `BatchDOrdinaryInspectionTerm` | scope | `Batch_dordinaryinspectionterm` | `src/f300/2026/batch_dordinaryinspectionterm.catala_en.md` |
+| `BatchDRepeatedOffenceFineThreshold` | scope | `Batch_drepeatedoffencefinethreshold` | `src/f300/2026/batch_drepeatedoffencefinethreshold.catala_en.md` |
+| `BatchDSettlementGuaranteeSupplement` | scope | `Batch_dsettlementguaranteesupplement` | `src/f300/2026/batch_dsettlementguaranteesupplement.catala_en.md` |
+| `BatchDSoftwareSaleFine` | scope | `Batch_dsoftwaresalefine` | `src/f300/2026/batch_dsoftwaresalefine.catala_en.md` |
+| `BatchDTaxAccountCreditRatio` | scope | `Batch_dtaxaccountcreditratio` | `src/f300/2026/batch_dtaxaccountcreditratio.catala_en.md` |
+| `BatchDTreasuryAwardCeiling` | scope | `Batch_dtreasuryawardceiling` | `src/f300/2026/batch_dtreasuryawardceiling.catala_en.md` |
+| `BatchDWithholderSecrecyFine` | scope | `Batch_dwithholdersecrecyfine` | `src/f300/2026/batch_dwithholdersecrecyfine.catala_en.md` |
+| `BatchDWithholdingDataFine` | scope | `Batch_dwithholdingdatafine` | `src/f300/2026/batch_dwithholdingdatafine.catala_en.md` |
+| `BatchEAdvertisingGoods` | scope | `Batch_eadvertisinggoods` | `src/f300/2026/batch_eadvertisinggoods.catala_en.md` |
+| `BatchEAncillaryTurnover` | scope | `Batch_eancillaryturnover` | `src/f300/2026/batch_eancillaryturnover.catala_en.md` |
+| `BatchECancelledHolding` | scope | `Batch_ecancelledholding` | `src/f300/2026/batch_ecancelledholding.catala_en.md` |
+| `BatchECapitalReserve` | scope | `Batch_ecapitalreserve` | `src/f300/2026/batch_ecapitalreserve.catala_en.md` |
+| `BatchECharteredFleet` | scope | `Batch_echarteredfleet` | `src/f300/2026/batch_echarteredfleet.catala_en.md` |
+| `BatchECommissionedAsset` | scope | `Batch_ecommissionedasset` | `src/f300/2026/batch_ecommissionedasset.catala_en.md` |
+| `BatchEConstructionMaterials` | scope | `Batch_econstructionmaterials` | `src/f300/2026/batch_econstructionmaterials.catala_en.md` |
+| `BatchEContributionHolding` | scope | `Batch_econtributionholding` | `src/f300/2026/batch_econtributionholding.catala_en.md` |
+| `BatchECorporateDonation` | scope | `Batch_ecorporatedonation` | `src/f300/2026/batch_ecorporatedonation.catala_en.md` |
+| `BatchECorporatePeriod` | scope | `Batch_ecorporateperiod` | `src/f300/2026/batch_ecorporateperiod.catala_en.md` |
+| `BatchECorporateWithholding` | scope | `Batch_ecorporatewithholding` | `src/f300/2026/batch_ecorporatewithholding.catala_en.md` |
+| `BatchEDividendHolding` | scope | `Batch_edividendholding` | `src/f300/2026/batch_edividendholding.catala_en.md` |
+| `BatchEDonationFirstBand` | scope | `Batch_edonationfirstband` | `src/f300/2026/batch_edonationfirstband.catala_en.md` |
+| `BatchEEmployerPension` | scope | `Batch_eemployerpension` | `src/f300/2026/batch_eemployerpension.catala_en.md` |
+| `BatchEEqualisationReserve` | scope | `Batch_eequalisationreserve` | `src/f300/2026/batch_eequalisationreserve.catala_en.md` |
+| `BatchEEventAdvertising` | scope | `Batch_eeventadvertising` | `src/f300/2026/batch_eeventadvertising.catala_en.md` |
+| `BatchEFilmFirstBand` | scope | `Batch_efilmfirstband` | `src/f300/2026/batch_efilmfirstband.catala_en.md` |
+| `BatchEForeignBranchRate` | scope | `Batch_eforeignbranchrate` | `src/f300/2026/batch_eforeignbranchrate.catala_en.md` |
+| `BatchEForeignControl` | scope | `Batch_eforeigncontrol` | `src/f300/2026/batch_eforeigncontrol.catala_en.md` |
+| `BatchEForeignDividendHolding` | scope | `Batch_eforeigndividendholding` | `src/f300/2026/batch_eforeigndividendholding.catala_en.md` |
+| `BatchEGroupAgreementFine` | scope | `Batch_egroupagreementfine` | `src/f300/2026/batch_egroupagreementfine.catala_en.md` |
+| `BatchEGroupControl` | scope | `Batch_egroupcontrol` | `src/f300/2026/batch_egroupcontrol.catala_en.md` |
+| `BatchEImportPayment` | scope | `Batch_eimportpayment` | `src/f300/2026/batch_eimportpayment.catala_en.md` |
+| `BatchEImportSales` | scope | `Batch_eimportsales` | `src/f300/2026/batch_eimportsales.catala_en.md` |
+| `BatchEInheritanceRelief` | scope | `Batch_einheritancerelief` | `src/f300/2026/batch_einheritancerelief.catala_en.md` |
+| `BatchEInsolvencyProvision` | scope | `Batch_einsolvencyprovision` | `src/f300/2026/batch_einsolvencyprovision.catala_en.md` |
+| `BatchELocalServicesRelief` | scope | `Batch_elocalservicesrelief` | `src/f300/2026/batch_elocalservicesrelief.catala_en.md` |
+| `BatchEManagedHolding` | scope | `Batch_emanagedholding` | `src/f300/2026/batch_emanagedholding.catala_en.md` |
+| `BatchEMergerCashLimit` | scope | `Batch_emergercashlimit` | `src/f300/2026/batch_emergercashlimit.catala_en.md` |
+| `BatchEMiningDepletion` | scope | `Batch_eminingdepletion` | `src/f300/2026/batch_eminingdepletion.catala_en.md` |
+| `BatchEMiningReinvestment` | scope | `Batch_eminingreinvestment` | `src/f300/2026/batch_eminingreinvestment.catala_en.md` |
+| `BatchEMovableLease` | scope | `Batch_emovablelease` | `src/f300/2026/batch_emovablelease.catala_en.md` |
+| `BatchENonResidentDonation` | scope | `Batch_enonresidentdonation` | `src/f300/2026/batch_enonresidentdonation.catala_en.md` |
+| `BatchEOperationNoticeFine` | scope | `Batch_eoperationnoticefine` | `src/f300/2026/batch_eoperationnoticefine.catala_en.md` |
+| `BatchEPlatformShipment` | scope | `Batch_eplatformshipment` | `src/f300/2026/batch_eplatformshipment.catala_en.md` |
+| `BatchEPriorAcquisitions` | scope | `Batch_eprioracquisitions` | `src/f300/2026/batch_eprioracquisitions.catala_en.md` |
+| `BatchEPrivateShipment` | scope | `Batch_eprivateshipment` | `src/f300/2026/batch_eprivateshipment.catala_en.md` |
+| `BatchEPurposeAllocation` | scope | `Batch_epurposeallocation` | `src/f300/2026/batch_epurposeallocation.catala_en.md` |
+| `BatchERealEstateUsufruct` | scope | `Batch_erealestateusufruct` | `src/f300/2026/batch_erealestateusufruct.catala_en.md` |
+| `BatchERentalContinuity` | scope | `Batch_erentalcontinuity` | `src/f300/2026/batch_erentalcontinuity.catala_en.md` |
+| `BatchERentalIncomeRelief` | scope | `Batch_erentalincomerelief` | `src/f300/2026/batch_erentalincomerelief.catala_en.md` |
+| `BatchEResearchExpense` | scope | `Batch_eresearchexpense` | `src/f300/2026/batch_eresearchexpense.catala_en.md` |
+| `BatchERevaluationFine` | scope | `Batch_erevaluationfine` | `src/f300/2026/batch_erevaluationfine.catala_en.md` |
+| `BatchESocialWorkAllocation` | scope | `Batch_esocialworkallocation` | `src/f300/2026/batch_esocialworkallocation.catala_en.md` |
+| `BatchESymbolicBenefit` | scope | `Batch_esymbolicbenefit` | `src/f300/2026/batch_esymbolicbenefit.catala_en.md` |
+| `BatchETerritorialIncomeRelief` | scope | `Batch_eterritorialincomerelief` | `src/f300/2026/batch_eterritorialincomerelief.catala_en.md` |
+| `BatchETravellerLuggage` | scope | `Batch_etravellerluggage` | `src/f300/2026/batch_etravellerluggage.catala_en.md` |
+| `BatchEValuationFine` | scope | `Batch_evaluationfine` | `src/f300/2026/batch_evaluationfine.catala_en.md` |
+| `BatchEVentureCapitalExemption` | scope | `Batch_eventurecapitalexemption` | `src/f300/2026/batch_eventurecapitalexemption.catala_en.md` |
+| `BatchEWeddingGift` | scope | `Batch_eweddinggift` | `src/f300/2026/batch_eweddinggift.catala_en.md` |
+| `BatchFChargeAsturiasArt27` | scope | `Batch_fchargeasturiasart27` | `src/f300/2026/batch_fchargeasturiasart27.catala_en.md` |
+| `BatchFChargeAsturiasArt28` | scope | `Batch_fchargeasturiasart28` | `src/f300/2026/batch_fchargeasturiasart28.catala_en.md` |
+| `BatchFChargeAsturiasArt31Bis` | scope | `Batch_fchargeasturiasart31bis` | `src/f300/2026/batch_fchargeasturiasart31bis.catala_en.md` |
+| `BatchFChargeAsturiasArt32` | scope | `Batch_fchargeasturiasart32` | `src/f300/2026/batch_fchargeasturiasart32.catala_en.md` |
+| `BatchFChargeAsturiasArt35` | scope | `Batch_fchargeasturiasart35` | `src/f300/2026/batch_fchargeasturiasart35.catala_en.md` |
+| `BatchFChargeAsturiasArt37` | scope | `Batch_fchargeasturiasart37` | `src/f300/2026/batch_fchargeasturiasart37.catala_en.md` |
+| `BatchFChargeAsturiasArt38` | scope | `Batch_fchargeasturiasart38` | `src/f300/2026/batch_fchargeasturiasart38.catala_en.md` |
+| `BatchFChargeCanariasArt31` | scope | `Batch_fchargecanariasart31` | `src/f300/2026/batch_fchargecanariasart31.catala_en.md` |
+| `BatchFChargeCanariasArt32` | scope | `Batch_fchargecanariasart32` | `src/f300/2026/batch_fchargecanariasart32.catala_en.md` |
+| `BatchFChargeCanariasArt33` | scope | `Batch_fchargecanariasart33` | `src/f300/2026/batch_fchargecanariasart33.catala_en.md` |
+| `BatchFChargeCanariasArt33Bis` | scope | `Batch_fchargecanariasart33bis` | `src/f300/2026/batch_fchargecanariasart33bis.catala_en.md` |
+| `BatchFCreditAsturiasArt32Septies` | scope | `Batch_fcreditasturiasart32septies` | `src/f300/2026/batch_fcreditasturiasart32septies.catala_en.md` |
+| `BatchFCreditAsturiasArt32Sexies` | scope | `Batch_fcreditasturiasart32sexies` | `src/f300/2026/batch_fcreditasturiasart32sexies.catala_en.md` |
+| `BatchFCreditAsturiasArt39Bis` | scope | `Batch_fcreditasturiasart39bis` | `src/f300/2026/batch_fcreditasturiasart39bis.catala_en.md` |
+| `BatchFCreditCanariasArt26Sexies` | scope | `Batch_fcreditcanariasart26sexies` | `src/f300/2026/batch_fcreditcanariasart26sexies.catala_en.md` |
+| `BatchFCreditCanariasArt35` | scope | `Batch_fcreditcanariasart35` | `src/f300/2026/batch_fcreditcanariasart35.catala_en.md` |
+| `BatchFCreditCanariasArt35Bis` | scope | `Batch_fcreditcanariasart35bis` | `src/f300/2026/batch_fcreditcanariasart35bis.catala_en.md` |
+| `BatchFCreditCantabriaArt15` | scope | `Batch_fcreditcantabriaart15` | `src/f300/2026/batch_fcreditcantabriaart15.catala_en.md` |
+| `BatchFCreditCantabriaArt8` | scope | `Batch_fcreditcantabriaart8` | `src/f300/2026/batch_fcreditcantabriaart8.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt17` | scope | `Batch_fcreditcastillalamanchaart17` | `src/f300/2026/batch_fcreditcastillalamanchaart17.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt17Bis` | scope | `Batch_fcreditcastillalamanchaart17bis` | `src/f300/2026/batch_fcreditcastillalamanchaart17bis.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt23` | scope | `Batch_fcreditcastillalamanchaart23` | `src/f300/2026/batch_fcreditcastillalamanchaart23.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt24` | scope | `Batch_fcreditcastillalamanchaart24` | `src/f300/2026/batch_fcreditcastillalamanchaart24.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt25` | scope | `Batch_fcreditcastillalamanchaart25` | `src/f300/2026/batch_fcreditcastillalamanchaart25.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt26` | scope | `Batch_fcreditcastillalamanchaart26` | `src/f300/2026/batch_fcreditcastillalamanchaart26.catala_en.md` |
+| `BatchFCreditCastillaLaManchaArt27` | scope | `Batch_fcreditcastillalamanchaart27` | `src/f300/2026/batch_fcreditcastillalamanchaart27.catala_en.md` |
+| `BatchFCreditCastillaYLeonArt20Bis` | scope | `Batch_fcreditcastillayleonart20bis` | `src/f300/2026/batch_fcreditcastillayleonart20bis.catala_en.md` |
+| `BatchFReductionCanariasArt21` | scope | `Batch_freductioncanariasart21` | `src/f300/2026/batch_freductioncanariasart21.catala_en.md` |
+| `BatchFReductionCanariasArt22` | scope | `Batch_freductioncanariasart22` | `src/f300/2026/batch_freductioncanariasart22.catala_en.md` |
+| `BatchFReductionCanariasArt22Bis` | scope | `Batch_freductioncanariasart22bis` | `src/f300/2026/batch_freductioncanariasart22bis.catala_en.md` |
+| `BatchFReductionCanariasArt22Ter` | scope | `Batch_freductioncanariasart22ter` | `src/f300/2026/batch_freductioncanariasart22ter.catala_en.md` |
+| `BatchFReductionCanariasArt23` | scope | `Batch_freductioncanariasart23` | `src/f300/2026/batch_freductioncanariasart23.catala_en.md` |
+| `BatchFReductionCanariasArt23Bis` | scope | `Batch_freductioncanariasart23bis` | `src/f300/2026/batch_freductioncanariasart23bis.catala_en.md` |
+| `BatchFReductionCanariasArt24` | scope | `Batch_freductioncanariasart24` | `src/f300/2026/batch_freductioncanariasart24.catala_en.md` |
+| `BatchFReductionCanariasArt26` | scope | `Batch_freductioncanariasart26` | `src/f300/2026/batch_freductioncanariasart26.catala_en.md` |
+| `BatchFReductionCanariasArt26Bis` | scope | `Batch_freductioncanariasart26bis` | `src/f300/2026/batch_freductioncanariasart26bis.catala_en.md` |
+| `BatchFReductionCanariasArt26Quater` | scope | `Batch_freductioncanariasart26quater` | `src/f300/2026/batch_freductioncanariasart26quater.catala_en.md` |
+| `BatchFReductionCanariasArt26Quinquies` | scope | `Batch_freductioncanariasart26quinquies` | `src/f300/2026/batch_freductioncanariasart26quinquies.catala_en.md` |
+| `BatchFReductionCanariasArt26Ter` | scope | `Batch_freductioncanariasart26ter` | `src/f300/2026/batch_freductioncanariasart26ter.catala_en.md` |
+| `BatchFReductionCantabriaArt5` | scope | `Batch_freductioncantabriaart5` | `src/f300/2026/batch_freductioncantabriaart5.catala_en.md` |
+| `BatchFReductionCastillaLaManchaArt14` | scope | `Batch_freductioncastillalamanchaart14` | `src/f300/2026/batch_freductioncastillalamanchaart14.catala_en.md` |
+| `BatchFReductionCastillaLaManchaArt16` | scope | `Batch_freductioncastillalamanchaart16` | `src/f300/2026/batch_freductioncastillalamanchaart16.catala_en.md` |
+| `BatchFReductionCastillaLaManchaArt16Bis` | scope | `Batch_freductioncastillalamanchaart16bis` | `src/f300/2026/batch_freductioncastillalamanchaart16bis.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt14` | scope | `Batch_freductioncastillayleonart14` | `src/f300/2026/batch_freductioncastillayleonart14.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt15` | scope | `Batch_freductioncastillayleonart15` | `src/f300/2026/batch_freductioncastillayleonart15.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt16` | scope | `Batch_freductioncastillayleonart16` | `src/f300/2026/batch_freductioncastillayleonart16.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt17` | scope | `Batch_freductioncastillayleonart17` | `src/f300/2026/batch_freductioncastillayleonart17.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt18` | scope | `Batch_freductioncastillayleonart18` | `src/f300/2026/batch_freductioncastillayleonart18.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt19` | scope | `Batch_freductioncastillayleonart19` | `src/f300/2026/batch_freductioncastillayleonart19.catala_en.md` |
+| `BatchFReductionCastillaYLeonArt20` | scope | `Batch_freductioncastillayleonart20` | `src/f300/2026/batch_freductioncastillayleonart20.catala_en.md` |
 | `BeckhamDisplacementTiming` | enumeration | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BeckhamEligibility` | scope | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BeckhamEmploymentWithholding` | scope | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |

@@ -1,0 +1,40 @@
+> Module Batch_fcreditcanariasart35bis
+
+# F300-279
+
+`sources/ccaa/2026/canarias/BOC-j-2009-90008.md:1555-1574`
+
+###### Artículo 35-bis. Bonificaciones en la cuota en relación a determinadas operaciones sujetas al impuesto sobre transmisiones patrimoniales y actos jurídicos documentados.
+
+1\. Se aplicará una bonificación del 100% a la cuota tributaria del impuesto sobre transmisiones patrimoniales y actos jurídicos documentados, en la modalidad de transmisiones patrimoniales onerosas, derivada de la transmisión de la vivienda habitual que efectúe su propietario en favor de la entidad financiera acreedora o de una filial inmobiliaria de su grupo, siempre y cuando se cumplan los siguientes requisitos:
+
+– Que la transmisión sea en ejecución de la garantía constituida sobre la vivienda.
+
+– Que el transmitente continúe ocupando la vivienda objeto de transmisión mediante contrato de arrendamiento con opción de compra suscrito con la entidad financiera o de una filial inmobiliaria de su grupo. La duración del mencionado contrato de arrendamiento tendrá que ser como mínimo cinco años, sin perjuicio del derecho del arrendatario de volver a adquirir la vivienda antes de la finalización de este plazo.
+
+El importe máximo de esta bonificación se fija en la cuantía equivalente a la cuota que resulte de la aplicación del tipo impositivo sobre los primeros 100.000 euros de base imponible.
+
+2\. Se aplicará una bonificación del 100% a la cuota tributaria del impuesto sobre transmisiones patrimoniales y actos jurídicos documentados, en la modalidad de transmisiones patrimoniales onerosas, derivada de las siguientes operaciones:
+
+– El arrendamiento de la vivienda a que se refiere el apartado 1 anterior y la opción de compra. La edificación debe constituir la vivienda habitual del arrendatario.
+
+– La transmisión, en el ejercicio de la opción de compra, de la vivienda por parte de entidad financiera o una filial inmobiliaria de su grupo a la misma persona que se lo transmitió en ejecución de la garantía constituida sobre la vivienda a que se refiere el apartado 1 anterior, siempre y cuando la transmisión de realice en un plazo de 10 años desde la adquisición de la vivienda por parte de la entidad financiera o una filial inmobiliaria de su grupo. La edificación debe constituir la vivienda habitual del contribuyente.
+
+    > <small>Se modifica por la disposición final 7.15 de la Ley 19/2019, de 30 de diciembre. [Ref. BOE-A-2020-1566](https://www.boe.es/buscar/doc.php?id=BOE-A-2020-1566)</small>
+
+    > <small>Se añade por el art. 1.8 de la Ley 4/2018, de 30 de noviembre. [Ref. BOE-A-2019-283](https://www.boe.es/buscar/doc.php?id=BOE-A-2019-283)</small>
+
+```catala-metadata
+declaration scope BatchFCreditCanariasArt35Bis:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFCreditCanariasArt35Bis:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 1.00000000)) else $0
+```

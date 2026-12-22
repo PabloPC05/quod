@@ -1,0 +1,114 @@
+> Module Batch_freductioncantabriaart5
+
+# F300-263
+
+`sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md:601-694`
+
+###### Artículo 5. Reducciones de la base imponible.
+
+De acuerdo con lo previsto en el artículo 48.1.a) de la Ley 22/2009, de 18 de diciembre, por la que se regula el sistema de financiación de las Comunidades Autónomas de régimen común y Ciudades con Estatuto de Autonomía y se modifican determinadas normas tributarias, y en orden a la aplicación de lo dispuesto en el artículo 20 de la Ley 29/1987, de 18 de diciembre, del Impuesto sobre Sucesiones y Donaciones, la base liquidable se determinará aplicando en la base imponible las reducciones establecidas en este artículo.
+
+A) Adquisiciones “mortis causa”.
+
+1\. Mejora reducción por parentesco. En las adquisiciones "mortis causa", incluidas las de los beneficiarios de pólizas de seguros de vida, la base liquidable se obtendrá aplicando en la base imponible la reducción que corresponda de las incluidas en los grupos siguientes:
+
+a) Grupo I (adquisiciones por descendientes y adoptados menores de veintiún años): 50.000 euros, más 5.000 euros por cada año de menos de veintiuno que tenga el causahabiente.
+
+b) Grupo II (adquisiciones por descendientes y adoptados de veintiún años o más, cónyuges y ascendientes y adoptantes): 50.000 euros.
+
+c) Grupo III (adquisiciones por colaterales de segundo y tercer grado y por ascendientes y descendientes por afinidad):
+
+– Colaterales de segundo grado por consanguinidad: 25.000 euros.
+
+– Resto de grupo III: 8.000 euros.
+
+d) Grupo IV (adquisiciones por colaterales de cuarto grado o de grados más distantes y por extraños): No se aplica ninguna reducción por razón de parentesco.
+
+A efectos de la aplicación de las reducciones de la base imponible reguladas en este artículo, se asimilarán a los descendientes incluidos en el Grupo II a aquellas personas llamadas a la herencia y pertenecientes a los grupos III y IV, vinculadas al causante con discapacidad como tutor o curador o guardador de hecho judicialmente declarados, o, en este último caso, reconocido administrativamente, protocolizada dicha figura a instancia del causante o que acredite la convivencia con el causante al menos los dos años inmediatamente anteriores a su fallecimiento.
+
+2\. Mejora reducción por seguros de vida: Con independencia de las reducciones anteriores, se aplicará una reducción del 100 por 100, con el límite de 50.000 euros, a las cantidades percibidas por los beneficiarios de contratos de seguros sobre la vida, para las personas incluidas en los Grupos de parentesco I y II. En los seguros colectivos o contratados por las empresas a favor de sus empleados se estará al grado de parentesco entre el asegurado fallecido y el beneficiario.
+
+3\. Mejora reducción por discapacidad: Se aplicará, además de las que pudieran corresponder en función del grado de parentesco con el causante, una reducción 50.000 euros a las personas que tengan la consideración legal de personas con discapacidad, con un grado de discapacidad igual o superior al 33 por 100 e inferior al 65 por 100; la reducción será de 200.000 euros para aquellas personas que acrediten un grado de discapacidad igual o superior al 65 por 100.
+
+4\. Mejora reducción por adquisición de empresa, negocio o participaciones: En los casos en los que en la base imponible de una adquisición “mortis causa”, por personas que correspondan al grupo de parentesco I y II, estuviese incluido el valor de una empresa individual, de un negocio profesional incluidos los relacionados con la producción y comercialización en el sector ganadero, agrario o pesquero, o participaciones en entidades a los que sea de aplicación la exención regulada en el apartado octavo del artículo 4 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, o de derechos de usufructo sobre los mismos, para obtener la base liquidable se aplicará en la imponible, con independencia de las reducciones que procedan con arreglo a los apartados anteriores, otra del 99 por ciento del mencionado valor.
+
+En los supuestos del párrafo anterior, cuando no existan adquirentes del Grupo I y II, la reducción será de aplicación a las adquisiciones hasta el cuarto grado y con los mismos requisitos recogidos anteriormente. En todo caso, el cónyuge supérstite tendrá derecho a la reducción del 99 por ciento.
+
+5\. Mejora de la reducción por adquisición de vivienda habitual: En las adquisiciones mortis causa de los grupos I, II y III de la vivienda habitual del causante, puede aplicarse a la base imponible una reducción del 95 % del valor de la misma, con un límite de 125.000 euros por cada sujeto pasivo, siempre que la adquisición se mantenga durante los cinco años siguientes al fallecimiento del causante, salvo que falleciera el adquirente dentro de ese plazo. Los parientes colaterales del causante, para poder disfrutar de la reducción establecida en el apartado 1, han de ser mayores de sesenta y cinco años y han de haber convivido con el mismo como mínimo los dos años anteriores a su muerte, excluyéndose del cómputo el periodo de tiempo que el causante hubiera residido en un centro de atención a personas mayores inmediatamente antes de su fallecimiento. A efectos de la aplicación de la reducción, pueden considerarse como vivienda habitual, además de ésta, un trastero y hasta dos plazas de aparcamiento, pese a no haber sido adquiridos simultáneamente en unidad de acto, si están ubicados en el mismo edificio o complejo urbanístico y si en la fecha de la muerte del causante se hallaban a su disposición, sin haberse cedido a terceros.
+
+6\. Mejora en la reducción por adquisición de bienes del patrimonio histórico español o del patrimonio histórico o cultural de las CC.AA. Cuando en la base imponible correspondiente a una adquisición “mortis causa” por parientes del grupo I y II de la persona fallecida se incluyeran bienes comprendidos en los apartados uno, dos o tres del artículo 4 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, en cuanto integrantes del Patrimonio Histórico Español o del Patrimonio Histórico o Cultural de las Comunidades Autónomas, se aplicará, asimismo, una reducción del 95 por 100 de su valor.
+
+7\. Reducción propia por adquisición “mortis causa” por reversión de bienes aportados a patrimonios protegidos: Se aplicará una reducción del 100 por ciento a las adquisiciones patrimoniales “mortis causa” que se produzcan como consecuencia de la reversión de bienes aportados a patrimonios protegidos al aportante en caso de extinción del patrimonio por fallecimiento de su titular.
+
+8\. El disfrute definitivo de las reducciones establecidas en los apartados 4, 5 y 6, queda condicionado al mantenimiento de los bienes o derechos en el patrimonio del adquirente durante los cinco años siguientes a la muerte del causante, salvo que el adquirente fallezca en este plazo. Asimismo, el adquirente no podrá realizar actos de disposición y operaciones societarias que, directa o indirectamente, puedan dar lugar a una minoración sustancial del valor de la adquisición. En el caso de no cumplirse el requisito de permanencia señalado, deberá pagarse la parte del impuesto que se hubiese dejado de ingresar como consecuencia de la reducción practicada y los intereses de demora.
+
+Si unos mismos bienes en un período máximo de diez años fueran objeto de dos o más transmisiones “mortis causa” a favor de descendientes, en la segunda y ulteriores se deducirá de la base imponible, además, el importe de lo satisfecho por el impuesto en las transmisiones precedentes. Se admitirá la subrogación de los bienes cuando se acredite fehacientemente.
+
+B) Adquisiciones “inter vivos”.
+
+1\. Mejora reducción por adquisición de empresa, negocio o participaciones: Las adquisiciones de participaciones ínter vivos, a favor de familiares hasta el cuarto grado, de una empresa individual, de un negocio profesional, incluidos los relacionados con la producción y comercialización en el sector ganadero, agrario o pesquero, o de participaciones en entidades del donante a los que sea de aplicación la exención regulada en el apartado octavo del artículo 4 de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, se aplicará una reducción en la base imponible para determinar la liquidable del 99 por ciento del valor de adquisición. Requisitos:
+
+a) Que el donante tuviese sesenta y cinco o más años o se encontrase en situación de incapacidad permanente, en grado de absoluta o gran invalidez.
+
+b) En cuanto al donatario, deberá mantener lo adquirido y tener derecho a la exención en el Impuesto sobre el Patrimonio durante los cinco años siguientes a la fecha de la escritura pública de donación, salvo que falleciera dentro de este plazo. Asimismo, el donatario no podrá realizar actos de disposición y operaciones societarias que, directa o indirectamente, puedan dar lugar a una minoración sustancial del valor de la adquisición.
+
+En estos mismos supuestos de adquisición “inter vivos” de una empresa o negocio profesional señalados en este artículo, cuando no existan familiares adquirentes hasta el cuarto grado, y con los mismos requisitos recogidos en el precepto anterior, tendrán derecho a la reducción del 99 por ciento en la base imponible los donatarios extraños.
+
+En el caso de no cumplirse los requisitos a que se refiere el presente apartado, deberá pagarse la parte del impuesto que se hubiere dejado de ingresar como consecuencia de la reducción practicada y los intereses de demora.
+
+2\. Mejora en la reducción por adquisición de bienes del patrimonio histórico español o del patrimonio histórico o cultural de las CC.AA: Las donaciones a favor del cónyuge, descendientes o adoptados, de los bienes comprendidos en los apartados uno, dos y tres del artículo 4.º de la Ley 19/1991, de 6 de junio, del Impuesto sobre el Patrimonio, en cuanto integrantes del Patrimonio Histórico Español o del Patrimonio Histórico o Cultural de las Comunidades Autónomas, gozarán de una reducción en la base imponible de un 95 por ciento, siempre que se cumplan los requisitos señalados en el apartado anterior.
+
+El incumplimiento de los requisitos exigidos llevará consigo el pago del impuesto dejado de ingresar y los correspondientes intereses de demora.
+
+3\. Reducción propia por aportaciones realizadas al patrimonio protegido de las personas con discapacidad: En las aportaciones realizadas al patrimonio protegido de las personas con discapacidad regulado en la Ley 41/2003, de 18 de noviembre, de Protección Patrimonial de las Personas con Discapacidad y de Modificación del Código Civil, de la Ley de Enjuiciamiento Civil y de la Normativa Tributaria, se aplicará una reducción del 100 por ciento de la base imponible, a la parte que, por exceder del importe máximo fijado por la ley para tener la consideración de rendimientos del trabajo personal para el contribuyente con discapacidad, quede sujeta al Impuesto sobre Sucesiones y Donaciones. El importe de la base imponible sujeta a reducción no excederá de 100.000 euros.
+
+La aplicación de la presente reducción queda condicionada a que las aportaciones cumplan los requisitos y formalidades establecidos por la citada Ley 41/2003, de 18 de noviembre.
+
+    > <small>Se modifica el apartado A).5 por el art. 2.9 de la Ley 5/2026, de 28 de abril. [Ref. BOE-A-2026-10431](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-10431)</small>
+
+    > <small>Se modifica el apartado 5 por el art. 3.5 de la Ley 3/2024, de 23 de diciembre. [Ref. BOE-A-2025-643](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-643)</small>
+
+    > <small>Se modifica el apartado A).1 y se suprime el apartado B).4, por el art. 3.11 de la Ley 3/2023, de 26 de diciembre de 2023. [Ref. BOE-A-2024-1373](https://www.boe.es/buscar/doc.php?id=BOE-A-2024-1373)</small>
+
+    > <small>Se modifican los apartados 1 y 5 de la letra A) por el art. 4.3 de la Ley 11/2022, de 28 de diciembre. [Ref. BOE-A-2023-3297](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3297)</small>
+
+    > <small>Se modifica el apartado A,5 por el art. 2.1 de la Ley 11/2021, de 23 de diciembre. [Ref. BOE-A-2022-2180](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-2180)</small>
+
+    > <small>Téngase en cuenta que esta modificación entra en vigor el 31 de diciembre de 2021, según establece la disposición final 3 de la citada Ley.</small>
+
+    > <small>Se modifica por el art. 8.5 de la Ley 11/2018, de 21 de diciembre. [Ref. BOE-A-2019-1632](https://www.boe.es/buscar/doc.php?id=BOE-A-2019-1632)</small>
+
+    > <small>Se modifica por el art. 3.3 de la Ley 9/2017, de 26 de diciembre. [Ref. BOE-A-2018-856](https://www.boe.es/buscar/doc.php?id=BOE-A-2018-856)</small>
+
+    > <small>Se modifica por el art. 10.3 de la Ley 2/2017, de 24 de febrero. [Ref. BOE-A-2017-3025](https://www.boe.es/buscar/doc.php?id=BOE-A-2017-3025).</small>
+
+    > <small>Se modifica el párrafo primero por el art. 9.5 de la Ley 6/2015, de 28 de diciembre. [Ref. BOE-A-2016-478](https://www.boe.es/buscar/doc.php?id=BOE-A-2016-478).</small>
+
+    > <small>Se renumera y se modifica por el art. 11.3 y 5 de la Ley 7/2014, de 26 de diciembre. [Ref. BOE-A-2015-685](https://www.boe.es/buscar/doc.php?id=BOE-A-2015-685).</small>
+
+    > <small>Su anterior numeración era art. 6.</small>
+
+    > <small>Se renumera por el art. 10.2 de la Ley 10/2013, de 27 de diciembre. [Ref. BOE-A-2014-510](https://www.boe.es/buscar/doc.php?id=BOE-A-2014-510).</small>
+
+    > <small>Su anterior numeración era art. 4</small>
+
+    > <small>Se modifican los apartados 3, 7 y 8 por el art. único.1 de la Ley 1/2012, de 12 de enero. [Ref. BOE-A-2012-2026](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-2026).</small>
+
+    > <small>Se renumera por el art. 11.4 de la Ley 11/2010, de 23 de diciembre. [Ref. BOE-A-2011-1651](https://www.boe.es/buscar/doc.php?id=BOE-A-2011-1651).</small>
+
+    > <small>Su anterior numeración era art. 4.</small>
+
+```catala-metadata
+declaration scope BatchFReductionCantabriaArt5:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFReductionCantabriaArt5:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 1.00000000)) else $0
+```

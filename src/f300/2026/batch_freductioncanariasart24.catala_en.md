@@ -1,0 +1,42 @@
+> Module Batch_freductioncanariasart24
+
+# F300-257
+
+`sources/ccaa/2026/canarias/BOC-j-2009-90008.md:1101-1122`
+
+###### Artículo 24. Reducción por sobreimposición decenal.
+
+1\. Si unos mismos bienes o derechos son objeto, en un período de diez años, de dos o más transmisiones por causa de muerte a favor del cónyuge, de los descendientes o de los ascendientes, en la segunda y ulteriores transmisiones se practicará en la base imponible, con carácter alternativo, la reducción que resulte más favorable de entre las dos siguientes:
+
+a) Una reducción de cuantía equivalente al importe de las cuotas del Impuesto sobre Sucesiones y Donaciones satisfechas por razón de las precedentes transmisiones por causa de muerte.
+
+b) La reducción que resulte de la aplicación de la siguiente escala:
+
+1.º Una reducción del 50 por ciento del valor real de los bienes y derechos si la transmisión se produce en el año natural siguiente a la fecha de la anterior transmisión.
+
+2.º Una reducción del 30 por ciento del valor real de los bienes y derechos si la transmisión se produce tras transcurrir un año natural y antes de transcurrir cinco años naturales desde la fecha de la anterior transmisión.
+
+3.º Una reducción del 10 por ciento del valor real de los bienes y derechos si la transmisión se produce tras transcurrir cinco años naturales desde la fecha de la anterior transmisión.
+
+2\. En caso de que las reducciones a que se refiere el apartado 1.b) recaigan sobre bienes y derechos a los que les sea de aplicación alguna de las otras reducciones establecidas en la presente Sección, el porcentaje de reducción sólo se aplica al remanente del valor del bien o derecho que no es objeto de las mismas.
+
+3\. La aplicación de las reducciones de este artículo queda condicionada al hecho de que, por razón de la primera adquisición por causa de muerte y, en su caso, ulteriores, se haya producido una tributación efectiva en concepto del Impuesto sobre Sucesiones y Donaciones, y se entiende sin perjuicio de las reducciones que procedan. A estos efectos se considera tributación efectiva la presentación de la declaración o autoliquidación del impuesto dentro del plazo legalmente establecido, con el ingreso de la cuota tributaria correspondiente y, en su caso, de la cuota tributaria resultante de un procedimiento de gestión o inspección tributaria. En cualquier caso, se admite la subrogación de bienes o derechos siempre y cuando se acredite de modo fehaciente.
+
+4\. La reducción establecida en el presente artículo es compatible con la que en su caso proceda por razón de parentesco, discapacidad, edad, seguros de vida, adquisición de una empresa individual, de un negocio profesional o de participaciones en entidades, o adquisición de la vivienda habitual del causante, así como por la adquisición de bienes integrantes del Patrimonio Histórico o Cultural.
+
+    > <small>Se modifica por el art. 46 de la Ley 4/2012, de 25 de junio. [Ref. BOE-A-2012-9282](https://www.boe.es/buscar/doc.php?id=BOE-A-2012-9282).</small>
+
+```catala-metadata
+declaration scope BatchFReductionCanariasArt24:
+  input eligible_amount content money
+  input conditions_met content boolean
+  output amount content money
+
+```
+
+```catala
+scope BatchFReductionCanariasArt24:
+  label clause_result
+  definition amount equals
+    if conditions_met then ($1.00 * ((decimal of eligible_amount) * 0.50000000)) else $0
+```
