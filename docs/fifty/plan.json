@@ -601,7 +601,7 @@
     ],
     "edge_classes_strict": true,
     "blocked": false,
-    "notes": ""
+    "notes": "indivisible_asset comprende inmuebles u otros bienes indivisibles."
   },
   {
     "id": "F50-38",
@@ -777,7 +777,7 @@
     ],
     "edge_classes_strict": true,
     "blocked": false,
-    "notes": ""
+    "notes": "indivisible_asset comprende inmuebles u otros bienes indivisibles."
   },
   {
     "id": "F50-49",
