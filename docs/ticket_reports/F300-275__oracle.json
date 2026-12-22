@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-275",
+  "role": "oracle",
+  "module": "Batch_fcreditasturiasart32septies",
+  "thresholds_verified": [
+    "100%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-32-septies",
+      "summary": "100% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

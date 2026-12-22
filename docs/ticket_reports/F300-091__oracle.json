@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-091",
+  "role": "oracle",
+  "module": "Batch_bselfemploymentsolidarity",
+  "thresholds_verified": [
+    "9%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-310",
+      "summary": "9% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

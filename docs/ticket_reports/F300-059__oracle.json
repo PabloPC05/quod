@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-059",
+  "role": "oracle",
+  "module": "Batch_bchildcarediscount",
+  "thresholds_verified": [
+    "75%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-38-quater",
+      "summary": "75% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-230",
+  "role": "oracle",
+  "module": "Batch_eoperationnoticefine",
+  "thresholds_verified": [
+    "10000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-89",
+      "summary": "Cuantía fija de 10000 EUR por supuesto."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

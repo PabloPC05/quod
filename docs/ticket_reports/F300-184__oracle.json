@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-184",
+  "role": "oracle",
+  "module": "Batch_dforeignpropertyexclusion",
+  "thresholds_verified": [
+    "50000 EUR"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-54-bis",
+      "summary": "<=50000 EUR en el supuesto delimitado por el contrato."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

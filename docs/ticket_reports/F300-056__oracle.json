@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-056",
+  "role": "oracle",
+  "module": "Batch_bcitycontributiondiscount",
+  "thresholds_verified": [
+    "75%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-36",
+      "summary": "75% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}

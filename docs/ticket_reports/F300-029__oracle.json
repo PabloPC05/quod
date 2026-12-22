@@ -1,0 +1,26 @@
+{
+  "ticket_id": "F300-029",
+  "role": "oracle",
+  "module": "Batch_areductionasturiasart19quater",
+  "thresholds_verified": [
+    "95%"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "art-19-quater",
+      "summary": "95% sobre la base elegible, con redondeo único al céntimo."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "python3 /tmp/oracases300.py",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped"
+    }
+  ]
+}
