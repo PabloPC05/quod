@@ -29,25 +29,7 @@ declaration scope RawNursing:
 
 ```catala
 scope RawNursing:
-  input birth_date content date
-  input reference_date content date
-  input regular_minutes content integer
-  input current_minutes content integer
-  input daily_base content money
-  output expired content boolean
-  output daily_subsidy content money
-  output needs_review content boolean
-
-  definition expired equals reference_date >= birth_date + 12 months
-
-  definition needs_review equals
-    regular_minutes <= 0
-    or current_minutes < 0
-    or current_minutes > regular_minutes
-    or reference_date < birth_date + 9 months
-
-  definition daily_subsidy equals
-    if expired or needs_review then 0 EUR
-    else money of (decimal of daily_base * decimal of (regular_minutes - current_minutes) / decimal of regular_minutes)
-# Inputs do not establish the jointly certified half-hour reduction, both parents' employment, entitlement requirements, or which one of two eligible caregivers is the beneficiary; those matters require adjudication.
+  definition expired equals reference_date >= (Date.add_round_down of birth_date, 12 month)
+  definition needs_review equals reference_date < (Date.add_round_down of birth_date, 9 month) or regular_minutes <= 0 or current_minutes > regular_minutes
+  definition daily_subsidy equals if needs_review or expired then $0 else $1.00 * ((decimal of daily_base) * 1.00000000 * (decimal of (regular_minutes - current_minutes)) / (decimal of regular_minutes))
 ```

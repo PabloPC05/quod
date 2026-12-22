@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 80 |
 | Enumeraciones | 100 |
 | Variantes de enumeración | 469 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8064 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 8007 |
 
 ## 1. Resumen por módulo
 
@@ -5994,10 +5994,10 @@ Dependencias: —
 
 **`RawAgreements`**
 
-- entradas: `agreed_base` (money), `agreed_base` (money), `agreement_kind` (integer), `agreement_kind` (integer), `base_clause` (boolean), `base_clause` (boolean), `contribution_shift` (money), `contribution_shift` (money), `premium_shift` (money), `premium_shift` (money), `recorded_base` (money), `recorded_base` (money)
+- entradas: `agreed_base` (money), `agreement_kind` (integer), `base_clause` (boolean), `contribution_shift` (money), `premium_shift` (money), `recorded_base` (money)
 - internos: —
 - sub-scopes: —
-- salidas: `base_invalid` (boolean), `base_invalid` (boolean), `payment_invalid` (boolean), `payment_invalid` (boolean), `void_agreement` (boolean), `void_agreement` (boolean)
+- salidas: `base_invalid` (boolean), `payment_invalid` (boolean), `void_agreement` (boolean)
 
 ### `Raw_balearic` — `src/full20/2026/raw_balearic.catala_en.md`
 
@@ -6020,10 +6020,10 @@ Dependencias: —
 
 **`RawBullion`**
 
-- entradas: `actual_weight` (decimal), `actual_weight` (decimal), `fineness` (decimal), `fineness` (decimal), `is_bar` (boolean), `is_bar` (boolean), `nominal_weight` (decimal), `nominal_weight` (decimal), `pure_gold` (decimal), `pure_gold` (decimal), `weight_unit` (integer), `weight_unit` (integer)
+- entradas: `actual_weight` (decimal), `fineness` (decimal), `is_bar` (boolean), `nominal_weight` (decimal), `pure_gold` (decimal), `weight_unit` (integer)
 - internos: —
 - sub-scopes: —
-- salidas: `accepted_weight` (boolean), `accepted_weight` (boolean), `investment_gold` (boolean), `investment_gold` (boolean), `listed_weight` (boolean), `listed_weight` (boolean)
+- salidas: `accepted_weight` (boolean), `investment_gold` (boolean), `listed_weight` (boolean)
 
 ### `Raw_casino` — `src/full20/2026/raw_casino.catala_en.md`
 
@@ -6046,10 +6046,10 @@ Dependencias: —
 
 **`RawCorporate`**
 
-- entradas: `change_date` (date), `change_date` (date), `dissolution_date` (date), `dissolution_date` (date), `dissolved` (boolean), `dissolved` (boolean), `financial_close` (date), `financial_close` (date), `form_changed` (boolean), `form_changed` (boolean), `legal_change` (boolean), `legal_change` (boolean), `move_date` (date), `move_date` (date), `moved_abroad` (boolean), `moved_abroad` (boolean), `new_rate` (decimal), `new_rate` (decimal), `new_regime` (integer), `new_regime` (integer), `old_rate` (decimal), `old_rate` (decimal), `old_regime` (integer), `old_regime` (integer), `period_start` (date), `period_start` (date), `still_subject` (boolean), `still_subject` (boolean)
+- entradas: `change_date` (date), `dissolution_date` (date), `dissolved` (boolean), `financial_close` (date), `form_changed` (boolean), `legal_change` (boolean), `move_date` (date), `moved_abroad` (boolean), `new_rate` (decimal), `new_regime` (integer), `old_rate` (decimal), `old_regime` (integer), `period_start` (date), `still_subject` (boolean)
 - internos: —
 - sub-scopes: —
-- salidas: `accrual_date` (date), `accrual_date` (date), `period_end` (date), `period_end` (date)
+- salidas: `accrual_date` (date), `period_end` (date)
 
 ### `Raw_fine` — `src/full20/2026/raw_fine.catala_en.md`
 
@@ -6111,10 +6111,10 @@ Dependencias: —
 
 **`RawGalicia`**
 
-- entradas: `gross_tax` (money), `gross_tax` (money), `other_deductions` (money), `other_deductions` (money), `solidarity_tax` (money), `solidarity_tax` (money)
+- entradas: `gross_tax` (money), `other_deductions` (money), `solidarity_tax` (money)
 - internos: —
 - sub-scopes: —
-- salidas: `ordinary_rebate` (money), `ordinary_rebate` (money), `rebate` (money), `rebate` (money), `remaining_deductions` (money), `remaining_deductions` (money), `suspended` (boolean), `suspended` (boolean)
+- salidas: `ordinary_rebate` (money), `rebate` (money), `remaining_deductions` (money), `suspended` (boolean)
 
 ### `Raw_heritage` — `src/full20/2026/raw_heritage.catala_en.md`
 
@@ -6150,10 +6150,10 @@ Dependencias: —
 
 **`RawHousehold`**
 
-- entradas: `absence_proof` (boolean), `absence_proof` (boolean), `appraisal` (money), `appraisal` (money), `assigned_value` (money), `assigned_value` (money), `estate_value` (money), `estate_value` (money), `valuation_proof` (boolean), `valuation_proof` (boolean)
+- entradas: `absence_proof` (boolean), `appraisal` (money), `assigned_value` (money), `estate_value` (money), `valuation_proof` (boolean)
 - internos: —
 - sub-scopes: —
-- salidas: `household_value` (money), `household_value` (money), `needs_review` (boolean), `needs_review` (boolean), `presumed_value` (money), `presumed_value` (money)
+- salidas: `household_value` (money), `needs_review` (boolean), `presumed_value` (money)
 
 ### `Raw_mileage` — `src/full20/2026/raw_mileage.catala_en.md`
 
@@ -6189,10 +6189,10 @@ Dependencias: —
 
 **`RawNursing`**
 
-- entradas: `birth_date` (date), `birth_date` (date), `current_minutes` (integer), `current_minutes` (integer), `daily_base` (money), `daily_base` (money), `reference_date` (date), `reference_date` (date), `regular_minutes` (integer), `regular_minutes` (integer)
+- entradas: `birth_date` (date), `current_minutes` (integer), `daily_base` (money), `reference_date` (date), `regular_minutes` (integer)
 - internos: —
 - sub-scopes: —
-- salidas: `daily_subsidy` (money), `daily_subsidy` (money), `expired` (boolean), `expired` (boolean), `needs_review` (boolean), `needs_review` (boolean)
+- salidas: `daily_subsidy` (money), `expired` (boolean), `needs_review` (boolean)
 
 ### `Raw_raffles` — `src/full20/2026/raw_raffles.catala_en.md`
 

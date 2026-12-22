@@ -28,33 +28,16 @@ declaration scope RawGalicia:
 
 ```catala
 scope RawGalicia:
-  input gross_tax content money
-  input solidarity_tax content money
-  input other_deductions content money
-  output suspended content boolean
-  output ordinary_rebate content money
-  output rebate content money
-  output remaining_deductions content money
-
   definition suspended equals true
-
-  definition ordinary_rebate equals
-    money of (decimal of gross_tax * 0.50)
-
-  definition rebate equals
-    if decimal of solidarity_tax < decimal of ordinary_rebate then
-      money of (decimal of ordinary_rebate - decimal of solidarity_tax)
-    else
-      money of 0
-
-  definition remaining_deductions equals
-    if decimal of solidarity_tax > decimal of ordinary_rebate then
-      if decimal of other_deductions > decimal of solidarity_tax - decimal of ordinary_rebate then
-        money of (decimal of other_deductions - (decimal of solidarity_tax - decimal of ordinary_rebate))
-      else
-        money of 0
-    else
-      other_deductions
-
-# The cited dependencies do not alter the calculation beyond the provisions supplied.
+  definition ordinary_rebate equals $1.00 * ((decimal of gross_tax) * 0.50000000)
+  label ordinary_rebate
+  definition rebate equals ordinary_rebate
+  exception ordinary_rebate
+  definition rebate under condition suspended
+  consequence equals Money.max of ($0, ordinary_rebate - solidarity_tax)
+  label ordinary_remaining_deductions
+  definition remaining_deductions equals other_deductions
+  exception ordinary_remaining_deductions
+  definition remaining_deductions under condition suspended and solidarity_tax > ordinary_rebate
+  consequence equals Money.max of ($0, other_deductions - (solidarity_tax - ordinary_rebate))
 ```

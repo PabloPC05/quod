@@ -32,5 +32,5 @@ declaration scope RawCasino:
 ```catala
 scope RawCasino:
   definition applicable_rate equals if casino_game then (if base_amount <= $2,000,000.00 then 0.18000000 else (if base_amount <= $3,000,000.00 then 0.30000000 else (if base_amount <= $5,000,000.00 then 0.40000000 else (0.50000000)))) else 0.0
-  definition scale_gross_tax equals if casino_game then $1.00 * ((Decimal.max of (0.0, (Decimal.min of (decimal of base_amount, 2000000.00000000)) - 0.00)) * 0.18000000 + (Decimal.max of (0.0, (Decimal.min of (decimal of base_amount, 3000000.00000000)) - 2000000.00)) * 0.30000000 + (Decimal.max of (0.0, (Decimal.min of (decimal of base_amount, 5000000.00000000)) - 3000000.00)) * 0.40000000 + (Decimal.max of (0.0, (decimal of base_amount) - 5000000.00)) * 0.50000000) else $0
+  definition scale_gross_tax equals if casino_game then $1.00 * ((Decimal.max of (0.0, (Decimal.min of ((decimal of base_amount), 2000000.00000000)) - 0.00)) * 0.18000000 + (Decimal.max of (0.0, (Decimal.min of ((decimal of base_amount), 3000000.00000000)) - 2000000.00)) * 0.30000000 + (Decimal.max of (0.0, (Decimal.min of ((decimal of base_amount), 5000000.00000000)) - 3000000.00)) * 0.40000000 + (Decimal.max of (0.0, (decimal of base_amount) - 5000000.00)) * 0.50000000) else $0
 ```

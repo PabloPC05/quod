@@ -25,26 +25,11 @@ declaration scope RawHousehold:
 
 ```catala
 scope RawHousehold:
-  input estate_value content money
-  input assigned_value content money
-  input absence_proof content boolean
-  input valuation_proof content boolean
-  input appraisal content money
-  output presumed_value content money
-  output household_value content money
-  output needs_review content boolean
-
-  definition presumed_value equals money of ((decimal of estate_value) * 0.03)
-
-  definition needs_review equals
-    (absence_proof and valuation_proof and appraisal > 0 EUR)
-    or
-    (assigned_value > presumed_value and valuation_proof and appraisal < presumed_value)
-
-  definition household_value equals
-    if needs_review then 0 EUR
-    else if absence_proof then 0 EUR
-    else if assigned_value > presumed_value then assigned_value
-    else if valuation_proof and appraisal < presumed_value then appraisal
-    else presumed_value
+  definition presumed_value equals $1.00 * ((decimal of estate_value) * 0.03000000)
+  definition needs_review equals (absence_proof and valuation_proof and appraisal > $0) or (assigned_value > presumed_value and (absence_proof or (valuation_proof and appraisal < presumed_value)))
+  label ordinary_household_value
+  definition household_value equals Money.max of (assigned_value, presumed_value)
+  exception ordinary_household_value
+  definition household_value under condition needs_review or absence_proof or (valuation_proof and appraisal < presumed_value)
+  consequence equals if needs_review or absence_proof then $0 else appraisal
 ```
