@@ -854,7 +854,12 @@ def cmd_gate_technical(args: argparse.Namespace, root: Path, subject: Subject) -
         return Outcome("fail", {**data, "failure_class": "code"}, problems)
 
     errors, warnings = check_repo.run(root)
-    if not record("repo_check", _global_gate(root, "technical.repo_check", errors, warnings)):
+    repo = _global_gate(root, "technical.repo_check", errors, warnings)
+    if not record("repo_check", repo):
+        # Solo los diagnósticos atribuibles al módulo editable son fallos de código.
+        if repo.problems and all(p.get("path") in changes and p.get("path") in spec["allowed_write_paths"]
+                                 for p in repo.problems):
+            return Outcome("fail", {**data, "failure_class": "code"}, problems)
         return Outcome("infra", {**data, "failure_class": "infra"}, problems)
     for name, result in (
         ("contracts", lambda: cmd_gate_contracts(args, root, subject)),

@@ -627,6 +627,16 @@ class TechnicalTest(unittest.TestCase):
         self.assertEqual(outcome.verdict, "infra")
         self.assertEqual(len(outcome.problems), len(api.cross_check_wave2.BACKENDS))
 
+    def test_repo_check_clasifica_solo_errores_del_modulo(self) -> None:
+        candidate = self.candidate()
+        error = f"Declaración duplicada `scope X` en {self.module} (ya definida en {self.module})"
+        for errors, expected in (([error], (1, "code")), ([error, "error global"], (3, "infra")),
+                                 (["error src/shared.catala_en.md"], (3, "infra"))):
+            with self.subTest(errors=errors), mock.patch.object(api.check_repo, "run", return_value=(errors, [])):
+                code, result = self.gate(candidate, self.module)
+                self.assertEqual((code, result["data"]["failure_class"]), expected)
+                self.assertFalse(result["ok"])
+
     def test_typecheck_clasifica_tambien_los_errores_tras_el_octavo(self) -> None:
         candidate = self.candidate()
         for last, expected in ((self.module, (1, "code")), ("src/shared.catala_en.md", (3, "infra"))):
