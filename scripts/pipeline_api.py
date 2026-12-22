@@ -49,6 +49,7 @@ import argparse
 import contextlib
 import fnmatch
 import hashlib
+from functools import lru_cache
 import json
 import os
 import re
@@ -220,6 +221,13 @@ def env_hash(root: Path = TOOLS_ROOT) -> str:
     return digest.hexdigest()
 
 
+@lru_cache(maxsize=4)
+def _binary_digest(path: Path, identity: tuple[int, ...]) -> str:
+    # La identidad incluye ctime para detectar también reemplazos de igual tamaño.
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def technical_environment() -> str:
     """Identidad de la receta y de los ejecutables visibles en el devShell técnico."""
     files = {path.relative_to(TOOLS_ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -228,7 +236,9 @@ def technical_environment() -> str:
         binary = shutil.which(name)
         if binary:
             path = Path(binary).resolve()
-            files[name] = [str(path), hashlib.sha256(path.read_bytes()).hexdigest()]
+            stat = path.stat()
+            identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+            files[name] = [str(path), _binary_digest(path, identity)]
         else:
             files[name] = None
     return technical_digest({"flake": env_hash(), "files": files})
@@ -494,6 +504,15 @@ def cmd_version(args: argparse.Namespace, root: Path, subject: Subject) -> Outco
     return Outcome(data=data)
 
 
+def technical_checks_passed(gate: dict) -> bool:
+    checks = gate.get("checks")
+    names = ["changes", "scope_contract", "repo_check", "contracts", "typecheck", "selective_tests"]
+    return (isinstance(checks, list) and len(checks) == len(names)
+            and all(isinstance(check, dict) and check.get("name") == name
+                    and check.get("applicable") is True and check.get("status") == "pass"
+                    for check, name in zip(checks, names)))
+
+
 def corpus_evidence(root: Path, head: str | None) -> dict[tuple[str, str, str], str]:
     """Solo evidencia completa del checkout exacto. Los cierres heredados van por separado."""
     if not head:
@@ -512,10 +531,7 @@ def corpus_evidence(root: Path, head: str | None) -> dict[tuple[str, str, str], 
         gate = technical_read(root, "gates", manifest["gate_ref"])
         if gate != {key: value for key, value in manifest.items() if key != "gate_ref"}:
             raise ApiError("infra", "technical.evidence_corrupt", "La puerta no coincide con su manifiesto")
-        checks = gate["checks"]
-        if ([check["name"] for check in checks] != [
-                "changes", "scope_contract", "repo_check", "contracts", "typecheck", "selective_tests"]
-                or not all(check["applicable"] and check["status"] == "pass" for check in checks)):
+        if not technical_checks_passed(gate):
             continue
         if gate["obligations"] != technical_plan(root, head, gate["unit_id"])["obligations"]:
             continue
@@ -894,7 +910,7 @@ def cmd_gate_technical(args: argparse.Namespace, root: Path, subject: Subject) -
         return Outcome("infra", {**data, "failure_class": "infra"}, problems)
     for name, result in (
         ("contracts", lambda: cmd_gate_contracts(args, root, subject)),
-        ("typecheck", lambda: cmd_gate_typecheck(args, root, subject)),
+        ("typecheck", lambda: cmd_gate_typecheck(args, root, subject, tuple(spec["allowed_write_paths"]))),
         ("selective_tests", lambda: technical_selective_tests(root, bindings)),
     ):
         outcome = result()
@@ -963,25 +979,40 @@ def cmd_evidence_list(args: argparse.Namespace, root: Path, subject: Subject) ->
 def cmd_evidence_verify(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
     technical_contract(args)
     manifest = technical_read(root, "manifests", args.manifest_hash)
-    obligation = manifest["obligations"].get(args.obligation_id)
+    bindings = manifest.get("obligations")
+    obligation = bindings.get(args.obligation_id) if isinstance(bindings, dict) else None
     expected = technical_json(args.expected_hashes_json, dict, "--expected-hashes-json")
-    actual = {field: manifest[field] for field in ("tools_sha", "tools_fingerprint", "env_hash", "base_sha", "candidate_sha",
-                                                   "spec_hash", "source_snapshot_hash", "code_sha256")}
+    actual = {field: manifest.get(field) for field in ("tools_sha", "tools_fingerprint", "env_hash", "base_sha",
+                                                      "candidate_sha", "spec_hash", "source_snapshot_hash", "code_sha256")}
+    if not isinstance(obligation, dict) or not all(isinstance(obligation.get(k), str) and obligation[k]
+                                                  for k in ("module", "scope", "source_sha256", "completeness")):
+        obligation = None
     if obligation:
         actual["source_sha256"] = obligation["source_sha256"]
-    mismatches = sorted(key for key, value in expected.items() if not isinstance(value, str) or actual.get(key) != value)
+    mismatches = {key for key, value in actual.items() if not isinstance(value, str) or not value}
+    mismatches.update(key for key, value in expected.items() if not isinstance(value, str) or actual.get(key) != value)
     for key, value in (("tools_sha", git_head(TOOLS_ROOT)), ("tools_fingerprint", technical_tools_fingerprint()),
                        ("env_hash", technical_environment())):
-        if actual[key] != value and key not in mismatches:
-            mismatches.append(key)
+        if actual.get(key) != value:
+            mismatches.add(key)
     if obligation is None:
-        mismatches.append("obligation_id")
+        mismatches.add("obligation_id")
+    if not mismatches:
+        gate_ref = manifest.get("gate_ref")
+        if not isinstance(gate_ref, str) or not re.fullmatch(r"[a-f0-9]{64}", gate_ref):
+            mismatches.add("gate_ref")
+        else:
+            gate = technical_read(root, "gates", gate_ref)
+            if gate != {k: v for k, v in manifest.items() if k != "gate_ref"}:
+                mismatches.add("gate_ref")
+            if not technical_checks_passed(gate):
+                mismatches.add("checks")
     return Outcome("fail" if mismatches else "pass", {
         "valid": not mismatches,
         "matched_evidence_id": args.manifest_hash if obligation else None,
         "scope_ref": f'{obligation["module"]}#{obligation["scope"]}' if obligation else None,
         "completeness": obligation["completeness"] if obligation else None,
-        "mismatch_fields": mismatches,
+        "mismatch_fields": sorted(mismatches),
     })
 
 
@@ -1485,8 +1516,11 @@ def clerk_command(*args: str) -> list[str]:
     return [*prefix, str(CLERK_SLOT), "clerk", *args]
 
 
-def cmd_gate_typecheck(args: argparse.Namespace, root: Path, subject: Subject) -> Outcome:
+def cmd_gate_typecheck(args: argparse.Namespace, root: Path, subject: Subject, modules: tuple[str, ...] = ()) -> Outcome:
     result = run_command(clerk_command("typecheck"), root)
+    # Los pilotos quedan fuera de default_targets. Conservar también la comprobación global.
+    if result.returncode == 0 and modules:
+        result = run_command(clerk_command("typecheck", *modules), root)
     # Clasificar todas las rutas reales, sin el pie de truncado del informe humano.
     status = cross_check_wave2.typecheck_status(result, error_limit=None)
     if result.returncode == 0:

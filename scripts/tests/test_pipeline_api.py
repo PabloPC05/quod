@@ -585,6 +585,26 @@ class TechnicalTest(unittest.TestCase):
         digest = result["data"]["manifest_hash"]
         self.assertEqual(call(self, self.root, *args)[1]["data"]["manifest_hash"], digest)
         self.assertEqual(api.corpus_evidence(self.root, candidate), {})
+        manifest = api.technical_read(self.root, "manifests", digest)
+        for missing in ("tools_sha", "tools_fingerprint", "env_hash", "candidate_sha", "obligations", "gate_ref"):
+            incomplete = {key: value for key, value in manifest.items() if key != missing}
+            ref = api.technical_write(self.root, "manifests", incomplete)
+            code, failed = call(self, self.root, "evidence", "verify", "--manifest-hash", ref,
+                                "--obligation-id", self.unit, "--expected-hashes-json", "{}")
+            field = "obligation_id" if missing == "obligations" else missing
+            self.assertEqual((code, failed["data"]["mismatch_fields"]), (1, [field]))
+        for key in ("checks", "gate_ref"):
+            altered = dict(manifest)
+            if key == "checks":
+                altered["checks"] = manifest["checks"][:-1]
+                altered["gate_ref"] = api.technical_write(self.root, "gates",
+                                                         {k: v for k, v in altered.items() if k != "gate_ref"})
+            else:
+                altered["unit_id"] = "otra"
+            ref = api.technical_write(self.root, "manifests", altered)
+            code, failed = call(self, self.root, "evidence", "verify", "--manifest-hash", ref,
+                                "--obligation-id", self.unit, "--expected-hashes-json", "{}")
+            self.assertEqual((code, failed["data"]["mismatch_fields"]), (1, [key]))
         _, listing = call(self, self.root, "evidence", "list", "--manifest-hash", digest)
         self.assertEqual(listing["data"]["items"][0]["obligation_id"], self.unit)
         verify = ("evidence", "verify", "--manifest-hash", digest, "--obligation-id", self.unit)
