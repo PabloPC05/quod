@@ -84,3 +84,20 @@ declaration scope MadridNotarialGeneralCharge:
   output residual_rate content optional of decimal
   output residual_charge content optional of money
 ```
+
+```catala
+scope MadridNotarialGeneralCharge:
+  definition covered_32 equals (housing_transfer and individual_buyer)
+  definition covered_33 equals (home_loan_mortgage and individual_borrower)
+  definition covered_34 equals (qualifying_sgr and (security_creation_or_change or rank_change))
+  definition covered_35 equals (property_transfer and vat_exemption_waived)
+  definition residual_rate equals (output of Madrid_notarial_residual_rate.MadridNotarialResidualRate with {
+    -- first_copy: first_copy
+    -- deed: deed
+    -- notarial_record: notarial_record
+    -- covered_by_previous_article: (covered_32 or covered_33 or covered_34 or covered_35)
+  }).rate
+  definition residual_charge equals match residual_rate with pattern
+    -- Absent: Absent
+    -- Present content r: Present content (taxable_base * r)
+```
